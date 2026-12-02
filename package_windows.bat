@@ -42,17 +42,23 @@ if %errorlevel% neq 0 (
     goto :error
 )
 
-for /f "usebackq delims=" %%V in (`mvn -q -DforceStdout help:evaluate -Dexpression=project.version`) do set APP_VERSION=%%V
-if "%APP_VERSION%"=="" (
-    echo Error: Unable to resolve the Maven project version.
+REM A clean package produces one shaded cryptocarver-*.jar. Read its version
+REM from the filename and keep Maven diagnostics out of the jpackage arguments.
+set "MAIN_JAR="
+for %%F in ("%INPUT_DIR%\cryptocarver-*.jar") do (
+    if exist "%%~fF" (
+        if defined MAIN_JAR (
+            echo Error: Multiple CryptoCarver JARs found in %INPUT_DIR%.
+            goto :error
+        )
+        set "MAIN_JAR=%%~nxF"
+    )
+)
+if not defined MAIN_JAR (
+    echo Error: No CryptoCarver JAR found in %INPUT_DIR%.
     goto :error
 )
-set MAIN_JAR=cryptocarver-%APP_VERSION%.jar
-
-if not exist "%INPUT_DIR%\%MAIN_JAR%" (
-    echo Error: %MAIN_JAR% not found in %INPUT_DIR%
-    goto :error
-)
+for /f "tokens=1,* delims=-" %%A in ("%MAIN_JAR%") do set "APP_VERSION=%%~nB"
 
 REM 2. Run jpackage
 echo [2/3] Creating Windows %PACKAGE_TYPE% package...
