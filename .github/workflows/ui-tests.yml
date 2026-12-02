@@ -245,13 +245,17 @@ jobs:
       - name: Check the packaged app opens its main window
         shell: pwsh
         run: |
-          $app = Start-Process -FilePath '.\dist\CryptoCarver\CryptoCarver.exe' -PassThru
+          $exe = (Resolve-Path '.\dist\CryptoCarver\CryptoCarver.exe').Path
+          $app = Start-Process -FilePath $exe -PassThru
           try {
             $deadline = (Get-Date).AddSeconds(30)
             do {
               $app.Refresh()
               if ($app.HasExited) { throw "CryptoCarver exited with code $($app.ExitCode)" }
-              if ($app.MainWindowTitle -eq 'CryptoCarver') { exit 0 }
+              # jpackage can start a second copy of the launcher to load its bundled JVM.
+              $window = Get-Process -Name 'CryptoCarver' -ErrorAction SilentlyContinue |
+                Where-Object { $_.Path -eq $exe -and $_.MainWindowTitle -eq 'CryptoCarver' }
+              if ($window) { exit 0 }
               Start-Sleep -Milliseconds 500
             } while ((Get-Date) -lt $deadline)
             throw 'The packaged CryptoCarver window did not appear'
