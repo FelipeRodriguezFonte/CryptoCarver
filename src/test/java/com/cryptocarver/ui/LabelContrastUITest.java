@@ -5,9 +5,14 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Accordion;
+import javafx.scene.control.Control;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.SplitPane;
+import javafx.scene.control.TabPane;
+import javafx.scene.control.TitledPane;
 import javafx.scene.layout.Background;
-import javafx.scene.layout.BackgroundFill;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.BeforeAll;
@@ -19,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -101,6 +107,116 @@ class LabelContrastUITest {
             } finally { stage.close(); stage.setScene(null); }
         });
         assertTrue(findings.isEmpty(), "Navigation captions below 3:1: " + findings);
+    }
+
+    @Test void icsfLabelsAndTabCaptionsHaveContrastInBothThemes() throws Exception {
+        List<Finding> findings = new ArrayList<>();
+        fx(() -> {
+            for (String pane : List.of("icsf_token", "icsf_batch", "icsf_keywrap")) {
+                measureIcsfPane(pane, findings);
+            }
+        });
+        assertTrue(findings.isEmpty(), "ICSF text below its contrast threshold: " + findings.stream().distinct().toList());
+    }
+
+    @Test void moduleTabCaptionsHaveContrastInBothThemes() throws Exception {
+        List<Finding> findings = new ArrayList<>();
+        fx(() -> {
+            for (String view : List.of("asn1", "authentication", "certificates", "emv", "keys",
+                    "pqc", "main-view-modern")) {
+                Parent root = loadPane(view);
+                Scene scene = new Scene(root, 1400, 900);
+                for (String theme : List.of("theme-light.css", "theme-dark.css")) {
+                    useTheme(scene, theme);
+                    List<TabPane> checked = new ArrayList<>();
+                    visitTabs(root, tabs -> {
+                        if (view.equals("main-view-modern") && !"inspectorTabs".equals(tabs.getId())) return;
+                        checked.add(tabs);
+                        for (var selected : tabs.getTabs()) {
+                            tabs.getSelectionModel().select(selected);
+                            root.applyCss();
+                            checkTabCaptions(tabs, theme, view + " / " + selected.getText(), findings);
+                        }
+                    });
+                    int expected = switch (view) {
+                        case "certificates" -> 2;
+                        case "keys" -> 10;
+                        default -> 1;
+                    };
+                    assertTrue(checked.size() == expected, "Expected " + expected + " tab panes in " + view
+                            + ", measured " + checked.size());
+                }
+            }
+        });
+        assertTrue(findings.isEmpty(), "Module tab captions below 4.5:1: " + findings);
+    }
+
+    private static void visitTabs(Node node, Consumer<TabPane> visit) {
+        if (node instanceof TabPane tabs) {
+            visit.accept(tabs);
+        } else if (node instanceof Accordion accordion) {
+            for (TitledPane pane : accordion.getPanes()) {
+                pane.setAnimated(false);
+                accordion.setExpandedPane(pane);
+                visitTabs(pane, visit);
+            }
+        } else if (node instanceof TitledPane pane) {
+            pane.setAnimated(false);
+            pane.setExpanded(true);
+            visitTabs(pane.getContent(), visit);
+        } else if (node instanceof ScrollPane scroll) {
+            visitTabs(scroll.getContent(), visit);
+        } else if (node instanceof SplitPane split) {
+            split.getItems().forEach(child -> visitTabs(child, visit));
+        } else if (node instanceof Parent parent && !(parent instanceof Control)) {
+            parent.getChildrenUnmodifiable().forEach(child -> visitTabs(child, visit));
+        }
+    }
+
+    private void measureIcsfPane(String pane, List<Finding> findings) {
+        TitledPane root = loadPane(pane);
+        root.setAnimated(false);
+        root.setExpanded(true);
+        Scene scene = new Scene(root, 1000, 900);
+        TabPane tabs = (TabPane) root.getContent().lookup(".tab-pane");
+        assertTrue((tabs == null) == pane.equals("icsf_token"), "Expected tab layout for " + pane);
+
+        for (String theme : List.of("theme-light.css", "theme-dark.css")) {
+            useTheme(scene, theme);
+            if (tabs == null) {
+                measure(root, theme, pane, findings);
+                continue;
+            }
+            for (var selected : tabs.getTabs()) {
+                tabs.getSelectionModel().select(selected);
+                String view = pane + " / " + selected.getText();
+                measure(root, theme, view, findings);
+                checkTabCaptions(tabs, theme, view, findings);
+            }
+        }
+    }
+
+    private static <T extends Parent> T loadPane(String view) {
+        try {
+            return UiTestFxml.productionLoader("/fxml/" + view + ".fxml").load();
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    private void useTheme(Scene scene, String theme) {
+        scene.getStylesheets().setAll(getClass().getResource("/css/styles.css").toExternalForm(),
+                getClass().getResource("/css/" + theme).toExternalForm());
+    }
+
+    private static void checkTabCaptions(TabPane tabs, String theme, String view, List<Finding> findings) {
+        var captions = tabs.lookupAll(".tab-label");
+        assertTrue(captions.size() == tabs.getTabs().size(), "All tab captions must be measured: " + view);
+        for (Node node : captions) {
+            Label caption = (Label) node;
+            double ratio = contrast((Color) caption.getTextFill(), effectiveBackground(caption));
+            if (ratio < 4.5) findings.add(new Finding(theme, view, caption.getText(), ratio));
+        }
     }
 
     private static void measure(Parent root, String theme, String module, List<Finding> findings) {

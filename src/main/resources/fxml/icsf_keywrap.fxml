@@ -5,7 +5,7 @@
 
 <TitledPane fx:id="icsfKeyWrapPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.cryptocarver.ui.IcsfKeyWrapController"
-            text="🖥 ICSF / CCA Key Export / Import" expanded="false">
+            text="🖥 ICSF / CCA Key Export / Import" expanded="false" styleClass="icsf-pane">
     <VBox fx:id="icsfKeyWrapRoot" spacing="10" styleClass="module-pane-content">
 
         <Label text="Reproduces in the clear what the host does with the CCA native verbs: Key Export (CSNBKEX / CSNBDKX) and Key Import (CSNBKIM / CSNBDKM). These are the native verbs, not TR-31 / X9.143. Nothing here talks to a coprocessor: it exists so that what leaves the host can be compared byte for byte against what the receiving system expects."

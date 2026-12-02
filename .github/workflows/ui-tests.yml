@@ -220,3 +220,41 @@ jobs:
 
       - name: Run opt-in JavaFX tests with virtual display
         run: bash scripts/run-ui-tests.sh
+
+  windows-ui:
+    name: Windows JavaFX and packaged launch
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Java and Maven cache
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Check JavaFX contrast and ICSF views
+        run: >-
+          mvn -B '-DrunUiTests=true' '-Dsurefire.reuseForks=false'
+          '-Dtest=LabelContrastUITest,IcsfTokenControllerUITest,IcsfBatchControllerUITest,IcsfKeyWrapPaneQaUITest' test
+      - name: Build the Windows app
+        shell: cmd
+        run: call package_windows.bat
+      - name: Check the packaged app opens its main window
+        shell: pwsh
+        run: |
+          $app = Start-Process -FilePath '.\dist\CryptoCarver\CryptoCarver.exe' -PassThru
+          try {
+            $deadline = (Get-Date).AddSeconds(30)
+            do {
+              $app.Refresh()
+              if ($app.HasExited) { throw "CryptoCarver exited with code $($app.ExitCode)" }
+              if ($app.MainWindowTitle -eq 'CryptoCarver') { exit 0 }
+              Start-Sleep -Milliseconds 500
+            } while ((Get-Date) -lt $deadline)
+            throw 'The packaged CryptoCarver window did not appear'
+          } finally {
+            if (-not $app.HasExited) { Stop-Process -Id $app.Id }
+          }

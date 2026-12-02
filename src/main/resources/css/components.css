@@ -362,33 +362,6 @@
 
 
 
-/* Tab Pane */
-.tab-pane {
-    -fx-background-color: -cc-on-accent;
-}
-
-.tab-pane .tab-header-area .tab-header-background {
-    -fx-background-color: -color-bg-sidebar-hover;
-}
-
-.tab-pane .tab {
-    -fx-background-color: -color-bg-sidebar-hover;
-    -fx-background-radius: 0;
-}
-
-.tab-pane .tab .tab-label {
-    -fx-text-fill: -color-text-light;
-    -fx-font-weight: bold;
-}
-
-.tab-pane .tab:selected {
-    -fx-background-color: -color-bg-sidebar;
-}
-
-.tab-pane .tab:selected .tab-label {
-    -fx-text-fill: -color-primary;
-}
-
 /* Text Areas */
 .text-area {
     -fx-background-color: -color-bg-surface;
@@ -890,33 +863,6 @@
     -fx-alignment: center-left;
 }
 
-/* Tab Pane */
-.tab-pane {
-    -fx-background-color: -cc-on-accent;
-}
-
-.tab-pane .tab-header-area .tab-header-background {
-    -fx-background-color: -color-bg-sidebar-hover;
-}
-
-.tab-pane .tab {
-    -fx-background-color: -color-bg-sidebar-hover;
-    -fx-background-radius: 0;
-}
-
-.tab-pane .tab .tab-label {
-    -fx-text-fill: -color-text-light;
-    -fx-font-weight: bold;
-}
-
-.tab-pane .tab:selected {
-    -fx-background-color: -color-bg-sidebar;
-}
-
-.tab-pane .tab:selected .tab-label {
-    -fx-text-fill: -color-primary;
-}
-
 /* Text Areas */
 .text-area {
     -fx-background-color: -color-bg-surface;
@@ -1329,26 +1275,24 @@
     -fx-background-color: -cc-on-accent;
 }
 
-.tab-pane .tab-header-area .tab-header-background {
+.tab-pane > .tab-header-area > .tab-header-background {
     -fx-background-color: -cc-bg-surface-raised;
 }
 
-.tab-pane .tab {
+.tab-pane > .tab-header-area > .headers-region > .tab {
     -fx-background-color: -cc-bg-surface-raised;
     -fx-background-radius: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 2 0;
 }
 
-.tab-pane .tab .tab-label {
-    -fx-text-fill: -cc-on-accent;
+.tab-pane > .tab-header-area > .headers-region > .tab .tab-label {
+    -fx-text-fill: -cc-text;
     -fx-font-weight: bold;
 }
 
-.tab-pane .tab:selected {
-    -fx-background-color: -cc-text;
-}
-
-.tab-pane .tab:selected .tab-label {
-    -fx-text-fill: -cc-accent;
+.tab-pane > .tab-header-area > .headers-region > .tab:selected {
+    -fx-border-color: transparent transparent -cc-accent transparent;
 }
 
 /* Text Areas */
@@ -3223,19 +3167,8 @@
     -fx-background-color: -cc-navigation-text-background;
 }
 
-/* Inspector tabs: readable captions in both themes; the accent rule marks the selected tab. */
-#inspectorTabs .tab {
-    -fx-background-color: -cc-bg-surface-raised;
-    -fx-border-color: transparent;
-    -fx-border-width: 0 0 2 0;
-}
-
-#inspectorTabs .tab .tab-label,
-#inspectorTabs .tab:selected .tab-label {
-    -fx-text-fill: -cc-text;
-}
-
-#inspectorTabs .tab:selected {
-    -fx-background-color: -cc-bg-surface-raised;
-    -fx-border-color: transparent transparent -cc-accent transparent;
+/* Match JavaFX's built-in pane, table and form backgrounds to the ICSF theme. */
+.icsf-pane {
+    -fx-base: -cc-bg-surface-raised;
+    -fx-control-inner-background: -cc-bg-surface;
 }

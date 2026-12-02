@@ -5,7 +5,7 @@
 
 <TitledPane fx:id="icsfTokenPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.cryptocarver.ui.IcsfTokenController"
-            text="🖥 ICSF / CCA Key Token Analyzer" expanded="false">
+            text="🖥 ICSF / CCA Key Token Analyzer" expanded="false" styleClass="icsf-pane">
     <VBox fx:id="icsfTokenRoot" spacing="10" styleClass="module-pane-content">
 
         <Label text="Analyses one IBM z/OS ICSF / CCA native key token: scope, algorithm, key type, length and effective strength, key material state, wrapping, exportability, Control Vector, TVV, MKVP and pedigree. These are CCA native tokens, not TR-31 key blocks."
