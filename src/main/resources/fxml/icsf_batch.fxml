@@ -43,6 +43,7 @@
             <Button id="help_handleLoadSample" text="Load Example Batch" onAction="#handleLoadSample" styleClass="secondary-button"/>
             <Button fx:id="icsfBatchSaveTextButton" id="help_handleSaveText" text="Save Report (.txt)…" onAction="#handleSaveText" styleClass="secondary-button"/>
             <Button fx:id="icsfBatchSaveCsvButton" id="help_handleSaveCsv" text="Save Inventory (.csv)…" onAction="#handleSaveCsv" styleClass="secondary-button"/>
+            <Button fx:id="icsfBatchSaveSnapshotButton" id="help_handleSaveSnapshot" text="Save Snapshot (.json)…" onAction="#handleSaveSnapshot" styleClass="secondary-button"/>
             <Button fx:id="icsfBatchClearButton" id="help_handleClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
             <Button fx:id="icsfBatchResetButton" id="help_handleReset" text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
             <ProgressIndicator fx:id="icsfBatchProgress" progress="-1" prefWidth="22" prefHeight="22"

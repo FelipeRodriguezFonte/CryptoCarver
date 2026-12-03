@@ -261,11 +261,14 @@ public class KeysController {
     @FXML private IcsfTokenController icsfTokenPaneController;
     @FXML private TitledPane icsfBatchPane;
     @FXML private IcsfBatchController icsfBatchPaneController;
+    @FXML private TitledPane icsfComparePane;
+    @FXML private IcsfInventoryCompareController icsfComparePaneController;
     @FXML private TitledPane icsfKeyWrapPane;
     @FXML private IcsfKeyWrapController icsfKeyWrapPaneController;
     @FXML private javafx.scene.control.ToggleGroup icsfOrientationGroup;
     @FXML private javafx.scene.control.ToggleButton icsfOrientTokenToggle;
     @FXML private javafx.scene.control.ToggleButton icsfOrientBatchToggle;
+    @FXML private javafx.scene.control.ToggleButton icsfOrientCompareToggle;
     @FXML private javafx.scene.control.ToggleButton icsfOrientKeyWrapToggle;
     private ModuleI18n.Binding moduleI18n;
 
@@ -609,6 +612,9 @@ public class KeysController {
         this.mainController = reporter;
         this.hsmRefreshCallback = hsmRefreshCallback == null ? () -> { } : hsmRefreshCallback;
         keyStoreCoordinator().init();
+        if (icsfComparePaneController != null && reporter != null) {
+            icsfComparePaneController.setStatusReporter(reporter);
+        }
     }
 
     public void showSymmetricSection() {
@@ -635,6 +641,9 @@ public class KeysController {
             return openIncludedPane(icsfBatchPane);
         }
         // Before the bare "ICSF" test below, which would otherwise claim this one too.
+        if (paneName.contains("ICSF") && paneName.contains("Compar")) {
+            return openIncludedPane(icsfComparePane);
+        }
         if (paneName.contains("ICSF") && (paneName.contains("Export") || paneName.contains("Import"))) {
             return openIncludedPane(icsfKeyWrapPane);
         }
@@ -648,8 +657,12 @@ public class KeysController {
 
     /** Keeps the orientation header's selected button in step with whichever ICSF pane is open. */
     private void initializeIcsfOrientation() {
+        if (icsfComparePaneController != null && icsfBatchPaneController != null) {
+            icsfComparePaneController.setBatchReportSupplier(icsfBatchPaneController::report);
+        }
         bindOrientation(icsfOrientTokenToggle, icsfTokenPane);
         bindOrientation(icsfOrientBatchToggle, icsfBatchPane);
+        bindOrientation(icsfOrientCompareToggle, icsfComparePane);
         bindOrientation(icsfOrientKeyWrapToggle, icsfKeyWrapPane);
     }
 
@@ -685,6 +698,10 @@ public class KeysController {
         navigateToIcsf("ICSF / CCA Batch Analysis", icsfOrientBatchToggle, icsfBatchPane);
     }
 
+    @FXML private void handleIcsfOrientCompare() {
+        navigateToIcsf("ICSF / CCA Inventory Comparison", icsfOrientCompareToggle, icsfComparePane);
+    }
+
     @FXML private void handleIcsfOrientKeyWrap() {
         navigateToIcsf("ICSF / CCA Key Export / Import", icsfOrientKeyWrapToggle, icsfKeyWrapPane);
     }
@@ -698,6 +715,7 @@ public class KeysController {
         if (pkcs11Profiles != null) panes.add(pkcs11Profiles);
         if (icsfTokenPane != null) panes.add(icsfTokenPane);
         if (icsfBatchPane != null) panes.add(icsfBatchPane);
+        if (icsfComparePane != null) panes.add(icsfComparePane);
         if (icsfKeyWrapPane != null) panes.add(icsfKeyWrapPane);
         return panes;
     }

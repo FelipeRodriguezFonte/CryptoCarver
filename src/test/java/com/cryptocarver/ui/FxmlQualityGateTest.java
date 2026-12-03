@@ -32,7 +32,7 @@ class FxmlQualityGateTest {
             "asic.fxml", "asn1.fxml", "authentication.fxml", "certificates.fxml",
             "cipher.fxml", "clipboard_shelf.fxml", "cms_inspector.fxml", "compare_results.fxml",
             "compressed_hex.fxml", "cose.fxml", "emv.fxml", "generic.fxml", "history.fxml",
-            "icsf_batch.fxml", "icsf_token.fxml", "jose.fxml",
+            "icsf_batch.fxml", "icsf_compare.fxml", "icsf_token.fxml", "jose.fxml",
             "key_certificate_workbench.fxml", "keys.fxml", "main-view-modern.fxml",
             "openpgp.fxml", "pades.fxml", "payments.fxml", "pqc.fxml", "process_designer.fxml",
             "wss_security.fxml", "xml_security.fxml");

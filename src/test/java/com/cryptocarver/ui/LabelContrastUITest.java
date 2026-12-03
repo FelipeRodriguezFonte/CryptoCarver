@@ -112,7 +112,7 @@ class LabelContrastUITest {
     @Test void icsfLabelsAndTabCaptionsHaveContrastInBothThemes() throws Exception {
         List<Finding> findings = new ArrayList<>();
         fx(() -> {
-            for (String pane : List.of("icsf_token", "icsf_batch", "icsf_keywrap")) {
+            for (String pane : List.of("icsf_token", "icsf_batch", "icsf_compare", "icsf_keywrap")) {
                 measureIcsfPane(pane, findings);
             }
         });
@@ -179,7 +179,8 @@ class LabelContrastUITest {
         root.setExpanded(true);
         Scene scene = new Scene(root, 1000, 900);
         TabPane tabs = (TabPane) root.getContent().lookup(".tab-pane");
-        assertTrue((tabs == null) == pane.equals("icsf_token"), "Expected tab layout for " + pane);
+        assertTrue((tabs == null) == (pane.equals("icsf_token") || pane.equals("icsf_compare")),
+                "Expected tab layout for " + pane);
 
         for (String theme : List.of("theme-light.css", "theme-dark.css")) {
             useTheme(scene, theme);

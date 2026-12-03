@@ -2,6 +2,14 @@
 
 ### Añadido
 
+- **Comparador de inventarios ICSF / CCA (antes / después).** El lote guarda una
+  instantánea `.json` (etiquetas y códigos de veredicto, nunca tokens, CV, TVV ni
+  MKVP) y un panel nuevo compara dos instantáneas: altas, bajas, cambios (con
+  prioridad para algoritmo, tipo de clave, exportabilidad y hallazgos), entradas
+  ambiguas e ilegibles. Se empareja solo por etiqueta; el resultado no depende del
+  orden de las filas. El resumen para compartir no lleva ids; el detalle local sí.
+  Contrato en `docs/HANDOFF_ICSF_INVENTORY_DIFF.md`.
+
 - **Identidad de compilación.** La compilación registra el commit corto de git
   (`unknown` sin `.git`). `Acerca de` ofrece «Copiar versión técnica», `--version`
   imprime la misma línea y el informe de diagnóstico incluye el commit.

@@ -13,6 +13,7 @@ import com.cryptocarver.crypto.icsf.IcsfText;
 import com.cryptocarver.crypto.icsf.InventoryColumn;
 import com.cryptocarver.crypto.icsf.InventoryRow;
 import com.cryptocarver.crypto.icsf.Origin;
+import com.cryptocarver.crypto.icsf.diff.IcsfInventorySnapshots;
 import com.cryptocarver.service.I18nService;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
@@ -82,6 +83,7 @@ public final class IcsfBatchController {
     @FXML private Button icsfBatchAnalyzeButton;
     @FXML private Button icsfBatchSaveTextButton;
     @FXML private Button icsfBatchSaveCsvButton;
+    @FXML private Button icsfBatchSaveSnapshotButton;
     @FXML private Button icsfBatchClearButton;
     @FXML private Button icsfBatchResetButton;
     @FXML private Button icsfBatchCancelButton;
@@ -346,7 +348,8 @@ public final class IcsfBatchController {
     private void setBusy(boolean working) {
         busy = working;
         for (Button button : new Button[]{icsfBatchAnalyzeButton, icsfBatchSaveTextButton,
-                icsfBatchSaveCsvButton, icsfBatchClearButton, icsfBatchResetButton}) {
+                icsfBatchSaveCsvButton, icsfBatchSaveSnapshotButton, icsfBatchClearButton,
+                icsfBatchResetButton}) {
             if (button != null) button.setDisable(working);
         }
         if (icsfBatchProgress != null) {
@@ -425,6 +428,55 @@ public final class IcsfBatchController {
         File target = chooser.showSaveDialog(window());
         if (target == null) return;
         export(target.toPath(), true, profile, false);
+    }
+
+    /**
+     * Saves the inventory snapshot the comparison pane reads. It holds inventory identifiers
+     * (labels) and verdict codes, never tokens, so it needs no export profile or confirmation.
+     */
+    @FXML
+    private void handleSaveSnapshot() {
+        if (busy) return;
+        if (report == null) {
+            feedback(t("icsf.batch.nothingToSave", "Analyze a batch before saving."), true);
+            return;
+        }
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle(t("icsf.batch.saveSnapshotTitle", "Save the inventory snapshot"));
+        chooser.setInitialFileName("icsf-inventory-snapshot.json");
+        chooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter(t("icsf.file.snapshot", "Inventory snapshot"), "*.json"));
+        File target = chooser.showSaveDialog(window());
+        if (target == null) return;
+        exportSnapshot(target.toPath());
+    }
+
+    /** Builds and writes the snapshot in the background, with the same atomic write as the rest. */
+    void exportSnapshot(Path target) {
+        if (busy || report == null) return;
+        IcsfBatchReport current = report;
+        Task<Void> task = new Task<>() {
+            @Override protected Void call() throws IOException {
+                byte[] bytes = IcsfInventorySnapshots.toJson(IcsfInventorySnapshots.fromReport(current))
+                        .getBytes(StandardCharsets.UTF_8);
+                if (isCancelled()) return null;
+                writeAtomically(target, bytes, this::isCancelled);
+                return null;
+            }
+        };
+        task.setOnSucceeded(event -> {
+            if (activeTask != task) return;
+            finishWork();
+            feedback(t("icsf.batch.savedSnapshot", "Snapshot saved to {0}: it contains inventory "
+                    + "identifiers, not tokens.", target.getFileName().toString()), false);
+        });
+        task.setOnFailed(event -> {
+            if (activeTask != task) return;
+            finishWork();
+            feedback(t("icsf.batch.saveFailed", "Could not write the file: {0}",
+                    String.valueOf(task.getException().getMessage())), true);
+        });
+        startWork(task, false, t("icsf.batch.saving", "Writing file..."));
     }
 
     private ExportProfile selectedProfile() {

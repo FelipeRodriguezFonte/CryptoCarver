@@ -335,7 +335,7 @@ class KeysSplit3CharacterizationUITest {
         fx(() -> {
             navigate("Hashing");
             navigate("Key Lab");
-            for (String name : List.of("pkcs11ProfilesController", "icsfTokenPaneController", "icsfBatchPaneController", "icsfKeyWrapPaneController")) {
+            for (String name : List.of("pkcs11ProfilesController", "icsfTokenPaneController", "icsfBatchPaneController", "icsfComparePaneController", "icsfKeyWrapPaneController")) {
                 assertNotNull(field(keys, name));
             }
             keys.disconnectPkcs11();

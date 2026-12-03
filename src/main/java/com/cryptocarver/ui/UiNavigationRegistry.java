@@ -131,6 +131,8 @@ public final class UiNavigationRegistry {
                 "ICSF / CCA Key Token Analyzer", "ICSF Key Token Analyzer", "ICSF Key Token");
         add(routes, new Route(Module.KEYS_SYMMETRIC, "ICSF / CCA Batch Analysis"),
                 "ICSF / CCA Batch Analysis", "ICSF Batch Analysis", "ICSF Batch");
+        add(routes, new Route(Module.KEYS_SYMMETRIC, "ICSF / CCA Inventory Comparison"),
+                "ICSF / CCA Inventory Comparison", "ICSF Inventory Comparison", "ICSF Comparison");
         add(routes, new Route(Module.KEYS_SYMMETRIC, "ICSF / CCA Key Export / Import"),
                 "ICSF / CCA Key Export / Import", "ICSF Key Export", "ICSF Key Import",
                 "ICSF Export", "ICSF Import");

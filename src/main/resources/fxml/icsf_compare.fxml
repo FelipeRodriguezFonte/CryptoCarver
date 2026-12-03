@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<TitledPane fx:id="icsfComparePane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.cryptocarver.ui.IcsfInventoryCompareController"
+            text="🖥 ICSF / CCA Inventory Comparison" expanded="false" styleClass="icsf-pane">
+    <VBox fx:id="icsfCompareRoot" spacing="10" styleClass="module-pane-content">
+
+        <Label text="Compares two saved inventory snapshots, before and after a change, and reports what was added, removed or changed. Entries are matched by their declared label only, never by token bytes or by how alike they look."
+               wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+        <Label text="The comparison checks that the report is coherent; it does not prove that the change is legitimate or that the inventory is complete. A snapshot holds inventory identifiers (labels) and verdict codes, never tokens."
+               wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+
+        <FlowPane hgap="24" vgap="8" prefWrapLength="900">
+            <VBox spacing="4" prefWidth="420">
+                <Label text="Before" styleClass="icsf-orientation-title"/>
+                <FlowPane hgap="8" vgap="4" styleClass="responsive-action-bar">
+                    <Button fx:id="icsfCompareBeforeLoadButton" id="help_handleCompareLoadBefore" text="Load Snapshot…"
+                            onAction="#handleLoadBefore" styleClass="secondary-button"/>
+                    <Button fx:id="icsfCompareBeforeBatchButton" id="help_handleCompareBatchBefore" text="Use Current Batch"
+                            onAction="#handleBatchBefore" styleClass="secondary-button"/>
+                </FlowPane>
+                <Label fx:id="icsfCompareBeforeLabel" text="Nothing loaded." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+            </VBox>
+            <VBox spacing="4" prefWidth="420">
+                <Label text="After" styleClass="icsf-orientation-title"/>
+                <FlowPane hgap="8" vgap="4" styleClass="responsive-action-bar">
+                    <Button fx:id="icsfCompareAfterLoadButton" id="help_handleCompareLoadAfter" text="Load Snapshot…"
+                            onAction="#handleLoadAfter" styleClass="secondary-button"/>
+                    <Button fx:id="icsfCompareAfterBatchButton" id="help_handleCompareBatchAfter" text="Use Current Batch"
+                            onAction="#handleBatchAfter" styleClass="secondary-button"/>
+                </FlowPane>
+                <Label fx:id="icsfCompareAfterLabel" text="Nothing loaded." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+            </VBox>
+        </FlowPane>
+
+        <FlowPane prefWrapLength="900" hgap="8" vgap="4" styleClass="responsive-action-bar">
+            <Button fx:id="icsfCompareRunButton" id="help_handleCompareRun" text="Compare" onAction="#handleCompare" styleClass="action-button-primary"/>
+            <Button fx:id="icsfCompareSaveTextButton" id="help_handleCompareSaveText" text="Save Comparison Report (.txt)…" onAction="#handleSaveText" styleClass="secondary-button"/>
+            <Button fx:id="icsfCompareSaveCsvButton" id="help_handleCompareSaveCsv" text="Save Comparison Result (.csv)…" onAction="#handleSaveCsv" styleClass="secondary-button"/>
+            <Button fx:id="icsfCompareClearButton" id="help_handleCompareClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
+            <ProgressIndicator fx:id="icsfCompareProgress" progress="-1" prefWidth="22" prefHeight="22"
+                               visible="false" managed="false"/>
+        </FlowPane>
+        <HBox spacing="8" alignment="CENTER_LEFT">
+            <Label text="Export profile:"/>
+            <ComboBox fx:id="icsfCompareProfileCombo" prefWidth="320" styleClass="form-field"/>
+        </HBox>
+        <Label text="The shareable summary keeps counts only: no ids, no field values. It is not an anonymisation: your classification rules still apply. The local detail adds the ids and every verdict before and after."
+               wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+
+        <Label fx:id="icsfCompareFeedbackLabel" text="Ready" wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+        <Label fx:id="icsfCompareSummaryLabel" text="" wrapText="true" minHeight="-Infinity"/>
+
+        <HBox spacing="8" alignment="CENTER_LEFT">
+            <Label text="Category:"/>
+            <ComboBox fx:id="icsfCompareKindCombo" prefWidth="320" styleClass="form-field"/>
+        </HBox>
+        <TableView fx:id="icsfCompareTable" prefHeight="260" prefWidth="400">
+            <columns>
+                <TableColumn fx:id="icsfCompareKindColumn" text="Category" prefWidth="220"/>
+                <TableColumn fx:id="icsfCompareIdColumn" text="Id" prefWidth="220"/>
+                <TableColumn fx:id="icsfCompareChangedColumn" text="Changed columns" prefWidth="320"/>
+                <TableColumn fx:id="icsfComparePriorityColumn" text="Priority" prefWidth="90"/>
+            </columns>
+        </TableView>
+        <TextArea fx:id="icsfCompareDetailArea" editable="false" prefHeight="150" wrapText="true"
+                  promptText="Select a row to see what changed."
+                  styleClass="result-area"/>
+        <Label text="Warnings:"/>
+        <ListView fx:id="icsfCompareWarningsList" prefHeight="90"/>
+    </VBox>
+</TitledPane>

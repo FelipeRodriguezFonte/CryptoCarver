@@ -361,6 +361,29 @@ class IcsfBatchControllerUITest {
     }
 
     @Test
+    void theSnapshotIsWrittenInTheBackgroundAndHoldsNoToken(@TempDir Path directory) throws Exception {
+        onFxThread(() -> {
+            FXMLLoader loader = load();
+            IcsfBatchController controller = loader.getController();
+            field(loader, "icsfBatchInputArea", TextArea.class).setText(sampleBatch());
+            analyse(controller);
+            Path target = directory.resolve("snapshot.json");
+            controller.exportSnapshot(target);
+            assertTrue(controller.isBusy());
+            awaitIdle(controller);
+
+            String json = Files.readString(target, StandardCharsets.UTF_8);
+            var parsed = com.cryptocarver.crypto.icsf.diff.IcsfInventorySnapshots.parse(json);
+            assertEquals(4, parsed.snapshot().entries().size());
+            assertEquals("KEK.IMPORTER.01", parsed.snapshot().entries().get(0).id());
+            assertFalse(json.toLowerCase().contains(IcsfHex.hex(
+                    des("00427D0003410000", "00427D0003210000", 16, null)).toLowerCase()));
+            assertTrue(field(loader, "icsfBatchFeedbackLabel", Label.class).getText()
+                    .contains("inventory identifiers, not tokens"));
+        });
+    }
+
+    @Test
     void analysisRunsInTheBackgroundAndPublishesWhenDone() throws Exception {
         FXMLLoader[] holder = new FXMLLoader[1];
         onFxThread(() -> {
