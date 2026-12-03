@@ -38,7 +38,8 @@ if [ -z "$VERSION" ]; then
 fi
 
 echo "Warning: This script performs a clean build. Do not run it concurrently with an active development instance."
-"$MAVEN_BIN" clean package -DskipTests
+git_build_args
+"$MAVEN_BIN" clean package -DskipTests ${GIT_BUILD_ARGS[@]+"${GIT_BUILD_ARGS[@]}"}
 MAIN_JAR="target/cryptocarver-${VERSION}.jar"
 if [ ! -f "$MAIN_JAR" ]; then
   echo "Expected JAR was not produced: $MAIN_JAR" >&2

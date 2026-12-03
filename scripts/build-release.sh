@@ -22,7 +22,8 @@ case "$RELEASE_CHANNEL" in
     ;;
 esac
 
-"$MAVEN_BIN" -P"$RELEASE_PROFILES" clean package
+git_build_args
+"$MAVEN_BIN" -P"$RELEASE_PROFILES" clean package ${GIT_BUILD_ARGS[@]+"${GIT_BUILD_ARGS[@]}"}
 VERSION="$("$MAVEN_BIN" -q -DforceStdout help:evaluate -Dexpression=project.version)"
 if [ -z "$VERSION" ]; then
   echo "Unable to resolve the Maven project version." >&2
