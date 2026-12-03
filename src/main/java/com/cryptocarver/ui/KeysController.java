@@ -704,16 +704,35 @@ public class KeysController {
 
     private void collapseIncludedPanes(TitledPane except) {
         for (TitledPane pane : includedSymmetricPanes()) {
-            pane.setExpanded(pane == except);
+            setExpandedAtOnce(pane, pane == except);
         }
     }
 
     private TitledPane openIncludedPane(TitledPane pane) {
         if (pane == null) return null;
         Accordion accordion = accordionOf(symmetricKeysContainer);
-        if (accordion != null) accordion.setExpandedPane(null);
+        if (accordion != null && accordion.getExpandedPane() != null) {
+            TitledPane open = accordion.getExpandedPane();
+            boolean animated = open.isAnimated();
+            open.setAnimated(false);
+            accordion.setExpandedPane(null);
+            open.setAnimated(animated);
+        }
         collapseIncludedPanes(pane);
         return pane;
+    }
+
+    /**
+     * Opens or closes without the slide animation. The navigator scrolls to the opened pane in
+     * the next pulse; a pane still sliding open or shut would change the layout afterwards and
+     * leave the target out of view.
+     */
+    private static void setExpandedAtOnce(TitledPane pane, boolean expanded) {
+        if (pane.isExpanded() == expanded) return;
+        boolean animated = pane.isAnimated();
+        pane.setAnimated(false);
+        pane.setExpanded(expanded);
+        pane.setAnimated(animated);
     }
 
     private Accordion accordionOf(VBox section) {
