@@ -855,10 +855,17 @@
                                   accessibleText="Export or import in the lab: wrap and unwrap test keys; not the read-only analysis, nor TR-31 or TR-34"/>
                     <Label text="Wrap and unwrap test keys. Not the read-only analysis, nor TR-31 / TR-34." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
                 </VBox>
+                <VBox spacing="2" prefWidth="280">
+                    <ToggleButton fx:id="icsfOrientCompareToggle" text="Compare inventories" toggleGroup="$icsfOrientationGroup"
+                                  onAction="#handleIcsfOrientCompare" mnemonicParsing="false" styleClass="icsf-orientation-button"
+                                  accessibleText="Compare inventories: compare two saved inventory snapshots to see what was added, removed or changed"/>
+                    <Label text="Compare two saved inventories to see what changed between them." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+                </VBox>
             </FlowPane>
         </VBox>
         <fx:include fx:id="icsfTokenPane" source="icsf_token.fxml"/>
         <fx:include fx:id="icsfBatchPane" source="icsf_batch.fxml"/>
+        <fx:include fx:id="icsfComparePane" source="icsf_compare.fxml"/>
         <fx:include fx:id="icsfKeyWrapPane" source="icsf_keywrap.fxml"/>
     </VBox>
 

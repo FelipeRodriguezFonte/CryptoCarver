@@ -228,6 +228,39 @@ class IcsfNavigationUITest {
     }
 
     @Test
+    void navigatingToTheInventoryComparisonPaneOpensItAndNotTheBatchOne() throws Exception {
+        // The pane name contains "ICSF" like the others, and must not fall into any of them.
+        Fixture fixture = openKeysWithATallPaneExpanded();
+        try {
+            fixture.navigate("ICSF / CCA Inventory Comparison");
+            onFxThread(() -> {
+                TitledPane compare = pane(fixture.root, "icsfComparePane");
+                assertTrue(compare.isExpanded(), "navigation did not expand the comparison pane");
+                assertFalse(pane(fixture.root, "icsfTokenPane").isExpanded());
+                assertFalse(pane(fixture.root, "icsfBatchPane").isExpanded());
+                assertFalse(pane(fixture.root, "icsfKeyWrapPane").isExpanded());
+                assertTrue(headerButton(fixture.root, "icsfOrientCompareToggle").isSelected());
+                double visible = visibleHeight(mainScrollPane(fixture.controller), compare);
+                assertTrue(visible >= MIN_VISIBLE_HEIGHT,
+                        "only " + visible + "px of the comparison pane reached the viewport");
+            });
+        } finally {
+            fixture.close();
+        }
+    }
+
+    @Test
+    void theInventoryComparisonPaneIsFoundBySearch() throws Exception {
+        com.cryptocarver.model.OperationRegistry registry = com.cryptocarver.model.OperationRegistry.getInstance();
+        assertTrue(registry.search("ICSF / CCA Inventory Comparison").stream()
+                .anyMatch(operation -> "op_keys_icsf_compare".equals(operation.getId())));
+        for (String keyword : new String[]{"diff", "migration", "CCA Inventory"}) {
+            assertTrue(registry.search(keyword).stream()
+                    .anyMatch(operation -> "op_keys_icsf_compare".equals(operation.getId())), keyword);
+        }
+    }
+
+    @Test
     void navigatingToTheKeyWrapPaneOpensItAndNotTheAnalyser() throws Exception {
         // "ICSF / CCA Key Export / Import" also contains "ICSF", so a bare contains-check
         // would hand it to the token analyser instead.
@@ -271,7 +304,8 @@ class IcsfNavigationUITest {
             // button id, pane id
             {"icsfOrientTokenToggle", "icsfTokenPane"},
             {"icsfOrientBatchToggle", "icsfBatchPane"},
-            {"icsfOrientKeyWrapToggle", "icsfKeyWrapPane"}};
+            {"icsfOrientKeyWrapToggle", "icsfKeyWrapPane"},
+            {"icsfOrientCompareToggle", "icsfComparePane"}};
 
     private static ToggleButton headerButton(Parent root, String id) {
         Node node = findById(root, id);
@@ -344,7 +378,7 @@ class IcsfNavigationUITest {
                     assertTrue(accessible != null && !accessible.isBlank(), entry[0] + " has no accessible text");
                     buttons.add(button);
                 }
-                // Scene-graph order is the Tab order: token, batch, key wrap.
+                // Scene-graph order is the Tab order: token, batch, key wrap, compare.
                 java.util.List<Node> order = new java.util.ArrayList<>();
                 java.util.Deque<Node> stack = new java.util.ArrayDeque<>();
                 stack.push(fixture.root);

@@ -316,7 +316,7 @@ clear_reset: help_handleClear, help_handleReset -> input, origin
 @op_keys_icsf_batch icsf_batch.fxml
 analyze: help_handleAnalyze -> origin, reading, input, statistics, findings, inventory, report
 load: help_handleLoadFile, help_handleLoadSample -> input
-save: help_handleSaveText, help_handleSaveCsv -> include_detail, report, inventory
+save: help_handleSaveText, help_handleSaveCsv, help_handleSaveSnapshot -> include_detail, report, inventory
 filter: help_handleClearFilter -> filter, inventory, findings
 clear_reset: help_handleClear, help_handleReset -> input, origin
 .origin: icsfBatchOriginCombo
@@ -329,6 +329,20 @@ clear_reset: help_handleClear, help_handleReset -> input, origin
 .inventory: icsfBatchInventoryTable
 .report: icsfBatchReportArea
 # module-help:op_keys_icsf_batch end
+# module-help:op_keys_icsf_compare begin
+@op_keys_icsf_compare icsf_compare.fxml
+load: help_handleCompareLoadBefore, help_handleCompareLoadAfter, help_handleCompareBatchBefore, help_handleCompareBatchAfter -> before, after
+compare: help_handleCompareRun -> before, after, filter, table, detail, warnings
+save: help_handleCompareSaveText, help_handleCompareSaveCsv -> profile
+clear: help_handleCompareClear -> before, after, table
+.before: icsfCompareBeforeLabel
+.after: icsfCompareAfterLabel
+.profile: icsfCompareProfileCombo
+.filter: icsfCompareKindCombo
+.table: icsfCompareTable
+.detail: icsfCompareDetailArea
+.warnings: icsfCompareWarningsList
+# module-help:op_keys_icsf_compare end
 # module-help:op_keys_icsf_keywrap begin
 @op_keys_icsf_keywrap icsf_keywrap.fxml
 export: help_handleExport, help_handleClearExport -> export_key, export_kek, export_type, export_cv, export_variant, export_mode, export_rn, export_options, report

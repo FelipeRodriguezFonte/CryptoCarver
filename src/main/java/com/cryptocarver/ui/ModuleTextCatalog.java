@@ -130,6 +130,9 @@ public final class ModuleTextCatalog {
         map.put("Export / import in the lab", "icsf.nav.keywrap");
         map.put("Wrap and unwrap test keys. Not the read-only analysis, nor TR-31 / TR-34.", "icsf.nav.keywrapHelp");
         map.put("Export or import in the lab: wrap and unwrap test keys; not the read-only analysis, nor TR-31 or TR-34", "icsf.nav.keywrapAccessible");
+        map.put("Compare inventories", "icsf.nav.compare");
+        map.put("Compare two saved inventories to see what changed between them.", "icsf.nav.compareHelp");
+        map.put("Compare inventories: compare two saved inventory snapshots to see what was added, removed or changed", "icsf.nav.compareAccessible");
         map.put("Search:", "module.common.search");
         map.put("Import Metadata", "module.keys.importMetadata");
         map.put("Export Metadata", "module.keys.exportMetadata");
@@ -321,6 +324,7 @@ public final class ModuleTextCatalog {
         map.put("Load Example Batch", "icsf.batch.loadSample");
         map.put("Save Report (.txt)…", "icsf.batch.saveText");
         map.put("Save Inventory (.csv)…", "icsf.batch.saveCsv");
+        map.put("Save Snapshot (.json)…", "icsf.batch.saveSnapshot");
         map.put("Include the full per-token detail in the saved .txt (turn off for large batches: "
                 + "a whole CKDS runs to tens of megabytes)", "icsf.batch.includeDetail");
         map.put("Cancel", "icsf.batch.cancel");
@@ -349,6 +353,34 @@ public final class ModuleTextCatalog {
         map.put("This is the report without the per-token detail — exactly what the .txt carries "
                 + "when the detail box above is unchecked. With it checked, the saved file adds "
                 + "the full card for every token behind this.", "icsf.batch.reportScope");
+
+        // --- inventory comparison -------------------------------------------
+        map.put("⇄ ICSF / CCA Inventory Comparison", "icsf.compare.title");
+        map.put("Compares two saved inventory snapshots, before and after a change, and reports "
+                + "what was added, removed or changed. Entries are matched by their declared label "
+                + "only, never by token bytes or by how alike they look.", "icsf.compare.help");
+        map.put("The comparison checks that the report is coherent; it does not prove that the "
+                + "change is legitimate or that the inventory is complete. A snapshot holds "
+                + "inventory identifiers (labels) and verdict codes, never tokens.",
+                "icsf.compare.security");
+        map.put("Before", "icsf.compare.before");
+        map.put("After", "icsf.compare.after");
+        map.put("Load Snapshot…", "icsf.compare.load");
+        map.put("Use Current Batch", "icsf.compare.useBatch");
+        map.put("Nothing loaded.", "icsf.compare.empty");
+        map.put("Compare", "icsf.compare.run");
+        map.put("Save Comparison Report (.txt)…", "icsf.compare.saveText");
+        map.put("Save Comparison Result (.csv)…", "icsf.compare.saveCsv");
+        map.put("The shareable summary keeps counts only: no ids, no field values. It is not an "
+                + "anonymisation: your classification rules still apply. The local detail adds the "
+                + "ids and every verdict before and after.", "icsf.compare.profileHelp");
+        map.put("Category:", "icsf.compare.filter");
+        map.put("Category", "icsf.compare.colKind");
+        map.put("Id", "icsf.compare.colId");
+        map.put("Changed columns", "icsf.compare.colChanged");
+        map.put("Priority", "icsf.compare.colPriority");
+        map.put("Select a row to see what changed.", "icsf.compare.detailPrompt");
+        map.put("Warnings:", "icsf.compare.warnings");
 
         return map;
     }

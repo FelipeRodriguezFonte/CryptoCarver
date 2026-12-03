@@ -136,5 +136,7 @@ class IncludedPaneI18nUITest {
                 "Key Token Analyzer", "Analizador de key tokens", "Key token (hexadecimal)");
         assertTranslates("/fxml/icsf_batch.fxml",
                 "Batch Analysis", "Analisis en lote", "Filtro:");
+        assertTranslates("/fxml/icsf_compare.fxml",
+                "Inventory Comparison", "Comparacion de inventarios", "Cargar instantanea");
     }
 }
