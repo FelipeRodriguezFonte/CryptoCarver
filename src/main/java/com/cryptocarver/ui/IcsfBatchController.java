@@ -2,6 +2,7 @@ package com.cryptocarver.ui;
 
 import com.cryptocarver.crypto.icsf.BatchInputFormat;
 import com.cryptocarver.crypto.icsf.BatchItem;
+import com.cryptocarver.crypto.icsf.ExportProfile;
 import com.cryptocarver.crypto.icsf.FindingCode;
 import com.cryptocarver.crypto.icsf.IcsfBatchAnalyzer;
 import com.cryptocarver.crypto.icsf.IcsfBatchRenderer;
@@ -17,10 +18,15 @@ import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.SelectionMode;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
@@ -34,9 +40,17 @@ import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 
 import java.io.File;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
@@ -64,6 +78,14 @@ public final class IcsfBatchController {
     @FXML private ComboBox<BatchInputFormat> icsfBatchFormatCombo;
     @FXML private TextArea icsfBatchInputArea;
     @FXML private CheckBox icsfBatchDetailCheck;
+    @FXML private ComboBox<ExportProfile> icsfBatchProfileCombo;
+    @FXML private Button icsfBatchAnalyzeButton;
+    @FXML private Button icsfBatchSaveTextButton;
+    @FXML private Button icsfBatchSaveCsvButton;
+    @FXML private Button icsfBatchClearButton;
+    @FXML private Button icsfBatchResetButton;
+    @FXML private Button icsfBatchCancelButton;
+    @FXML private ProgressIndicator icsfBatchProgress;
     @FXML private Label icsfBatchFeedbackLabel;
     @FXML private TabPane icsfBatchTabs;
     @FXML private Tab icsfBatchInventoryTab;
@@ -91,12 +113,22 @@ public final class IcsfBatchController {
     private FilteredList<InventoryRow> filteredInventory;
 
     private IcsfBatchReport report;
+
+    /** Bumped on every start and cancel: a result from an older generation is discarded. */
+    private long generation;
+    private Task<?> activeTask;
+    private boolean activeIsAnalysis;
+    private ExecutorService worker;
+    private volatile boolean busy;
+    /** Asked before a file with full tokens is written; replaced by tests. */
+    private Supplier<Boolean> localDetailConfirmation = this::confirmLocalDetail;
     private StatusReporter statusReporter;
     private ModuleI18n.Binding i18nBinding;
 
     @FXML
     private void initialize() {
         setUpCombos();
+        setUpProfileCombo();
         setUpStatisticsTable();
         setUpFindingsTable();
         setUpInventoryTable();
@@ -128,6 +160,25 @@ public final class IcsfBatchController {
                 return BatchInputFormat.AUTO;
             }
         });
+    }
+
+    private void setUpProfileCombo() {
+        icsfBatchProfileCombo.setItems(FXCollections.observableArrayList(ExportProfile.values()));
+        icsfBatchProfileCombo.setValue(ExportProfile.SHAREABLE_SUMMARY);
+        icsfBatchProfileCombo.setConverter(new javafx.util.StringConverter<>() {
+            @Override public String toString(ExportProfile profile) {
+                if (profile == null) return "";
+                return profile == ExportProfile.SHAREABLE_SUMMARY
+                        ? t("icsf.batch.profileShareable", "Shareable summary (no tokens)")
+                        : t("icsf.batch.profileLocal", "Local detail (full tokens)");
+            }
+            @Override public ExportProfile fromString(String value) {
+                return ExportProfile.SHAREABLE_SUMMARY;
+            }
+        });
+        // The per-token detail only exists in the local profile.
+        icsfBatchDetailCheck.disableProperty().bind(
+                icsfBatchProfileCombo.valueProperty().isNotEqualTo(ExportProfile.LOCAL_DETAIL));
     }
 
     private void setUpStatisticsTable() {
@@ -219,6 +270,7 @@ public final class IcsfBatchController {
     // =====================================================================
     @FXML
     private void handleAnalyze() {
+        if (busy) return;
         String text = icsfBatchInputArea.getText();
         if (text == null || text.isBlank()) {
             feedback(t("icsf.batch.noInput", "Paste the key tokens to analyse first."), true);
@@ -229,15 +281,83 @@ public final class IcsfBatchController {
         BatchInputFormat format = icsfBatchFormatCombo.getValue() == null
                 ? BatchInputFormat.AUTO : icsfBatchFormatCombo.getValue();
 
-        report = IcsfBatchAnalyzer.analyse(text, format, origin);
-        showReport();
+        long run = ++generation;
+        Task<IcsfBatchReport> task = new Task<>() {
+            @Override protected IcsfBatchReport call() {
+                return IcsfBatchAnalyzer.analyse(text, format, origin);
+            }
+        };
+        task.setOnSucceeded(event -> {
+            if (run != generation || activeTask != task) return; // stale or cancelled
+            finishWork();
+            report = task.getValue();
+            showReport();
+            String message = t("icsf.batch.analysed",
+                    "{0} token(s) read: {1} analysed, {2} with errors, {3} finding code(s).",
+                    report.total(), report.analysed().size(), report.failed().size(),
+                    report.findings().size());
+            feedback(message, !report.failed().isEmpty());
+            if (statusReporter != null) statusReporter.updateStatus(message);
+        });
+        task.setOnFailed(event -> {
+            if (run != generation || activeTask != task) return;
+            finishWork();
+            feedback(t("icsf.batch.analyseFailed", "Could not analyse the batch: {0}",
+                    String.valueOf(task.getException().getMessage())), true);
+        });
+        startWork(task, true, t("icsf.batch.analysing", "Analysing batch..."));
+    }
 
-        String message = t("icsf.batch.analysed",
-                "{0} token(s) read: {1} analysed, {2} with errors, {3} finding code(s).",
-                report.total(), report.analysed().size(), report.failed().size(),
-                report.findings().size());
-        feedback(message, report.failed().isEmpty() ? false : true);
-        if (statusReporter != null) statusReporter.updateStatus(message);
+    @FXML
+    void handleCancel() {
+        Task<?> task = activeTask;
+        if (task == null) return;
+        boolean wasAnalysis = activeIsAnalysis;
+        generation++;            // whatever the task still produces is now stale
+        task.cancel(true);
+        finishWork();
+        // The analyser has no cancellation points, so its thread may run on to the end;
+        // abandon that thread rather than queue the next job behind it.
+        if (worker != null) { worker.shutdownNow(); worker = null; }
+        feedback(wasAnalysis ? t("icsf.batch.cancelled", "Analysis cancelled.")
+                : t("icsf.batch.saveCancelled", "Save cancelled."), false);
+    }
+
+    private void startWork(Task<?> task, boolean analysis, String message) {
+        activeTask = task;
+        activeIsAnalysis = analysis;
+        setBusy(true);
+        feedback(message, false);
+        if (worker == null) {
+            worker = Executors.newSingleThreadExecutor(runnable -> {
+                Thread thread = new Thread(runnable, "icsf-batch");
+                thread.setDaemon(true);
+                return thread;
+            });
+        }
+        worker.execute(task);
+    }
+
+    private void finishWork() {
+        activeTask = null;
+        setBusy(false);
+    }
+
+    private void setBusy(boolean working) {
+        busy = working;
+        for (Button button : new Button[]{icsfBatchAnalyzeButton, icsfBatchSaveTextButton,
+                icsfBatchSaveCsvButton, icsfBatchClearButton, icsfBatchResetButton}) {
+            if (button != null) button.setDisable(working);
+        }
+        if (icsfBatchProgress != null) {
+            icsfBatchProgress.setVisible(working);
+            icsfBatchProgress.setManaged(working);
+        }
+        if (icsfBatchCancelButton != null) {
+            icsfBatchCancelButton.setVisible(working);
+            icsfBatchCancelButton.setManaged(working);
+            icsfBatchCancelButton.setDisable(!working);
+        }
     }
 
     @FXML
@@ -269,53 +389,128 @@ public final class IcsfBatchController {
 
     @FXML
     private void handleSaveText() {
+        if (busy) return;
         if (report == null) {
             feedback(t("icsf.batch.nothingToSave", "Analyze a batch before saving."), true);
             return;
         }
+        ExportProfile profile = selectedProfile();
+        if (profile == ExportProfile.LOCAL_DETAIL && !localDetailConfirmation.get()) return;
         FileChooser chooser = new FileChooser();
         chooser.setTitle(t("icsf.batch.saveTextTitle", "Save the batch report"));
-        chooser.setInitialFileName("icsf-batch-report.txt");
+        chooser.setInitialFileName(profile == ExportProfile.SHAREABLE_SUMMARY
+                ? "icsf-batch-summary.txt" : "icsf-batch-detail.txt");
         chooser.getExtensionFilters().add(
                 new FileChooser.ExtensionFilter(t("icsf.file.text", "Text report"), "*.txt"));
         File target = chooser.showSaveDialog(window());
         if (target == null) return;
-        try {
-            boolean detail = icsfBatchDetailCheck.isSelected();
-            Files.writeString(target.toPath(), IcsfBatchRenderer.renderFull(report, detail,
-                    I18nService.getInstance().getLocale()), StandardCharsets.UTF_8);
-            // Say what the file contains, not just that it was written.
-            feedback(t("icsf.batch.savedText",
-                    "Report written to {0}. It carries the tokens in hexadecimal: handle it like the "
-                            + "dump they came from.", target.getName()), false);
-        } catch (Exception exception) {
-            feedback(t("icsf.batch.saveFailed", "Could not write the file: {0}",
-                    String.valueOf(exception.getMessage())), true);
-        }
+        export(target.toPath(), false, profile, icsfBatchDetailCheck.isSelected());
     }
 
     @FXML
     private void handleSaveCsv() {
+        if (busy) return;
         if (report == null) {
             feedback(t("icsf.batch.nothingToSave", "Analyze a batch before saving."), true);
             return;
         }
+        ExportProfile profile = selectedProfile();
+        if (profile == ExportProfile.LOCAL_DETAIL && !localDetailConfirmation.get()) return;
         FileChooser chooser = new FileChooser();
         chooser.setTitle(t("icsf.batch.saveCsvTitle", "Save the inventory"));
-        chooser.setInitialFileName("icsf-batch-inventory.csv");
+        chooser.setInitialFileName(profile == ExportProfile.SHAREABLE_SUMMARY
+                ? "icsf-batch-summary.csv" : "icsf-batch-detail.csv");
         chooser.getExtensionFilters().add(
                 new FileChooser.ExtensionFilter(t("icsf.file.csv", "CSV inventory"), "*.csv"));
         File target = chooser.showSaveDialog(window());
         if (target == null) return;
-        try {
-            // UTF-8 with a byte-order mark, so Excel opens it correctly on a double click.
-            Files.write(target.toPath(), IcsfBatchRenderer.toCsvBytes(report));
-            feedback(t("icsf.batch.savedCsv",
-                    "Inventory written to {0}. Every row carries its token in hexadecimal.",
-                    target.getName()), false);
-        } catch (Exception exception) {
+        export(target.toPath(), true, profile, false);
+    }
+
+    private ExportProfile selectedProfile() {
+        ExportProfile profile = icsfBatchProfileCombo.getValue();
+        return profile == null ? ExportProfile.SHAREABLE_SUMMARY : profile;
+    }
+
+    private boolean confirmLocalDetail() {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
+                t("icsf.batch.confirmLocalText", "The local detail file contains the complete key "
+                        + "tokens in hexadecimal. Handle it like the dump it came from and do not "
+                        + "share it. Save it anyway?"),
+                ButtonType.OK, ButtonType.CANCEL);
+        alert.setTitle(t("icsf.batch.confirmLocalTitle", "Save with full tokens"));
+        alert.setHeaderText(null);
+        if (window() != null) alert.initOwner(window());
+        return alert.showAndWait().filter(button -> button == ButtonType.OK).isPresent();
+    }
+
+    /**
+     * Renders and writes in the background. The inputs are captured here, on the FX
+     * thread, so the task never touches the scene graph or a report that may change.
+     */
+    void export(Path target, boolean csv, ExportProfile profile, boolean detail) {
+        if (busy || report == null) return;
+        IcsfBatchReport snapshot = report;
+        Locale locale = I18nService.getInstance().getLocale();
+        Task<Void> task = new Task<>() {
+            @Override protected Void call() throws IOException {
+                byte[] bytes = csv ? IcsfBatchRenderer.toCsvBytes(snapshot, profile)
+                        : IcsfBatchRenderer.renderFull(snapshot, detail, locale, profile)
+                                .getBytes(StandardCharsets.UTF_8);
+                if (isCancelled()) return null;
+                writeAtomically(target, bytes, this::isCancelled);
+                return null;
+            }
+        };
+        task.setOnSucceeded(event -> {
+            if (activeTask != task) return;
+            finishWork();
+            boolean shareable = profile == ExportProfile.SHAREABLE_SUMMARY;
+            String name = target.getFileName().toString();
+            // Say what the file contains, not just that it was written.
+            feedback(csv
+                    ? (shareable
+                        ? t("icsf.batch.savedCsvShareable", "Shareable inventory written to {0}. It "
+                                + "carries verdict columns only, with no token bytes or labels; your "
+                                + "classification rules still apply.", name)
+                        : t("icsf.batch.savedCsv", "Inventory written to {0}. Every row carries its "
+                                + "token in hexadecimal.", name))
+                    : (shareable
+                        ? t("icsf.batch.savedTextShareable", "Shareable summary written to {0}. It "
+                                + "carries no token bytes or labels, but it is not an anonymisation: "
+                                + "your classification rules still apply.", name)
+                        : t("icsf.batch.savedText", "Report written to {0}. It carries the tokens in "
+                                + "hexadecimal: handle it like the dump they came from.", name)),
+                    false);
+        });
+        task.setOnFailed(event -> {
+            if (activeTask != task) return;
+            finishWork();
             feedback(t("icsf.batch.saveFailed", "Could not write the file: {0}",
-                    String.valueOf(exception.getMessage())), true);
+                    String.valueOf(task.getException().getMessage())), true);
+        });
+        startWork(task, false, t("icsf.batch.saving", "Writing file..."));
+    }
+
+    /**
+     * Writes next to the target and moves into place, so an interrupted or failed write
+     * never leaves a partial file under the real name. The temporary file is always removed.
+     */
+    static void writeAtomically(Path target, byte[] bytes, Supplier<Boolean> cancelled)
+            throws IOException {
+        Path directory = target.toAbsolutePath().getParent();
+        Path temporary = Files.createTempFile(directory, ".icsf-batch-", ".tmp");
+        try {
+            Files.write(temporary, bytes);
+            if (cancelled.get() || Thread.currentThread().isInterrupted()) return;
+            try {
+                Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE,
+                        StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException unsupported) {
+                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(temporary);
         }
     }
 
@@ -326,6 +521,7 @@ public final class IcsfBatchController {
 
     @FXML
     private void handleClear() {
+        if (busy) return;
         icsfBatchInputArea.clear();
         icsfBatchReportArea.clear();
         icsfBatchFindingDetailArea.clear();
@@ -339,7 +535,9 @@ public final class IcsfBatchController {
 
     @FXML
     private void handleReset() {
+        if (busy) return;
         handleClear();
+        icsfBatchProfileCombo.setValue(ExportProfile.SHAREABLE_SUMMARY);
         icsfBatchOriginCombo.setValue(Origin.INFER);
         icsfBatchFormatCombo.setValue(BatchInputFormat.AUTO);
         icsfBatchDetailCheck.setSelected(true);
@@ -433,6 +631,9 @@ public final class IcsfBatchController {
         icsfBatchInventoryTable.setPlaceholder(new Label(
                 t("icsf.batch.noRows", "Analyze a batch to see its inventory.")));
 
+        ExportProfile profile = icsfBatchProfileCombo.getValue();
+        icsfBatchProfileCombo.setValue(null);
+        icsfBatchProfileCombo.setValue(profile);
         Origin origin = icsfBatchOriginCombo.getValue();
         icsfBatchOriginCombo.setValue(null);
         icsfBatchOriginCombo.setValue(origin);
@@ -466,6 +667,16 @@ public final class IcsfBatchController {
         }
         return arguments == null || arguments.length == 0
                 ? fallback : java.text.MessageFormat.format(fallback, arguments);
+    }
+
+    /** For tests: whether an analysis or an export is in flight. */
+    boolean isBusy() {
+        return busy;
+    }
+
+    /** For tests: replaces the confirmation shown before a full-token file is saved. */
+    void setLocalDetailConfirmation(Supplier<Boolean> confirmation) {
+        this.localDetailConfirmation = confirmation;
     }
 
     /** For tests: the inventory rows currently visible through the filter. */

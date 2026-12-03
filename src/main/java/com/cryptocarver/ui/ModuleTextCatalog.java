@@ -323,6 +323,11 @@ public final class ModuleTextCatalog {
         map.put("Save Inventory (.csv)…", "icsf.batch.saveCsv");
         map.put("Include the full per-token detail in the saved .txt (turn off for large batches: "
                 + "a whole CKDS runs to tens of megabytes)", "icsf.batch.includeDetail");
+        map.put("Cancel", "icsf.batch.cancel");
+        map.put("Export profile:", "icsf.batch.profile");
+        map.put("The shareable summary keeps counts and verdict columns only: no token bytes, "
+                + "labels, Control Vectors, TVVs or MKVPs. It is not an anonymisation: your "
+                + "classification rules still apply.", "icsf.batch.profileHelp");
         map.put("Statistics", "icsf.batch.tabStatistics");
         map.put("Findings", "icsf.batch.tabFindings");
         map.put("Inventory", "icsf.batch.tabInventory");
