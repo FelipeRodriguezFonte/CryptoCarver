@@ -190,10 +190,10 @@ public final class ThalesKeyBlockOperations {
         ALGORITHMS.put('T', "3-DES");
 
         MODES_OF_USE.put('B', "both encrypt and decrypt");
-        MODES_OF_USE.put('C', "MAC calculate, both generate and verify");
+        MODES_OF_USE.put('C', "both generate and verify");
         MODES_OF_USE.put('D', "decrypt only");
         MODES_OF_USE.put('E', "encrypt only");
-        MODES_OF_USE.put('G', "MAC generate only");
+        MODES_OF_USE.put('G', "generate only");
         MODES_OF_USE.put('N', "no special restrictions");
         MODES_OF_USE.put('S', "signature generation only");
         MODES_OF_USE.put('V', "verify only");
@@ -316,6 +316,20 @@ public final class ThalesKeyBlockOperations {
             rules[i] = new UsageRule(algorithms.charAt(i), Set.copyOf(modeSet));
         }
         return rules;
+    }
+
+    /**
+     * The mode of use read against the key usage: G, C and V mean MAC, PIN or card-verification operations
+     * depending on the key, so a PIN verification key never reads as a MAC key. Text only.
+     */
+    static String modeOfUseDescription(String code, KeyUsage usage, char mode) {
+        String ansi = usage != null && usage.ansiEquivalent() != null ? usage.ansiEquivalent()
+                : code != null && code.matches("6[1-5]") ? "M0" : code;
+        if (mode == 'G' || mode == 'C' || mode == 'V') {
+            String contextual = TR31Operations.getModeOfUseDescription(ansi, mode);
+            if (!contextual.equals(TR31Operations.getModeOfUseDescription(mode))) return contextual;
+        }
+        return MODES_OF_USE.getOrDefault(mode, "unknown");
     }
 
     private static void usage(String code, String ansi, String description, UsageRule[]... ruleGroups) {
@@ -821,7 +835,7 @@ public final class ThalesKeyBlockOperations {
         report.append("  algorithm         : ").append(header.algorithm()).append(" — ")
                 .append(ALGORITHMS.getOrDefault(header.algorithm(), "unknown")).append('\n');
         report.append("  mode of use       : ").append(header.modeOfUse()).append(" — ")
-                .append(MODES_OF_USE.getOrDefault(header.modeOfUse(), "unknown")).append('\n');
+                .append(modeOfUseDescription(header.keyUsage(), usage, header.modeOfUse())).append('\n');
         report.append("  key version       : ").append(header.keyVersionNumber());
         if (header.isComponent()) {
             report.append(" — component ").append(header.componentNumber());

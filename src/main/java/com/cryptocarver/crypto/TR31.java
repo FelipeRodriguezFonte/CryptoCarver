@@ -71,8 +71,9 @@ public class TR31 {
      * Logs or warns for legacy but permitted combinations.
      */
     public static void validateMatrix(char version, char algorithm, String usage, char mode, char exportability) {
-        // Asymmetric modes on symmetric algorithms
-        if ((algorithm == 'T' || algorithm == 'A' || algorithm == 'D') && (mode == 'S' || mode == 'V')) {
+        // Signature-only mode on symmetric algorithms. 'V' (verify only) is NOT asymmetric: it is the normal mode
+        // of a MAC (M*), PIN verification (V*) or card verification (C0) key that may only verify.
+        if ((algorithm == 'T' || algorithm == 'A' || algorithm == 'D') && mode == 'S') {
             throw new IllegalArgumentException("Impossible combination: Symmetric algorithm (" + algorithm + ") cannot use asymmetric signature mode (" + mode + ")");
         }
         // Symmetric modes on asymmetric algorithms

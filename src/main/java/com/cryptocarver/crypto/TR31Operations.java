@@ -446,19 +446,27 @@ public class TR31Operations {
 
     /**
      * Mode-of-use description read in the context of the key usage: G/C/V mean MAC operations for MAC keys
-     * (M0–M8) and PIN operations for PIN verification keys (V0–V5); other usages get the generic text.
-     * Text only: compatibility between usage and mode is validated elsewhere.
+     * (M0–M8), PIN operations for PIN verification keys (V0–V5) and card verification values for C0;
+     * other usages get the generic text. Text only: compatibility between usage and mode is validated elsewhere.
      */
     public static String getModeOfUseDescription(String usage, char mode) {
+        if (usage != null && usage.matches("M[0-8]")) {
+            switch (mode) {
+                case 'G': return "MAC generate only";
+                case 'C': return "MAC generate and verify";
+                case 'V': return "MAC verify only";
+                default: break;
+            }
+        }
         String subject = usage == null ? null
-                : usage.matches("M[0-8]") ? "MAC"
                 : usage.matches("V[0-5]") ? "PIN"
+                : usage.equals("C0") ? "Card verification value"
                 : null;
         if (subject != null) {
             switch (mode) {
-                case 'G': return subject.equals("PIN") ? "PIN generation only" : "MAC generate only";
-                case 'C': return subject.equals("PIN") ? "PIN generation and verification" : "MAC generate and verify";
-                case 'V': return subject.equals("PIN") ? "PIN verification only" : "MAC verify only";
+                case 'G': return subject + " generation only";
+                case 'C': return subject + " generation and verification";
+                case 'V': return subject + " verification only";
                 default: break;
             }
         }
