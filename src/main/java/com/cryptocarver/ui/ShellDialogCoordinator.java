@@ -79,9 +79,15 @@ final class ShellDialogCoordinator {
                 "CryptoCarver Keyboard Shortcuts", contentBox, ButtonType.OK);
     }
 
-    void showAbout() {
+    private static String text(String key, String fallback) {
+        java.util.ResourceBundle bundle = com.cryptocarver.service.I18nService.getInstance().getBundle();
+        return bundle != null && bundle.containsKey(key) ? bundle.getString(key) : fallback;
+    }
+
+    void showAbout(Consumer<String> statusUpdater) {
+        String versionLine = com.cryptocarver.model.BuildInfo.technicalVersionLine();
         Node content = new Label("A comprehensive tool for cryptographic operations.\n\n" +
-                "Version: 1.0.0\n" +
+                "Version: " + versionLine + "\n" +
                 "Author: Felipe Rodríguez Fonte\n" +
                 "Contact: felipe.rodriguez.fonte@gmail.com\n\n" +
                 "Features:\n" +
@@ -90,8 +96,16 @@ final class ShellDialogCoordinator {
                 "- Payments (EMV, PIN, CVV)\n" +
                 "- JOSE (JWT, JWE, JWK)\n" +
                 "- ASN.1 Analysis");
-        dialogs.show(Alert.AlertType.INFORMATION, ownerProvider.get(), "About CryptoCarver",
-                "CryptoCarver", content, ButtonType.OK);
+        ButtonType copyVersion = new ButtonType(text("about.copyVersion", "Copy technical version"),
+                ButtonBar.ButtonData.LEFT);
+        Optional<ButtonType> selected = dialogs.show(Alert.AlertType.INFORMATION, ownerProvider.get(),
+                "About CryptoCarver", "CryptoCarver", content, copyVersion, ButtonType.OK);
+        if (selected.filter(copyVersion::equals).isPresent()) {
+            ClipboardContent clipboardContent = new ClipboardContent();
+            clipboardContent.putString(versionLine);
+            Clipboard.getSystemClipboard().setContent(clipboardContent);
+            statusUpdater.accept(text("about.versionCopied", "Technical version copied to clipboard"));
+        }
     }
 
     void showDiagnostics(Supplier<String> displaySummaryProvider, Consumer<String> statusUpdater) {

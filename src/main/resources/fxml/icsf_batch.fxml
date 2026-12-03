@@ -38,14 +38,24 @@
                   styleClass="monospace-field"/>
 
         <FlowPane prefWrapLength="900" hgap="8" vgap="4" styleClass="responsive-action-bar">
-            <Button id="help_handleAnalyze" text="Analyze batch" onAction="#handleAnalyze" styleClass="action-button-primary"/>
+            <Button fx:id="icsfBatchAnalyzeButton" id="help_handleAnalyze" text="Analyze batch" onAction="#handleAnalyze" styleClass="action-button-primary"/>
             <Button id="help_handleLoadFile" text="Load File…" onAction="#handleLoadFile" styleClass="secondary-button"/>
             <Button id="help_handleLoadSample" text="Load Example Batch" onAction="#handleLoadSample" styleClass="secondary-button"/>
-            <Button id="help_handleSaveText" text="Save Report (.txt)…" onAction="#handleSaveText" styleClass="secondary-button"/>
-            <Button id="help_handleSaveCsv" text="Save Inventory (.csv)…" onAction="#handleSaveCsv" styleClass="secondary-button"/>
-            <Button id="help_handleClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
-            <Button id="help_handleReset" text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
+            <Button fx:id="icsfBatchSaveTextButton" id="help_handleSaveText" text="Save Report (.txt)…" onAction="#handleSaveText" styleClass="secondary-button"/>
+            <Button fx:id="icsfBatchSaveCsvButton" id="help_handleSaveCsv" text="Save Inventory (.csv)…" onAction="#handleSaveCsv" styleClass="secondary-button"/>
+            <Button fx:id="icsfBatchClearButton" id="help_handleClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
+            <Button fx:id="icsfBatchResetButton" id="help_handleReset" text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
+            <ProgressIndicator fx:id="icsfBatchProgress" progress="-1" prefWidth="22" prefHeight="22"
+                               visible="false" managed="false"/>
+            <Button fx:id="icsfBatchCancelButton" id="help_handleCancel" text="Cancel" onAction="#handleCancel"
+                    visible="false" managed="false" disable="true" styleClass="secondary-button"/>
         </FlowPane>
+        <HBox spacing="8" alignment="CENTER_LEFT">
+            <Label text="Export profile:"/>
+            <ComboBox fx:id="icsfBatchProfileCombo" prefWidth="320" styleClass="form-field"/>
+        </HBox>
+        <Label text="The shareable summary keeps counts and verdict columns only: no token bytes, labels, Control Vectors, TVVs or MKVPs. It is not an anonymisation: your classification rules still apply."
+               wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
         <CheckBox fx:id="icsfBatchDetailCheck" selected="true"
                   text="Include the full per-token detail in the saved .txt (turn off for large batches: a whole CKDS runs to tens of megabytes)" wrapText="true" minHeight="-Infinity"/>
 

@@ -2376,7 +2376,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
 
     @FXML
     private void handleAbout() {
-        shellDialogCoordinator.showAbout();
+        shellDialogCoordinator.showAbout(this::updateStatus);
     }
 
     /**

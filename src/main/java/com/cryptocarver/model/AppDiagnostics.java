@@ -9,6 +9,11 @@ import java.time.format.DateTimeFormatter;
 public final class AppDiagnostics {
     private AppDiagnostics() { }
 
+    /** Single-line build identity, the same text the About dialog and the CLI show. */
+    public static String technicalVersionLine() {
+        return BuildInfo.technicalVersionLine();
+    }
+
     public static String report() {
         return report(null);
     }
@@ -25,6 +30,8 @@ public final class AppDiagnostics {
         report.append("Generated: ").append(DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(ZonedDateTime.now())).append('\n');
         append(report, "Application", BuildInfo.name());
         append(report, "Application version", BuildInfo.version());
+        append(report, "Build commit", BuildInfo.commit() + (BuildInfo.dirty() ? " (dirty)" : ""));
+        append(report, "Technical version", BuildInfo.technicalVersionLine());
         append(report, "Release channel", BuildInfo.channel());
         append(report, "Build Java release", BuildInfo.javaRelease());
         append(report, "Java", System.getProperty("java.version"));

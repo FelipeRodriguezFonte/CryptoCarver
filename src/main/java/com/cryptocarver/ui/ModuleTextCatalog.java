@@ -120,6 +120,16 @@ public final class ModuleTextCatalog {
     public static Map<String, String> keys() {
         Map<String, String> map = common();
         map.put("🎛 Key Lab", "module.keys.keyLab");
+        map.put("ICSF / CCA: what do you need to do?", "icsf.nav.title");
+        map.put("Inspect a token", "icsf.nav.token");
+        map.put("Read one key token and see its fields (read-only).", "icsf.nav.tokenHelp");
+        map.put("Inspect a token: read one key token and see its fields, read-only", "icsf.nav.tokenAccessible");
+        map.put("Audit an inventory", "icsf.nav.batch");
+        map.put("Analyse a batch of tokens for statistics and findings.", "icsf.nav.batchHelp");
+        map.put("Audit an inventory: analyse a batch of tokens for statistics and findings", "icsf.nav.batchAccessible");
+        map.put("Export / import in the lab", "icsf.nav.keywrap");
+        map.put("Wrap and unwrap test keys. Not the read-only analysis, nor TR-31 / TR-34.", "icsf.nav.keywrapHelp");
+        map.put("Export or import in the lab: wrap and unwrap test keys; not the read-only analysis, nor TR-31 or TR-34", "icsf.nav.keywrapAccessible");
         map.put("Search:", "module.common.search");
         map.put("Import Metadata", "module.keys.importMetadata");
         map.put("Export Metadata", "module.keys.exportMetadata");
@@ -266,6 +276,8 @@ public final class ModuleTextCatalog {
                 + "inside the cryptographic coprocessor, under its master key. Reports saved from "
                 + "here do carry the token in full in hexadecimal, so handle them with the same "
                 + "care as the dump they came from.", "icsf.token.security");
+        map.put("⚠ Saved reports carry the token in full in hexadecimal: handle them like the dump they came from.",
+                "icsf.token.saveWarning");
         map.put("Provenance:", "icsf.token.provenance");
         map.put("Input format:", "icsf.token.inputFormat");
         map.put("Provenance is not derivable from the bytes, so it is declared, not detected. It "
@@ -311,6 +323,11 @@ public final class ModuleTextCatalog {
         map.put("Save Inventory (.csv)…", "icsf.batch.saveCsv");
         map.put("Include the full per-token detail in the saved .txt (turn off for large batches: "
                 + "a whole CKDS runs to tens of megabytes)", "icsf.batch.includeDetail");
+        map.put("Cancel", "icsf.batch.cancel");
+        map.put("Export profile:", "icsf.batch.profile");
+        map.put("The shareable summary keeps counts and verdict columns only: no token bytes, "
+                + "labels, Control Vectors, TVVs or MKVPs. It is not an anonymisation: your "
+                + "classification rules still apply.", "icsf.batch.profileHelp");
         map.put("Statistics", "icsf.batch.tabStatistics");
         map.put("Findings", "icsf.batch.tabFindings");
         map.put("Inventory", "icsf.batch.tabInventory");
@@ -906,7 +923,7 @@ public final class ModuleTextCatalog {
         map.put("Apply to Payload", "module.jose.applyPayload");
         map.put("Payload (JSON):", "module.jose.payloadJson");
         map.put("Generate Signed JWT", "module.jose.generateSigned");
-        map.put("Validate & Decode JWT", "module.jose.validateJwt");
+        map.put("Decode / Validate JWT", "module.jose.validateJwt");
         map.put("JWT Token:", "module.jose.jwtToken");
         map.put("Verification Key:", "module.jose.verificationKey");
         map.put("Advanced Validation Settings", "module.jose.advancedValidation");

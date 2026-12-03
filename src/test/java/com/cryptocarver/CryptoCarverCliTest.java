@@ -19,7 +19,7 @@ class CryptoCarverCliTest {
     @Test void versionUsesTheCentralBuildMetadata() {
         StringWriter output = new StringWriter();
         assertEquals(0, CryptoCarverCli.run(new String[] { "--version" }, new PrintWriter(output), new PrintWriter(new StringWriter())));
-        assertEquals("CryptoCarver CLI version " + BuildInfo.version(), output.toString().trim());
+        assertEquals(BuildInfo.technicalVersionLine(), output.toString().trim());
     }
 
     @Test void producesKnownSha256InHumanAndJsonForms() {

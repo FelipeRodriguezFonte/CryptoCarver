@@ -36,7 +36,15 @@ if %errorlevel% neq 0 (
     echo Error: Maven 3.8 or newer was not found in PATH.
     goto :error
 )
-call mvn clean package -DskipTests
+REM Build identity from the git CLI, which understands linked worktrees; the
+REM git-commit-id plugin would record the main checkout's HEAD from a worktree.
+set "GIT_BUILD_ARGS="
+set "GIT_COMMIT="
+set "GIT_DIRTY=false"
+for /f "delims=" %%c in ('git rev-parse --short^=8 HEAD 2^>nul') do set "GIT_COMMIT=%%c"
+for /f "delims=" %%d in ('git status --porcelain --untracked-files^=no 2^>nul') do set "GIT_DIRTY=true"
+if defined GIT_COMMIT set "GIT_BUILD_ARGS=-Dmaven.gitcommitid.skip=true -Dgit.commit.id.abbrev=%GIT_COMMIT% -Dgit.dirty=%GIT_DIRTY%"
+call mvn clean package -DskipTests %GIT_BUILD_ARGS%
 if %errorlevel% neq 0 (
     echo Error: Maven build failed.
     goto :error
