@@ -312,6 +312,41 @@ class KeysSplitCharacterizationUITest {
         }
     }
 
+    @Test
+    void tr31ImportResultFillsTheTabInsteadOfLeavingItBlank() throws Exception {
+        String kbpk = "1111111111111111222222222222222233333333333333334444444444444444";
+        String block = "D0144V0TG00S0000EA3E8282521A485E04253732E0F8B4160866811DE116135C0628172FA600EA6C4C715D8B5EC"
+                + "1583253A58B153E30E128799DD3493CB14EE9EE171DE59D26C633";
+        fx(() -> {
+            javafx.scene.Node field = root.lookup("#tr31KbpkImportField");
+            javafx.scene.Node node = field;
+            while (!(node instanceof javafx.scene.control.TabPane)) node = node.getParent();
+            javafx.scene.control.TabPane tabs = (javafx.scene.control.TabPane) node;
+            tabs.getSelectionModel().select(1);
+            text("tr31KbpkImportField", kbpk);
+            text("tr31KeyBlockField", block);
+            keys.handleTR31Import();
+            root.applyCss();
+            root.layout();
+        });
+        fx(() -> {
+            root.applyCss();
+            root.layout();
+            javafx.scene.control.TextArea result = (javafx.scene.control.TextArea) root.lookup("#tr31ImportResultArea");
+            assertTrue(result.isVisible() && result.isManaged(), "the unwrap report is shown");
+            assertTrue(result.getText().contains("PIN generation only"), result.getText());
+            javafx.scene.layout.Region tab = (javafx.scene.layout.Region) result.getParent();
+            double gap = tab.getHeight() - tab.getPadding().getBottom() - result.getBoundsInParent().getMaxY();
+            assertTrue(result.getHeight() >= 300, "result area height " + result.getHeight());
+            assertTrue(gap <= 2, "blank space left under the result: " + gap);
+            OperationResult published = snapshot();
+            assertEquals(144, published.getInput().length, "the key block is the input");
+            assertEquals(16, published.getOutput().length, "the unwrapped key is the output");
+            assertTrue(published.getDetails().stream().anyMatch(detail -> "Algorithm".equals(detail.name())
+                    && "Triple DES".equals(detail.value())), String.valueOf(published.getDetails()));
+        });
+    }
+
     private void configureTr31(int vector) {
         text("tr31KbpkExportField", Tr31TestVectors.protectionKeys[vector]);
         text("tr31KeyToWrapField", Tr31TestVectors.keys[vector]);

@@ -553,7 +553,7 @@
                                     <Button id="help_handleTR31Reset" text="Reset Defaults" onAction="#handleTR31Reset" styleClass="secondary-button"/>
                                 </HBox>
 
-                                <TextArea styleClass="ux-inline-ea21460dc9" fx:id="tr31ExportResultArea" prefHeight="120" editable="false" wrapText="true"
+                                <TextArea styleClass="ux-inline-ea21460dc9" fx:id="tr31ExportResultArea" prefHeight="220" minHeight="140" VBox.vgrow="ALWAYS" editable="false" wrapText="true"
                                           promptText="Export results will appear here..."/>
                             </VBox>
                         </Tab>
@@ -580,7 +580,7 @@
                                             styleClass="action-button,ux-inline-ba9ea6419e" HBox.hgrow="ALWAYS"/>
                                 </HBox>
 
-                                <TextArea styleClass="ux-inline-ea21460dc9" fx:id="tr31ImportResultArea" prefHeight="120" editable="false" wrapText="true"
+                                <TextArea styleClass="ux-inline-ea21460dc9" fx:id="tr31ImportResultArea" prefHeight="320" minHeight="200" VBox.vgrow="ALWAYS" editable="false" wrapText="true"
                                           promptText="Import results will appear here..."
                                           managed="false" visible="false"/>
                             </VBox>

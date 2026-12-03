@@ -233,11 +233,23 @@ final class Tr31Coordinator {
             updateStatus(t("module.keys.tr31.status.unwrapped"));
 
             if (reporter.get() != null) {
+                // The summary card reads input, output and the Algorithm detail: without them it showed
+                // "Algorithm: N/A" and "0B / 0B" for a successful unwrap.
+                String keyBlock = view.tr31KeyBlockField().getText() == null ? "" : view.tr31KeyBlockField().getText().strip();
+                char mode = header.modeOfUse.charAt(0);
                 reporter.get().publish(com.cryptocarver.model.OperationResult.forOperation("Unwrap Key - " + TR31Operations.getKeyUsageDescription(header.keyUsage))
+                    .input(keyBlock.getBytes(StandardCharsets.UTF_8))
+                    .output(DataConverter.hexToBytes(unwrappedKey), com.cryptocarver.model.OperationDetail.Classification.SECRET)
                     .details(java.util.List.of(
-                        new com.cryptocarver.model.OperationDetail("Input Parameters", "Version " + header.versionId, com.cryptocarver.model.OperationDetail.Classification.SECRET, false, null),
-                        new com.cryptocarver.model.OperationDetail("Output", "Key Length: " + (unwrappedKey.length() / 2) + " bytes", com.cryptocarver.model.OperationDetail.Classification.SECRET, false, null)
+                        com.cryptocarver.model.OperationDetail.publicDetail("Algorithm",
+                                TR31Operations.getAlgorithmDescription(header.algorithm.charAt(0))),
+                        com.cryptocarver.model.OperationDetail.publicDetail("Version", header.versionId),
+                        com.cryptocarver.model.OperationDetail.publicDetail("Usage", header.keyUsage),
+                        com.cryptocarver.model.OperationDetail.publicDetail("Mode of Use", header.modeOfUse + " ("
+                                + TR31Operations.getModeOfUseDescription(header.keyUsage, mode) + ")"),
+                        com.cryptocarver.model.OperationDetail.publicDetail("Key Length", (unwrappedKey.length() / 2) + " bytes")
                     ))
+                    .status("TR-31 key unwrapped successfully")
                     .build());
             }
 
