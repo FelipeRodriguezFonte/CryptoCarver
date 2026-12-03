@@ -38,3 +38,16 @@ find_java() {
     fi
     if [ -n "${JAVA_HOME:-}" ]; then export JAVA_HOME; export PATH="$JAVA_HOME/bin:$PATH"; fi
 }
+
+# Build identity read with the git CLI, which understands linked worktrees. The
+# git-commit-id plugin resolves a worktree to the main checkout's HEAD, so a
+# package built from a worktree would otherwise record the wrong commit.
+# Fills GIT_BUILD_ARGS (empty outside a git checkout: the plugin then decides).
+git_build_args() {
+    GIT_BUILD_ARGS=()
+    local commit dirty=false
+    commit="$(git rev-parse --short=8 HEAD 2>/dev/null)" || return 0
+    [ -n "$commit" ] || return 0
+    if [ -n "$(git status --porcelain --untracked-files=no 2>/dev/null)" ]; then dirty=true; fi
+    GIT_BUILD_ARGS=(-Dmaven.gitcommitid.skip=true "-Dgit.commit.id.abbrev=$commit" "-Dgit.dirty=$dirty")
+}

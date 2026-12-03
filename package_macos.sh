@@ -31,7 +31,8 @@ MAIN_JAR="target/cryptocarver-${APP_VERSION}.jar"
 echo "Warning: This script performs a clean build. Do not run it concurrently with an active development instance."
 echo "[1/3] Building project with Maven..."
 if [ "${PACKAGE_SKIP_BUILD:-false}" != true ]; then
-    "$MAVEN_BIN" clean package -DskipTests
+    git_build_args
+    "$MAVEN_BIN" clean package -DskipTests ${GIT_BUILD_ARGS[@]+"${GIT_BUILD_ARGS[@]}"}
 fi
 
 if [ ! -f "$MAIN_JAR" ]; then

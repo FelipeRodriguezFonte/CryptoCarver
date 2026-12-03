@@ -389,4 +389,18 @@ class ThalesKeyBlockOperationsTest {
                 () -> ThalesKeyBlockOperations.parse("S0007"));
         assertTrue(thrown.getMessage().contains("16 characters"), thrown.getMessage());
     }
+
+    @org.junit.jupiter.api.Test
+    void modeOfUseIsReadAgainstTheKeyUsage() {
+        org.junit.jupiter.api.Assertions.assertEquals("PIN generation only",
+                ThalesKeyBlockOperations.modeOfUseDescription("V0", null, 'G'));
+        org.junit.jupiter.api.Assertions.assertEquals("MAC generate only",
+                ThalesKeyBlockOperations.modeOfUseDescription("M3", null, 'G'));
+        org.junit.jupiter.api.Assertions.assertEquals("MAC generate and verify",
+                ThalesKeyBlockOperations.modeOfUseDescription("61", null, 'C'));
+        org.junit.jupiter.api.Assertions.assertEquals("both encrypt and decrypt",
+                ThalesKeyBlockOperations.modeOfUseDescription("72", null, 'B'));
+        org.junit.jupiter.api.Assertions.assertEquals("generate only",
+                ThalesKeyBlockOperations.modeOfUseDescription("K0", null, 'G'));
+    }
 }

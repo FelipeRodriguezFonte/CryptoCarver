@@ -153,16 +153,22 @@ V2     Card Verification Key                Other card verification
 - **H**: HMAC - Variable (HMAC key)
 
 ### Modes of Use
-- **E**: Encrypt only
-- **D**: Decrypt only
-- **B**: Both encrypt and decrypt
-- **G**: Generate only (e.g., MAC generation only)
-- **V**: Verify only (e.g., MAC verification only)
+Mode-of-use identifiers are generic; their meaning depends on the key usage
+(for example, G on a MAC key means "MAC generate only", on a V0–V5 PIN
+verification key "PIN generation only"). Reports use the contextual text
+from `TR31Operations.getModeOfUseDescription(usage, mode)`.
+
+- **B**: Both encrypt and decrypt / wrap and unwrap
 - **C**: Both generate and verify
-- **S**: Signature generation only
-- **V**: Signature verification only
+- **D**: Decrypt / unwrap only
+- **E**: Encrypt / wrap only
+- **G**: Generate only
 - **N**: No special restrictions
+- **S**: Signature only
+- **T**: Both sign and decrypt (legacy compatibility in CryptoCarver)
+- **V**: Verify only
 - **X**: Key derivation
+- **Y**: Create key variants
 
 ---
 

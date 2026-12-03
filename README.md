@@ -52,7 +52,9 @@ La aplicación no está firmada: la primera vez ábrela con **clic derecho → A
 línea con versión, commit corto, canal, sistema y Java; el informe de
 diagnóstico incluye también el commit. El commit se toma de git al compilar; si
 no hay `.git` (p. ej. un tarball) aparece `unknown`. El sufijo `-dirty` indica
-cambios sin confirmar, pero no se detecta en worktrees de git.
+cambios sin confirmar. Los scripts `package_*` y `scripts/build-release.sh` leen
+commit y estado con el CLI de git, que entiende los worktrees; un `mvn package`
+directo desde un worktree registra el commit del checkout principal.
 
 ## Desarrollo
 

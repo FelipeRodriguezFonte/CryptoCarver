@@ -178,5 +178,55 @@ class TR31OperationsTest {
 
         // Valid combination
         TR31.validateMatrix('D', 'A', "M3", 'G', 'E');
+
+        // 'V' (verify only) is a symmetric mode for MAC, PIN verification and card verification keys
+        for (String usage : new String[]{"M0", "M3", "M6", "V0", "V1", "V2", "C0"}) {
+            TR31.validateMatrix('D', 'T', usage, 'V', 'S');
+            TR31.validateMatrix('D', 'A', usage, 'V', 'S');
+            TR31.validateMatrix('B', 'T', usage, 'V', 'S');
+        }
+        // 'S' stays impossible on a symmetric algorithm
+        assertThrows(IllegalArgumentException.class, () -> TR31.validateMatrix('D', 'A', "M3", 'S', 'E'));
+    }
+
+    @Test
+    void verifyOnlyPinAndMacKeysRoundTrip() throws Exception {
+        String kbpk = "1111111111111111222222222222222233333333333333334444444444444444";
+        String key = "CB04A4CE4FA81CA73DBA2C6129C22345";
+        for (String usage : new String[]{"V0", "M3", "C0"}) {
+            String block = TR31Operations.wrapKey(kbpk, key, usage, 'D', 'T', 'V', 'S');
+            String header = TR31Operations.parseHeader(block);
+            assertTrue(!header.contains("ERROR"), usage + " V block reported an error: " + header);
+        }
+    }
+
+    @Test
+    void modeLabelsNeverNameTheWrongKeyFamily() {
+        for (String usage : TR31Operations.KEY_USAGES.keySet()) {
+            for (char mode : TR31Operations.MODES.keySet()) {
+                String text = TR31Operations.getModeOfUseDescription(usage, mode);
+                if (!usage.matches("M[0-8]")) {
+                    assertTrue(!text.contains("MAC"), usage + "/" + mode + " -> " + text);
+                }
+                if (!usage.matches("V[0-5]")) {
+                    assertTrue(!text.contains("PIN"), usage + "/" + mode + " -> " + text);
+                }
+            }
+        }
+    }
+
+    @Test
+    void modeOfUseDescriptionIsGenericWithoutUsageAndContextualWithIt() {
+        assertEquals("Generate only", TR31Operations.getModeOfUseDescription('G'));
+        assertEquals("Verify only", TR31Operations.getModeOfUseDescription('V'));
+        assertEquals("PIN generation only", TR31Operations.getModeOfUseDescription("V0", 'G'));
+        assertEquals("PIN verification only", TR31Operations.getModeOfUseDescription("V2", 'V'));
+        assertEquals("MAC generate only", TR31Operations.getModeOfUseDescription("M0", 'G'));
+        assertEquals("MAC generate and verify", TR31Operations.getModeOfUseDescription("M8", 'C'));
+        assertEquals("Encrypt/decrypt, wrap/unwrap", TR31Operations.getModeOfUseDescription("P0", 'B'));
+        assertEquals("Card verification value generation only", TR31Operations.getModeOfUseDescription("C0", 'G'));
+        assertEquals("Generate only", TR31Operations.getModeOfUseDescription("D0", 'G'));
+        assertTrue(TR31Operations.parseHeaderJson("D0144V0TG00S0000" + "0".repeat(128))
+                .contains("\"modeDescription\":\"PIN generation only\""));
     }
 }
