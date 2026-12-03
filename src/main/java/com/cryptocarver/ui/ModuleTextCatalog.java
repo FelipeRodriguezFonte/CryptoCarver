@@ -923,7 +923,7 @@ public final class ModuleTextCatalog {
         map.put("Apply to Payload", "module.jose.applyPayload");
         map.put("Payload (JSON):", "module.jose.payloadJson");
         map.put("Generate Signed JWT", "module.jose.generateSigned");
-        map.put("Validate & Decode JWT", "module.jose.validateJwt");
+        map.put("Decode / Validate JWT", "module.jose.validateJwt");
         map.put("JWT Token:", "module.jose.jwtToken");
         map.put("Verification Key:", "module.jose.verificationKey");
         map.put("Advanced Validation Settings", "module.jose.advancedValidation");

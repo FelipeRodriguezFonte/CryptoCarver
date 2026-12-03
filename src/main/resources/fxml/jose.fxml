@@ -139,7 +139,7 @@
                 </TitledPane>
 
                 <!-- VALIDATE PANE -->
-                <TitledPane text="Validate &amp; Decode JWT">
+                <TitledPane text="Decode / Validate JWT">
                     <VBox spacing="12" styleClass="module-pane-content">
                         <Label text="JWT Token:" styleClass="form-label"/>
                         <TextArea fx:id="jwtValidateTokenArea" promptText="Paste JWT here..." prefRowCount="3" styleClass="monospace-field" wrapText="true"/>

@@ -452,6 +452,7 @@ public class JOSEController implements Initializable {
     @FXML private TextField jwkKeyOpsField;
     @FXML private Label jwkUseLabel, jwkKeyOpsLabel;
     @FXML private Button jwkInspectMetadataBtn;
+    @FXML private Button jwtDecodeButton;
 @FXML
     private TextArea jwePublicKeyArea;
 @FXML private TextArea detachedPayloadArea, detachedTokenArea, detachedSigningKeyArea, detachedVerificationKeyArea;
