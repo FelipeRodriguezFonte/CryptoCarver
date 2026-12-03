@@ -42,4 +42,34 @@ class Tr31LogicTest {
         assertTrue(result.report().contains("TRANSLATED MODULE.KEYS.TR31.HEADERWARNINGS"));
         assertTrue(result.report().contains("KS ("));
     }
+
+    private static final String PIN_KBPK = "1111111111111111222222222222222233333333333333334444444444444444";
+    private static final String V0_GENERATE_BLOCK = "D0144V0TG00S0000EA3E8282521A485E04253732E0F8B4160866811DE116135C0628172FA600EA6C4C715D8B5EC1583253A58B153E30E128799DD3493CB14EE9EE171DE59D26C633";
+
+    private static String modeLine(String report) {
+        return report.lines().filter(line -> line.startsWith("Mode of Use:")).findFirst().orElseThrow();
+    }
+
+    @Test
+    void importOfPinVerificationKeyDescribesGenerateOnlyAsPinNotMac() throws Exception {
+        var result = Tr31Logic.importBlock(PIN_KBPK, V0_GENERATE_BLOCK);
+        String line = modeLine(result.report());
+        assertEquals("Mode of Use:       G (PIN generation only)", line);
+        assertFalse(line.contains("MAC"));
+        assertTrue(result.report().contains("Key Usage:         V0 (PIN Verification Key (other))"));
+
+        String parsed = modeLine(Tr31Logic.parseHeader(V0_GENERATE_BLOCK, key -> key).report());
+        assertFalse(parsed.contains("MAC"));
+    }
+
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+            "M3 - Retail MAC, G, MAC generate only",
+            "V0 - PIN verification, C, PIN generation and verification",
+            "P0 - PIN encryption, B, 'Encrypt/decrypt, wrap/unwrap'"
+    })
+    void exportReportDescribesModeOfUseInTheContextOfTheKeyUsage(String usage, String mode, String expected) throws Exception {
+        var result = Tr31Logic.export(PIN_KBPK, "00112233445566778899AABBCCDDEEFF", "D", usage, "A", mode, "E", "", key -> key);
+        assertEquals("Mode of Use:       " + mode + " (" + expected + ")", modeLine(result.report()));
+    }
 }

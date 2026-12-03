@@ -179,4 +179,18 @@ class TR31OperationsTest {
         // Valid combination
         TR31.validateMatrix('D', 'A', "M3", 'G', 'E');
     }
+
+    @Test
+    void modeOfUseDescriptionIsGenericWithoutUsageAndContextualWithIt() {
+        assertEquals("Generate only", TR31Operations.getModeOfUseDescription('G'));
+        assertEquals("Verify only", TR31Operations.getModeOfUseDescription('V'));
+        assertEquals("PIN generation only", TR31Operations.getModeOfUseDescription("V0", 'G'));
+        assertEquals("PIN verification only", TR31Operations.getModeOfUseDescription("V2", 'V'));
+        assertEquals("MAC generate only", TR31Operations.getModeOfUseDescription("M0", 'G'));
+        assertEquals("MAC generate and verify", TR31Operations.getModeOfUseDescription("M8", 'C'));
+        assertEquals("Encrypt/decrypt, wrap/unwrap", TR31Operations.getModeOfUseDescription("P0", 'B'));
+        assertEquals("Generate only", TR31Operations.getModeOfUseDescription("C0", 'G'));
+        assertTrue(TR31Operations.parseHeaderJson("D0144V0TG00S0000" + "0".repeat(128))
+                .contains("\"modeDescription\":\"PIN generation only\""));
+    }
 }

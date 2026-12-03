@@ -40,11 +40,15 @@ public class TR31Operations {
     /** ANSI X9.143:2021 §§6.3.2–6.3.5 tables 3–6; cross-checked against OpenEMV tr31. */
     public static final java.util.Map<Character, String> ALGORITHMS = java.util.Map.of(
             'A', "AES", 'D', "DES", 'E', "Elliptic Curve", 'H', "HMAC", 'R', "RSA", 'S', "DSA", 'T', "Triple DES");
+    /**
+     * ANSI X9.143 mode-of-use identifiers. They are generic: what "generate" or "verify" means depends on the
+     * key usage, so reports should call {@link #getModeOfUseDescription(String, char)} when the usage is known.
+     */
     public static final java.util.Map<Character, String> MODES = java.util.Map.ofEntries(
-            java.util.Map.entry('B', "Encrypt/decrypt"), java.util.Map.entry('C', "MAC generate/verify"),
-            java.util.Map.entry('D', "Decrypt only"), java.util.Map.entry('E', "Encrypt only"),
-            java.util.Map.entry('G', "MAC generate only"), java.util.Map.entry('N', "No special restrictions"),
-            java.util.Map.entry('S', "Signature only"), java.util.Map.entry('V', "MAC verify only"),
+            java.util.Map.entry('B', "Encrypt/decrypt, wrap/unwrap"), java.util.Map.entry('C', "Generate and verify"),
+            java.util.Map.entry('D', "Decrypt/unwrap only"), java.util.Map.entry('E', "Encrypt/wrap only"),
+            java.util.Map.entry('G', "Generate only"), java.util.Map.entry('N', "No special restrictions"),
+            java.util.Map.entry('S', "Signature only"), java.util.Map.entry('V', "Verify only"),
             java.util.Map.entry('X', "Key derivation"), java.util.Map.entry('Y', "Create key variants"));
     public static final java.util.Map<Character, String> EXPORTABILITY = java.util.Map.of(
             'E', "Exportable in trusted key blocks", 'N', "Not exportable", 'S', "Sensitive");
@@ -407,7 +411,7 @@ public class TR31Operations {
             result.put("algorithm", header.algorithm);
             result.put("algorithmDescription", getAlgorithmDescription(header.algorithm.charAt(0)));
             result.put("mode", header.modeOfUse);
-            result.put("modeDescription", getModeOfUseDescription(header.modeOfUse.charAt(0)));
+            result.put("modeDescription", getModeOfUseDescription(header.keyUsage, header.modeOfUse.charAt(0)));
             result.put("exportability", header.exportability);
             result.put("exportabilityDescription", getExportabilityDescription(header.exportability.charAt(0)));
             result.put("optionalBlocks", blocks);
@@ -438,6 +442,27 @@ public class TR31Operations {
     public static String getModeOfUseDescription(char mode) {
         // T is retained as an existing compatibility value used by historical inputs.
         return MODES.getOrDefault(mode, mode == 'T' ? "Both Sign & Key Transport" : String.valueOf(mode));
+    }
+
+    /**
+     * Mode-of-use description read in the context of the key usage: G/C/V mean MAC operations for MAC keys
+     * (M0–M8) and PIN operations for PIN verification keys (V0–V5); other usages get the generic text.
+     * Text only: compatibility between usage and mode is validated elsewhere.
+     */
+    public static String getModeOfUseDescription(String usage, char mode) {
+        String subject = usage == null ? null
+                : usage.matches("M[0-8]") ? "MAC"
+                : usage.matches("V[0-5]") ? "PIN"
+                : null;
+        if (subject != null) {
+            switch (mode) {
+                case 'G': return subject.equals("PIN") ? "PIN generation only" : "MAC generate only";
+                case 'C': return subject.equals("PIN") ? "PIN generation and verification" : "MAC generate and verify";
+                case 'V': return subject.equals("PIN") ? "PIN verification only" : "MAC verify only";
+                default: break;
+            }
+        }
+        return getModeOfUseDescription(mode);
     }
 
     /**

@@ -58,7 +58,7 @@ final class Tr31Logic {
         result.append(" (").append(TR31Operations.getAlgorithmDescription(header.algorithm.charAt(0)))
                 .append(")\n");
         result.append("Mode of Use:       ").append(header.modeOfUse);
-        result.append(" (").append(TR31Operations.getModeOfUseDescription(header.modeOfUse.charAt(0)))
+        result.append(" (").append(TR31Operations.getModeOfUseDescription(header.keyUsage, header.modeOfUse.charAt(0)))
                 .append(")\n");
         result.append("Key Version:       ").append(header.keyVersionNumber).append("\n");
         result.append("Exportability:     ").append(header.exportability);
@@ -126,7 +126,7 @@ final class Tr31Logic {
         result.append(" (").append(TR31Operations.getAlgorithmDescription(header.algorithm.charAt(0)))
                 .append(")\n");
         result.append("Mode of Use:       ").append(header.modeOfUse);
-        result.append(" (").append(TR31Operations.getModeOfUseDescription(header.modeOfUse.charAt(0)))
+        result.append(" (").append(TR31Operations.getModeOfUseDescription(header.keyUsage, header.modeOfUse.charAt(0)))
                 .append(")\n");
         result.append("Key Version:       ").append(header.keyVersionNumber).append("\n");
         result.append("Exportability:     ").append(header.exportability).append("\n");
@@ -171,7 +171,7 @@ final class Tr31Logic {
         result.append(" (").append(TR31Operations.getAlgorithmDescription(header.algorithm.charAt(0)))
                 .append(")\n");
         result.append("Mode of Use:       ").append(header.modeOfUse);
-        result.append(" (").append(TR31Operations.getModeOfUseDescription(header.modeOfUse.charAt(0)))
+        result.append(" (").append(TR31Operations.getModeOfUseDescription(header.keyUsage, header.modeOfUse.charAt(0)))
                 .append(")\n");
         result.append("Key Version:       ").append(header.keyVersionNumber).append("\n");
         result.append("Exportability:     ").append(header.exportability).append(" (")
