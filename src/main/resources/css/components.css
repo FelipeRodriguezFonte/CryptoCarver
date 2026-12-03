@@ -3172,3 +3172,22 @@
     -fx-base: -cc-bg-surface-raised;
     -fx-control-inner-background: -cc-bg-surface;
 }
+
+/* ICSF / CCA orientation header: the button of the open pane stays marked, with a heavier
+   border as well as colour so the state does not rest on colour alone. */
+.icsf-orientation-title {
+    -fx-font-weight: bold;
+}
+
+.icsf-orientation-button {
+    -fx-max-width: infinity;
+    -fx-alignment: center-left;
+}
+
+.icsf-orientation-button:selected {
+    -fx-background-color: -cc-alpha-02;
+    -fx-border-color: -cc-accent;
+    -fx-border-width: 2px;
+    -fx-border-radius: 4px;
+    -fx-font-weight: bold;
+}
