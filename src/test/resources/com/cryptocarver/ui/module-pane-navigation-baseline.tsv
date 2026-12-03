@@ -82,15 +82,15 @@ EN	Hashing	GENERIC	Hashing	🔐 Hashing	Utilities > Hashing
 EN	Host Command Bank	PAYMENTS	Host Command Bank	🖥  Host Command Bank	Payment Cryptography >  Host Command Bank > Host Command Bank
 EN	IBM 3624	PAYMENTS	PIN Generation	🔑 PIN Generation (IBM 3624)	Payment Cryptography > PIN Generation > IBM 3624
 EN	ICSF / CCA Batch Analysis	KEYS_SYMMETRIC	ICSF / CCA Batch Analysis	🖥 ICSF / CCA Batch Analysis	Symmetric Keys > ICSF / CCA Batch Analysis
-EN	ICSF / CCA Inventory Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	🖥 ICSF / CCA Inventory Comparison	Symmetric Keys > ICSF / CCA Inventory Comparison
+EN	ICSF / CCA Inventory Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	⇄ ICSF / CCA Inventory Comparison	Symmetric Keys > ICSF / CCA Inventory Comparison
 EN	ICSF / CCA Key Export / Import	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 ICSF / CCA Key Export / Import	Symmetric Keys > ICSF / CCA Key Export / Import
 EN	ICSF / CCA Key Token Analyzer	KEYS_SYMMETRIC	ICSF / CCA Key Token Analyzer	🖥 ICSF / CCA Key Token Analyzer	Symmetric Keys > ICSF / CCA Key Token Analyzer
 EN	ICSF Batch	KEYS_SYMMETRIC	ICSF / CCA Batch Analysis	🖥 ICSF / CCA Batch Analysis	Symmetric Keys > ICSF / CCA Batch Analysis > ICSF Batch
 EN	ICSF Batch Analysis	KEYS_SYMMETRIC	ICSF / CCA Batch Analysis	🖥 ICSF / CCA Batch Analysis	Symmetric Keys > ICSF / CCA Batch Analysis > ICSF Batch Analysis
-EN	ICSF Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	🖥 ICSF / CCA Inventory Comparison	Symmetric Keys > ICSF / CCA Inventory Comparison > ICSF Comparison
+EN	ICSF Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	⇄ ICSF / CCA Inventory Comparison	Symmetric Keys > ICSF / CCA Inventory Comparison > ICSF Comparison
 EN	ICSF Export	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 ICSF / CCA Key Export / Import	Symmetric Keys > ICSF / CCA Key Export / Import > ICSF Export
 EN	ICSF Import	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 ICSF / CCA Key Export / Import	Symmetric Keys > ICSF / CCA Key Export / Import > ICSF Import
-EN	ICSF Inventory Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	🖥 ICSF / CCA Inventory Comparison	Symmetric Keys > ICSF / CCA Inventory Comparison > ICSF Inventory Comparison
+EN	ICSF Inventory Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	⇄ ICSF / CCA Inventory Comparison	Symmetric Keys > ICSF / CCA Inventory Comparison > ICSF Inventory Comparison
 EN	ICSF Key Export	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 ICSF / CCA Key Export / Import	Symmetric Keys > ICSF / CCA Key Export / Import > ICSF Key Export
 EN	ICSF Key Import	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 ICSF / CCA Key Export / Import	Symmetric Keys > ICSF / CCA Key Export / Import > ICSF Key Import
 EN	ICSF Key Token	KEYS_SYMMETRIC	ICSF / CCA Key Token Analyzer	🖥 ICSF / CCA Key Token Analyzer	Symmetric Keys > ICSF / CCA Key Token Analyzer > ICSF Key Token
@@ -274,15 +274,15 @@ ES	Hashing	GENERIC	Hashing	🔐 Hashing	Utilidades > Hashing
 ES	Host Command Bank	PAYMENTS	Host Command Bank	🖥 Banco de comandos host	Criptografía de pagos >  Host Command Bank > Host Command Bank
 ES	IBM 3624	PAYMENTS	PIN Generation	🔑 Generación de PIN (IBM 3624)	Criptografía de pagos > PIN Generation > IBM 3624
 ES	ICSF / CCA Batch Analysis	KEYS_SYMMETRIC	ICSF / CCA Batch Analysis	🖥 Analisis en lote ICSF / CCA	Claves simétricas > ICSF / CCA Batch Analysis
-ES	ICSF / CCA Inventory Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	🖥 Comparacion de inventarios ICSF / CCA	Claves simétricas > ICSF / CCA Inventory Comparison
+ES	ICSF / CCA Inventory Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	⇄ Comparacion de inventarios ICSF / CCA	Claves simétricas > ICSF / CCA Inventory Comparison
 ES	ICSF / CCA Key Export / Import	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 ICSF / CCA Key Export / Import	Claves simétricas > ICSF / CCA Key Export / Import
 ES	ICSF / CCA Key Token Analyzer	KEYS_SYMMETRIC	ICSF / CCA Key Token Analyzer	🖥 Analizador de key tokens ICSF / CCA	Claves simétricas > ICSF / CCA Key Token Analyzer
 ES	ICSF Batch	KEYS_SYMMETRIC	ICSF / CCA Batch Analysis	🖥 Analisis en lote ICSF / CCA	Claves simétricas > ICSF / CCA Batch Analysis > ICSF Batch
 ES	ICSF Batch Analysis	KEYS_SYMMETRIC	ICSF / CCA Batch Analysis	🖥 Analisis en lote ICSF / CCA	Claves simétricas > ICSF / CCA Batch Analysis > ICSF Batch Analysis
-ES	ICSF Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	🖥 Comparacion de inventarios ICSF / CCA	Claves simétricas > ICSF / CCA Inventory Comparison > ICSF Comparison
+ES	ICSF Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	⇄ Comparacion de inventarios ICSF / CCA	Claves simétricas > ICSF / CCA Inventory Comparison > ICSF Comparison
 ES	ICSF Export	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 ICSF / CCA Key Export / Import	Claves simétricas > ICSF / CCA Key Export / Import > ICSF Export
 ES	ICSF Import	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 ICSF / CCA Key Export / Import	Claves simétricas > ICSF / CCA Key Export / Import > ICSF Import
-ES	ICSF Inventory Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	🖥 Comparacion de inventarios ICSF / CCA	Claves simétricas > ICSF / CCA Inventory Comparison > ICSF Inventory Comparison
+ES	ICSF Inventory Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	⇄ Comparacion de inventarios ICSF / CCA	Claves simétricas > ICSF / CCA Inventory Comparison > ICSF Inventory Comparison
 ES	ICSF Key Export	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 ICSF / CCA Key Export / Import	Claves simétricas > ICSF / CCA Key Export / Import > ICSF Key Export
 ES	ICSF Key Import	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 ICSF / CCA Key Export / Import	Claves simétricas > ICSF / CCA Key Export / Import > ICSF Key Import
 ES	ICSF Key Token	KEYS_SYMMETRIC	ICSF / CCA Key Token Analyzer	🖥 Analizador de key tokens ICSF / CCA	Claves simétricas > ICSF / CCA Key Token Analyzer > ICSF Key Token

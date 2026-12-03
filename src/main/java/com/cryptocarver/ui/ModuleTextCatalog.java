@@ -355,7 +355,7 @@ public final class ModuleTextCatalog {
                 + "the full card for every token behind this.", "icsf.batch.reportScope");
 
         // --- inventory comparison -------------------------------------------
-        map.put("🖥 ICSF / CCA Inventory Comparison", "icsf.compare.title");
+        map.put("⇄ ICSF / CCA Inventory Comparison", "icsf.compare.title");
         map.put("Compares two saved inventory snapshots, before and after a change, and reports "
                 + "what was added, removed or changed. Entries are matched by their declared label "
                 + "only, never by token bytes or by how alike they look.", "icsf.compare.help");

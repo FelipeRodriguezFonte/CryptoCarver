@@ -5,7 +5,7 @@
 
 <TitledPane fx:id="icsfComparePane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.cryptocarver.ui.IcsfInventoryCompareController"
-            text="🖥 ICSF / CCA Inventory Comparison" expanded="false" styleClass="icsf-pane">
+            text="⇄ ICSF / CCA Inventory Comparison" expanded="false" styleClass="icsf-pane">
     <VBox fx:id="icsfCompareRoot" spacing="10" styleClass="module-pane-content">
 
         <Label text="Compares two saved inventory snapshots, before and after a change, and reports what was added, removed or changed. Entries are matched by their declared label only, never by token bytes or by how alike they look."
