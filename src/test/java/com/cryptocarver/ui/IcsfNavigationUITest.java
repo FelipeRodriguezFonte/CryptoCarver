@@ -269,9 +269,9 @@ class IcsfNavigationUITest {
 
     private static final String[][] HEADER = {
             // button id, pane id
-            {"icsfOrientTokenButton", "icsfTokenPane"},
-            {"icsfOrientBatchButton", "icsfBatchPane"},
-            {"icsfOrientKeyWrapButton", "icsfKeyWrapPane"}};
+            {"icsfOrientTokenToggle", "icsfTokenPane"},
+            {"icsfOrientBatchToggle", "icsfBatchPane"},
+            {"icsfOrientKeyWrapToggle", "icsfKeyWrapPane"}};
 
     private static ToggleButton headerButton(Parent root, String id) {
         Node node = findById(root, id);
@@ -323,8 +323,8 @@ class IcsfNavigationUITest {
         try {
             fixture.navigate("ICSF / CCA Batch Analysis");
             onFxThread(() -> {
-                assertTrue(headerButton(fixture.root, "icsfOrientBatchButton").isSelected());
-                assertFalse(headerButton(fixture.root, "icsfOrientTokenButton").isSelected());
+                assertTrue(headerButton(fixture.root, "icsfOrientBatchToggle").isSelected());
+                assertFalse(headerButton(fixture.root, "icsfOrientTokenToggle").isSelected());
             });
         } finally {
             fixture.close();
@@ -358,16 +358,16 @@ class IcsfNavigationUITest {
                 }
                 assertTrue(order.equals(buttons), "header buttons are not in logical order");
 
-                headerButton(fixture.root, "icsfOrientBatchButton").requestFocus();
-                press(headerButton(fixture.root, "icsfOrientBatchButton"), javafx.scene.input.KeyCode.SPACE);
+                headerButton(fixture.root, "icsfOrientBatchToggle").requestFocus();
+                press(headerButton(fixture.root, "icsfOrientBatchToggle"), javafx.scene.input.KeyCode.SPACE);
                 assertTrue(pane(fixture.root, "icsfBatchPane").isExpanded(), "Space did not open the batch pane");
-                headerButton(fixture.root, "icsfOrientKeyWrapButton").requestFocus();
-                press(headerButton(fixture.root, "icsfOrientKeyWrapButton"), javafx.scene.input.KeyCode.SPACE);
+                headerButton(fixture.root, "icsfOrientKeyWrapToggle").requestFocus();
+                press(headerButton(fixture.root, "icsfOrientKeyWrapToggle"), javafx.scene.input.KeyCode.SPACE);
                 assertTrue(pane(fixture.root, "icsfKeyWrapPane").isExpanded(), "Space did not open the key wrap pane");
-                headerButton(fixture.root, "icsfOrientTokenButton").requestFocus();
-                press(headerButton(fixture.root, "icsfOrientTokenButton"), javafx.scene.input.KeyCode.ENTER);
+                headerButton(fixture.root, "icsfOrientTokenToggle").requestFocus();
+                press(headerButton(fixture.root, "icsfOrientTokenToggle"), javafx.scene.input.KeyCode.ENTER);
                 assertTrue(pane(fixture.root, "icsfTokenPane").isExpanded()
-                        || headerButton(fixture.root, "icsfOrientTokenButton").isSelected(),
+                        || headerButton(fixture.root, "icsfOrientTokenToggle").isSelected(),
                         "Enter did not activate the token button");
             });
         } finally {
@@ -382,14 +382,14 @@ class IcsfNavigationUITest {
         try {
             onFxThread(() -> i18n.setPreference(com.cryptocarver.model.LanguagePreference.ES));
             settle();
-            String es = headerButtonText(fixture, "icsfOrientTokenButton");
-            String esAccessible = headerButton(fixture.root, "icsfOrientTokenButton").getAccessibleText();
+            String es = headerButtonText(fixture, "icsfOrientTokenToggle");
+            String esAccessible = headerButton(fixture.root, "icsfOrientTokenToggle").getAccessibleText();
             onFxThread(() -> i18n.setPreference(com.cryptocarver.model.LanguagePreference.EN));
             settle();
-            String en = headerButtonText(fixture, "icsfOrientTokenButton");
+            String en = headerButtonText(fixture, "icsfOrientTokenToggle");
             assertTrue(!es.equals(en), "header text did not change with the language: " + es);
             assertTrue(en.equals("Inspect a token"), en);
-            assertTrue(!esAccessible.equals(headerButton(fixture.root, "icsfOrientTokenButton").getAccessibleText()));
+            assertTrue(!esAccessible.equals(headerButton(fixture.root, "icsfOrientTokenToggle").getAccessibleText()));
         } finally {
             onFxThread(() -> i18n.setPreference(com.cryptocarver.model.LanguagePreference.EN));
             fixture.close();

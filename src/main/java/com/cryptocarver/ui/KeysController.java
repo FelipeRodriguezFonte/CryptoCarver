@@ -263,9 +263,10 @@ public class KeysController {
     @FXML private IcsfBatchController icsfBatchPaneController;
     @FXML private TitledPane icsfKeyWrapPane;
     @FXML private IcsfKeyWrapController icsfKeyWrapPaneController;
-    @FXML private javafx.scene.control.ToggleButton icsfOrientTokenButton;
-    @FXML private javafx.scene.control.ToggleButton icsfOrientBatchButton;
-    @FXML private javafx.scene.control.ToggleButton icsfOrientKeyWrapButton;
+    @FXML private javafx.scene.control.ToggleGroup icsfOrientationGroup;
+    @FXML private javafx.scene.control.ToggleButton icsfOrientTokenToggle;
+    @FXML private javafx.scene.control.ToggleButton icsfOrientBatchToggle;
+    @FXML private javafx.scene.control.ToggleButton icsfOrientKeyWrapToggle;
     private ModuleI18n.Binding moduleI18n;
 
     @FXML private VBox symmetricKeysContainer;
@@ -647,9 +648,9 @@ public class KeysController {
 
     /** Keeps the orientation header's selected button in step with whichever ICSF pane is open. */
     private void initializeIcsfOrientation() {
-        bindOrientation(icsfOrientTokenButton, icsfTokenPane);
-        bindOrientation(icsfOrientBatchButton, icsfBatchPane);
-        bindOrientation(icsfOrientKeyWrapButton, icsfKeyWrapPane);
+        bindOrientation(icsfOrientTokenToggle, icsfTokenPane);
+        bindOrientation(icsfOrientBatchToggle, icsfBatchPane);
+        bindOrientation(icsfOrientKeyWrapToggle, icsfKeyWrapPane);
     }
 
     private static void bindOrientation(javafx.scene.control.ToggleButton button, TitledPane pane) {
@@ -677,15 +678,15 @@ public class KeysController {
     }
 
     @FXML private void handleIcsfOrientToken() {
-        navigateToIcsf("ICSF / CCA Key Token Analyzer", icsfOrientTokenButton, icsfTokenPane);
+        navigateToIcsf("ICSF / CCA Key Token Analyzer", icsfOrientTokenToggle, icsfTokenPane);
     }
 
     @FXML private void handleIcsfOrientBatch() {
-        navigateToIcsf("ICSF / CCA Batch Analysis", icsfOrientBatchButton, icsfBatchPane);
+        navigateToIcsf("ICSF / CCA Batch Analysis", icsfOrientBatchToggle, icsfBatchPane);
     }
 
     @FXML private void handleIcsfOrientKeyWrap() {
-        navigateToIcsf("ICSF / CCA Key Export / Import", icsfOrientKeyWrapButton, icsfKeyWrapPane);
+        navigateToIcsf("ICSF / CCA Key Export / Import", icsfOrientKeyWrapToggle, icsfKeyWrapPane);
     }
 
     public TitledPane expandAsymmetricPane(String paneName) {
