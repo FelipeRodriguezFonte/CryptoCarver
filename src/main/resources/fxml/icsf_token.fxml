@@ -52,6 +52,9 @@
             <Button id="help_handleSamplePkaRsa" text="PKA RSA 2048" onAction="#handleSamplePkaRsa" styleClass="secondary-button"/>
         </FlowPane>
 
+        <Label fx:id="icsfTokenSaveWarningLabel" visible="false" managed="false"
+               text="⚠ Saved reports carry the token in full in hexadecimal: handle them like the dump they came from."
+               wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
         <Label fx:id="icsfTokenFeedbackLabel" text="Ready" wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
 
         <Label styleClass="ux-inline-689e8d50bc" text="Summary card:"/>

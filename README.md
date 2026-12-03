@@ -46,6 +46,16 @@ Necesitas `jpackage`, incluido en JDK 17+, y las herramientas de macOS `sips` e
 `iconutil` si no hay un icono ICNS. Cada arquitectura se empaqueta en su propio Mac.
 La aplicación no está firmada: la primera vez ábrela con **clic derecho → Abrir**.
 
+## Identificar la compilación
+
+`Acerca de` → **Copiar versión técnica** (o `--version` en la CLI) da una sola
+línea con versión, commit corto, canal, sistema y Java; el informe de
+diagnóstico incluye también el commit. El commit se toma de git al compilar; si
+no hay `.git` (p. ej. un tarball) aparece `unknown`. El sufijo `-dirty` indica
+cambios sin confirmar. Los scripts `package_*` y `scripts/build-release.sh` leen
+commit y estado con el CLI de git, que entiende los worktrees; un `mvn package`
+directo desde un worktree registra el commit del checkout principal.
+
 ## Desarrollo
 
 Los tests JavaFX permanecen activados por defecto en `mvn test` y requieren una

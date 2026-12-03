@@ -263,6 +263,10 @@ public class KeysController {
     @FXML private IcsfBatchController icsfBatchPaneController;
     @FXML private TitledPane icsfKeyWrapPane;
     @FXML private IcsfKeyWrapController icsfKeyWrapPaneController;
+    @FXML private javafx.scene.control.ToggleGroup icsfOrientationGroup;
+    @FXML private javafx.scene.control.ToggleButton icsfOrientTokenToggle;
+    @FXML private javafx.scene.control.ToggleButton icsfOrientBatchToggle;
+    @FXML private javafx.scene.control.ToggleButton icsfOrientKeyWrapToggle;
     private ModuleI18n.Binding moduleI18n;
 
     @FXML private VBox symmetricKeysContainer;
@@ -548,6 +552,7 @@ public class KeysController {
     @FXML
     private void initialize() {
         moduleI18n = ModuleI18n.bind(keysRoot, ModuleTextCatalog.keys());
+        initializeIcsfOrientation();
         initializeRsaKexControls();
         initializeThalesControls();
         initializeAtalla();
@@ -641,6 +646,49 @@ public class KeysController {
         return expanded;
     }
 
+    /** Keeps the orientation header's selected button in step with whichever ICSF pane is open. */
+    private void initializeIcsfOrientation() {
+        bindOrientation(icsfOrientTokenToggle, icsfTokenPane);
+        bindOrientation(icsfOrientBatchToggle, icsfBatchPane);
+        bindOrientation(icsfOrientKeyWrapToggle, icsfKeyWrapPane);
+    }
+
+    private static void bindOrientation(javafx.scene.control.ToggleButton button, TitledPane pane) {
+        if (button == null || pane == null) return;
+        button.setSelected(pane.isExpanded());
+        // JavaFX buttons answer to Space only; the header promises Enter as well.
+        button.addEventHandler(javafx.scene.input.KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == javafx.scene.input.KeyCode.ENTER) {
+                button.fire();
+                event.consume();
+            }
+        });
+        pane.expandedProperty().addListener((obs, was, expanded) -> button.setSelected(expanded));
+    }
+
+    /** Header buttons take exactly the route of the operation tree and the search box. */
+    private void navigateToIcsf(String canonicalName, javafx.scene.control.ToggleButton button, TitledPane pane) {
+        if (mainController instanceof ModernMainController modern) {
+            modern.navigateToModule(canonicalName);
+        } else {
+            expandSymmetricPane(canonicalName);
+        }
+        // A click on an already-selected toggle would clear it; the pane is open, so keep it marked.
+        if (button != null && pane != null) button.setSelected(pane.isExpanded());
+    }
+
+    @FXML private void handleIcsfOrientToken() {
+        navigateToIcsf("ICSF / CCA Key Token Analyzer", icsfOrientTokenToggle, icsfTokenPane);
+    }
+
+    @FXML private void handleIcsfOrientBatch() {
+        navigateToIcsf("ICSF / CCA Batch Analysis", icsfOrientBatchToggle, icsfBatchPane);
+    }
+
+    @FXML private void handleIcsfOrientKeyWrap() {
+        navigateToIcsf("ICSF / CCA Key Export / Import", icsfOrientKeyWrapToggle, icsfKeyWrapPane);
+    }
+
     public TitledPane expandAsymmetricPane(String paneName) {
         return expandPane(asymmetricKeysContainer, paneName);
     }
@@ -656,16 +704,35 @@ public class KeysController {
 
     private void collapseIncludedPanes(TitledPane except) {
         for (TitledPane pane : includedSymmetricPanes()) {
-            pane.setExpanded(pane == except);
+            setExpandedAtOnce(pane, pane == except);
         }
     }
 
     private TitledPane openIncludedPane(TitledPane pane) {
         if (pane == null) return null;
         Accordion accordion = accordionOf(symmetricKeysContainer);
-        if (accordion != null) accordion.setExpandedPane(null);
+        if (accordion != null && accordion.getExpandedPane() != null) {
+            TitledPane open = accordion.getExpandedPane();
+            boolean animated = open.isAnimated();
+            open.setAnimated(false);
+            accordion.setExpandedPane(null);
+            open.setAnimated(animated);
+        }
         collapseIncludedPanes(pane);
         return pane;
+    }
+
+    /**
+     * Opens or closes without the slide animation. The navigator scrolls to the opened pane in
+     * the next pulse; a pane still sliding open or shut would change the layout afterwards and
+     * leave the target out of view.
+     */
+    private static void setExpandedAtOnce(TitledPane pane, boolean expanded) {
+        if (pane.isExpanded() == expanded) return;
+        boolean animated = pane.isAnimated();
+        pane.setAnimated(false);
+        pane.setExpanded(expanded);
+        pane.setAnimated(animated);
     }
 
     private Accordion accordionOf(VBox section) {

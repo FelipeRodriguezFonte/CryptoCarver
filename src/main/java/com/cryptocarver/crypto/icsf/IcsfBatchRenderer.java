@@ -23,6 +23,17 @@ public final class IcsfBatchRenderer {
             InventoryColumn.WRAPPING, InventoryColumn.EXPORTABLE, InventoryColumn.TVV,
             InventoryColumn.FINDINGS);
 
+    /**
+     * The only inventory columns a shareable export carries. LABEL (free identifier), BYTES,
+     * CONTROL_VECTOR, TVV and MKVP are deliberately absent.
+     */
+    static final List<InventoryColumn> SHAREABLE_COLUMNS = List.of(
+            InventoryColumn.INDEX, InventoryColumn.STATUS, InventoryColumn.FAMILY,
+            InventoryColumn.SCOPE, InventoryColumn.ALGORITHM, InventoryColumn.KEY_TYPE,
+            InventoryColumn.KEY_LENGTH, InventoryColumn.EFFECTIVE_STRENGTH,
+            InventoryColumn.MATERIAL, InventoryColumn.WRAPPING, InventoryColumn.EXPORTABLE,
+            InventoryColumn.WARNINGS, InventoryColumn.FINDINGS);
+
     private static final Map<InventoryColumn, Integer> MAX_WIDTH = buildWidths();
 
     private static Map<InventoryColumn, Integer> buildWidths() {
@@ -53,7 +64,11 @@ public final class IcsfBatchRenderer {
 
     /** The on-screen report, in the given language. */
     public static String renderSummary(IcsfBatchReport report, Locale locale) {
-        List<String> lines = new ArrayList<>(cover(report, locale));
+        return summary(report, locale, false);
+    }
+
+    private static String summary(IcsfBatchReport report, Locale locale, boolean shareable) {
+        List<String> lines = new ArrayList<>(cover(report, locale, shareable));
 
         lines.addAll(section("1.  " + m("icsf.report.statistics", locale)));
         if (report.analysed().isEmpty()) lines.add("  (" + m("icsf.report.noneAnalysable", locale) + ")");
@@ -82,7 +97,8 @@ public final class IcsfBatchRenderer {
             }
             lines.add("        " + m("icsf.report.tokensLabel", locale) + ": "
                     + shortList(finding.tokens()));
-            List<IcsfText> notes = finding.notes();
+            // Notes name tokens by label and quote input: never in the shareable profile.
+            List<IcsfText> notes = shareable ? List.of() : finding.notes();
             for (int index = 0; index < Math.min(8, notes.size()); index++) {
                 lines.add("          - " + IcsfMessages.resolve(notes.get(index), locale));
             }
@@ -95,15 +111,24 @@ public final class IcsfBatchRenderer {
 
         lines.addAll(section("3.  " + m("icsf.report.inventory", locale)));
         lines.add("");
-        for (String row : table(report)) lines.add("  " + row);
+        for (String row : table(report, shareable ? SHAREABLE_COLUMNS : TEXT_COLUMNS)) {
+            lines.add("  " + row);
+        }
         lines.add("");
 
         if (!report.failed().isEmpty()) {
             lines.addAll(section("4.  " + m("icsf.report.unrecognised", locale)));
             for (BatchItem item : report.failed()) {
-                lines.add("  " + item.display() + "  " + IcsfMessages.resolve(
-                        IcsfText.of("icsf.report.failedEntry", item.entry().line(),
-                                item.entry().data().length, item.failureReason()), locale));
+                if (shareable) {
+                    // No label, no failure reason: both can echo what was pasted.
+                    lines.add("  #" + item.entry().index() + "  " + IcsfMessages.resolve(
+                            IcsfText.of("icsf.report.failedEntryShort", item.entry().line(),
+                                    item.entry().data().length), locale));
+                } else {
+                    lines.add("  " + item.display() + "  " + IcsfMessages.resolve(
+                            IcsfText.of("icsf.report.failedEntry", item.entry().line(),
+                                    item.entry().data().length, item.failureReason()), locale));
+                }
             }
             lines.add("");
         }
@@ -157,7 +182,21 @@ public final class IcsfBatchRenderer {
         return String.join(System.lineSeparator(), lines);
     }
 
-    private static List<String> cover(IcsfBatchReport report, Locale locale) {
+    /**
+     * The full report for a profile, with its profile line on top. {@code SHAREABLE_SUMMARY}
+     * never carries the per-token detail, whatever {@code detail} says.
+     */
+    public static String renderFull(IcsfBatchReport report, boolean detail, Locale locale,
+                                    ExportProfile profile) {
+        if (profile == ExportProfile.SHAREABLE_SUMMARY) {
+            return m("icsf.report.profile.shareable", locale) + System.lineSeparator()
+                    + System.lineSeparator() + summary(report, locale, true);
+        }
+        return m("icsf.report.profile.local", locale) + System.lineSeparator()
+                + System.lineSeparator() + renderFull(report, detail, locale);
+    }
+
+    private static List<String> cover(IcsfBatchReport report, Locale locale, boolean shareable) {
         List<String> lines = new ArrayList<>();
         lines.add("=".repeat(WIDTH));
         lines.add("  " + m("icsf.report.batchTitle", locale));
@@ -172,7 +211,9 @@ public final class IcsfBatchRenderer {
         lines.add(m("icsf.report.provenance", locale) + ": " + IcsfMessages.resolve(
                 IcsfProvenance.label(report.origin()), locale));
         lines.add("");
-        for (String piece : wrap(IcsfTokenReport.securityNotice(locale), WIDTH - 2)) lines.add(piece);
+        String notice = shareable ? m("icsf.report.securityShareable", locale)
+                : IcsfTokenReport.securityNotice(locale);
+        for (String piece : wrap(notice, WIDTH - 2)) lines.add(piece);
         lines.add("");
         return lines;
     }
@@ -185,9 +226,9 @@ public final class IcsfBatchRenderer {
         return List.of("-".repeat(WIDTH), title, "-".repeat(WIDTH));
     }
 
-    private static List<String> table(IcsfBatchReport report) {
+    private static List<String> table(IcsfBatchReport report, List<InventoryColumn> columns) {
         Map<InventoryColumn, Integer> width = new EnumMap<>(InventoryColumn.class);
-        for (InventoryColumn column : TEXT_COLUMNS) {
+        for (InventoryColumn column : columns) {
             int longest = column.header().length();
             for (InventoryRow row : report.rows()) {
                 longest = Math.max(longest, row.get(column).length());
@@ -198,7 +239,7 @@ public final class IcsfBatchRenderer {
         List<String> lines = new ArrayList<>();
         List<String> header = new ArrayList<>();
         List<String> rule = new ArrayList<>();
-        for (InventoryColumn column : TEXT_COLUMNS) {
+        for (InventoryColumn column : columns) {
             header.add(pad(column.header(), width.get(column)));
             rule.add("-".repeat(width.get(column)));
         }
@@ -206,7 +247,7 @@ public final class IcsfBatchRenderer {
         lines.add(String.join("  ", rule));
         for (InventoryRow row : report.rows()) {
             List<String> cells = new ArrayList<>();
-            for (InventoryColumn column : TEXT_COLUMNS) {
+            for (InventoryColumn column : columns) {
                 cells.add(pad(row.get(column), width.get(column)));
             }
             lines.add(String.join("  ", cells).stripTrailing());
@@ -291,6 +332,30 @@ public final class IcsfBatchRenderer {
 
     public static byte[] toCsvBytes(IcsfBatchReport report) {
         return toCsvBytes(report, ';');
+    }
+
+    /**
+     * The CSV for a profile. {@code LOCAL_DETAIL} is exactly {@link #toCsvBytes(IcsfBatchReport)};
+     * {@code SHAREABLE_SUMMARY} keeps the approved columns only, no token, plus a Profile column.
+     */
+    public static byte[] toCsvBytes(IcsfBatchReport report, ExportProfile profile) {
+        if (profile != ExportProfile.SHAREABLE_SUMMARY) return toCsvBytes(report);
+        char separator = ';';
+        StringBuilder out = new StringBuilder();
+        List<String> header = new ArrayList<>();
+        for (InventoryColumn column : SHAREABLE_COLUMNS) header.add(column.header());
+        header.add("Profile");
+        out.append(csvLine(header, separator));
+        for (BatchItem item : report.items()) {
+            List<String> cells = new ArrayList<>();
+            for (InventoryColumn column : SHAREABLE_COLUMNS) cells.add(item.row().get(column));
+            cells.add(ExportProfile.SHAREABLE_SUMMARY.name());
+            out.append(csvLine(cells, separator));
+        }
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        bytes.writeBytes(new byte[]{(byte) 0xEF, (byte) 0xBB, (byte) 0xBF});
+        bytes.writeBytes(out.toString().getBytes(StandardCharsets.UTF_8));
+        return bytes.toByteArray();
     }
 
     private static String csvLine(List<String> cells, char separator) {

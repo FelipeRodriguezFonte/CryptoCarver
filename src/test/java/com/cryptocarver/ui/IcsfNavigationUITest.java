@@ -16,6 +16,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Accordion;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.ToggleButton;
 import javafx.scene.control.TitledPane;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.BeforeAll;
@@ -264,5 +265,140 @@ class IcsfNavigationUITest {
         } finally {
             fixture.close();
         }
+    }
+
+    private static final String[][] HEADER = {
+            // button id, pane id
+            {"icsfOrientTokenToggle", "icsfTokenPane"},
+            {"icsfOrientBatchToggle", "icsfBatchPane"},
+            {"icsfOrientKeyWrapToggle", "icsfKeyWrapPane"}};
+
+    private static ToggleButton headerButton(Parent root, String id) {
+        Node node = findById(root, id);
+        assertTrue(node instanceof ToggleButton, "expected a ToggleButton with id " + id);
+        return (ToggleButton) node;
+    }
+
+    private static void press(Node node, javafx.scene.input.KeyCode code) {
+        String text = code == javafx.scene.input.KeyCode.SPACE ? " " : "\r";
+        javafx.event.Event.fireEvent(node, new javafx.scene.input.KeyEvent(
+                javafx.scene.input.KeyEvent.KEY_PRESSED, text, text, code, false, false, false, false));
+        javafx.event.Event.fireEvent(node, new javafx.scene.input.KeyEvent(
+                javafx.scene.input.KeyEvent.KEY_RELEASED, text, text, code, false, false, false, false));
+    }
+
+    @Test
+    void eachOrientationButtonOpensItsPaneAndMarksItself() throws Exception {
+        Fixture fixture = openKeysWithATallPaneExpanded();
+        try {
+            for (String[] entry : HEADER) {
+                onFxThread(() -> {
+                    headerButton(fixture.root, entry[0]).fire();
+                    fixture.root.applyCss();
+                    fixture.root.layout();
+                });
+                settle();
+                onFxThread(() -> {
+                    fixture.root.applyCss();
+                    fixture.root.layout();
+                    TitledPane target = pane(fixture.root, entry[1]);
+                    assertTrue(target.isExpanded(), entry[0] + " did not expand " + entry[1]);
+                    assertTrue(visibleHeight(mainScrollPane(fixture.controller), target) >= MIN_VISIBLE_HEIGHT,
+                            entry[1] + " is not in the visible area after " + entry[0]);
+                    for (String[] other : HEADER) {
+                        assertTrue(headerButton(fixture.root, other[0]).isSelected() == other[0].equals(entry[0]),
+                                "selected state wrong for " + other[0] + " after " + entry[0]);
+                        if (!other[1].equals(entry[1])) assertFalse(pane(fixture.root, other[1]).isExpanded());
+                    }
+                });
+            }
+        } finally {
+            fixture.close();
+        }
+    }
+
+    @Test
+    void searchNavigationMarksTheMatchingHeaderButton() throws Exception {
+        Fixture fixture = openKeysWithATallPaneExpanded();
+        try {
+            fixture.navigate("ICSF / CCA Batch Analysis");
+            onFxThread(() -> {
+                assertTrue(headerButton(fixture.root, "icsfOrientBatchToggle").isSelected());
+                assertFalse(headerButton(fixture.root, "icsfOrientTokenToggle").isSelected());
+            });
+        } finally {
+            fixture.close();
+        }
+    }
+
+    @Test
+    void headerButtonsAreKeyboardReachableInOrderAndActivateWithEnterAndSpace() throws Exception {
+        Fixture fixture = openKeysWithATallPaneExpanded();
+        try {
+            onFxThread(() -> {
+                java.util.List<Node> buttons = new java.util.ArrayList<>();
+                for (String[] entry : HEADER) {
+                    ToggleButton button = headerButton(fixture.root, entry[0]);
+                    assertTrue(button.isFocusTraversable(), entry[0] + " is not focusable");
+                    String accessible = button.getAccessibleText();
+                    assertTrue(accessible != null && !accessible.isBlank(), entry[0] + " has no accessible text");
+                    buttons.add(button);
+                }
+                // Scene-graph order is the Tab order: token, batch, key wrap.
+                java.util.List<Node> order = new java.util.ArrayList<>();
+                java.util.Deque<Node> stack = new java.util.ArrayDeque<>();
+                stack.push(fixture.root);
+                while (!stack.isEmpty()) {
+                    Node node = stack.pop();
+                    if (buttons.contains(node)) order.add(node);
+                    if (node instanceof Parent parent) {
+                        var children = parent.getChildrenUnmodifiable();
+                        for (int i = children.size() - 1; i >= 0; i--) stack.push(children.get(i));
+                    }
+                }
+                assertTrue(order.equals(buttons), "header buttons are not in logical order");
+
+                headerButton(fixture.root, "icsfOrientBatchToggle").requestFocus();
+                press(headerButton(fixture.root, "icsfOrientBatchToggle"), javafx.scene.input.KeyCode.SPACE);
+                assertTrue(pane(fixture.root, "icsfBatchPane").isExpanded(), "Space did not open the batch pane");
+                headerButton(fixture.root, "icsfOrientKeyWrapToggle").requestFocus();
+                press(headerButton(fixture.root, "icsfOrientKeyWrapToggle"), javafx.scene.input.KeyCode.SPACE);
+                assertTrue(pane(fixture.root, "icsfKeyWrapPane").isExpanded(), "Space did not open the key wrap pane");
+                headerButton(fixture.root, "icsfOrientTokenToggle").requestFocus();
+                press(headerButton(fixture.root, "icsfOrientTokenToggle"), javafx.scene.input.KeyCode.ENTER);
+                assertTrue(pane(fixture.root, "icsfTokenPane").isExpanded()
+                        || headerButton(fixture.root, "icsfOrientTokenToggle").isSelected(),
+                        "Enter did not activate the token button");
+            });
+        } finally {
+            fixture.close();
+        }
+    }
+
+    @Test
+    void headerTextFollowsTheLanguage() throws Exception {
+        Fixture fixture = openKeysWithATallPaneExpanded();
+        com.cryptocarver.service.I18nService i18n = com.cryptocarver.service.I18nService.getInstance();
+        try {
+            onFxThread(() -> i18n.setPreference(com.cryptocarver.model.LanguagePreference.ES));
+            settle();
+            String es = headerButtonText(fixture, "icsfOrientTokenToggle");
+            String esAccessible = headerButton(fixture.root, "icsfOrientTokenToggle").getAccessibleText();
+            onFxThread(() -> i18n.setPreference(com.cryptocarver.model.LanguagePreference.EN));
+            settle();
+            String en = headerButtonText(fixture, "icsfOrientTokenToggle");
+            assertTrue(!es.equals(en), "header text did not change with the language: " + es);
+            assertTrue(en.equals("Inspect a token"), en);
+            assertTrue(!esAccessible.equals(headerButton(fixture.root, "icsfOrientTokenToggle").getAccessibleText()));
+        } finally {
+            onFxThread(() -> i18n.setPreference(com.cryptocarver.model.LanguagePreference.EN));
+            fixture.close();
+        }
+    }
+
+    private static String headerButtonText(Fixture fixture, String id) throws Exception {
+        AtomicReference<String> text = new AtomicReference<>();
+        onFxThread(() -> text.set(headerButton(fixture.root, id).getText()));
+        return text.get();
     }
 }

@@ -138,8 +138,9 @@ public final class CryptoCarverCli {
 
     private static void version(PrintWriter out, boolean json) {
         String version = BuildInfo.version();
-        if (json) out.println(new Gson().toJson(Map.of("version", version)));
-        else out.println("CryptoCarver CLI version " + version);
+        if (json) out.println(new Gson().toJson(Map.of("version", version, "commit", BuildInfo.commit(),
+                "dirty", BuildInfo.dirty(), "line", BuildInfo.technicalVersionLine())));
+        else out.println(BuildInfo.technicalVersionLine());
     }
 
     private static int chainReport(String[] args, PrintWriter out) throws Exception {

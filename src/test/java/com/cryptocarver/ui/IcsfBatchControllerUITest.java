@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.crypto.icsf.ExportProfile;
 import com.cryptocarver.crypto.icsf.FindingCode;
 import com.cryptocarver.crypto.icsf.IcsfHex;
 import com.cryptocarver.crypto.icsf.IcsfTvv;
@@ -7,7 +8,11 @@ import com.cryptocarver.crypto.icsf.InventoryColumn;
 import com.cryptocarver.model.LanguagePreference;
 import com.cryptocarver.service.I18nService;
 import javafx.application.Platform;
+import javafx.animation.PauseTransition;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TableView;
@@ -17,14 +22,23 @@ import javafx.scene.control.TitledPane;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Loads the ICSF batch pane in a real JavaFX runtime and drives its four views. */
@@ -107,7 +121,7 @@ class IcsfBatchControllerUITest {
             IcsfBatchController controller = loader.getController();
 
             field(loader, "icsfBatchInputArea", TextArea.class).setText(sampleBatch());
-            invoke(controller, "handleAnalyze");
+            analyse(controller);
 
             assertFalse(field(loader, "icsfBatchStatisticsTable", TableView.class).getItems().isEmpty());
             assertFalse(field(loader, "icsfBatchFindingsTable", TableView.class).getItems().isEmpty());
@@ -128,7 +142,7 @@ class IcsfBatchControllerUITest {
             FXMLLoader loader = load();
             IcsfBatchController controller = loader.getController();
             field(loader, "icsfBatchInputArea", TextArea.class).setText(sampleBatch());
-            invoke(controller, "handleAnalyze");
+            analyse(controller);
 
             TableView<?> inventory = field(loader, "icsfBatchInventoryTable", TableView.class);
             assertEquals(4, inventory.getItems().size());
@@ -148,7 +162,7 @@ class IcsfBatchControllerUITest {
             FXMLLoader loader = load();
             IcsfBatchController controller = loader.getController();
             field(loader, "icsfBatchInputArea", TextArea.class).setText(sampleBatch());
-            invoke(controller, "handleAnalyze");
+            analyse(controller);
 
             controller.filterByFinding(FindingCode.DES_56_BITS);
 
@@ -166,7 +180,7 @@ class IcsfBatchControllerUITest {
             FXMLLoader loader = load();
             IcsfBatchController controller = loader.getController();
             field(loader, "icsfBatchInputArea", TextArea.class).setText(sampleBatch());
-            invoke(controller, "handleAnalyze");
+            analyse(controller);
 
             @SuppressWarnings("unchecked")
             TableView<IcsfBatchController.FindingRow> findings =
@@ -192,7 +206,7 @@ class IcsfBatchControllerUITest {
             FXMLLoader loader = load();
             IcsfBatchController controller = loader.getController();
             field(loader, "icsfBatchInputArea", TextArea.class).setText(sampleBatch());
-            invoke(controller, "handleAnalyze");
+            analyse(controller);
 
             @SuppressWarnings("unchecked")
             TableView<IcsfBatchController.FindingRow> findings =
@@ -225,7 +239,7 @@ class IcsfBatchControllerUITest {
             FXMLLoader loader = load();
             IcsfBatchController controller = loader.getController();
             field(loader, "icsfBatchInputArea", TextArea.class).setText(sampleBatch());
-            invoke(controller, "handleAnalyze");
+            analyse(controller);
 
             String report = field(loader, "icsfBatchReportArea", TextArea.class).getText();
             // The screen shows the summary; the saved file may carry the detail as well,
@@ -274,7 +288,7 @@ class IcsfBatchControllerUITest {
             FXMLLoader loader = load();
             IcsfBatchController controller = loader.getController();
 
-            invoke(controller, "handleAnalyze");
+            analyse(controller);
 
             assertFalse(field(loader, "icsfBatchFeedbackLabel", Label.class).getText().isBlank());
             assertTrue(controller.items().isEmpty());
@@ -287,7 +301,7 @@ class IcsfBatchControllerUITest {
             FXMLLoader loader = load();
             IcsfBatchController controller = loader.getController();
             field(loader, "icsfBatchInputArea", TextArea.class).setText(sampleBatch());
-            invoke(controller, "handleAnalyze");
+            analyse(controller);
             invoke(controller, "handleReset");
 
             assertTrue(field(loader, "icsfBatchInputArea", TextArea.class).getText().isEmpty());
@@ -306,7 +320,7 @@ class IcsfBatchControllerUITest {
 
             invoke(controller, "handleLoadSample");
             assertFalse(field(loader, "icsfBatchInputArea", TextArea.class).getText().isBlank());
-            invoke(controller, "handleAnalyze");
+            analyse(controller);
 
             // Labelled lines and a two-row token together: only automatic reading takes both.
             assertEquals(7, controller.items().size());
@@ -314,6 +328,208 @@ class IcsfBatchControllerUITest {
             assertTrue(controller.report().findings().stream()
                     .anyMatch(finding -> finding.code() == FindingCode.BYTE59_FUERA_DE_TABLA));
         });
+    }
+
+    // --- asynchronous analysis and export -----------------------------------
+    /** Starts the analysis and spins a nested event loop until it has published or failed. */
+    private static void analyse(IcsfBatchController controller) throws Exception {
+        invoke(controller, "handleAnalyze");
+        awaitIdle(controller);
+    }
+
+    /** Waits on the FX thread without blocking it, so the task's callbacks can run. */
+    private static void awaitIdle(IcsfBatchController controller) {
+        if (!controller.isBusy()) return;
+        Object key = new Object();
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);
+        PauseTransition poll = new PauseTransition(javafx.util.Duration.millis(10));
+        poll.setOnFinished(event -> {
+            if (!controller.isBusy() || System.nanoTime() > deadline) {
+                Platform.exitNestedEventLoop(key, null);
+            } else {
+                poll.playFromStart();
+            }
+        });
+        poll.play();
+        Platform.enterNestedEventLoop(key);
+    }
+
+    private static void waitUntilIdle(IcsfBatchController controller) throws Exception {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);
+        while (controller.isBusy() && System.nanoTime() < deadline) Thread.sleep(10);
+        assertFalse(controller.isBusy(), "the background work did not finish");
+    }
+
+    @Test
+    void analysisRunsInTheBackgroundAndPublishesWhenDone() throws Exception {
+        FXMLLoader[] holder = new FXMLLoader[1];
+        onFxThread(() -> {
+            holder[0] = load();
+            IcsfBatchController controller = holder[0].getController();
+            field(holder[0], "icsfBatchInputArea", TextArea.class).setText(batch(300));
+            invoke(controller, "handleAnalyze");
+
+            assertTrue(controller.isBusy());
+            assertNull(controller.report(), "nothing is published until the task finishes");
+            assertTrue(field(holder[0], "icsfBatchCancelButton", Button.class).isVisible());
+            assertTrue(field(holder[0], "icsfBatchProgress", javafx.scene.control.ProgressIndicator.class).isVisible());
+            for (String id : List.of("icsfBatchAnalyzeButton", "icsfBatchSaveTextButton",
+                    "icsfBatchSaveCsvButton", "icsfBatchClearButton", "icsfBatchResetButton")) {
+                assertTrue(field(holder[0], id, Button.class).isDisabled(), id + " must be disabled while working");
+            }
+        });
+        IcsfBatchController controller = holder[0].getController();
+        waitUntilIdle(controller);
+        onFxThread(() -> {
+            assertEquals(300, controller.report().total());
+            assertEquals(300, field(holder[0], "icsfBatchInventoryTable", TableView.class).getItems().size());
+            assertFalse(field(holder[0], "icsfBatchCancelButton", Button.class).isVisible());
+            assertFalse(field(holder[0], "icsfBatchAnalyzeButton", Button.class).isDisabled());
+        });
+    }
+
+    @Test
+    void cancellingKeepsThePreviousReportUntouched() throws Exception {
+        FXMLLoader[] holder = new FXMLLoader[1];
+        Object[] before = new Object[2];
+        onFxThread(() -> {
+            holder[0] = load();
+            IcsfBatchController controller = holder[0].getController();
+            field(holder[0], "icsfBatchInputArea", TextArea.class).setText(sampleBatch());
+            analyse(controller);
+            before[0] = controller.report();
+            before[1] = field(holder[0], "icsfBatchReportArea", TextArea.class).getText();
+
+            field(holder[0], "icsfBatchInputArea", TextArea.class).setText(batch(2000));
+            invoke(controller, "handleAnalyze");
+            assertTrue(controller.isBusy());
+            invoke(controller, "handleCancel");
+
+            assertFalse(controller.isBusy());
+            assertSame(before[0], controller.report());
+            assertTrue(field(holder[0], "icsfBatchFeedbackLabel", Label.class).getText().contains("cancelled"));
+        });
+        // Give the abandoned analysis time to finish: its result must still be discarded.
+        Thread.sleep(1500);
+        onFxThread(() -> {
+            IcsfBatchController controller = holder[0].getController();
+            assertSame(before[0], controller.report());
+            assertEquals(before[1], field(holder[0], "icsfBatchReportArea", TextArea.class).getText());
+            assertEquals(4, field(holder[0], "icsfBatchInventoryTable", TableView.class).getItems().size());
+            assertFalse(controller.isBusy());
+        });
+    }
+
+    @Test
+    void theFxThreadStaysResponsiveWhileFiveThousandRowsAreAnalysed() throws Exception {
+        FXMLLoader[] holder = new FXMLLoader[1];
+        onFxThread(() -> {
+            holder[0] = load();
+            field(holder[0], "icsfBatchInputArea", TextArea.class).setText(batch(5000));
+            invoke(holder[0].getController(), "handleAnalyze");
+        });
+        IcsfBatchController controller = holder[0].getController();
+        long worst = 0;
+        int probes = 0;
+        while (controller.isBusy() && probes < 200) {
+            CountDownLatch ran = new CountDownLatch(1);
+            long asked = System.nanoTime();
+            Platform.runLater(ran::countDown);
+            assertTrue(ran.await(5, TimeUnit.SECONDS));
+            worst = Math.max(worst, System.nanoTime() - asked);
+            probes++;
+            Thread.sleep(20);
+        }
+        assertTrue(probes > 0, "the analysis finished before a single probe: batch too small to prove anything");
+        assertTrue(TimeUnit.NANOSECONDS.toMillis(worst) < 500, "FX latency " + TimeUnit.NANOSECONDS.toMillis(worst) + " ms");
+        waitUntilIdle(controller);
+        onFxThread(() -> assertEquals(5000, controller.report().total()));
+    }
+
+    @Test
+    void theShareableProfileIsTheDefaultAndALocalSaveAsksFirst() throws Exception {
+        onFxThread(() -> {
+            FXMLLoader loader = load();
+            IcsfBatchController controller = loader.getController();
+            @SuppressWarnings("unchecked")
+            ComboBox<ExportProfile> combo = field(loader, "icsfBatchProfileCombo", ComboBox.class);
+            assertEquals(ExportProfile.SHAREABLE_SUMMARY, combo.getValue());
+            assertTrue(field(loader, "icsfBatchDetailCheck", CheckBox.class).isDisabled());
+
+            field(loader, "icsfBatchInputArea", TextArea.class).setText(sampleBatch());
+            analyse(controller);
+            combo.setValue(ExportProfile.LOCAL_DETAIL);
+            assertFalse(field(loader, "icsfBatchDetailCheck", CheckBox.class).isDisabled());
+            boolean[] asked = {false};
+            controller.setLocalDetailConfirmation(() -> { asked[0] = true; return false; });
+            invoke(controller, "handleSaveText");
+            invoke(controller, "handleSaveCsv");
+
+            assertTrue(asked[0], "a full-token file must be confirmed first");
+            assertFalse(controller.isBusy(), "declining the warning must write nothing");
+        });
+    }
+
+    @Test
+    void exportWritesTheChosenProfileAtomically(@TempDir Path directory) throws Exception {
+        FXMLLoader[] holder = new FXMLLoader[1];
+        Path summary = directory.resolve("icsf-batch-summary.txt");
+        Path csv = directory.resolve("icsf-batch-summary.csv");
+        onFxThread(() -> {
+            holder[0] = load();
+            IcsfBatchController controller = holder[0].getController();
+            field(holder[0], "icsfBatchInputArea", TextArea.class).setText(sampleBatch());
+            analyse(controller);
+            controller.export(summary, false, ExportProfile.SHAREABLE_SUMMARY, true);
+            assertTrue(controller.isBusy());
+            awaitIdle(controller);
+            controller.export(csv, true, ExportProfile.SHAREABLE_SUMMARY, false);
+            awaitIdle(controller);
+        });
+        String text = Files.readString(summary, StandardCharsets.UTF_8);
+        assertTrue(text.startsWith("Profile: Shareable summary"));
+        assertFalse(text.contains("KEK.IMPORTER.01"));
+        assertFalse(new String(Files.readAllBytes(csv), StandardCharsets.UTF_8).contains("KEK.IMPORTER.01"));
+        try (var files = Files.list(directory)) {
+            assertEquals(2, files.count(), "no temporary file may be left behind");
+        }
+        String feedback = field(holder[0], "icsfBatchFeedbackLabel", Label.class).getText();
+        assertTrue(feedback.contains("icsf-batch-summary.csv"), feedback);
+        assertFalse(feedback.contains("in hexadecimal"), "a shareable file carries no tokens: " + feedback);
+    }
+
+    @Test
+    void aFailedOrCancelledWriteLeavesNoFileBehind(@TempDir Path directory) throws Exception {
+        Path target = directory.resolve("out.txt");
+        Files.writeString(target, "previous");
+        IcsfBatchController.writeAtomically(target, "new".getBytes(StandardCharsets.UTF_8), () -> true);
+        assertEquals("previous", Files.readString(target), "a cancelled write must not touch the target");
+        try (var files = Files.list(directory)) {
+            assertEquals(1, files.count());
+        }
+
+        Path missing = directory.resolve("no-such-dir").resolve("out.txt");
+        assertThrows(java.io.IOException.class, () -> IcsfBatchController.writeAtomically(
+                missing, new byte[]{1}, () -> false));
+        try (var files = Files.list(directory)) {
+            assertEquals(1, files.count());
+        }
+
+        IcsfBatchController.writeAtomically(target, "new".getBytes(StandardCharsets.UTF_8), () -> false);
+        assertEquals("new", Files.readString(target));
+        try (var files = Files.list(directory)) {
+            assertEquals(1, files.count());
+        }
+    }
+
+    /** {@code rows} distinct, valid DES tokens, one per line, each with its own label. */
+    private static String batch(int rows) {
+        List<String> lines = new ArrayList<>(rows);
+        for (int index = 0; index < rows; index++) {
+            lines.add("ROW." + index + "|" + IcsfHex.hex(
+                    des("00427D0003410000", "00427D0003210000", 16, null, index)));
+        }
+        return String.join("\n", lines);
     }
 
     // --- helpers ---------------------------------------------------------
@@ -340,6 +556,10 @@ class IcsfBatchControllerUITest {
     }
 
     private static byte[] des(String cvLeft, String cvRight, int keyLength, Integer byte59) {
+        return des(cvLeft, cvRight, keyLength, byte59, 0);
+    }
+
+    private static byte[] des(String cvLeft, String cvRight, int keyLength, Integer byte59, int seed) {
         byte[] token = new byte[64];
         token[0] = 0x02;
         token[4] = (byte) (keyLength == 8 ? 0x00 : 0x01);
@@ -348,6 +568,8 @@ class IcsfBatchControllerUITest {
             int target = index < 8 ? 16 + index : 24 + (index - 8);
             token[target] = (byte) ((0x11 * (index + 1)) & 0xFF);
         }
+        token[16] ^= (byte) (seed >>> 8);
+        token[17] ^= (byte) seed;
         if (cvLeft != null) {
             System.arraycopy(IcsfHex.clean(cvLeft), 0, token, 32, 8);
             if (keyLength > 8) System.arraycopy(IcsfHex.clean(cvRight), 0, token, 40, 8);
