@@ -2,6 +2,10 @@
 
 ### Añadido
 
+- **Identidad de compilación.** La compilación registra el commit corto de git
+  (`unknown` sin `.git`). `Acerca de` ofrece «Copiar versión técnica», `--version`
+  imprime la misma línea y el informe de diagnóstico incluye el commit.
+
 - **KCV seleccionable de 3 o 4 bytes.** El módulo de claves incorpora un control
   global, activado por defecto en 4 bytes, que se aplica a la generación, la
   validación y el alta/importación en Key Lab; al desmarcarlo conserva el formato

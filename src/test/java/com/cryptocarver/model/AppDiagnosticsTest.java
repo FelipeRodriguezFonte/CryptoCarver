@@ -12,6 +12,8 @@ class AppDiagnosticsTest {
 
         assertTrue(report.contains("CryptoCarver diagnostics"));
         assertTrue(report.contains("Application version: " + BuildInfo.version()));
+        assertTrue(report.contains("Build commit: " + BuildInfo.commit()));
+        assertTrue(report.contains(AppDiagnostics.technicalVersionLine()));
         assertTrue(report.contains("Release channel: " + BuildInfo.channel()));
         assertTrue(report.contains("Build Java release: " + BuildInfo.javaRelease()));
         assertTrue(report.contains("Java:"));
