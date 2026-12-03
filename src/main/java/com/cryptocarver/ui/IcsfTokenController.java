@@ -67,6 +67,7 @@ public final class IcsfTokenController {
     @FXML private TableColumn<SummaryRow, String> icsfTokenSummaryValueColumn;
     @FXML private TableColumn<SummaryRow, String> icsfTokenSummaryDetailColumn;
     @FXML private TextArea icsfTokenDetailArea;
+    @FXML private Label icsfTokenSaveWarningLabel;
 
     private final ObservableList<SummaryRow> summaryRows = FXCollections.observableArrayList();
     private StatusReporter statusReporter;
@@ -111,6 +112,9 @@ public final class IcsfTokenController {
         icsfTokenSummaryDetailColumn.setCellValueFactory(
                 data -> new ReadOnlyStringWrapper(data.getValue().detail()));
         icsfTokenSummaryTable.setItems(summaryRows);
+        // The handling warning sits beside Save and shows whenever there is a result to save.
+        icsfTokenSaveWarningLabel.visibleProperty().bind(icsfTokenDetailArea.textProperty().isNotEmpty());
+        icsfTokenSaveWarningLabel.managedProperty().bind(icsfTokenSaveWarningLabel.visibleProperty());
         icsfTokenSummaryTable.setPlaceholder(new Label(t("icsf.token.noAnalysis",
                 "Paste a key token and press Analyze.")));
 

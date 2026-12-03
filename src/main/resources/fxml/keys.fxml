@@ -833,6 +833,30 @@
             </panes>
         </Accordion>
         <fx:include fx:id="pkcs11Profiles" source="pkcs11_profiles.fxml"/>
+        <VBox fx:id="icsfOrientation" spacing="6" styleClass="module-pane-content">
+            <fx:define><ToggleGroup fx:id="icsfOrientationGroup"/></fx:define>
+            <Label text="ICSF / CCA: what do you need to do?" styleClass="icsf-orientation-title"/>
+            <FlowPane hgap="12" vgap="8" prefWrapLength="900">
+                <VBox spacing="2" prefWidth="280">
+                    <ToggleButton fx:id="icsfOrientTokenButton" text="Inspect a token" toggleGroup="$icsfOrientationGroup"
+                                  onAction="#handleIcsfOrientToken" mnemonicParsing="false" styleClass="icsf-orientation-button"
+                                  accessibleText="Inspect a token: read one key token and see its fields, read-only"/>
+                    <Label text="Read one key token and see its fields (read-only)." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+                </VBox>
+                <VBox spacing="2" prefWidth="280">
+                    <ToggleButton fx:id="icsfOrientBatchButton" text="Audit an inventory" toggleGroup="$icsfOrientationGroup"
+                                  onAction="#handleIcsfOrientBatch" mnemonicParsing="false" styleClass="icsf-orientation-button"
+                                  accessibleText="Audit an inventory: analyse a batch of tokens for statistics and findings"/>
+                    <Label text="Analyse a batch of tokens for statistics and findings." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+                </VBox>
+                <VBox spacing="2" prefWidth="280">
+                    <ToggleButton fx:id="icsfOrientKeyWrapButton" text="Export / import in the lab" toggleGroup="$icsfOrientationGroup"
+                                  onAction="#handleIcsfOrientKeyWrap" mnemonicParsing="false" styleClass="icsf-orientation-button"
+                                  accessibleText="Export or import in the lab: wrap and unwrap test keys; not the read-only analysis, nor TR-31 or TR-34"/>
+                    <Label text="Wrap and unwrap test keys. Not the read-only analysis, nor TR-31 / TR-34." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+                </VBox>
+            </FlowPane>
+        </VBox>
         <fx:include fx:id="icsfTokenPane" source="icsf_token.fxml"/>
         <fx:include fx:id="icsfBatchPane" source="icsf_batch.fxml"/>
         <fx:include fx:id="icsfKeyWrapPane" source="icsf_keywrap.fxml"/>
