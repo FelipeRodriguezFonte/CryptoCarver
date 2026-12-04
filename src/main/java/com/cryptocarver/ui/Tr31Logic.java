@@ -143,7 +143,9 @@ final class Tr31Logic {
         return new ImportResult(header, unwrappedKey, result.toString());
     }
 
-    record ParseResult(String report) { }
+    record ParseResult(String report, com.cryptocarver.crypto.Tr31BlockLayout layout) { }
+
+    private static final int MAX_VALUE_WIDTH = 48;
 
     static ParseResult parseHeader(String blockText, java.util.function.Function<String, String> text) throws Exception {
         String keyBlock = blockText.trim().replaceAll("\\s+", "");
@@ -152,62 +154,90 @@ final class Tr31Logic {
             throw new KeyDistributionValidation("module.keys.tr31.keyBlockRequired", "tr31KeyBlockField");
         }
 
-        // Parse header
-        TR31Operations.TR31Header header = TR31Operations.TR31Header.parse(keyBlock);
-
-        // Build result
+        var layout = com.cryptocarver.crypto.Tr31BlockLayout.of(keyBlock);
         StringBuilder result = new StringBuilder();
         result.append("========================================\n");
         result.append("TR-31 HEADER PARSE\n");
         result.append("========================================\n\n");
 
-        result.append("HEADER FIELDS:\n");
-        result.append("------------------\n");
-        result.append("Version ID:        ").append(header.versionId).append("\n");
-        result.append("Key Block Length:  ").append(header.keyBlockLength).append(" characters\n");
-        result.append("Key Usage:         ").append(header.keyUsage);
-        result.append(" (").append(TR31Operations.getKeyUsageDescription(header.keyUsage)).append(")\n");
-        result.append("Algorithm:         ").append(header.algorithm);
-        result.append(" (").append(TR31Operations.getAlgorithmDescription(header.algorithm.charAt(0)))
-                .append(")\n");
-        result.append("Mode of Use:       ").append(header.modeOfUse);
-        result.append(" (").append(TR31Operations.getModeOfUseDescription(header.keyUsage, header.modeOfUse.charAt(0)))
-                .append(")\n");
-        result.append("Key Version:       ").append(header.keyVersionNumber).append("\n");
-        result.append("Exportability:     ").append(header.exportability).append(" (")
-                .append(TR31Operations.getExportabilityDescription(header.exportability.charAt(0))).append(")\n");
-        result.append("Optional Blocks:   ").append(header.numOptionalBlocks).append("\n");
-        result.append("Reserved:          ").append(header.reserved).append("\n\n");
-
-        result.append("INPUT LENGTH:       ").append(keyBlock.length()).append(" characters\n");
-
-        if (!header.optionalBlockDetails.isEmpty()) {
-            result.append("OPTIONAL BLOCKS:\n");
-            result.append("------------------\n");
-            for (TR31Operations.OptionalBlock block : header.optionalBlockDetails) {
-                result.append(block.id()).append(" (")
-                        .append(TR31Operations.OPTIONAL_BLOCKS.getOrDefault(block.id(), "Unknown optional block"))
-                        .append("): ").append(block.dataCharacters()).append(" characters\n");
-                result.append("  Data: ").append(block.data()).append("\n");
-                result.append("  ").append(text.apply("module.keys.tr31.decoded")).append(": ")
-                        .append(TR31Operations.describeOptionalBlockData(block.id(), block.data())).append("\n");
+        for (var section : layout.sections()) {
+            String title = switch (section.type()) {
+                case HEADER -> "HEADER (" + section.characters() + " characters)";
+                case OPTIONAL_BLOCKS -> "OPTIONAL BLOCKS (" + section.characters() + " characters)";
+                case ENCRYPTED_KEY_DATA -> "ENCRYPTED KEY DATA (" + section.characters() + " characters / " + section.bytes() + " bytes)";
+                case AUTHENTICATOR -> "KEY BLOCK AUTHENTICATOR (MAC) (" + section.characters() + " characters / " + section.bytes() + " bytes)";
+            };
+            result.append(title).append('\n');
+            if (section.segments().isEmpty()) {
+                result.append("  (none)\n\n");
+                continue;
             }
-            result.append("\n");
+            appendTable(result, section.segments(),
+                    section.type() == com.cryptocarver.crypto.Tr31BlockLayout.SectionType.OPTIONAL_BLOCKS
+                            ? "Meaning (" + text.apply("module.keys.tr31.decoded") + ")" : "Meaning");
+            result.append('\n');
         }
+
+        // Existing header diagnostics, plus layout findings that the diagnostics do not already cover.
+        java.util.List<String> findings = new java.util.ArrayList<>();
+        try {
+            for (String diagnostic : TR31Operations.TR31Header.parse(keyBlock).getDiagnostics()) {
+                // Numeric identifiers are proprietary (X9.143), so they are not a catalogue gap.
+                findings.add(diagnostic.replaceFirst("^WARNING: optional block ([0-9][0-9A-Z]) is not in the documented standard catalogue$",
+                        "INFO: optional block $1 uses a proprietary numeric identifier"));
+            }
+        } catch (Exception e) {
+            findings.add("ERROR: " + e.getMessage());
+        }
+        for (String warning : layout.warnings()) findings.add("WARNING: " + warning);
 
         result.append(text.apply("module.keys.tr31.headerWarnings").toUpperCase(java.util.Locale.ROOT)).append(":\n");
         result.append("------------------\n");
-        if (header.getDiagnostics().isEmpty()) result.append("No structural warnings detected.\n\n");
+        if (findings.isEmpty()) result.append("No structural warnings detected.\n\n");
         else {
-            for (String diagnostic : header.getDiagnostics()) result.append(diagnostic).append("\n");
+            for (String finding : findings) result.append(finding).append("\n");
             result.append("\n");
         }
 
-        result.append("RAW HEADER:\n");
-        result.append("------------------\n");
-        result.append(header.build()).append("\n");
-
+        result.append(text.apply("module.keys.tr31.parseOnlyNote")).append("\n");
         result.append("\n========================================\n");
-        return new ParseResult(result.toString());
+        return new ParseResult(result.toString(), layout);
+    }
+
+    private static void appendTable(StringBuilder out, java.util.List<com.cryptocarver.crypto.Tr31BlockLayout.Segment> segments, String meaningHeader) {
+        String[] headers = {"Offset", "Field", "Value", meaningHeader};
+        java.util.List<String[]> rows = new java.util.ArrayList<>();
+        for (var segment : segments) {
+            String offset = segment.length() <= 1 ? String.valueOf(segment.offset())
+                    : segment.offset() + "-" + (segment.offset() + segment.length() - 1);
+            String value = segment.value();
+            int chunks = Math.max(1, (value.length() + MAX_VALUE_WIDTH - 1) / MAX_VALUE_WIDTH);
+            for (int c = 0; c < chunks; c++) {
+                String part = value.substring(Math.min(value.length(), c * MAX_VALUE_WIDTH),
+                        Math.min(value.length(), (c + 1) * MAX_VALUE_WIDTH));
+                rows.add(c == 0 ? new String[] {offset, segment.field(), part, segment.meaning()}
+                        : new String[] {"", "", part, ""});
+            }
+        }
+        int[] widths = new int[3];
+        for (int i = 0; i < 3; i++) {
+            widths[i] = headers[i].length();
+            for (String[] row : rows) widths[i] = Math.max(widths[i], row[i].length());
+        }
+        appendRow(out, headers, widths);
+        StringBuilder rule = new StringBuilder();
+        for (int i = 0; i < 3; i++) rule.append("-".repeat(widths[i])).append("-+-");
+        rule.append("-".repeat(headers[3].length()));
+        out.append(rule).append('\n');
+        for (String[] row : rows) appendRow(out, row, widths);
+    }
+
+    private static void appendRow(StringBuilder out, String[] cells, int[] widths) {
+        StringBuilder line = new StringBuilder();
+        for (int i = 0; i < 3; i++) {
+            line.append(String.format("%-" + widths[i] + "s", cells[i])).append(" | ");
+        }
+        line.append(cells[3]);
+        out.append(line.toString().stripTrailing()).append('\n');
     }
 }

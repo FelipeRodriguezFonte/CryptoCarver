@@ -40,7 +40,7 @@ class Tr31LogicTest {
         var result = Tr31Logic.parseHeader(Tr31TestVectors.blocks[2], key -> "translated " + key);
         assertTrue(result.report().contains("translated module.keys.tr31.decoded"));
         assertTrue(result.report().contains("TRANSLATED MODULE.KEYS.TR31.HEADERWARNINGS"));
-        assertTrue(result.report().contains("KS ("));
+        assertTrue(result.report().contains("TDEA-DUKPT Key Serial Number"));
     }
 
     private static final String PIN_KBPK = "1111111111111111222222222222222233333333333333334444444444444444";
@@ -58,8 +58,26 @@ class Tr31LogicTest {
         assertFalse(line.contains("MAC"));
         assertTrue(result.report().contains("Key Usage:         V0 (PIN Verification Key (other))"));
 
-        String parsed = modeLine(Tr31Logic.parseHeader(V0_GENERATE_BLOCK, key -> key).report());
+        String parsed = Tr31Logic.parseHeader(V0_GENERATE_BLOCK, key -> key).report().lines()
+                .filter(l -> l.contains("Mode of Use")).findFirst().orElseThrow();
+        assertTrue(parsed.contains("PIN generation only"));
         assertFalse(parsed.contains("MAC"));
+    }
+
+    @Test
+    void parseHeaderReportsTheStructuredBreakdown() throws Exception {
+        String block = "B0120P0TE00N02000005EPB130000000000000000C9B9A79FD08660025B8C9108A7F5EF30ABBF825EFC3AA0E94A00191196736300972E67CE66500BA";
+        String report = Tr31Logic.parseHeader(block, key -> key).report();
+        assertTrue(report.contains("HEADER (16 characters)"));
+        assertTrue(report.contains("OPTIONAL BLOCKS (24 characters)"));
+        assertTrue(report.contains("ENCRYPTED KEY DATA (64 characters / 32 bytes)"));
+        assertTrue(report.contains("KEY BLOCK AUTHENTICATOR (MAC) (16 characters / 8 bytes)"));
+        assertTrue(report.contains("Proprietary"));
+        assertFalse(report.contains("Unknown optional block"));
+        assertTrue(report.contains("module.keys.tr31.parseOnlyNote"));
+        // Long values continue on following rows without losing data.
+        assertTrue(report.contains(block.substring(40, 88)));
+        assertTrue(report.contains(block.substring(88, 104)));
     }
 
     @ParameterizedTest
