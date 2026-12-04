@@ -354,6 +354,16 @@ public final class ModuleTextCatalog {
                 + "when the detail box above is unchecked. With it checked, the saved file adds "
                 + "the full card for every token behind this.", "icsf.batch.reportScope");
 
+        map.put("Open detail", "icsf.batch.openDetail");
+        map.put("Double-click a row, or select one and press Open detail, to read that token's "
+                + "full card.", "icsf.batch.inventoryHint");
+        map.put("Token detail", "icsf.batch.tabDetail");
+        map.put("Double-click an inventory row, or select one and press Open detail.",
+                "icsf.batch.detailPlaceholder");
+        map.put("This detail carries the full token in hexadecimal: do not paste it into "
+                + "tickets or chats.", "icsf.batch.detailWarning");
+        map.put("Back to inventory", "icsf.batch.backToInventory");
+
         // --- inventory comparison -------------------------------------------
         map.put("⇄ ICSF / CCA Inventory Comparison", "icsf.compare.title");
         map.put("Compares two saved inventory snapshots, before and after a change, and reports "

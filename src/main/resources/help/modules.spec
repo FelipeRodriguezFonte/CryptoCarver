@@ -318,6 +318,7 @@ analyze: help_handleAnalyze -> origin, reading, input, statistics, findings, inv
 load: help_handleLoadFile, help_handleLoadSample -> input
 save: help_handleSaveText, help_handleSaveCsv, help_handleSaveSnapshot -> include_detail, report, inventory
 filter: help_handleClearFilter -> filter, inventory, findings
+open_detail: help_handleOpenDetail, help_handleBackToInventory -> inventory, detail
 clear_reset: help_handleClear, help_handleReset -> input, origin
 .origin: icsfBatchOriginCombo
 .reading: icsfBatchFormatCombo
@@ -328,6 +329,7 @@ clear_reset: help_handleClear, help_handleReset -> input, origin
 .filter: icsfBatchFilterField
 .inventory: icsfBatchInventoryTable
 .report: icsfBatchReportArea
+.detail: icsfBatchDetailSummaryTable, icsfBatchDetailArea
 # module-help:op_keys_icsf_batch end
 # module-help:op_keys_icsf_compare begin
 @op_keys_icsf_compare icsf_compare.fxml

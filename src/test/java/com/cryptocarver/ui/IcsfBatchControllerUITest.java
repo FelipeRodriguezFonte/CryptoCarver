@@ -92,7 +92,7 @@ class IcsfBatchControllerUITest {
 
             assertNotNull(loader.getController());
             assertTrue(pane.getText().contains("ICSF"));
-            assertEquals(4, field(loader, "icsfBatchTabs", TabPane.class).getTabs().size());
+            assertEquals(5, field(loader, "icsfBatchTabs", TabPane.class).getTabs().size());
             assertNotNull(field(loader, "icsfBatchStatisticsTable", TableView.class));
             assertNotNull(field(loader, "icsfBatchFindingsTable", TableView.class));
             assertNotNull(field(loader, "icsfBatchInventoryTable", TableView.class));
@@ -133,6 +133,122 @@ class IcsfBatchControllerUITest {
             assertTrue(report.contains("INVENTORY"));
             // The report shown on screen is the one that gets saved, notice and all.
             assertTrue(report.contains("decrypts nothing"));
+        });
+    }
+
+    @Test
+    void openingADetailAndGoingBackKeepsTheInventoryContext() throws Exception {
+        onFxThread(() -> {
+            FXMLLoader loader = load();
+            IcsfBatchController controller = loader.getController();
+            field(loader, "icsfBatchInputArea", TextArea.class).setText(sampleBatch());
+            analyse(controller);
+
+            @SuppressWarnings("unchecked")
+            TableView<com.cryptocarver.crypto.icsf.InventoryRow> inventory =
+                    field(loader, "icsfBatchInventoryTable", TableView.class);
+            TabPane tabs = field(loader, "icsfBatchTabs", TabPane.class);
+            Button open = field(loader, "icsfBatchOpenDetailButton", Button.class);
+            assertTrue(open.isDisabled(), "no selection, nothing to open");
+
+            field(loader, "icsfBatchFilterField", TextField.class).setText("BYTE59");
+            assertEquals(1, inventory.getItems().size());
+            inventory.getSelectionModel().select(0);
+            assertFalse(open.isDisabled());
+            var selected = inventory.getSelectionModel().getSelectedItem();
+
+            invoke(controller, "handleOpenDetail");
+            assertSame(field(loader, "icsfBatchDetailTab", javafx.scene.control.Tab.class),
+                    tabs.getSelectionModel().getSelectedItem());
+            var item = controller.openDetailItem();
+            assertNotNull(item);
+            assertSame(selected, item.row());
+            String title = field(loader, "icsfBatchDetailTitleLabel", Label.class).getText();
+            assertTrue(title.startsWith("#" + item.entry().index()), title);
+            assertTrue(title.contains("BYTE59.ODD"), title);
+            assertEquals(com.cryptocarver.crypto.icsf.IcsfTokenReport.renderText(item.result(),
+                            controller.report().origin(), item.entry().data(),
+                            I18nService.getInstance().getLocale()).replace("\r\n", "\n"),
+                    // A TextArea stores line breaks as \n on every platform, Windows included.
+                    field(loader, "icsfBatchDetailArea", TextArea.class).getText().replace("\r\n", "\n"));
+            assertFalse(field(loader, "icsfBatchDetailSummaryTable", TableView.class).getItems().isEmpty());
+
+            invoke(controller, "handleBackToInventory");
+            assertSame(field(loader, "icsfBatchInventoryTab", javafx.scene.control.Tab.class),
+                    tabs.getSelectionModel().getSelectedItem());
+            assertEquals("BYTE59", field(loader, "icsfBatchFilterField", TextField.class).getText());
+            assertEquals(1, inventory.getItems().size());
+            assertSame(selected, inventory.getSelectionModel().getSelectedItem());
+        });
+    }
+
+    @Test
+    void aRowThatFailedToReadShowsItsErrorInTheDetail() throws Exception {
+        onFxThread(() -> {
+            FXMLLoader loader = load();
+            IcsfBatchController controller = loader.getController();
+            field(loader, "icsfBatchInputArea", TextArea.class).setText(sampleBatch());
+            analyse(controller);
+            @SuppressWarnings("unchecked")
+            TableView<com.cryptocarver.crypto.icsf.InventoryRow> inventory =
+                    field(loader, "icsfBatchInventoryTable", TableView.class);
+            var failed = controller.items().stream().filter(i -> i.entry().failedToRead())
+                    .findFirst().orElseThrow();
+            inventory.getSelectionModel().select(failed.row());
+            invoke(controller, "handleOpenDetail");
+            assertSame(failed, controller.openDetailItem());
+            assertTrue(field(loader, "icsfBatchDetailArea", TextArea.class).getText()
+                    .contains(failed.entry().error()));
+        });
+    }
+
+    @Test
+    void clearEmptiesTheDetailAndANewAnalysisResetsIt() throws Exception {
+        onFxThread(() -> {
+            FXMLLoader loader = load();
+            IcsfBatchController controller = loader.getController();
+            field(loader, "icsfBatchInputArea", TextArea.class).setText(sampleBatch());
+            analyse(controller);
+            @SuppressWarnings("unchecked")
+            TableView<com.cryptocarver.crypto.icsf.InventoryRow> inventory =
+                    field(loader, "icsfBatchInventoryTable", TableView.class);
+            inventory.getSelectionModel().select(0);
+            invoke(controller, "handleOpenDetail");
+            assertNotNull(controller.openDetailItem());
+
+            analyse(controller);
+            assertNull(controller.openDetailItem(), "a new report publishes a clean detail tab");
+            assertTrue(field(loader, "icsfBatchDetailArea", TextArea.class).getText().isEmpty());
+
+            inventory.getSelectionModel().select(0);
+            invoke(controller, "handleOpenDetail");
+            assertNotNull(controller.openDetailItem());
+            invoke(controller, "handleClear");
+            assertNull(controller.openDetailItem());
+            assertTrue(field(loader, "icsfBatchDetailArea", TextArea.class).getText().isEmpty());
+            assertTrue(field(loader, "icsfBatchDetailTitleLabel", Label.class).getText().isEmpty());
+            assertTrue(field(loader, "icsfBatchOpenDetailButton", Button.class).isDisabled());
+        });
+    }
+
+    @Test
+    void openDetailIsDisabledWhileAnAnalysisRuns() throws Exception {
+        onFxThread(() -> {
+            FXMLLoader loader = load();
+            IcsfBatchController controller = loader.getController();
+            field(loader, "icsfBatchInputArea", TextArea.class).setText(sampleBatch());
+            analyse(controller);
+            @SuppressWarnings("unchecked")
+            TableView<com.cryptocarver.crypto.icsf.InventoryRow> inventory =
+                    field(loader, "icsfBatchInventoryTable", TableView.class);
+            inventory.getSelectionModel().select(0);
+            Button open = field(loader, "icsfBatchOpenDetailButton", Button.class);
+            assertFalse(open.isDisabled());
+            field(loader, "icsfBatchInputArea", TextArea.class).setText(batch(2000));
+            invoke(controller, "handleAnalyze");
+            assertTrue(controller.isBusy());
+            assertTrue(open.isDisabled());
+            invoke(controller, "handleCancel");
         });
     }
 

@@ -1,15 +1,11 @@
 package com.cryptocarver.ui;
 
-import com.cryptocarver.crypto.icsf.Diagnostic;
-import com.cryptocarver.crypto.icsf.IcsfMessages;
 import com.cryptocarver.crypto.icsf.IcsfHex;
 import com.cryptocarver.crypto.icsf.IcsfSamples;
 import com.cryptocarver.crypto.icsf.IcsfTokenParser;
 import com.cryptocarver.crypto.icsf.IcsfTokenReport;
 import com.cryptocarver.crypto.icsf.Origin;
 import com.cryptocarver.crypto.icsf.ParseResult;
-import com.cryptocarver.crypto.icsf.SummaryKey;
-import com.cryptocarver.crypto.icsf.SummaryValue;
 import com.cryptocarver.service.I18nService;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
@@ -29,7 +25,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Map;
 
 /**
  * The single-token view of the ICSF / CCA analyser.
@@ -293,19 +288,7 @@ public final class IcsfTokenController {
     // Presentation
     // =====================================================================
     private void showSummary(ParseResult result) {
-        summaryRows.clear();
-        for (Map.Entry<SummaryKey, SummaryValue> entry : result.summary().entrySet()) {
-            SummaryKey key = entry.getKey();
-            SummaryValue value = entry.getValue();
-            summaryRows.add(new SummaryRow(IcsfTextResolver.dimension(key),
-                    IcsfTextResolver.value(key, value.code()),
-                    IcsfMessages.resolve(value.detail(), I18nService.getInstance().getLocale())));
-        }
-        for (Diagnostic warning : result.warnings()) {
-            summaryRows.add(new SummaryRow(t("icsf.token.warning", "Warning"),
-                    warning.code().name(),
-                    IcsfMessages.resolve(warning.message(), I18nService.getInstance().getLocale())));
-        }
+        summaryRows.setAll(IcsfSummaryRows.build(result, I18nService.getInstance().getLocale()));
     }
 
     /** Reapplies the text this controller writes itself, which ModuleI18n cannot reach. */
