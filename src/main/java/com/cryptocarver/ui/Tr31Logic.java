@@ -143,6 +143,23 @@ final class Tr31Logic {
         return new ImportResult(header, unwrappedKey, result.toString());
     }
 
+    /** Public details of a header parse, shared by the pane and by practice grading. */
+    static java.util.List<com.cryptocarver.model.OperationDetail> headerDetails(com.cryptocarver.crypto.Tr31BlockLayout layout) {
+        java.util.List<com.cryptocarver.model.OperationDetail> details = new java.util.ArrayList<>();
+        if (layout.algorithm() != null) {
+            details.add(com.cryptocarver.model.OperationDetail.publicDetail("Algorithm",
+                    TR31Operations.getAlgorithmDescription(layout.algorithm().charAt(0))));
+        }
+        if (layout.versionId() != null) details.add(com.cryptocarver.model.OperationDetail.publicDetail("Version", layout.versionId()));
+        if (layout.usage() != null) details.add(com.cryptocarver.model.OperationDetail.publicDetail("Usage", layout.usage()));
+        if (layout.modeOfUse() != null) {
+            details.add(com.cryptocarver.model.OperationDetail.publicDetail("Mode of Use", layout.modeOfUse() + " ("
+                    + TR31Operations.getModeOfUseDescription(layout.usage(), layout.modeOfUse().charAt(0)) + ")"));
+        }
+        details.add(com.cryptocarver.model.OperationDetail.publicDetail("Optional blocks", String.valueOf(layout.optionalBlockCount())));
+        return details;
+    }
+
     record ParseResult(String report, com.cryptocarver.crypto.Tr31BlockLayout layout) { }
 
     private static final int MAX_VALUE_WIDTH = 48;

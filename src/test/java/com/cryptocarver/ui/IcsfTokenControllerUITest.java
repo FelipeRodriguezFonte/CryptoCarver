@@ -122,6 +122,43 @@ class IcsfTokenControllerUITest {
     }
 
     @Test
+    void analysisPublishesACodeOnlyResultOnlyWhenItSucceeds() throws Exception {
+        onFxThread(() -> {
+            FXMLLoader loader = load();
+            IcsfTokenController controller = loader.getController();
+            java.util.List<com.cryptocarver.model.OperationResult> published = new java.util.ArrayList<>();
+            controller.setStatusReporter(new StatusReporter() {
+                @Override public void updateStatus(String message) { }
+                @Override public void updateInspector(String operation, byte[] input, byte[] output,
+                                                      java.util.List<com.cryptocarver.model.OperationDetail> details) { }
+                @Override public void showError(String title, String message) { }
+                @Override public void publish(com.cryptocarver.model.OperationResult result) { published.add(result); }
+            });
+            TextArea input = field(loader, "icsfTokenInputArea", TextArea.class);
+            input.setText("ZZZZ");
+            invoke(controller, "handleAnalyze");
+            assertTrue(published.isEmpty(), "invalid input must not publish");
+            input.setText("00");
+            invoke(controller, "handleAnalyze");
+            assertTrue(published.isEmpty(), "a failed parse must not publish");
+
+            input.setText(IcsfHex.hex(IcsfSamples.aesFixed()));
+            invoke(controller, "handleAnalyze");
+            assertEquals(1, published.size());
+            var result = published.get(0);
+            assertEquals("ICSF Token Analysis", result.getOperation());
+            java.util.Map<String, String> details = new java.util.HashMap<>();
+            result.getDetails().forEach(detail -> details.put(detail.name(), detail.value()));
+            assertEquals("SYM_FIXED_AES", details.get("Token family"));
+            assertEquals("DATA", details.get("Key type"));
+            assertEquals("INFER", details.get("Origin"));
+            assertTrue(result.getDetails().stream().allMatch(d ->
+                    d.classification() == com.cryptocarver.model.OperationDetail.Classification.PUBLIC));
+            assertEquals(null, result.getOutput());
+        });
+    }
+
+    @Test
     void aTokenThatIsNotHexIsReportedInlineWithoutThrowing() throws Exception {
         onFxThread(() -> {
             FXMLLoader loader = load();

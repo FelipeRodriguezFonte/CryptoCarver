@@ -167,7 +167,9 @@ public final class IcsfTokenController {
         String message = t("icsf.token.analysed", "Token analysed: {0}, {1} bytes, {2} warning(s).",
                 result.tokenFamily().code(), token.length, result.warnings().size());
         feedback(message, false);
-        if (statusReporter != null) statusReporter.updateStatus(message);
+        if (statusReporter != null) {
+            statusReporter.publish(IcsfTokenPublication.build(token, origin, result, message));
+        }
     }
 
     @FXML

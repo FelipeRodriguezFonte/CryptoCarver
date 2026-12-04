@@ -126,6 +126,60 @@ class EvidenceSessionUITest {
         } finally { UiTestLifecycleExtension.onFx(window::close); }
     }
 
+    @Test void reviewWindowShowsTheRubricNextToIntegrityForPracticeHandIns(@TempDir Path folder) throws Exception {
+        var practice = com.cryptocarver.model.practice.PracticeCatalog.bundled().find("tr31-parse").orElseThrow();
+        EvidencePackageCodec codec = new EvidencePackageCodec();
+        OperationSessionLog good = new OperationSessionLog();
+        good.add(OperationResult.forOperation("TR-31 Header Parse").input(new byte[] {1})
+                .details(List.of(OperationDetail.publicDetail("Version", "C"), OperationDetail.publicDetail("Usage", "B0"),
+                        OperationDetail.publicDetail("Mode of Use", "X (Key derivation)"),
+                        OperationDetail.publicDetail("Optional blocks", "1")))
+                .status("TR-31 header parsed successfully").build(), "Parse", List.of(), Map.of());
+        codec.write(EvidencePackage.create(new ExerciseSession("Ana", practice.exerciseCode(), "s"), good, "e", "test", false),
+                folder.resolve("a-ana.ccevidence"));
+        codec.write(EvidencePackage.create(new ExerciseSession("Luis", practice.id() + "@9", "s"), good, "e", "test", false),
+                folder.resolve("b-luis.ccevidence"));
+        codec.write(EvidencePackage.create(new ExerciseSession("Eva", "LAB-1", "s"), good, "e", "test", false),
+                folder.resolve("c-eva.ccevidence"));
+        EvidenceReviewWindow window = reviewWindow(null);
+        try {
+            loadAndWait(window, () -> window.open(folder));
+            UiTestLifecycleExtension.onFx(() -> {
+                try {
+                    TableView<EvidenceReviewWindow.ReviewEntry> entries = field(window, "entries");
+                    var titles = entries.getColumns().stream().map(c -> c.getText()).toList();
+                    assertTrue(titles.contains("Integrity") && titles.contains("Rubric"), titles.toString());
+                    assertEquals(com.cryptocarver.model.practice.RubricVerdict.MEETS, entries.getItems().get(0).rubric().overall());
+                    assertEquals(com.cryptocarver.model.practice.RubricVerdict.NOT_EVALUABLE, entries.getItems().get(1).rubric().overall());
+                    assertEquals(null, entries.getItems().get(2).rubric(), "a free exercise has no rubric");
+                    assertEquals(EvidencePackage.Integrity.VALID, entries.getItems().get(0).integrity());
+                } catch (Exception error) { throw new AssertionError(error); }
+            });
+            loadAndWait(window, () -> select(window, 0));
+            UiTestLifecycleExtension.onFx(() -> {
+                try {
+                    TextArea rubric = field(window, "rubricArea");
+                    assertTrue(rubric.getText().contains("tr31-parse v1"), rubric.getText());
+                    assertFalse(rubric.isEditable());
+                } catch (Exception error) { throw new AssertionError(error); }
+            });
+            loadAndWait(window, () -> select(window, 1));
+            UiTestLifecycleExtension.onFx(() -> {
+                try {
+                    TextArea rubric = field(window, "rubricArea");
+                    assertTrue(rubric.getText().contains("rubric version mismatch"), rubric.getText());
+                } catch (Exception error) { throw new AssertionError(error); }
+            });
+            loadAndWait(window, () -> select(window, 2));
+            UiTestLifecycleExtension.onFx(() -> {
+                try {
+                    TextArea rubric = field(window, "rubricArea");
+                    assertTrue(rubric.getText().contains("no bundled practice"), rubric.getText());
+                } catch (Exception error) { throw new AssertionError(error); }
+            });
+        } finally { UiTestLifecycleExtension.onFx(window::close); }
+    }
+
     @Test void exerciseEvidenceSurvivesWorkspaceReplacementClearAndManualSave(@TempDir Path folder) throws Exception {
         Path file = folder.resolve("ana.ccevidence");
         UiTestLifecycleExtension.onFx(() -> {
