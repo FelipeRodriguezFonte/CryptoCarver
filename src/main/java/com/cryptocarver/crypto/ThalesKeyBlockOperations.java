@@ -340,6 +340,11 @@ public final class ThalesKeyBlockOperations {
         KEY_USAGES.put(code, new KeyUsage(code, ansi, List.copyOf(rules), description));
     }
 
+    /** Name of a Thales optional header block identifier ({@code 00}-{@code 05}, {@code KS}, ...), or null. */
+    public static String optionalBlockName(String id) {
+        return OPTIONAL_BLOCKS.get(id);
+    }
+
     public static Map<String, KeyUsage> keyUsages() {
         return Map.copyOf(KEY_USAGES);
     }

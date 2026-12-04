@@ -134,6 +134,21 @@ class KeysSplitCharacterizationUITest {
     }
 
     @Test
+    void tr31ParseHeaderPublishesTheBlockAsInputAndPublicDetails() throws Exception {
+        String block = "B0120P0TE00N02000005EPB130000000000000000C9B9A79FD08660025B8C9108A7F5EF30ABBF825EFC3AA0E94A00191196736300972E67CE66500BA";
+        fx(() -> {
+            text("tr31KeyBlockField", block);
+            keys.handleTR31ParseHeader();
+        });
+        fx(() -> { });
+        assertEquals(120, snapshot().getInput().length);
+        assertTrue(snapshot().getDetails().stream().anyMatch(d -> d.name().equals("Algorithm") && d.value().equals("Triple DES")));
+        String report = text("tr31ImportResultArea");
+        assertTrue(report.contains("Proprietary"));
+        assertFalse(report.contains("Unknown optional block"));
+    }
+
+    @Test
     void tr31ImportsIndependentPublishedBlock() throws Exception {
         fx(() -> {
             text("tr31KbpkImportField", Tr31TestVectors.protectionKeys[1]);
