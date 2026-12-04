@@ -168,8 +168,9 @@ class IcsfBatchControllerUITest {
             assertTrue(title.contains("BYTE59.ODD"), title);
             assertEquals(com.cryptocarver.crypto.icsf.IcsfTokenReport.renderText(item.result(),
                             controller.report().origin(), item.entry().data(),
-                            I18nService.getInstance().getLocale()),
-                    field(loader, "icsfBatchDetailArea", TextArea.class).getText());
+                            I18nService.getInstance().getLocale()).replace("\r\n", "\n"),
+                    // A TextArea stores line breaks as \n on every platform, Windows included.
+                    field(loader, "icsfBatchDetailArea", TextArea.class).getText().replace("\r\n", "\n"));
             assertFalse(field(loader, "icsfBatchDetailSummaryTable", TableView.class).getItems().isEmpty());
 
             invoke(controller, "handleBackToInventory");
