@@ -5,6 +5,10 @@ import com.cryptocarver.model.EvidencePackage;
 import com.cryptocarver.model.EvidencePackageCodec;
 import com.cryptocarver.model.EvidencePackageCodec.Entry;
 import com.cryptocarver.model.SessionOperationStep;
+import com.cryptocarver.model.practice.PracticeCatalog;
+import com.cryptocarver.model.practice.PracticeManifest;
+import com.cryptocarver.model.practice.RubricEvaluator;
+import com.cryptocarver.model.practice.RubricReport;
 import com.cryptocarver.service.I18nService;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.concurrent.Task;
@@ -48,13 +52,21 @@ public final class EvidenceReviewWindow {
 
     /** Table rows retain only the header, not every student's payloads. */
     record ReviewEntry(Path file, String student, String exercise, String stepCount, String exportedAt,
-                       boolean clearTextValues, EvidencePackage.Integrity integrity, String error) {
+                       boolean clearTextValues, EvidencePackage.Integrity integrity, String error,
+                       PracticeManifest practice, RubricReport rubric) {
         static ReviewEntry from(Entry entry) {
+            return from(entry, null);
+        }
+
+        /** Evaluates the rubric here, so callers on a worker thread keep it off the FX thread. */
+        static ReviewEntry from(Entry entry, PracticeCatalog catalog) {
             EvidencePackage evidence = entry.evidence();
-            return evidence == null ? new ReviewEntry(entry.file(), "", "", "", "", false, null, entry.error())
-                    : new ReviewEntry(entry.file(), evidence.getStudent(), evidence.getExercise(),
+            if (evidence == null) return new ReviewEntry(entry.file(), "", "", "", "", false, null, entry.error(), null, null);
+            PracticeManifest practice = catalog == null ? null : catalog.forExercise(evidence.getExercise()).orElse(null);
+            RubricReport rubric = practice == null ? null : RubricEvaluator.evaluate(practice, evidence);
+            return new ReviewEntry(entry.file(), evidence.getStudent(), evidence.getExercise(),
                     Integer.toString(evidence.getStepCount()), evidence.getExportedAt(),
-                    evidence.isClearTextValues(), entry.integrity(), null);
+                    evidence.isClearTextValues(), entry.integrity(), null, practice, rubric);
         }
         boolean readable() { return integrity != null; }
     }
@@ -62,18 +74,22 @@ public final class EvidenceReviewWindow {
     private final I18nService i18n;
     private final BiConsumer<String, String> warning;
     private final Source source;
+    private final PracticeCatalog catalog = PracticeCatalog.bundled();
     private final TableView<ReviewEntry> entries = new TableView<>();
     private final ListView<SessionOperationStep> steps = new ListView<>();
     private final TextArea detail = new TextArea();
+    private final TextArea rubricArea = new TextArea();
     private final ProgressBar progress = new ProgressBar();
     private final Label loading = new Label();
     private final Button cancel = new Button();
     private final HBox activity = new HBox(10, progress, loading, cancel);
     private ThreadPoolExecutor worker;
     private Task<List<ReviewEntry>> folderTask;
-    private Task<Entry> detailTask;
+    private Task<Loaded> detailTask;
     private Task<?> activeTask;
     private Entry selectedEvidence;
+
+    private record Loaded(Entry entry, ReviewEntry row) { }
     private boolean refreshingRow;
     private Stage stage;
 
@@ -108,6 +124,7 @@ public final class EvidenceReviewWindow {
                 column("evidence.clearText", 110, entry -> !entry.readable() ? ""
                         : i18n.text(entry.clearTextValues() ? "evidence.yes" : "evidence.no")),
                 column("evidence.integrity", 170, this::integrity),
+                column("practice.rubric", 130, this::rubricVerdict),
                 column("evidence.file", 220, entry -> entry.file().getFileName().toString())));
         entries.setPlaceholder(new Label(i18n.text("evidence.emptyFolder")));
         entries.getSelectionModel().selectedItemProperty().addListener((observable, previous, entry) -> {
@@ -122,9 +139,10 @@ public final class EvidenceReviewWindow {
         });
         steps.getSelectionModel().selectedItemProperty().addListener((observable, previous, step) -> showStep(step));
         detail.setEditable(false); detail.setWrapText(true);
+        rubricArea.setEditable(false); rubricArea.setWrapText(true);
 
-        SplitPane timeline = new SplitPane(steps, detail);
-        timeline.setDividerPositions(0.4);
+        SplitPane timeline = new SplitPane(steps, detail, rubricArea);
+        timeline.setDividerPositions(0.28, 0.66);
         SplitPane content = new SplitPane(entries, timeline);
         content.setOrientation(Orientation.VERTICAL);
         content.setDividerPositions(0.4);
@@ -137,12 +155,14 @@ public final class EvidenceReviewWindow {
         HBox.setHgrow(notice, Priority.ALWAYS);
         HBox toolbar = new HBox(10, open, notice);
         toolbar.setAlignment(Pos.CENTER_LEFT);
+        Label rubricNotice = new Label(i18n.text("practice.rubricNotice"));
+        rubricNotice.setWrapText(true); rubricNotice.getStyleClass().add("helper-text");
         cancel.setText(i18n.text("evidence.cancelLoading"));
         cancel.setOnAction(event -> cancelLoading());
         activity.setAlignment(Pos.CENTER_LEFT);
         activity.setVisible(false); activity.setManaged(false);
 
-        VBox root = new VBox(10, toolbar, activity, content);
+        VBox root = new VBox(10, toolbar, rubricNotice, activity, content);
         root.setPadding(new Insets(12));
         Scene scene = new Scene(root, 1120, 760);
         Stage created = new Stage();
@@ -181,7 +201,7 @@ public final class EvidenceReviewWindow {
                 List<ReviewEntry> rows = new ArrayList<>();
                 for (int index = 0; index < files.size(); index++) {
                     if (isCancelled()) return List.of();
-                    rows.add(ReviewEntry.from(source.load(files.get(index))));
+                    rows.add(ReviewEntry.from(source.load(files.get(index)), catalog));
                     updateProgress(index + 1, files.size());
                     updateMessage(i18n.text("evidence.loadingProgress", index + 1, files.size()));
                 }
@@ -210,19 +230,22 @@ public final class EvidenceReviewWindow {
         clearDetail();
         if (row == null) { if (folderTask == null) finishLoading(); return; }
         // Re-read the selected file: it may have changed since the folder scan.
-        Task<Entry> task = new Task<>() {
-            @Override protected Entry call() { return source.load(row.file()); }
+        Task<Loaded> task = new Task<>() {
+            @Override protected Loaded call() {
+                Entry loaded = source.load(row.file());
+                return new Loaded(loaded, ReviewEntry.from(loaded, catalog));
+            }
         };
         detailTask = task;
         task.setOnSucceeded(event -> {
             if (detailTask != task) return;
             detailTask = null;
             finishLoading();
-            Entry entry = task.getValue();
+            Entry entry = task.getValue().entry();
             int index = entries.getItems().indexOf(row);
             if (index >= 0) {
                 refreshingRow = true;
-                try { entries.getItems().set(index, ReviewEntry.from(entry)); }
+                try { entries.getItems().set(index, task.getValue().row()); }
                 finally { refreshingRow = false; }
             }
             selectedEvidence = entry;
@@ -231,6 +254,7 @@ public final class EvidenceReviewWindow {
             EvidencePackage evidence = entry.evidence();
             detail.setText(i18n.text("evidence.summary", evidence.getStudent(), evidence.getExercise(),
                     evidence.getStartedAt(), evidence.getExportedAt(), evidence.getAppVersion()));
+            showRubric(task.getValue().row());
         });
         task.setOnFailed(event -> {
             if (detailTask != task) return;
@@ -286,6 +310,18 @@ public final class EvidenceReviewWindow {
         selectedEvidence = null;
         steps.getItems().clear();
         detail.clear();
+        rubricArea.clear();
+    }
+
+    private String rubricVerdict(ReviewEntry entry) {
+        if (entry.rubric() == null) return i18n.text("practice.rubricNone");
+        return PracticeRubricText.verdict(entry.rubric().overall(), i18n.getLocale());
+    }
+
+    private void showRubric(ReviewEntry row) {
+        rubricArea.setText(row.rubric() == null ? i18n.text("practice.rubricNotPractice")
+                : PracticeRubricText.render(row.practice(), row.rubric(), i18n));
+        rubricArea.positionCaret(0);
     }
 
     private String integrity(ReviewEntry entry) {

@@ -431,6 +431,14 @@ coincide con sus hashes, no quién hizo el trabajo: esos hashes se pueden recalc
 La lectura se realiza en segundo plano, con progreso y cancelación. La tabla conserva
 solo los resúmenes; el detalle se vuelve a leer y verificar al seleccionar una entrega.
 
+**Prácticas ejecutables.** Al iniciar la sesión se puede elegir una práctica incluida (por ahora
+`icsf-provenance` y `tr31-parse`): fija el código `id@versión`, muestra las instrucciones y los
+datos sintéticos que hay que pegar. Al revisar, la columna *Rúbrica* dice por criterio si la
+entrega **cumple**, **no cumple** o es **no evaluable** (por ejemplo, un valor redactado, o una
+versión de la práctica distinta de la de la rúbrica), con su causa. El veredicto de la rúbrica
+comprueba resultados, la integridad comprueba el fichero; son independientes y ninguno prueba
+autoría. Formato y cómo añadir una: [docs/PRACTICAS.md](docs/PRACTICAS.md).
+
 ---
 
 ## 🆕 Evolución desde la primera versión

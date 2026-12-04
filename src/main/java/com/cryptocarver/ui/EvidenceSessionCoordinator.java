@@ -17,8 +17,6 @@ import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 
@@ -62,14 +60,11 @@ public final class EvidenceSessionCoordinator {
         dialog.setTitle(i18n.text("evidence.startTitle"));
         ButtonType start = new ButtonType(i18n.text("evidence.start"), ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(start, ButtonType.CANCEL);
-        TextField student = new TextField(session == null ? "" : session.student());
-        TextField exercise = new TextField();
-        exercise.setPromptText(i18n.text("evidence.exercisePrompt"));
-        GridPane form = new GridPane(); form.setHgap(10); form.setVgap(10);
-        form.add(new Label(i18n.text("evidence.student")), 0, 0); form.add(student, 1, 0);
-        form.add(new Label(i18n.text("evidence.exercise")), 0, 1); form.add(exercise, 1, 1);
-        GridPane.setHgrow(student, Priority.ALWAYS); GridPane.setHgrow(exercise, Priority.ALWAYS);
-        dialog.getDialogPane().setContent(form); dialog.getDialogPane().setMinWidth(480);
+        ExerciseStartForm form = new ExerciseStartForm(i18n, com.cryptocarver.model.practice.PracticeCatalog.bundled(),
+                session == null ? "" : session.student());
+        TextField student = form.studentField();
+        TextField exercise = form.exerciseField();
+        dialog.getDialogPane().setContent(form); dialog.getDialogPane().setMinWidth(520);
         dialog.getDialogPane().lookupButton(start).disableProperty().bind(javafx.beans.binding.Bindings.createBooleanBinding(
                 () -> student.getText().isBlank() || exercise.getText().isBlank(), student.textProperty(), exercise.textProperty()));
         if (dialog.showAndWait().filter(start::equals).isEmpty()) return;

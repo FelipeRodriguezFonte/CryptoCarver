@@ -1,0 +1,68 @@
+{
+  "format": "cryptocarver-practice",
+  "formatVersion": 1,
+  "id": "icsf-provenance",
+  "version": 1,
+  "title": {
+    "es": "Interpretar un token ICSF según su procedencia",
+    "en": "Interpret an ICSF token by provenance"
+  },
+  "instructions": {
+    "es": "En Claves > ICSF / CCA, pega el token del ejemplo. Declara que es una copia cruda del CKDS (procedencia kds-crudo) y pulsa Analizar. Interpreta el resultado: familia del token, tipo de clave y qué dice la procedencia sobre la ausencia de MKVP y TVV.",
+    "en": "In Keys > ICSF / CCA, paste the sample token. Declare it as a raw CKDS copy (provenance kds-crudo) and press Analyze. Interpret the result: token family, key type, and what the provenance says about the missing MKVP and TVV."
+  },
+  "tutorial": "",
+  "operation": "ICSF Token Analysis",
+  "fixture": "01000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000005800000",
+  "fixtureSha256": "55d323c5612c5cd673aa2be799f97c6185cb92383b39577f10842dbaf40e9ea8",
+  "criteria": [
+    {
+      "id": "analysed",
+      "type": "STEP_PRESENT",
+      "description": {
+        "es": "Se analizó un token con el panel ICSF.",
+        "en": "A token was analysed with the ICSF pane."
+      }
+    },
+    {
+      "id": "family",
+      "type": "DETAIL_EQUALS",
+      "detail": "Token family",
+      "expected": "SYM_FIXED_AES",
+      "description": {
+        "es": "La familia del token es AES de longitud fija (SYM_FIXED_AES).",
+        "en": "The token family is fixed-length AES (SYM_FIXED_AES)."
+      }
+    },
+    {
+      "id": "keyType",
+      "type": "DETAIL_EQUALS",
+      "detail": "Key type",
+      "expected": "DATA",
+      "description": {
+        "es": "El tipo de clave es DATA.",
+        "en": "The key type is DATA."
+      }
+    },
+    {
+      "id": "origin",
+      "type": "DETAIL_EQUALS",
+      "detail": "Origin",
+      "expected": "RAW_KDS",
+      "description": {
+        "es": "La procedencia declarada es copia cruda del data set (kds-crudo).",
+        "en": "The declared provenance is a raw data set copy (kds-crudo)."
+      }
+    },
+    {
+      "id": "provenanceReading",
+      "type": "DETAIL_CONTAINS",
+      "detail": "Provenance notes",
+      "expected": "icsf.prov.raw.mkvpOnlyMissing",
+      "description": {
+        "es": "La lectura de procedencia reconoce que falta el MKVP pero hay TVV, como corresponde a un registro crudo.",
+        "en": "The provenance reading recognises the MKVP is missing while a TVV is present, as expected for a raw record."
+      }
+    }
+  ]
+}

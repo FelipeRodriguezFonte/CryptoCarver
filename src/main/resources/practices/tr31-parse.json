@@ -1,0 +1,68 @@
+{
+  "format": "cryptocarver-practice",
+  "formatVersion": 1,
+  "id": "tr31-parse",
+  "version": 1,
+  "title": {
+    "es": "Leer la cabecera de un bloque TR-31",
+    "en": "Read the header of a TR-31 key block"
+  },
+  "instructions": {
+    "es": "En Claves > TR-31, pega el bloque del ejemplo y usa Analizar cabecera. Anota versión, uso, modo de uso y número de bloques opcionales, y compáralos con lo que el tutorial describe.",
+    "en": "In Keys > TR-31, paste the sample block and use Parse Header. Note the version, usage, mode of use and number of optional blocks, and compare them with what the tutorial describes."
+  },
+  "tutorial": "15-tr31-avanzado.md",
+  "operation": "TR-31 Header Parse",
+  "fixture": "C0096B0TX12S0100KS1800604B120F9292800000BFB9B689CB567E66FC3FEE5AD5F52161FC6545B9D60989015D02155C",
+  "fixtureSha256": "329dce6d874b9640d3fa5551d9cdecfbe28889b3575e7aeff3f8d199bcb1788a",
+  "criteria": [
+    {
+      "id": "parsed",
+      "type": "STEP_PRESENT",
+      "description": {
+        "es": "Se analizó una cabecera TR-31.",
+        "en": "A TR-31 header was parsed."
+      }
+    },
+    {
+      "id": "version",
+      "type": "DETAIL_EQUALS",
+      "detail": "Version",
+      "expected": "C",
+      "description": {
+        "es": "La versión del bloque es C.",
+        "en": "The block version is C."
+      }
+    },
+    {
+      "id": "usage",
+      "type": "DETAIL_EQUALS",
+      "detail": "Usage",
+      "expected": "B0",
+      "description": {
+        "es": "El uso de la clave es B0.",
+        "en": "The key usage is B0."
+      }
+    },
+    {
+      "id": "modeOfUse",
+      "type": "DETAIL_CONTAINS",
+      "detail": "Mode of Use",
+      "expected": "X (",
+      "description": {
+        "es": "El modo de uso es X (derivación de claves).",
+        "en": "The mode of use is X (key derivation)."
+      }
+    },
+    {
+      "id": "optionalBlocks",
+      "type": "DETAIL_EQUALS",
+      "detail": "Optional blocks",
+      "expected": "1",
+      "description": {
+        "es": "El bloque tiene 1 bloque opcional.",
+        "en": "The block has 1 optional block."
+      }
+    }
+  ]
+}
