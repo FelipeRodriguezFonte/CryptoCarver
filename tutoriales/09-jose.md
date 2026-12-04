@@ -182,3 +182,32 @@ Usa **Token Inspector** para identificar JWS/JWE, serialización y algoritmos. L
 | `kid` desconocido | Rotación no publicada o token de otro emisor | Consulta únicamente el JWKS configurado localmente |
 | JWE no descifra | Clave privada, `alg`, `enc` o AAD no coinciden | Revisa el perfil y registra el error de forma uniforme |
 | Firma inválida tras copiar el token | Se alteró Base64URL, se truncó o se cambió el payload | Usa el valor completo y vuelve a emitirlo |
+
+## Validación explicada por capas
+
+En **Decode / Validate JWT**, el desplegable **Escenarios didácticos** y el botón **Cargar escenario** rellenan el token, la clave o el JWKS local y la política (emisor, audiencia, tolerancia, comprobaciones). Todo es sintético y offline: dominios `example.test`, una clave pública de enseñanza y ninguna petición de red. Pulsa **Verificar y decodificar** y lee el bloque **Explicación por capas**.
+
+Cada capa muestra un estado: **CORRECTO**, **FALLA**, **AVISO** o **SIN COMPROBAR**. Una capa sin política configurada nunca se marca como correcta, aparece como SIN COMPROBAR (por ejemplo, sin audiencia esperada cualquier audiencia pasaría).
+
+1. Estructura y algoritmo: alg, lista permitida, `none`, confusión de algoritmo, `crit`.
+2. Firma y clave: si es válida y con qué clave (por `kid` en el JWKS, cabecera, secreto). Una firma válida solo dice quién firmó, no para quién es el token.
+3. Emisor: esperado frente a real.
+4. Audiencia: esperada frente a la lista `aud`.
+5. Ventana de validez: `exp`, `nbf` e `iat` frente al instante actual y la tolerancia.
+6. Tipo de token y perfil: `typ`, `cty`, OIDC estricto, RFC 9068.
+7. Vinculación y hashes: `nonce`, `at_hash`, `c_hash`, `cnf`.
+
+El veredicto es ACEPTADO solo si ninguna capa falla; si no, es RECHAZADO y lista las capas decisivas. Escenarios:
+
+| Escenario | Qué observar |
+|---|---|
+| ID token válido | Todas las capas configuradas pasan; vinculación sin comprobar |
+| Firma correcta, token para otra API | Firma correcta y audiencia FALLA: un servidor de recursos debe rechazarlo |
+| Token caducado | Solo falla la ventana de validez |
+| Caducado dentro de la tolerancia | AVISO: se acepta por la tolerancia de reloj |
+| Otro emisor | La firma pasa, el emisor falla |
+| Sin firma (`alg` none) | Se rechaza en la capa de firma |
+| Clave pública RS256 como secreto HS256 | Confusión de algoritmo, rechazada |
+| `kid` ausente del JWKS | No hay clave de confianza; el resto de capas se evalúan igualmente |
+
+La operación publicada incluye `Layer Signature=PASS`, `Layer Audience=FAIL`, etc. y `Verdict`; el token no se guarda en los detalles.

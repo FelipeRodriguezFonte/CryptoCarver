@@ -18,6 +18,8 @@ import com.cryptocarver.crypto.JoseJwkPolicy;
 import com.cryptocarver.crypto.JweComposer;
 import com.cryptocarver.crypto.JwtClaimsBuilder;
 import com.cryptocarver.crypto.JwtValidator;
+import com.cryptocarver.crypto.JwtExplanation;
+import com.cryptocarver.crypto.JwtTeachingScenarios;
 import com.cryptocarver.crypto.SignerConfig;
 import com.cryptocarver.model.OperationResult;
 
@@ -119,7 +121,8 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
             ComboBox<String> nestedSignAlgoCombo,
             TextArea nestedSigningKeyArea,
             Label nestedStatusLabel, TextArea jwtTrustAnchorsArea, TextField jwtCertificateDateField,
-            Label jwtTrustAnchorsLabel, Label jwtCertificateDateLabel, TextArea detachedProtectedHeaderSecretArea, Label detachedProtectedHeaderLabel) { }
+            Label jwtTrustAnchorsLabel, Label jwtCertificateDateLabel, TextArea detachedProtectedHeaderSecretArea, Label detachedProtectedHeaderLabel,
+            ComboBox<String> jwtScenarioCombo, TextArea jwtExplanationArea, Label jwtVerdictLabel) { }
     private final Supplier<View> controls;
     private static final Logger LOG = LoggerFactory.getLogger(JoseJwtCoordinator.class);
     JoseJwtCoordinator(Supplier<View> controls, Supplier<StatusReporter> reporter) { super(reporter); this.controls = controls; }
@@ -275,6 +278,7 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
         view().jwtDecodedHeaderArea().clear();
         view().jwtDecodedPayloadArea().clear();
         view().jwtFindingsArea().clear();
+        clearExplanation();
         view().jwtStatusLabel().setText("");
         if (isBlank(view().jwtValidateTokenArea())) {
             showValidation(t("module.jose.feedback.tokenRequired"), "jwtValidateTokenArea");
@@ -309,6 +313,89 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
     private void showDecodeError(String key) {
         view().jwtStatusLabel().setText(t(key));
         view().jwtStatusLabel().setStyle("-fx-text-fill: red;");
+    }
+
+    void initializeScenarios() {
+        ComboBox<String> combo = view().jwtScenarioCombo();
+        if (combo == null) return;
+        combo.getItems().setAll(JwtTeachingScenarios.IDS);
+        javafx.util.StringConverter<String> converter = new javafx.util.StringConverter<>() {
+            @Override public String toString(String id) { return id == null ? "" : t("module.jose.scenario." + id); }
+            @Override public String fromString(String text) { return null; }
+        };
+        combo.setConverter(converter);
+        combo.setButtonCell(new ListCell<>() {
+            @Override protected void updateItem(String id, boolean empty) {
+                super.updateItem(id, empty);
+                setText(empty || id == null ? t("module.jose.scenario.prompt") : converter.toString(id));
+            }
+        });
+        combo.setPromptText(t("module.jose.scenario.prompt"));
+    }
+
+    /** Fills token, local key/JWKS and policy from a synthetic scenario. No network access, no validation yet. */
+    void handleLoadScenario() {
+        String id = view().jwtScenarioCombo() == null ? null : view().jwtScenarioCombo().getValue();
+        if (id == null) { showValidation(t("module.jose.scenario.prompt"), "jwtScenarioCombo"); return; }
+        try {
+            JwtTeachingScenarios.Scenario scenario = JwtTeachingScenarios.scenario(id, java.time.Instant.now());
+            view().jwtValidateTokenArea().setText(scenario.token());
+            view().jwtValidateKeyArea().setText(scenario.key());
+            view().jwtExpectedIssField().setText(scenario.expectedIssuer());
+            view().jwtExpectedAudField().setText(scenario.expectedAudience());
+            view().jwtClockSkewField().setText(Long.toString(scenario.clockSkewSeconds()));
+            view().jwtCheckExpiryCheck().setSelected(scenario.checkTimes());
+            if (view().jwtOidcStrictCheck() != null) view().jwtOidcStrictCheck().setSelected(scenario.oidcStrict());
+            if (view().jwtAcceptNoneCheck() != null) view().jwtAcceptNoneCheck().setSelected(scenario.acceptNone());
+            if (view().jwtTrustHeaderKeyCheck() != null) view().jwtTrustHeaderKeyCheck().setSelected(false);
+            if (view().jwtRfc9068Check() != null) view().jwtRfc9068Check().setSelected(false);
+            if (view().jwtIgnoreCritCheck() != null) view().jwtIgnoreCritCheck().setSelected(false);
+            setText(view().jwtAllowedAlgorithmsField(), scenario.allowedAlgorithms());
+            for (TextField field : new TextField[] {view().jwtExpectedTypeField(), view().jwtExpectedContentTypeField(),
+                    view().jwtExpectedNonceField(), view().jwtAccessTokenField(), view().jwtAuthorizationCodeField(),
+                    view().jwtExpectedJktField(), view().jwtExpectedX5tField(), view().jwtUnderstoodCritField()}) {
+                setText(field, "");
+            }
+            if (view().jwtValidateSecretFormatCombo() != null) {
+                view().jwtValidateSecretFormatCombo().setValue(scenario.secretEncoding().label());
+            }
+            view().jwtDecodedHeaderArea().clear();
+            view().jwtDecodedPayloadArea().clear();
+            view().jwtFindingsArea().clear();
+            clearExplanation();
+            view().jwtStatusLabel().setStyle("");
+            view().jwtStatusLabel().setText(t("module.jose.scenario." + id + ".desc") + " " + t("module.jose.scenario.loaded"));
+        } catch (Exception e) {
+            LOG.error("Teaching scenario failed: {}", e.getClass().getSimpleName());
+            view().jwtStatusLabel().setText(t("module.jose.error", e.getClass().getSimpleName()));
+            view().jwtStatusLabel().setStyle("-fx-text-fill: red;");
+        }
+    }
+
+    private static void setText(TextField field, String value) {
+        if (field != null) field.setText(value == null ? "" : value);
+    }
+
+    private void clearExplanation() {
+        if (view().jwtExplanationArea() != null) view().jwtExplanationArea().clear();
+        if (view().jwtVerdictLabel() != null) { view().jwtVerdictLabel().setText(""); view().jwtVerdictLabel().setStyle(""); }
+    }
+
+    private void showExplanation(JwtExplanation explanation) {
+        if (view().jwtExplanationArea() == null) return;
+        JwtExplanation.Resolver resolver = JoseCoordinatorSupport::t;
+        StringBuilder lines = new StringBuilder();
+        for (JwtExplanation.Layer layer : explanation.layers()) {
+            if (lines.length() > 0) lines.append("\n");
+            lines.append(explanation.layerTitle(layer, resolver)).append(" [")
+                    .append(t("module.jose.explain.status." + layer.status().name())).append("]: ")
+                    .append(explanation.layerText(layer, resolver));
+        }
+        view().jwtExplanationArea().setText(lines.toString());
+        if (view().jwtVerdictLabel() != null) {
+            view().jwtVerdictLabel().setText(explanation.verdictTitle(resolver));
+            view().jwtVerdictLabel().setStyle(explanation.accepted() ? "-fx-text-fill: green;" : "-fx-text-fill: red;");
+        }
     }
 
     void handleValidateJWT() {
@@ -493,13 +580,14 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
             boolean trustHeaderKey, JwtValidator.Advanced advanced, JoseKeyMaterial.SecretEncoding secretEncoding,
             TextArea headerOut, TextArea payloadOut, Label statusLabel) {
         if (view().jwtFindingsArea() != null) view().jwtFindingsArea().clear();
+        clearExplanation();
         com.cryptocarver.crypto.JoseX5cValidation.Result certificates = null;
+        JwtValidator.Options options = new JwtValidator.Options(expectedIss, expectedAud, clockSkewSec, checkExpiry, oidcStrict,
+                secretEncoding, view().jwtAcceptNoneCheck() != null && view().jwtAcceptNoneCheck().isSelected(), trustHeaderKey, advanced);
+        java.time.Instant now = java.time.Instant.now();
         try {
             certificates = certificateValidation(tokenString,keyString,trustHeaderKey);
-            JwtValidator.Result result = JwtValidator.validate(tokenString, keyString,
-                    new JwtValidator.Options(expectedIss, expectedAud, clockSkewSec, checkExpiry, oidcStrict,
-                            secretEncoding, view().jwtAcceptNoneCheck() != null && view().jwtAcceptNoneCheck().isSelected(), trustHeaderKey, advanced),
-                    java.time.Instant.now());
+            JwtValidator.Result result = JwtValidator.validate(tokenString, keyString, options, now);
             headerOut.setText(result.header());
             payloadOut.setText(result.payload());
 
@@ -539,6 +627,10 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
             for (String warning : securityWarnings) {
                 validationResult.detail("Security warning", warning);
             }
+            JwtExplanation explanation = JwtExplanation.of(options, result, keyString, now);
+            showExplanation(explanation);
+            // Public, gradable per-layer outcome; the token and the key never enter these details.
+            explanation.publicDetails().forEach(validationResult::detail);
             certificateDetails(validationResult,certificates,trustHeaderKey);
             reporter().publish(validationResult.status(t("module.jose.feedback.statusJwtValidation", status)).build());
         } catch (Exception e) {
@@ -546,6 +638,11 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
             payloadOut.setText("");
             statusLabel.setText(t("module.jose.error", e.getMessage()));
             statusLabel.setStyle("-fx-text-fill: red;");
+            try {
+                showExplanation(JwtExplanation.evaluate(tokenString, keyString, options, now));
+            } catch (Exception unparsable) {
+                if (view().jwtExplanationArea() != null) view().jwtExplanationArea().setText(t("module.jose.explain.notEvaluated"));
+            }
             // No exception attached: key parsers may echo key material.
             if(certificates!=null) {
                 OperationResult.Builder failed=OperationResult.forOperation("JWT Validation").detail("Signature","INVALID").status(t("module.jose.invalidSignature"));
