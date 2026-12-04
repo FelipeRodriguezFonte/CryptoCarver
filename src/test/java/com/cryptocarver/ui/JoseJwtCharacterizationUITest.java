@@ -125,7 +125,7 @@ class JoseJwtCharacterizationUITest {
                     assertFalse(p.label("jwtStatusLabel").getText().isBlank());
                     p.line(language+"_invalid", "readable provider error normalized");
                 }
-                p.digest("526ed1435a5950126aae7065abbaeee3b6c9bb81c8cee77c3a4841e7e599537e");
+                p.digest("c5a23df9ae029696e0509b38ab293ff820c4df8514fc080117ab4386ebaafc56");
             } catch (Exception e) { throw new RuntimeException(e); }
         });
     }

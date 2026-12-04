@@ -113,7 +113,7 @@ public class JOSEController implements Initializable {
     private JoseJwtCoordinator jwtCoordinator;
     private JoseJwtCoordinator jwtCoordinator() {
         if (jwtCoordinator == null) jwtCoordinator = new JoseJwtCoordinator(
-                () -> new JoseJwtCoordinator.View(detachedAlgoCombo, detachedPayloadArea, detachedSecretFormatCombo, detachedSerializationCombo, detachedSigningKeyArea, detachedStatusLabel, detachedTokenArea, detachedUnencodedCheck, detachedVerificationKeyArea, jwsSerializationCombo, jwsUnencodedPayloadCheck, jwtAcceptNoneCheck, jwtAccessTokenField, jwtAlgo2Combo, jwtAlgoCombo, jwtAllowedAlgorithmsField, jwtAudField, jwtAuthorizationCodeField, jwtCheckExpiryCheck, jwtClockSkewField, jwtDecodedHeaderArea, jwtDecodedPayloadArea, jwtExpField, jwtExpectedAudField, jwtExpectedContentTypeField, jwtExpectedIssField, jwtExpectedJktField, jwtExpectedNonceField, jwtExpectedTypeField, jwtExpectedX5tField, jwtFindingsArea, jwtIgnoreCritCheck, jwtIssField, jwtKeyArea, jwtKeyArea2, jwtOidcStrictCheck, jwtOutputArea, jwtPayloadArea, jwtProtectedHeaderArea, jwtRfc9068Check, jwtSecretFormatCombo, jwtStatusLabel, jwtSubField, jwtTrustHeaderKeyCheck, jwtUnderstoodCritField, jwtValidateKeyArea, jwtValidateSecretFormatCombo, jwtValidateTokenArea, nestedCompressCheck, nestedContentAlgoCombo, nestedEncryptionKeyArea, nestedKeyAlgoCombo, nestedOutputArea, nestedPayloadArea, nestedPayloadOutputArea, nestedSecretFormatCombo, nestedSignAlgoCombo, nestedSigningKeyArea, nestedStatusLabel, jwtTrustAnchorsArea, jwtCertificateDateField, jwtTrustAnchorsLabel, jwtCertificateDateLabel, detachedProtectedHeaderSecretArea, detachedProtectedHeaderLabel), () -> statusReporter);
+                () -> new JoseJwtCoordinator.View(detachedAlgoCombo, detachedPayloadArea, detachedSecretFormatCombo, detachedSerializationCombo, detachedSigningKeyArea, detachedStatusLabel, detachedTokenArea, detachedUnencodedCheck, detachedVerificationKeyArea, jwsSerializationCombo, jwsUnencodedPayloadCheck, jwtAcceptNoneCheck, jwtAccessTokenField, jwtAlgo2Combo, jwtAlgoCombo, jwtAllowedAlgorithmsField, jwtAudField, jwtAuthorizationCodeField, jwtCheckExpiryCheck, jwtClockSkewField, jwtDecodedHeaderArea, jwtDecodedPayloadArea, jwtExpField, jwtExpectedAudField, jwtExpectedContentTypeField, jwtExpectedIssField, jwtExpectedJktField, jwtExpectedNonceField, jwtExpectedTypeField, jwtExpectedX5tField, jwtFindingsArea, jwtIgnoreCritCheck, jwtIssField, jwtKeyArea, jwtKeyArea2, jwtOidcStrictCheck, jwtOutputArea, jwtPayloadArea, jwtProtectedHeaderArea, jwtRfc9068Check, jwtSecretFormatCombo, jwtStatusLabel, jwtSubField, jwtTrustHeaderKeyCheck, jwtUnderstoodCritField, jwtValidateKeyArea, jwtValidateSecretFormatCombo, jwtValidateTokenArea, nestedCompressCheck, nestedContentAlgoCombo, nestedEncryptionKeyArea, nestedKeyAlgoCombo, nestedOutputArea, nestedPayloadArea, nestedPayloadOutputArea, nestedSecretFormatCombo, nestedSignAlgoCombo, nestedSigningKeyArea, nestedStatusLabel, jwtTrustAnchorsArea, jwtCertificateDateField, jwtTrustAnchorsLabel, jwtCertificateDateLabel, detachedProtectedHeaderSecretArea, detachedProtectedHeaderLabel, jwtScenarioCombo, jwtExplanationArea, jwtVerdictLabel), () -> statusReporter);
         return jwtCoordinator;
     }
 
@@ -155,6 +155,7 @@ public class JOSEController implements Initializable {
         initializer.initializeIngestionBindings();
         initializeJwaTableIfNeeded();
         initializer.initializeTemplates();
+        jwtCoordinator().initializeScenarios();
         installJweAccordionHelpTracking();
     }
 
@@ -611,6 +612,9 @@ public class JOSEController implements Initializable {
     private void handleValidateJWT() { jwtCoordinator().handleValidateJWT(); }
 
     @FXML
+    private void handleLoadJwtScenario() { jwtCoordinator().handleLoadScenario(); }
+
+    @FXML
     private void handleDecodeJWT() { jwtCoordinator().handleDecodeJWT(); }
 
     @FXML
@@ -787,6 +791,9 @@ public class JOSEController implements Initializable {
 
     @FXML private ComboBox<String> jwtSecretFormatCombo;
     @FXML private TextArea jwtFindingsArea;
+    @FXML private ComboBox<String> jwtScenarioCombo;
+    @FXML private TextArea jwtExplanationArea;
+    @FXML private Label jwtVerdictLabel;
     @FXML private Label jwtAllowedAlgorithmsLabel;
     @FXML private TextField jwtAllowedAlgorithmsField;
     @FXML private Label jwtExpectedTypeLabel;

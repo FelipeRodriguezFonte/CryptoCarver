@@ -516,8 +516,9 @@ clear_reset: help_handleClear, help_handleReset -> input
 generate: help_handleGenerateSignedJWT -> algorithm, template, serialization, unencoded, signing_key, secret_format, second_signer, payload, protected_header, output
 apply_claims: help_handleApplyJWTClaims -> claims, payload
 load_signing_key: help_handleLoadJWTKey, jwtKeyShelfMenu -> signing_key
-validate: help_handleValidateJWT -> token, verification_key, validate_secret_format, expected_claims, time_checks, policy, header_trust, profile_checks, decoded, findings
+validate: help_handleValidateJWT -> token, verification_key, validate_secret_format, expected_claims, time_checks, policy, header_trust, profile_checks, decoded, findings, explanation, scenario
 decode: help_handleDecodeJWT -> token, decoded, findings
+load_scenario: help_handleLoadJwtScenario -> scenario, token, verification_key, validate_secret_format, expected_claims, time_checks, policy
 load_verification_key: help_handleLoadJWTValidateKey, jwtValidateKeyShelfMenu -> verification_key
 detached: help_handleGenerateDetachedJWS, help_handleVerifyDetachedJWS -> detached_algorithm, detached_serialization, detached_payload, detached_keys, detached_header, detached_token
 clear_reset: help_handleClear, help_handleReset -> algorithm
@@ -542,6 +543,8 @@ clear_reset: help_handleClear, help_handleReset -> algorithm
 .profile_checks: jwtExpectedTypeField, jwtExpectedContentTypeField, jwtExpectedNonceField, jwtAccessTokenField, jwtAuthorizationCodeField, jwtExpectedJktField, jwtExpectedX5tField
 .decoded: jwtDecodedHeaderArea, jwtDecodedPayloadArea
 .findings: jwtFindingsArea
+.scenario: jwtScenarioCombo
+.explanation: jwtExplanationArea, jwtVerdictLabel
 .detached_algorithm: detachedAlgoCombo
 .detached_serialization: detachedSerializationCombo, detachedUnencodedCheck
 .detached_payload: detachedPayloadArea

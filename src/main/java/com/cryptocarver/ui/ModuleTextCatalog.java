@@ -1026,6 +1026,9 @@ public final class ModuleTextCatalog {
         map.put("Custom Parameters:", "module.jose.customParams");
         map.put("AAD:", "module.jose.aad");
         map.put("Claim Checks:", "module.jose.claimChecks");
+        map.put("Teaching scenarios:", "module.jose.scenario.label");
+        map.put("Load scenario", "module.jose.scenario.load");
+        map.put("Explanation by layer", "module.jose.explain.title");
         map.put("Private Key / Secret:", "module.jose.privateOrSecret");
         map.put("Visual Breakdown (Layer 6)", "module.jose.visualBreakdownLayer");
         map.put("Protected Header:", "module.jose.protectedHeader");

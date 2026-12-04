@@ -66,10 +66,18 @@ public final class JwtValidator {
     public record Warning(String code, String argument) {
     }
 
+    /**
+     * {@code keyProblem} is only filled by the tolerant validation used for explanations: the simple name of the
+     * exception raised while resolving or applying the key (never its message, which may echo key material).
+     */
     public record Result(String header, String payload, boolean signatureValid, List<Finding> findings,
-            List<Warning> warnings) {
+            List<Warning> warnings, String keyProblem) {
+        public Result(String header, String payload, boolean signatureValid, List<Finding> findings,
+                List<Warning> warnings) {
+            this(header, payload, signatureValid, findings, warnings, null);
+        }
         public Result(String header, String payload, boolean signatureValid, List<Finding> findings) {
-            this(header, payload, signatureValid, findings, List.of());
+            this(header, payload, signatureValid, findings, List.of(), null);
         }
         public boolean valid() { return signatureValid && findings.isEmpty(); }
     }
@@ -80,6 +88,21 @@ public final class JwtValidator {
     }
 
     public static Result validate(String token, String key, Options options, Instant now) throws Exception {
+        return validate(token, key, options, now, false);
+    }
+
+    /**
+     * Like {@link #validate(String, String, Options, Instant)}, but when {@code tolerateKeyErrors} is set a key that
+     * cannot be resolved or applied yields {@code signatureValid=false} plus {@code keyProblem} instead of an exception,
+     * so every other check can still be reported.
+     */
+    public static Result validateTolerant(String token, String key, Options options, Instant now) throws Exception {
+        return validate(token, key, options, now, true);
+    }
+
+    private static Result validate(String token, String key, Options options, Instant now,
+            boolean tolerateKeyErrors) throws Exception {
+        String keyProblem = null;
         String headerText;
         JWTClaimsSet claims;
         JWSHeader header = null;
@@ -132,8 +155,20 @@ public final class JwtValidator {
                 // Reject this known algorithm-confusion configuration while returning a user-visible warning.
                 signatureValid = false;
             } else {
-                signatureValid = jwt.verify(JOSEService.resolveVerifier(header, key,
-                        options.secretEncoding(), options.trustHeaderKey(), understood, deferred));
+                if (tolerateKeyErrors) {
+                    boolean verified;
+                    try {
+                        verified = jwt.verify(JOSEService.resolveVerifier(header, key,
+                                options.secretEncoding(), options.trustHeaderKey(), understood, deferred));
+                    } catch (Exception keyError) {
+                        verified = false;
+                        keyProblem = keyError.getClass().getSimpleName();
+                    }
+                    signatureValid = verified;
+                } else {
+                    signatureValid = jwt.verify(JOSEService.resolveVerifier(header, key,
+                            options.secretEncoding(), options.trustHeaderKey(), understood, deferred));
+                }
             }
         }
 
@@ -183,7 +218,7 @@ public final class JwtValidator {
             if (nbf != null && nowMillis < nbf.getTime() - skew) findings.add(new Finding("notYetValid", nbf.toInstant().toString()));
             if (iat != null && nowMillis < iat.getTime() - skew) findings.add(new Finding("issuedInFuture", iat.toInstant().toString()));
         }
-        return new Result(headerText, claims.toString(), signatureValid, List.copyOf(findings), List.copyOf(warnings));
+        return new Result(headerText, claims.toString(), signatureValid, List.copyOf(findings), List.copyOf(warnings), keyProblem);
     }
 
     private static boolean isAlgorithmAllowed(JWSAlgorithm algorithm, String allowlist) {

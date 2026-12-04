@@ -141,6 +141,11 @@
                 <!-- VALIDATE PANE -->
                 <TitledPane text="Decode / Validate JWT">
                     <VBox spacing="12" styleClass="module-pane-content">
+                        <FlowPane styleClass="responsive-action-bar">
+                            <Label text="Teaching scenarios:" styleClass="form-label"/>
+                            <ComboBox fx:id="jwtScenarioCombo" prefWidth="340" styleClass="form-field"/>
+                            <Button id="help_handleLoadJwtScenario" text="Load scenario" onAction="#handleLoadJwtScenario" styleClass="secondary-button"/>
+                        </FlowPane>
                         <Label text="JWT Token:" styleClass="form-label"/>
                         <TextArea fx:id="jwtValidateTokenArea" promptText="Paste JWT here..." prefRowCount="3" styleClass="monospace-field" wrapText="true"/>
                         <FlowPane styleClass="responsive-action-bar">
@@ -218,6 +223,11 @@
                             <TextArea fx:id="jwtDecodedPayloadArea" promptText="Payload JSON..." prefRowCount="5" GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="result-area,monospace-field" editable="false"/>
                             <Label text="Claim Checks:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label"/>
                             <TextArea fx:id="jwtFindingsArea" promptText="Issuer, audience, time and critical-header findings..." prefRowCount="3" GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="result-area,monospace-field" editable="false" wrapText="true"/>
+                            <Label text="Explanation by layer" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label"/>
+                            <VBox spacing="5" GridPane.rowIndex="3" GridPane.columnIndex="1">
+                                <Label fx:id="jwtVerdictLabel" text="" wrapText="true" styleClass="helper-text"/>
+                                <TextArea fx:id="jwtExplanationArea" promptText="Layers of the decision (status and reason)..." prefRowCount="9" styleClass="result-area,monospace-field" editable="false" wrapText="true"/>
+                            </VBox>
                         </GridPane>
                     </VBox>
                 </TitledPane>
