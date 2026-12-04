@@ -103,8 +103,38 @@
                             <TextField fx:id="icsfBatchFilterField" promptText="label, key type, finding…"
                                        HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="form-field"/>
                             <Button id="help_handleClearFilter" text="Clear filter" onAction="#handleClearFilter" styleClass="secondary-button"/>
+                            <Button fx:id="icsfBatchOpenDetailButton" id="help_handleOpenDetail" text="Open detail" onAction="#handleOpenDetail" disable="true" styleClass="secondary-button"/>
                         </HBox>
+                        <Label text="Double-click a row, or select one and press Open detail, to read that token's full card."
+                               wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
                         <TableView fx:id="icsfBatchInventoryTable" prefWidth="400" VBox.vgrow="ALWAYS"/>
+                    </VBox>
+                </Tab>
+
+                <Tab fx:id="icsfBatchDetailTab" text="Token detail">
+                    <VBox styleClass="ux-inline-1684f00703" spacing="6">
+                        <Label fx:id="icsfBatchDetailPlaceholderLabel"
+                               text="Double-click an inventory row, or select one and press Open detail."
+                               wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+                        <VBox fx:id="icsfBatchDetailContent" spacing="6" visible="false" managed="false" VBox.vgrow="ALWAYS">
+                            <HBox spacing="8">
+                                <Label fx:id="icsfBatchDetailTitleLabel" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                <Button fx:id="icsfBatchBackToInventoryButton" id="help_handleBackToInventory" text="Back to inventory" onAction="#handleBackToInventory" styleClass="secondary-button"/>
+                            </HBox>
+                            <Label fx:id="icsfBatchDetailWarningLabel"
+                                   text="This detail carries the full token in hexadecimal: do not paste it into tickets or chats."
+                                   wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+                            <TableView fx:id="icsfBatchDetailSummaryTable" prefHeight="200" prefWidth="400">
+                                <columns>
+                                    <TableColumn fx:id="icsfBatchDetailFieldColumn" text="Field" prefWidth="180"/>
+                                    <TableColumn fx:id="icsfBatchDetailValueColumn" text="Value" prefWidth="220"/>
+                                    <TableColumn fx:id="icsfBatchDetailDetailColumn" text="Explanation" prefWidth="400"/>
+                                </columns>
+                            </TableView>
+                            <Label fx:id="icsfBatchDetailFindingsLabel" wrapText="true" minHeight="-Infinity"/>
+                            <TextArea fx:id="icsfBatchDetailArea" editable="false" VBox.vgrow="ALWAYS"
+                                      styleClass="result-area,monospace-field"/>
+                        </VBox>
                     </VBox>
                 </Tab>
 

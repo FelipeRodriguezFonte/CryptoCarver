@@ -3,6 +3,7 @@ package com.cryptocarver.ui;
 import com.cryptocarver.crypto.icsf.BatchInputFormat;
 import com.cryptocarver.crypto.icsf.BatchItem;
 import com.cryptocarver.crypto.icsf.ExportProfile;
+import com.cryptocarver.crypto.icsf.Finding;
 import com.cryptocarver.crypto.icsf.FindingCode;
 import com.cryptocarver.crypto.icsf.IcsfBatchAnalyzer;
 import com.cryptocarver.crypto.icsf.IcsfBatchRenderer;
@@ -10,12 +11,15 @@ import com.cryptocarver.crypto.icsf.IcsfBatchReport;
 import com.cryptocarver.crypto.icsf.IcsfMessages;
 import com.cryptocarver.crypto.icsf.IcsfSamples;
 import com.cryptocarver.crypto.icsf.IcsfText;
+import com.cryptocarver.crypto.icsf.IcsfTokenReport;
 import com.cryptocarver.crypto.icsf.InventoryColumn;
 import com.cryptocarver.crypto.icsf.InventoryRow;
 import com.cryptocarver.crypto.icsf.Origin;
 import com.cryptocarver.crypto.icsf.diff.IcsfInventorySnapshots;
 import com.cryptocarver.service.I18nService;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -32,10 +36,12 @@ import javafx.scene.control.SelectionMode;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TitledPane;
+import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
@@ -91,6 +97,19 @@ public final class IcsfBatchController {
     @FXML private Label icsfBatchFeedbackLabel;
     @FXML private TabPane icsfBatchTabs;
     @FXML private Tab icsfBatchInventoryTab;
+    @FXML private Tab icsfBatchDetailTab;
+    @FXML private Button icsfBatchOpenDetailButton;
+    @FXML private Button icsfBatchBackToInventoryButton;
+    @FXML private Label icsfBatchDetailPlaceholderLabel;
+    @FXML private VBox icsfBatchDetailContent;
+    @FXML private Label icsfBatchDetailTitleLabel;
+    @FXML private Label icsfBatchDetailWarningLabel;
+    @FXML private Label icsfBatchDetailFindingsLabel;
+    @FXML private TableView<IcsfTokenController.SummaryRow> icsfBatchDetailSummaryTable;
+    @FXML private TableColumn<IcsfTokenController.SummaryRow, String> icsfBatchDetailFieldColumn;
+    @FXML private TableColumn<IcsfTokenController.SummaryRow, String> icsfBatchDetailValueColumn;
+    @FXML private TableColumn<IcsfTokenController.SummaryRow, String> icsfBatchDetailDetailColumn;
+    @FXML private TextArea icsfBatchDetailArea;
 
     @FXML private TableView<StatisticRow> icsfBatchStatisticsTable;
     @FXML private TableColumn<StatisticRow, String> icsfStatDimensionColumn;
@@ -113,6 +132,11 @@ public final class IcsfBatchController {
     private final ObservableList<FindingRow> findingRows = FXCollections.observableArrayList();
     private final ObservableList<InventoryRow> inventoryRows = FXCollections.observableArrayList();
     private FilteredList<InventoryRow> filteredInventory;
+    private final ObservableList<IcsfTokenController.SummaryRow> detailRows =
+            FXCollections.observableArrayList();
+    /** The item whose detail is open; a view over the report, never a copy of its bytes. */
+    private BatchItem detailItem;
+    private final SimpleBooleanProperty busyFlag = new SimpleBooleanProperty(false);
 
     private IcsfBatchReport report;
 
@@ -134,6 +158,7 @@ public final class IcsfBatchController {
         setUpStatisticsTable();
         setUpFindingsTable();
         setUpInventoryTable();
+        setUpDetailTab();
 
         i18nBinding = ModuleI18n.bind(icsfBatchPane, ModuleTextCatalog.icsf());
         localeChangeListener = locale -> refreshLocalizedRuntimeText();
@@ -233,6 +258,22 @@ public final class IcsfBatchController {
             tableColumn.setUserData(column);
             icsfBatchInventoryTable.getColumns().add(tableColumn);
         }
+        icsfBatchInventoryTable.setRowFactory(table -> {
+            TableRow<InventoryRow> tableRow = new TableRow<>();
+            tableRow.setOnMouseClicked(event -> {
+                if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2
+                        && !tableRow.isEmpty()) {
+                    handleOpenDetail();
+                }
+            });
+            return tableRow;
+        });
+        icsfBatchInventoryTable.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ENTER) {
+                handleOpenDetail();
+                event.consume();
+            }
+        });
         filteredInventory = new FilteredList<>(inventoryRows, row -> true);
         icsfBatchInventoryTable.setItems(filteredInventory);
         icsfBatchInventoryTable.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
@@ -241,6 +282,24 @@ public final class IcsfBatchController {
 
         icsfBatchFilterField.textProperty().addListener((observable, previous, filter) ->
                 filteredInventory.setPredicate(row -> row.matches(filter)));
+    }
+
+    private void setUpDetailTab() {
+        icsfBatchDetailFieldColumn.setCellValueFactory(
+                data -> new ReadOnlyStringWrapper(data.getValue().field()));
+        icsfBatchDetailValueColumn.setCellValueFactory(
+                data -> new ReadOnlyStringWrapper(data.getValue().value()));
+        icsfBatchDetailDetailColumn.setCellValueFactory(
+                data -> new ReadOnlyStringWrapper(data.getValue().detail()));
+        icsfBatchDetailSummaryTable.setItems(detailRows);
+        icsfBatchDetailContent.managedProperty().bind(icsfBatchDetailContent.visibleProperty());
+        icsfBatchDetailPlaceholderLabel.visibleProperty()
+                .bind(icsfBatchDetailContent.visibleProperty().not());
+        icsfBatchDetailPlaceholderLabel.managedProperty()
+                .bind(icsfBatchDetailPlaceholderLabel.visibleProperty());
+        icsfBatchOpenDetailButton.disableProperty().bind(Bindings
+                .size(icsfBatchInventoryTable.getSelectionModel().getSelectedItems()).isNotEqualTo(1)
+                .or(busyFlag));
     }
 
     private static double preferredWidth(InventoryColumn column) {
@@ -293,6 +352,7 @@ public final class IcsfBatchController {
             if (run != generation || activeTask != task) return; // stale or cancelled
             finishWork();
             report = task.getValue();
+            clearDetail();
             showReport();
             String message = t("icsf.batch.analysed",
                     "{0} token(s) read: {1} analysed, {2} with errors, {3} finding code(s).",
@@ -347,6 +407,7 @@ public final class IcsfBatchController {
 
     private void setBusy(boolean working) {
         busy = working;
+        busyFlag.set(working);
         for (Button button : new Button[]{icsfBatchAnalyzeButton, icsfBatchSaveTextButton,
                 icsfBatchSaveCsvButton, icsfBatchSaveSnapshotButton, icsfBatchClearButton,
                 icsfBatchResetButton}) {
@@ -571,9 +632,82 @@ public final class IcsfBatchController {
         icsfBatchFilterField.clear();
     }
 
+    /** Opens the full card of the selected inventory row; the inventory itself is left as is. */
+    @FXML
+    void handleOpenDetail() {
+        if (busy || report == null) return;
+        List<InventoryRow> selected = icsfBatchInventoryTable.getSelectionModel().getSelectedItems();
+        if (selected.size() != 1) return;
+        InventoryRow row = selected.get(0);
+        BatchItem item = null;
+        for (BatchItem candidate : report.items()) {
+            if (candidate.row() == row) {
+                item = candidate;
+                break;
+            }
+        }
+        if (item == null) return;
+        showDetail(item);
+        icsfBatchTabs.getSelectionModel().select(icsfBatchDetailTab);
+        feedback(t("icsf.batch.detailOpened", "Detail of {0} opened.", item.display()), false);
+    }
+
+    /** Returns to the inventory exactly as it was left: filter, selection and scroll untouched. */
+    @FXML
+    void handleBackToInventory() {
+        icsfBatchTabs.getSelectionModel().select(icsfBatchInventoryTab);
+        icsfBatchInventoryTable.requestFocus();
+    }
+
+    private void showDetail(BatchItem item) {
+        detailItem = item;
+        Locale locale = I18nService.getInstance().getLocale();
+        int bytes = item.entry().data().length;
+        String label = item.entry().label();
+        icsfBatchDetailTitleLabel.setText(label.isEmpty()
+                ? t("icsf.batch.detailTitleNoLabel", "#{0} — {1} bytes", item.entry().index(), bytes)
+                : t("icsf.batch.detailTitle", "#{0} ({1}) — {2} bytes", item.entry().index(),
+                        label, bytes));
+        detailRows.setAll(IcsfSummaryRows.build(item.result(), locale));
+        if (item.findings().isEmpty()) {
+            icsfBatchDetailFindingsLabel.setText(t("icsf.batch.detailNoFindings",
+                    "No findings for this token."));
+        } else {
+            String findings = item.findings().stream()
+                    .map(Finding::code)
+                    .map(code -> code.code() + " — " + IcsfTextResolver.findingTitle(code))
+                    .collect(Collectors.joining("; "));
+            icsfBatchDetailFindingsLabel.setText(
+                    t("icsf.batch.detailFindings", "Findings for this token: {0}", findings));
+        }
+        if (item.entry().failedToRead() || item.result() == null) {
+            icsfBatchDetailArea.setText(t("icsf.batch.detailReadError",
+                    "This entry could not be read as a token: {0}", item.failureReason()));
+        } else {
+            icsfBatchDetailArea.setText(IcsfTokenReport.renderText(item.result(), report.origin(),
+                    item.entry().data(), locale));
+        }
+        icsfBatchDetailArea.positionCaret(0);
+        icsfBatchDetailContent.setVisible(true);
+    }
+
+    /** Empties the detail tab and returns to the inventory if the detail was showing. */
+    private void clearDetail() {
+        detailItem = null;
+        detailRows.clear();
+        icsfBatchDetailTitleLabel.setText("");
+        icsfBatchDetailFindingsLabel.setText("");
+        icsfBatchDetailArea.clear();
+        icsfBatchDetailContent.setVisible(false);
+        if (icsfBatchTabs.getSelectionModel().getSelectedItem() == icsfBatchDetailTab) {
+            icsfBatchTabs.getSelectionModel().select(icsfBatchInventoryTab);
+        }
+    }
+
     @FXML
     private void handleClear() {
         if (busy) return;
+        clearDetail();
         icsfBatchInputArea.clear();
         icsfBatchReportArea.clear();
         icsfBatchFindingDetailArea.clear();
@@ -693,7 +827,10 @@ public final class IcsfBatchController {
         icsfBatchFormatCombo.setValue(null);
         icsfBatchFormatCombo.setValue(format);
 
-        if (report != null) showReport();
+        if (report != null) {
+            showReport();
+            if (detailItem != null) showDetail(detailItem);
+        }
     }
 
     private javafx.stage.Window window() {
@@ -734,6 +871,11 @@ public final class IcsfBatchController {
     /** For tests: the inventory rows currently visible through the filter. */
     List<InventoryRow> visibleInventory() {
         return List.copyOf(filteredInventory);
+    }
+
+    /** For tests: the item whose detail is open, or {@code null}. */
+    BatchItem openDetailItem() {
+        return detailItem;
     }
 
     /** For tests: the items behind the batch report. */
