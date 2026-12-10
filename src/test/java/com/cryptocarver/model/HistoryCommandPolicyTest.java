@@ -27,4 +27,20 @@ class HistoryCommandPolicyTest {
         assertEquals("Synthetic result", HistoryCommandPolicy.effectiveNavigationTarget(
                 "Synthetic result", "Unknown route", ignored -> false));
     }
+
+    @Test
+    void aPublicLabelDetailTitlesTheEntryButASecretOneNeverDoes() {
+        HistoryCommand labelled = HistoryCommandPolicy.create("ICSF Token Analysis",
+                List.of(OperationDetail.publicDetail(HistoryCommandPolicy.LABEL_DETAIL, " PROD ZPK ")),
+                Map.of(), null, null, null, ignored -> false);
+        assertEquals("PROD ZPK", labelled.getLabel());
+        assertEquals("ICSF Token Analysis — PROD ZPK", labelled.getDisplayName());
+        assertTrue(labelled.toString().endsWith("ICSF Token Analysis — PROD ZPK"));
+
+        HistoryCommand secret = HistoryCommandPolicy.create("Op",
+                List.of(OperationDetail.secretDetail(HistoryCommandPolicy.LABEL_DETAIL, "hidden")),
+                Map.of(), null, null, null, ignored -> false);
+        assertNull(secret.getLabel());
+        assertEquals("Op", secret.getDisplayName());
+    }
 }

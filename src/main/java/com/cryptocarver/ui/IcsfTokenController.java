@@ -16,6 +16,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
 import javafx.scene.control.TitledPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
@@ -56,6 +57,8 @@ public final class IcsfTokenController {
     @FXML private ComboBox<Origin> icsfTokenOriginCombo;
     @FXML private ComboBox<InputShape> icsfTokenFormatCombo;
     @FXML private TextArea icsfTokenInputArea;
+    /** Named without "token": the history recipe treats any field so named as a secret. */
+    @FXML private TextField icsfAnalysisLabelField;
     @FXML private Label icsfTokenFeedbackLabel;
     @FXML private TableView<SummaryRow> icsfTokenSummaryTable;
     @FXML private TableColumn<SummaryRow, String> icsfTokenSummaryFieldColumn;
@@ -65,6 +68,8 @@ public final class IcsfTokenController {
     @FXML private Label icsfTokenSaveWarningLabel;
 
     private final ObservableList<SummaryRow> summaryRows = FXCollections.observableArrayList();
+    /** The input text the shown result was produced from, or null when nothing is shown. */
+    private String analysedInput;
     private StatusReporter statusReporter;
     private ModuleI18n.Binding i18nBinding;
 
@@ -107,6 +112,11 @@ public final class IcsfTokenController {
         icsfTokenSummaryDetailColumn.setCellValueFactory(
                 data -> new ReadOnlyStringWrapper(data.getValue().detail()));
         icsfTokenSummaryTable.setItems(summaryRows);
+        // A result describes the text it was produced from. Once that text changes — edited,
+        // replaced, or rewritten by a History reopen — the card and report no longer apply.
+        icsfTokenInputArea.textProperty().addListener((observable, previous, current) -> {
+            if (analysedInput != null && !analysedInput.equals(current)) clearResult();
+        });
         // The handling warning sits beside Save and shows whenever there is a result to save.
         icsfTokenSaveWarningLabel.visibleProperty().bind(icsfTokenDetailArea.textProperty().isNotEmpty());
         icsfTokenSaveWarningLabel.managedProperty().bind(icsfTokenSaveWarningLabel.visibleProperty());
@@ -145,8 +155,7 @@ public final class IcsfTokenController {
                     ? IcsfHex.deinterleaveTwoRows(raw)
                     : IcsfHex.clean(raw);
         } catch (IllegalArgumentException exception) {
-            summaryRows.clear();
-            icsfTokenDetailArea.clear();
+            clearResult();
             feedback(exception.getMessage(), true);
             return;
         }
@@ -159,16 +168,19 @@ public final class IcsfTokenController {
         icsfTokenDetailArea.setText(IcsfTokenReport.renderText(result, origin, token,
                 I18nService.getInstance().getLocale()));
         icsfTokenDetailArea.positionCaret(0);
+        analysedInput = raw;
 
         if (!result.isOk()) {
             feedback(result.error(), true);
             return;
         }
-        String message = t("icsf.token.analysed", "Token analysed: {0}, {1} bytes, {2} warning(s).",
-                result.tokenFamily().code(), token.length, result.warnings().size());
+        String label = IcsfTokenPublication.effectiveLabel(icsfAnalysisLabelField.getText(), token, result);
+        String message = t("icsf.token.analysedLabelled", "Token analysed: {0}, {1} bytes, {2} warning(s). Saved to History as \"{3}\".",
+                result.tokenFamily().code(), token.length, result.warnings().size(), label);
         feedback(message, false);
         if (statusReporter != null) {
-            statusReporter.publish(IcsfTokenPublication.build(token, origin, result, message));
+            statusReporter.publish(IcsfTokenPublication.build(token, origin, result, message,
+                    label, I18nService.getInstance().getLocale()));
         }
     }
 
@@ -203,8 +215,8 @@ public final class IcsfTokenController {
     @FXML
     private void handleClear() {
         icsfTokenInputArea.clear();
-        icsfTokenDetailArea.clear();
-        summaryRows.clear();
+        icsfAnalysisLabelField.clear();
+        clearResult();
         feedback(t("icsf.token.cleared", "Key token analyzer cleared."), false);
     }
 
@@ -245,6 +257,8 @@ public final class IcsfTokenController {
                 return;
             }
             showInput(IcsfHex.hex(data));
+            // A new token: the file name is a better default label than the previous token's.
+            icsfAnalysisLabelField.setText(name);
             feedback(t("icsf.token.loadedBinary", "Loaded {0} ({1} bytes). Press Analyze token.",
                     name, data.length), false);
         } catch (IOException exception) {
@@ -275,6 +289,7 @@ public final class IcsfTokenController {
 
     private void loadSample(byte[] token, String name) {
         showInput(IcsfHex.hex(token));
+        icsfAnalysisLabelField.setText(name);
         feedback(t("icsf.token.sampleLoaded", "Example loaded: {0}. Press Analyze token.", name), false);
     }
 
@@ -282,6 +297,11 @@ public final class IcsfTokenController {
     private void showInput(String hex) {
         icsfTokenFormatCombo.setValue(InputShape.LINEAR);
         icsfTokenInputArea.setText(hex);
+        clearResult();
+    }
+
+    private void clearResult() {
+        analysedInput = null;
         summaryRows.clear();
         icsfTokenDetailArea.clear();
     }

@@ -14,6 +14,9 @@ public final class HistoryReportExporter {
         SecretVisibilityProfile policy = visibility == null ? SecretVisibilityProfile.REDACTED : visibility;
         StringBuilder report = new StringBuilder("# CryptoCarver operation report\n\n");
         report.append("- **Operation:** ").append(escapeInline(item.getOperation())).append('\n');
+        if (item.getLabel() != null) {
+            report.append("- **Label:** ").append(escapeInline(item.getLabel())).append('\n');
+        }
         report.append("- **Recorded:** ").append(escapeInline(item.getTimestamp())).append('\n');
         report.append("- **Secret visibility:** ").append(policy).append("\n\n");
         report.append("## Details\n\n");

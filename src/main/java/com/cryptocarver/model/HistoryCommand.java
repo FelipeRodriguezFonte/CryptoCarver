@@ -22,6 +22,8 @@ public class HistoryCommand implements Serializable {
     private String operation;
     /** Navigation target captured when the operation ran. Kept separate from the descriptive result label. */
     private String navigationOperation;
+    /** Optional name the user gave this run; absent in records written before labels existed. */
+    private String label;
     private String details;
     private List<OperationDetail> structuredDetails;
 
@@ -71,6 +73,16 @@ public class HistoryCommand implements Serializable {
         return structuredDetails;
     }
 
+    public String getLabel() { return label; }
+    public void setLabel(String label) {
+        this.label = label == null || label.isBlank() ? null : label.strip();
+    }
+
+    /** The operation followed by its label, the way lists and the history table name an entry. */
+    public String getDisplayName() {
+        return label == null ? operation : operation + " — " + label;
+    }
+
     public String getId() { return id; }
     public String getTimestamp() { return timestamp; }
     public String getOperation() { return operation; }
@@ -104,6 +116,6 @@ public class HistoryCommand implements Serializable {
 
     @Override
     public String toString() {
-        return timestamp + " - " + operation;
+        return timestamp + " - " + getDisplayName();
     }
 }

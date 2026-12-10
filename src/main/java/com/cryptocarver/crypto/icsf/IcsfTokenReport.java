@@ -43,6 +43,20 @@ public final class IcsfTokenReport {
 
     /** The full text report for one token, suitable for saving, in the given language. */
     public static String renderText(ParseResult result, Origin origin, byte[] input, Locale locale) {
+        return renderText(result, origin, input, locale, true);
+    }
+
+    /**
+     * The report without any token bytes: no hexadecimal dump and no raw field column, only
+     * the readings. That is what History keeps in the clear, since the bytes of a clear-key
+     * token are the key itself.
+     */
+    public static String renderTextWithoutHex(ParseResult result, Origin origin, byte[] input, Locale locale) {
+        return renderText(result, origin, input, locale, false);
+    }
+
+    private static String renderText(ParseResult result, Origin origin, byte[] input, Locale locale,
+                                     boolean includeHex) {
         List<String> lines = new ArrayList<>();
         lines.add("=".repeat(WIDTH));
         lines.add("  " + m("icsf.report.tokenTitle", locale));
@@ -56,9 +70,11 @@ public final class IcsfTokenReport {
         lines.add(pad(m("icsf.report.tokenLength", locale)) + ": "
                 + IcsfMessages.resolve(IcsfText.of("icsf.value.bytes", input.length), locale));
         lines.add("");
-        lines.add(m("icsf.report.tokenHex", locale) + ":");
-        lines.add(IcsfHex.grouped(input).stripTrailing());
-        lines.add("");
+        if (includeHex) {
+            lines.add(m("icsf.report.tokenHex", locale) + ":");
+            lines.add(IcsfHex.grouped(input).stripTrailing());
+            lines.add("");
+        }
 
         if (!result.isOk()) {
             lines.add(m("icsf.report.error", locale) + ": " + result.error());
@@ -86,9 +102,13 @@ public final class IcsfTokenReport {
             lines.add("");
             lines.add("### " + IcsfMessages.resolve(section.title(), locale));
             for (IcsfSection.Field field : section.fields()) {
-                lines.add(String.format(java.util.Locale.ROOT, "  [off %-4d len %-3d] %-42s %s",
-                        field.offset(), field.length(),
-                        IcsfMessages.resolve(field.name(), locale), field.rawHex()));
+                lines.add(includeHex
+                        ? String.format(java.util.Locale.ROOT, "  [off %-4d len %-3d] %-42s %s",
+                                field.offset(), field.length(),
+                                IcsfMessages.resolve(field.name(), locale), field.rawHex())
+                        : String.format(java.util.Locale.ROOT, "  [off %-4d len %-3d] %s",
+                                field.offset(), field.length(),
+                                IcsfMessages.resolve(field.name(), locale)).stripTrailing());
                 String value = IcsfMessages.resolve(field.value(), locale);
                 // Byte-level readings run over several lines; keep them under their arrow.
                 if (!value.isEmpty()) lines.add("      -> " + value.replace("\n", System.lineSeparator() + "         "));
@@ -124,9 +144,12 @@ public final class IcsfTokenReport {
                         + IcsfMessages.resolve(warning.message(), locale));
             }
         }
-        lines.add("");
-        lines.add(securityNotice(locale));
-        return String.join(System.lineSeparator(), lines);
+        if (includeHex) {
+            lines.add("");
+            lines.add(securityNotice(locale));
+        }
+        String text = String.join(System.lineSeparator(), lines);
+        return includeHex ? text : text.stripTrailing();
     }
 
     private static String m(String key, Locale locale) {

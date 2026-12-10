@@ -152,10 +152,93 @@ class IcsfTokenControllerUITest {
             assertEquals("SYM_FIXED_AES", details.get("Token family"));
             assertEquals("DATA", details.get("Key type"));
             assertEquals("INFER", details.get("Origin"));
+            // Everything is public except the token bytes, which the visibility profile governs.
             assertTrue(result.getDetails().stream().allMatch(d ->
-                    d.classification() == com.cryptocarver.model.OperationDetail.Classification.PUBLIC));
+                    d.classification() == com.cryptocarver.model.OperationDetail.Classification.PUBLIC
+                            || d.name().equals(IcsfTokenPublication.TOKEN_HEX)));
+            assertEquals(com.cryptocarver.model.OperationDetail.Classification.SENSITIVE,
+                    result.getDetails().stream().filter(d -> d.name().equals(IcsfTokenPublication.TOKEN_HEX))
+                            .findFirst().orElseThrow().classification());
             assertEquals(null, result.getOutput());
         });
+    }
+
+    @Test
+    void historyKeepsTheWholeAnalysisUnderTheLabelWithoutTokenBytesInTheClear() throws Exception {
+        onFxThread(() -> {
+            FXMLLoader loader = load();
+            IcsfTokenController controller = loader.getController();
+            java.util.List<com.cryptocarver.model.OperationResult> published = new java.util.ArrayList<>();
+            controller.setStatusReporter(new StatusReporter() {
+                @Override public void updateStatus(String message) { }
+                @Override public void updateInspector(String operation, byte[] input, byte[] output,
+                                                      java.util.List<com.cryptocarver.model.OperationDetail> details) { }
+                @Override public void showError(String title, String message) { }
+                @Override public void publish(com.cryptocarver.model.OperationResult result) { published.add(result); }
+            });
+            byte[] token = IcsfSamples.aesFixed();
+            String hex = IcsfHex.hex(token);
+            field(loader, "icsfTokenInputArea", TextArea.class).setText(hex);
+            javafx.scene.control.TextField label = field(loader, "icsfAnalysisLabelField",
+                    javafx.scene.control.TextField.class);
+            label.setText("  CKDS PROD DATAENC  ");
+            invoke(controller, "handleAnalyze");
+
+            var details = published.get(0).getDetails();
+            Map<String, String> byName = new LinkedHashMap<>();
+            details.forEach(detail -> assertTrue(byName.put(detail.name(), detail.value()) == null,
+                    "detail names must be unique for History comparison: " + detail.name()));
+            assertEquals("CKDS PROD DATAENC", byName.get(com.cryptocarver.model.HistoryCommandPolicy.LABEL_DETAIL));
+            assertEquals(IcsfTokenPublication.sha256(token), byName.get(IcsfTokenPublication.FINGERPRINT));
+            assertEquals(hex, byName.get(IcsfTokenPublication.TOKEN_HEX));
+            // Every row of the summary card is there.
+            int cardRows = field(loader, "icsfTokenSummaryTable", TableView.class).getItems().size();
+            assertTrue(cardRows > 0);
+            assertTrue(details.size() >= cardRows + 11, "summary card rows missing: " + details.size());
+            String report = byName.get(IcsfTokenPublication.REPORT);
+            assertNotNull(report);
+            // No public detail repeats the token bytes, not even the report's raw-field column.
+            details.stream()
+                    .filter(d -> d.classification() == com.cryptocarver.model.OperationDetail.Classification.PUBLIC)
+                    .forEach(d -> assertFalse(d.value() != null && d.value().replace(" ", "")
+                            .contains(IcsfHex.hex(token, 16, 48)), "key bytes leaked in " + d.name()));
+
+            // Blank label: one is made from family, key type and fingerprint.
+            label.clear();
+            invoke(controller, "handleAnalyze");
+            Map<String, String> second = new LinkedHashMap<>();
+            published.get(1).getDetails().forEach(d -> second.put(d.name(), d.value()));
+            assertEquals("SYM_FIXED_AES · DATA · " + IcsfTokenPublication.sha256(token).substring(0, 8),
+                    second.get(com.cryptocarver.model.HistoryCommandPolicy.LABEL_DETAIL));
+        });
+    }
+
+    @Test
+    void aSampleNamesItselfAndAChangedInputDropsTheStaleResult() throws Exception {
+        onFxThread(() -> {
+            FXMLLoader loader = load();
+            IcsfTokenController controller = loader.getController();
+            invoke(controller, "handleSampleDesTriple");
+            assertEquals("3DES K1|K2|K1",
+                    field(loader, "icsfAnalysisLabelField", javafx.scene.control.TextField.class).getText());
+            invoke(controller, "handleAnalyze");
+            TableView<?> card = field(loader, "icsfTokenSummaryTable", TableView.class);
+            assertFalse(card.getItems().isEmpty());
+
+            // A History reopen rewrites the input; the card must not survive to describe it.
+            field(loader, "icsfTokenInputArea", TextArea.class).setText(IcsfHex.hex(IcsfSamples.aesFixed()));
+            assertTrue(card.getItems().isEmpty());
+            assertTrue(field(loader, "icsfTokenDetailArea", TextArea.class).getText().isEmpty());
+
+            invoke(controller, "handleClear");
+            assertEquals("", field(loader, "icsfAnalysisLabelField", javafx.scene.control.TextField.class).getText());
+        });
+    }
+
+    @Test
+    void theLabelIsAHistorySelectorNotASecret() {
+        assertFalse(UiStateSnapshot.isHistorySensitiveField("icsfAnalysisLabelField"));
+        assertTrue(UiStateSnapshot.isHistorySensitiveField("icsfTokenInputArea"));
     }
 
     @Test
