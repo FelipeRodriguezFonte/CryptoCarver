@@ -106,4 +106,36 @@ class HistoryEditLabelUITest {
                 .filter(item -> item.getLabel() != null && item.getLabel().contains("PROD"))
                 .findFirst().orElseThrow().getLabel());
     }
+
+    @Test
+    void deletingTheSelectedEntriesRemovesOnlyThoseAndSaves() throws Exception {
+        Path file = tempDir.resolve("history-delete.json");
+        onFxThread(() -> {
+            FXMLLoader loader = UiTestFxml.loader(HistoryEditLabelUITest.class.getResource("/fxml/history.fxml"));
+            loader.load();
+            HistoryController controller = loader.getController();
+            HistoryManager manager = new HistoryManager(file);
+            HistoryCommand keep = entry("KEEP");
+            HistoryCommand dropA = entry("DROP A");
+            HistoryCommand dropB = entry("DROP B");
+            manager.addHistoryItem(keep);
+            manager.addHistoryItem(dropA);
+            manager.addHistoryItem(dropB);
+            controller.setHistoryManager(manager);
+
+            TableView<HistoryCommand> table = field(loader, "historyTable");
+            Button delete = field(loader, "deleteSelectedBtn");
+            table.getSelectionModel().clearSelection();
+            assertTrue(delete.isDisable(), "nothing selected");
+            table.getSelectionModel().select(dropA);
+            table.getSelectionModel().select(dropB);
+            assertFalse(delete.isDisable());
+
+            controller.deleteEntries(List.copyOf(table.getSelectionModel().getSelectedItems()));
+            assertEquals(List.of(keep), table.getItems());
+        });
+        List<HistoryCommand> saved = new HistoryManager(file).getHistoryItems();
+        assertEquals(1, saved.size());
+        assertEquals("KEEP", saved.get(0).getLabel());
+    }
 }

@@ -83,17 +83,20 @@ public final class IcsfTokenReport {
             return String.join(System.lineSeparator(), lines);
         }
 
-        lines.add("-".repeat(WIDTH));
-        lines.add(m("icsf.report.summary", locale));
-        lines.add("-".repeat(WIDTH));
-        for (Map.Entry<SummaryKey, SummaryValue> entry : result.summary().entrySet()) {
-            SummaryValue value = entry.getValue();
-            String detail = IcsfMessages.resolve(value.detail(), locale);
-            String rendered = detail.isEmpty() ? value.code() : value.code() + " — " + detail;
-            lines.add(String.format(java.util.Locale.ROOT, "  %-26s: %s",
-                    m(entry.getKey().labelKey(), locale), rendered));
+        // History keeps the summary card row by row, so its report leaves the card out.
+        if (includeHex) {
+            lines.add("-".repeat(WIDTH));
+            lines.add(m("icsf.report.summary", locale));
+            lines.add("-".repeat(WIDTH));
+            for (Map.Entry<SummaryKey, SummaryValue> entry : result.summary().entrySet()) {
+                SummaryValue value = entry.getValue();
+                String detail = IcsfMessages.resolve(value.detail(), locale);
+                String rendered = detail.isEmpty() ? value.code() : value.code() + " — " + detail;
+                lines.add(String.format(java.util.Locale.ROOT, "  %-26s: %s",
+                        m(entry.getKey().labelKey(), locale), rendered));
+            }
+            lines.add("");
         }
-        lines.add("");
 
         lines.add("-".repeat(WIDTH));
         lines.add(m("icsf.report.detail", locale));

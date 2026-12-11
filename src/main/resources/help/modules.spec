@@ -1045,6 +1045,7 @@ find: help_handleClearHistoryFilter -> filter, module, visibility, table, detail
 compare: compareBtn -> table
 label: editLabelBtn -> table
 use_value: openHistoryDetailBtn, copyHistoryDetailBtn, addHistoryToShelfBtn -> details
+delete_selected: deleteSelectedBtn -> table
 clear: help_handleClearHistory -> table
 .visibility: visibilityCombo
 .filter: historyFilterField
