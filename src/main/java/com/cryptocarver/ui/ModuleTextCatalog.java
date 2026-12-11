@@ -283,6 +283,9 @@ public final class ModuleTextCatalog {
                 "icsf.token.saveWarning");
         map.put("Provenance:", "icsf.token.provenance");
         map.put("Input format:", "icsf.token.inputFormat");
+        map.put("Label:", "icsf.token.label");
+        map.put("Optional: names this token in History, e.g. CKDS PROD · DATAENC.ZPK.001",
+                "icsf.token.labelPrompt");
         map.put("Provenance is not derivable from the bytes, so it is declared, not detected. It "
                 + "changes how an absent MKVP or TVV is read: normal in a raw non-KDSR CKDS "
                 + "record, anomalous in one returned by Key Record Read.", "icsf.token.provenanceHelp");

@@ -27,6 +27,10 @@
             <Label text="Input format:" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
             <ComboBox fx:id="icsfTokenFormatCombo" GridPane.rowIndex="0" GridPane.columnIndex="3"
                       maxWidth="Infinity" styleClass="form-field"/>
+            <Label text="Label:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <TextField fx:id="icsfAnalysisLabelField" GridPane.rowIndex="1" GridPane.columnIndex="1"
+                       GridPane.columnSpan="3" maxWidth="Infinity" styleClass="form-field"
+                       promptText="Optional: names this token in History, e.g. CKDS PROD · DATAENC.ZPK.001"/>
         </GridPane>
         <Label fx:id="icsfTokenOriginHelpLabel"
                text="Provenance is not derivable from the bytes, so it is declared, not detected. It changes how an absent MKVP or TVV is read: normal in a raw non-KDSR CKDS record, anomalous in one returned by Key Record Read."

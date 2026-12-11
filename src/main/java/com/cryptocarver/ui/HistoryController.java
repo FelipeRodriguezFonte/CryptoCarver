@@ -89,7 +89,7 @@ public class HistoryController {
 
         // Table columns
         timeCol.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getTimestamp()));
-        opCol.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getOperation()));
+        opCol.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getDisplayName()));
 
         actionCol.setCellFactory(col -> new TableCell<>() {
             private final Button btn = new Button(t("module.history.reopen"));
@@ -292,7 +292,8 @@ public class HistoryController {
             return true;
         }
         String needle = query.trim().toLowerCase(java.util.Locale.ROOT);
-        if (containsIgnoreCase(item.getOperation(), needle) || containsIgnoreCase(item.getTimestamp(), needle)) {
+        if (containsIgnoreCase(item.getOperation(), needle) || containsIgnoreCase(item.getLabel(), needle)
+                || containsIgnoreCase(item.getTimestamp(), needle)) {
             return true;
         }
         return item.getStructuredDetails() != null && item.getStructuredDetails().stream()

@@ -11,6 +11,12 @@ import java.util.function.Predicate;
 /** Pure construction policy for automatically recorded operation history. */
 public final class HistoryCommandPolicy {
     private static final String REDACTED = "[REDACTED_SECRET]";
+    /**
+     * A public detail by this name titles the entry, so several runs of one operation — say, a
+     * dozen key tokens analysed in a row — can be told apart. Only a PUBLIC detail qualifies:
+     * the title is shown and searched regardless of the secret visibility profile.
+     */
+    public static final String LABEL_DETAIL = "Label";
     private static final Gson DETAILS_JSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     private HistoryCommandPolicy() { }
@@ -33,6 +39,7 @@ public final class HistoryCommandPolicy {
         HistoryCommand command = new HistoryCommand(operation, detailsJson, safeRecipe, reproducibility,
                 reason, inputFormat, outputFormat, navigation);
         command.setStructuredDetails(safeDetails);
+        command.setLabel(labelOf(safeDetails));
         return command;
     }
 
@@ -40,6 +47,17 @@ public final class HistoryCommandPolicy {
                                                   Predicate<String> navigationTargetExists) {
         return candidate != null && !candidate.isBlank() && navigationTargetExists != null
                 && navigationTargetExists.test(candidate) ? candidate : operation;
+    }
+
+    static String labelOf(List<OperationDetail> details) {
+        for (OperationDetail detail : details) {
+            if (detail != null && LABEL_DETAIL.equals(detail.name())
+                    && detail.classification() == OperationDetail.Classification.PUBLIC
+                    && detail.value() != null && !detail.value().isBlank()) {
+                return detail.value().strip();
+            }
+        }
+        return null;
     }
 
     private static String serializeDetails(List<OperationDetail> details) {

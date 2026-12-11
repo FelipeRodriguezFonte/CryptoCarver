@@ -45,6 +45,7 @@ public final class HistoryRecordExporter {
         Map<String, Object> record = new LinkedHashMap<>();
         record.put("format", "cryptocarver-history-record-v1");
         record.put("operation", item.getOperation());
+        if (item.getLabel() != null) record.put("label", item.getLabel());
         record.put("timestamp", item.getTimestamp());
         record.put("secretVisibility", policy.name());
         record.put("details", visibleDetails(item.getStructuredDetails(), policy));

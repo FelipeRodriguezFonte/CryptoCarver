@@ -50,7 +50,8 @@ public class SidePanel extends VBox {
             this.historyCommand = cmd;
             // Navigation recents are intentionally compact: the timestamp is
             // useful context, but does not belong in the tree row label.
-            this.label = cmd.getNavigationOperation();
+            this.label = cmd.getLabel() == null ? cmd.getNavigationOperation()
+                    : cmd.getNavigationOperation() + " — " + cmd.getLabel();
             this.descriptor = OperationRegistry.getInstance().resolveNavigation(cmd.getNavigationOperation()).orElse(null);
         }
 

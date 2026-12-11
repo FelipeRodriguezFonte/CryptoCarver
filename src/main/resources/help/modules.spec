@@ -302,12 +302,13 @@ example: help_handleKeyBlockExample -> block
 # module-help:op_pay_thales_key_block end
 # module-help:op_keys_icsf_token begin
 @op_keys_icsf_token icsf_token.fxml
-analyze: help_handleAnalyze -> origin, format, input, summary, detail
+analyze: help_handleAnalyze -> origin, format, label, input, summary, detail
 load_save: help_handleLoadBinary, help_handleSaveReport -> input, detail
 examples: help_handleSampleAesFixed, help_handleSampleVariableCipher, help_handleSampleDesTriple, help_handleSamplePkaRsa -> input
 clear_reset: help_handleClear, help_handleReset -> input, origin
 .origin: icsfTokenOriginCombo
 .format: icsfTokenFormatCombo
+.label: icsfAnalysisLabelField
 .input: icsfTokenInputArea
 .summary: icsfTokenSummaryTable
 .detail: icsfTokenDetailArea
