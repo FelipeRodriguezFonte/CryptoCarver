@@ -49,6 +49,7 @@ public class HistoryController {
     @FXML private ComboBox<String> historyModuleFilterCombo;
     @FXML private Label historySummaryLabel;
     @FXML private Button compareBtn;
+    @FXML private Button editLabelBtn;
     @FXML private Button exportReportBtn;
     @FXML private Button copyReportBtn;
     @FXML private Button exportRecipeBtn;
@@ -166,6 +167,11 @@ public class HistoryController {
 
         compareBtn.disableProperty().bind(Bindings.createBooleanBinding(
             () -> historyTable.getSelectionModel().getSelectedItems().size() != 2,
+            historyTable.getSelectionModel().getSelectedItems()
+        ));
+
+        editLabelBtn.disableProperty().bind(Bindings.createBooleanBinding(
+            () -> historyTable.getSelectionModel().getSelectedItems().size() != 1,
             historyTable.getSelectionModel().getSelectedItems()
         ));
 
@@ -493,6 +499,34 @@ public class HistoryController {
         }
         if (historyModuleFilterCombo != null) {
             historyModuleFilterCombo.setValue("All modules");
+        }
+    }
+
+    @FXML
+    private void handleEditLabel(ActionEvent event) {
+        HistoryCommand item = historyTable.getSelectionModel().getSelectedItem();
+        if (item == null || historyManager == null) return;
+        TextInputDialog dialog = new TextInputDialog(item.getLabel() == null ? "" : item.getLabel());
+        dialog.setTitle(t("module.history.editLabelTitle"));
+        dialog.setHeaderText(t("module.history.editLabelHeader", item.getOperation(), item.getTimestamp()));
+        dialog.setContentText(t("module.history.editLabelPrompt"));
+        if (mainHistoryContainer != null && mainHistoryContainer.getScene() != null) {
+            dialog.initOwner(mainHistoryContainer.getScene().getWindow());
+        }
+        dialog.showAndWait().ifPresent(label -> applyLabel(item, label));
+    }
+
+    /** Renames one entry, saves it and refreshes every view that names it. Kept apart from the dialog for tests. */
+    void applyLabel(HistoryCommand item, String label) {
+        if (item == null || historyManager == null || !historyManager.relabel(item.getId(), label)) return;
+        refresh();
+        historyTable.refresh();
+        showDetailsFor(historyTable.getSelectionModel().getSelectedItem());
+        if (navigator != null) {
+            navigator.refreshHistoryNavigation();
+            navigator.updateStatus(item.getLabel() == null
+                    ? t("module.history.labelCleared", item.getOperation())
+                    : t("module.history.labelSet", item.getDisplayName()));
         }
     }
 

@@ -78,6 +78,33 @@ public class HistoryCommand implements Serializable {
         this.label = label == null || label.isBlank() ? null : label.strip();
     }
 
+    /**
+     * Renames this entry after the fact. The public label detail follows, so comparisons and
+     * exports read the new name; a blank label removes both.
+     */
+    public void relabel(String newLabel) {
+        setLabel(newLabel);
+        List<OperationDetail> updated = new java.util.ArrayList<>();
+        boolean placed = false;
+        if (structuredDetails != null) {
+            for (OperationDetail detail : structuredDetails) {
+                if (detail != null && HistoryCommandPolicy.LABEL_DETAIL.equals(detail.name())
+                        && detail.classification() == OperationDetail.Classification.PUBLIC) {
+                    if (label != null && !placed) {
+                        updated.add(OperationDetail.publicDetail(HistoryCommandPolicy.LABEL_DETAIL, label));
+                        placed = true;
+                    }
+                } else {
+                    updated.add(detail);
+                }
+            }
+        }
+        if (label != null && !placed) {
+            updated.add(0, OperationDetail.publicDetail(HistoryCommandPolicy.LABEL_DETAIL, label));
+        }
+        structuredDetails = updated;
+    }
+
     /** The operation followed by its label, the way lists and the history table name an entry. */
     public String getDisplayName() {
         return label == null ? operation : operation + " — " + label;

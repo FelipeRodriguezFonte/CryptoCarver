@@ -42,6 +42,7 @@
             <ComboBox fx:id="historyModuleFilterCombo" prefWidth="145.0" promptText="All modules" />
             <Button id="help_handleClearHistoryFilter" styleClass="ux-inline-5d5d194412" onAction="#handleClearHistoryFilter" text="Clear filters" />
             <Button styleClass="ux-inline-b2a28a2c9c" fx:id="compareBtn" onAction="#handleCompareHistory" text="Compare 2" />
+            <Button styleClass="ux-inline-b2a28a2c9c" fx:id="editLabelBtn" onAction="#handleEditLabel" text="Edit Label…" />
             <Button id="help_importOperationRecipe" styleClass="ux-inline-f8ea22b522" onAction="#importOperationRecipe" text="Import Recipe" />
             <Button id="help_handleClearHistory" styleClass="ux-inline-6ab6128509" onAction="#handleClearHistory" text="Clear History" />
         </FlowPane>

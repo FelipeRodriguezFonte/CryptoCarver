@@ -583,6 +583,7 @@ public final class ModuleTextCatalog {
         map.put("All modules", "module.history.allModules");
         map.put("Clear filters", "module.history.clearFilters");
         map.put("Compare 2", "module.history.compareTwo");
+        map.put("Edit Label…", "module.history.editLabel");
         map.put("Import Recipe", "module.history.importRecipe");
         map.put("Clear History", "module.history.clear");
         map.put("The latest operation is selected automatically. Select a different row to export it.", "module.history.help");
