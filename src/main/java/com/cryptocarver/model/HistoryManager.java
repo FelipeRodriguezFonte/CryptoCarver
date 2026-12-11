@@ -62,6 +62,17 @@ public class HistoryManager {
         return false;
     }
 
+    /** Removes the entries with these ids and saves; returns how many were removed. */
+    public int removeItems(java.util.Collection<String> ids) {
+        if (ids == null || ids.isEmpty()) return 0;
+        java.util.Set<String> wanted = new java.util.HashSet<>(ids);
+        int before = historyItems.size();
+        historyItems.removeIf(item -> wanted.contains(item.getId()));
+        int removed = before - historyItems.size();
+        if (removed > 0) saveHistory();
+        return removed;
+    }
+
     public void clearHistory() {
         historyItems.clear();
         saveHistory();

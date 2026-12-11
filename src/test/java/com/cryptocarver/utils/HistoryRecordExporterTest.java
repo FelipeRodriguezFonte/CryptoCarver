@@ -1,5 +1,6 @@
 package com.cryptocarver.utils;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -52,5 +53,21 @@ class HistoryRecordExporterTest {
         assertFalse(redacted.contains("SYNTHETIC_SECOND_SECRET"));
         assertFalse(redacted.contains("Synthetic secret field"));
         assertTrue(redacted.contains("***MASKED***"));
+    }
+
+    @Test
+    void aMultiLineValueIsExportedAsOneStringPerLine() {
+        HistoryCommand item = new HistoryCommand("ICSF Token Analysis", "", Map.of());
+        item.setStructuredDetails(List.of(
+                OperationDetail.publicDetail("Token family", "SYM_FIXED_AES"),
+                OperationDetail.publicDetail("Analysis report", "line one\r\nline two", true, "text")));
+        com.google.gson.JsonObject record = com.google.gson.JsonParser.parseString(
+                HistoryRecordExporter.toJson(item, SecretVisibilityProfile.REDACTED)).getAsJsonObject();
+        com.google.gson.JsonArray details = record.getAsJsonArray("details");
+        assertEquals("SYM_FIXED_AES", details.get(0).getAsJsonObject().get("value").getAsString());
+        com.google.gson.JsonArray lines = details.get(1).getAsJsonObject().getAsJsonArray("value");
+        assertEquals(2, lines.size());
+        assertEquals("line one", lines.get(0).getAsString());
+        assertEquals("line two", lines.get(1).getAsString());
     }
 }

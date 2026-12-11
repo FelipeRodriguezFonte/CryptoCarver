@@ -70,10 +70,19 @@ public final class HistoryRecordExporter {
             value.put("name", detail.name());
             value.put("classification", detail.classification().name());
             value.put("format", detail.format());
-            value.put("value", visibleValue(detail, policy));
+            value.put("value", readable(visibleValue(detail, policy)));
             result.add(value);
         }
         return result;
+    }
+
+    /**
+     * A multi-line value — a text report, a PEM — becomes an array with one string per line,
+     * so the exported JSON reads like the report instead of one line full of "\\n".
+     */
+    private static Object readable(String value) {
+        if (value.indexOf('\n') < 0 && value.indexOf('\r') < 0) return value;
+        return List.of(value.split("\\r?\\n|\\r", -1));
     }
 
     private static String visibleValue(OperationDetail detail, SecretVisibilityProfile policy) {

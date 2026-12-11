@@ -50,6 +50,7 @@ public class HistoryController {
     @FXML private Label historySummaryLabel;
     @FXML private Button compareBtn;
     @FXML private Button editLabelBtn;
+    @FXML private Button deleteSelectedBtn;
     @FXML private Button exportReportBtn;
     @FXML private Button copyReportBtn;
     @FXML private Button exportRecipeBtn;
@@ -170,6 +171,8 @@ public class HistoryController {
             historyTable.getSelectionModel().getSelectedItems()
         ));
 
+        deleteSelectedBtn.disableProperty().bind(Bindings.isEmpty(historyTable.getSelectionModel().getSelectedItems()));
+
         editLabelBtn.disableProperty().bind(Bindings.createBooleanBinding(
             () -> historyTable.getSelectionModel().getSelectedItems().size() != 1,
             historyTable.getSelectionModel().getSelectedItems()
@@ -281,6 +284,11 @@ public class HistoryController {
         if (event.isShortcutDown() && event.getCode() == KeyCode.F) {
             historyFilterField.requestFocus();
             historyFilterField.selectAll();
+            event.consume();
+        } else if ((event.getCode() == KeyCode.DELETE || event.getCode() == KeyCode.BACK_SPACE)
+                && historyTable.isFocused() && !deleteSelectedBtn.isDisable()) {
+            // Same path as the button, confirmation included.
+            handleDeleteSelected(null);
             event.consume();
         } else if (event.getCode() == KeyCode.ESCAPE && historyFilterField.isFocused()) {
             historyFilterField.clear();
@@ -527,6 +535,35 @@ public class HistoryController {
             navigator.updateStatus(item.getLabel() == null
                     ? t("module.history.labelCleared", item.getOperation())
                     : t("module.history.labelSet", item.getDisplayName()));
+        }
+    }
+
+    @FXML
+    private void handleDeleteSelected(ActionEvent event) {
+        List<HistoryCommand> selected = List.copyOf(historyTable.getSelectionModel().getSelectedItems());
+        if (selected.isEmpty() || historyManager == null || !confirmDeleteSelected(selected.size())) return;
+        deleteEntries(selected);
+    }
+
+    private boolean confirmDeleteSelected(int count) {
+        if (Boolean.getBoolean("test.mode")) return true;
+        javafx.stage.Window owner = mainHistoryContainer == null || mainHistoryContainer.getScene() == null
+                ? null : mainHistoryContainer.getScene().getWindow();
+        return dialogService.confirmDestructive(owner, t("module.history.deleteSelectedTitle"),
+                t("module.history.deleteSelectedHeader", count) + "\n\n" + t("module.history.clearConfirm"),
+                t("dialog.confirm"));
+    }
+
+    /** Removes these entries, saves and refreshes every view. Kept apart from the dialog for tests. */
+    void deleteEntries(List<HistoryCommand> entries) {
+        if (historyManager == null || entries == null || entries.isEmpty()) return;
+        int removed = historyManager.removeItems(entries.stream().map(HistoryCommand::getId).toList());
+        historyTable.getSelectionModel().clearSelection();
+        refresh();
+        showDetailsFor(historyTable.getSelectionModel().getSelectedItem());
+        if (navigator != null) {
+            navigator.refreshHistoryNavigation();
+            navigator.updateStatus(t("module.history.deletedSelected", removed));
         }
     }
 

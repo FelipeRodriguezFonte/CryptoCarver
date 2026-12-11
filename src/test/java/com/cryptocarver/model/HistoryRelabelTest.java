@@ -74,4 +74,19 @@ class HistoryRelabelTest {
         HistoryManager manager = new HistoryManager(tempDir.resolve("history.json"));
         assertFalse(manager.relabel("missing", "X"));
     }
+
+    @Test
+    void removingByIdKeepsTheRestAndIgnoresUnknownIds() {
+        Path file = tempDir.resolve("history.json");
+        HistoryManager manager = new HistoryManager(file);
+        HistoryCommand a = entry(OperationDetail.publicDetail("Marker", "A"));
+        HistoryCommand b = entry(OperationDetail.publicDetail("Marker", "B"));
+        manager.addHistoryItem(a);
+        manager.addHistoryItem(b);
+
+        assertEquals(1, manager.removeItems(List.of(a.getId(), "missing")));
+        assertEquals(List.of(b.getId()), new HistoryManager(file).getHistoryItems().stream()
+                .map(HistoryCommand::getId).toList());
+        assertEquals(0, manager.removeItems(List.of()));
+    }
 }
