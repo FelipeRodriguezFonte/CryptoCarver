@@ -236,6 +236,29 @@ class IcsfTokenControllerUITest {
     }
 
     @Test
+    void aPastedTokenDoesNotInheritThePreviousTokensLabel() throws Exception {
+        onFxThread(() -> {
+            FXMLLoader loader = load();
+            IcsfTokenController controller = loader.getController();
+            TextArea input = field(loader, "icsfTokenInputArea", TextArea.class);
+            javafx.scene.control.TextField label = field(loader, "icsfAnalysisLabelField",
+                    javafx.scene.control.TextField.class);
+
+            input.setText(IcsfHex.hex(IcsfSamples.aesFixed()));
+            label.setText("TOKEN A");
+            invoke(controller, "handleAnalyze");
+            input.setText(IcsfHex.hex(IcsfSamples.desTripleK1K2K1()));
+            assertEquals("", label.getText(), "token B must not be recorded as TOKEN A");
+
+            // Label typed first for the next token, then the token pasted: the label stays.
+            invoke(controller, "handleAnalyze");
+            label.setText("TOKEN C");
+            input.setText(IcsfHex.hex(IcsfSamples.pkaRsa2048()));
+            assertEquals("TOKEN C", label.getText());
+        });
+    }
+
+    @Test
     void theLabelIsAHistorySelectorNotASecret() {
         assertFalse(UiStateSnapshot.isHistorySensitiveField("icsfAnalysisLabelField"));
         assertTrue(UiStateSnapshot.isHistorySensitiveField("icsfTokenInputArea"));

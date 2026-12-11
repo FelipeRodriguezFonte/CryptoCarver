@@ -70,6 +70,8 @@ public final class IcsfTokenController {
     private final ObservableList<SummaryRow> summaryRows = FXCollections.observableArrayList();
     /** The input text the shown result was produced from, or null when nothing is shown. */
     private String analysedInput;
+    /** The label the shown result was recorded under, so a new token does not inherit it. */
+    private String analysedLabel;
     private StatusReporter statusReporter;
     private ModuleI18n.Binding i18nBinding;
 
@@ -115,7 +117,13 @@ public final class IcsfTokenController {
         // A result describes the text it was produced from. Once that text changes — edited,
         // replaced, or rewritten by a History reopen — the card and report no longer apply.
         icsfTokenInputArea.textProperty().addListener((observable, previous, current) -> {
-            if (analysedInput != null && !analysedInput.equals(current)) clearResult();
+            if (analysedInput == null || analysedInput.equals(current)) return;
+            // A label still equal to the previous token's belongs to that token. One already
+            // typed for the new token (label first, paste second) differs and is kept.
+            if (analysedLabel != null && analysedLabel.equals(icsfAnalysisLabelField.getText())) {
+                icsfAnalysisLabelField.clear();
+            }
+            clearResult();
         });
         // The handling warning sits beside Save and shows whenever there is a result to save.
         icsfTokenSaveWarningLabel.visibleProperty().bind(icsfTokenDetailArea.textProperty().isNotEmpty());
@@ -175,6 +183,7 @@ public final class IcsfTokenController {
             return;
         }
         String label = IcsfTokenPublication.effectiveLabel(icsfAnalysisLabelField.getText(), token, result);
+        analysedLabel = icsfAnalysisLabelField.getText();
         String message = t("icsf.token.analysedLabelled", "Token analysed: {0}, {1} bytes, {2} warning(s). Saved to History as \"{3}\".",
                 result.tokenFamily().code(), token.length, result.warnings().size(), label);
         feedback(message, false);
@@ -302,6 +311,7 @@ public final class IcsfTokenController {
 
     private void clearResult() {
         analysedInput = null;
+        analysedLabel = null;
         summaryRows.clear();
         icsfTokenDetailArea.clear();
     }
