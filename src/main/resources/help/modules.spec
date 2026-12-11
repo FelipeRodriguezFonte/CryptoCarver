@@ -1043,6 +1043,7 @@ clear_example: help_handleClear, help_handleLoadExample -> document
 @op_hist_recent history.fxml
 find: help_handleClearHistoryFilter -> filter, module, visibility, table, details
 compare: compareBtn -> table
+label: editLabelBtn -> table
 use_value: openHistoryDetailBtn, copyHistoryDetailBtn, addHistoryToShelfBtn -> details
 clear: help_handleClearHistory -> table
 .visibility: visibilityCombo

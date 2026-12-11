@@ -50,6 +50,18 @@ public class HistoryManager {
         saveHistory();
     }
 
+    /** Renames one entry and saves; false when no entry has that id. */
+    public boolean relabel(String id, String label) {
+        for (HistoryCommand item : historyItems) {
+            if (item.getId().equals(id)) {
+                item.relabel(label);
+                saveHistory();
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void clearHistory() {
         historyItems.clear();
         saveHistory();
