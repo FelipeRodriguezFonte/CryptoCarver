@@ -39,7 +39,7 @@ public final class IcsfBatchRenderer {
     private static Map<InventoryColumn, Integer> buildWidths() {
         Map<InventoryColumn, Integer> map = new EnumMap<>(InventoryColumn.class);
         map.put(InventoryColumn.INDEX, 4);
-        map.put(InventoryColumn.LABEL, 18);
+        map.put(InventoryColumn.LABEL, Integer.MAX_VALUE);
         map.put(InventoryColumn.FAMILY, 24);
         map.put(InventoryColumn.KEY_TYPE, 16);
         map.put(InventoryColumn.KEY_LENGTH, 18);
@@ -64,10 +64,11 @@ public final class IcsfBatchRenderer {
 
     /** The on-screen report, in the given language. */
     public static String renderSummary(IcsfBatchReport report, Locale locale) {
-        return summary(report, locale, false);
+        return summary(report, locale, false, TEXT_COLUMNS);
     }
 
-    private static String summary(IcsfBatchReport report, Locale locale, boolean shareable) {
+    private static String summary(IcsfBatchReport report, Locale locale, boolean shareable,
+                                  List<InventoryColumn> columns) {
         List<String> lines = new ArrayList<>(cover(report, locale, shareable));
 
         lines.addAll(section("1.  " + m("icsf.report.statistics", locale)));
@@ -111,7 +112,7 @@ public final class IcsfBatchRenderer {
 
         lines.addAll(section("3.  " + m("icsf.report.inventory", locale)));
         lines.add("");
-        for (String row : table(report, shareable ? SHAREABLE_COLUMNS : TEXT_COLUMNS)) {
+        for (String row : table(report, columns)) {
             lines.add("  " + row);
         }
         lines.add("");
@@ -190,10 +191,44 @@ public final class IcsfBatchRenderer {
                                     ExportProfile profile) {
         if (profile == ExportProfile.SHAREABLE_SUMMARY) {
             return m("icsf.report.profile.shareable", locale) + System.lineSeparator()
-                    + System.lineSeparator() + summary(report, locale, true);
+                    + System.lineSeparator() + summary(report, locale, true, SHAREABLE_COLUMNS);
         }
         return m("icsf.report.profile.local", locale) + System.lineSeparator()
                 + System.lineSeparator() + renderFull(report, detail, locale);
+    }
+
+    public static List<InventoryColumn> inventoryColumns(ExportProfile profile, boolean labels) {
+        if (profile == ExportProfile.LOCAL_DETAIL) return List.of(InventoryColumn.values());
+        if (!labels) return SHAREABLE_COLUMNS;
+        List<InventoryColumn> columns = new ArrayList<>(SHAREABLE_COLUMNS);
+        columns.add(1, InventoryColumn.LABEL);
+        return List.copyOf(columns);
+    }
+
+    /** Local inventory identifiers, with the same restrictions on notes and bytes as the summary. */
+    public static String labeledSummary(IcsfBatchReport report, Locale locale) {
+        return m("icsf.report.profile.labeled", locale) + System.lineSeparator().repeat(2)
+                + summary(report, locale, true, inventoryColumns(ExportProfile.SHAREABLE_SUMMARY, true));
+    }
+
+    public static byte[] inventoryCsv(IcsfBatchReport report, ExportProfile profile, boolean labels,
+                                      List<InventoryColumn> columns, boolean token) {
+        if ((!token && columns.isEmpty()) || (token && profile != ExportProfile.LOCAL_DETAIL)
+                || !inventoryColumns(profile, labels).containsAll(columns)) {
+            throw new IllegalArgumentException("Invalid inventory selection");
+        }
+        StringBuilder out = new StringBuilder("\uFEFF");
+        List<String> header = new ArrayList<>();
+        for (InventoryColumn column : columns) header.add(column.header());
+        if (token) header.add("Token (hex)");
+        out.append(csvLine(header, ';'));
+        for (BatchItem item : report.items()) {
+            List<String> cells = new ArrayList<>();
+            for (InventoryColumn column : columns) cells.add(item.row().get(column));
+            if (token) cells.add(item.entry().hex());
+            out.append(csvLine(cells, ';'));
+        }
+        return out.toString().getBytes(StandardCharsets.UTF_8);
     }
 
     private static List<String> cover(IcsfBatchReport report, Locale locale, boolean shareable) {

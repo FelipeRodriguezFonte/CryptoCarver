@@ -59,6 +59,7 @@
         </HBox>
         <Label text="The shareable summary keeps counts and verdict columns only: no token bytes, labels, Control Vectors, TVVs or MKVPs. It is not an anonymisation: your classification rules still apply."
                wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+        <CheckBox fx:id="icsfBatchLabels" wrapText="true"/>
         <CheckBox fx:id="icsfBatchDetailCheck" selected="true"
                   text="Include the full per-token detail in the saved .txt (turn off for large batches: a whole CKDS runs to tens of megabytes)" wrapText="true" minHeight="-Infinity"/>
 

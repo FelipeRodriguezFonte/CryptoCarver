@@ -42,6 +42,29 @@ class IcsfBatchExportProfileTest {
         return IcsfBatchAnalyzer.analyse(String.join("\n", lines), BatchInputFormat.LINE, Origin.INFER);
     }
 
+    @Test
+    void localLabelsAreCompleteAndSelectedCsvContainsOnlyInventoryRows() {
+        var batch = report();
+        String text = IcsfBatchRenderer.labeledSummary(batch, Locale.ENGLISH);
+        assertTrue(text.startsWith("Local summary with labels"));
+        assertTrue(text.contains(MARKER + "-bad"));
+        assertFalse(text.contains("ZZ-NOT-HEX-SECRET-INPUT"));
+        assertFalse(text.contains(IcsfHex.hex(tokens.get(0))));
+        var columns = List.of(InventoryColumn.LABEL, InventoryColumn.STATUS);
+        var profile = ExportProfile.SHAREABLE_SUMMARY;
+        String csv = new String(IcsfBatchRenderer.inventoryCsv(batch, profile, true, columns, false),
+                StandardCharsets.UTF_8);
+        var lines = csv.lines().toList();
+        assertEquals(batch.items().size() + 1, lines.size());
+        assertEquals("\uFEFFLabel;Status", lines.get(0));
+        assertEquals(MARKER + "-0;OK", lines.get(1));
+        assertEquals(MARKER + "-bad;ERROR", lines.get(lines.size() - 1));
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> IcsfBatchRenderer.inventoryCsv(batch, profile, false, columns, false));
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> IcsfBatchRenderer.inventoryCsv(batch, profile, true, columns, true));
+    }
+
     private static String compact(String text) {
         return text.replaceAll("\\s", "").toLowerCase(Locale.ROOT);
     }

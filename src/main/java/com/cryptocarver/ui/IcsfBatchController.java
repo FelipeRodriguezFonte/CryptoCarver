@@ -84,6 +84,7 @@ public final class IcsfBatchController {
     @FXML private ComboBox<Origin> icsfBatchOriginCombo;
     @FXML private ComboBox<BatchInputFormat> icsfBatchFormatCombo;
     @FXML private TextArea icsfBatchInputArea;
+    @FXML private CheckBox icsfBatchLabels;
     @FXML private CheckBox icsfBatchDetailCheck;
     @FXML private ComboBox<ExportProfile> icsfBatchProfileCombo;
     @FXML private Button icsfBatchAnalyzeButton;
@@ -156,6 +157,9 @@ public final class IcsfBatchController {
     private void initialize() {
         setUpCombos();
         setUpProfileCombo();
+        updateLabelsText();
+        icsfBatchLabels.disableProperty().bind(
+                icsfBatchProfileCombo.valueProperty().isEqualTo(ExportProfile.LOCAL_DETAIL));
         setUpStatisticsTable();
         setUpFindingsTable();
         setUpInventoryTable();
@@ -466,12 +470,49 @@ public final class IcsfBatchController {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(t("icsf.batch.saveTextTitle", "Save the batch report"));
         chooser.setInitialFileName(profile == ExportProfile.SHAREABLE_SUMMARY
-                ? "icsf-batch-summary.txt" : "icsf-batch-detail.txt");
+                ? (icsfBatchLabels.isSelected() ? "icsf-batch-labels.txt" : "icsf-batch-summary.txt") : "icsf-batch-detail.txt");
         chooser.getExtensionFilters().add(
                 new FileChooser.ExtensionFilter(t("icsf.file.text", "Text report"), "*.txt"));
         File target = chooser.showSaveDialog(window());
         if (target == null) return;
         export(target.toPath(), false, profile, icsfBatchDetailCheck.isSelected());
+    }
+
+    private record CsvSelection(List<InventoryColumn> columns, boolean token) {}
+
+    private CsvSelection chooseColumns(ExportProfile profile) {
+        Alert dialog = new Alert(Alert.AlertType.CONFIRMATION, "", ButtonType.OK, ButtonType.CANCEL);
+        dialog.initOwner(window());
+        dialog.setTitle(t("icsf.batch.saveCsvTitle", "Save the inventory"));
+        dialog.setHeaderText(t("icsf.batch.columns", "Choose CSV columns"));
+        var grid = new javafx.scene.layout.GridPane();
+        grid.setHgap(20);
+        grid.setVgap(6);
+        var boxes = new java.util.LinkedHashMap<InventoryColumn, CheckBox>();
+        for (InventoryColumn column : IcsfBatchRenderer.inventoryColumns(profile, icsfBatchLabels.isSelected())) {
+            CheckBox box = new CheckBox(IcsfTextResolver.column(column));
+            box.setSelected(true);
+            grid.add(box, boxes.size() % 2, boxes.size() / 2);
+            boxes.put(column, box);
+        }
+        CheckBox token = new CheckBox("Token (hex)");
+        if (profile == ExportProfile.LOCAL_DETAIL) grid.add(token, 0, (boxes.size() + 1) / 2);
+        Button toggle = new Button(t("icsf.batch.toggleColumns", "Select / clear all columns"));
+        toggle.setOnAction(event -> {
+            boolean select = boxes.values().stream().noneMatch(CheckBox::isSelected);
+            boxes.values().forEach(box -> box.setSelected(select));
+            token.setSelected(false);
+        });
+        grid.add(toggle, 0, (boxes.size() + 1) / 2 + 1, 2, 1);
+        dialog.getDialogPane().setContent(grid);
+        var ok = dialog.getDialogPane().lookupButton(ButtonType.OK);
+        Runnable validate = () -> ok.setDisable(!token.isSelected()
+                && boxes.values().stream().noneMatch(CheckBox::isSelected));
+        boxes.values().forEach(box -> box.selectedProperty().addListener(obs -> validate.run()));
+        token.selectedProperty().addListener(obs -> validate.run());
+        if (dialog.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return null;
+        return new CsvSelection(boxes.keySet().stream().filter(c -> boxes.get(c).isSelected()).toList(),
+                token.isSelected());
     }
 
     @FXML
@@ -483,15 +524,17 @@ public final class IcsfBatchController {
         }
         ExportProfile profile = selectedProfile();
         if (profile == ExportProfile.LOCAL_DETAIL && !localDetailConfirmation.get()) return;
+        CsvSelection selection = chooseColumns(profile);
+        if (selection == null) return;
         FileChooser chooser = new FileChooser();
         chooser.setTitle(t("icsf.batch.saveCsvTitle", "Save the inventory"));
         chooser.setInitialFileName(profile == ExportProfile.SHAREABLE_SUMMARY
-                ? "icsf-batch-summary.csv" : "icsf-batch-detail.csv");
+                ? (icsfBatchLabels.isSelected() ? "icsf-batch-labels.csv" : "icsf-batch-summary.csv") : "icsf-batch-detail.csv");
         chooser.getExtensionFilters().add(
                 new FileChooser.ExtensionFilter(t("icsf.file.csv", "CSV inventory"), "*.csv"));
         File target = chooser.showSaveDialog(window());
         if (target == null) return;
-        export(target.toPath(), true, profile, false);
+        export(target.toPath(), true, profile, false, selection);
     }
 
     /**
@@ -591,13 +634,22 @@ public final class IcsfBatchController {
      * thread, so the task never touches the scene graph or a report that may change.
      */
     void export(Path target, boolean csv, ExportProfile profile, boolean detail) {
+        export(target, csv, profile, detail, null);
+    }
+
+    private void export(Path target, boolean csv, ExportProfile profile, boolean detail,
+                        CsvSelection selection) {
+        boolean labels = profile == ExportProfile.SHAREABLE_SUMMARY && icsfBatchLabels.isSelected();
         if (busy || report == null) return;
         IcsfBatchReport snapshot = report;
         Locale locale = I18nService.getInstance().getLocale();
         Task<Void> task = new Task<>() {
             @Override protected Void call() throws IOException {
-                byte[] bytes = csv ? IcsfBatchRenderer.toCsvBytes(snapshot, profile)
-                        : IcsfBatchRenderer.renderFull(snapshot, detail, locale, profile)
+                byte[] bytes = selection != null
+                        ? IcsfBatchRenderer.inventoryCsv(snapshot, profile, labels, selection.columns(), selection.token())
+                        : csv ? IcsfBatchRenderer.toCsvBytes(snapshot, profile)
+                        : (labels ? IcsfBatchRenderer.labeledSummary(snapshot, locale)
+                                : IcsfBatchRenderer.renderFull(snapshot, detail, locale, profile))
                                 .getBytes(StandardCharsets.UTF_8);
                 if (isCancelled()) return null;
                 writeAtomically(target, bytes, this::isCancelled);
@@ -610,6 +662,10 @@ public final class IcsfBatchController {
             boolean shareable = profile == ExportProfile.SHAREABLE_SUMMARY;
             String name = target.getFileName().toString();
             // Say what the file contains, not just that it was written.
+            if (selection != null || labels) {
+                feedback(t("icsf.batch.savedSelection", "Saved {0}. Check sensitive fields before sharing.", name), false);
+                return;
+            }
             feedback(csv
                     ? (shareable
                         ? t("icsf.batch.savedCsvShareable", "Shareable inventory written to {0}. It "
@@ -759,6 +815,7 @@ public final class IcsfBatchController {
         icsfBatchProfileCombo.setValue(ExportProfile.SHAREABLE_SUMMARY);
         icsfBatchOriginCombo.setValue(Origin.INFER);
         icsfBatchFormatCombo.setValue(BatchInputFormat.AUTO);
+        icsfBatchLabels.setSelected(false);
         icsfBatchDetailCheck.setSelected(true);
         feedback(t("icsf.batch.reset", "Defaults restored."), false);
     }
@@ -836,7 +893,12 @@ public final class IcsfBatchController {
     }
 
     /** Reapplies the text this controller writes itself, which ModuleI18n cannot reach. */
+    private void updateLabelsText() {
+        icsfBatchLabels.setText(t("icsf.batch.labels", "Include confidential labels in TXT and CSV (local use)"));
+    }
+
     private void refreshLocalizedRuntimeText() {
+        updateLabelsText();
         if (icsfBatchInventoryTable == null) return;
         for (TableColumn<InventoryRow, ?> column : icsfBatchInventoryTable.getColumns()) {
             if (column.getUserData() instanceof InventoryColumn inventoryColumn) {
