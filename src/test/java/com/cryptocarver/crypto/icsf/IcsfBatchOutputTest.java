@@ -14,6 +14,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The three batch outputs: the text report, the CSV and the JSON. */
 class IcsfBatchOutputTest {
 
+    @Test
+    void implicitExportIsDistinctInTextAndInventoryCsv() {
+        byte[] token = IcsfTestTokens.des(IcsfTestTokens.ZERO_CV_TYPE, 16);
+        token[0] = 0x01;
+        IcsfTestTokens.writeTvv(token);
+        var batch = IcsfBatchAnalyzer.analyse(IcsfTestTokens.hex(token), BatchInputFormat.LINE, Origin.INFER);
+        assertTrue(IcsfBatchRenderer.renderSummary(batch).contains("YES_IMPLICIT"));
+        byte[] csv = IcsfBatchRenderer.inventoryCsv(batch, ExportProfile.SHAREABLE_SUMMARY,
+                false, List.of(InventoryColumn.EXPORTABLE), false);
+        assertEquals("YES_IMPLICIT", new String(csv, StandardCharsets.UTF_8).lines().toList().get(1));
+    }
+
     private IcsfBatchReport report() {
         String text = List.of(
                         IcsfTestTokens.des("IMPORTER", 16),

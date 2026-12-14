@@ -112,6 +112,8 @@ public final class IcsfVocabulary {
     /** Whether the bytes permit exporting the key. */
     public enum Exportability {
         YES, NO,
+        /** Inferred for internal zero-CV DATA, without an explicit XPORT-OK bit. */
+        YES_IMPLICIT,
         /** The bytes do not settle it; the service and access control decide. */
         NOT_DETERMINABLE,
         /** PKA token with a public key only: no private material to protect or to export. */

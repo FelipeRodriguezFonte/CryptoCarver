@@ -61,6 +61,12 @@ public final class DesExportAnalysis {
                 return new Result(Exportability.NO, IcsfText.of("icsf.export.noByFlag"),
                         List.copyOf(flags), List.copyOf(warnings), null, false, false);
             }
+            // Table 615 and Figure 11: legacy DATA has a distinct zero-CV encoding.
+            // This is an inference about the format, not a successful ICSF export.
+            if (internal && !nocv && isLegacyData(token)) {
+                return new Result(Exportability.YES_IMPLICIT, IcsfText.of("icsf.export.yesImplicit"),
+                        List.copyOf(flags), List.copyOf(warnings), null, false, false);
+            }
             return new Result(Exportability.NOT_DETERMINABLE,
                     IcsfText.of("icsf.export.notDeterminable", reason),
                     List.copyOf(flags), List.copyOf(warnings), null, false, false);
@@ -123,5 +129,15 @@ public final class DesExportAnalysis {
 
         return new Result(verdict, IcsfText.of("icsf.export.summary", verdictText, extra),
                 List.copyOf(flags), List.copyOf(warnings), structureValid, enhOnly, compliantTagged);
+    }
+
+    private static boolean isLegacyData(byte[] token) {
+        if (!IcsfHex.isAllZero(token, 32, 48)) return false;
+        int version = IcsfHex.u8(token, 4);
+        return switch (IcsfHex.u8(token, 59)) {
+            case 0x00 -> version == 0x00;
+            case 0x10, 0x20 -> version == 0x01;
+            default -> false;
+        };
     }
 }

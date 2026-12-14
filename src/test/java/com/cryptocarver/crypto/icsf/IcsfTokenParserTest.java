@@ -157,8 +157,28 @@ class IcsfTokenParserTest {
         assertTrue(result.is(SummaryKey.KEY_LENGTH, DesKeyForm.SINGLE));
         // 56 bits by construction, not a longer key that collapsed: nothing to compare.
         assertTrue(result.is(SummaryKey.EFFECTIVE_STRENGTH, EffectiveStrength.SINGLE_LENGTH));
-        // With no CV bits there is nothing to read: the bytes cannot settle exportability.
+        // This fixture is external. Only internal DATA tokens get an implicit verdict.
         assertTrue(result.is(SummaryKey.EXPORTABILITY, Exportability.NOT_DETERMINABLE));
+    }
+
+    @Test
+    void implicitExportRequiresAnInternalZeroCvDataTokenWithoutProhibition() {
+        for (int length : new int[]{8, 16, 24}) {
+            byte[] token = IcsfTestTokens.des(IcsfTestTokens.ZERO_CV_TYPE, length);
+            token[0] = 0x01;
+            IcsfTestTokens.writeTvv(token);
+            assertTrue(IcsfTokenParser.parse(token).is(SummaryKey.EXPORTABILITY, Exportability.YES_IMPLICIT));
+            token[6] |= 0x01;
+            assertEquals(Exportability.NO, DesExportAnalysis.analyse(token, true).verdict());
+            token[6] = (byte) 0xA0;
+            assertEquals(Exportability.NOT_DETERMINABLE, DesExportAnalysis.analyse(token, true).verdict());
+            token[6] = (byte) 0x80;
+            token[40] = 1;
+            assertEquals(Exportability.NOT_DETERMINABLE, DesExportAnalysis.analyse(token, true).verdict());
+            token[40] = 0;
+            token[4] ^= 1;
+            assertEquals(Exportability.NOT_DETERMINABLE, DesExportAnalysis.analyse(token, true).verdict());
+        }
     }
 
     @Test
