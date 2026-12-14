@@ -81,13 +81,18 @@ public final class BatchReader {
      *
      * @param text   the pasted input
      * @param format {@link BatchInputFormat#AUTO} decides block by block; the other
-     *               two force a reading so an analyst can override a bad guess
+     *               formats force a reading so an analyst can override a bad guess
      */
     public static List<BatchEntry> read(String text, BatchInputFormat format) {
         List<BatchEntry> entries = new ArrayList<>();
         int index = 0;
 
         for (List<Line> block : blocks(text)) {
+            if (format == BatchInputFormat.LABEL_LINE || format == BatchInputFormat.LABEL_TWO_ROW) {
+                readLabelled(block, format, entries);
+                index = entries.size();
+                continue;
+            }
             List<Candidate> candidates = candidates(block);
             Candidate chosen;
 
@@ -123,6 +128,34 @@ public final class BatchReader {
             }
         }
         return entries;
+    }
+
+    private static void readLabelled(List<Line> block, BatchInputFormat format, List<BatchEntry> entries) {
+        boolean paired = format == BatchInputFormat.LABEL_TWO_ROW;
+        int stride = paired ? 3 : 2;
+        BatchInputFormat.Resolved resolved = paired
+                ? BatchInputFormat.Resolved.TWO_ROW : BatchInputFormat.Resolved.LINE;
+        // A missing row could turn token bytes into a public label. Reject ambiguous blocks.
+        if (block.size() % stride != 0) {
+            entries.add(new BatchEntry(entries.size() + 1, "", block.get(0).number(),
+                    block.size(), resolved, null, "Incomplete block: expected groups of " + stride
+                    + " lines (label followed by token)."));
+            return;
+        }
+        for (int i = 0; i < block.size(); i += stride) {
+            Line label = block.get(i);
+            String first = block.get(i + 1).content();
+            try {
+                byte[] data = paired
+                        ? IcsfHex.deinterleaveTwoRows(first + "\n" + block.get(i + 2).content())
+                        : IcsfHex.clean(first);
+                entries.add(new BatchEntry(entries.size() + 1, label.content(), label.number(),
+                        stride, resolved, data, ""));
+            } catch (IllegalArgumentException ex) {
+                entries.add(new BatchEntry(entries.size() + 1, label.content(), label.number(),
+                        stride, resolved, null, ex.getMessage()));
+            }
+        }
     }
 
     /**
@@ -239,7 +272,7 @@ public final class BatchReader {
         int number = 0;
         for (String raw : text.split("\\R", -1)) {
             number++;
-            String line = raw.strip();
+            String line = (number == 1 && raw.startsWith("\uFEFF") ? raw.substring(1) : raw).strip();
             if (line.isEmpty()) {
                 if (!current.isEmpty()) {
                     blocks.add(current);

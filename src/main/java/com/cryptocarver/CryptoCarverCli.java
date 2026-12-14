@@ -696,7 +696,7 @@ public final class CryptoCarverCli {
         out.println("    Batch operations use the keyless BatchOperationCatalog aliases (for example sha-1, crc32c, utf8-to-hex, inspect-asn1).");
         out.println("  run-process <file.json> [--set node.param=value ...] [--batch file|-> [--format csv|jsonl] [--output csv|jsonl]] [--json] [--reveal-secrets]");
         out.println("  icsf-token <hex> [--provenance kds-crudo|key-record-read|inferir] [--json]");
-        out.println("  icsf-batch <file|-> [--format auto|linea|dos-filas] [--provenance ...] [--detail]");
+        out.println("  icsf-batch <file|-> [--format auto|linea|dos-filas|etiqueta-linea|etiqueta-dos-filas] [--provenance ...] [--detail]");
         out.println("             [--txt PATH [--no-detail]] [--csv PATH [--sep ;]] [--json-out PATH]");
         out.println("  serve [--port 8787]  (loopback-only local API)");
         out.println("  chain-report <chain.pem> [--truststore file.p12 --password-env VAR] [--crl file ...] [--ocsp file ...]");

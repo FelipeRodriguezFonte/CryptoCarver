@@ -16,7 +16,9 @@ public enum BatchInputFormat {
      * Every PAIR of lines is one token: a host dump in two rows, the top one
      * carrying the high hex digit of each byte and the bottom one the low digit.
      */
-    TWO_ROW("dos-filas", "two host rows per token (high row + low row)");
+    TWO_ROW("dos-filas", "two host rows per token (high row + low row)"),
+    LABEL_LINE("etiqueta-linea", "label on its own line + one hex line"),
+    LABEL_TWO_ROW("etiqueta-dos-filas", "label on its own line + two host rows (high + low)");
 
     private final String value;
     private final String label;
@@ -45,7 +47,7 @@ public enum BatchInputFormat {
                 return format;
             }
         }
-        throw new IllegalArgumentException("Unknown format: " + raw + ". Valid values: auto, linea, dos-filas.");
+        throw new IllegalArgumentException("Unknown format: " + raw + ". Valid values: auto, linea, dos-filas, etiqueta-linea, etiqueta-dos-filas.");
     }
 
     /**

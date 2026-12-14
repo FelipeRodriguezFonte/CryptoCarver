@@ -89,6 +89,7 @@ public final class IcsfBatchController {
     @FXML private Button icsfBatchAnalyzeButton;
     @FXML private Button icsfBatchSaveTextButton;
     @FXML private Button icsfBatchSaveCsvButton;
+    @FXML private Button icsfBatchSaveHistoryButton;
     @FXML private Button icsfBatchSaveSnapshotButton;
     @FXML private Button icsfBatchClearButton;
     @FXML private Button icsfBatchResetButton;
@@ -409,7 +410,7 @@ public final class IcsfBatchController {
         busy = working;
         busyFlag.set(working);
         for (Button button : new Button[]{icsfBatchAnalyzeButton, icsfBatchSaveTextButton,
-                icsfBatchSaveCsvButton, icsfBatchSaveSnapshotButton, icsfBatchClearButton,
+                icsfBatchSaveCsvButton, icsfBatchSaveHistoryButton, icsfBatchSaveSnapshotButton, icsfBatchClearButton,
                 icsfBatchResetButton}) {
             if (button != null) button.setDisable(working);
         }
@@ -426,6 +427,7 @@ public final class IcsfBatchController {
 
     @FXML
     private void handleLoadFile() {
+        if (busy) return;
         FileChooser chooser = new FileChooser();
         chooser.setTitle(t("icsf.batch.loadTitle", "Load a file of key tokens"));
         chooser.getExtensionFilters().add(
@@ -434,6 +436,7 @@ public final class IcsfBatchController {
         if (source == null) return;
         try {
             icsfBatchInputArea.setText(Files.readString(source.toPath(), StandardCharsets.UTF_8));
+            invalidateAnalysis();
             feedback(t("icsf.batch.loaded", "Loaded {0}.", source.getName()), false);
         } catch (Exception exception) {
             feedback(t("icsf.batch.loadFailed", "Could not read the file: {0}",
@@ -512,14 +515,41 @@ public final class IcsfBatchController {
         exportSnapshot(target.toPath());
     }
 
+    @FXML
+    private void handleSaveHistory() {
+        if (busy) return;
+        if (report == null || report.analysed().isEmpty()) {
+            feedback(t("icsf.batch.noHistory", "No successful analyses to export."), true);
+            return;
+        }
+        ExportProfile profile = selectedProfile();
+        if (profile == ExportProfile.LOCAL_DETAIL && !localDetailConfirmation.get()) return;
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle(t("icsf.batch.saveHistory", "Save History (.json)…"));
+        chooser.setInitialFileName("icsf-batch-history.json");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON", "*.json"));
+        File target = chooser.showSaveDialog(window());
+        if (target == null) return;
+        IcsfBatchReport current = report;
+        Locale locale = I18nService.getInstance().getLocale();
+        exportJson(target.toPath(), () -> IcsfBatchHistory.render(current, profile, locale),
+                t("icsf.batch.savedHistory", "History saved to {0}. Records: {1}. Errors skipped: {2}.",
+                        target.getName(), current.analysed().size(), current.failed().size()));
+    }
+
     /** Builds and writes the snapshot in the background, with the same atomic write as the rest. */
     void exportSnapshot(Path target) {
         if (busy || report == null) return;
         IcsfBatchReport current = report;
+        exportJson(target, () -> IcsfInventorySnapshots.toJson(IcsfInventorySnapshots.fromReport(current)),
+                t("icsf.batch.savedSnapshot", "Snapshot saved to {0}: it contains inventory "
+                        + "identifiers, not tokens.", target.getFileName().toString()));
+    }
+
+    private void exportJson(Path target, Supplier<String> render, String success) {
         Task<Void> task = new Task<>() {
             @Override protected Void call() throws IOException {
-                byte[] bytes = IcsfInventorySnapshots.toJson(IcsfInventorySnapshots.fromReport(current))
-                        .getBytes(StandardCharsets.UTF_8);
+                byte[] bytes = render.get().getBytes(StandardCharsets.UTF_8);
                 if (isCancelled()) return null;
                 writeAtomically(target, bytes, this::isCancelled);
                 return null;
@@ -528,8 +558,7 @@ public final class IcsfBatchController {
         task.setOnSucceeded(event -> {
             if (activeTask != task) return;
             finishWork();
-            feedback(t("icsf.batch.savedSnapshot", "Snapshot saved to {0}: it contains inventory "
-                    + "identifiers, not tokens.", target.getFileName().toString()), false);
+            feedback(success, false);
         });
         task.setOnFailed(event -> {
             if (activeTask != task) return;
@@ -707,8 +736,13 @@ public final class IcsfBatchController {
     @FXML
     private void handleClear() {
         if (busy) return;
-        clearDetail();
         icsfBatchInputArea.clear();
+        invalidateAnalysis();
+        feedback(t("icsf.batch.cleared", "Batch analysis cleared."), false);
+    }
+
+    private void invalidateAnalysis() {
+        clearDetail();
         icsfBatchReportArea.clear();
         icsfBatchFindingDetailArea.clear();
         icsfBatchFilterField.clear();
@@ -716,7 +750,6 @@ public final class IcsfBatchController {
         findingRows.clear();
         inventoryRows.clear();
         report = null;
-        feedback(t("icsf.batch.cleared", "Batch analysis cleared."), false);
     }
 
     @FXML

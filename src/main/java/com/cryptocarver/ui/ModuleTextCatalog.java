@@ -327,6 +327,8 @@ public final class ModuleTextCatalog {
         map.put("Load Example Batch", "icsf.batch.loadSample");
         map.put("Save Report (.txt)…", "icsf.batch.saveText");
         map.put("Save Inventory (.csv)…", "icsf.batch.saveCsv");
+        map.put("For labelled TXT files, select the reading above. Repeat a label on its own line followed by one hex line or two host rows (high then low). Blank lines may separate records.", "icsf.batch.labelHint");
+        map.put("Save History (.json)…", "icsf.batch.saveHistory");
         map.put("Save Snapshot (.json)…", "icsf.batch.saveSnapshot");
         map.put("Include the full per-token detail in the saved .txt (turn off for large batches: "
                 + "a whole CKDS runs to tens of megabytes)", "icsf.batch.includeDetail");
