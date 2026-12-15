@@ -258,7 +258,7 @@ public final class IcsfBatchController {
             TableColumn<InventoryRow, String> tableColumn =
                     new TableColumn<>(IcsfTextResolver.column(column));
             tableColumn.setCellValueFactory(
-                    data -> new ReadOnlyStringWrapper(data.getValue().get(column)));
+                    data -> new ReadOnlyStringWrapper(data.getValue().display(column)));
             tableColumn.setPrefWidth(preferredWidth(column));
             tableColumn.setUserData(column);
             icsfBatchInventoryTable.getColumns().add(tableColumn);
@@ -311,7 +311,8 @@ public final class IcsfBatchController {
         return switch (column) {
             case INDEX, BYTES, WARNINGS -> 60;
             case STATUS, TVV, MKVP -> 90;
-            case LABEL, KEY_TYPE, KEY_LENGTH, MATERIAL, WRAPPING -> 130;
+            case LABEL, KEY_TYPE, MATERIAL, WRAPPING -> 130;
+            case KEY_LENGTH, EFFECTIVE_STRENGTH -> 180;
             case FINDINGS -> 320;
             default -> 150;
         };

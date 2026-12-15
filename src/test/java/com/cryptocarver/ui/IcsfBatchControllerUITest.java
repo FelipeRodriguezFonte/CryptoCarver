@@ -107,7 +107,7 @@ class IcsfBatchControllerUITest {
             TableView<?> inventory = field(loader, "icsfBatchInventoryTable", TableView.class);
 
             assertEquals(InventoryColumn.values().length, inventory.getColumns().size());
-            assertEquals(18, inventory.getColumns().size());
+            assertEquals(19, inventory.getColumns().size());
             for (int index = 0; index < InventoryColumn.values().length; index++) {
                 assertEquals(InventoryColumn.values()[index], inventory.getColumns().get(index).getUserData());
             }

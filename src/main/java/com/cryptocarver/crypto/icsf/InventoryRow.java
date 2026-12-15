@@ -20,6 +20,26 @@ public final class InventoryRow {
         return values.getOrDefault(column, NONE);
     }
 
+    /** Preserve the raw analyser codes in get() for statistics, snapshots and JSON. */
+    public String display(InventoryColumn column) {
+        String code = get(column);
+        return switch (column) {
+            case KEY_LENGTH -> switch (code) {
+                case "SINGLE" -> "SINGLE (8 bytes)";
+                case "DOUBLE" -> "DOUBLE (16 bytes)";
+                case "TRIPLE" -> "TRIPLE (24 bytes)";
+                default -> code;
+            };
+            case EFFECTIVE_STRENGTH -> switch (code) {
+                case "SINGLE_LENGTH", "UNRELIABLE_SINGLE" -> "SINGLE";
+                case "UNRELIABLE_DOUBLE" -> "DOUBLE";
+                case "UNRELIABLE_TRIPLE" -> "TRIPLE";
+                default -> code;
+            };
+            default -> code;
+        };
+    }
+
     InventoryRow set(InventoryColumn column, String value) {
         values.put(column, value == null || value.isBlank() ? NONE : value);
         return this;
@@ -41,6 +61,6 @@ public final class InventoryRow {
         for (String value : values.values()) {
             if (value.toLowerCase(java.util.Locale.ROOT).contains(needle)) return true;
         }
-        return false;
+        return display(InventoryColumn.KEY_LENGTH).toLowerCase(java.util.Locale.ROOT).contains(needle);
     }
 }

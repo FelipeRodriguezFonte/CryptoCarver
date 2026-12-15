@@ -26,6 +26,34 @@ class IcsfBatchOutputTest {
         assertEquals("YES_IMPLICIT", new String(csv, StandardCharsets.UTF_8).lines().toList().get(1));
     }
 
+    @Test
+    void inventorySeparatesStoredLengthFromObservedStrengthAndReliability() {
+        String input = List.of(IcsfTestTokens.des("IMPORTER", 16),
+                        IcsfTestTokens.des(IcsfTestTokens.ZERO_CV_TYPE, 16, null, false, new byte[16]),
+                        IcsfSamples.desTripleK1K2K1(),
+                        IcsfTestTokens.des(IcsfTestTokens.ZERO_CV_TYPE, 8),
+                        IcsfTestTokens.aesFixed()).stream()
+                .map(IcsfTestTokens::hex).collect(Collectors.joining("\n"));
+        var batch = IcsfBatchAnalyzer.analyse(input, BatchInputFormat.LINE, Origin.INFER);
+        var columns = List.of(InventoryColumn.KEY_LENGTH, InventoryColumn.EFFECTIVE_STRENGTH,
+                InventoryColumn.RELIABILITY);
+        var csv = IcsfBatchRenderer.inventoryCsv(batch, ExportProfile.SHAREABLE_SUMMARY, false, columns, false);
+        var lines = new String(csv, StandardCharsets.UTF_8).lines().toList();
+        assertEquals("\uFEFFStored length;Effective strength;Reliability", lines.get(0));
+        assertEquals("DOUBLE (16 bytes);DOUBLE;UNVERIFIED", lines.get(1));
+        assertEquals("DOUBLE (16 bytes);SINGLE;CONFIRMED", lines.get(2));
+        assertEquals("TRIPLE (24 bytes);DOUBLE;CONFIRMED", lines.get(3));
+        assertEquals("SINGLE (8 bytes);SINGLE;CONFIRMED", lines.get(4));
+        assertTrue(lines.get(5).endsWith(";NOT_APPLICABLE;-"));
+        assertEquals("UNRELIABLE_DOUBLE", batch.rows().get(0).get(InventoryColumn.EFFECTIVE_STRENGTH));
+        assertTrue(batch.rows().get(0).matches("unverified"));
+        for (ExportProfile profile : ExportProfile.values()) {
+            String text = IcsfBatchRenderer.renderFull(batch, false, java.util.Locale.ENGLISH, profile);
+            assertTrue(text.lines().anyMatch(line -> line.contains("DOUBLE (16 bytes)")
+                    && line.contains("UNVERIFIED")));
+        }
+    }
+
     private IcsfBatchReport report() {
         String text = List.of(
                         IcsfTestTokens.des("IMPORTER", 16),
@@ -125,7 +153,7 @@ class IcsfBatchOutputTest {
         List<String> lines = csv.lines().filter(line -> !line.isBlank()).toList();
 
         assertEquals(report.total() + 1, lines.size());
-        // 18 inventory columns plus the token in hex is 19 fields, so 18 separators.
+        // One separator per inventory column before the final hexadecimal token.
         assertEquals(InventoryColumn.values().length, countOf(lines.get(0), ";"));
         for (InventoryColumn column : InventoryColumn.values()) {
             assertTrue(lines.get(0).contains(column.header()), "missing header " + column.header());

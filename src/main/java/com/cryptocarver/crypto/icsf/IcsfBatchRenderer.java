@@ -19,7 +19,8 @@ public final class IcsfBatchRenderer {
     /** Inventory columns that fit in a text report. The CSV carries all of them. */
     private static final List<InventoryColumn> TEXT_COLUMNS = List.of(
             InventoryColumn.INDEX, InventoryColumn.LABEL, InventoryColumn.FAMILY,
-            InventoryColumn.KEY_TYPE, InventoryColumn.KEY_LENGTH, InventoryColumn.MATERIAL,
+            InventoryColumn.KEY_TYPE, InventoryColumn.KEY_LENGTH,
+            InventoryColumn.EFFECTIVE_STRENGTH, InventoryColumn.RELIABILITY, InventoryColumn.MATERIAL,
             InventoryColumn.WRAPPING, InventoryColumn.EXPORTABLE, InventoryColumn.TVV,
             InventoryColumn.FINDINGS);
 
@@ -30,7 +31,7 @@ public final class IcsfBatchRenderer {
     static final List<InventoryColumn> SHAREABLE_COLUMNS = List.of(
             InventoryColumn.INDEX, InventoryColumn.STATUS, InventoryColumn.FAMILY,
             InventoryColumn.SCOPE, InventoryColumn.ALGORITHM, InventoryColumn.KEY_TYPE,
-            InventoryColumn.KEY_LENGTH, InventoryColumn.EFFECTIVE_STRENGTH,
+            InventoryColumn.KEY_LENGTH, InventoryColumn.EFFECTIVE_STRENGTH, InventoryColumn.RELIABILITY,
             InventoryColumn.MATERIAL, InventoryColumn.WRAPPING, InventoryColumn.EXPORTABLE,
             InventoryColumn.WARNINGS, InventoryColumn.FINDINGS);
 
@@ -224,7 +225,7 @@ public final class IcsfBatchRenderer {
         out.append(csvLine(header, ';'));
         for (BatchItem item : report.items()) {
             List<String> cells = new ArrayList<>();
-            for (InventoryColumn column : columns) cells.add(item.row().get(column));
+            for (InventoryColumn column : columns) cells.add(item.row().display(column));
             if (token) cells.add(item.entry().hex());
             out.append(csvLine(cells, ';'));
         }
@@ -266,7 +267,7 @@ public final class IcsfBatchRenderer {
         for (InventoryColumn column : columns) {
             int longest = column.header().length();
             for (InventoryRow row : report.rows()) {
-                longest = Math.max(longest, row.get(column).length());
+                longest = Math.max(longest, row.display(column).length());
             }
             width.put(column, Math.min(longest, MAX_WIDTH.getOrDefault(column, 20)));
         }
@@ -283,7 +284,7 @@ public final class IcsfBatchRenderer {
         for (InventoryRow row : report.rows()) {
             List<String> cells = new ArrayList<>();
             for (InventoryColumn column : columns) {
-                cells.add(pad(row.get(column), width.get(column)));
+                cells.add(pad(row.display(column), width.get(column)));
             }
             lines.add(String.join("  ", cells).stripTrailing());
         }
@@ -340,7 +341,7 @@ public final class IcsfBatchRenderer {
         for (BatchItem item : report.items()) {
             List<String> cells = new ArrayList<>();
             for (InventoryColumn column : InventoryColumn.values()) {
-                cells.add(item.row().get(column));
+                cells.add(item.row().display(column));
             }
             cells.add(item.entry().hex());
             out.append(csvLine(cells, separator));
@@ -383,7 +384,7 @@ public final class IcsfBatchRenderer {
         out.append(csvLine(header, separator));
         for (BatchItem item : report.items()) {
             List<String> cells = new ArrayList<>();
-            for (InventoryColumn column : SHAREABLE_COLUMNS) cells.add(item.row().get(column));
+            for (InventoryColumn column : SHAREABLE_COLUMNS) cells.add(item.row().display(column));
             cells.add(ExportProfile.SHAREABLE_SUMMARY.name());
             out.append(csvLine(cells, separator));
         }

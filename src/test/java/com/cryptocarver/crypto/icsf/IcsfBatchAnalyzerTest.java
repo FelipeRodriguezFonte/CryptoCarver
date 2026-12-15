@@ -139,7 +139,7 @@ class IcsfBatchAnalyzerTest {
         assertEquals(aggregated, bound,
                 "the inventory must tabulate exactly the dimensions statistics count");
         assertEquals(12, bound.size());
-        assertEquals(18, InventoryColumn.values().length);
+        assertEquals(19, InventoryColumn.values().length);
     }
 
     // =====================================================================
