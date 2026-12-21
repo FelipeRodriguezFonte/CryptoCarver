@@ -30,6 +30,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class ModernMainShellLocalizationCharacterizationTest {
+  // ⌘K on macOS, Ctrl+K on Windows and Linux.
+  private static final String SEARCH_SHORTCUT =
+      com.cryptocarver.model.PlatformShortcuts.display("Shortcut+K");
+
   private ModernMainController controller;
   private Stage stage;
   @org.junit.jupiter.api.io.TempDir java.nio.file.Path settingsDirectory;
@@ -96,19 +100,19 @@ class ModernMainShellLocalizationCharacterizationTest {
         });
     assertEquals("File", fileMenu.get().getText());
     assertEquals("Search", sideSearch.get().getPromptText());
-    assertEquals("Search operations (⌘K)", searchButton.get().getText());
+    assertEquals("Search operations (" + SEARCH_SHORTCUT + ")", searchButton.get().getText());
     assertEquals("CryptoCarver", stage.getTitle());
 
     runFx(() -> I18nService.getInstance().setPreference(LanguagePreference.ES));
     assertEquals("Archivo", fileMenu.get().getText());
     assertEquals("Buscar", sideSearch.get().getPromptText());
-    assertEquals("Buscar operaciones (⌘K)", searchButton.get().getText());
+    assertEquals("Buscar operaciones (" + SEARCH_SHORTCUT + ")", searchButton.get().getText());
     assertEquals("CryptoCarver", stage.getTitle());
 
     runFx(() -> I18nService.getInstance().setPreference(LanguagePreference.EN));
     assertEquals("File", fileMenu.get().getText());
     assertEquals("Search", sideSearch.get().getPromptText());
-    assertEquals("Search operations (⌘K)", searchButton.get().getText());
+    assertEquals("Search operations (" + SEARCH_SHORTCUT + ")", searchButton.get().getText());
     assertEquals("CryptoCarver", stage.getTitle());
   }
 
