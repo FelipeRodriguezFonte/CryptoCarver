@@ -78,7 +78,7 @@ final class AuthenticationSignatureCoordinator {
 
             String expectedKeyType = SignatureOperations.getExpectedKeyType(algorithm);
             String actualKeyType = currentPrivateKey.getAlgorithm();
-            if (!actualKeyType.equals(expectedKeyType)) {
+            if (!SignatureOperations.isKeyCompatible(algorithm, actualKeyType)) {
                 mainController.showError(new UserFacingError("Key Mismatch",
                         String.format("Algorithm %s requires %s key, but pasted/loaded key is %s",
                                 algorithm, expectedKeyType, actualKeyType),
