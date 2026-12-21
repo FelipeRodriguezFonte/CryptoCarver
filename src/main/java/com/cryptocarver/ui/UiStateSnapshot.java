@@ -69,7 +69,8 @@ public final class UiStateSnapshot {
             "keyLabStatusFilter", "keyLabStatusFilterCombo",
             "jwtAlgoCombo2", "jwtAlgo2Combo",
             "xmlSignTsaUrlCombo", "xmlSignTsaUrlText",
-            "jwksArea", "jwksSecretArea"
+            "jwksArea", "jwksSecretArea",
+            "icsfBatchLabels", "icsfBatchLabelsCheck"
     );
 
     private UiStateSnapshot() {
