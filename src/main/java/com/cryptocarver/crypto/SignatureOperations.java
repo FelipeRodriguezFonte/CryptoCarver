@@ -154,4 +154,25 @@ public class SignatureOperations {
         }
         return "Unknown";
     }
+
+    /**
+     * Whether a key reporting {@code keyAlgorithm} can be used with the signature
+     * algorithm. Providers name the same key family differently: Bouncy Castle
+     * reports keys from its "ECDSA" generator as "ECDSA" but keys parsed through
+     * the "EC" factory as "EC", and Ed25519 keys may be reported as "EdDSA".
+     */
+    public static boolean isKeyCompatible(String algorithm, String keyAlgorithm) {
+        if (algorithm == null || keyAlgorithm == null) {
+            return false;
+        }
+        String expected = getExpectedKeyType(algorithm);
+        switch (expected) {
+            case "EC":
+                return keyAlgorithm.equals("EC") || keyAlgorithm.equals("ECDSA");
+            case "Ed25519":
+                return keyAlgorithm.equals("Ed25519") || keyAlgorithm.equals("EdDSA");
+            default:
+                return keyAlgorithm.equals(expected);
+        }
+    }
 }
