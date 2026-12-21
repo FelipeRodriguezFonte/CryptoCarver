@@ -59,7 +59,7 @@
         </HBox>
         <Label text="By default the summary omits labels, tokens, Control Vectors, TVVs and MKVPs. Treat labeled files as confidential. You can choose columns when saving CSV."
                wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
-        <CheckBox fx:id="icsfBatchLabels" wrapText="true"/>
+        <CheckBox fx:id="icsfBatchLabelsCheck" wrapText="true"/>
         <CheckBox fx:id="icsfBatchDetailCheck" selected="true"
                   text="Include the full per-token detail in the saved .txt (turn off for large batches: a whole CKDS runs to tens of megabytes)" wrapText="true" minHeight="-Infinity"/>
 
