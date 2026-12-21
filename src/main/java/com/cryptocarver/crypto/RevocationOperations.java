@@ -71,7 +71,8 @@ public final class RevocationOperations {
         crlBuilder.addExtension(Extension.authorityKeyIdentifier, false, extUtils.createAuthorityKeyIdentifier(issuerCert));
 
         // Copy existing revoked certificates
-        if (existingCrl.getRevokedCertificates() != null) {
+        // No existing CRL means the first revocation starts a new list.
+        if (existingCrl != null && existingCrl.getRevokedCertificates() != null) {
             for (X509CRLEntry entry : existingCrl.getRevokedCertificates()) {
                 crlBuilder.addCRLEntry(entry.getSerialNumber(), entry.getRevocationDate(), entry.getRevocationReason() != null ? entry.getRevocationReason().ordinal() : 0);
             }
