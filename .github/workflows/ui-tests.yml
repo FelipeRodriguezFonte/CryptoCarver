@@ -40,6 +40,34 @@ jobs:
           test "${emoji_count}" -le 325 || { echo "UI emoji budget exceeded: ${emoji_count}" >&2; exit 1; }
           echo "UI hygiene budgets: inline=${inline_count}, emoji=${emoji_count}"
 
+  unit-tests:
+    name: Unit test suite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Java 17 and Maven cache
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Install a virtual display
+        # Some untagged tests start the JavaFX toolkit, which needs a display on Linux.
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y xvfb xauth libgtk-3-0 libgl1 libgl1-mesa-dri
+      - name: Run every non-UI, non-integration test
+        # The tagged JavaFX suite runs in the javafx-ui job; integration and benchmark
+        # tests stay excluded by the default surefire configuration.
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: >-
+          xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24"
+          mvn -B -DrunUiTests=false -Dprism.order=sw -Dsurefire.printSummary=true test
+
   pkcs11-integration:
     name: PKCS#11 inventory integration (SoftHSM2)
     runs-on: ubuntu-24.04

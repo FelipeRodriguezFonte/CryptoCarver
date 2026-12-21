@@ -11,7 +11,9 @@ import javafx.scene.control.TextArea;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.ByteArrayOutputStream;
@@ -33,6 +35,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * ECDSA-SHA256 → Sign. Keys from Bouncy Castle's ECDSA generator report the
  * algorithm "ECDSA"; the signer used to demand "EC" and answered Key Mismatch.
  */
+@Tag("ui")
+@EnabledIfSystemProperty(named = "runUiTests", matches = "true")
 class EcdsaUseInSignaturesUITest {
 
     @TempDir
