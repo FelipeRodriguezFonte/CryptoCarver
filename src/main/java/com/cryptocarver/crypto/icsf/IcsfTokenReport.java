@@ -43,7 +43,20 @@ public final class IcsfTokenReport {
 
     /** The full text report for one token, suitable for saving, in the given language. */
     public static String renderText(ParseResult result, Origin origin, byte[] input, Locale locale) {
-        return renderText(result, origin, input, locale, true);
+        return renderText(result, origin, input, locale, true, now());
+    }
+
+    /**
+     * The full report for one token stamped with a given generation time, so the cards of a
+     * batch report all carry the batch's own time and the same report renders the same text.
+     */
+    static String renderText(ParseResult result, Origin origin, byte[] input, Locale locale,
+                             String generated) {
+        return renderText(result, origin, input, locale, true, generated);
+    }
+
+    private static String now() {
+        return LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
     }
 
     /**
@@ -52,17 +65,15 @@ public final class IcsfTokenReport {
      * token are the key itself.
      */
     public static String renderTextWithoutHex(ParseResult result, Origin origin, byte[] input, Locale locale) {
-        return renderText(result, origin, input, locale, false);
+        return renderText(result, origin, input, locale, false, now());
     }
 
     private static String renderText(ParseResult result, Origin origin, byte[] input, Locale locale,
-                                     boolean includeHex) {
+                                     boolean includeHex, String generated) {
         List<String> lines = new ArrayList<>();
         lines.add("=".repeat(WIDTH));
         lines.add("  " + m("icsf.report.tokenTitle", locale));
-        lines.add("  " + IcsfMessages.resolve(IcsfText.of("icsf.report.generated",
-                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))),
-                locale));
+        lines.add("  " + IcsfMessages.resolve(IcsfText.of("icsf.report.generated", generated), locale));
         lines.add("=".repeat(WIDTH));
         lines.add("");
         lines.add(pad(m("icsf.report.provenance", locale)) + ": "
