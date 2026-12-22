@@ -4,7 +4,7 @@
 <?import javafx.scene.layout.*?>
 
 <VBox fx:id="wssSecurityContainer" managed="false" visible="false" spacing="10" styleClass="content-container-vbox,wss-module" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cryptocarver.ui.WssSecurityController">
-    <HBox alignment="CENTER_RIGHT">
+    <HBox spacing="8" alignment="CENTER_RIGHT">
         <Button id="help_handleClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
         <Button id="help_handleReset" text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
     </HBox>
@@ -65,7 +65,7 @@
                         </GridPane>
                     </VBox>
 
-                    <Button id="help_handleSignWSS" text="Sign SOAP Body" onAction="#handleSignWSS" styleClass="action-button,primary-action"/>
+                    <Button id="help_handleSignWSS" text="Sign SOAP Body" onAction="#handleSignWSS" styleClass="primary-button"/>
 
                     <Label text="Signed SOAP Output:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                     <TextArea fx:id="wssSignOutputArea" prefRowCount="5" styleClass="result-area,monospace-field" editable="false"/>
@@ -97,7 +97,7 @@
                         </HBox>
                     </GridPane>
 
-                    <Button id="help_handleVerifyWSS" text="Verify SOAP Signature" onAction="#handleVerifyWSS" styleClass="action-button,primary-action"/>
+                    <Button id="help_handleVerifyWSS" text="Verify SOAP Signature" onAction="#handleVerifyWSS" styleClass="primary-button"/>
 
                     <Label text="Verification Report:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                     <TextArea fx:id="wssVerifyReportArea" prefRowCount="4" editable="false" styleClass="result-area,monospace-field"/>
@@ -129,7 +129,7 @@
                     </GridPane>
 
                     <Label fx:id="wssUsernameWarningLabel" wrapText="true" styleClass="helper-text"/>
-                    <Button id="help_handleAddUsernameToken" text="Add UsernameToken" onAction="#handleAddUsernameToken" styleClass="action-button,primary-action"/>
+                    <Button id="help_handleAddUsernameToken" text="Add UsernameToken" onAction="#handleAddUsernameToken" styleClass="primary-button"/>
 
                     <Label text="SOAP Output:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                     <TextArea fx:id="wssUsernameCreateOutputArea" prefRowCount="4" styleClass="result-area,monospace-field" editable="false"/>
@@ -161,7 +161,7 @@
                         <Spinner fx:id="wssUsernameMaxAgeSpinner" prefWidth="110" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
                     </GridPane>
 
-                    <Button id="help_handleVerifyUsernameToken" text="Verify UsernameToken" onAction="#handleVerifyUsernameToken" styleClass="action-button,primary-action"/>
+                    <Button id="help_handleVerifyUsernameToken" text="Verify UsernameToken" onAction="#handleVerifyUsernameToken" styleClass="primary-button"/>
 
                     <Label text="Verification Report:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                     <TextArea fx:id="wssUsernameVerifyReportArea" prefRowCount="4" editable="false" styleClass="result-area,monospace-field"/>
@@ -199,7 +199,7 @@
                     </GridPane>
 
                     <Label fx:id="wssEncryptAlgorithmWarningLabel" wrapText="true" styleClass="helper-text"/>
-                    <Button id="help_handleEncryptSoapBody" text="Encrypt SOAP Body" onAction="#handleEncryptSoapBody" styleClass="action-button,primary-action"/>
+                    <Button id="help_handleEncryptSoapBody" text="Encrypt SOAP Body" onAction="#handleEncryptSoapBody" styleClass="primary-button"/>
 
                     <Label text="Encrypted SOAP Output:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                     <TextArea fx:id="wssEncryptOutputArea" prefRowCount="4" styleClass="result-area,monospace-field" editable="false"/>
@@ -240,7 +240,7 @@
                         <PasswordField fx:id="wssDecryptPrivateKeyPasswordField" promptText="If different" GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="form-field"/>
                     </GridPane>
 
-                    <Button id="help_handleDecryptSoapBody" text="Decrypt SOAP Body" onAction="#handleDecryptSoapBody" styleClass="action-button,primary-action"/>
+                    <Button id="help_handleDecryptSoapBody" text="Decrypt SOAP Body" onAction="#handleDecryptSoapBody" styleClass="primary-button"/>
 
                     <Label text="Decrypted SOAP Output:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                     <TextArea fx:id="wssDecryptOutputArea" prefRowCount="4" styleClass="result-area,monospace-field" editable="false"/>

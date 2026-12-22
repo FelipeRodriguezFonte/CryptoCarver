@@ -157,7 +157,7 @@ final class ProcessCanvasRenderer {
         Label label = new Label(node.label + badge);
         label.setWrapText(true);
         label.setMaxWidth(135);
-        label.setStyle("-fx-text-fill: white; -fx-font-size: 11px;");
+        label.setStyle("-fx-text-fill: white; -fx-font-size: 12px;");
 
         StackPane nodeView = new StackPane(label);
         nodeView.setLayoutX(node.x);
@@ -197,7 +197,7 @@ final class ProcessCanvasRenderer {
 
             if (ports.size() > 1) {
                 Label inputLabel = new Label("• " + view.portLabel().apply(port.name()));
-                inputLabel.setStyle("-fx-text-fill: #aaa; -fx-font-size: 9px;");
+                inputLabel.setStyle("-fx-text-fill: #aaa; -fx-font-size: 12px;");
                 inputLabel.setTranslateX(-44);
                 inputLabel.setTranslateY(yOffset);
                 nodeView.getChildren().add(inputLabel);
@@ -262,7 +262,7 @@ final class ProcessCanvasRenderer {
         } else if (pending) {
             nodeView.setStyle("-fx-background-color: #5a4a20; -fx-border-color: #f6c344; -fx-border-width: 2; -fx-border-radius: 5; -fx-background-radius: 5;");
             Label sourceMarker = new Label("SOURCE");
-            sourceMarker.setStyle("-fx-text-fill: #f6c344; -fx-font-size: 8px; -fx-font-weight: bold; -fx-background-color: #202a33;");
+            sourceMarker.setStyle("-fx-text-fill: #f6c344; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-color: #202a33;");
             sourceMarker.setTranslateX(46);
             sourceMarker.setTranslateY(-25);
             nodeView.getChildren().add(sourceMarker);
@@ -365,7 +365,7 @@ final class ProcessCanvasRenderer {
             if (portIndex >= 0) endY += (portIndex - (targetPorts.size() - 1) / 2.0) * 13;
 
             Label portLabel = new Label(connection.targetPort);
-            portLabel.setStyle("-fx-text-fill: #f6c344; -fx-font-size: 9px; -fx-background-color: #202a33;");
+            portLabel.setStyle("-fx-text-fill: #f6c344; -fx-font-size: 12px; -fx-background-color: #202a33;");
             portLabel.setLayoutX(endX - 35);
             portLabel.setLayoutY(endY - 15);
             view.workflowCanvas().get().getChildren().add(portLabel);

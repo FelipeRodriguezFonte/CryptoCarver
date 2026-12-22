@@ -18,7 +18,7 @@ Recorrido objetivo: **pegar → reconocer → operar → entender**. El motor cr
 | 3. Campo de bytes único | Formato detectado, contador de bytes y error junto al campo en todas las entradas | Hecha |
 | 4. Pegar y reconocer | Inicio con una caja que identifica JWT, PEM, TR-31, TLV, hexadecimal… y propone operaciones; arrastrar archivos | Hecha |
 | 5. Encadenar y explicar | «Usar en…» en cada resultado y explicación paso a paso con los datos del usuario | Hecha |
-| 6. Sistema visual | 4 tamaños de letra, 3 tipos de botón, una acción principal por página, selector de formato solo donde se aplica | Pendiente |
+| 6. Sistema visual | 4 tamaños de letra, 3 tipos de botón, una acción principal por página, selector de formato solo donde se aplica | Hecha |
 | 7. Teclado y presentación | ⌘↩ ejecuta, ⌘[ y ⌘] navegan, modo presentación | Pendiente |
 
 ## Reglas
@@ -27,11 +27,12 @@ Recorrido objetivo: **pegar → reconocer → operar → entender**. El motor cr
 - Lo calculado en vivo no entra en el historial: solo entra al pulsar el botón de la operación.
 - Cada fase termina con la batería completa en verde y una aplicación de prueba.
 
-## Pendiente de los hallazgos del piloto
+## Reglas del sistema visual
 
-- La barra «Último resultado» aparece encima de la página al ejecutar, empuja el formulario y repite
-  Copiar, Shelf, Ampliar y Guardar. Fase 6: un solo sitio para esas acciones.
-- Conversión manual elige el formato dos veces: en la barra superior y en la página. Fase 6.
-- «Pagos y PIN» y «Autenticación y MAC» repiten en un título lo que ya dice la ruta. Fase 6.
-- Las páginas de Wallet y COSE empiezan con dos párrafos comunes a todo el módulo. Fase 6: a la ayuda.
-- `ModulePagesUITest` recorre el árbol y las pestañas, y falla si algún panel queda sin acceso.
+- Botones: `primary-button` (uno visible por página), `secondary-button`, `quiet-button` y
+  `danger-button` para borrar. Modificadores: `compact-button`, `on-chrome`.
+- Letra: 12 (ayuda), 13 (base), 15 (sección) y 18 (título).
+- Una página con sus propias acciones de resultado las lleva en un contenedor `result-actions`;
+  la barra inferior oculta entonces las suyas.
+- `ButtonAndTypeScaleTest` y `VisualSystemUITest` comprueban estas reglas; `ModulePagesUITest`
+  recorre el árbol y las pestañas, y falla si algún panel queda sin acceso.

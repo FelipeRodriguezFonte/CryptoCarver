@@ -4,14 +4,13 @@
 <?import javafx.scene.text.TextFlow?>
 
 <VBox fx:id="joseContainer" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cryptocarver.ui.JOSEController" managed="false" visible="false" spacing="10" styleClass="content-container-vbox,jose-module">
-    <HBox alignment="CENTER_RIGHT">
+    <HBox spacing="8" alignment="CENTER_RIGHT">
         <Button id="help_handleClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
         <Button id="help_handleReset" text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
     </HBox>
 
     <!-- JWT SECTION -->
     <VBox fx:id="jwtSection" spacing="14" managed="false" visible="false">
-        <Label text="JSON Web Token (JWT)" styleClass="section-header"/>
 
         <Accordion styleClass="module-accordion">
             <panes>
@@ -131,7 +130,7 @@
                         <Label fx:id="jwtProtectedHeaderLabel" text="Additional protected header (JSON, optional):" styleClass="form-label"/>
                         <TextArea fx:id="jwtProtectedHeaderArea" promptText='{"kid":"key-1", "jku":"https://example.invalid/jwks.json"}' prefRowCount="2" styleClass="monospace-field"/>
 
-                        <Button id="help_handleGenerateSignedJWT" text="Generate Signed JWT" onAction="#handleGenerateSignedJWT" styleClass="action-button,primary-action"/>
+                        <Button id="help_handleGenerateSignedJWT" text="Generate Signed JWT" onAction="#handleGenerateSignedJWT" styleClass="primary-button"/>
 
                         <Label text="Output:" styleClass="form-label"/>
                         <TextArea fx:id="jwtOutputArea" promptText="Generated JWT will appear here..." prefRowCount="3" styleClass="result-area,monospace-field" editable="false" wrapText="true"/>
@@ -207,7 +206,7 @@
                             <TextField fx:id="jwtCertificateDateField" styleClass="form-field"/>
                         </HBox>
                         <FlowPane styleClass="responsive-action-bar">
-                            <Button id="help_handleValidateJWT" text="Verify &amp; Decode" onAction="#handleValidateJWT" styleClass="action-button,primary-action"/>
+                            <Button id="help_handleValidateJWT" text="Verify &amp; Decode" onAction="#handleValidateJWT" styleClass="primary-button"/>
                         </FlowPane>
                         <Label fx:id="jwtStatusLabel" text="" wrapText="true" styleClass="helper-text"/>
 
@@ -269,7 +268,7 @@
                         <Label fx:id="detachedProtectedHeaderLabel" text="Additional protected header (JSON):" styleClass="form-label"/>
                         <TextArea fx:id="detachedProtectedHeaderSecretArea" prefRowCount="3" wrapText="true" promptText="kid, typ, cty, x5c, x5t, x5t#S256, public jwk" styleClass="form-field,monospace-field"/>
                         <HBox spacing="10" alignment="CENTER_LEFT">
-                            <Button id="help_handleGenerateDetachedJWS" text="Generate Detached JWS" onAction="#handleGenerateDetachedJWS" styleClass="action-button,primary-action"/>
+                            <Button id="help_handleGenerateDetachedJWS" text="Generate Detached JWS" onAction="#handleGenerateDetachedJWS" styleClass="primary-button"/>
                             <Button id="help_handleVerifyDetachedJWS" text="Verify Detached JWS" onAction="#handleVerifyDetachedJWS" styleClass="secondary-button"/>
                         </HBox>
 
@@ -284,7 +283,6 @@
 
     <!-- JWK SECTION -->
     <VBox fx:id="jwkSection" spacing="14" managed="false" visible="false">
-        <Label text="JSON Web Keys (JWK)" styleClass="section-header"/>
 
         <Accordion styleClass="module-accordion">
             <panes>
@@ -321,7 +319,7 @@
                         </GridPane>
 
                         <FlowPane hgap="10" vgap="10" alignment="CENTER_LEFT" styleClass="responsive-action-bar">
-                            <Button fx:id="pemToJwkBtn" text="PEM -> JWK" onAction="#handlePemToJwk" styleClass="action-button,primary-action"/>
+                            <Button fx:id="pemToJwkBtn" text="PEM -> JWK" onAction="#handlePemToJwk" styleClass="primary-button"/>
                             <Button fx:id="jwkToPemBtn" text="JWK -> PEM" onAction="#handleJwkToPem" styleClass="secondary-button"/>
                             <Button id="help_handleCalculateThumbprint" text="Calc Thumbprint" onAction="#handleCalculateThumbprint" styleClass="secondary-button"/>
                             <Button fx:id="jwkInspectMetadataBtn" text="Inspect Metadata" onAction="#handleInspectJwkMetadata" styleClass="secondary-button"/>
@@ -336,7 +334,7 @@
                     <VBox spacing="12" styleClass="module-pane-content">
                         <HBox spacing="10" alignment="CENTER_LEFT">
                             <Button id="help_handleNewJWKS" text="New JWKS" onAction="#handleNewJWKS" styleClass="secondary-button"/>
-                            <Button id="help_handleLoadJWKS" text="Load JWKS..." onAction="#handleLoadJWKS" styleClass="link-button"/>
+                            <Button id="help_handleLoadJWKS" text="Load JWKS..." onAction="#handleLoadJWKS" styleClass="quiet-button"/>
                         </HBox>
 
                         <TextArea fx:id="jwksSecretArea" promptText="{ &quot;keys&quot;: [] }" prefRowCount="10" styleClass="monospace-field"/>
@@ -346,7 +344,7 @@
                                 <Label text="Simulate Key Rotation:" styleClass="form-label"/>
                                 <HBox spacing="10" alignment="CENTER_LEFT">
                                     <ComboBox fx:id="jwksRotateAlgoCombo" prefWidth="120" styleClass="form-field"/>
-                                    <Button id="help_handleRotateKey" text="Add New Key to Set" onAction="#handleRotateKey" styleClass="action-button,primary-action"/>
+                                    <Button id="help_handleRotateKey" text="Add New Key to Set" onAction="#handleRotateKey" styleClass="primary-button"/>
                                 </HBox>
                                 <Separator/>
                                 <Label text="Public Export:" styleClass="form-label"/>
@@ -361,7 +359,6 @@
 
     <!-- JWE SECTION -->
     <VBox fx:id="jweSection" spacing="14" managed="false" visible="false">
-        <Label text="JSON Web Encryption (JWE)" styleClass="section-header"/>
 
         <Accordion fx:id="jweAccordion" styleClass="module-accordion">
             <panes>
@@ -438,7 +435,7 @@
                             </VBox>
                         </TitledPane>
 
-                        <Button fx:id="jweEncryptActionBtn" text="Encrypt &amp; Generate JWE" onAction="#handleGenerateJWE" styleClass="action-button,primary-action"/>
+                        <Button fx:id="jweEncryptActionBtn" text="Encrypt &amp; Generate JWE" onAction="#handleGenerateJWE" styleClass="primary-button"/>
 
                         <Label text="Output (JWE):" styleClass="form-label"/>
                         <TextArea fx:id="jweOutputArea" promptText="Generated JWE..." prefRowCount="3" styleClass="result-area,monospace-field" editable="false" wrapText="true"/>
@@ -470,7 +467,7 @@
                         </GridPane>
 
                         <HBox spacing="10" alignment="CENTER_LEFT">
-                            <Button fx:id="jweDecryptActionBtn" text="Decrypt JWE" onAction="#handleDecryptJWE" styleClass="action-button,primary-action"/>
+                            <Button fx:id="jweDecryptActionBtn" text="Decrypt JWE" onAction="#handleDecryptJWE" styleClass="primary-button"/>
                             <Label fx:id="jweStatusLabel" text="" styleClass="helper-text"/>
                         </HBox>
 
@@ -530,7 +527,7 @@
                                 <ComboBox fx:id="nestedSignAlgoCombo" prefWidth="120" styleClass="form-field"/>
                                 <Label fx:id="nestedSecurityWarningLabel" wrapText="true" styleClass="helper-text"/>
                                 <Label text="Signing Key:" styleClass="form-label"/>
-                                <Button id="help_handleLoadNestedSigningKey" text="Import..." onAction="#handleLoadNestedSigningKey" styleClass="link-button"/>
+                                <Button id="help_handleLoadNestedSigningKey" text="Import..." onAction="#handleLoadNestedSigningKey" styleClass="quiet-button"/>
                             </HBox>
 
                             <Label text="Signing Key Value:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label"/>
@@ -564,13 +561,13 @@
                                 <Label text="Recipient Public Key:" styleClass="form-label"/>
                             </VBox>
                             <VBox spacing="5" GridPane.rowIndex="1" GridPane.columnIndex="1">
-                                <Button id="help_handleLoadNestedEncryptionKey" text="Import..." onAction="#handleLoadNestedEncryptionKey" styleClass="link-button"/>
+                                <Button id="help_handleLoadNestedEncryptionKey" text="Import..." onAction="#handleLoadNestedEncryptionKey" styleClass="quiet-button"/>
                                 <TextArea fx:id="nestedEncryptionKeyArea" promptText="RSA Public Key (Encryption) / RSA Private Key (Decryption)..." prefRowCount="2" styleClass="monospace-field"/>
                             </VBox>
                         </GridPane>
 
                         <HBox spacing="10" alignment="CENTER_LEFT">
-                            <Button id="help_handleGenerateNestedJWT" text="Generate Nested JWT" onAction="#handleGenerateNestedJWT" styleClass="action-button,primary-action"/>
+                            <Button id="help_handleGenerateNestedJWT" text="Generate Nested JWT" onAction="#handleGenerateNestedJWT" styleClass="primary-button"/>
                             <Button id="help_handleVerifyNestedJWT" text="Decrypt &amp; Verify Nested JWT" onAction="#handleVerifyNestedJWT" styleClass="secondary-button"/>
                             <Label fx:id="nestedStatusLabel" styleClass="helper-text"/>
                         </HBox>
@@ -594,7 +591,6 @@
 
     <!-- JWA SECTION -->
     <VBox fx:id="jwaSection" spacing="14" managed="false" visible="false">
-        <Label text="JSON Web Algorithms (JWA)" styleClass="section-header"/>
         <Label text="Supported Algorithms Registry" styleClass="helper-text"/>
 
         <TableView fx:id="jwaTable" styleClass="code-area" VBox.vgrow="ALWAYS" prefHeight="400">
@@ -615,7 +611,7 @@
         <Label text="Paste any JOSE token (JWS or JWE) to see a visual breakdown of its components." styleClass="helper-text"/>
 
         <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
-            <Button id="help_handleInspectToken" text="Analyze Token" onAction="#handleInspectToken" styleClass="action-button,primary-action"/>
+            <Button id="help_handleInspectToken" text="Analyze Token" onAction="#handleInspectToken" styleClass="primary-button"/>
             <Button id="help_handleOpenExpandedInspectorReport" text="Expand Report" onAction="#handleOpenExpandedInspectorReport" styleClass="secondary-button"/>
             <Button id="help_handleCopyInspectorOutput" text="Copy Report" onAction="#handleCopyInspectorOutput" styleClass="secondary-button"/>
             <Button id="help_handleClearInspector" text="Clear" onAction="#handleClearInspector" styleClass="secondary-button"/>

@@ -3804,14 +3804,14 @@ class ModernMainControllerUITest {
             scene.getStylesheets().add(cssResource.toExternalForm());
 
             javafx.scene.control.Button primary = new javafx.scene.control.Button("Primary");
-            primary.getStyleClass().addAll("action-button-primary", "primary-action");
+            primary.getStyleClass().add("primary-button");
             primary.setDisable(true);
 
             javafx.scene.control.Button secondary = new javafx.scene.control.Button("Secondary");
-            secondary.getStyleClass().addAll("secondary-button", "secondary-action");
+            secondary.getStyleClass().add("secondary-button");
 
             javafx.scene.control.Button danger = new javafx.scene.control.Button("Danger");
-            danger.getStyleClass().addAll("btn-danger", "danger-action");
+            danger.getStyleClass().add("danger-button");
 
             javafx.scene.control.Label subtle = new javafx.scene.control.Label("Subtle Label");
             subtle.getStyleClass().add("subtle-text");
@@ -3842,9 +3842,9 @@ class ModernMainControllerUITest {
             assertNotNull(secondary.getBackground(), "Secondary button computed background must not be null");
             assertNotNull(danger.getBackground(), "Danger button computed background must not be null");
 
-            assertTrue(primary.getStyleClass().contains("primary-action"));
-            assertTrue(secondary.getStyleClass().contains("secondary-action"));
-            assertTrue(danger.getStyleClass().contains("danger-action"));
+            assertTrue(primary.getStyleClass().contains("primary-button"));
+            assertTrue(secondary.getStyleClass().contains("secondary-button"));
+            assertTrue(danger.getStyleClass().contains("danger-button"));
             assertTrue(subtle.getStyleClass().contains("subtle-text"));
 
             stage.close();
@@ -4034,10 +4034,10 @@ class ModernMainControllerUITest {
             scene.getStylesheets().add(cssResource.toExternalForm());
 
             Button enabledReopen = new Button("Reopen Enabled");
-            enabledReopen.getStyleClass().add("history-card-action");
+            enabledReopen.getStyleClass().add("secondary-button");
 
             Button disabledReopen = new Button("Reopen Disabled");
-            disabledReopen.getStyleClass().add("history-card-action");
+            disabledReopen.getStyleClass().add("secondary-button");
             disabledReopen.setDisable(true);
 
             root.getChildren().addAll(enabledReopen, disabledReopen);
@@ -4052,8 +4052,8 @@ class ModernMainControllerUITest {
             root.layout();
 
             // 1. Style class verification
-            assertTrue(enabledReopen.getStyleClass().contains("history-card-action"));
-            assertTrue(disabledReopen.getStyleClass().contains("history-card-action"));
+            assertTrue(enabledReopen.getStyleClass().contains("secondary-button"));
+            assertTrue(disabledReopen.getStyleClass().contains("secondary-button"));
 
             // 2. Disabled status and pseudo-class
             assertFalse(enabledReopen.isDisabled());

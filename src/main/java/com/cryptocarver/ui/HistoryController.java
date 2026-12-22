@@ -97,8 +97,7 @@ public class HistoryController {
         actionCol.setCellFactory(col -> new TableCell<>() {
             private final Button btn = new Button(t("module.history.reopen"));
             {
-                btn.getStyleClass().add("history-card-action");
-                btn.setStyle("");
+                btn.getStyleClass().addAll("secondary-button", "compact-button");
                 btn.setOnAction(event -> {
                     HistoryCommand item = getTableView().getItems().get(getIndex());
                     if (navigator != null) {

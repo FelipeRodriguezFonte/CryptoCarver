@@ -195,8 +195,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML private Label resultSizeLabel;
     @FXML private Label resultFormatLabel;
     @FXML private Label resultStatusBadge;
-    @FXML private Label resultLastLabel;
-    @FXML private Label resultAlgorithmStaticLabel;
+    @FXML private FlowPane resultActions;
     @FXML private Button resultExpandButton;
     @FXML private Button resultShelfButton;
     @FXML private Button resultCopyButton;
@@ -789,6 +788,8 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                 contractOperationLabel, contentTitleLabel, contentSubtitleLabel, breadcrumbContainer,
                 breadcrumbSectionBtn, breadcrumbSep1, breadcrumbModuleBtn, breadcrumbSep2, breadcrumbOperationLabel,
                 favoriteToggleBtn, FAVORITE_SHORTCUT, key -> {
+                    boolean formats = com.cryptocarver.model.OperationFormatRegistry.getInstance().choosesFormatsInToolbar(key);
+                    if (formatFlowBar != null) { formatFlowBar.setManaged(formats); formatFlowBar.setVisible(formats); }
                     if (genericContainerController != null) genericContainerController.setActiveFormatContractOperation(key);
                 }, this::selectBreadcrumbSection, this::navigateToModule);
         var presenters = new ShellStartupCoordinator.PresenterView(errorBanner, errorBannerTitle, errorBannerRemedy,
@@ -908,7 +909,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                 toolbarClearButton, toolbarExpandButton, toolbarShelfButton, toolbarCopyButton,
                 inputFormatLabel, outputFormatLabel, resultSaveStepButton, inspectorSessionTrailTitle,
                 inspectorAddSessionStepButton, inspectorExportSessionTrailButton, inspectorClearSessionTrailButton, inspectorOpenSessionStepButton,
-                resultLastLabel, resultAlgorithmStaticLabel, errorBannerTitle, errorBannerRemedy,
+                errorBannerTitle, errorBannerRemedy,
                 errorBannerGoToFieldBtn, errorBannerCopyDetailsBtn, guideBackBtn, guideNextBtn,
                 guideSkipBtn, guideExitBtn, asyncProgressLabel, asyncCancelBtn,
                 inspectorTitleLabel, inspectorInputBytesTitle, inspectorOutputBytesTitle, inspectorAlgorithmTitle,
@@ -2209,13 +2210,44 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     private ResultPublicationCoordinator resultPublicationCoordinator() {
         if (resultPublicationCoordinator == null) resultPublicationCoordinator = new ResultPublicationCoordinator(
                 result -> { lastPublishedOperation = result.getOperation(); lastPublishedResultSnapshot = result; lastPublishedScreen = currentActiveOperation;
+                        offerResultActions();
                         if (resultFollowUp != null) resultFollowUp.published(result); },
                 result -> updateInspector(result.getOperation(), result.getInput(), result.getOutput(), result.getDetails()),
                 () -> { evidenceSessionCoordinator().recordPublishedResult(); refreshSessionTrailNavigation(); },
                 (result, details) -> addToHistory(result.getOperation(), details, currentActiveOperation),
                 this::updateStatus, inspectorAddSessionStepButton, resultSummaryBar, resultOpLabel, resultAlgoLabel,
-                resultSizeLabel, resultFormatLabel, resultStatusBadge, outputFormatCombo, i18n, sessionTrailState);
+                resultSizeLabel, resultFormatLabel, resultStatusBadge, this::resultTitle, this::resultFormat, i18n, sessionTrailState);
         return resultPublicationCoordinator;
+    }
+
+    /** The name of the operation in the language of the interface, or the page it was run from. */
+    private String resultTitle(com.cryptocarver.model.OperationResult result) {
+        String operation = result.getOperation();
+        String name = com.cryptocarver.model.OperationTexts.name(operation);
+        if (!name.equals(operation) || UiText.isEnglish(i18n) || currentActiveOperation == null) return name;
+        return com.cryptocarver.model.OperationTexts.name(currentActiveOperation);
+    }
+
+    /** The output format, where the toolbar is what decides it. */
+    private String resultFormat() {
+        return formatFlowBar != null && formatFlowBar.isManaged() && outputFormatCombo != null ? outputFormatCombo.getValue() : null;
+    }
+
+    /** A page whose result has its own Copy, Shelf and Expand does not need them twice. */
+    private void offerResultActions() {
+        boolean offered = contentContainer != null && contentContainer.lookupAll(".result-actions").stream().anyMatch(ModernMainController::isShown);
+        for (Button button : new Button[] {resultExpandButton, resultShelfButton, resultCopyButton}) {
+            if (button == null) continue;
+            button.setManaged(!offered);
+            button.setVisible(!offered);
+        }
+        // Fewer buttons leave their room to what the bar says about the result.
+        if (resultActions != null) resultActions.setPrefWrapLength(offered ? 290 : 400);
+    }
+
+    private static boolean isShown(Node node) {
+        for (Node up = node; up != null; up = up.getParent()) if (!up.isVisible()) return false;
+        return true;
     }
 
     /** The strip announces a success, so it cannot stay next to a later error. */
@@ -2658,7 +2690,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                     savedSessionsContainer, savedSessionsList, this, manager, i18n, dialogService,
                     this::captureUIState, this::restoreUIState, this::handleItemSelected,
                     this::refreshSessionTrailUI, this::showSessionStep, sessionTrailState,
-                    () -> currentActiveOperation, () -> contentSubtitleLabel == null ? null : contentSubtitleLabel.getText(),
+                    () -> currentActiveOperation, () -> breadcrumbOperationLabel == null ? null : breadcrumbOperationLabel.getText(),
                     () -> mainPane);
         }
         return savedSessionsCoordinator;

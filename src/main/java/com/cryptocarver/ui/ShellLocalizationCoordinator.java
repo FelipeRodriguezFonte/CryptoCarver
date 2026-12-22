@@ -148,8 +148,6 @@ final class ShellLocalizationCoordinator {
     view.text(controls.inspectorExportSessionTrailButton(), "sessionTrail.exportAll");
     view.text(controls.inspectorClearSessionTrailButton(), "sessionTrail.clearShort");
     view.text(controls.inspectorOpenSessionStepButton(), "sessionTrail.viewData");
-    view.text(controls.resultLastLabel(), "result.last");
-    view.text(controls.resultAlgorithmStaticLabel(), "result.algorithm");
     view.text(controls.errorBannerTitle(), "error.failed");
     view.text(controls.errorBannerRemedy(), "error.remedy");
     view.text(controls.errorBannerGoToFieldBtn(), "error.goToField");
@@ -288,8 +286,6 @@ final class ShellLocalizationCoordinator {
       Button inspectorExportSessionTrailButton,
       Button inspectorClearSessionTrailButton,
       Button inspectorOpenSessionStepButton,
-      Label resultLastLabel,
-      Label resultAlgorithmStaticLabel,
       Label errorBannerTitle,
       Label errorBannerRemedy,
       Button errorBannerGoToFieldBtn,

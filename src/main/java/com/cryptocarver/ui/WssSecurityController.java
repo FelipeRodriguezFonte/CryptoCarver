@@ -333,11 +333,11 @@ public class WssSecurityController {
             wssVerifyReportArea.setText(sb.toString());
 
             if (res.getStatus() == WssSecurityOperations.WssVerificationResult.Status.VALID) {
-                wssVerifyReportArea.setStyle("-fx-control-inner-background: #e8f5e9; -fx-font-family: 'Monospaced'; -fx-font-size: 10px;");
+                wssVerifyReportArea.setStyle("-fx-control-inner-background: #e8f5e9; -fx-font-family: 'Monospaced'; -fx-font-size: 12px;");
             } else if (res.getStatus() == WssSecurityOperations.WssVerificationResult.Status.INVALID) {
-                wssVerifyReportArea.setStyle("-fx-control-inner-background: #ffebee; -fx-font-family: 'Monospaced'; -fx-font-size: 10px;");
+                wssVerifyReportArea.setStyle("-fx-control-inner-background: #ffebee; -fx-font-family: 'Monospaced'; -fx-font-size: 12px;");
             } else {
-                wssVerifyReportArea.setStyle("-fx-control-inner-background: #fff3e0; -fx-font-family: 'Monospaced'; -fx-font-size: 10px;");
+                wssVerifyReportArea.setStyle("-fx-control-inner-background: #fff3e0; -fx-font-family: 'Monospaced'; -fx-font-size: 12px;");
             }
 
             if (statusReporter != null) {
@@ -348,7 +348,7 @@ public class WssSecurityController {
             LOG.error("WSS Verify Error", e);
             showError(t("module.wss.error.generic", e.getMessage()));
             wssVerifyReportArea.setText(t("module.wss.errorReport", e.getMessage()));
-            wssVerifyReportArea.setStyle("-fx-control-inner-background: #fff3e0; -fx-font-family: 'Monospaced'; -fx-font-size: 10px;");
+            wssVerifyReportArea.setStyle("-fx-control-inner-background: #fff3e0; -fx-font-family: 'Monospaced'; -fx-font-size: 12px;");
         }
     }
 
@@ -413,7 +413,7 @@ public class WssSecurityController {
                 case ERROR -> "#fff3e0";
             };
             wssUsernameVerifyReportArea.setStyle("-fx-control-inner-background: " + background
-                    + "; -fx-font-family: 'Monospaced'; -fx-font-size: 10px;");
+                    + "; -fx-font-family: 'Monospaced'; -fx-font-size: 12px;");
             if (statusReporter != null) statusReporter.updateStatus(t("module.wss.status.success"));
         } finally {
             Arrays.fill(password, '\0');

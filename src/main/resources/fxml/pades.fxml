@@ -3,7 +3,7 @@
 <?import javafx.scene.layout.*?>
 
 <VBox fx:id="padesRoot" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cryptocarver.ui.PadesController" spacing="10" styleClass="content-container-vbox">
-    <HBox alignment="CENTER_RIGHT">
+    <HBox spacing="8" alignment="CENTER_RIGHT">
         <Button id="help_handleClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
         <Button id="help_handleReset" text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
     </HBox>
@@ -98,7 +98,7 @@
                     </GridPane>
 
                     <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
-                        <Button id="help_handleSign" text="Sign PDF" onAction="#handleSign" styleClass="action-button,primary-action"/>
+                        <Button id="help_handleSign" text="Sign PDF" onAction="#handleSign" styleClass="primary-button"/>
                         <Button id="help_handleInspect" text="Inspect Signatures" onAction="#handleInspect" styleClass="secondary-button"/>
                         <Button id="help_handleValidate" text="Validate PDF" onAction="#handleValidate" styleClass="secondary-button"/>
                         <Button id="help_handleSaveValidationReports" text="Save DSS Reports…" onAction="#handleSaveValidationReports" styleClass="secondary-button"/>

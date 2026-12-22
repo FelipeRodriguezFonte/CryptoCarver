@@ -114,7 +114,7 @@ final class ProcessExecutionCoordinator {
             inspectCol.setCellFactory(col -> new TableCell<ProcessExecutionRow, Void>() {
                 private final Button btn = new Button(text.apply("module.process.inspect"));
                 {
-                    btn.setStyle("-fx-font-size: 9px; -fx-padding: 1 4 1 4;");
+                    btn.getStyleClass().addAll("quiet-button", "compact-button");
                     btn.setOnAction(evt -> {
                         ProcessExecutionRow row = getTableRow() != null ? getTableRow().getItem() : null;
                         if (row != null && row.getResultValue() != null) {

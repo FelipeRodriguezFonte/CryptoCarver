@@ -67,10 +67,10 @@ final class NavigationChromeCoordinator {
     }
 
     void updateHeader(String name) {
-        String section="Cryptographic Operations", subsection=OperationTexts.name(name);
+        String section="Cryptographic Operations", subsection=OperationTexts.name(name), state="";
         var found=OperationRegistry.getInstance().resolveNavigation(name);
         if (found.isPresent()) {
-            OperationDescriptor d=found.get(); subsection=OperationTexts.title(d)+" · "+operationStatusSummary(d);
+            OperationDescriptor d=found.get(); subsection=OperationTexts.title(d); state=operationStatusSummary(d);
         }
         if (name.contains("Post-Quantum") || name.contains("PQC") || name.contains("ML-KEM") || name.contains("ML-DSA") || name.contains("SLH-DSA") || name.contains("Kyber") || name.contains("Dilithium") || name.contains("SPHINCS")) section="Post-Quantum";
         else if (name.contains("XML") || name.contains("XAdES")) section="XML Security";
@@ -79,7 +79,7 @@ final class NavigationChromeCoordinator {
         else if (name.contains("Certificate") || name.contains("CMS")) section="Certificates";
         else if (name.contains("EMV") || name.contains("TR-31")) section="Payments";
         if (title != null) title.setText(localizedSectionText(section));
-        if (subtitle != null) subtitle.setText(subsection);
+        if (subtitle != null) { subtitle.setText(state); subtitle.setVisible(false); subtitle.setManaged(false); }
         if (contractLabel != null) contractLabel.setText(subsection);
         updateBreadcrumbs(name);
         updateFavorite(name);

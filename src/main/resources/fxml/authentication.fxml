@@ -6,10 +6,6 @@
 <VBox fx:id="authenticationRoot" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.cryptocarver.ui.AuthenticationController"
       managed="false" visible="false" spacing="14" styleClass="content-container-vbox,authentication-module">
-    <VBox spacing="4" styleClass="page-header">
-        <Label text="Authentication &amp; MAC" styleClass="content-title-label,page-title"/>
-        <Label text="Prepare the message and credentials, then sign, verify, generate, or validate the authentication value." styleClass="helper-text,page-description" wrapText="true"/>
-    </VBox>
     <VBox spacing="12" styleClass="module-pane-content">
         <Label text="1. Data to authenticate" styleClass="form-label,ux-inline-5a7a75ee34"/>
         <Label text="Enter the message used to generate or verify the signature/MAC. Format is selected in the global 'Payload format' bar above."
@@ -26,8 +22,8 @@
                     <FlowPane prefWrapLength="900" styleClass="template-toolbar">
                         <Label text="Apply Template:" styleClass="form-label"/>
                         <ComboBox fx:id="signatureTemplateCombo" prefWidth="360" promptText="Select a template..." styleClass="form-field"/>
-                        <Button id="help_handleApplySignatureTemplate" text="Apply" onAction="#handleApplySignatureTemplate" styleClass="action-button-primary,ux-inline-401c00305b"/>
-                        <MenuButton text="Manage Template" styleClass="secondary-button,ux-inline-401c00305b">
+                        <Button id="help_handleApplySignatureTemplate" text="Apply" onAction="#handleApplySignatureTemplate" styleClass="secondary-button"/>
+                        <MenuButton text="Manage Template" styleClass="secondary-button">
                             <items>
                                 <MenuItem text="Save Current as Personal Template..." onAction="#handleSaveSignatureTemplate"/>
                                 <MenuItem text="Export Selected Template..." onAction="#handleExportSignatureTemplate"/>
@@ -35,7 +31,7 @@
                                 <MenuItem text="Delete Selected Personal Template" onAction="#handleDeleteSignatureTemplate"/>
                             </items>
                         </MenuButton>
-                        <Button id="help_handleResetSignatureDefaults" text="Reset Defaults" onAction="#handleResetSignatureDefaults" styleClass="secondary-button,ux-inline-401c00305b"/>
+                        <Button id="help_handleResetSignatureDefaults" text="Reset Defaults" onAction="#handleResetSignatureDefaults" styleClass="secondary-button"/>
                     </FlowPane>
 
                     <HBox spacing="8" alignment="CENTER_LEFT">
@@ -79,7 +75,7 @@
                     <Separator/>
                     <Label text="Sign Operation (Requires Private Key PEM):" styleClass="form-label"/>
                     <Button id="help_handleSign" text="Sign" onAction="#handleSign"
-                            styleClass="action-button,primary-action" maxWidth="200"/>
+                            styleClass="primary-button" maxWidth="200"/>
                     <Label text="ℹ️ Sign: Input data in section 1 → generated signature in Result below."
                            styleClass="helper-text"/>
                     <Separator/>
@@ -91,7 +87,7 @@
                         <Label fx:id="sigVerifyBadgeLabel" styleClass="material-field-badge" managed="true" visible="true"/>
                     </VBox>
                     <Button id="help_handleVerify" text="Verify Signature" onAction="#handleVerify"
-                            styleClass="action-button,primary-action" maxWidth="200"/>
+                            styleClass="secondary-button" maxWidth="200"/>
                     <Label text="ℹ️ Verify: Compares input data, public key, and existing signature."
                            styleClass="helper-text"/>
                 </VBox>
@@ -151,7 +147,7 @@
                         <VBox spacing="8" GridPane.columnIndex="0" GridPane.rowIndex="0">
                             <Label text="Generate" styleClass="form-label"/>
                             <Button id="help_handleGenerateMAC" text="Generate MAC" onAction="#handleGenerateMAC"
-                                    styleClass="action-button,primary-action" maxWidth="Infinity"/>
+                                    styleClass="primary-button" maxWidth="Infinity"/>
                             <Label text="Writes the MAC to Result below." styleClass="helper-text"/>
                         </VBox>
                         <VBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="0">

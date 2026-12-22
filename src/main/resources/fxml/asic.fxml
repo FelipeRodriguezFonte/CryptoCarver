@@ -3,7 +3,7 @@
 <?import javafx.scene.layout.*?>
 
 <VBox fx:id="asicRoot" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cryptocarver.ui.AsicController" spacing="10" styleClass="content-container-vbox">
-    <HBox alignment="CENTER_RIGHT">
+    <HBox spacing="8" alignment="CENTER_RIGHT">
         <Button id="help_handleClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
         <Button id="help_handleReset" text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
     </HBox>
@@ -69,7 +69,7 @@
                     <CheckBox fx:id="asicOnlineRevocationCheck" text="Validate revocation online (OCSP/CRL) — disabled by default" selected="false"/>
 
                     <HBox spacing="12">
-                        <Button id="help_handleCreate" text="Create ASiC-S" onAction="#handleCreate" styleClass="action-button,primary-action"/>
+                        <Button id="help_handleCreate" text="Create ASiC-S" onAction="#handleCreate" styleClass="primary-button"/>
                         <Button id="help_handleInspect" text="Inspect / Verify" onAction="#handleInspect" styleClass="secondary-button"/>
                     </HBox>
 
@@ -80,7 +80,7 @@
                     <HBox spacing="10">
                         <TextField fx:id="asicEPayloadsField" editable="false" promptText="No ASiC-E payload files selected" HBox.hgrow="ALWAYS" styleClass="form-field"/>
                         <Button id="help_handleChooseAsicEPayloads" text="Choose payloads…" onAction="#handleChooseAsicEPayloads" styleClass="secondary-button"/>
-                        <Button id="help_handleCreateE" text="Create ASiC-E" onAction="#handleCreateE" styleClass="action-button"/>
+                        <Button id="help_handleCreateE" text="Create ASiC-E" onAction="#handleCreateE" styleClass="secondary-button"/>
                     </HBox>
 
                     <HBox spacing="10">

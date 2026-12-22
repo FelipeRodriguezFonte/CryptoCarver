@@ -230,7 +230,7 @@ public final class ReadinessPanelCoordinator {
                   + UiText.localize(check.getName())
                   + ": "
                   + localizedPreflightMessage(check));
-      checkButton.getStyleClass().add("readiness-check-button");
+      checkButton.getStyleClass().addAll("quiet-button", "compact-button");
       checkButton.setAccessibleHelp(I18nService.getInstance().text("readiness.check.focus.help"));
       checkButton.setOnAction(
           event -> {
@@ -239,7 +239,7 @@ public final class ReadinessPanelCoordinator {
             }
           });
       Button helpButton = new Button(I18nService.getInstance().text("help.readiness.check"));
-      helpButton.getStyleClass().add("readiness-check-help-button");
+      helpButton.getStyleClass().addAll("quiet-button", "compact-button");
       helpButton.setAccessibleText(I18nService.getInstance().text("help.readiness.check"));
       helpButton.setAccessibleHelp(I18nService.getInstance().text("help.readiness.check.help"));
       helpButton.setOnAction(event -> showHelpContext.accept(helpContextFor(check, check.getStatus())));

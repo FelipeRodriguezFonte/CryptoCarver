@@ -18,7 +18,7 @@
 
             <!-- ============================ EXPORT ============================ -->
             <Tab fx:id="icsfKeyWrapExportTab" text="Export (CSNBKEX)">
-                <VBox styleClass="ux-inline-31b3bfce5a" spacing="8">
+                <VBox styleClass="module-pane-content" spacing="8">
                     <GridPane hgap="8" vgap="6">
                         <columnConstraints>
                             <ColumnConstraints minWidth="150" prefWidth="180"/>
@@ -50,7 +50,7 @@
                               text="Byte 4 as real hosts write it (X'00' even for double and triple keys)"/>
                     <CheckBox fx:id="icsfExportNocvCheck" text="Mark the token NOCV"/>
                     <HBox spacing="8">
-                        <Button id="help_handleExport" text="Export" onAction="#handleExport" styleClass="action-button"/>
+                        <Button id="help_handleExport" text="Export" onAction="#handleExport" styleClass="primary-button"/>
                         <Button id="help_handleClearExport" text="Clear" onAction="#handleClearExport" styleClass="secondary-button"/>
                     </HBox>
                 </VBox>
@@ -58,7 +58,7 @@
 
             <!-- ============================ IMPORT ============================ -->
             <Tab fx:id="icsfKeyWrapImportTab" text="Import (CSNBKIM)">
-                <VBox styleClass="ux-inline-31b3bfce5a" spacing="8">
+                <VBox styleClass="module-pane-content" spacing="8">
                     <GridPane hgap="8" vgap="6">
                         <columnConstraints>
                             <ColumnConstraints minWidth="150" prefWidth="180"/>
@@ -84,7 +84,7 @@
                                   maxWidth="Infinity"/>
                     </GridPane>
                     <HBox spacing="8">
-                        <Button id="help_handleImport" text="Import" onAction="#handleImport" styleClass="action-button"/>
+                        <Button id="help_handleImport" text="Import" onAction="#handleImport" styleClass="primary-button"/>
                         <Button id="help_handleClearImport" text="Clear" onAction="#handleClearImport" styleClass="secondary-button"/>
                     </HBox>
                 </VBox>
@@ -92,14 +92,14 @@
 
             <!-- =========================== INSPECT ============================ -->
             <Tab fx:id="icsfKeyWrapInspectTab" text="Inspect (no KEK)">
-                <VBox styleClass="ux-inline-31b3bfce5a" spacing="8">
+                <VBox styleClass="module-pane-content" spacing="8">
                     <Label text="Reads everything a token says about itself when the KEK is not to hand: scope, wrapping method, key length, Control Vector and TVV. No key comes out of an enciphered token."
                            wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
                     <Label text="Token (hex):"/>
                     <TextArea styleClass="ux-inline-00bdf36a65" fx:id="icsfInspectInputArea" prefHeight="80" wrapText="true"
                               promptText="paste the 64-byte token"/>
                     <HBox spacing="8">
-                        <Button id="help_handleInspect" text="Inspect" onAction="#handleInspect" styleClass="action-button"/>
+                        <Button id="help_handleInspect" text="Inspect" onAction="#handleInspect" styleClass="primary-button"/>
                         <Button id="help_handleClearInspect" text="Clear" onAction="#handleClearInspect" styleClass="secondary-button"/>
                     </HBox>
                 </VBox>
@@ -107,7 +107,7 @@
 
             <!-- =========================== RESOLVE ============================ -->
             <Tab fx:id="icsfKeyWrapResolveTab" text="Resolve scheme">
-                <VBox styleClass="ux-inline-31b3bfce5a" spacing="8">
+                <VBox styleClass="module-pane-content" spacing="8">
                     <Label text="Tries every reasonable combination of KEK variant, cipher mode and Control Vector, and says which one reproduces the key. This is the diagnostic to run when the key does not match on the other side."
                            wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
                     <GridPane hgap="8" vgap="6">
@@ -130,7 +130,7 @@
                                   maxWidth="Infinity"/>
                     </GridPane>
                     <HBox spacing="8">
-                        <Button id="help_handleResolve" text="Resolve" onAction="#handleResolve" styleClass="action-button"/>
+                        <Button id="help_handleResolve" text="Resolve" onAction="#handleResolve" styleClass="primary-button"/>
                         <Button id="help_handleClearResolve" text="Clear" onAction="#handleClearResolve" styleClass="secondary-button"/>
                     </HBox>
                 </VBox>

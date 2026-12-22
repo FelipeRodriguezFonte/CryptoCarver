@@ -4,17 +4,17 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.geometry.Insets?>
 
-<VBox styleClass="ux-inline-31b3bfce5a" spacing="10" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+<VBox styleClass="module-pane-content" spacing="10" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.cryptocarver.ui.KeyCertificateWorkbenchController">
 
     <Label styleClass="ux-inline-4524890664" text="Input (Paste PEM/JWK/Hex or load file)"/>
 
     <FlowPane hgap="10" vgap="8" prefWrapLength="900">
-        <Button text="Load from File..." onAction="#handleLoadFile" styleClass="secondary-button,ux-inline-ba9ea6419e"/>
-        <Button text="Load from Clipboard Shelf" onAction="#handleLoadFromShelf" styleClass="secondary-button,ux-inline-ba9ea6419e"/>
+        <Button text="Load from File..." onAction="#handleLoadFile" styleClass="secondary-button"/>
+        <Button text="Load from Clipboard Shelf" onAction="#handleLoadFromShelf" styleClass="secondary-button"/>
         <ComboBox styleClass="ux-inline-ba9ea6419e" fx:id="storeTypeCombo"/>
         <PasswordField styleClass="ux-inline-ba9ea6419e" fx:id="workbenchPasswordField" promptText="Password (optional)"/>
-        <Button text="Detect &amp; Parse" onAction="#handleParse" styleClass="action-button,ux-inline-ba9ea6419e" />
+        <Button text="Detect &amp; Parse" onAction="#handleParse" styleClass="primary-button" />
     </FlowPane>
 
     <TextArea styleClass="ux-inline-ea21460dc9" fx:id="workbenchInputArea" prefHeight="120" wrapText="true"
@@ -63,10 +63,10 @@
     <HBox spacing="10" alignment="CENTER_LEFT">
         <Label styleClass="ux-inline-ba9ea6419e" text="Convert to:" />
         <ComboBox styleClass="ux-inline-ba9ea6419e" fx:id="convertToCombo" prefWidth="180"/>
-        <Button text="Convert" onAction="#handleConvert" styleClass="action-button,ux-inline-ba9ea6419e" />
+        <Button text="Convert" onAction="#handleConvert" styleClass="secondary-button" />
         <Region HBox.hgrow="ALWAYS" />
         <TextField styleClass="ux-inline-ba9ea6419e" fx:id="validationSecondaryInput" promptText="Secondary input for validation..." HBox.hgrow="ALWAYS"/>
-        <Button text="Validate Pair/Chain" onAction="#handleValidate" styleClass="secondary-button,ux-inline-ba9ea6419e" />
+        <Button text="Validate Pair/Chain" onAction="#handleValidate" styleClass="secondary-button" />
     </HBox>
 
     <Label styleClass="ux-inline-4524890664" text="Output"/>
@@ -74,8 +74,8 @@
     <TextArea styleClass="ux-inline-ea21460dc9" fx:id="workbenchOutputArea" prefHeight="150" wrapText="true" editable="false"/>
 
     <HBox spacing="10" alignment="CENTER_RIGHT">
-        <Button text="Send to Clipboard Shelf" onAction="#handleSendToShelf" styleClass="secondary-button,ux-inline-ba9ea6419e" />
-        <Button text="Copy to Clipboard" onAction="#handleCopyOutput" styleClass="secondary-button,ux-inline-ba9ea6419e" />
+        <Button text="Send to Clipboard Shelf" onAction="#handleSendToShelf" styleClass="secondary-button" />
+        <Button text="Copy to Clipboard" onAction="#handleCopyOutput" styleClass="secondary-button" />
     </HBox>
 
 </VBox>

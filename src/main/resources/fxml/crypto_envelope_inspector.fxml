@@ -6,12 +6,12 @@
 
 <TitledPane fx:id="cryptoEnvelopeInspectorRoot" text="🔎 Crypto Envelope Inspector" expanded="false" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cryptocarver.ui.CryptoEnvelopeInspectorController">
     <content>
-        <VBox styleClass="ux-inline-31b3bfce5a" spacing="10">
+        <VBox styleClass="module-pane-content" spacing="10">
             <Label styleClass="ux-inline-689e8d50bc" text="Envelope (compact CCE1.… or JSON):"/>
             <TextArea styleClass="ux-inline-8e6d20ca1b" fx:id="envelopeInputArea" promptText="Paste a Crypto Envelope here..." prefHeight="100" wrapText="true"/>
 
             <FlowPane prefWrapLength="900" hgap="8" vgap="4" styleClass="responsive-action-bar">
-                <Button text="Inspect" onAction="#handleInspect" styleClass="action-button-primary"/>
+                <Button text="Inspect" onAction="#handleInspect" styleClass="primary-button"/>
                 <Button text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
                 <Button text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
             </FlowPane>
@@ -31,7 +31,7 @@
                 <ComboBox fx:id="envelopeUnwrapProfileCombo" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="200"/>
             </GridPane>
             <TextArea styleClass="ux-inline-8e6d20ca1b" fx:id="envelopePrivateKeyArea" promptText="-----BEGIN PRIVATE KEY----- ..." prefHeight="80" wrapText="true"/>
-            <Button text="Unwrap" onAction="#handleUnwrap" styleClass="action-button" maxWidth="150"/>
+            <Button text="Unwrap" onAction="#handleUnwrap" styleClass="secondary-button" maxWidth="150"/>
             <Label styleClass="ux-inline-689e8d50bc" text="Recovered key (hex):"/>
             <TextArea styleClass="ux-inline-00bdf36a65" fx:id="envelopeUnwrappedKeyArea" editable="false" prefHeight="60" wrapText="true"/>
         </VBox>

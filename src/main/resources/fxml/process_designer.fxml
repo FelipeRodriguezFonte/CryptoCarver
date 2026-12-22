@@ -4,7 +4,7 @@
 
 <TitledPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
              fx:id="processDesignerRoot" text="🧩 Process Designer" expanded="true" collapsible="false" maxHeight="Infinity" fx:controller="com.cryptocarver.ui.ProcessDesignerController">
-    <VBox styleClass="ux-inline-1684f00703" spacing="6">
+    <VBox styleClass="module-pane-content" spacing="6">
         <Label styleClass="ux-inline-39414733db" text="Compose safe workflows by dragging blocks and connecting them. Process files store configuration, never secret keys." wrapText="true"/>
         <FlowPane prefWrapLength="1400" styleClass="responsive-action-bar" hgap="10" vgap="6" alignment="CENTER_LEFT">
             <HBox spacing="6" alignment="CENTER_LEFT">
@@ -13,7 +13,7 @@
             </HBox>
             <Separator orientation="VERTICAL"/>
             <HBox spacing="6" alignment="CENTER_LEFT">
-                <Button fx:id="runProcessButton" text="Run" onAction="#handleRunProcess" styleClass="action-button"/>
+                <Button fx:id="runProcessButton" text="Run" onAction="#handleRunProcess" styleClass="primary-button"/>
                 <Button fx:id="dryRunProcessButton" text="Dry Run" onAction="#handleDryRunProcess" styleClass="secondary-button"/>
                 <Button fx:id="cancelProcessButton" text="Cancel" onAction="#handleCancelProcess" styleClass="secondary-button" disable="true"/>
             </HBox>
@@ -69,16 +69,16 @@
                         <!-- Canvas Workspace: its own action bar keeps selection and zoom next to the canvas -->
                         <VBox spacing="4" minWidth="320">
                             <FlowPane styleClass="responsive-action-bar" hgap="6" vgap="4" alignment="CENTER_LEFT">
-                                <Button fx:id="connectSelectedButton" text="Select 2 blocks to connect" onAction="#handleConnectSelected" styleClass="action-button,ux-inline-ab4da656fa"/>
-                                <MenuButton fx:id="connectMenuButton" text="Connect to..." styleClass="action-button,ux-inline-ab4da656fa" managed="false" visible="false"/>
-                                <Button fx:id="reverseConnectionToolbarButton" text="Reverse connection" onAction="#handleReverseSelectedConnection" styleClass="secondary-button,ux-inline-ab4da656fa" disable="true"/>
-                                <Button fx:id="deleteSelectedButton" text="Delete selected" onAction="#handleDeleteSelected" styleClass="secondary-button,ux-inline-ab4da656fa"/>
-                                <Button fx:id="clearCanvasToolbarButton" text="Clear canvas" onAction="#handleClearCanvas" styleClass="secondary-button,ux-inline-ab4da656fa"/>
+                                <Button fx:id="connectSelectedButton" text="Select 2 blocks to connect" onAction="#handleConnectSelected" styleClass="secondary-button,compact-button"/>
+                                <MenuButton fx:id="connectMenuButton" text="Connect to..." styleClass="secondary-button,compact-button" managed="false" visible="false"/>
+                                <Button fx:id="reverseConnectionToolbarButton" text="Reverse connection" onAction="#handleReverseSelectedConnection" styleClass="secondary-button,compact-button" disable="true"/>
+                                <Button fx:id="deleteSelectedButton" text="Delete selected" onAction="#handleDeleteSelected" styleClass="danger-button,compact-button"/>
+                                <Button fx:id="clearCanvasToolbarButton" text="Clear canvas" onAction="#handleClearCanvas" styleClass="secondary-button,compact-button"/>
                                 <Separator orientation="VERTICAL"/>
-                                <Button fx:id="zoomOutButton" text="Zoom out" onAction="#handleZoomOut" styleClass="secondary-button,ux-inline-ab4da656fa"/>
-                                <Button fx:id="zoomInButton" text="Zoom in" onAction="#handleZoomIn" styleClass="secondary-button,ux-inline-ab4da656fa"/>
-                                <Button fx:id="resetZoomButton" text="Reset zoom" onAction="#handleResetZoom" styleClass="secondary-button,ux-inline-ab4da656fa"/>
-                                <Button fx:id="zoomFitButton" text="Fit to content" onAction="#handleZoomFit" styleClass="secondary-button,ux-inline-ab4da656fa"/>
+                                <Button fx:id="zoomOutButton" text="Zoom out" onAction="#handleZoomOut" styleClass="secondary-button,compact-button"/>
+                                <Button fx:id="zoomInButton" text="Zoom in" onAction="#handleZoomIn" styleClass="secondary-button,compact-button"/>
+                                <Button fx:id="resetZoomButton" text="Reset zoom" onAction="#handleResetZoom" styleClass="secondary-button,compact-button"/>
+                                <Button fx:id="zoomFitButton" text="Fit to content" onAction="#handleZoomFit" styleClass="secondary-button,compact-button"/>
                                 <Label styleClass="ux-inline-7f1f518806" fx:id="zoomLevelLabel" text="100%"/>
                                 <CheckBox styleClass="ux-inline-ab4da656fa" fx:id="snapToGridCheck" text="Snap to grid" onAction="#handleSnapToGridToggled" selected="true"/>
                             </FlowPane>
@@ -90,7 +90,7 @@
                         </VBox>
 
                         <!-- Node inspector: only what describes and configures the selected block -->
-                        <VBox styleClass="ux-inline-66ce195191" fx:id="nodeInspector" spacing="6" minWidth="-1" prefWidth="300" SplitPane.resizableWithParent="false">
+                        <VBox styleClass="module-pane-content" fx:id="nodeInspector" spacing="6" minWidth="-1" prefWidth="300" SplitPane.resizableWithParent="false">
                             <Label styleClass="ux-inline-601a4c676b" fx:id="selectedNodeLabel" wrapText="true"/>
                             <Label styleClass="ux-inline-25e6beb3a5" fx:id="inputContractLabel" managed="false" visible="false"/>
                             <Label styleClass="ux-inline-25e6beb3a5" fx:id="outputContractLabel" managed="false" visible="false"/>

@@ -116,7 +116,7 @@ final class ShellDialogCoordinator {
         report.setWrapText(false);
         report.setPrefColumnCount(68);
         report.setPrefRowCount(15);
-        report.setStyle("-fx-font-family: monospace; -fx-font-size: 11px;");
+        report.setStyle("-fx-font-family: monospace; -fx-font-size: 12px;");
         ButtonType copyButton = new ButtonType("Copy report", ButtonBar.ButtonData.LEFT);
         Optional<ButtonType> selected = dialogs.show(Alert.AlertType.INFORMATION, ownerProvider.get(),
                 "CryptoCarver diagnostics", "Runtime information (safe to copy)", report, copyButton, ButtonType.OK);

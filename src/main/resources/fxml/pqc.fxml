@@ -10,7 +10,7 @@
                 <VBox spacing="12" styleClass="module-pane-content">
                     <Label text="Algorithm (NIST Standards):" styleClass="form-label"/>
                     <ComboBox fx:id="pqcAlgorithmCombo" prefWidth="300" styleClass="form-field"/>
-                    <Button fx:id="pqcGenerateKeyBtn" text="Generate Key Pair" onAction="#handleGeneratePQCKeyPair" styleClass="action-button,primary-action" maxWidth="180"/>
+                    <Button fx:id="pqcGenerateKeyBtn" text="Generate Key Pair" onAction="#handleGeneratePQCKeyPair" styleClass="primary-button" maxWidth="180"/>
                     <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
                         <Button id="help_handleImportPQCKeys" text="Import PEM Keys..." onAction="#handleImportPQCKeys" styleClass="secondary-button"/>
                         <Button id="help_handleExportPQCPublicKey" text="Export Public..." onAction="#handleExportPQCPublicKey" styleClass="secondary-button"/>
@@ -40,7 +40,7 @@
                     <Label text="Data to Sign (UTF-8):" styleClass="form-label"/>
                     <TextArea fx:id="pqcSignInputArea" prefHeight="80" styleClass="monospace-field"/>
 
-                    <Button id="help_handlePQCSign" text="Sign Data" onAction="#handlePQCSign" styleClass="action-button,primary-action" maxWidth="180"/>
+                    <Button id="help_handlePQCSign" text="Sign Data" onAction="#handlePQCSign" styleClass="primary-button" maxWidth="180"/>
 
                     <Label text="Signature (Hex):" styleClass="form-label"/>
                     <TextArea fx:id="pqcSignOutputArea" prefHeight="80" editable="false" styleClass="result-area,monospace-field"/>
@@ -53,7 +53,7 @@
                         <Button id="help_handlePastePqcVerifySignature" text="Paste Signature" onAction="#handlePastePqcVerifySignature" styleClass="secondary-button"/>
                         <MenuButton fx:id="pqcVerifyShelfMenu" text="Use from Shelf" styleClass="secondary-button" onShowing="#handlePopulatePqcVerifyShelf"/>
                     </FlowPane>
-                    <Button id="help_handlePQCVerify" text="Verify Signature" onAction="#handlePQCVerify" styleClass="action-button,primary-action" maxWidth="180"/>
+                    <Button id="help_handlePQCVerify" text="Verify Signature" onAction="#handlePQCVerify" styleClass="secondary-button" maxWidth="180"/>
                 </VBox>
             </TitledPane>
 
@@ -68,7 +68,7 @@
                     </HBox>
 
                     <Label text="2. Bob uses Alice's public key to encapsulate a shared secret." styleClass="form-label,ux-inline-689e8d50bc"/>
-                    <Button id="help_handlePQCEncapsulate" text="Bob: Encapsulate Shared Secret" onAction="#handlePQCEncapsulate" styleClass="action-button,primary-action" maxWidth="240"/>
+                    <Button id="help_handlePQCEncapsulate" text="Bob: Encapsulate Shared Secret" onAction="#handlePQCEncapsulate" styleClass="primary-button" maxWidth="240"/>
                     <Label text="Encapsulation Ciphertext sent to Alice (Hex):" styleClass="form-label"/>
                     <TextArea fx:id="pqcKemCiphertextArea" prefHeight="50" editable="false" wrapText="true" styleClass="result-area,monospace-field"/>
                     <Label text="Bob's Shared Secret (Hex):" styleClass="form-label"/>
@@ -90,7 +90,7 @@
                     <Label text="Algorithm:" styleClass="form-label"/>
                     <ComboBox fx:id="pqcBenchmarkAlgoCombo" prefWidth="300" styleClass="form-field"/>
                     <HBox spacing="10" alignment="CENTER_LEFT">
-                        <Button fx:id="pqcBenchmarkBtn" text="Run Benchmark" onAction="#handlePQCBenchmark" styleClass="action-button,primary-action" maxWidth="180"/>
+                        <Button fx:id="pqcBenchmarkBtn" text="Run Benchmark" onAction="#handlePQCBenchmark" styleClass="primary-button" maxWidth="180"/>
                         <ProgressIndicator fx:id="pqcBenchmarkProgress" visible="false" prefWidth="20" prefHeight="20"/>
                     </HBox>
                     <TextArea fx:id="pqcBenchmarkArea" prefHeight="150" editable="false" styleClass="result-area,monospace-field"/>

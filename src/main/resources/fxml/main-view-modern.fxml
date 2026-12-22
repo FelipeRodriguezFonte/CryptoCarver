@@ -116,20 +116,20 @@
 
             <!-- Toolbar -->
             <HBox alignment="CENTER_LEFT" spacing="10" minHeight="44" prefHeight="44" maxHeight="44" styleClass="main-toolbar">
-                <HBox alignment="CENTER_LEFT" spacing="10">
-                    <Button text="☰" onAction="#handleToggleSidePanel" styleClass="ghost-button" accessibleText="Toggle side panel"/>
-                    <Button fx:id="toolbarSearchButton" text="Search operations" onAction="#handleOpenCommandPalette" styleClass="secondary-button"/>
-                    <Button fx:id="toolbarSaveSessionButton" text="Save Session" onAction="#handleSaveSession" styleClass="link-button"/>
+                <HBox minWidth="-Infinity" alignment="CENTER_LEFT" spacing="10">
+                    <Button text="☰" minWidth="-Infinity" onAction="#handleToggleSidePanel" styleClass="quiet-button" accessibleText="Toggle side panel"/>
+                    <Button fx:id="toolbarSearchButton" minWidth="-Infinity" text="Search operations" onAction="#handleOpenCommandPalette" styleClass="secondary-button"/>
+                    <Button fx:id="toolbarSaveSessionButton" minWidth="-Infinity" text="Save Session" onAction="#handleSaveSession" styleClass="quiet-button"/>
                 </HBox>
 
                 <!-- Format Flow Bar -->
-                <HBox fx:id="formatFlowBar" alignment="CENTER" spacing="8" styleClass="format-flow-bar">
-                    <Label fx:id="inputFormatLabel" text="Payload format:" styleClass="format-flow-label">
+                <HBox fx:id="formatFlowBar" managed="false" visible="false" alignment="CENTER" spacing="8" styleClass="format-flow-bar">
+                    <Label fx:id="inputFormatLabel" minWidth="-Infinity" text="Payload format:" styleClass="format-flow-label">
                         <tooltip>
                             <Tooltip text="Applies to the operation payload. Keys, IVs, salts, signatures and certificates have their own formats."/>
                         </tooltip>
                     </Label>
-                    <ComboBox fx:id="inputFormatCombo" prefWidth="160" styleClass="format-combo"
+                    <ComboBox fx:id="inputFormatCombo" minWidth="100" prefWidth="160" styleClass="format-combo"
                               accessibleText="Payload format selector"
                               accessibleHelp="Select the format for the operation payload.">
                         <tooltip>
@@ -137,20 +137,20 @@
                         </tooltip>
                     </ComboBox>
 
-                    <Label text="→" styleClass="format-flow-arrow"/>
+                    <Label text="→" minWidth="-Infinity" styleClass="format-flow-arrow"/>
 
-                    <Label fx:id="contractOperationLabel" text="Operation" styleClass="format-flow-operation"/>
+                    <Label fx:id="contractOperationLabel" minWidth="0" text="Operation" styleClass="format-flow-operation"/>
 
-                    <Label text="→" styleClass="format-flow-arrow"/>
+                    <Label text="→" minWidth="-Infinity" styleClass="format-flow-arrow"/>
 
-                    <Label fx:id="outputFormatLabel" text="Output:" styleClass="format-flow-label"/>
-                    <ComboBox fx:id="outputFormatCombo" prefWidth="160" styleClass="format-combo"
+                    <Label fx:id="outputFormatLabel" minWidth="-Infinity" text="Output:" styleClass="format-flow-label"/>
+                    <ComboBox fx:id="outputFormatCombo" minWidth="100" prefWidth="160" styleClass="format-combo"
                               accessibleText="Output format selector"
                               accessibleHelp="Select the format used to display the operation output."/>
                 </HBox>
 
                 <Region HBox.hgrow="ALWAYS"/>
-                <Button text="Inspector" onAction="#handleToggleInspector" styleClass="ghost-button" accessibleText="Toggle inspector"/>
+                <Button text="Inspector" minWidth="-Infinity" onAction="#handleToggleInspector" styleClass="quiet-button" accessibleText="Toggle inspector"/>
             </HBox>
         </VBox>
     </top>
@@ -180,28 +180,7 @@
                     <Label fx:id="contentTitleLabel" text="Symmetric Keys" styleClass="content-title-label" managed="false" visible="false"/>
                     <Label fx:id="contentSubtitleLabel" text="Key Derivation (KDF)" styleClass="content-subtitle-label" managed="false" visible="false" wrapText="true" minHeight="-Infinity"/>
                     <Button fx:id="favoriteToggleBtn" text="☆" onAction="#handleToggleFavorite" styleClass="favorite-toggle-button" accessibleText="Toggle Favorite for current operation" minWidth="-Infinity"/>
-                    <Button fx:id="toolbarOperationHelpButton" text="?" minWidth="-Infinity" onAction="#handleShowOperationHelp" styleClass="ghost-button" accessibleText="Open local help for the current operation"/>
-                </HBox>
-
-                <!-- Result Summary Bar (Compact header) -->
-                <HBox fx:id="resultSummaryBar" spacing="12" alignment="CENTER_LEFT" managed="false" visible="false" styleClass="result-summary-bar">
-                    <FlowPane hgap="10" vgap="4" HBox.hgrow="ALWAYS" alignment="CENTER_LEFT">
-                        <Label fx:id="resultLastLabel" text="Last Result:" styleClass="result-summary-label"/>
-                        <Label fx:id="resultOpLabel" text="N/A" styleClass="result-summary-value"/>
-                        <Label fx:id="resultAlgorithmStaticLabel" text="Algorithm:" styleClass="result-summary-label"/>
-                        <Label fx:id="resultAlgoLabel" text="N/A" styleClass="result-summary-value"/>
-                        <Label fx:id="resultSizeLabel" text="In: 0B / Out: 0B" styleClass="result-summary-value"/>
-                        <Label fx:id="resultFormatLabel" text="Not applicable" styleClass="result-summary-value"/>
-                        <Label fx:id="resultStatusBadge" text="NEUTRAL" styleClass="result-status-neutral" accessibleText="Last operation result status: NEUTRAL"/>
-                    </FlowPane>
-                    <FlowPane prefWrapLength="400" hgap="6" vgap="6" alignment="CENTER_RIGHT" styleClass="responsive-action-bar">
-                        <Button fx:id="resultExplainButton" text="Explain" styleClass="secondary-button"/>
-                        <MenuButton fx:id="resultUseInButton" text="Use in…" styleClass="secondary-button,use-in-button"/>
-                        <Button fx:id="resultSaveStepButton" text="Save Step" onAction="#handleSaveCurrentResultAsSessionStep" styleClass="secondary-button" accessibleText="Save the current result in the session trail"/>
-                        <Button fx:id="resultExpandButton" text="Expand Result" onAction="#handleOpenExpandedResultViewer" styleClass="secondary-button" accessibleText="Expand result viewer"/>
-                        <Button fx:id="resultShelfButton" text="Add to Shelf" onAction="#handleAddCurrentOutputToShelf" styleClass="secondary-button" accessibleText="Add current output to clipboard shelf"/>
-                        <Button fx:id="resultCopyButton" text="Copy Output" onAction="#handleCopyOutput" styleClass="action-button-primary" accessibleText="Copy output to clipboard"/>
-                    </FlowPane>
+                    <Button fx:id="toolbarOperationHelpButton" text="?" minWidth="-Infinity" onAction="#handleShowOperationHelp" styleClass="quiet-button,on-chrome" accessibleText="Open local help for the current operation"/>
                 </HBox>
 
                 <!-- Inline Actionable Error Banner -->
@@ -228,10 +207,10 @@
                         <Label styleClass="ux-inline-b2d7ff5bea" fx:id="guideStepDescLabel" minHeight="-Infinity" text="Configure the input source type and encoding on the format flow bar." wrapText="true"/>
                     </VBox>
                     <HBox spacing="8" alignment="CENTER_RIGHT">
-                        <Button fx:id="guideBackBtn" minWidth="-Infinity" text="Back" onAction="#handleGuideBack" styleClass="secondary-button,ux-inline-401c00305b"/>
-                        <Button fx:id="guideNextBtn" minWidth="-Infinity" text="Next" onAction="#handleGuideNext" styleClass="action-button-primary,ux-inline-401c00305b"/>
-                        <Button fx:id="guideSkipBtn" minWidth="-Infinity" text="Skip Guidance" onAction="#handleGuideSkip" styleClass="secondary-button,ux-inline-401c00305b"/>
-                        <Button fx:id="guideExitBtn" minWidth="-Infinity" text="Exit" onAction="#handleGuideExit" styleClass="secondary-button,ux-inline-401c00305b"/>
+                        <Button fx:id="guideBackBtn" minWidth="-Infinity" text="Back" onAction="#handleGuideBack" styleClass="secondary-button"/>
+                        <Button fx:id="guideNextBtn" minWidth="-Infinity" text="Next" onAction="#handleGuideNext" styleClass="secondary-button"/>
+                        <Button fx:id="guideSkipBtn" minWidth="-Infinity" text="Skip Guidance" onAction="#handleGuideSkip" styleClass="secondary-button"/>
+                        <Button fx:id="guideExitBtn" minWidth="-Infinity" text="Exit" onAction="#handleGuideExit" styleClass="secondary-button"/>
                     </HBox>
                 </HBox>
 
@@ -243,7 +222,7 @@
                         <FlowPane fx:id="readinessChecksContainer" hgap="10" vgap="4"/>
                     </VBox>
                     <Button fx:id="readinessHelpBtn" minWidth="-Infinity" text="Help for checks" onAction="#handleShowReadinessHelp" styleClass="secondary-button" accessibleText="Help for readiness checks" accessibleHelp="Review the state and meaning of the current checks"/>
-                    <Button fx:id="readinessToggleDetailsBtn" minWidth="-Infinity" text="Show Details" onAction="#handleToggleReadinessDetails" styleClass="secondary-button,ux-inline-8e3aa95844"/>
+                    <Button fx:id="readinessToggleDetailsBtn" minWidth="-Infinity" text="Show Details" onAction="#handleToggleReadinessDetails" styleClass="secondary-button,compact-button"/>
                 </HBox>
 
                 <!-- Scrollable Content -->
@@ -358,6 +337,25 @@
 
                     </VBox>
                 </ScrollPane>
+
+                <!-- What the last operation returned. Below the page, so that it does not move the form -->
+                <HBox fx:id="resultSummaryBar" spacing="12" alignment="CENTER_LEFT" managed="false" visible="false" styleClass="result-summary-bar">
+                    <FlowPane hgap="10" vgap="4" HBox.hgrow="ALWAYS" alignment="CENTER_LEFT">
+                        <Label fx:id="resultStatusBadge" text="NEUTRAL" styleClass="result-status-neutral" accessibleText="Last operation result status: NEUTRAL"/>
+                        <Label fx:id="resultOpLabel" text="N/A" styleClass="result-summary-value"/>
+                        <Label fx:id="resultAlgoLabel" text="N/A" styleClass="result-summary-label"/>
+                        <Label fx:id="resultSizeLabel" text="In: 0B / Out: 0B" styleClass="result-summary-label"/>
+                        <Label fx:id="resultFormatLabel" text="Not applicable" styleClass="result-summary-label"/>
+                    </FlowPane>
+                    <FlowPane fx:id="resultActions" prefWrapLength="400" hgap="6" vgap="6" alignment="CENTER_RIGHT" styleClass="responsive-action-bar">
+                        <Button fx:id="resultExplainButton" text="Explain" styleClass="secondary-button"/>
+                        <MenuButton fx:id="resultUseInButton" text="Use in…" styleClass="secondary-button,use-in-button"/>
+                        <Button fx:id="resultSaveStepButton" text="Save Step" onAction="#handleSaveCurrentResultAsSessionStep" styleClass="quiet-button" accessibleText="Save the current result in the session trail"/>
+                        <Button fx:id="resultExpandButton" text="Expand Result" onAction="#handleOpenExpandedResultViewer" styleClass="quiet-button" accessibleText="Expand result viewer"/>
+                        <Button fx:id="resultShelfButton" text="Add to Shelf" onAction="#handleAddCurrentOutputToShelf" styleClass="quiet-button" accessibleText="Add current output to clipboard shelf"/>
+                        <Button fx:id="resultCopyButton" text="Copy Output" onAction="#handleCopyOutput" styleClass="secondary-button" accessibleText="Copy output to clipboard"/>
+                    </FlowPane>
+                </HBox>
                 <VBox fx:id="cipherActionDock" managed="false" visible="false"/>
             </VBox>
 
@@ -368,7 +366,7 @@
                 <HBox alignment="CENTER_LEFT" spacing="8" styleClass="inspector-header-bar">
                     <Label styleClass="ux-inline-8eb1b6eca4" fx:id="inspectorTitleLabel" text="Inspector"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Button styleClass="ux-inline-ab6e31d870" fx:id="inspectorToggleButton" text="✕" onAction="#handleToggleInspector" accessibleText="Close the Inspector panel"/>
+                    <Button styleClass="quiet-button,on-chrome" fx:id="inspectorToggleButton" text="✕" onAction="#handleToggleInspector" accessibleText="Close the Inspector panel"/>
                 </HBox>
 
                 <!-- Session actions and navigation. -->
@@ -377,16 +375,16 @@
                     <Label styleClass="ux-inline-cb001c4862" fx:id="sessionTrailCountLabel" text="0"/>
                 </HBox>
                 <HBox spacing="6" alignment="CENTER_LEFT" styleClass="inspector-section-header">
-                    <Button styleClass="ux-inline-7c4e63cc14" fx:id="inspectorAddSessionStepButton" text="Add current" onAction="#handleSaveCurrentResultAsSessionStep" disable="true" accessibleText="Add the current operation to the session log"/>
-                    <Button styleClass="ux-inline-7c4e63cc14" fx:id="inspectorExportSessionTrailButton" text="Export all" onAction="#handleExportSessionTrail" disable="true" accessibleText="Export the full session log as text"/>
-                    <Button styleClass="ux-inline-7c4e63cc14" fx:id="inspectorClearSessionTrailButton" text="Clear" onAction="#handleClearSessionTrail" disable="true" accessibleText="Clear the session log"/>
+                    <Button styleClass="secondary-button,compact-button" fx:id="inspectorAddSessionStepButton" text="Add current" onAction="#handleSaveCurrentResultAsSessionStep" disable="true" accessibleText="Add the current operation to the session log"/>
+                    <Button styleClass="secondary-button,compact-button" fx:id="inspectorExportSessionTrailButton" text="Export all" onAction="#handleExportSessionTrail" disable="true" accessibleText="Export the full session log as text"/>
+                    <Button styleClass="secondary-button,compact-button" fx:id="inspectorClearSessionTrailButton" text="Clear" onAction="#handleClearSessionTrail" disable="true" accessibleText="Clear the session log"/>
                 </HBox>
 
                 <HBox fx:id="sessionTrailNavigation" spacing="6" alignment="CENTER_LEFT" styleClass="inspector-section-header" managed="false" visible="false">
-                    <Button fx:id="inspectorPreviousSessionStepButton" styleClass="ux-inline-7c4e63cc14" text="‹" onAction="#handlePreviousSessionStep" accessibleText="Previous session step"/>
+                    <Button fx:id="inspectorPreviousSessionStepButton" styleClass="secondary-button,compact-button" text="‹" onAction="#handlePreviousSessionStep" accessibleText="Previous session step"/>
                     <Label fx:id="sessionTrailPositionLabel" text="" minWidth="0" prefWidth="0" maxWidth="Infinity" HBox.hgrow="ALWAYS" styleClass="inspector-section-title"/>
-                    <Button fx:id="inspectorNextSessionStepButton" styleClass="ux-inline-7c4e63cc14" text="›" onAction="#handleNextSessionStep" accessibleText="Next session step"/>
-                    <Button fx:id="inspectorOpenSessionStepButton" styleClass="ux-inline-7c4e63cc14" text="View data" onAction="#handleOpenSelectedSessionStep" accessibleText="View saved operation data"/>
+                    <Button fx:id="inspectorNextSessionStepButton" styleClass="secondary-button,compact-button" text="›" onAction="#handleNextSessionStep" accessibleText="Next session step"/>
+                    <Button fx:id="inspectorOpenSessionStepButton" styleClass="secondary-button,compact-button" text="View data" onAction="#handleOpenSelectedSessionStep" accessibleText="View saved operation data"/>
                 </HBox>
 
                 <TabPane fx:id="inspectorTabs" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">

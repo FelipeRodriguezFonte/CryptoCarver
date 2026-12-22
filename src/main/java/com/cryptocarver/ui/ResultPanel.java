@@ -66,7 +66,7 @@ public final class ResultPanel extends VBox {
     private final Consumer<Locale> localeListener;
 
     public ResultPanel() {
-        getStyleClass().add("result-panel");
+        getStyleClass().addAll("result-panel", "result-actions");
         setSpacing(10);
         setPadding(new Insets(12));
 
@@ -159,7 +159,7 @@ public final class ResultPanel extends VBox {
 
     private static Button action(Runnable handler) {
         Button button = new Button();
-        button.getStyleClass().addAll("btn", "btn-ghost", "btn-sm");
+        button.getStyleClass().add("quiet-button");
         button.setOnAction(event -> handler.run());
         return button;
     }

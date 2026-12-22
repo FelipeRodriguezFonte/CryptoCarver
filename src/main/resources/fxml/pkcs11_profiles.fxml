@@ -31,11 +31,11 @@
         </GridPane>
         <FlowPane hgap="7" vgap="7" styleClass="responsive-action-bar">
             <Button fx:id="pkcs11NewProfileButton" text="New profile" onAction="#handleNewProfile" styleClass="secondary-button"/>
-            <Button fx:id="pkcs11SaveProfileButton" text="Save profile" onAction="#handleSaveProfile" styleClass="action-button-primary"/>
-            <Button fx:id="pkcs11DeleteProfileButton" text="Delete profile" onAction="#handleDeleteProfile" styleClass="btn-danger"/>
+            <Button fx:id="pkcs11SaveProfileButton" text="Save profile" onAction="#handleSaveProfile" styleClass="primary-button"/>
+            <Button fx:id="pkcs11DeleteProfileButton" text="Delete profile" onAction="#handleDeleteProfile" styleClass="danger-button"/>
             <Separator orientation="VERTICAL"/>
             <Button fx:id="pkcs11DiagnoseButton" text="Diagnose" onAction="#handleDiagnose" styleClass="secondary-button"/>
-            <Button fx:id="pkcs11InventoryButton" text="Inventory" onAction="#handleInventory" styleClass="action-button-primary"/>
+            <Button fx:id="pkcs11InventoryButton" text="Inventory" onAction="#handleInventory" styleClass="secondary-button"/>
             <Button fx:id="pkcs11CancelButton" text="Cancel" onAction="#handleCancel" styleClass="secondary-button"/>
         </FlowPane>
         <Label fx:id="pkcs11FeedbackLabel" text="Ready" wrapText="true" styleClass="pkcs11-feedback-ok"/>

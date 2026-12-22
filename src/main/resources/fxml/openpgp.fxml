@@ -7,11 +7,11 @@
         <panes>
             <TitledPane text="OpenPGP / GPG Laboratory" expanded="true">
                 <VBox spacing="12" styleClass="module-pane-content">
-                    <HBox spacing="10" alignment="CENTER_LEFT">
+                    <FlowPane hgap="8" vgap="8" alignment="CENTER_LEFT">
                         <Button text="Check GnuPG…" onAction="#handleProbeGnuPg" styleClass="secondary-button" fx:id="handleProbeGnuPgButton" id="handleProbeGnuPgButton"/>
                         <Button text="Run GnuPG Interop…" onAction="#handleRunGnuPgInterop" styleClass="secondary-button" fx:id="handleRunGnuPgInteropButton" id="handleRunGnuPgInteropButton"/>
                         <Label fx:id="openPgpGnuPgStatusLabel" text="Optional external GnuPG not checked" styleClass="helper-text" id="openPgpGnuPgStatusLabel"/>
-                    </HBox>
+                    </FlowPane>
 
                     <Separator/>
 
@@ -19,7 +19,7 @@
                     <HBox spacing="10">
                         <TextField fx:id="openPgpUserIdField" promptText="User ID, e.g. Alice &lt;alice@example.test&gt;" HBox.hgrow="ALWAYS" styleClass="form-field" id="openPgpUserIdField"/>
                         <PasswordField fx:id="openPgpPassphraseField" promptText="Key passphrase" prefWidth="180" styleClass="form-field" id="openPgpPassphraseField"/>
-                        <Button text="Generate RSA Key Pair" onAction="#handleGenerateKeyPair" styleClass="action-button" fx:id="handleGenerateKeyPairButton" id="handleGenerateKeyPairButton"/>
+                        <Button text="Generate RSA Key Pair" onAction="#handleGenerateKeyPair" styleClass="secondary-button" fx:id="handleGenerateKeyPairButton" id="handleGenerateKeyPairButton"/>
                     </HBox>
 
                     <GridPane hgap="15" vgap="10">
@@ -64,11 +64,11 @@
                     <TextArea fx:id="openPgpInputArea" prefRowCount="4" wrapText="true" styleClass="monospace-field" id="openPgpInputArea"/>
 
                     <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
-                        <Button text="Encrypt" onAction="#handleEncrypt" styleClass="action-button,primary-action" fx:id="handleEncryptButton" id="handleEncryptButton"/>
-                        <Button text="Decrypt" onAction="#handleDecrypt" styleClass="action-button,primary-action" fx:id="handleDecryptButton" id="handleDecryptButton"/>
-                        <Button text="Sign Detached" onAction="#handleSignDetached" styleClass="action-button" fx:id="handleSignDetachedButton" id="handleSignDetachedButton"/>
-                        <Button text="Sign Attached" onAction="#handleSignAttached" styleClass="action-button" fx:id="handleSignAttachedButton" id="handleSignAttachedButton"/>
-                        <Button text="Clear-sign" onAction="#handleClearSign" styleClass="action-button" fx:id="handleClearSignButton" id="handleClearSignButton"/>
+                        <Button text="Encrypt" onAction="#handleEncrypt" styleClass="primary-button" fx:id="handleEncryptButton" id="handleEncryptButton"/>
+                        <Button text="Decrypt" onAction="#handleDecrypt" styleClass="secondary-button" fx:id="handleDecryptButton" id="handleDecryptButton"/>
+                        <Button text="Sign Detached" onAction="#handleSignDetached" styleClass="secondary-button" fx:id="handleSignDetachedButton" id="handleSignDetachedButton"/>
+                        <Button text="Sign Attached" onAction="#handleSignAttached" styleClass="secondary-button" fx:id="handleSignAttachedButton" id="handleSignAttachedButton"/>
+                        <Button text="Clear-sign" onAction="#handleClearSign" styleClass="secondary-button" fx:id="handleClearSignButton" id="handleClearSignButton"/>
                     </FlowPane>
 
                     <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">

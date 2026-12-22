@@ -76,7 +76,7 @@ class LocalizationShellCharacterizationUITest {
                         "languageMenu", "appearanceMenu", "languageSystemMenuItem", "languageEsMenuItem", "languageEnMenuItem",
                         "toolbarSearchButton", "toolbarSaveSessionButton", "toolbarClearButton", "toolbarExpandButton",
                         "toolbarShelfButton", "toolbarCopyButton", "inspectorTitleLabel", "inspectorHistoryTitle",
-                        "inspectorInputBytesTitle", "commandTitleLabel", "errorBannerTitle", "resultLastLabel")) {
+                        "inspectorInputBytesTitle", "commandTitleLabel", "errorBannerTitle")) {
                     Object control = field(shell, name);
                     String text = control == null ? "<absent>" : control instanceof MenuItem item ? item.getText() : ((Labeled) control).getText();
                     // Platform shortcut glyphs vary; pin the semantic text and token rather than the OS glyph.
@@ -109,7 +109,7 @@ class LocalizationShellCharacterizationUITest {
         String transcript = String.join("\n", rows) + "\n";
         Files.writeString(Path.of("target/localization-shell-transcript.txt"), transcript);
         String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(transcript.getBytes(StandardCharsets.UTF_8)));
-        assertEquals("a57ad3eaf8e958a7768a7ecee4bbd22f16b43fee7d4e0985a1b5895df82fdbfb", digest, transcript);
+        assertEquals("3343f3af5ee4856796ef3b1d91cb6f138965d846a3a481e7545d635c7e8aca46", digest, transcript);
     }
 
     @Test void fontTraversalPreservesContainerOrderAndNullHandling() throws Exception {

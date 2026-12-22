@@ -72,7 +72,7 @@ final class ProcessPaletteCoordinator {
                 default -> category.toLowerCase(Locale.ROOT);
             };
             Label categoryHeader = new Label(text.apply(categoryKey).toUpperCase(Locale.ROOT));
-            categoryHeader.setStyle("-fx-font-size: 9px; -fx-font-weight: bold; -fx-text-fill: #8899aa; -fx-padding: 4 0 2 0;");
+            categoryHeader.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #8899aa; -fx-padding: 4 0 2 0;");
             paletteItemsContainer.getChildren().add(categoryHeader);
 
             for (NodeDescriptor descriptor : matching) {
@@ -89,9 +89,9 @@ final class ProcessPaletteCoordinator {
 
                 VBox textBox = new VBox(1);
                 Label titleLabel = new Label(text.apply(descriptor.labelKey()));
-                titleLabel.setStyle("-fx-font-size: 11px; -fx-text-fill: #ffffff; -fx-font-weight: bold;");
+                titleLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #ffffff; -fx-font-weight: bold;");
                 Label descLabel = new Label(text.apply(descriptor.descriptionKey()));
-                descLabel.setStyle("-fx-font-size: 9px; -fx-text-fill: #8899aa;");
+                descLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #8899aa;");
                 descLabel.setWrapText(true);
                 textBox.getChildren().addAll(titleLabel, descLabel);
                 item.getChildren().addAll(iconLabel, textBox);

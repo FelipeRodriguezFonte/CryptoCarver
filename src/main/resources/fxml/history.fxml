@@ -27,7 +27,7 @@
             <Label styleClass="ux-inline-aaca1a5100" fx:id="historySummaryLabel" text="0 operations"  minWidth="-Infinity"/>
             <Region HBox.hgrow="ALWAYS" />
             <Label text="Values:"  minWidth="-Infinity"/>
-            <ComboBox fx:id="visibilityCombo" prefWidth="215.0">
+            <ComboBox fx:id="visibilityCombo" minWidth="-Infinity" prefWidth="300">
                 <tooltip>
                     <Tooltip text="Choose Unsafe lab to reveal all values. This also controls report and recipe export." />
                 </tooltip>
@@ -40,48 +40,48 @@
             <TextField fx:id="historyFilterField" prefWidth="220.0" promptText="Operation, date or property" />
             <Label text="Module:" />
             <ComboBox fx:id="historyModuleFilterCombo" prefWidth="145.0" promptText="All modules" />
-            <Button id="help_handleClearHistoryFilter" styleClass="ux-inline-5d5d194412" onAction="#handleClearHistoryFilter" text="Clear filters" />
-            <Button styleClass="ux-inline-b2a28a2c9c" fx:id="compareBtn" onAction="#handleCompareHistory" text="Compare 2" />
-            <Button styleClass="ux-inline-b2a28a2c9c" fx:id="editLabelBtn" onAction="#handleEditLabel" text="Edit Label…" />
-            <Button id="help_importOperationRecipe" styleClass="ux-inline-f8ea22b522" onAction="#importOperationRecipe" text="Import Recipe" />
-            <Button styleClass="ux-inline-6ab6128509" fx:id="deleteSelectedBtn" onAction="#handleDeleteSelected" text="Delete Selected" />
-            <Button id="help_handleClearHistory" styleClass="ux-inline-6ab6128509" onAction="#handleClearHistory" text="Clear History" />
+            <Button id="help_handleClearHistoryFilter" styleClass="secondary-button" onAction="#handleClearHistoryFilter" text="Clear filters" />
+            <Button styleClass="secondary-button" fx:id="compareBtn" onAction="#handleCompareHistory" text="Compare 2" />
+            <Button styleClass="secondary-button" fx:id="editLabelBtn" onAction="#handleEditLabel" text="Edit Label…" />
+            <Button id="help_importOperationRecipe" styleClass="secondary-button" onAction="#importOperationRecipe" text="Import Recipe" />
+            <Button styleClass="danger-button" fx:id="deleteSelectedBtn" onAction="#handleDeleteSelected" text="Delete Selected" />
+            <Button id="help_handleClearHistory" styleClass="danger-button" onAction="#handleClearHistory" text="Clear History" />
         </FlowPane>
 
         <FlowPane prefWrapLength="900.0" styleClass="responsive-action-bar">
             <Label styleClass="ux-inline-aaca1a5100" text="The latest operation is selected automatically. Select a different row to export it." />
-            <Button styleClass="ux-inline-c2a64d8f72" fx:id="openHistoryDetailBtn" onAction="#openSelectedHistoryDetail" text="Open Selected Value">
+            <Button styleClass="secondary-button" fx:id="openHistoryDetailBtn" onAction="#openSelectedHistoryDetail" text="Open Selected Value">
                 <tooltip>
                     <Tooltip text="Open the complete value of the selected detail in the expanded viewer." />
                 </tooltip>
             </Button>
-            <Button styleClass="ux-inline-282fb38d27" fx:id="addHistoryToShelfBtn" onAction="#handleAddSelectedHistoryToShelf" text="Add Output to Shelf">
+            <Button styleClass="secondary-button" fx:id="addHistoryToShelfBtn" onAction="#handleAddSelectedHistoryToShelf" text="Add Output to Shelf">
                 <tooltip>
                     <Tooltip text="Save only the published output of the selected operation; never reruns it." />
                 </tooltip>
             </Button>
-            <Button styleClass="ux-inline-f8ea22b522" fx:id="copyHistoryDetailBtn" onAction="#copySelectedHistoryDetail" text="Copy Selected Value" />
-            <Button styleClass="ux-inline-7624a84ff8" fx:id="exportJsonRecordBtn" onAction="#exportSelectedHistoryRecord" text="Export JSON Record">
+            <Button styleClass="secondary-button" fx:id="copyHistoryDetailBtn" onAction="#copySelectedHistoryDetail" text="Copy Selected Value" />
+            <Button styleClass="secondary-button" fx:id="exportJsonRecordBtn" onAction="#exportSelectedHistoryRecord" text="Export JSON Record">
                 <tooltip>
                     <Tooltip text="Export the selected execution, including its input/output according to the Values policy." />
                 </tooltip>
             </Button>
-            <Button styleClass="ux-inline-525f1e68d6" fx:id="exportVisibleJsonBtn" onAction="#exportVisibleHistoryRecords" text="Export Visible JSON">
+            <Button styleClass="secondary-button" fx:id="exportVisibleJsonBtn" onAction="#exportVisibleHistoryRecords" text="Export Visible JSON">
                 <tooltip>
                     <Tooltip text="Export every operation currently shown by the filters, according to the Values policy." />
                 </tooltip>
             </Button>
-            <Button styleClass="ux-inline-282fb38d27" fx:id="exportReportBtn" onAction="#exportSelectedHistoryReport" text="Export Markdown Report">
+            <Button styleClass="secondary-button" fx:id="exportReportBtn" onAction="#exportSelectedHistoryReport" text="Export Markdown Report">
                 <tooltip>
                     <Tooltip text="Export the selected operation as Markdown using the selected values policy." />
                 </tooltip>
             </Button>
-            <Button styleClass="ux-inline-f8ea22b522" fx:id="copyReportBtn" onAction="#copySelectedHistoryReport" text="Copy Markdown Report">
+            <Button styleClass="secondary-button" fx:id="copyReportBtn" onAction="#copySelectedHistoryReport" text="Copy Markdown Report">
                 <tooltip>
                     <Tooltip text="Copy a Markdown report using the selected values policy." />
                 </tooltip>
             </Button>
-            <Button styleClass="ux-inline-3a31050b85" fx:id="exportRecipeBtn" onAction="#exportSelectedHistoryRecipe" text="Export JSON Recipe">
+            <Button styleClass="secondary-button" fx:id="exportRecipeBtn" onAction="#exportSelectedHistoryRecipe" text="Export JSON Recipe">
                 <tooltip>
                     <Tooltip text="Export the selected operation as a reusable JSON recipe." />
                 </tooltip>

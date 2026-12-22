@@ -25,6 +25,16 @@
   campos ya no corresponden al resultado, lo dice en lugar de explicar otra cosa. Los pasos
   con claves solo se ven con la visibilidad completa.
 - Los botones de la barra del último resultado ya siguen el idioma elegido.
+- **Una acción principal por página.** Los botones son de tres tipos (principal, secundario y
+  discreto), más el rojo para borrar, y todos miden lo mismo. El azul solo marca lo que hace
+  la página.
+- **Cuatro tamaños de letra** (12, 13, 15 y 18) en toda la aplicación; nada baja de 12. El
+  tamaño de los datos se sigue eligiendo en el menú Ver.
+- **El formato se elige una sola vez.** Los selectores de la barra superior aparecen solo en
+  las operaciones que los usan.
+- **El último resultado va debajo de la página**, no encima: ya no empuja el formulario ni
+  repite Copiar, Shelf y Ampliar cuando la página los tiene.
+- **Sin títulos repetidos.** Lo que ya dice la ruta no se vuelve a decir dentro de la página.
 - **Botón «Inicio»** en lo alto de la barra lateral.
 - **Clave MAC legible en el tema oscuro.** Su recuadro ya no se queda blanco.
 - **Inspector legible.** La ayuda se muestra sin marcas de Markdown ni nombres de clases;

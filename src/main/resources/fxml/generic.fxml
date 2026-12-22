@@ -20,8 +20,8 @@
                 <FlowPane prefWrapLength="900" styleClass="template-toolbar">
                     <Label text="Apply Template:" styleClass="form-label"/>
                     <ComboBox fx:id="hashTemplateCombo" prefWidth="360" promptText="Select a template..." styleClass="form-field"/>
-                    <Button text="Apply" fx:id="help_handleApplyHashTemplate" onAction="#handleApplyHashTemplate" styleClass="action-button-primary,ux-inline-401c00305b"/>
-                    <MenuButton fx:id="hashManageTemplateButton" text="Manage Template" styleClass="secondary-button,ux-inline-401c00305b">
+                    <Button text="Apply" fx:id="help_handleApplyHashTemplate" onAction="#handleApplyHashTemplate" styleClass="secondary-button"/>
+                    <MenuButton fx:id="hashManageTemplateButton" text="Manage Template" styleClass="secondary-button">
                         <items>
                             <MenuItem text="Save Current as Personal Template..." id="help_handleSaveHashTemplate" onAction="#handleSaveHashTemplate"/>
                             <MenuItem text="Export Selected Template..." id="help_handleExportHashTemplate" onAction="#handleExportHashTemplate"/>
@@ -29,7 +29,7 @@
                             <MenuItem text="Delete Selected Personal Template" id="help_handleDeleteHashTemplate" onAction="#handleDeleteHashTemplate"/>
                         </items>
                     </MenuButton>
-                    <Button text="Reset Defaults" fx:id="help_handleResetHashDefaults" onAction="#handleResetHashDefaults" styleClass="secondary-button,ux-inline-401c00305b"/>
+                    <Button text="Reset Defaults" fx:id="help_handleResetHashDefaults" onAction="#handleResetHashDefaults" styleClass="secondary-button"/>
                 </FlowPane>
                 </TitledPane>
 
@@ -48,7 +48,7 @@
                 <TextArea fx:id="hashOutputArea" prefRowCount="2" editable="false" wrapText="true" styleClass="result-area,monospace-field"/>
                 <HBox spacing="8" alignment="CENTER_LEFT">
                     <Button text="Calculate Hash" fx:id="help_handleCalculateHash" onAction="#handleCalculateHash"
-                            styleClass="action-button,primary-action" maxWidth="180"/>
+                            styleClass="primary-button" maxWidth="180"/>
                     <Label text="The result follows what you type. Calculate also saves it in the history." wrapText="true" styleClass="helper-text"/>
                 </HBox>
                 <ResultPanel fx:id="genericResultPanel" compact="true"/>
@@ -104,7 +104,7 @@
                 <Label text="JSON Lines (.jsonl) uses one JSON object per line; it is not a single JSON array/document." wrapText="true" styleClass="helper-text"/>
                 <FlowPane prefWrapLength="900" styleClass="responsive-action-bar" hgap="8" vgap="8">
                     <Button text="Load CSV / JSON Lines…" fx:id="help_handleBrowseBatchInput" onAction="#handleBrowseBatchInput" styleClass="secondary-button"/>
-                    <Button text="Run Batch" fx:id="help_handleRunBatch" onAction="#handleRunBatch" styleClass="action-button,primary-action"/>
+                    <Button text="Run Batch" fx:id="help_handleRunBatch" onAction="#handleRunBatch" styleClass="primary-button"/>
                     <Button text="Dry Run" fx:id="help_handleDryRunBatch" onAction="#handleDryRunBatch" styleClass="secondary-button"/>
                     <Button text="Cancel" fx:id="help_handleCancelBatch" onAction="#handleCancelBatch" styleClass="secondary-button"/>
                     <Button text="Reset" fx:id="help_handleResetBatch" onAction="#handleResetBatch" styleClass="secondary-button"/>
@@ -128,19 +128,19 @@
                     <Label text="Source:" GridPane.columnIndex="0" GridPane.rowIndex="0" styleClass="form-label"/>
                     <HBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="0" HBox.hgrow="ALWAYS">
                         <TextField fx:id="fileInputPathField" promptText="Input File Path" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                        <Button styleClass="ux-inline-7023c1077f" text="..." accessibleText="Choose input file" fx:id="help_handleBrowseInputFile" onAction="#handleBrowseInputFile"/>
+                        <Button styleClass="secondary-button" text="..." accessibleText="Choose input file" fx:id="help_handleBrowseInputFile" onAction="#handleBrowseInputFile"/>
                     </HBox>
 
                     <Label text="Target:" GridPane.columnIndex="0" GridPane.rowIndex="1" styleClass="form-label"/>
                     <HBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="1" HBox.hgrow="ALWAYS">
                         <TextField fx:id="fileOutputPathField" promptText="Output File Path" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                        <Button styleClass="ux-inline-7023c1077f" text="..." accessibleText="Choose output file" fx:id="help_handleBrowseOutputFile" onAction="#handleBrowseOutputFile"/>
+                        <Button styleClass="secondary-button" text="..." accessibleText="Choose output file" fx:id="help_handleBrowseOutputFile" onAction="#handleBrowseOutputFile"/>
                     </HBox>
 
                     <Label text="Compare:" GridPane.columnIndex="0" GridPane.rowIndex="2" styleClass="form-label"/>
                     <HBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="2" HBox.hgrow="ALWAYS">
                         <TextField fx:id="fileComparePathField" promptText="Second File Path" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                        <Button styleClass="ux-inline-7023c1077f" text="..." accessibleText="Choose comparison file" fx:id="help_handleBrowseCompareFile" onAction="#handleBrowseCompareFile"/>
+                        <Button styleClass="secondary-button" text="..." accessibleText="Choose comparison file" fx:id="help_handleBrowseCompareFile" onAction="#handleBrowseCompareFile"/>
                     </HBox>
 
                     <Label text="Format:" GridPane.columnIndex="0" GridPane.rowIndex="3" styleClass="form-label"/>
@@ -157,7 +157,7 @@
 
                 <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
                     <Button text="Convert File" fx:id="help_handleConvertFile" onAction="#handleConvertFile"
-                            maxWidth="180" styleClass="action-button,primary-action"/>
+                            maxWidth="180" styleClass="primary-button"/>
                     <Button text="Compare Files (streaming)" fx:id="help_handleCompareFiles" onAction="#handleCompareFiles"
                             maxWidth="180" styleClass="secondary-button" minWidth="-Infinity"/>
                     <Button text="Hash File SHA-256 (streaming)" minWidth="-Infinity" fx:id="help_handleHashFileStreaming" onAction="#handleHashFileStreaming"
@@ -178,8 +178,8 @@
                 <FlowPane prefWrapLength="900" styleClass="template-toolbar">
                      <Label text="Apply Template:" styleClass="form-label"/>
                      <ComboBox fx:id="manualTemplateCombo" prefWidth="360" promptText="Select a template..." styleClass="form-field"/>
-                     <Button text="Apply" fx:id="help_handleApplyManualTemplate" onAction="#handleApplyManualTemplate" styleClass="action-button-primary,ux-inline-401c00305b"/>
-                     <MenuButton fx:id="manualManageTemplateButton" text="Manage Template" styleClass="secondary-button,ux-inline-401c00305b">
+                     <Button text="Apply" fx:id="help_handleApplyManualTemplate" onAction="#handleApplyManualTemplate" styleClass="secondary-button"/>
+                     <MenuButton fx:id="manualManageTemplateButton" text="Manage Template" styleClass="secondary-button">
                          <items>
                              <MenuItem text="Save Current as Personal Template..." id="help_handleSaveManualTemplate" onAction="#handleSaveManualTemplate"/>
                              <MenuItem text="Export Selected Template..." id="help_handleExportManualTemplate" onAction="#handleExportManualTemplate"/>
@@ -187,7 +187,7 @@
                              <MenuItem text="Delete Selected Personal Template" id="help_handleDeleteManualTemplate" onAction="#handleDeleteManualTemplate"/>
                          </items>
                      </MenuButton>
-                     <Button text="Reset Defaults" fx:id="help_handleResetManualDefaults" onAction="#handleResetManualDefaults" styleClass="secondary-button,ux-inline-401c00305b"/>
+                     <Button text="Reset Defaults" fx:id="help_handleResetManualDefaults" onAction="#handleResetManualDefaults" styleClass="secondary-button"/>
                  </FlowPane>
                 </TitledPane>
 
@@ -213,7 +213,7 @@
                  <TextArea fx:id="manualOutputArea" prefRowCount="3" editable="false" wrapText="true" styleClass="result-area,monospace-field"/>
                  <HBox spacing="8" alignment="CENTER_LEFT">
                      <Button text="Convert Data" fx:id="help_handleManualConvert" onAction="#handleManualConvert"
-                             maxWidth="180" styleClass="action-button,primary-action"/>
+                             maxWidth="180" styleClass="primary-button"/>
                      <Label text="The result follows what you type. Convert also saves it in the history." wrapText="true" styleClass="helper-text"/>
                  </HBox>
                  <Label text="Other conversions" styleClass="page-section-title"/>
@@ -263,8 +263,8 @@
                 <HBox spacing="8" alignment="CENTER_LEFT">
                     <Label text="Generate random UUID (v4):" styleClass="form-label" minWidth="-Infinity"/>
                     <TextField fx:id="uuidOutputField" editable="false" styleClass="monospace-field,form-field" prefWidth="350"/>
-                    <Button text="Generate UUID" fx:id="help_handleGenerateUUID" onAction="#handleGenerateUUID"
-                            maxWidth="180" styleClass="action-button,primary-action"/>
+                    <Button text="Generate UUID" minWidth="-Infinity" fx:id="help_handleGenerateUUID" onAction="#handleGenerateUUID"
+                            maxWidth="180" styleClass="primary-button"/>
                     <Button text="Copy UUID" minWidth="-Infinity" fx:id="help_handleCopyUUID" onAction="#handleCopyUUID" styleClass="secondary-button"/>
                 </HBox>
             </VBox>
@@ -288,7 +288,7 @@
                 </GridPane>
 
                 <Button text="Generate Random" fx:id="help_handleGenerateRandom" onAction="#handleGenerateRandom"
-                        styleClass="action-button,primary-action" maxWidth="180"/>
+                        styleClass="primary-button" maxWidth="180"/>
 
                 <Label text="Output:" styleClass="form-label"/>
                 <TextArea fx:id="randomOutputArea" prefRowCount="3" editable="false" wrapText="true" styleClass="result-area,monospace-field"/>
@@ -310,7 +310,7 @@
 
                 <HBox spacing="8">
                     <Button text="Calculate" fx:id="help_handleCalculateCheckDigit" onAction="#handleCalculateCheckDigit"
-                            styleClass="action-button,primary-action"/>
+                            styleClass="primary-button"/>
                     <Button text="Validate" fx:id="help_handleValidateCheckDigit" onAction="#handleValidateCheckDigit"
                             styleClass="secondary-button"/>
                 </HBox>
@@ -343,7 +343,7 @@
                 </GridPane>
 
                 <Button text="Calculate" fx:id="help_handleModularCalculate" onAction="#handleModularCalculate"
-                        maxWidth="180" styleClass="action-button,primary-action"/>
+                        maxWidth="180" styleClass="primary-button"/>
 
                 <Label text="Result:" styleClass="form-label"/>
                 <TextArea fx:id="modResultArea" prefRowCount="2" editable="false"

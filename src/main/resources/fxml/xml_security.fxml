@@ -4,7 +4,7 @@
 <?import javafx.scene.layout.*?>
 
 <VBox fx:id="xmlSecurityContainer" managed="false" visible="false" spacing="14" styleClass="content-container-vbox,xml-module" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cryptocarver.ui.XMLSignatureController">
-    <HBox alignment="CENTER_RIGHT">
+    <HBox spacing="8" alignment="CENTER_RIGHT">
         <Button id="help_handleClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
         <Button id="help_handleReset" text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
     </HBox>
@@ -21,7 +21,7 @@
                         <Label text="XML File to Sign:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <HBox spacing="8" GridPane.rowIndex="0" GridPane.columnIndex="1">
                             <TextField fx:id="xmlSignInputPathField" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                            <Button id="help_handleBrowseXMLSignInput" styleClass="ux-inline-7023c1077f" text="..." accessibleText="Choose XML to sign" onAction="#handleBrowseXMLSignInput"/>
+                            <Button id="help_handleBrowseXMLSignInput" styleClass="secondary-button" text="..." accessibleText="Choose XML to sign" onAction="#handleBrowseXMLSignInput"/>
                         </HBox>
 
                         <Label text="Signature Source:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
@@ -43,7 +43,7 @@
                             <Label fx:id="xmlSignKeyPathLabel" text="PKCS#12 / JKS / PEM KeyStore:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <HBox spacing="8" GridPane.rowIndex="0" GridPane.columnIndex="1">
                                 <TextField fx:id="xmlSignKeyPathField" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                                <Button id="help_handleBrowseXMLKey" styleClass="ux-inline-7023c1077f" text="..." accessibleText="Choose XML signing key" onAction="#handleBrowseXMLKey"/>
+                                <Button id="help_handleBrowseXMLKey" styleClass="secondary-button" text="..." accessibleText="Choose XML signing key" onAction="#handleBrowseXMLKey"/>
                             </HBox>
 
                             <Label fx:id="xmlSignKeyPasswordLabel" text="KeyStore Password:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
@@ -105,7 +105,7 @@
                         </HBox>
                     </GridPane>
 
-                    <Button id="help_handleSignXML" text="Sign XML" onAction="#handleSignXML" styleClass="action-button,primary-action" maxWidth="180"/>
+                    <Button id="help_handleSignXML" text="Sign XML" onAction="#handleSignXML" styleClass="primary-button" maxWidth="180"/>
 
                     <Label text="Signed XML Output:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                     <TextArea fx:id="xmlSignOutputArea" prefHeight="200" styleClass="result-area,monospace-field"/>
@@ -119,7 +119,7 @@
                     <TextArea fx:id="xmlInspectInputArea" prefHeight="180" styleClass="monospace-field"/>
                     <HBox spacing="8">
                         <Button id="help_handleBrowseXMLInspectorInput" text="Open XML..." onAction="#handleBrowseXMLInspectorInput" styleClass="secondary-button"/>
-                        <Button id="help_handleInspectSignedXML" text="Inspect Signed XML" onAction="#handleInspectSignedXML" styleClass="action-button,primary-action"/>
+                        <Button id="help_handleInspectSignedXML" text="Inspect Signed XML" onAction="#handleInspectSignedXML" styleClass="primary-button"/>
                     </HBox>
                     <Label text="Signature structure report:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                     <TextArea fx:id="xmlInspectReportArea" prefHeight="280" editable="false" styleClass="result-area,monospace-field"/>
@@ -136,7 +136,7 @@
                         <Label text="File to timestamp:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <HBox spacing="8" GridPane.rowIndex="0" GridPane.columnIndex="1">
                             <TextField fx:id="xmlTimestampFileField" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                            <Button id="help_handleBrowseTimestampFile" styleClass="ux-inline-7023c1077f" text="Open..." onAction="#handleBrowseTimestampFile"/>
+                            <Button id="help_handleBrowseTimestampFile" styleClass="secondary-button" text="Open..." onAction="#handleBrowseTimestampFile"/>
                         </HBox>
 
                         <Label text="Imprint hash:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
@@ -147,7 +147,7 @@
                     </GridPane>
 
                     <HBox spacing="8">
-                        <Button id="help_handleRequestTimestamp" text="Request Timestamp" onAction="#handleRequestTimestamp" styleClass="action-button,primary-action"/>
+                        <Button id="help_handleRequestTimestamp" text="Request Timestamp" onAction="#handleRequestTimestamp" styleClass="primary-button"/>
                         <Button id="help_handleSaveTimestampToken" text="Save Token..." onAction="#handleSaveTimestampToken" styleClass="secondary-button"/>
                     </HBox>
 
@@ -161,20 +161,20 @@
                         <Label text="Saved token to inspect (opt):" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <HBox spacing="8" GridPane.rowIndex="0" GridPane.columnIndex="1">
                             <TextField fx:id="xmlTimestampTokenField" promptText="Path to .tsq/.tst" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                            <Button id="help_handleBrowseTimestampToken" styleClass="ux-inline-7023c1077f" text="Open..." onAction="#handleBrowseTimestampToken"/>
+                            <Button id="help_handleBrowseTimestampToken" styleClass="secondary-button" text="Open..." onAction="#handleBrowseTimestampToken"/>
                         </HBox>
 
                         <Label text="TrustStore (optional):" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <HBox spacing="8" GridPane.rowIndex="1" GridPane.columnIndex="1">
                             <TextField fx:id="xmlTimestampTrustStoreField" promptText="Truststore path" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                            <Button id="help_handleBrowseTimestampTrustStore" styleClass="ux-inline-7023c1077f" text="..." accessibleText="Choose timestamp trust store" onAction="#handleBrowseTimestampTrustStore"/>
+                            <Button id="help_handleBrowseTimestampTrustStore" styleClass="secondary-button" text="..." accessibleText="Choose timestamp trust store" onAction="#handleBrowseTimestampTrustStore"/>
                             <PasswordField fx:id="xmlTimestampTrustStorePasswordField" promptText="Password" styleClass="form-field"/>
                         </HBox>
                     </GridPane>
 
                     <HBox spacing="8">
                         <Button id="help_handleInspectTimestampToken" text="Inspect Token" onAction="#handleInspectTimestampToken" styleClass="secondary-button"/>
-                        <Button id="help_handleValidateTimestampToken" text="Validate Token" onAction="#handleValidateTimestampToken" styleClass="action-button,primary-action"/>
+                        <Button id="help_handleValidateTimestampToken" text="Validate Token" onAction="#handleValidateTimestampToken" styleClass="secondary-button"/>
                     </HBox>
                     <Label text="RFC 3161 token report:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                     <TextArea fx:id="xmlTimestampReportArea" prefHeight="220" editable="false" styleClass="result-area,monospace-field"/>
@@ -201,14 +201,14 @@
                         <Label text="TrustStore Path:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <HBox spacing="8" GridPane.rowIndex="1" GridPane.columnIndex="1">
                             <TextField fx:id="xmlVerifyTrustStorePathField" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                            <Button id="help_handleBrowseXMLTrustStore" styleClass="ux-inline-7023c1077f" text="..." accessibleText="Choose XML trust store" onAction="#handleBrowseXMLTrustStore"/>
+                            <Button id="help_handleBrowseXMLTrustStore" styleClass="secondary-button" text="..." accessibleText="Choose XML trust store" onAction="#handleBrowseXMLTrustStore"/>
                         </HBox>
 
                         <Label text="TrustStore Password:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <PasswordField fx:id="xmlVerifyTrustStorePasswordField" promptText="TrustStore password" GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="form-field"/>
                     </GridPane>
 
-                    <Button id="help_handleVerifyXML" text="Verify XML" onAction="#handleVerifyXML" styleClass="action-button,primary-action" maxWidth="180"/>
+                    <Button id="help_handleVerifyXML" text="Verify XML" onAction="#handleVerifyXML" styleClass="primary-button" maxWidth="180"/>
 
                     <Label text="Verification Report:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                     <TextArea fx:id="xmlVerifyReportArea" prefHeight="150" editable="false" styleClass="result-area,monospace-field"/>

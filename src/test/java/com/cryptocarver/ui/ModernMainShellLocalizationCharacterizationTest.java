@@ -237,13 +237,13 @@ class ModernMainShellLocalizationCharacterizationTest {
           controller.navigateToModule("Symmetric Ciphers");
         });
     assertEquals(
-        "Data Encryption & Decryption",
-        findText(cipherHost.get().root(), "Data Encryption & Decryption"));
+        "Output result",
+        findText(cipherHost.get().root(), "Output result"));
 
     runFx(() -> I18nService.getInstance().setPreference(LanguagePreference.ES));
     assertEquals(
-        "Cifrado y descifrado de datos",
-        findText(cipherHost.get().root(), "Cifrado y descifrado de datos"));
+        "Resultado de salida",
+        findText(cipherHost.get().root(), "Resultado de salida"));
     AtomicReference<AuthenticationController> authenticationController = new AtomicReference<>();
     runFx(
         () -> {

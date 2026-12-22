@@ -6,10 +6,6 @@
 <VBox fx:id="paymentsContainer" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.cryptocarver.ui.PaymentsController"
       managed="false" visible="false" spacing="14" styleClass="content-container-vbox,payments-module">
-    <VBox spacing="4" styleClass="page-header">
-        <Label text="Payments &amp; PIN" styleClass="content-title-label,page-title"/>
-        <Label text="Generate and verify payment credentials and PIN blocks using the selected payment standard." styleClass="helper-text,page-description" wrapText="true"/>
-    </VBox>
     <HBox spacing="8" styleClass="page-actions" alignment="CENTER_RIGHT">
         <Button id="help_handleClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
         <Button id="help_handleReset" text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
@@ -43,7 +39,7 @@
                         <TextField fx:id="atcField" promptText="e.g. 0001 (for dCVV)" GridPane.rowIndex="5" GridPane.columnIndex="1" styleClass="form-field" maxWidth="Infinity"/>
                     </GridPane>
                     <HBox spacing="8">
-                        <Button id="help_handleGenerateCvv" text="Generate CVV" onAction="#handleGenerateCvv" styleClass="action-button,primary-action"/>
+                        <Button id="help_handleGenerateCvv" text="Generate CVV" onAction="#handleGenerateCvv" styleClass="primary-button"/>
                         <Button id="help_handleVerifyCvv" text="Verify CVV" onAction="#handleVerifyCvv" styleClass="secondary-button"/>
                     </HBox>
                     <TextArea fx:id="cvvResultArea" prefHeight="100" editable="false" wrapText="true" promptText="Result will appear here..." styleClass="result-area,monospace-field"/>
@@ -66,7 +62,7 @@
                         <ComboBox fx:id="pinBlockFormatCombo" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
                         <Label fx:id="pinBlockPaddingLabel" text="Padding:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
                         <ComboBox fx:id="pinBlockPaddingCombo" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
-                        <Button fx:id="encodePinBlockButton" text="Encode PIN Block" onAction="#handleEncodePinBlock" styleClass="action-button,primary-action" maxWidth="180" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+                        <Button fx:id="encodePinBlockButton" text="Encode PIN Block" onAction="#handleEncodePinBlock" styleClass="primary-button" maxWidth="180" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
 
                         <Separator GridPane.columnIndex="0" GridPane.rowIndex="6" GridPane.columnSpan="2"/>
 
@@ -77,7 +73,7 @@
                         <TextField fx:id="panFieldDecode" promptText="13-19 digits" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="9"/>
                         <Label text="Format:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="10"/>
                         <ComboBox fx:id="pinBlockFormatDecodeCombo" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="10"/>
-                        <Button fx:id="decodePinBlockButton" text="Decode PIN Block" onAction="#handleDecodePinBlock" styleClass="action-button,primary-action" maxWidth="180" GridPane.columnIndex="1" GridPane.rowIndex="11"/>
+                        <Button fx:id="decodePinBlockButton" text="Decode PIN Block" onAction="#handleDecodePinBlock" styleClass="secondary-button" maxWidth="180" GridPane.columnIndex="1" GridPane.rowIndex="11"/>
                     </GridPane>
                     <TextArea fx:id="pinBlockResultArea" prefHeight="80" editable="false" wrapText="true" managed="false" visible="false" styleClass="result-area,monospace-field"/>
                 </VBox>
@@ -103,7 +99,7 @@
                         <TextField fx:id="encPanFieldEncode" promptText="13-19 digits" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
                         <Label text="Encryption Key (Hex):" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
                         <TextField fx:id="encPinBlockKeyField" promptText="16/32/48 hex (TDES)" styleClass="monospace-field,form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
-                        <Button fx:id="encodeEncryptedPinBlockButton" text="Encode" onAction="#handleEncodeEncryptedPinBlock" styleClass="action-button,primary-action" maxWidth="150" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                        <Button fx:id="encodeEncryptedPinBlockButton" text="Encode" onAction="#handleEncodeEncryptedPinBlock" styleClass="primary-button" maxWidth="150" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
 
                         <Separator GridPane.columnIndex="0" GridPane.rowIndex="5" GridPane.columnSpan="2"/>
 
@@ -114,7 +110,7 @@
                         <TextField fx:id="encPanFieldDecode" promptText="13-19 digits" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="8"/>
                         <Label text="Decryption Key (Hex):" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="9"/>
                         <TextField fx:id="encPinBlockKeyFieldDecode" promptText="16/32/48 hex (TDES)" styleClass="monospace-field,form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="9"/>
-                        <Button fx:id="decodeEncryptedPinBlockButton" text="Decode" onAction="#handleDecodeEncryptedPinBlock" styleClass="action-button,primary-action" maxWidth="150" GridPane.columnIndex="1" GridPane.rowIndex="10"/>
+                        <Button fx:id="decodeEncryptedPinBlockButton" text="Decode" onAction="#handleDecodeEncryptedPinBlock" styleClass="secondary-button" maxWidth="150" GridPane.columnIndex="1" GridPane.rowIndex="10"/>
                     </GridPane>
                     <TextArea fx:id="encResultArea" prefHeight="80" editable="false" wrapText="true" managed="false" visible="false" styleClass="result-area,monospace-field"/>
                 </VBox>
@@ -144,14 +140,14 @@
                             <Label text="Pad Char:" styleClass="form-label"/><TextField fx:id="ibm3624PadField" text="F" styleClass="form-field" prefWidth="50"/>
                         </HBox>
 
-                        <Button id="help_handleGenerateIbm3624Pin" text="Generate PIN" onAction="#handleGenerateIbm3624Pin" styleClass="action-button,primary-action" maxWidth="150" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
+                        <Button id="help_handleGenerateIbm3624Pin" text="Generate PIN" onAction="#handleGenerateIbm3624Pin" styleClass="primary-button" maxWidth="150" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
 
                         <Separator GridPane.columnIndex="0" GridPane.rowIndex="8" GridPane.columnSpan="2"/>
 
                         <Label text="Verify PIN" styleClass="form-label,ux-inline-689e8d50bc" GridPane.columnIndex="0" GridPane.rowIndex="9" GridPane.columnSpan="2"/>
                         <Label text="PIN to Verify:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="10"/>
                         <TextField fx:id="ibm3624PinVerifyField" promptText="4-12 digits" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="10"/>
-                        <Button id="help_handleVerifyIbm3624Pin" text="Verify PIN" onAction="#handleVerifyIbm3624Pin" styleClass="action-button,primary-action" maxWidth="150" GridPane.columnIndex="1" GridPane.rowIndex="11"/>
+                        <Button id="help_handleVerifyIbm3624Pin" text="Verify PIN" onAction="#handleVerifyIbm3624Pin" styleClass="secondary-button" maxWidth="150" GridPane.columnIndex="1" GridPane.rowIndex="11"/>
                     </GridPane>
                     <TextArea fx:id="ibm3624ResultArea" prefHeight="100" editable="false" wrapText="true" managed="false" visible="false" styleClass="result-area,monospace-field"/>
                 </VBox>
@@ -179,7 +175,7 @@
                             <Label text="Length:" styleClass="form-label"/><TextField fx:id="genOffsetLengthField" text="16" styleClass="form-field" prefWidth="50"/>
                             <Label text="Pad Char:" styleClass="form-label"/><TextField fx:id="genOffsetPadField" text="F" styleClass="form-field" prefWidth="50"/>
                         </HBox>
-                        <Button id="help_handleGenerateOffsetUtility" text="Generate Offset" onAction="#handleGenerateOffsetUtility" styleClass="action-button,primary-action" maxWidth="150" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
+                        <Button id="help_handleGenerateOffsetUtility" text="Generate Offset" onAction="#handleGenerateOffsetUtility" styleClass="primary-button" maxWidth="150" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
                         <TextArea fx:id="genOffsetResultArea" prefHeight="60" editable="false" wrapText="true" managed="false" visible="false" styleClass="result-area,monospace-field" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
 
                         <Separator GridPane.columnIndex="0" GridPane.rowIndex="8" GridPane.columnSpan="2"/>
@@ -193,7 +189,7 @@
                         <TextField fx:id="genPvvPinField" promptText="4 digits" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="12"/>
                         <Label text="PVK Index:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="13"/>
                         <TextField fx:id="genPvvKeyIndexField" promptText="0-9 (Optional)" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="13"/>
-                        <Button id="help_handleGeneratePVVUtility" text="Generate PVV" onAction="#handleGeneratePVVUtility" styleClass="action-button,primary-action" maxWidth="150" GridPane.columnIndex="1" GridPane.rowIndex="14"/>
+                        <Button id="help_handleGeneratePVVUtility" text="Generate PVV" onAction="#handleGeneratePVVUtility" styleClass="secondary-button" maxWidth="150" GridPane.columnIndex="1" GridPane.rowIndex="14"/>
                         <TextArea fx:id="genPvvResultArea" prefHeight="60" editable="false" wrapText="true" managed="false" visible="false" styleClass="result-area,monospace-field" GridPane.columnIndex="1" GridPane.rowIndex="15"/>
 
                         <Separator GridPane.columnIndex="0" GridPane.rowIndex="16" GridPane.columnSpan="2"/>
@@ -207,7 +203,7 @@
                         <TextField fx:id="derivePvvTargetPvvField" promptText="4 digits" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="20"/>
                         <Label text="PVK Index:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="21"/>
                         <TextField fx:id="derivePvvKeyIndexField" promptText="0-9 (Optional)" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="21"/>
-                        <Button id="help_handleDerivePinFromPvvUtility" text="Find PIN" onAction="#handleDerivePinFromPvvUtility" styleClass="action-button,primary-action" maxWidth="150" GridPane.columnIndex="1" GridPane.rowIndex="22"/>
+                        <Button id="help_handleDerivePinFromPvvUtility" text="Find PIN" onAction="#handleDerivePinFromPvvUtility" styleClass="secondary-button" maxWidth="150" GridPane.columnIndex="1" GridPane.rowIndex="22"/>
                         <TextArea fx:id="derivePvvResultArea" prefHeight="60" editable="false" wrapText="true" managed="false" visible="false" styleClass="result-area,monospace-field" GridPane.columnIndex="1" GridPane.rowIndex="23"/>
                     </GridPane>
                 </VBox>
@@ -236,7 +232,7 @@
                         <ComboBox fx:id="dukptAesUsageCombo" prefWidth="205" styleClass="form-field"/>
                         <ComboBox fx:id="dukptAesKeyTypeCombo" prefWidth="100" styleClass="form-field"/>
                     </HBox>
-                    <Button id="help_handleInspectDukpt" text="Inspect KSN / Derive Key" onAction="#handleInspectDukpt" styleClass="action-button,primary-action" maxWidth="-Infinity" minWidth="-Infinity"/>
+                    <Button id="help_handleInspectDukpt" text="Inspect KSN / Derive Key" onAction="#handleInspectDukpt" styleClass="primary-button" maxWidth="-Infinity" minWidth="-Infinity"/>
 
                     <VBox fx:id="dukptAesPinBox" spacing="12" styleClass="module-pane-content">
                         <Separator/>
@@ -244,7 +240,7 @@
                         <TextField fx:id="dukptAesPinBlockField" promptText="04124389999AAAABAAAAAAAAAAAAAAAA" styleClass="monospace-field,form-field" maxWidth="Infinity"/>
                         <HBox spacing="8" alignment="CENTER_LEFT">
                             <ComboBox fx:id="dukptAesPinOperationCombo" prefWidth="205" styleClass="form-field"/>
-                            <Button id="help_handleAesDukptPinBlock" text="Process AES PIN block" onAction="#handleAesDukptPinBlock" styleClass="action-button,primary-action"/>
+                            <Button id="help_handleAesDukptPinBlock" text="Process AES PIN block" onAction="#handleAesDukptPinBlock" styleClass="primary-button"/>
                         </HBox>
                     </VBox>
                     <TextArea fx:id="dukptResultArea" prefHeight="230" editable="false" wrapText="true" styleClass="result-area,monospace-field"/>
@@ -272,7 +268,7 @@
                         <Label text="Message trailer (optional):" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label"/>
                         <TextField fx:id="hsmHostTrailerField" maxWidth="Infinity"
                                    GridPane.rowIndex="3" GridPane.columnIndex="1" styleClass="monospace-field,form-field"/>
-                        <Label text="Header length for analysis:" GridPane.rowIndex="4" GridPane.columnIndex="0" styleClass="form-label"/>
+                        <Label text="Header length for analysis:" wrapText="true" GridPane.rowIndex="4" GridPane.columnIndex="0" styleClass="form-label"/>
                         <TextField fx:id="hsmHostHeaderLengthField" text="4" maxWidth="Infinity"
                                    GridPane.rowIndex="4" GridPane.columnIndex="1" styleClass="monospace-field,form-field"/>
                     </GridPane>
@@ -281,7 +277,7 @@
                     <TextArea fx:id="hsmHostCapturedFrameArea" prefHeight="90" wrapText="true"
                               promptText="0000ND007B44AC1DDEE2A94B0007-E000" styleClass="monospace-field"/>
                     <FlowPane hgap="10" vgap="8" alignment="CENTER_LEFT" styleClass="responsive-action-bar">
-                        <Button id="help_handleHsmHostCompose" text="Compose Command" onAction="#handleHsmHostCompose" styleClass="action-button,primary-action"/>
+                        <Button id="help_handleHsmHostCompose" text="Compose Command" onAction="#handleHsmHostCompose" styleClass="primary-button"/>
                         <Button id="help_handleHsmHostAnalyzeCommand" text="Analyze Command" onAction="#handleHsmHostAnalyzeCommand" styleClass="secondary-button"/>
                         <Button id="help_handleHsmHostAnalyzeResponse" text="Analyze Response" onAction="#handleHsmHostAnalyzeResponse" styleClass="secondary-button"/>
                         <Button id="help_handleHsmHostLoadExample" text="Load NC Example" onAction="#handleHsmHostLoadExample" styleClass="secondary-button"/>
@@ -310,7 +306,7 @@
                     <Label text="Message, or build definition (MTI then one field=value per line):" styleClass="form-label"/>
                     <TextArea fx:id="iso8583MessageArea" prefRowCount="5" wrapText="true" styleClass="result-area,monospace-field" promptText="0200&#10;3=000000&#10;11=123456"/>
                     <FlowPane hgap="8" vgap="8" styleClass="responsive-action-bar">
-                        <Button id="help_handleParseIso8583" text="Parse message" onAction="#handleParseIso8583" styleClass="action-button,primary-action"/>
+                        <Button id="help_handleParseIso8583" text="Parse message" onAction="#handleParseIso8583" styleClass="primary-button"/>
                         <Button id="help_handleBuildIso8583" text="Build message" onAction="#handleBuildIso8583" styleClass="secondary-button"/>
                     </FlowPane>
                     <Label text="Report:" styleClass="form-label"/>
