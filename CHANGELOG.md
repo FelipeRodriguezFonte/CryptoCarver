@@ -1,5 +1,21 @@
 # Pendiente de publicación — evolución posterior a 2.4.0
 
+### Interfaz
+
+- **Una operación por página.** Los módulos ya no muestran las cabeceras plegadas de las
+  demás operaciones. Las tareas que el árbol no lista una a una (JWT, JWE, JWK, COSE,
+  Wallet, cálculos EMV, benchmark PQC, perfiles PKCS#11) tienen pestañas.
+- **Hash y conversión en vivo.** El resultado sigue a lo que se escribe, con el número de
+  bytes o el motivo por el que aún no es válido junto al campo. Al historial solo entra
+  lo que se calcula con el botón.
+- **Inspector legible.** La ayuda se muestra sin marcas de Markdown ni nombres de clases;
+  el registro de sesión y los consejos aparecen cuando tienen contenido.
+- **Controles compartidos donde se usan.** La longitud de KCV, la entrada y salida de
+  Cifrado y las acciones de resultado de Pagos solo aparecen en las páginas que las usan.
+  La ruta de EMV TLV y ODA muestra su propio nombre.
+- **Compilación de prueba independiente.** `PACKAGE_PROFILE=ux ./package_macos.sh` crea
+  otra aplicación con sus propios datos.
+
 ### Añadido
 
 - **Comparador de inventarios ICSF / CCA (antes / después).** El lote guarda una

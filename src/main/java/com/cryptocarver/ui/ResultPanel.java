@@ -5,6 +5,9 @@ import com.cryptocarver.model.OperationResult;
 import com.cryptocarver.model.SecretVisibilityProfile;
 import com.cryptocarver.service.I18nService;
 import javafx.application.Platform;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.css.PseudoClass;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -32,6 +35,10 @@ import java.util.function.Consumer;
 public final class ResultPanel extends VBox {
     public enum Status { SUCCESS, ERROR, WARNING, EMPTY }
 
+    private static final PseudoClass COMPACT = PseudoClass.getPseudoClass("compact");
+
+    /** Only the actions, for a page that already shows the value in its own output field. */
+    private final BooleanProperty compact = new SimpleBooleanProperty(this, "compact");
     private final Label statusLabel = new Label();
     private final Label operationLabel = new Label();
     private final Label metricsLabel = new Label();
@@ -100,6 +107,14 @@ public final class ResultPanel extends VBox {
         actions.getChildren().addAll(copyButton, shelfButton, expandButton, saveButton, chainButton);
 
         getChildren().addAll(header, new Separator(), outputs, actions, copiedLabel);
+        compact.addListener((observable, previous, only) -> {
+            for (Node part : getChildren()) {
+                if (part == actions || part == copiedLabel) continue;
+                part.setVisible(!only);
+                part.setManaged(!only);
+            }
+            pseudoClassStateChanged(COMPACT, only);
+        });
 
         localeListener = locale -> {
             if (Platform.isFxApplicationThread()) {
@@ -137,6 +152,10 @@ public final class ResultPanel extends VBox {
         formatSelector.setVisible(visible);
         formatSelector.setManaged(visible);
     }
+
+    public BooleanProperty compactProperty() { return compact; }
+    public boolean isCompact() { return compact.get(); }
+    public void setCompact(boolean value) { compact.set(value); }
 
     private static Button action(Runnable handler) {
         Button button = new Button();

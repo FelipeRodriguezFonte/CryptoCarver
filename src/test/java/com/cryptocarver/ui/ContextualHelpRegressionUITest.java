@@ -953,7 +953,7 @@ class ContextualHelpRegressionUITest {
 
     private static void assertContainsReference(VBox content, Locale locale) {
         String reference = new LocalHelpService().readReference("cipher.symmetric", locale).orElseThrow().strip();
-        assertContainsLabel(content, reference);
+        for (javafx.scene.Node block : HelpMarkdown.render(reference)) assertContainsLabel(content, ((Label) block).getText());
     }
 
     private static void fireKey(Button button, KeyCode code, boolean pressed) {

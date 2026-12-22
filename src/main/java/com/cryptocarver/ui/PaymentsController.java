@@ -185,6 +185,9 @@ public class PaymentsController {
                             : report -> chain(pinBlocks().encryptedBlock(), encPinBlockFieldDecode));
             bindResult(paymentsResultPanel, ibm3624ResultArea, "IBM 3624 PIN", null);
         }
+        OperationPages.install(paymentsAccordion);
+        paymentsAccordion.expandedPaneProperty().addListener((obs, previous, open) -> showResultActionsOnTheirPage());
+        showResultActionsOnTheirPage();
     }
 
     void setPinBlockHelpActionTracker(java.util.function.Consumer<String> tracker) {
@@ -277,13 +280,29 @@ public class PaymentsController {
      * <p>{@code chainTarget} is where "use as input" should put the value while this operation's
      * result is the one shown; a null one hides the action rather than leaving it inert.
      */
-    private static void bindResult(ResultPanel panel, TextArea area, String operation,
-                                   java.util.function.Consumer<String> chainTarget) {
+    private void bindResult(ResultPanel panel, TextArea area, String operation,
+                            java.util.function.Consumer<String> chainTarget) {
         if (panel == null || area == null) return;
         area.textProperty().addListener((obs, oldValue, value) -> {
             panel.showText(operation, value);
             panel.setChainHandler(chainTarget);
+            resultShown = area;
+            showResultActionsOnTheirPage();
         });
+    }
+
+    /** The field whose value the shared result actions act on. */
+    private TextArea resultShown;
+
+    /** The actions follow their result: on another page they would act on a value nobody sees. */
+    private void showResultActionsOnTheirPage() {
+        TitledPane open = paymentsAccordion.getExpandedPane();
+        boolean here = false;
+        if (resultShown != null && !resultShown.getText().isBlank()) {
+            for (javafx.scene.Node node = resultShown; node != null && !here; node = node.getParent()) here = node == open;
+        }
+        paymentsResultPanel.setVisible(here);
+        paymentsResultPanel.setManaged(here);
     }
 
     private PinBlockCoordinator pinBlocks;

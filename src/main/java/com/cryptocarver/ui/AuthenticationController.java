@@ -112,6 +112,7 @@ public class AuthenticationController {
                 authResultPanel.setChainHandler(authInputArea::setText);
             }
         }
+        OperationPages.install(authenticationRoot);
     }
 
     private void initBadges() {

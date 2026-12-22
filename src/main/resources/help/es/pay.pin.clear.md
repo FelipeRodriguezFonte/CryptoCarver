@@ -39,8 +39,4 @@ Casos negativos: `12A4` no es un PIN decimal; PAN vacío se rechaza para ISO-0; 
 
 ## Fuentes
 
-- `PinBlockFormat.displayNames()`, `usesPan()`, `paddingOptions()` y `defaultPadding()`.
-- `PinBlockCoordinator`: entrada, selectores independientes y validaciones actuales de UI.
-- `PaymentOperations`: codificadores/decodificadores reales y construcción de campos PAN.
-- `PinBlockCharacterizationUITest`, `PaymentOperationsLegacyPinBlockTest` y `LegacyPinBlockFormatTest`.
-- Los perfiles ISO están identificados en `PinBlockFormat`; formatos heredados 02–04 remiten a payShield Host Programmer's Manual 1270A542-038 v3.5, pp. 171–172, y las variantes capturadas se identifican en `docs/CAPTURAS_PIN_BLOCKS_HEREDADOS.md`.
+- Formatos heredados 02–04 remiten a payShield Host Programmer's Manual 1270A542-038 v3.5, pp. 171–172.

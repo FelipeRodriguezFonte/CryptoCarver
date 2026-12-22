@@ -5,7 +5,7 @@
 <VBox fx:id="cipherRoot" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.cryptocarver.ui.CipherController"
       managed="false" visible="false" spacing="14" styleClass="content-container-vbox,cipher-module">
-    <VBox spacing="4" styleClass="page-header">
+    <VBox fx:id="cipherHeader" spacing="4" styleClass="page-header">
         <Label text="Data Encryption &amp; Decryption" styleClass="content-title-label,page-title"/>
         <Label text="Configure the key and parameters, then encrypt or decrypt using the fixed action bar." styleClass="helper-text,page-description" wrapText="true"/>
     </VBox>
@@ -218,7 +218,7 @@
                 </content>
             </TitledPane>
 
-            <TitledPane text="🔑 Asymmetric Cipher (RSA)" expanded="false">
+            <TitledPane fx:id="asymmetricCipherPane" text="🔑 Asymmetric Cipher (RSA)" expanded="false">
                 <VBox styleClass="ux-inline-31b3bfce5a" spacing="10">
                     <Label styleClass="ux-inline-3c07365239" text="RSA Operation using loaded keys (load keys from Keys tab OR enter manually below)"/>
                     <GridPane hgap="10" vgap="10">

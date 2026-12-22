@@ -175,6 +175,9 @@ public class WalletController implements Initializable {
         if (mdocDocTypeField != null && isBlank(textOf(mdocDocTypeField))) {
             mdocDocTypeField.setText(MdocOperations.MDL_DOCTYPE);
         }
+        for (VBox section : new VBox[]{sdJwtSection, mdocSection, statusListSection, cborSection, scaSection}) {
+            OperationPages.installWithTabs(section);
+        }
     }
 
     private static void fill(ComboBox<String> combo, String... values) {

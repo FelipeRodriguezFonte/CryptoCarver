@@ -117,6 +117,7 @@ public class WssSecurityController {
         wssEncryptDataAlgorithmCombo.valueProperty().addListener((observable, oldValue, newValue) ->
                 updateEncryptionWarning(newValue));
         updateEncryptionWarning(wssEncryptDataAlgorithmCombo.getValue());
+        OperationPages.install(wssAccordion);
     }
 
     public void initModule(StatusReporter reporter) {

@@ -451,8 +451,6 @@
                         <!-- Security Tips Section -->
                         <HBox styleClass="inspector-section-header">
                             <Label fx:id="inspectorSecurityTipsTitle" text="Security Tips" styleClass="inspector-section-title"/>
-                            <Region HBox.hgrow="ALWAYS"/>
-                            <Label styleClass="ux-inline-7917b6784a" text="&lt;"/>
                         </HBox>
 
                         <VBox styleClass="ux-inline-e3394729d2" fx:id="securityTipBox" managed="false" visible="false">

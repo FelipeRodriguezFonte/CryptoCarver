@@ -1,8 +1,8 @@
 EN	AES Encryption	CIPHER	Symmetric Cipher	<none>	Ciphers > Symmetric Cipher > AES Encryption
 EN	AES Key Wrap	KEYS_SYMMETRIC	AES Key Wrap	🔗 AES Key Wrap (RFC 3394 / RFC 5649)	Symmetric Keys > AES Key Wrap
 EN	AKB	KEYS_SYMMETRIC	Atalla Key Block (AKB)	🏷 Atalla Key Block (AKB)	Symmetric Keys > Atalla Key Block (AKB)
-EN	ARPC Generation	EMV	ARPC	🔄 ARQC Validation & ARPC	EMV & Smartcards > Session Key > EMV Operations
-EN	ARQC Generation	EMV	ARQC	💳 ARQC Generation	EMV & Smartcards > Session Key > EMV Operations
+EN	ARPC Generation	EMV	ARPC	🔄 ARQC Validation & ARPC	EMV & Smartcards > ARPC > ARPC Generation
+EN	ARQC Generation	EMV	ARQC	💳 ARQC Generation	EMV & Smartcards > ARQC > ARQC Generation
 EN	ASN.1	CERTIFICATES	ASN.1 Decoder	🔍 ASN.1 Decoder	Certificates & CMS > ASN.1 Decoder > ASN.1
 EN	ASN.1 Decoder	CERTIFICATES	ASN.1 Decoder	🔍 ASN.1 Decoder	Certificates & CMS > ASN.1 Decoder
 EN	ASN.1 Encode	CERTIFICATES	ASN.1 Decoder	🔍 ASN.1 Decoder	Certificates & CMS > ASN.1 Decoder > ASN.1 Encode
@@ -50,10 +50,10 @@ EN	Digital Signatures	AUTHENTICATION	Digital Signatures	🔏 Digital Signatures	
 EN	Dilithium (ML-DSA)	POST_QUANTUM	Key Generation	🔑 PQC Key Generation	Post-Quantum PQC > Key Generation > Dilithium (ML-DSA)
 EN	ECC Encryption	CIPHER	Asymmetric Cipher	🔑 Asymmetric Cipher (RSA)	Ciphers > Asymmetric Cipher > ECC Encryption
 EN	ECDSA Key Generation	KEYS_ASYMMETRIC	ECDSA Key Generation	📈 ECDSA Key Generation	Asymmetric Keys > ECDSA Key Generation
-EN	EMV Offline Data Authentication	EMV	Offline Data Authentication	🧾 Offline Data Authentication (SDA/DDA/CDA)	EMV & Smartcards > Session Key > EMV Operations
+EN	EMV Offline Data Authentication	EMV	Offline Data Authentication	🧾 Offline Data Authentication (SDA/DDA/CDA)	EMV & Smartcards > Offline Data Authentication > EMV Offline Data Authentication
 EN	EMV Operations	EMV	Session Key	🔑 Session Key Derivation	EMV & Smartcards > Session Key > EMV Operations
-EN	EMV TLV Inspector	EMV	EMV TLV Inspector	🔬 EMV TLV Inspector	EMV & Smartcards > Session Key > EMV Operations
-EN	EMV Tool	EMV	Session Key	🔑 Session Key Derivation	EMV & Smartcards > Session Key > EMV Operations
+EN	EMV TLV Inspector	EMV	EMV TLV Inspector	🔬 EMV TLV Inspector	EMV & Smartcards > EMV TLV Inspector
+EN	EMV Tool	EMV	Session Key	🔑 Session Key Derivation	EMV & Smartcards > Session Key > EMV Tool
 EN	EdDSA Key Generation	KEYS_ASYMMETRIC	EdDSA Key Generation	⚡ EdDSA Key Generation	Asymmetric Keys > EdDSA Key Generation
 EN	Encode ASN.1	CERTIFICATES	ASN.1 Decoder	🔍 ASN.1 Decoder	Certificates & CMS > ASN.1 Decoder > Encode ASN.1
 EN	Encode EBCDIC	GENERIC	Manual Conversion	🔤 Manual Conversion	Utilities > Manual Conversion > Encode EBCDIC
@@ -123,7 +123,7 @@ EN	Manual Conversion	GENERIC	Manual Conversion	🔤 Manual Conversion	Utilities 
 EN	Message Authentication Codes	AUTHENTICATION	MAC	🔐 Message Authentication Codes (MAC)	Signatures & MAC > MAC > Message Authentication Codes
 EN	Modes & Padding	CIPHER	Symmetric Cipher	<none>	Ciphers > Symmetric Cipher > Modes & Padding
 EN	Modular Arithmetic	GENERIC	Modular Arithmetic	🔢 Modular Arithmetic	Utilities > Modular Arithmetic
-EN	Offline Data Authentication	EMV	Offline Data Authentication	🧾 Offline Data Authentication (SDA/DDA/CDA)	EMV & Smartcards > Session Key > EMV Operations
+EN	Offline Data Authentication	EMV	Offline Data Authentication	🧾 Offline Data Authentication (SDA/DDA/CDA)	EMV & Smartcards > Offline Data Authentication
 EN	OpenPGP	CIPHER	OpenPGP	🔐 OpenPGP (GPG compatible)	Ciphers > OpenPGP
 EN	OpenPGP (GPG Compatible)	CIPHER	OpenPGP	🔐 OpenPGP (GPG compatible)	Ciphers > OpenPGP > OpenPGP (GPG Compatible)
 EN	PAdES	CERTIFICATES	PAdES PDF Signatures	📄 PAdES PDF Signatures	Certificates & CMS > PAdES PDF Signatures
@@ -157,7 +157,7 @@ EN	Random Generation	GENERIC	Random Generator	🎲 Random Generator	Utilities > 
 EN	Random Number Generator	GENERIC	Random Generator	🎲 Random Generator	Utilities > Random Generator > Random Number Generator
 EN	Save XAdES XML	XML_SECURITY	Sign XML	📝 Sign XML (XAdES)	XML Security > Sign XML > Save XAdES XML
 EN	Secure Key Inventory	KEYS_SYMMETRIC	Key Lab	🎛 Key Lab	Symmetric Keys > Key Lab > Secure Key Inventory
-EN	Session Key Derivation	EMV	Session Key	🔑 Session Key Derivation	EMV & Smartcards > Session Key > EMV Operations
+EN	Session Key Derivation	EMV	Session Key	🔑 Session Key Derivation	EMV & Smartcards > Session Key > Session Key Derivation
 EN	Sign	AUTHENTICATION	Digital Signatures	🔏 Digital Signatures	Signatures & MAC > Digital Signatures > Sign
 EN	Sign SOAP (WSS)	WSS_SECURITY	Sign SOAP	🔐 Sign SOAP (WSS)	WSS Security > Sign SOAP > Sign SOAP (WSS)
 EN	Sign XML (XAdES)	XML_SECURITY	Sign XML	📝 Sign XML (XAdES)	XML Security > Sign XML > Sign XML (XAdES)
@@ -174,9 +174,9 @@ EN	TR-31 Parse	KEYS_SYMMETRIC	TR-31 Key Blocks	🔒 TR-31 Key Blocks	Symmetric K
 EN	TR-34 Key Distribution	KEYS_SYMMETRIC	TR-34 Key Distribution	🔀 TR-34 Key Distribution	Symmetric Keys > TR-34 Key Distribution
 EN	Key Block	KEYS_SYMMETRIC	Key Block	🧱  Key Block	Symmetric Keys >  Key Block
 EN	Variant LMK	KEYS_SYMMETRIC	Variant LMK	🏛  Variant LMK	Symmetric Keys >  Variant LMK
-EN	Track 2 Decoding	EMV	Track 2	🎞 Track 2 Data	EMV & Smartcards > Session Key > EMV Operations
-EN	Track 2 Encoding	EMV	Track 2	🎞 Track 2 Data	EMV & Smartcards > Session Key > EMV Operations
-EN	Track 2 Operations	EMV	Track 2	🎞 Track 2 Data	EMV & Smartcards > Session Key > EMV Operations
+EN	Track 2 Decoding	EMV	Track 2	🎞 Track 2 Data	EMV & Smartcards > Track 2 > Track 2 Decoding
+EN	Track 2 Encoding	EMV	Track 2	🎞 Track 2 Data	EMV & Smartcards > Track 2 > Track 2 Encoding
+EN	Track 2 Operations	EMV	Track 2	🎞 Track 2 Data	EMV & Smartcards > Track 2 > Track 2 Operations
 EN	UUID Generator	GENERIC	UUID Generator	🆔 UUID Generator	Utilities > UUID Generator
 EN	Validate Cert Chain	CERTIFICATES	Validate Chain	🔗 Validate Chain	Certificates & CMS > Validate Chain > Validate Cert Chain
 EN	Validate Certificate	CERTIFICATES	Validate Certificate	🛡 Validate Certificate	Certificates & CMS > Validate Certificate
@@ -198,8 +198,8 @@ EN	Host Command Bank	PAYMENTS	Host Command Bank	🖥  Host Command Bank	Payment 
 ES	AES Encryption	CIPHER	Symmetric Cipher	<none>	Cifrados > Cifrado simétrico > AES Encryption
 ES	AES Key Wrap	KEYS_SYMMETRIC	AES Key Wrap	🔗 AES Key Wrap (RFC 3394 / RFC 5649)	Claves simétricas > AES Key Wrap
 ES	AKB	KEYS_SYMMETRIC	Atalla Key Block (AKB)	🏷 Atalla Key Block (AKB)	Claves simétricas > Atalla Key Block (AKB)
-ES	ARPC Generation	EMV	ARPC	🔄 Validación ARQC y ARPC	EMV y smartcards > Clave de sesión > Operaciones EMV
-ES	ARQC Generation	EMV	ARQC	💳 Generación ARQC	EMV y smartcards > Clave de sesión > Operaciones EMV
+ES	ARPC Generation	EMV	ARPC	🔄 Validación ARQC y ARPC	EMV y smartcards > ARPC > ARPC Generation
+ES	ARQC Generation	EMV	ARQC	💳 Generación ARQC	EMV y smartcards > ARQC > ARQC Generation
 ES	ASN.1	CERTIFICATES	ASN.1 Decoder	🔍 Decodificador ASN.1	Certificados y CMS > Decodificador ASN.1 > ASN.1
 ES	ASN.1 Decoder	CERTIFICATES	ASN.1 Decoder	🔍 Decodificador ASN.1	Certificados y CMS > Decodificador ASN.1
 ES	ASN.1 Encode	CERTIFICATES	ASN.1 Decoder	🔍 Decodificador ASN.1	Certificados y CMS > Decodificador ASN.1 > ASN.1 Encode
@@ -247,10 +247,10 @@ ES	Digital Signatures	AUTHENTICATION	Digital Signatures	🔏 Firmas digitales	Fi
 ES	Dilithium (ML-DSA)	POST_QUANTUM	Key Generation	🔑 Generación de claves PQC	Post-cuántica PQC > Generación de claves > Dilithium (ML-DSA)
 ES	ECC Encryption	CIPHER	Asymmetric Cipher	🔑 Cifrado asimétrico (RSA)	Cifrados > Cifrado asimétrico > ECC Encryption
 ES	ECDSA Key Generation	KEYS_ASYMMETRIC	ECDSA Key Generation	📈 Generación de claves ECDSA	Claves asimétricas > Generación de claves ECDSA
-ES	EMV Offline Data Authentication	EMV	Offline Data Authentication	🧾 Autenticación de datos offline (SDA/DDA/CDA)	EMV y smartcards > Clave de sesión > Operaciones EMV
+ES	EMV Offline Data Authentication	EMV	Offline Data Authentication	🧾 Autenticación de datos offline (SDA/DDA/CDA)	EMV y smartcards > Autenticación de datos offline > Autenticación de datos offline EMV
 ES	EMV Operations	EMV	Session Key	🔑 Derivación de clave de sesión	EMV y smartcards > Clave de sesión > Operaciones EMV
-ES	EMV TLV Inspector	EMV	EMV TLV Inspector	🔬 Inspector EMV TLV	EMV y smartcards > Clave de sesión > Operaciones EMV
-ES	EMV Tool	EMV	Session Key	🔑 Derivación de clave de sesión	EMV y smartcards > Clave de sesión > Operaciones EMV
+ES	EMV TLV Inspector	EMV	EMV TLV Inspector	🔬 Inspector EMV TLV	EMV y smartcards > Inspector TLV EMV
+ES	EMV Tool	EMV	Session Key	🔑 Derivación de clave de sesión	EMV y smartcards > Clave de sesión > EMV Tool
 ES	EdDSA Key Generation	KEYS_ASYMMETRIC	EdDSA Key Generation	⚡ Generación de claves EdDSA	Claves asimétricas > Generación de claves EdDSA
 ES	Encode ASN.1	CERTIFICATES	ASN.1 Decoder	🔍 Decodificador ASN.1	Certificados y CMS > Decodificador ASN.1 > Codificar ASN.1
 ES	Encode EBCDIC	GENERIC	Manual Conversion	🔤 Conversión manual	Utilidades > Conversión manual > Encode EBCDIC
@@ -320,7 +320,7 @@ ES	Manual Conversion	GENERIC	Manual Conversion	🔤 Conversión manual	Utilidade
 ES	Message Authentication Codes	AUTHENTICATION	MAC	🔐 Códigos de autenticación de mensaje (MAC)	Firmas y MAC > MAC > Códigos de autenticación de mensajes
 ES	Modes & Padding	CIPHER	Symmetric Cipher	<none>	Cifrados > Cifrado simétrico > Modes & Padding
 ES	Modular Arithmetic	GENERIC	Modular Arithmetic	🔢 Aritmética modular	Utilidades > Aritmética modular
-ES	Offline Data Authentication	EMV	Offline Data Authentication	🧾 Autenticación de datos offline (SDA/DDA/CDA)	EMV y smartcards > Clave de sesión > Operaciones EMV
+ES	Offline Data Authentication	EMV	Offline Data Authentication	🧾 Autenticación de datos offline (SDA/DDA/CDA)	EMV y smartcards > Autenticación de datos offline
 ES	OpenPGP	CIPHER	OpenPGP	🔐 OpenPGP (compatible con GPG)	Cifrados > OpenPGP
 ES	OpenPGP (GPG Compatible)	CIPHER	OpenPGP	🔐 OpenPGP (compatible con GPG)	Cifrados > OpenPGP > Laboratorio OpenPGP / GPG
 ES	PAdES	CERTIFICATES	PAdES PDF Signatures	📄 Firmas PDF PAdES	Certificados y CMS > Firmas PDF PAdES
@@ -354,7 +354,7 @@ ES	Random Generation	GENERIC	Random Generator	🎲 Generador aleatorio	Utilidade
 ES	Random Number Generator	GENERIC	Random Generator	🎲 Generador aleatorio	Utilidades > Generador aleatorio
 ES	Save XAdES XML	XML_SECURITY	Sign XML	📝 Firmar XML (XAdES)	Seguridad XML > Firmar XML > Save XAdES XML
 ES	Secure Key Inventory	KEYS_SYMMETRIC	Key Lab	🎛 Laboratorio de claves	Claves simétricas > Laboratorio de claves > Secure Key Inventory
-ES	Session Key Derivation	EMV	Session Key	🔑 Derivación de clave de sesión	EMV y smartcards > Clave de sesión > Operaciones EMV
+ES	Session Key Derivation	EMV	Session Key	🔑 Derivación de clave de sesión	EMV y smartcards > Clave de sesión > Session Key Derivation
 ES	Sign	AUTHENTICATION	Digital Signatures	🔏 Firmas digitales	Firmas y MAC > Firmas digitales > Firmar
 ES	Sign SOAP (WSS)	WSS_SECURITY	Sign SOAP	🔐 Firmar SOAP (WSS)	Seguridad WSS > Firmar SOAP > Firmar SOAP (WSS)
 ES	Sign XML (XAdES)	XML_SECURITY	Sign XML	📝 Firmar XML (XAdES)	Seguridad XML > Firmar XML > Firmar XML (XAdES)
@@ -371,9 +371,9 @@ ES	TR-31 Parse	KEYS_SYMMETRIC	TR-31 Key Blocks	🔒 Bloques de clave TR-31	Clave
 ES	TR-34 Key Distribution	KEYS_SYMMETRIC	TR-34 Key Distribution	🔀 Distribución de claves TR-34	Claves simétricas > Distribución de claves TR-34
 ES	Key Block	KEYS_SYMMETRIC	Key Block	🧱 Key Block de	Claves simétricas >  Key Block
 ES	Variant LMK	KEYS_SYMMETRIC	Variant LMK	🏛 LMK de variante	Claves simétricas >  Variant LMK
-ES	Track 2 Decoding	EMV	Track 2	🎞 Datos Track 2	EMV y smartcards > Clave de sesión > Operaciones EMV
-ES	Track 2 Encoding	EMV	Track 2	🎞 Datos Track 2	EMV y smartcards > Clave de sesión > Operaciones EMV
-ES	Track 2 Operations	EMV	Track 2	🎞 Datos Track 2	EMV y smartcards > Clave de sesión > Operaciones EMV
+ES	Track 2 Decoding	EMV	Track 2	🎞 Datos Track 2	EMV y smartcards > Track 2 > Track 2 Decoding
+ES	Track 2 Encoding	EMV	Track 2	🎞 Datos Track 2	EMV y smartcards > Track 2 > Track 2 Encoding
+ES	Track 2 Operations	EMV	Track 2	🎞 Datos Track 2	EMV y smartcards > Track 2 > Track 2 Operations
 ES	UUID Generator	GENERIC	UUID Generator	🆔 Generador de UUID	Utilidades > Generador de UUID
 ES	Validate Cert Chain	CERTIFICATES	Validate Chain	🔗 Validar cadena	Certificados y CMS > Validar cadena > Validate Cert Chain
 ES	Validate Certificate	CERTIFICATES	Validate Certificate	🛡 Validar certificado	Certificados y CMS > Validar certificado

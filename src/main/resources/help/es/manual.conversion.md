@@ -6,4 +6,4 @@ Las acciones especiales tienen parsers propios: Base64URL codifica texto UTF-8 s
 
 EBCDIC se activa con la casilla de conversión y usa dirección/página seleccionadas; UTF-8 `AB` a IBM037, salida Hex, produce `C1C2`. Compresión usa gzip/zlib/deflate sobre bytes del formato local; descompresión debe seleccionar el envoltorio correspondiente y está limitada a 64 MiB. No cifra. BCD empaqueta dígitos decimales de dos en dos (impar antepone cero); COMP-3 admite entero decimal con signo C/D al final. Shift interpreta Hex y conserva ancho; solo acepta cantidad de bits entera no negativa. Extract Trace Hex busca corridas de al menos 4 bytes y omite grupos cortos/offsets convencionales.
 
-Aplicar/administrar plantillas no ejecuta la conversión. Consulte el botón activo: no todas las acciones usan los formatos de la barra. Implementación: `ManualConversionCoordinator`, `SafeTransformations`, `DataConverter` y `generic.fxml`.
+Aplicar/administrar plantillas no ejecuta la conversión. Consulte el botón activo: no todas las acciones usan los formatos de la barra.

@@ -70,6 +70,7 @@ public class CertificatesController {
     public void init(StatusReporter reporter, KeysController sharedKeysController) {
         this.statusReporter = reporter;
         if (moduleI18n == null) moduleI18n = ModuleI18n.bind(certificatesContainer, ModuleTextCatalog.certificates());
+        OperationPages.install(certificatesContainer);
         this.keysController = sharedKeysController;
         if (certFormatCombo != null) {
             certFormatCombo.getItems().setAll("PEM");

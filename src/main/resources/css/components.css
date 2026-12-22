@@ -3195,3 +3195,113 @@
     -fx-border-radius: 4px;
     -fx-font-weight: bold;
 }
+
+/* Modules shown as pages: one operation at a time, named by the breadcrumb instead of a header. */
+.operation-pages > .titled-pane {
+    -fx-padding: 0;
+    -fx-border-width: 0;
+    -fx-background-color: transparent;
+}
+
+.operation-pages > .titled-pane:focused {
+    -fx-border-width: 0;
+}
+
+.operation-pages > .titled-pane > .title {
+    -fx-min-height: 0;
+    -fx-pref-height: 0;
+    -fx-max-height: 0;
+    -fx-padding: 0;
+    -fx-opacity: 0;
+}
+
+.operation-pages > .titled-pane > .content {
+    -fx-border-width: 0;
+    -fx-background-color: -cc-bg-surface;
+    -fx-background-radius: 8;
+}
+
+.operation-pages > .titled-pane > .content > .module-pane-content {
+    -fx-padding: 20;
+}
+
+.page-section-title {
+    -fx-font-weight: bold;
+    -fx-text-fill: -cc-text;
+    -fx-padding: 12 0 0 0;
+}
+
+.input-info {
+    -fx-font-size: 12px;
+    -fx-text-fill: -cc-text-secondary;
+}
+
+.input-info.input-info-error {
+    -fx-text-fill: -cc-danger-text;
+}
+
+.result-panel:compact {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
+    -fx-effect: null;
+}
+
+/* Local help in the Inspector. */
+.label.help-heading {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 0 0 0;
+}
+
+.button.help-topic-link {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -cc-info-text;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 3 0 3 0;
+    -fx-cursor: hand;
+    -fx-effect: null;
+}
+
+.button.help-topic-link:hover {
+    -fx-underline: true;
+}
+
+/* Below a page shorter than the window, the same background goes on. */
+.scroll-pane.content-scroll-pane > .viewport {
+    -fx-background-color: -color-bg-base;
+}
+
+/* Tasks of a page that the navigation tree does not list one by one. */
+.operation-tabs {
+    -fx-hgap: 4;
+    -fx-vgap: 4;
+    -fx-padding: 0 0 12 0;
+}
+
+.operation-tabs > .operation-tab {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 2 0;
+    -fx-padding: 6 12 6 12;
+    -fx-text-fill: -cc-text-secondary;
+    -fx-effect: null;
+}
+
+.operation-tabs > .operation-tab:hover {
+    -fx-text-fill: -cc-text;
+    -fx-border-color: transparent transparent -cc-border-strong transparent;
+}
+
+.operation-tabs > .operation-tab:selected {
+    -fx-text-fill: -cc-text;
+    -fx-font-weight: bold;
+    -fx-border-color: transparent transparent -cc-accent transparent;
+}
+
+.operation-tabs > .operation-tab:focused {
+    -fx-background-color: -cc-bg-surface;
+}

@@ -82,6 +82,7 @@ public final class PadesController {
         handleTimestampOptionChanged();
         handleSourceChanged();
         handleVisibleSignatureOptionChanged();
+        OperationPages.install(padesAccordion);
     }
 
     @FXML

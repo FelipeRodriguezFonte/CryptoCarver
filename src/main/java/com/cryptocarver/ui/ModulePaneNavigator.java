@@ -236,6 +236,10 @@ final class ModulePaneNavigator {
             if (mainScrollPane.get() == null || contentContainer.get() == null || pane.getScene() == null) {
                 return;
             }
+            if (OperationPages.isPage(pane)) {
+                mainScrollPane.get().setVvalue(0);
+                return;
+            }
             javafx.geometry.Bounds contentBounds = contentContainer.get().localToScene(contentContainer.get().getBoundsInLocal());
             javafx.geometry.Bounds paneBounds = pane.localToScene(pane.getBoundsInLocal());
             if (contentBounds == null || paneBounds == null) {

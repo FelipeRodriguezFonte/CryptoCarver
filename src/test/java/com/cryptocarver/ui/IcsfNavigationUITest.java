@@ -1,7 +1,7 @@
 package com.cryptocarver.ui;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
@@ -196,8 +196,8 @@ class IcsfNavigationUITest {
             onFxThread(() -> {
                 TitledPane icsf = pane(fixture.root, "icsfTokenPane");
                 assertTrue(icsf.isExpanded(), "navigation did not expand the ICSF token pane");
-                assertNull(symmetricAccordion(fixture.root).getExpandedPane(),
-                        "the accordion stayed open and kept pushing the ICSF pane down");
+                assertSame(icsf, symmetricAccordion(fixture.root).getExpandedPane(),
+                        "another page stayed open and kept pushing the ICSF pane down");
                 double visible = visibleHeight(mainScrollPane(fixture.controller), icsf);
                 assertTrue(visible >= MIN_VISIBLE_HEIGHT,
                         "the ICSF token pane was expanded but only " + visible

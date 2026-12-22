@@ -158,6 +158,7 @@ public class JOSEController implements Initializable {
         initializer.initializeTemplates();
         jwtCoordinator().initializeScenarios();
         installJweAccordionHelpTracking();
+        for (VBox section : new VBox[]{jwtSection, jweSection, jwkSection}) OperationPages.installWithTabs(section);
     }
 
     private java.util.function.Consumer<String> jweHelpActionTracker = action -> { };

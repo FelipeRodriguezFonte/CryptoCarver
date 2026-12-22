@@ -14,7 +14,6 @@
         <Button id="help_handleClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
         <Button id="help_handleReset" text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
     </HBox>
-    <ResultPanel fx:id="paymentsResultPanel"/>
     <Accordion fx:id="paymentsAccordion" styleClass="module-accordion">
         <panes>
             <TitledPane text="💳 CVV Operations (CVV/CVV2/iCVV)" expanded="true">
@@ -320,4 +319,5 @@
             </TitledPane>
         </panes>
     </Accordion>
+    <ResultPanel fx:id="paymentsResultPanel" compact="true"/>
 </VBox>

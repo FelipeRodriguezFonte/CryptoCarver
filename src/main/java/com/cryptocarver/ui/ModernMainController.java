@@ -751,6 +751,9 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     public void initialize() {
         startupCoordinator.initialize(startupView());
         installGlobalFormatHelpListeners();
+        InspectorChrome.showSessionLogWhenUsable(sessionTrailCountLabel, inspectorAddSessionStepButton,
+                inspectorExportSessionTrailButton, inspectorClearSessionTrailButton);
+        InspectorChrome.showTipsHeadingWithTip(inspectorSecurityTipsTitle, securityTipBox);
     }
 
     private void installGlobalFormatHelpListeners() {

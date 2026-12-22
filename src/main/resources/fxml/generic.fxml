@@ -5,15 +5,6 @@
 
 <Accordion xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cryptocarver.ui.GenericController" fx:id="genericContainer" managed="false" visible="false" styleClass="module-accordion">
     <panes>
-        <!-- PROCESS DESIGNER LAUNCHER -->
-        <TitledPane text="🧩 Process Designer" expanded="false">
-            <VBox spacing="12" styleClass="module-pane-content">
-                <Label text="Compose and execute safe data workflows visually by connecting processing nodes." wrapText="true" styleClass="helper-text"/>
-                <HBox spacing="10" alignment="CENTER_LEFT">
-                    <Button text="Open Process Designer" id="help_handleLaunchProcessDesigner" onAction="#handleLaunchProcessDesigner" styleClass="action-button-primary"/>
-                </HBox>
-            </VBox>
-        </TitledPane>
         <!-- KEY & CERTIFICATE FORMAT WORKBENCH -->
         <TitledPane text="🛠 Key &amp; Certificate Format Workbench">
             <VBox spacing="12" styleClass="module-pane-content">
@@ -23,8 +14,9 @@
         </TitledPane>
 
         <!-- HASHING: the operation remains a single card so its result and primary action stay together. -->
-        <TitledPane text="🔐 Hashing" expanded="true">
+        <TitledPane fx:id="hashingPane" text="🔐 Hashing">
             <VBox spacing="12" styleClass="module-pane-content">
+                <TitledPane text="Templates" expanded="false" animated="false" styleClass="page-options">
                 <FlowPane prefWrapLength="900" styleClass="template-toolbar">
                     <Label text="Apply Template:" styleClass="form-label"/>
                     <ComboBox fx:id="hashTemplateCombo" prefWidth="360" promptText="Select a template..." styleClass="form-field"/>
@@ -39,6 +31,7 @@
                     </MenuButton>
                     <Button text="Reset Defaults" fx:id="help_handleResetHashDefaults" onAction="#handleResetHashDefaults" styleClass="secondary-button,ux-inline-401c00305b"/>
                 </FlowPane>
+                </TitledPane>
 
                 <HBox spacing="8" alignment="CENTER_LEFT">
                     <Label text="Algorithm:" styleClass="form-label"/>
@@ -49,13 +42,16 @@
 
                 <Label text="Input:" styleClass="form-label" minWidth="-Infinity"/>
                 <TextArea fx:id="hashInputArea" prefRowCount="3" wrapText="true" styleClass="monospace-field"/>
-
-                <Button text="Calculate Hash" fx:id="help_handleCalculateHash" onAction="#handleCalculateHash"
-                        styleClass="action-button,primary-action" maxWidth="180"/>
+                <Label fx:id="hashInputInfoLabel" styleClass="input-info"/>
 
                 <Label text="Output:" styleClass="form-label"/>
                 <TextArea fx:id="hashOutputArea" prefRowCount="2" editable="false" wrapText="true" styleClass="result-area,monospace-field"/>
-                <ResultPanel fx:id="genericResultPanel"/>
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Button text="Calculate Hash" fx:id="help_handleCalculateHash" onAction="#handleCalculateHash"
+                            styleClass="action-button,primary-action" maxWidth="180"/>
+                    <Label text="The result follows what you type. Calculate also saves it in the history." wrapText="true" styleClass="helper-text"/>
+                </HBox>
+                <ResultPanel fx:id="genericResultPanel" compact="true"/>
             </VBox>
         </TitledPane>
 
@@ -115,7 +111,7 @@
                     <ComboBox fx:id="batchExportFormatCombo" prefWidth="80" styleClass="form-field"/>
                     <Button text="Export Results…" fx:id="help_handleExportBatchResults" onAction="#handleExportBatchResults" styleClass="secondary-button"/>
                 </FlowPane>
-                <ProgressBar fx:id="batchProgressBar" prefWidth="420" maxWidth="1.7976931348623157E308"/>
+                <ProgressBar fx:id="batchProgressBar" progress="0" prefWidth="420" maxWidth="1.7976931348623157E308"/>
                 <Label fx:id="batchStatusLabel" text="Ready" wrapText="true" styleClass="form-label"/>
                 <TextArea fx:id="batchResultArea" prefRowCount="5" editable="false" wrapText="false" styleClass="result-area,monospace-field"/>
             </VBox>
@@ -178,7 +174,8 @@
         <!-- MANUAL CONVERSION (NEW) -->
         <TitledPane text="🔤 Manual Conversion" expanded="false">
             <VBox spacing="12" styleClass="module-pane-content">
-                 <FlowPane prefWrapLength="900" styleClass="template-toolbar">
+                 <TitledPane text="Templates" expanded="false" animated="false" styleClass="page-options">
+                <FlowPane prefWrapLength="900" styleClass="template-toolbar">
                      <Label text="Apply Template:" styleClass="form-label"/>
                      <ComboBox fx:id="manualTemplateCombo" prefWidth="360" promptText="Select a template..." styleClass="form-field"/>
                      <Button text="Apply" fx:id="help_handleApplyManualTemplate" onAction="#handleApplyManualTemplate" styleClass="action-button-primary,ux-inline-401c00305b"/>
@@ -192,12 +189,14 @@
                      </MenuButton>
                      <Button text="Reset Defaults" fx:id="help_handleResetManualDefaults" onAction="#handleResetManualDefaults" styleClass="secondary-button,ux-inline-401c00305b"/>
                  </FlowPane>
+                </TitledPane>
 
                  <HBox spacing="8" alignment="CENTER_LEFT">
                      <Label text="Input:" styleClass="form-label" minWidth="-Infinity"/>
                      <ComboBox fx:id="manualInputFormatCombo" prefWidth="150" styleClass="form-field"/>
                  </HBox>
                  <TextArea fx:id="manualInputArea" prefRowCount="3" wrapText="true" styleClass="monospace-field"/>
+                 <Label fx:id="manualInputInfoLabel" styleClass="input-info"/>
 
                  <FlowPane hgap="8" vgap="6" rowValignment="CENTER">
                      <CheckBox fx:id="ebcdicConversionCheck" text="Enable EBCDIC conversion"/>
@@ -211,9 +210,14 @@
                      <ComboBox fx:id="manualOutputFormatCombo" prefWidth="150" styleClass="form-field"/>
                  </HBox>
 
-                 <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
+                 <TextArea fx:id="manualOutputArea" prefRowCount="3" editable="false" wrapText="true" styleClass="result-area,monospace-field"/>
+                 <HBox spacing="8" alignment="CENTER_LEFT">
                      <Button text="Convert Data" fx:id="help_handleManualConvert" onAction="#handleManualConvert"
                              maxWidth="180" styleClass="action-button,primary-action"/>
+                     <Label text="The result follows what you type. Convert also saves it in the history." wrapText="true" styleClass="helper-text"/>
+                 </HBox>
+                 <Label text="Other conversions" styleClass="page-section-title"/>
+                 <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
                      <Button text="UTF-8 → Base64URL" fx:id="help_handleEncodeBase64Url" onAction="#handleEncodeBase64Url" styleClass="secondary-button"/>
                      <Button text="Base64URL → UTF-8" fx:id="help_handleDecodeBase64Url" onAction="#handleDecodeBase64Url" styleClass="secondary-button"/>
                      <Button text="UTF-8 → Base32" fx:id="help_handleEncodeBase32" onAction="#handleEncodeBase32" styleClass="secondary-button"/>
@@ -247,8 +251,6 @@
                      <Button text="Shift right" fx:id="help_handleShiftRight" onAction="#handleShiftRight" styleClass="secondary-button"/>
                      <Button text="Extract trace hex" fx:id="help_handleExtractTraceHex" onAction="#handleExtractTraceHex" styleClass="secondary-button"/>
                  </HBox>
-
-                 <TextArea fx:id="manualOutputArea" prefRowCount="3" editable="false" wrapText="true" styleClass="result-area,monospace-field"/>
             </VBox>
         </TitledPane>
 

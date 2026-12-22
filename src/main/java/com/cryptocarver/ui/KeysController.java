@@ -606,6 +606,14 @@ public class KeysController {
         setupHexValidation(keyLabImportBytesField);
 
         showSymmetricSection();
+        OperationPages.install(symmetricKeysContainer);
+        OperationPages.install(asymmetricKeysContainer);
+        // The other pages show no check value, or one whose length their standard fixes.
+        kcvLengthRow.visibleProperty().bind(keyLabPane.visibleProperty().or(keyGenerationPane.visibleProperty())
+                .or(validationPane.visibleProperty()));
+        kcvLengthRow.managedProperty().bind(kcvLengthRow.visibleProperty());
+        // The tree lists the token but not its profiles.
+        OperationPages.addTabs(accordionOf(symmetricKeysContainer), List.of(pkcs11TokenPane, pkcs11Profiles));
     }
 
     public void init(StatusReporter reporter, Runnable hsmRefreshCallback) {
@@ -650,9 +658,7 @@ public class KeysController {
         if (paneName.contains("ICSF")) {
             return openIncludedPane(icsfTokenPane);
         }
-        TitledPane expanded = expandPane(symmetricKeysContainer, paneName);
-        if (expanded != null) collapseIncludedPanes(null);
-        return expanded;
+        return expandPane(symmetricKeysContainer, paneName);
     }
 
     /** Keeps the orientation header's selected button in step with whichever ICSF pane is open. */
@@ -664,6 +670,10 @@ public class KeysController {
         bindOrientation(icsfOrientBatchToggle, icsfBatchPane);
         bindOrientation(icsfOrientCompareToggle, icsfComparePane);
         bindOrientation(icsfOrientKeyWrapToggle, icsfKeyWrapPane);
+        // The question only makes sense between these four pages.
+        icsfOrientation.visibleProperty().bind(icsfTokenPane.visibleProperty().or(icsfBatchPane.visibleProperty())
+                .or(icsfComparePane.visibleProperty()).or(icsfKeyWrapPane.visibleProperty()));
+        icsfOrientation.managedProperty().bind(icsfOrientation.visibleProperty());
     }
 
     private static void bindOrientation(javafx.scene.control.ToggleButton button, TitledPane pane) {
@@ -690,6 +700,11 @@ public class KeysController {
         if (button != null && pane != null) button.setSelected(pane.isExpanded());
     }
 
+    @FXML private VBox icsfOrientation;
+    @FXML private TitledPane pkcs11TokenPane;
+    @FXML private TitledPane keyGenerationPane;
+    @FXML private javafx.scene.layout.HBox kcvLengthRow;
+
     @FXML private void handleIcsfOrientToken() {
         navigateToIcsf("ICSF / CCA Key Token Analyzer", icsfOrientTokenToggle, icsfTokenPane);
     }
@@ -710,47 +725,11 @@ public class KeysController {
         return expandPane(asymmetricKeysContainer, paneName);
     }
 
-    private List<TitledPane> includedSymmetricPanes() {
-        List<TitledPane> panes = new ArrayList<>();
-        if (pkcs11Profiles != null) panes.add(pkcs11Profiles);
-        if (icsfTokenPane != null) panes.add(icsfTokenPane);
-        if (icsfBatchPane != null) panes.add(icsfBatchPane);
-        if (icsfComparePane != null) panes.add(icsfComparePane);
-        if (icsfKeyWrapPane != null) panes.add(icsfKeyWrapPane);
-        return panes;
-    }
-
-    private void collapseIncludedPanes(TitledPane except) {
-        for (TitledPane pane : includedSymmetricPanes()) {
-            setExpandedAtOnce(pane, pane == except);
-        }
-    }
-
     private TitledPane openIncludedPane(TitledPane pane) {
-        if (pane == null) return null;
         Accordion accordion = accordionOf(symmetricKeysContainer);
-        if (accordion != null && accordion.getExpandedPane() != null) {
-            TitledPane open = accordion.getExpandedPane();
-            boolean animated = open.isAnimated();
-            open.setAnimated(false);
-            accordion.setExpandedPane(null);
-            open.setAnimated(animated);
-        }
-        collapseIncludedPanes(pane);
+        if (pane == null || accordion == null) return null;
+        accordion.setExpandedPane(pane);
         return pane;
-    }
-
-    /**
-     * Opens or closes without the slide animation. The navigator scrolls to the opened pane in
-     * the next pulse; a pane still sliding open or shut would change the layout afterwards and
-     * leave the target out of view.
-     */
-    private static void setExpandedAtOnce(TitledPane pane, boolean expanded) {
-        if (pane.isExpanded() == expanded) return;
-        boolean animated = pane.isAnimated();
-        pane.setAnimated(false);
-        pane.setExpanded(expanded);
-        pane.setAnimated(animated);
     }
 
     private Accordion accordionOf(VBox section) {

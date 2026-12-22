@@ -39,6 +39,8 @@ public class CipherController implements AutoCloseable {
     @FXML private VBox cipherRoot;
     private ModuleI18n.Binding moduleI18n;
     @FXML private javafx.scene.layout.GridPane cipherWorkbench;
+    @FXML private javafx.scene.layout.VBox cipherHeader;
+    @FXML private javafx.scene.control.TitledPane asymmetricCipherPane;
     @FXML private VBox symmetricConfig;
     @FXML private VBox cipherIoCard;
     @FXML private javafx.scene.layout.GridPane cipherIoGrid;
@@ -259,6 +261,13 @@ public class CipherController implements AutoCloseable {
         showSymmetricWorkspace(true);
         templates().refreshCipherTemplateCombo();
         fields().updateModeAndAlgorithmVisibility();
+        OperationPages.install(cipherAccordion);
+        // The other pages bring their own input and output.
+        cipherWorkbench.visibleProperty().bind(symmetricWorkspace.or(asymmetricCipherPane.visibleProperty()));
+        cipherWorkbench.managedProperty().bind(cipherWorkbench.visibleProperty());
+        // It talks about the fixed action bar, which only the symmetric page has.
+        cipherHeader.visibleProperty().bind(symmetricWorkspace);
+        cipherHeader.managedProperty().bind(symmetricWorkspace);
     }
 
     public void configureContextualHelp(HelpContextState state, java.util.function.Consumer<HelpContext> opener,

@@ -109,7 +109,7 @@ public final class ContextualHelpCoordinator {
         content.setPadding(new Insets(12));
         OperationHelpDefinition definition = OperationHelpRegistry.getInstance().resolve(context);
         Label title = new Label(operationTitle());
-        title.getStyleClass().add("inspector-section-title");
+        title.getStyleClass().add("help-heading");
         title.setWrapText(true);
         content.getChildren().add(title);
         Label purpose = new Label(text(definition.purposeKey()));
@@ -121,22 +121,6 @@ public final class ContextualHelpCoordinator {
             return;
         }
 
-        if (!definition.actions().isEmpty()) {
-            Label actionsHeading = new Label(text("help.actions"));
-            actionsHeading.getStyleClass().add("inspector-label-small");
-            content.getChildren().add(actionsHeading);
-            for (ActionHelp action : definition.actions()) {
-                if ("op_gen_process_designer".equals(context.operationId())
-                        && action.id().startsWith("node_") && !action.id().equals(context.actionId())) continue;
-                Button button = new Button(text(action.titleKey()));
-                button.setUserData(action.id());
-                button.setId("help-action-" + action.id());
-                button.setMaxWidth(Double.MAX_VALUE);
-                button.setAccessibleHelp(text(action.descriptionKey()));
-                button.setOnAction(event -> selectAction(action.id()));
-                content.getChildren().add(button);
-            }
-        }
         ActionHelp selected = definition.actions().stream()
                 .filter(action -> action.id().equals(context.actionId())).findFirst().orElse(null);
         if (selected != null) {
@@ -163,12 +147,26 @@ public final class ContextualHelpCoordinator {
         }
         if (!definition.referenceId().isBlank()) {
             localHelp.readReference(definition.referenceId(), i18n.getLocale()).ifPresent(referenceText -> {
-                Label reference = new Label(referenceText.strip());
-                reference.setWrapText(true);
-                // A long wrapped text must keep its full height; the scroll pane scrolls instead of eliding it.
-                reference.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
-                content.getChildren().add(reference);
+                content.getChildren().addAll(HelpMarkdown.render(referenceText));
             });
+        }
+        if (!definition.actions().isEmpty()) {
+            Label actionsHeading = new Label(text("help.actions"));
+            actionsHeading.getStyleClass().add("inspector-label-small");
+            content.getChildren().add(actionsHeading);
+            for (ActionHelp action : definition.actions()) {
+                if ("op_gen_process_designer".equals(context.operationId())
+                        && action.id().startsWith("node_") && !action.id().equals(context.actionId())) continue;
+                Button button = new Button(text(action.titleKey()));
+                button.setUserData(action.id());
+                button.setId("help-action-" + action.id());
+                button.setMaxWidth(Double.MAX_VALUE);
+                // These open an explanation; as plain buttons they looked like the form's own actions.
+                button.getStyleClass().add("help-topic-link");
+                button.setAccessibleHelp(text(action.descriptionKey()));
+                button.setOnAction(event -> selectAction(action.id()));
+                content.getChildren().add(button);
+            }
         }
         if ("aux_preflight_error".equals(context.operationId())) renderPreflightContext();
     }

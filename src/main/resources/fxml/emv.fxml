@@ -11,7 +11,7 @@
     </HBox>
     <Accordion styleClass="module-accordion">
         <panes>
-            <TitledPane text="🔬 EMV TLV Inspector">
+            <TitledPane fx:id="emvTlvPane" text="🔬 EMV TLV Inspector">
                 <VBox spacing="12" styleClass="module-pane-content">
                     <Label text="BER-TLV hexadecimal:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                     <TextArea fx:id="emvTlvInputArea" prefHeight="100" promptText="9F02060000000001005F2A020978" styleClass="monospace-field"/>
@@ -507,7 +507,7 @@
                 </VBox>
             </TitledPane>
             <!-- OFFLINE DATA AUTHENTICATION -->
-            <TitledPane text="🧾 Offline Data Authentication (SDA/DDA/CDA)">
+            <TitledPane fx:id="emvOdaPane" text="🧾 Offline Data Authentication (SDA/DDA/CDA)">
                 <VBox spacing="12" styleClass="module-pane-content">
                     <Label text="Each key is recovered from the certificate above it: the CA key opens tag 90, the issuer key it yields opens tag 9F46, and the ICC key that yields checks the dynamic signature. The static data is part of the ICC certificate's own hash, so an AFL assembled wrongly fails while recovering the key, not where anyone looks for it. SDA proves an issuer signed this data once and nothing about the card in front of you."
                            wrapText="true" styleClass="form-label" minHeight="-Infinity"/>

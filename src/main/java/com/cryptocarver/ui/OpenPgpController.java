@@ -69,6 +69,7 @@ public final class OpenPgpController {
         IngestionUIHelper.bindField(openPgpSecretKeyArea, null, com.cryptocarver.model.MaterialDetectionResult.MaterialType.OPENPGP_PRIVATE_KEY);
         IngestionUIHelper.bindField(openPgpInputArea, null, com.cryptocarver.model.MaterialDetectionResult.MaterialType.OPENPGP_MESSAGE, com.cryptocarver.model.MaterialDetectionResult.MaterialType.TEXT_UNKNOWN);
         IngestionUIHelper.bindField(openPgpSignatureArea, null, com.cryptocarver.model.MaterialDetectionResult.MaterialType.OPENPGP_SIGNATURE);
+        OperationPages.install(openPgpAccordion);
     }
 
     public void configureContextualHelp(HelpContextState state, java.util.function.Consumer<HelpContext> opener) {
