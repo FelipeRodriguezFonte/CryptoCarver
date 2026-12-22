@@ -1055,7 +1055,7 @@ public class CipherController implements AutoCloseable {
 
     public void setAADField(TextField field) {
         this.aadField = field;
-        aadField.setPromptText(UiText.localize("AAD (Hex or ASCII) - for GCM/Poly1305"));
+        aadField.setPromptText(UiText.localize("AAD (Hex or ASCII) - for GCM/CCM/Poly1305"));
         fields().updateModeAndAlgorithmVisibility();
     }
 

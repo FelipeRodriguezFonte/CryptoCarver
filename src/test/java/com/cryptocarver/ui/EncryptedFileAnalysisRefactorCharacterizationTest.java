@@ -21,7 +21,7 @@ class EncryptedFileAnalysisRefactorCharacterizationTest {
     @TempDir Path dir;
 
     @ParameterizedTest
-    @CsvSource({"sampled, 2567baef35d17e726609b22803d7051c23e234f9259178171bb20e79e104e440, 83f2f9deb6881943cc792d97ed0c6fa07fc81b55dc109a9583e222037e1d0269", "no-candidates, fec8a76f10e37d07ffe5859cedd66322a0149622e29cdbbe7f5f9476b5cdf91b, 876798a7bb1d7e8327089f83a8291b9c8c78a5c7a883ebfb119d3251516726fe"})
+    @CsvSource({"sampled, 33bc56855cdeffccf8d4aae4fb7abe321b483313a63df0152cc6cdfa7405f461, 3a50cccf72d63c466f4029009eaba363d4b8c78c0ef5872264df89b281a5f1bd", "no-candidates, 070a993b122b0da60b4ed59d0f201cd77dd679358964b938c6c229af954fe18b, e2308a28be30776fc7f81df7b93430d564a89395ad190850f49a702f9247a157"})
     void normalizedReportsRemainIdentical(String scenario, String textDigest, String htmlDigest) throws Exception {
         Random random = new Random(7601L);
         byte[] key = new byte[16];

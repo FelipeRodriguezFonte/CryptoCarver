@@ -207,7 +207,7 @@ public final class NodeInspectorRenderer {
         String expectedVal = condition.substring(eq + 1).trim();
 
         String currentVal = getParamCurrentValue(condKey);
-        return Objects.equals(expectedVal, currentVal);
+        return java.util.Arrays.asList(expectedVal.split("\\|")).contains(currentVal);
     }
 
     private String getParamCurrentValue(String key) {

@@ -117,6 +117,8 @@ public class GenericController {
     // UI Components for Generic tab
     @FXML private ComboBox<String> hashTemplateCombo;
     @FXML private ComboBox<String> hashAlgorithmCombo;
+    @FXML private Label hashOutputLengthLabel;
+    @FXML private TextField hashOutputLengthField;
     @FXML private ComboBox<String> checkDigitAlgorithmCombo;
     @FXML private javafx.scene.control.TextField randomBytesField;
     @FXML private ComboBox<String> randomFormatCombo;
@@ -198,6 +200,7 @@ public class GenericController {
                 setActiveContextualHelpOperation(activeContextualHelpOperation));
         bindGenericHelp("op_gen_hash", hashInputArea, "calculate", "input");
         bindGenericHelp("op_gen_hash", hashAlgorithmCombo, "select_algorithm", "algorithm");
+        bindGenericHelp("op_gen_hash", hashOutputLengthField, "select_algorithm", "output_length");
         bindGenericHelp("op_gen_hash", hashOutputArea, "calculate", "output");
         bindGenericHelp("op_gen_hash", hashTemplateCombo, "apply_template", "template");
         bindGenericHelp("op_gen_hash", hashManageTemplateButton, "manage_templates", "template");
@@ -517,7 +520,7 @@ public class GenericController {
     private HashingCoordinator hashing() {
         if (hashing == null) {
             hashing = new HashingCoordinator(new HashingCoordinator.View(hashTemplateCombo, hashAlgorithmCombo,
-                    hashInputArea, hashOutputArea), () -> statusReporter, () -> inputFormatCombo,
+                    hashOutputLengthLabel, hashOutputLengthField, hashInputArea, hashOutputArea), () -> statusReporter, () -> inputFormatCombo,
                     () -> outputFormatCombo, this::setSharedInputFormat, this::setSharedOutputFormat);
         }
         return hashing;

@@ -134,6 +134,37 @@ class SymmetricCipherCharacterizationUITest {
     }
 
     @Test
+    void ccmSplitsTheTagAndAcceptsShortTagsOnDecrypt() throws Exception {
+        withPanel(panel -> {
+            panel.select("AES-128", "CCM", null);
+            assertEquals("NoPadding", panel.combo("paddingCombo").getValue());
+            assertEquals("Hex Nonce (7 to 13 bytes for CCM; 12 recommended)", panel.field("ivField").getPromptText());
+            panel.material(KEY_128, NONCE_12, "", AAD);
+            panel.inputs("Text (UTF-8)", MESSAGE, "Hexadecimal");
+            panel.encrypt();
+            String[] lines = panel.output().getText().split("\n");
+            assertEquals(MESSAGE.length() * 2, lines[3].length());
+            assertEquals(32, lines[6].length());
+
+            panel.material(KEY_128, NONCE_12, lines[6], AAD);
+            panel.inputs("Hexadecimal", lines[3], "Text (UTF-8)");
+            panel.decrypt();
+            assertEquals(MESSAGE, panel.output().getText().split("\n")[3]);
+
+            panel.reporter().drain();
+            panel.material(KEY_128, NONCE_12, "00".repeat(16), AAD);
+            panel.decrypt();
+            assertTrue(panel.reporter().drain().contains("error "));
+
+            // NIST SP 800-38C example 1: 7-byte nonce and 4-byte tag.
+            panel.material("404142434445464748494A4B4C4D4E4F", "10111213141516", "4DAC255D", "0001020304050607");
+            panel.inputs("Hexadecimal", "7162015B", "Hexadecimal");
+            panel.decrypt();
+            assertEquals("20212223", panel.output().getText().split("\n")[3]);
+        });
+    }
+
+    @Test
     void streamCiphersRoundTripAndRequireTheirTags() throws Exception {
         List<String> transcript = new ArrayList<>();
         withPanel(panel -> {

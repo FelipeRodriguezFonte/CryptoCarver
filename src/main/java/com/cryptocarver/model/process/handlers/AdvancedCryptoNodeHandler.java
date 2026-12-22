@@ -39,6 +39,7 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
     private static final byte ALGO_TDES_CBC = 4;
     private static final byte ALGO_CHACHA20_POLY1305 = 5;
     private static final byte ALGO_TDES_CBC_NO_PADDING = 6;
+    private static final byte ALGO_AES_CCM = 7;
 
     @Override
     public void validateConfiguration(ProcessDefinition.Node node) throws IllegalArgumentException {
@@ -152,11 +153,11 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
 
     @Override
     public List<com.cryptocarver.model.process.NodeDescriptor> descriptors() {
-        List<String> cipherAlgos = List.of("AES/GCM/NoPadding", "AES/CBC/PKCS7Padding", "AES/CTR/NoPadding", "DESede/CBC/PKCS7Padding", "ChaCha20-Poly1305");
+        List<String> cipherAlgos = List.of("AES/GCM/NoPadding", "AES/CCM/NoPadding", "AES/CBC/PKCS7Padding", "AES/CTR/NoPadding", "DESede/CBC/PKCS7Padding", "ChaCha20-Poly1305");
         List<String> keyFormats = List.of("HEX", "BASE64", "UTF-8");
         List<String> outputFormats = List.of("RAW", "ENVELOPE");
         List<String> macAlgos = List.of("HmacSHA256", "HmacSHA512", "HmacSHA1", "HmacMD5", "AES-CMAC");
-        List<String> signAlgos = List.of("SHA256withRSA", "SHA512withRSA", "SHA1withRSA", "SHA256withECDSA", "SHA512withECDSA", "Ed25519");
+        List<String> signAlgos = List.of("SHA256withRSA", "SHA384withRSA", "SHA512withRSA", "SHA1withRSA", "SHA256withECDSA", "SHA512withECDSA", "Ed25519");
         List<String> ksTypes = List.of("PKCS12", "JKS", "BCFKS");
         List<String> matTypes = List.of("CERTIFICATE", "PUBLIC_KEY");
 
@@ -407,12 +408,27 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
         }
     }
 
+    /** The {@link SignatureOperations} name of an algorithm the SIGN and VERIFY nodes list by its JCA name. */
+    private static String signatureOperation(String algorithm) {
+        return switch (algorithm) {
+            case "SHA1withRSA" -> "RSA-SHA1-PKCS1";
+            case "SHA256withRSA" -> "RSA-SHA256-PKCS1";
+            case "SHA384withRSA" -> "RSA-SHA384-PKCS1";
+            case "SHA512withRSA" -> "RSA-SHA512-PKCS1";
+            case "SHA256withECDSA" -> "ECDSA-SHA256";
+            case "SHA512withECDSA" -> "ECDSA-SHA512";
+            default -> algorithm;
+        };
+    }
+
     private FlowValue handleSign(ProcessDefinition.Node node, byte[] payload, FlowValue generatedKey) throws Exception {
         String algo = node.configuration.getOrDefault("algorithm", "SHA256withRSA");
         if (generatedKey != null) {
-            PrivateKey privateKey = java.security.KeyFactory.getInstance("RSA")
+            String operation = signatureOperation(algo);
+            PrivateKey privateKey = java.security.KeyFactory
+                    .getInstance(SignatureOperations.getExpectedKeyType(operation), "BC")
                     .generatePrivate(new java.security.spec.PKCS8EncodedKeySpec(generatedKey.bytes()));
-            return FlowValue.binary(SignatureOperations.sign(payload, privateKey, "RSA-SHA256-PKCS1"));
+            return FlowValue.binary(SignatureOperations.sign(payload, privateKey, operation));
         }
         String keystorePath = node.configuration.get("keystorePath");
         String keystoreType = node.configuration.getOrDefault("keystoreType", "PKCS12");
@@ -434,8 +450,7 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
             throw new IllegalArgumentException("Private key not found for alias: " + alias);
         }
 
-        String internalAlgo = algo.equals("SHA256withRSA") ? "RSA-SHA256-PKCS1" : algo;
-        if (algo.equals("SHA256withECDSA")) internalAlgo = "ECDSA-SHA256";
+        String internalAlgo = signatureOperation(algo);
 
         byte[] signature = SignatureOperations.sign(payload, privateKey, internalAlgo);
         return FlowValue.binary(signature);
@@ -464,8 +479,7 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
             throw new IllegalArgumentException("Unsupported material type: " + materialType);
         }
 
-        String internalAlgo = algo.equals("SHA256withRSA") ? "RSA-SHA256-PKCS1" : algo;
-        if (algo.equals("SHA256withECDSA")) internalAlgo = "ECDSA-SHA256";
+        String internalAlgo = signatureOperation(algo);
 
         try {
             boolean isValid = SignatureOperations.verify(payload, signature, publicKey, internalAlgo);
@@ -597,6 +611,7 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
     private byte algorithmId(String algorithm) {
         return switch (algorithm) {
             case "AES/GCM/NoPadding" -> ALGO_AES_GCM;
+            case "AES/CCM/NoPadding" -> ALGO_AES_CCM;
             case "AES/CBC/PKCS7Padding", "AES/CBC/PKCS5Padding" -> ALGO_AES_CBC;
             case "AES/CTR/NoPadding" -> ALGO_AES_CTR;
             case "3DES/CBC/PKCS7Padding", "3DES/CBC/PKCS5Padding" -> ALGO_TDES_CBC;
@@ -609,6 +624,7 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
     private String algorithmFromId(byte id) {
         return switch (id) {
             case ALGO_AES_GCM -> "AES/GCM/NoPadding";
+            case ALGO_AES_CCM -> "AES/CCM/NoPadding";
             case ALGO_AES_CBC -> "AES/CBC/PKCS7Padding";
             case ALGO_AES_CTR -> "AES/CTR/NoPadding";
             case ALGO_TDES_CBC -> "3DES/CBC/PKCS7Padding";

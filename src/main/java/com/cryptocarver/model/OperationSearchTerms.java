@@ -10,7 +10,7 @@ import java.util.Map;
 public final class OperationSearchTerms {
     private static final Map<String, List<String>> TERMS = Map.ofEntries(
             terms("op_sym_ciphers", "cifrado", "cifrado simétrico", "cifrar", "descifrar", "encriptar", "desencriptar",
-                    "clave simétrica", "AES-128", "AES-192", "AES-256", "GCM", "CBC", "CTR", "ECB", "ChaCha20",
+                    "clave simétrica", "AES-128", "AES-192", "AES-256", "GCM", "CCM", "CBC", "CTR", "ECB", "ChaCha20",
                     "Poly1305", "Salsa20", "Triple DES", "encryption", "decryption"),
             terms("op_fpe", "cifrado que preserva el formato", "tokenización", "tokenization"),
             terms("op_sym_file", "cifrar archivos", "descifrar archivos", "cifrado de ficheros", "AES"),
@@ -18,7 +18,8 @@ public final class OperationSearchTerms {
             terms("op_asym_ciphers", "cifrado asimétrico", "cifrar", "descifrar", "clave pública", "clave privada",
                     "OAEP", "PKCS#1", "public key", "private key"),
             terms("op_gen_hash", "resumen", "huella", "digest", "función hash", "SHA-1", "SHA-224", "SHA-256",
-                    "SHA-384", "SHA-512", "SHA-3", "checksum", "integridad"),
+                    "SHA-384", "SHA-512", "SHA-512/256", "SHA-3", "SHAKE128", "SHAKE256", "XOF", "BLAKE2", "BLAKE2b", "BLAKE2s",
+                    "checksum", "integridad"),
             terms("op_gen_manual", "conversión", "convertir", "codificar", "decodificar", "hexadecimal", "Base64",
                     "Base64URL", "Base32", "binario", "binary", "UTF-8", "texto", "encode", "decode"),
             terms("op_gen_compressed_hex", "hexadecimal comprimido", "hexadecimal en dos filas"),
@@ -54,7 +55,7 @@ public final class OperationSearchTerms {
             terms("op_keys_tr34", "distribución de claves", "carga remota de claves"),
             terms("op_keys_rsa", "generar clave RSA", "par de claves", "clave pública", "clave privada", "key pair"),
             terms("op_keys_ecdsa", "generar clave ECDSA", "par de claves", "curva elíptica", "elliptic curve",
-                    "P-256", "P-384", "P-521", "clave pública", "clave privada", "key pair"),
+                    "P-256", "P-384", "P-521", "secp256k1", "Bitcoin", "clave pública", "clave privada", "key pair"),
             terms("op_keys_dsa", "generar clave DSA", "par de claves", "key pair"),
             terms("op_keys_eddsa", "generar clave EdDSA", "par de claves", "Ed25519", "Ed448", "key pair"),
             terms("op_keys_compare", "comparar clave pública y privada", "par de claves"),

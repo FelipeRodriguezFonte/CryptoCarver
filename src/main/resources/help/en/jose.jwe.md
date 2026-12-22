@@ -12,7 +12,7 @@ JSON Web Encryption (JWE) provides authenticated encryption for a payload. The s
 
 ## Key management options
 
-RSA key transport requires a public key for encryption and matching private key for decryption. `RSA1_5` is available for compatibility; OAEP variants select the hash named by the JWA identifier. AES-KW and AES-GCMKW use a shared key-encryption key. GCMKW has its own wrapping IV and tag, distinct from the content IV and tag.
+RSA key transport requires a public key for encryption and matching private key for decryption. The panel starts at `RSA-OAEP-256`; `RSA1_5` is available for compatibility only; OAEP variants select the hash named by the JWA identifier. AES-KW and AES-GCMKW use a shared key-encryption key. GCMKW has its own wrapping IV and tag, distinct from the content IV and tag.
 
 ECDH-ES uses a recipient EC or OKP key. The direct variant derives the CEK; the `+AxxxKW` variants derive an AES key-encryption key. `apu` and `apv` are optional party information. PBES2-HS256+A128KW, PBES2-HS384+A192KW, and PBES2-HS512+A256KW derive a key-encryption key from a password and use the configured iteration count. A blank iterations field defaults to 600000; a nonblank value must parse as a whole integer of at least 1000. The current UI applies that validation to every encryption `alg`, including non-PBES2 choices. This documents the application's input rule and does not state a universal policy. `dir` uses the provided symmetric key directly as the CEK, whose required length is determined by `enc`.
 

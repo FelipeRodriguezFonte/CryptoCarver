@@ -32,24 +32,24 @@ public final class SymmetricCapabilityPolicy {
     String selectedAlgorithm = algorithm == null || algorithm.isBlank() ? "AES-256" : algorithm;
     String selectedMode = mode == null || mode.isBlank() ? "CBC" : mode;
     boolean stream = SymmetricCipher.isStreamCipher(selectedAlgorithm);
-    boolean gcm = !stream && "GCM".equalsIgnoreCase(selectedMode);
+    boolean blockAead = !stream && SymmetricCipher.isAeadMode(selectedMode);
     boolean ecb = !stream && "ECB".equalsIgnoreCase(selectedMode);
     boolean chachaPoly = "ChaCha20-Poly1305".equalsIgnoreCase(selectedAlgorithm);
     boolean xchachaPoly = "XChaCha20-Poly1305".equalsIgnoreCase(selectedAlgorithm);
-    boolean aead = gcm || chachaPoly || xchachaPoly;
+    boolean aead = blockAead || chachaPoly || xchachaPoly;
     boolean ivApplicable = stream || !ecb;
     int ivBytes = ivApplicable
         ? SymmetricCipher.getRecommendedIvLength(selectedAlgorithm, stream ? null : selectedMode)
         : 0;
     return new State(selectedAlgorithm, selectedMode, stream, !stream,
         !stream && SymmetricCipher.supportsPadding(selectedMode), ecb, aead,
-        ivApplicable, aead, aead, gcm, ivBytes,
+        ivApplicable, aead, aead, blockAead, ivBytes,
         stream ? "symmetric.mode.stream_disabled" : "symmetric.mode.block_selector",
         stream ? "symmetric.padding.stream_ignored"
             : SymmetricCipher.supportsPadding(selectedMode) ? "symmetric.padding.selectable" : "symmetric.padding.mode_forces_none",
         ecb ? "symmetric.iv.not_applicable" : "symmetric.iv.required_or_nonce",
         aead ? "symmetric.authentication.authenticated" : "symmetric.authentication.none",
-        !aead ? "symmetric.aad.not_applicable" : gcm ? "symmetric.aad.gcm_used" : "symmetric.aad.visible_unused");
+        !aead ? "symmetric.aad.not_applicable" : blockAead ? "symmetric.aad.gcm_used" : "symmetric.aad.visible_unused");
   }
 
   public static List<String> algorithms() { return SymmetricCipher.SUPPORTED_ALGORITHMS; }

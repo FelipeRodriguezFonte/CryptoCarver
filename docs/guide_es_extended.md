@@ -92,10 +92,14 @@ Security.addProvider(new BouncyCastleProvider());
 | SHA-256 | 32 | ✓ Recomendado | General |
 | SHA-384 | 48 | OK | Alta seguridad |
 | SHA-512 | 64 | OK | Alta seguridad |
+| SHA-512/256 | 32 | OK | SHA-2 family |
 | SHA3-256 | 32 | OK | SHA-3 family |
+| SHA3-384 | 48 | OK | SHA-3 family |
 | SHA3-512 | 64 | OK | SHA-3 family |
 | SHAKE128 | Variable | OK | XOF |
 | SHAKE256 | Variable | OK | XOF |
+| BLAKE2b-256 / BLAKE2b-512 | 32 / 64 | OK | RFC 7693 |
+| BLAKE2s-256 | 32 | OK | RFC 7693 |
 | RIPEMD160 | 20 | OK | Bitcoin/legacy |
 
 **Implementación:**
@@ -189,7 +193,7 @@ int checkDigit = CheckDigitCalculator.calculateCheckDigit(data, "LUHN");
 |-----------|--------------|---------------|-------|--------|
 | DES | 64 bits (56 efectivos) | 64 bits | ECB, CBC, CFB, OFB | Obsoleto |
 | 3DES | 128/192 bits | 64 bits | ECB, CBC, CFB, OFB | Legacy |
-| AES | 128/192/256 bits | 128 bits | ECB, CBC, CTR, GCM, CFB, OFB | ✓ Recomendado |
+| AES | 128/192/256 bits | 128 bits | ECB, CBC, CTR, GCM, CCM, CFB, OFB | ✓ Recomendado |
 
 **Padding Schemes:**
 | Padding | Descripción | Uso |

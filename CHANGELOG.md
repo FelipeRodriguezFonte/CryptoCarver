@@ -39,7 +39,22 @@
   Utilidades de PIN (Offset y PVV) y Demo educativa de KEM tienen entrada propia;
   antes solo se llegaba a ellas desde dentro de otra pantalla.
 
+- **Más funciones hash.** SHA-512/256, SHA3-384, SHAKE128 y SHAKE256 con longitud de
+  salida elegible (de 1 a 65536 bytes), BLAKE2b-256, BLAKE2b-512 y BLAKE2s-256, en
+  Hashing, en el proceso por lotes (SHAKE con 32 y 64 bytes fijos) y en el Process Designer.
+
+- **AES-CCM en Cifrados simétricos y en el Process Designer.** Nonce de 7 a 13 bytes, AAD
+  y tag separado de 16 bytes, como en GCM; al descifrar en Cifrados simétricos admite
+  también los tags cortos de la norma. El analizador de ficheros cifrados lo prueba con
+  claves AES.
+
+- **Claves ECDSA secp256k1 y firmas RSA PKCS#1 v1.5 con SHA-384**, en las pantallas de
+  claves y firma y en el Process Designer.
+
 ### Cambiado
+
+- **JWE cifra por defecto con RSA-OAEP-256**, también en los JWT anidados. Antes empezaba
+  en RSA1_5, que la propia pantalla marca como inseguro; sigue en la lista.
 
 - **La interfaz sale en español cuando el idioma es español.** Menú lateral, buscador,
   cabecera, Inspector, comprobaciones, Inicio rápido, listas, mensajes de estado y
@@ -61,6 +76,9 @@
   Los hallazgos no cambian.
 
 ### Corregido
+
+- **El nodo Firmar del Process Designer usa el algoritmo elegido** cuando la clave llega
+  del flujo; antes firmaba siempre con RSA y SHA-256.
 
 - **Tema oscuro completo.** Barra de menús, barra de módulos, barra de estado, cabecera y
   marco del Inspector seguían en claro, y varias notas no se leían. En el tema claro, los

@@ -27,6 +27,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -65,6 +66,37 @@ class GenericConversionCharacterizationUITest {
     }
 
     @Test
+    void onlyShakeAsksForTheOutputLength() throws Exception {
+        withPanel(panel -> {
+            javafx.scene.Node length = (javafx.scene.Node) panel.node("hashOutputLengthField");
+            panel.toolbar("Text (UTF-8)", "Hexadecimal");
+            panel.set("hashInputArea", "abc");
+            assertFalse(length.isVisible());
+
+            panel.combo("hashAlgorithmCombo").setValue("SHAKE128");
+            assertTrue(length.isVisible() && length.isManaged());
+            assertEquals("32", panel.text("hashOutputLengthField"));
+            panel.combo("hashAlgorithmCombo").setValue("SHAKE256");
+            assertEquals("64", panel.text("hashOutputLengthField"));
+            panel.set("hashOutputLengthField", "8");
+            panel.controller().handleCalculateHash();
+            assertEquals("483366601360A877", panel.text("hashOutputArea"));
+            panel.combo("hashAlgorithmCombo").setValue("SHAKE128");
+            assertEquals("8", panel.text("hashOutputLengthField"), "a length typed by the user is kept");
+
+            panel.reporter().drain();
+            panel.set("hashOutputLengthField", "0");
+            panel.controller().handleCalculateHash();
+            assertTrue(panel.reporter().drain().contains("Output length must be between 1 and 65536 bytes"));
+
+            panel.invoke("handleResetHashDefaults");
+            assertFalse(length.isVisible());
+            panel.combo("hashAlgorithmCombo").setValue("SHAKE128");
+            assertEquals("32", panel.text("hashOutputLengthField"));
+        });
+    }
+
+    @Test
     void hashingInEveryAlgorithmAndFormat() throws Exception {
         List<String> transcript = new ArrayList<>();
         withPanel(panel -> {
@@ -94,7 +126,7 @@ class GenericConversionCharacterizationUITest {
             panel.invoke("handleResetHashDefaults");
             transcript.add(panel.step("reset algorithm " + panel.combo("hashAlgorithmCombo").getValue(), null));
         });
-        assertEquals("e7938c3a0cbd22184ff1d490fab40167c8ea6b22f2e3188d2ed76e77d4bf3f4b", digest(transcript), String.join("\n", transcript));
+        assertEquals("1ddf25a7d5daadbe462e884339c9a9711c7398a67584153dc1a351412931d648", digest(transcript), String.join("\n", transcript));
     }
 
     @Test

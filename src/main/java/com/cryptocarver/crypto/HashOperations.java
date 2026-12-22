@@ -1,5 +1,6 @@
 package com.cryptocarver.crypto;
 
+import org.bouncycastle.crypto.digests.SHAKEDigest;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 
 import java.security.MessageDigest;
@@ -34,9 +35,19 @@ public class HashOperations {
             "SHA-256",
             "SHA-384",
             "SHA-512",
+            "SHA-512/256",
             "SHA3-256",
-            "SHA3-512"
+            "SHA3-384",
+            "SHA3-512",
+            "SHAKE128",
+            "SHAKE256",
+            "BLAKE2b-256",
+            "BLAKE2b-512",
+            "BLAKE2s-256"
     );
+
+    /** Longest SHAKE output offered, in bytes. */
+    public static final int MAX_OUTPUT_LENGTH = 65_536;
 
     /**
      * Calculate hash of data using specified algorithm
@@ -59,12 +70,63 @@ public class HashOperations {
             return calculateCrc32(data, Crc32Variant.fromDisplayName(algorithm));
         }
 
+        if (hasSelectableOutputLength(algorithm)) {
+            return calculateHash(data, algorithm, defaultOutputLength(algorithm));
+        }
+
         // Normalize algorithm name
         String normalizedAlgorithm = normalizeAlgorithmName(algorithm);
 
         MessageDigest digest = MessageDigest.getInstance(normalizedAlgorithm,
                                                          new BouncyCastleProvider());
         return digest.digest(data);
+    }
+
+    /**
+     * Calculates a hash whose output length can be chosen. Only the SHAKE functions (FIPS 202)
+     * have that choice; the length is ignored for every other algorithm.
+     *
+     * @param outputLength number of output bytes, from 1 to {@link #MAX_OUTPUT_LENGTH}
+     */
+    public static byte[] calculateHash(byte[] data, String algorithm, int outputLength)
+            throws NoSuchAlgorithmException {
+        if (!hasSelectableOutputLength(algorithm)) return calculateHash(data, algorithm);
+        if (data == null) {
+            throw new IllegalArgumentException("Data cannot be null");
+        }
+        if (outputLength < 1 || outputLength > MAX_OUTPUT_LENGTH) {
+            throw invalidOutputLength();
+        }
+        SHAKEDigest shake = new SHAKEDigest("SHAKE128".equalsIgnoreCase(algorithm) ? 128 : 256);
+        shake.update(data, 0, data.length);
+        byte[] output = new byte[outputLength];
+        shake.doFinal(output, 0, outputLength);
+        return output;
+    }
+
+    /** Reads an output length in bytes typed by the user. */
+    public static int parseOutputLength(String text) {
+        try {
+            int length = Integer.parseInt(text == null ? "" : text.trim());
+            if (length >= 1 && length <= MAX_OUTPUT_LENGTH) return length;
+        } catch (NumberFormatException ignored) {
+            // Reported below, with the accepted range.
+        }
+        throw invalidOutputLength();
+    }
+
+    private static IllegalArgumentException invalidOutputLength() {
+        return new IllegalArgumentException("Output length must be between 1 and " + MAX_OUTPUT_LENGTH + " bytes");
+    }
+
+    /** Whether the caller chooses how many bytes the function returns. */
+    public static boolean hasSelectableOutputLength(String algorithm) {
+        return "SHAKE128".equalsIgnoreCase(algorithm) || "SHAKE256".equalsIgnoreCase(algorithm);
+    }
+
+    /** Output bytes that give a SHAKE function its full collision strength: 32 for SHAKE128, 64 for SHAKE256. */
+    public static int defaultOutputLength(String algorithm) {
+        return "SHAKE128".equalsIgnoreCase(algorithm) ? 32 : 64;
     }
 
     /**
@@ -150,7 +212,7 @@ public class HashOperations {
         String normalized = algorithm.replaceAll("[-\\s]", "");
 
         // Handle common variations
-        switch (normalized.toUpperCase()) {
+        switch (normalized.toUpperCase(java.util.Locale.ROOT)) {
             case "SHA1":
                 return "SHA-1";
             case "SHA224":
@@ -163,6 +225,16 @@ public class HashOperations {
                 return "SHA-512";
             case "SHA3256":
                 return "SHA3-256";
+            case "SHA512/256":
+                return "SHA-512/256";
+            case "SHA3384":
+                return "SHA3-384";
+            case "BLAKE2B256":
+                return "BLAKE2B-256";
+            case "BLAKE2B512":
+                return "BLAKE2B-512";
+            case "BLAKE2S256":
+                return "BLAKE2S-256";
             case "SHA3512":
                 return "SHA3-512";
             case "TIGER192":

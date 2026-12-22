@@ -81,8 +81,9 @@ public final class OperationPreflightEngine {
         boolean isChaChaPoly = algorithm != null && algorithm.equalsIgnoreCase("ChaCha20-Poly1305");
         boolean isXChaChaPoly = algorithm != null && algorithm.equalsIgnoreCase("XChaCha20-Poly1305");
         boolean isGcm = !isStreamCipher && mode != null && mode.equalsIgnoreCase("GCM");
+        boolean isCcm = !isStreamCipher && mode != null && mode.equalsIgnoreCase("CCM");
         boolean isEcb = !isStreamCipher && mode != null && mode.equalsIgnoreCase("ECB");
-        boolean isAead = isGcm || isChaChaPoly || isXChaChaPoly;
+        boolean isAead = isGcm || isCcm || isChaChaPoly || isXChaChaPoly;
 
         if (isStreamCipher) {
             checks.add(new PreflightCheck("Cipher Mode", PreflightStatus.READY, "Mode: Not applicable for " + algorithm + ".", "cipherModeCombo"));
@@ -94,6 +95,8 @@ public final class OperationPreflightEngine {
                 checks.add(new PreflightCheck("Security Policy", PreflightStatus.WARNING, "ECB mode does not use an IV and exposes patterns in ciphertext. Use CBC or GCM.", "cipherModeCombo"));
             } else if ("CBC".equals(modeUpper)) {
                 checks.add(new PreflightCheck("Security Policy", PreflightStatus.WARNING, "Unauthenticated CBC mode is vulnerable to padding oracle attacks. Consider GCM.", "cipherModeCombo"));
+            } else if (isCcm && algorithm != null && !algorithm.toUpperCase().startsWith("AES")) {
+                checks.add(new PreflightCheck("Cipher Mode", PreflightStatus.BLOCKED, "CCM mode requires AES. Select AES-128, AES-192 or AES-256.", "cipherModeCombo"));
             } else {
                 checks.add(new PreflightCheck("Cipher Mode", PreflightStatus.READY, "Mode selected: " + mode, "cipherModeCombo"));
             }
@@ -156,6 +159,12 @@ public final class OperationPreflightEngine {
                         } else {
                             checks.add(new PreflightCheck(label, PreflightStatus.READY, "GCM IV/nonce valid (12 bytes).", "ivField"));
                         }
+                    } else if (isCcm) {
+                        if (ivBytes < 7 || ivBytes > 13) {
+                            checks.add(new PreflightCheck(label, PreflightStatus.BLOCKED, "NIST SP 800-38C requires a nonce of 7 to 13 bytes for CCM. Current: " + ivBytes + " bytes.", "ivField"));
+                        } else {
+                            checks.add(new PreflightCheck(label, PreflightStatus.READY, "CCM nonce valid (" + ivBytes + " bytes).", "ivField"));
+                        }
                     } else if (isChaChaPoly) {
                         if (ivBytes != 12) {
                             checks.add(new PreflightCheck(label, PreflightStatus.WARNING, "RFC 8439 recommends a 12-byte (24 hex char) nonce for ChaCha20-Poly1305. Current: " + ivBytes + " bytes.", "ivField"));
@@ -183,6 +192,13 @@ public final class OperationPreflightEngine {
                 String cleanTag = gcmTagHex.replaceAll("\\s+", "");
                 if (!isValidHex(cleanTag)) {
                     checks.add(new PreflightCheck("AEAD Auth Tag", PreflightStatus.BLOCKED, "AEAD Auth Tag contains non-hexadecimal characters.", "gcmTagField"));
+                } else if (isCcm) {
+                    int tagBytes = cleanTag.length() / 2;
+                    if (com.cryptocarver.crypto.SymmetricCipher.CCM_TAG_LENGTHS.contains(tagBytes)) {
+                        checks.add(new PreflightCheck("AEAD Auth Tag", PreflightStatus.READY, "CCM Auth Tag valid (" + tagBytes + " bytes).", "gcmTagField"));
+                    } else {
+                        checks.add(new PreflightCheck("AEAD Auth Tag", PreflightStatus.BLOCKED, "CCM Auth Tag must be 4, 6, 8, 10, 12, 14 or 16 bytes. Current: " + tagBytes + " bytes.", "gcmTagField"));
+                    }
                 } else if (cleanTag.length() != 32) {
                     int tagBytes = cleanTag.length() / 2;
                     checks.add(new PreflightCheck("AEAD Auth Tag", PreflightStatus.BLOCKED, "AEAD Auth Tag must be exactly 16 bytes (32 hex characters). Current: " + tagBytes + " bytes.", "gcmTagField"));

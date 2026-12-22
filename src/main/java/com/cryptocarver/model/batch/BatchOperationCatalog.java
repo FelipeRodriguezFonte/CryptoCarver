@@ -42,6 +42,13 @@ public final class BatchOperationCatalog {
     private static final String SHA224 = "SHA-224 (UTF-8 → Hex)";
     private static final String SHA3_256 = "SHA3-256 (UTF-8 → Hex)";
     private static final String SHA3_512 = "SHA3-512 (UTF-8 → Hex)";
+    private static final String SHA512_256 = "SHA-512/256 (UTF-8 → Hex)";
+    private static final String SHA3_384 = "SHA3-384 (UTF-8 → Hex)";
+    private static final String SHAKE128 = "SHAKE128, 32 bytes (UTF-8 → Hex)";
+    private static final String SHAKE256 = "SHAKE256, 64 bytes (UTF-8 → Hex)";
+    private static final String BLAKE2B_256 = "BLAKE2b-256 (UTF-8 → Hex)";
+    private static final String BLAKE2B_512 = "BLAKE2b-512 (UTF-8 → Hex)";
+    private static final String BLAKE2S_256 = "BLAKE2s-256 (UTF-8 → Hex)";
     private static final String MD5 = "MD5 (legacy; UTF-8 → Hex)";
     private static final String CRC32 = "CRC32 (UTF-8 → Hex)";
     private static final String CRC32C = "CRC32C (UTF-8 → Hex)";
@@ -70,6 +77,7 @@ public final class BatchOperationCatalog {
             VERHOEFF_CALCULATE_CHECK_DIGIT, VERHOEFF_VALIDATE_CHECK_DIGIT,
             DAMM_CALCULATE_CHECK_DIGIT, DAMM_VALIDATE_CHECK_DIGIT,
             SHA1, SHA224, SHA3_256, SHA3_512, MD5, CRC32, CRC32C,
+            SHA512_256, SHA3_384, SHAKE128, SHAKE256, BLAKE2B_256, BLAKE2B_512, BLAKE2S_256,
             UTF8_TO_BASE32, BASE32_TO_UTF8, UTF8_TO_BASE58, BASE58_TO_UTF8,
             UTF8_TO_BASE94, BASE94_TO_UTF8, DECIMAL_TO_BCD, BCD_TO_DECIMAL,
             AMEX_CHECK, PAN_VALIDATE, TRACK2, EMV_TLV, APDU_STATUS, ASN1_INSPECT, TLV_INSPECT, TR31_HEADER_JSON
@@ -116,6 +124,13 @@ public final class BatchOperationCatalog {
         if (canonical.equals(SHA224)) return "sha-224";
         if (canonical.equals(SHA3_256)) return "sha3-256";
         if (canonical.equals(SHA3_512)) return "sha3-512";
+        if (canonical.equals(SHA512_256)) return "sha-512-256";
+        if (canonical.equals(SHA3_384)) return "sha3-384";
+        if (canonical.equals(SHAKE128)) return "shake128";
+        if (canonical.equals(SHAKE256)) return "shake256";
+        if (canonical.equals(BLAKE2B_256)) return "blake2b-256";
+        if (canonical.equals(BLAKE2B_512)) return "blake2b-512";
+        if (canonical.equals(BLAKE2S_256)) return "blake2s-256";
         if (canonical.equals(MD5)) return "md5";
         if (canonical.equals(CRC32)) return "crc32";
         if (canonical.equals(CRC32C)) return "crc32c";
@@ -162,6 +177,13 @@ public final class BatchOperationCatalog {
                 case SHA512_UTF8_HEX -> SafeTransformations.sha512(input);
                 case SHA1 -> hash(input, "SHA-1"); case SHA224 -> hash(input, "SHA-224");
                 case SHA3_256 -> hash(input, "SHA3-256"); case SHA3_512 -> hash(input, "SHA3-512"); case MD5 -> hash(input, "MD5");
+                case SHA512_256 -> hash(input, "SHA-512/256");
+                case SHA3_384 -> hash(input, "SHA3-384");
+                case SHAKE128 -> hash(input, "SHAKE128");
+                case SHAKE256 -> hash(input, "SHAKE256");
+                case BLAKE2B_256 -> hash(input, "BLAKE2b-256");
+                case BLAKE2B_512 -> hash(input, "BLAKE2b-512");
+                case BLAKE2S_256 -> hash(input, "BLAKE2s-256");
                 case CRC32 -> crc(input, HashOperations.Crc32Variant.ISO_HDLC);
                 case CRC32C -> crc(input, HashOperations.Crc32Variant.CASTAGNOLI);
                 case UTF8_TO_HEX -> SafeTransformations.utf8ToHex(input); case HEX_TO_UTF8 -> SafeTransformations.hexToUtf8(input);

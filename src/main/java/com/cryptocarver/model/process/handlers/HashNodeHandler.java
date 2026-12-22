@@ -28,7 +28,11 @@ public class HashNodeHandler implements ProcessNodeHandler {
                 "#",
                 List.of(
                     new com.cryptocarver.model.process.NodeParameter("algorithm", "module.process.param.algorithm", com.cryptocarver.model.process.ParameterKind.COMBO,
-                        List.of("SHA-256", "SHA-512", "SHA-1", "MD5", "SHA-384", "SHA-224", "SHA3-256", "SHA3-512"), "SHA-256")
+                        List.of("SHA-256", "SHA-512", "SHA-1", "MD5", "SHA-384", "SHA-224", "SHA-512/256",
+                                "SHA3-256", "SHA3-384", "SHA3-512", "SHAKE128", "SHAKE256",
+                                "BLAKE2b-256", "BLAKE2b-512", "BLAKE2s-256"), "SHA-256"),
+                    new com.cryptocarver.model.process.NodeParameter("outputLength", "module.process.param.outputLength",
+                        com.cryptocarver.model.process.ParameterKind.TEXT, "", "algorithm=SHAKE128|SHAKE256")
                 )
             )
         );
@@ -48,7 +52,20 @@ public class HashNodeHandler implements ProcessNodeHandler {
     public FlowValue execute(ProcessDefinition.Node node, Map<String, FlowValue> inputs, ExecutionContext context) throws Exception {
         FlowValue input = inputs.getOrDefault("input", FlowValue.binary(new byte[0]));
         String alg = node.configuration.getOrDefault("algorithm", "SHA-256");
-        byte[] hash = com.cryptocarver.crypto.HashOperations.calculateHash(input.bytes(), alg);
-        return FlowValue.binary(hash);
+        return FlowValue.binary(HashOperations.calculateHash(input.bytes(), alg, outputLength(node, alg)));
+    }
+
+    @Override
+    public void validateConfiguration(ProcessDefinition.Node node) throws IllegalArgumentException {
+        outputLength(node, node.configuration.getOrDefault("algorithm", "SHA-256"));
+    }
+
+    /** The SHAKE output length in bytes; blank means the default one. */
+    private static int outputLength(ProcessDefinition.Node node, String algorithm) {
+        String configured = node.configuration.getOrDefault("outputLength", "").trim();
+        if (configured.isEmpty() || !HashOperations.hasSelectableOutputLength(algorithm)) {
+            return HashOperations.defaultOutputLength(algorithm);
+        }
+        return HashOperations.parseOutputLength(configured);
     }
 }

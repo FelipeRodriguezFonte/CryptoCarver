@@ -193,7 +193,7 @@ public class AsymmetricKeyOperations {
      * Standard named curves for ECDSA F(p)
      */
     public static final List<String> ECDSA_FP_NAMED_CURVES = Arrays.asList(
-        "secp192r1", "secp224r1", "secp256r1", "secp384r1", "secp521r1",
+        "secp192r1", "secp224r1", "secp256r1", "secp384r1", "secp521r1", "secp256k1",
         "prime192v1", "prime256v1",
         "P-192", "P-224", "P-256", "P-384", "P-521"
     );

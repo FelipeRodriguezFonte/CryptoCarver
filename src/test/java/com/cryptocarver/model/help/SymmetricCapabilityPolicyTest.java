@@ -15,6 +15,12 @@ class SymmetricCapabilityPolicyTest {
         assertEquals("symmetric.authentication.authenticated", gcm.authenticationRuleId());
         assertEquals("symmetric.aad.gcm_used", gcm.aadRuleId());
 
+        var ccm = SymmetricCapabilityPolicy.resolve("AES-128", "CCM");
+        assertFalse(ccm.paddingSelectable());
+        assertTrue(ccm.tagApplicable());
+        assertTrue(ccm.aadUsedByOperation());
+        assertEquals(12, ccm.generatedIvBytes());
+
         var cbc = SymmetricCapabilityPolicy.resolve("AES-256", "CBC");
         assertTrue(cbc.modeSelectable());
         assertTrue(cbc.paddingSelectable());

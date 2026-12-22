@@ -311,7 +311,7 @@ class B05HelpCatalogTest {
         assertTrue(es.getProperty("help.field.op_gen_batch.key.description").contains("no disponibles"));
     }
 
-    @Test void allFortySelectableBatchOperationsHaveBilingualContractsExamplesAndConsumerMatchedCases() throws Exception {
+    @Test void allSelectableBatchOperationsHaveBilingualContractsExamplesAndConsumerMatchedCases() throws Exception {
         Properties en = bundle("messages.properties");
         Properties es = bundle("messages_es.properties");
         OperationHelpDefinition definition = B05HelpCatalog.find("op_gen_batch");
@@ -350,7 +350,7 @@ class B05HelpCatalogTest {
             assertTrue(englishErrors.add(englishError), "Repeated English operation error case: " + option.code());
             assertTrue(spanishErrors.add(spanishError), "Repeated Spanish operation error case: " + option.code());
         }
-        assertEquals(40, selector.options().size());
+        assertEquals(47, selector.options().size());
         assertFalse(B05HelpCatalog.find("op_gen_process_designer").complete(), "C010 is still draft in B05.2a");
     }
 
@@ -371,6 +371,13 @@ class B05HelpCatalogTest {
             {"SHA-224 (UTF-8 → Hex)", "abc", "23097d223405d8228642a477bda255b32aadbce4bda0b3f7e36c9da7"},
             {"SHA3-256 (UTF-8 → Hex)", "abc", "3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532"},
             {"SHA3-512 (UTF-8 → Hex)", "abc", "b751850b1a57168a5693cd924b6b096e08f621827444f70d884f5d0240d2712e10e116e9192af3c91a7ec57647e3934057340b4cf408d5a56592f8274eec53f0"},
+            {"SHA-512/256 (UTF-8 → Hex)", "abc", "53048e2681941ef99b2e29b76b4c7dabe4c2d0c634fc6d46e0e2f13107e7af23"},
+            {"SHA3-384 (UTF-8 → Hex)", "abc", "ec01498288516fc926459f58e2c6ad8df9b473cb0fc08c2596da7cf0e49be4b298d88cea927ac7f539f1edf228376d25"},
+            {"SHAKE128, 32 bytes (UTF-8 → Hex)", "abc", "5881092dd818bf5cf8a3ddb793fbcba74097d5c526a6d35f97b83351940f2cc8"},
+            {"SHAKE256, 64 bytes (UTF-8 → Hex)", "abc", "483366601360a8771c6863080cc4114d8db44530f8f1e1ee4f94ea37e78b5739d5a15bef186a5386c75744c0527e1faa9f8726e462a12a4feb06bd8801e751e4"},
+            {"BLAKE2b-256 (UTF-8 → Hex)", "abc", "bddd813c634239723171ef3fee98579b94964e3bb1cb3e427262c8c068d52319"},
+            {"BLAKE2b-512 (UTF-8 → Hex)", "abc", "ba80a53f981c4d0d6a2797b69f12f6e94c212f14685ac4b74b12bb6fdbffa2d17d87c5392aab792dc252d5de4533cc9518d38aa8dbf1925ab92386edd4009923"},
+            {"BLAKE2s-256 (UTF-8 → Hex)", "abc", "508c5e8c327c14e2e1a72ba34eeb452f37458b209ed63a294d999b4c86675982"},
             {"MD5 (legacy; UTF-8 → Hex)", "abc", "900150983cd24fb0d6963f7d28e17f72"},
             {"CRC32 (UTF-8 → Hex)", "123456789", "cbf43926"}, {"CRC32C (UTF-8 → Hex)", "123456789", "e3069283"},
             {"UTF-8 → Base32", "foo", "MZXW6==="}, {"Base32 → UTF-8", "MZXW6===", "foo"},

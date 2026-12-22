@@ -97,7 +97,7 @@
                     <Label text="⚠️ ECB (Electronic Codebook) mode is insecure: identical plaintext blocks yield identical ciphertext blocks. Use CBC, CTR, or GCM instead."
                            styleClass="helper-text,ux-inline-3f0c348f84" wrapText="true"/>
                 </VBox>
-                <Label fx:id="aeadNoteLabel" text="Note: AEAD modes (GCM, ChaCha20-Poly1305, XChaCha20-Poly1305) require a nonce and produce/verify a detached auth tag." styleClass="helper-text,ux-inline-2b55dc6342" wrapText="true"/>
+                <Label fx:id="aeadNoteLabel" text="Note: AEAD modes (GCM, CCM, ChaCha20-Poly1305, XChaCha20-Poly1305) require a nonce and produce/verify a detached auth tag." styleClass="helper-text,ux-inline-2b55dc6342" wrapText="true"/>
             </VBox>
 
         </VBox>

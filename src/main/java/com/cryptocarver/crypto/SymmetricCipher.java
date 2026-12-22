@@ -46,6 +46,7 @@ public class SymmetricCipher {
             "CBC",
             "CTR",
             "GCM",
+            "CCM",
             "CFB",
             "OFB");
 
@@ -60,14 +61,35 @@ public class SymmetricCipher {
             "ISO7816-4Padding",
             "ZeroBytePadding");
 
+    /** Authentication tag length in bytes that GCM and CCM use unless another one is given. */
+    public static final int DEFAULT_TAG_LENGTH = 16;
+
+    /** Tag lengths in bytes that CCM allows (NIST SP 800-38C, RFC 3610). */
+    public static final List<Integer> CCM_TAG_LENGTHS = List.of(4, 6, 8, 10, 12, 14, 16);
+
+    /** Block cipher modes that authenticate: they take AAD and append a tag to the ciphertext. */
+    public static boolean isAeadMode(String mode) {
+        return "GCM".equalsIgnoreCase(mode) || "CCM".equalsIgnoreCase(mode);
+    }
+
     /**
      * Encrypt data using symmetric cipher (with AAD support)
      */
     public static byte[] encrypt(byte[] plaintext, byte[] key, String algorithm,
             String mode, String padding, byte[] iv, byte[] aad) throws Exception {
+        return encrypt(plaintext, key, algorithm, mode, padding, iv, aad, DEFAULT_TAG_LENGTH);
+    }
+
+    /**
+     * Encrypts choosing the length in bytes of the tag. CCM accepts {@link #CCM_TAG_LENGTHS}
+     * and GCM only 16; the modes without a tag ignore it.
+     */
+    public static byte[] encrypt(byte[] plaintext, byte[] key, String algorithm,
+            String mode, String padding, byte[] iv, byte[] aad, int tagLength) throws Exception {
 
         // Validate inputs
         validateInputs(plaintext, key, algorithm, mode, padding, iv);
+        validateTagLength(mode, tagLength);
 
         // Apply padding if needed
         byte[] paddedData = applyCustomPadding(plaintext, algorithm, mode, padding);
@@ -87,8 +109,9 @@ public class SymmetricCipher {
             if (aad != null && aad.length > 0) {
                 cipher.updateAAD(aad);
             }
-        } else if (mode.equalsIgnoreCase("GCM")) {
-            GCMParameterSpec gcmSpec = new GCMParameterSpec(128, iv);
+        } else if (isAeadMode(mode)) {
+            // Bouncy Castle takes the same nonce and tag length parameters for CCM.
+            GCMParameterSpec gcmSpec = new GCMParameterSpec(tagLength * 8, iv);
             cipher.init(Cipher.ENCRYPT_MODE, secretKey, gcmSpec);
             if (aad != null && aad.length > 0) {
                 cipher.updateAAD(aad);
@@ -111,8 +134,15 @@ public class SymmetricCipher {
      */
     public static byte[] decrypt(byte[] ciphertext, byte[] key, String algorithm,
             String mode, String padding, byte[] iv, byte[] aad) throws Exception {
+        return decrypt(ciphertext, key, algorithm, mode, padding, iv, aad, DEFAULT_TAG_LENGTH);
+    }
+
+    /** Decrypts a ciphertext that ends with a tag of the given length in bytes. */
+    public static byte[] decrypt(byte[] ciphertext, byte[] key, String algorithm,
+            String mode, String padding, byte[] iv, byte[] aad, int tagLength) throws Exception {
 
         validateInputs(ciphertext, key, algorithm, mode, padding, iv);
+        validateTagLength(mode, tagLength);
         String transformation = buildTransformation(algorithm, mode, padding);
         Cipher cipher = Cipher.getInstance(transformation, BouncyCastleProvider.PROVIDER_NAME);
         SecretKey secretKey = createSecretKey(key, algorithm);
@@ -124,8 +154,8 @@ public class SymmetricCipher {
             if (aad != null && aad.length > 0) {
                 cipher.updateAAD(aad);
             }
-        } else if (mode.equalsIgnoreCase("GCM")) {
-            GCMParameterSpec gcmSpec = new GCMParameterSpec(128, iv);
+        } else if (isAeadMode(mode)) {
+            GCMParameterSpec gcmSpec = new GCMParameterSpec(tagLength * 8, iv);
             cipher.init(Cipher.DECRYPT_MODE, secretKey, gcmSpec);
             if (aad != null && aad.length > 0) {
                 cipher.updateAAD(aad);
@@ -223,8 +253,8 @@ public class SymmetricCipher {
      */
     private static byte[] applyCustomPadding(byte[] data, String algorithm,
             String mode, String padding) {
-        // Don't pad for GCM (authenticated encryption)
-        if (mode.equalsIgnoreCase("GCM")) {
+        // Don't pad for GCM and CCM (authenticated encryption)
+        if (isAeadMode(mode)) {
             return data;
         }
 
@@ -248,8 +278,8 @@ public class SymmetricCipher {
      */
     private static byte[] removeCustomPadding(byte[] data, String algorithm,
             String mode, String padding) {
-        // Don't remove padding for GCM
-        if (mode.equalsIgnoreCase("GCM")) {
+        // Don't remove padding for GCM and CCM
+        if (isAeadMode(mode)) {
             return data;
         }
 
@@ -295,7 +325,10 @@ public class SymmetricCipher {
         // Validate key length
         validateKeyLength(key, algorithm);
 
-        // Validate IV for modes that require it
+        if (mode.equalsIgnoreCase("CCM") && !isStreamCipher(algorithm) && getBlockSize(algorithm) != 16) {
+            throw new IllegalArgumentException("CCM mode requires AES, got " + algorithm);
+        }
+
         // Validate IV for modes that require it
         if (!mode.equalsIgnoreCase("ECB")) {
             // ChaCha20 requires IV but is stream cipher, handled differently
@@ -314,6 +347,16 @@ public class SymmetricCipher {
                 throw new IllegalArgumentException(mode + " mode requires an IV");
             }
             validateIVLength(iv, algorithm, mode);
+        }
+    }
+
+    private static void validateTagLength(String mode, int tagLength) {
+        if (mode.equalsIgnoreCase("CCM") && !CCM_TAG_LENGTHS.contains(tagLength)) {
+            throw new IllegalArgumentException(
+                    "CCM mode requires a tag of 4, 6, 8, 10, 12, 14 or 16 bytes, got " + tagLength + " bytes");
+        }
+        if (mode.equalsIgnoreCase("GCM") && tagLength != DEFAULT_TAG_LENGTH) {
+            throw new IllegalArgumentException("GCM mode requires a 16-byte tag, got " + tagLength + " bytes");
         }
     }
 
@@ -373,6 +416,14 @@ public class SymmetricCipher {
             return;
         }
 
+        if (mode.equalsIgnoreCase("CCM")) {
+            if (iv.length < 7 || iv.length > 13) {
+                throw new IllegalArgumentException(
+                        "CCM mode requires a nonce of 7 to 13 bytes (12 bytes recommended), got " + iv.length + " bytes");
+            }
+            return;
+        }
+
         if (iv.length != expectedLength) {
             throw new IllegalArgumentException(
                     String.format("%s requires a %d-byte IV, got %d bytes",
@@ -414,7 +465,7 @@ public class SymmetricCipher {
         if ("Salsa20".equals(algorithm)) {
             return 8;
         }
-        if (mode != null && mode.equalsIgnoreCase("GCM")) {
+        if (isAeadMode(mode)) {
             return 12;
         }
         return getBlockSize(algorithm);
@@ -431,11 +482,11 @@ public class SymmetricCipher {
      * Check if mode supports padding
      */
     public static boolean supportsPadding(String mode) {
-        // Stream ciphers and GCM don't use padding
+        // Stream ciphers, GCM and CCM don't use padding
         return !mode.equalsIgnoreCase("CTR") &&
                 !mode.equalsIgnoreCase("CFB") &&
                 !mode.equalsIgnoreCase("OFB") &&
-                !mode.equalsIgnoreCase("GCM");
+                !isAeadMode(mode);
     }
 
     /**
