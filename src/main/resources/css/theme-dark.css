@@ -21,4 +21,11 @@
     -cc-info: #7dd3fc; -cc-info-text: #e0f2fe;
     -cc-success-bg: #164e36; -cc-warning-bg: #5b3a08; -cc-danger-bg: #5b1f24; -cc-info-bg: #123c52;
     -cc-secret: #fca5a5;
+    /* JavaFX derives the text of dropdowns, dates and spinners, and the background of tables and
+       lists, from these. Left at their light defaults they gave dark text on dark, and white tables. */
+    -fx-base: #2c3e50;
+    -fx-control-inner-background: #22303d;
+    -fx-selection-bar-non-focused: #3b5166;
 }
+/* JavaFX darkens the field colour for the prompt, which disappears on a dark field. */
+.text-input { -fx-prompt-text-fill: -cc-text-disabled; }

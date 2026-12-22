@@ -179,6 +179,15 @@ public class InlineErrorPresenter {
     }
 
     public void hideBanner() {
+        hideBanner(true);
+    }
+
+    /** Drops an error that belongs to the operation being left, without pulling the focus back to it. */
+    public void discard() {
+        hideBanner(false);
+    }
+
+    private void hideBanner(boolean restoreFocus) {
         Node focusToRestore = isFocusableTarget(currentErrorTarget) ? currentErrorTarget : focusBeforeError;
         clearFieldErrors();
         currentError = null;
@@ -189,7 +198,7 @@ public class InlineErrorPresenter {
             errorBanner.setVisible(false);
             errorBanner.setManaged(false);
         }
-        if (isFocusableTarget(focusToRestore)) {
+        if (restoreFocus && isFocusableTarget(focusToRestore)) {
             focusToRestore.requestFocus();
         }
     }

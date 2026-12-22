@@ -48,6 +48,20 @@
 
 ### Corregido
 
+- El buscador (⌘K y panel lateral) encuentra las operaciones en español y por
+  algoritmo: «firma», «clave», «certificado», «sha-256» o «aes gcm» no daban nada.
+  Ignora acentos y guiones y admite varias palabras.
+- «Usar como entrada» en Cifrado ajusta también el formato de entrada, y en los
+  modos AEAD copia solo el texto cifrado y rellena el tag: antes no se podía
+  descifrar lo recién cifrado.
+- Un error retira el aviso de éxito y la salida de la operación anterior, y el
+  aviso de error y la guía por pasos ya no siguen al cambiar de operación.
+- HMAC admite claves de menos de 16 bytes, como el caso 2 del RFC 4231 («Jefe»).
+- Se puede calcular el hash de una entrada vacía.
+- Los certificados y CSR ya no incluyen los campos de nombre en blanco (`O=, C=`),
+  y la lista de tipos de clave no se repite al volver a la sección.
+- En el tema oscuro se leen los desplegables, las tablas y los textos de ejemplo.
+
 - Las evidencias de una práctica mantienen un registro independiente del de las
   sesiones guardadas: cargar o vaciar otra sesión ya no sustituye las operaciones
   entregadas, y guardar manualmente un resultado no lo duplica en la evidencia.

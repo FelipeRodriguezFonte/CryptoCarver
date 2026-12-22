@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 
 class PreflightPolicyTest {
   @Test
-  void hashingPolicyProducesIncompleteInputReport() {
+  void hashingPolicyAcceptsAnEmptyInput() {
     PreflightReport report =
         PreflightPolicy.evaluate(
             "Hashing",
@@ -27,9 +27,9 @@ class PreflightPolicyTest {
                 null,
                 null));
 
-    assertEquals(PreflightStatus.INCOMPLETE, report.getOverallStatus());
+    assertEquals(PreflightStatus.READY, report.getOverallStatus());
     assertEquals(
-        "Input payload is empty. Enter text to hash.", report.getChecks().get(0).getMessage());
+        "No payload entered: the digest of zero bytes will be calculated.", report.getChecks().get(0).getMessage());
   }
 
   @Test

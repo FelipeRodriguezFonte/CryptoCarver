@@ -188,13 +188,13 @@ public class OperationRegistry {
         if (query == null || query.isBlank()) {
             return getAll();
         }
-        String q = query.toLowerCase(Locale.ROOT);
         return operations.values().stream()
-                .filter(op -> op.getTitle().toLowerCase(Locale.ROOT).contains(q) ||
-                              op.getId().toLowerCase(Locale.ROOT).contains(q) ||
-                              op.getSubtitle().toLowerCase(Locale.ROOT).contains(q) ||
-                              op.getCategory().toLowerCase(Locale.ROOT).contains(q) ||
-                              op.getAliases().stream().anyMatch(alias -> alias.toLowerCase(Locale.ROOT).contains(q)))
+                .filter(op -> {
+                    List<String> keywords = new ArrayList<>(op.getAliases());
+                    keywords.addAll(OperationSearchTerms.forOperation(op.getId()));
+                    keywords.add(op.getId());
+                    return CommandSearchEngine.matches(query, op.getTitle(), op.getCategory(), op.getSubtitle(), keywords);
+                })
                 .collect(Collectors.toUnmodifiableList());
     }
 

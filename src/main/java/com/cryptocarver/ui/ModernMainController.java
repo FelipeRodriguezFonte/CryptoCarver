@@ -1135,6 +1135,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                 .map(com.cryptocarver.model.OperationDescriptor::getNavigationPath)
                 .orElse(itemName);
 
+        if (!java.util.Objects.equals(currentActiveOperation, itemName)) leaveCurrentOperation();
         this.currentActiveOperation = itemName;
         if (!"Process Designer".equals(itemName)) {
             exitProcessDesignerWorkspace();
@@ -1206,6 +1207,13 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         // first thing users see; reveal the checklist after an edit, a real
         // warning, or an attempted execution.
         readinessPanelCoordinator().onOperationSelected();
+    }
+
+    /** The error and the step-by-step guide on screen belong to the operation being left. */
+    private void leaveCurrentOperation() {
+        bannerHelpContext = null;
+        if (inlineErrorPresenter != null) inlineErrorPresenter.discard();
+        readinessPanelCoordinator().handleGuideExit();
     }
 
     private boolean activateNavigationRoute(String operation) { return navigationRouter.activate(operation); }
@@ -2172,6 +2180,14 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         return resultPublicationCoordinator;
     }
 
+    /** The strip announces a success, so it cannot stay next to a later error. */
+    private void hideResultSummary() {
+        if (resultSummaryBar != null) {
+            resultSummaryBar.setManaged(false);
+            resultSummaryBar.setVisible(false);
+        }
+    }
+
     /** Clears the cached result whenever it no longer represents the visible UI state. */
     private void clearPublishedResultSnapshot() {
         lastPublishedOperation = "";
@@ -2179,10 +2195,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         sessionTrailState.clearPublishedResult();
         refreshSessionTrailNavigation();
         resultAreaTracker.clearSelection();
-        if (resultSummaryBar != null) {
-            resultSummaryBar.setManaged(false);
-            resultSummaryBar.setVisible(false);
-        }
+        hideResultSummary();
         if (inspectorAddSessionStepButton != null) inspectorAddSessionStepButton.setDisable(true);
     }
 
@@ -2420,7 +2433,10 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
             System.err.println("SHOW_ERROR: " + error.title() + " - " + error.remedy());
         }
         if (inlineErrorPresenter != null) {
-            inlineErrorPresenter.showError(localizedError(error), rootStackPane != null ? rootStackPane : mainPane);
+            UserFacingError localized = localizedError(error);
+            hideResultSummary();
+            if (statusBarPresenter != null) statusBarPresenter.showError(localized.title());
+            inlineErrorPresenter.showError(localized, rootStackPane != null ? rootStackPane : mainPane);
             inlineErrorPresenter.goToField(rootStackPane != null ? rootStackPane : mainPane);
         }
     }

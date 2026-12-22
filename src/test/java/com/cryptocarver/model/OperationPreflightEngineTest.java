@@ -107,11 +107,11 @@ class OperationPreflightEngineTest {
     }
 
     @Test
-    @DisplayName("Hashing: Empty payload yields INCOMPLETE")
+    @DisplayName("Hashing: Empty payload is a valid input")
     void testHashingEmptyPayload() {
         PreflightReport report = OperationPreflightEngine.checkHashing("", "Plain Text", "SHA-256");
-        assertEquals(PreflightStatus.INCOMPLETE, report.getOverallStatus());
-        assertEquals("hashInputArea", report.getFirstNonReadyCheck().getTargetControlKey());
+        assertEquals(PreflightStatus.READY, report.getOverallStatus());
+        assertTrue(report.isExecutable());
     }
 
     @Test

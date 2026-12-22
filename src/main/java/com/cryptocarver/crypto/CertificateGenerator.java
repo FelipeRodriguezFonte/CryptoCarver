@@ -286,44 +286,23 @@ public class CertificateGenerator {
         return true;
     }
 
+    /** Builds the subject name, leaving out every attribute that was left blank. */
     public static String buildDistinguishedName(CertificateConfig config) {
         StringBuilder dn = new StringBuilder();
-
-        if (config.commonName != null) {
-            dn.append("CN=").append(config.commonName);
-        }
-        if (config.organizationalUnit != null) {
-            if (dn.length() > 0)
-                dn.append(", ");
-            dn.append("OU=").append(config.organizationalUnit);
-        }
-        if (config.organization != null) {
-            if (dn.length() > 0)
-                dn.append(", ");
-            dn.append("O=").append(config.organization);
-        }
-        if (config.locality != null) {
-            if (dn.length() > 0)
-                dn.append(", ");
-            dn.append("L=").append(config.locality);
-        }
-        if (config.state != null) {
-            if (dn.length() > 0)
-                dn.append(", ");
-            dn.append("ST=").append(config.state);
-        }
-        if (config.country != null) {
-            if (dn.length() > 0)
-                dn.append(", ");
-            dn.append("C=").append(config.country);
-        }
-        if (config.email != null) {
-            if (dn.length() > 0)
-                dn.append(", ");
-            dn.append("E=").append(config.email);
-        }
-
+        appendAttribute(dn, "CN", config.commonName);
+        appendAttribute(dn, "OU", config.organizationalUnit);
+        appendAttribute(dn, "O", config.organization);
+        appendAttribute(dn, "L", config.locality);
+        appendAttribute(dn, "ST", config.state);
+        appendAttribute(dn, "C", config.country);
+        appendAttribute(dn, "E", config.email);
         return dn.toString();
+    }
+
+    private static void appendAttribute(StringBuilder dn, String type, String value) {
+        if (value == null || value.isBlank()) return;
+        if (dn.length() > 0) dn.append(", ");
+        dn.append(type).append('=').append(value);
     }
 
     /**

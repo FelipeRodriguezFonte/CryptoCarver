@@ -130,7 +130,7 @@ class SymmetricCipherCharacterizationUITest {
             transcript.add(panel.snapshot("gcm nonce reuse base64"));
             transcript.add("shelf " + new TreeMap<>(panel.controller().createAuthenticatedCipherShelfPackage().getArtifacts()));
         });
-        assertEquals("2381b09b35ffaf756bbea30876f2c76a599df24c5389168db9a6a14b48549d72", digest(transcript), String.join("\n", transcript));
+        assertEquals("4a08e6c402b3e8763c0cf9942ab62ce649eb94db1203fd775e5e06188df47e49", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
@@ -162,7 +162,7 @@ class SymmetricCipherCharacterizationUITest {
                 transcript.add(panel.snapshot(algorithm + " decrypt"));
             }
         });
-        assertEquals("ae6001a3026f74d66c2eef189b932c0ea0514d27f622f71b91f94c7224770380", digest(transcript), String.join("\n", transcript));
+        assertEquals("d44741c5ef7c97579672121762cd540af24ec4375b8144d4d912d9fc67ddd269", digest(transcript), String.join("\n", transcript));
     }
 
     @Test

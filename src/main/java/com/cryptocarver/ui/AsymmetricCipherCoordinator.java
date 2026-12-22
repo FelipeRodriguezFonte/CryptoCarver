@@ -49,6 +49,7 @@ final class AsymmetricCipherCoordinator {
     private final TextArea privateKeyArea;
     private final TextArea cipherInputArea;
     private final TextArea cipherOutputArea;
+    private CipherResult lastResult;
     private final Supplier<StatusReporter> reporter;
     private final Supplier<Supplier<KeyPair>> sharedKeyPairs;
     /** Keys the current operation uses: the panel's own key, or else the pair generated in Keys. */
@@ -309,6 +310,7 @@ final class AsymmetricCipherCoordinator {
         if (reporter() != null && !reporter().checkPreflightReadiness("Asymmetric Ciphers", true)) {
             return;
         }
+        clearPreviousResult();
         try {
             if (!resolvePublicKey()) {
                 return;
@@ -404,6 +406,8 @@ final class AsymmetricCipherCoordinator {
             }
 
             cipherOutputArea.setText(output);
+            lastResult = new CipherResult(ciphertext, null, "UTF-8".equals(outputFormat) ? "Text (UTF-8)" : outputFormat,
+                    cipherOutputArea.getText());
 
             // Update Inspector
             java.util.Map<String, String> details = new java.util.HashMap<>();
@@ -432,6 +436,7 @@ final class AsymmetricCipherCoordinator {
         if (reporter() != null && !reporter().checkPreflightReadiness("Asymmetric Ciphers", false)) {
             return;
         }
+        clearPreviousResult();
         try {
             if (!resolvePrivateKey()) {
                 return;
@@ -513,6 +518,8 @@ final class AsymmetricCipherCoordinator {
             }
 
             cipherOutputArea.setText(output);
+            lastResult = new CipherResult(plaintext, null, "UTF-8".equals(outputFormat) ? "Text (UTF-8)" : outputFormat,
+                    cipherOutputArea.getText());
             java.util.Map<String, String> details = new java.util.HashMap<>();
             details.put("Algorithm", "RSA");
             details.put("Padding", padding);
@@ -529,5 +536,15 @@ final class AsymmetricCipherCoordinator {
             reporter().showError("Decryption Error",
                     "Error decrypting data: " + e.getMessage());
         }
+    }
+
+    CipherResult lastResult() {
+        return lastResult;
+    }
+
+    /** A failed operation must not leave the previous result on screen as if it were its own. */
+    private void clearPreviousResult() {
+        lastResult = null;
+        cipherOutputArea.clear();
     }
 }

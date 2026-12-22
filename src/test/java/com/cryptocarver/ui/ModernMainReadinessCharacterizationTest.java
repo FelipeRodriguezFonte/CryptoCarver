@@ -91,7 +91,7 @@ class ModernMainReadinessCharacterizationTest {
         });
     PreflightReport report = readReport();
     assertEquals(
-        "Input payload is empty. Enter text to hash.", report.getChecks().get(0).getMessage());
+        "No payload entered: the digest of zero bytes will be calculated.", report.getChecks().get(0).getMessage());
   }
 
   @Test
@@ -101,7 +101,7 @@ class ModernMainReadinessCharacterizationTest {
   }
 
   @Test
-  void readinessPanelHidesAfterHashInputBecomesComplete() throws Exception {
+  void readinessPanelHidesAfterHashAlgorithmIsChosen() throws Exception {
     AtomicReference<HBox> panel = new AtomicReference<>();
     AtomicReference<javafx.scene.control.MenuItem> explicitHelp = new AtomicReference<>();
     runFx(
@@ -111,7 +111,7 @@ class ModernMainReadinessCharacterizationTest {
           ComboBox<String> format = field(controller, "inputFormatCombo");
           ComboBox<String> algorithm = field(generic, "hashAlgorithmCombo");
           format.setValue("Text (UTF-8)");
-          algorithm.setValue("SHA-256");
+          algorithm.setValue(null);
           controller.updateReadinessPanelForOperation("Hashing", true);
           panel.set(field(controller, "readinessPanel"));
           explicitHelp.set(field(controller, "readinessHelpMenuItem"));
@@ -121,8 +121,8 @@ class ModernMainReadinessCharacterizationTest {
     runFx(
         () -> {
           GenericController generic = field(controller, "genericContainerController");
-          TextArea input = field(generic, "hashInputArea");
-          input.setText("characterization input");
+          ComboBox<String> algorithm = field(generic, "hashAlgorithmCombo");
+          algorithm.setValue("SHA-256");
           controller.updateReadinessPanel();
         });
     PreflightReport readyReport = readReport();
@@ -161,6 +161,9 @@ class ModernMainReadinessCharacterizationTest {
     runFx(
         () -> {
           controller.navigateToModule("Hashing");
+          GenericController generic = field(controller, "genericContainerController");
+          ComboBox<String> algorithm = field(generic, "hashAlgorithmCombo");
+          algorithm.setValue(null);
           I18nService.getInstance().setPreference(LanguagePreference.ES);
           controller.updateReadinessPanelForOperation("Hashing", true);
           summary.set(field(controller, "readinessSummaryLabel"));

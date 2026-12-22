@@ -199,11 +199,6 @@ final class HashingCoordinator {
         try {
             inputFormat = GenericController.normalizeFormatName(inputFormat);
             outputFormat = GenericController.normalizeFormatName(outputFormat);
-            if (input == null || input.isEmpty()) {
-                reporter().showError("Input Error", "Please enter data to hash");
-                return;
-            }
-
             if (algorithm == null || algorithm.isEmpty()) {
                 reporter().showError("Algorithm Error", "Please select a hash algorithm");
                 return;
@@ -212,7 +207,12 @@ final class HashingCoordinator {
             // Parse input based on format
             byte[] inputData;
             try {
-                inputData = GenericController.parseInput(input, inputFormat);
+                // The digest of zero bytes is well defined, and a common reference value.
+                inputData = input == null || input.isEmpty()
+                        ? new byte[0] : GenericController.parseInput(input, inputFormat);
+                // Only blanks: they are data in a text, and nothing in an encoded value.
+                if (inputData == null) inputData = "Text (UTF-8)".equals(inputFormat)
+                        ? input.getBytes(java.nio.charset.StandardCharsets.UTF_8) : new byte[0];
             } catch (IllegalArgumentException e) {
                 reporter().showError("Input Error", e.getMessage());
                 return;
@@ -228,7 +228,8 @@ final class HashingCoordinator {
                     .input(inputData).output(hash)
                     .detail("Algorithm", algorithm).detail("Input Format", inputFormat)
                     .detail("Output Format", outputFormat)
-                    .status("Hash calculated using " + algorithm).build());
+                    .status("Hash calculated using " + algorithm
+                            + (inputData.length == 0 ? " (empty input, 0 bytes)" : "")).build());
 
         } catch (NoSuchAlgorithmException e) {
             reporter().showError("Algorithm Error", "Algorithm not supported: " + e.getMessage());

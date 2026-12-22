@@ -68,7 +68,10 @@ final class CertificateCoordinator extends KeysCoordinatorSupport {
 
     void initializeCertificateGen() {
 
-        view().certKeyTypeCombo().getItems().addAll("RSA-2048", "RSA-4096", "ECDSA-P256", "ECDSA-P384", "Local PEM (Parse Area)", "PKCS#11 Active Alias");
+        // This runs again each time the section is opened: the options must not pile up and
+        // the values already entered must survive.
+        if (!view().certKeyTypeCombo().getItems().isEmpty()) return;
+        view().certKeyTypeCombo().getItems().setAll("RSA-2048", "RSA-4096", "ECDSA-P256", "ECDSA-P384", "Local PEM (Parse Area)", "PKCS#11 Active Alias");
         view().certKeyTypeCombo().setValue("RSA-2048");
 
         syncSignatureAlgorithms("RSA-2048");

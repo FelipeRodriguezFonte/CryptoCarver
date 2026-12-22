@@ -696,9 +696,8 @@ class ContextualHelpRegressionUITest {
                     assertFalse(help.getChildren().stream().filter(Label.class::isInstance).map(Label.class::cast)
                             .anyMatch(label -> label.getText().equals("cipherInputArea")));
 
-                    shell.navigateTo("Hashing");
                     shell.handleShowOperationHelp();
-                    assertEquals("op_gen_hash", state.current().operationId());
+                    assertEquals("op_sym_ciphers", state.current().operationId());
                     ContextualHelpCoordinator activeHelp = field(shell, "contextualHelpCoordinator");
                     assertEquals(activeHelp.operationTitle(),
                             ((Label) currentHelp(shell).getChildren().get(0)).getText());
@@ -721,6 +720,10 @@ class ContextualHelpRegressionUITest {
                                 + I18nService.getInstance().text("help.operation.aux_preflight_error.title"),
                                 windows.windowForTesting().getTitle());
                     }
+
+                    shell.navigateTo("Hashing");
+                    assertNull(field(shell, "bannerHelpContext"), "The error stays with the operation it belongs to");
+                    assertFalse(((javafx.scene.Node) field(shell, "errorBanner")).isVisible());
 
                     shell.showError(new UserFacingError("Synthetic", "RAW_NEW_ERROR_SENTINEL", "Try again"));
                     bannerHelp.fire();
