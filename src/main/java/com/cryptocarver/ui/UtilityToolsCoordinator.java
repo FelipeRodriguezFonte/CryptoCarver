@@ -51,12 +51,12 @@ public final class UtilityToolsCoordinator {
             stage.setTitle(UiText.localize("Epoch Converter"));
             VBox root = new VBox(10);
             root.setPadding(new Insets(20));
-            Label timestampLabel = new Label("Unix Timestamp (seconds):");
+            Label timestampLabel = new Label(UiText.localize("Unix Timestamp (seconds):"));
             TextField timestampField = new TextField(String.valueOf(Instant.now().getEpochSecond()));
-            Label dateLabel = new Label("Human Date (UTC):");
+            Label dateLabel = new Label(UiText.localize("Human Date (UTC):"));
             TextField dateField = new TextField();
             dateField.setEditable(false);
-            Button convertButton = new Button("Convert");
+            Button convertButton = new Button(UiText.localize("Convert"));
             convertButton.setOnAction(event -> {
                 try {
                     String result = EpochTimestampConverter.toUtc(timestampField.getText());
@@ -66,7 +66,7 @@ public final class UtilityToolsCoordinator {
                     details.put("Result", result);
                     historyRecorder.accept("Epoch Converter", details);
                 } catch (Exception exception) {
-                    dateField.setText("Invalid input");
+                    dateField.setText(UiText.localize("Invalid input"));
                 }
             });
             root.getChildren().addAll(timestampLabel, timestampField, convertButton, dateLabel, dateField);
@@ -93,16 +93,16 @@ public final class UtilityToolsCoordinator {
             input.setPromptText(UiText.localize("Paste JSON here..."));
             TextArea output = new TextArea();
             output.setEditable(false);
-            Button formatButton = new Button("Format");
+            Button formatButton = new Button(UiText.localize("Format JSON"));
             formatButton.setOnAction(event -> {
                 try {
                     output.setText(JsonTextFormatter.format(input.getText()));
                     historyRecorder.accept("JSON Formatter", new HashMap<>());
                 } catch (Exception exception) {
-                    output.setText("Invalid JSON: " + exception.getMessage());
+                    output.setText(UiText.localize("Invalid JSON: " + exception.getMessage()));
                 }
             });
-            root.getChildren().addAll(new Label("Input:"), input, formatButton, new Label("Output:"), output);
+            root.getChildren().addAll(new Label(UiText.localize("Input:")), input, formatButton, new Label(UiText.localize("Output:")), output);
             bindDialogHelp(stage, root, "aux_json", "format", "input", input);
             bindDialogHelp(stage, root, "aux_json", "format", "output", output);
             Scene scene = new Scene(root, 600, 400);

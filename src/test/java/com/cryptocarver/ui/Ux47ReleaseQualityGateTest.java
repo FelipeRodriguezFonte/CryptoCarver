@@ -68,6 +68,18 @@ class Ux47ReleaseQualityGateTest {
         assertTrue(offenders.isEmpty(), "Icon-only buttons need accessibleText: " + offenders);
     }
 
+    /** JavaFX drops the line breaks of a prompt, so its lines would be glued together and never translated. */
+    @Test
+    void promptsAreOneLine() throws Exception {
+        List<String> offenders = new ArrayList<>();
+        for (String file : FXML_FILES) {
+            for (Element element : elements(parse(file).getDocumentElement())) {
+                if (element.getAttribute("promptText").contains("\n")) offenders.add(file + " " + element.getAttribute("fx:id"));
+            }
+        }
+        assertTrue(offenders.isEmpty(), "A prompt cannot have several lines: " + offenders);
+    }
+
     @Test
     void acceleratorsAreUniqueWithinEachFxmlDocument() throws Exception {
         List<String> duplicates = new ArrayList<>();

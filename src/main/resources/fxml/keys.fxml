@@ -750,7 +750,7 @@
                             <VBox styleClass="module-pane-content" spacing="6">
                                 <Label styleClass="ux-inline-ba9ea6419e" text="Recipient Public Key or Certificate (PEM):"/>
                                 <TextArea styleClass="ux-inline-ea21460dc9" fx:id="rsaKexRecipientPemArea" prefHeight="80" wrapText="true"
-                                          promptText="-----BEGIN PUBLIC KEY----- or -----BEGIN CERTIFICATE-----"/>
+                                          promptText="-----BEGIN PUBLIC KEY----- / -----BEGIN CERTIFICATE-----"/>
                                 <Label styleClass="ux-inline-ba9ea6419e" text="Key to Wrap (hex):"/>
                                 <TextField styleClass="ux-inline-ea21460dc9" fx:id="rsaKexKeyToWrapField" promptText="Symmetric key in hex"/>
                                 <GridPane hgap="8" vgap="4">

@@ -100,7 +100,7 @@
                         <CheckBox fx:id="batchCompactModeCheck" text="Compact records"/>
                     </HBox>
                 </VBox>
-                <TextArea fx:id="batchInputArea" prefRowCount="5" wrapText="false" styleClass="monospace-field" promptText="CSV: input&#10;hello&#10;or JSON Lines (.jsonl): {&quot;input&quot;:&quot;hello&quot;}&#10;{&quot;input&quot;:&quot;world&quot;}"/>
+                <TextArea fx:id="batchInputArea" prefRowCount="5" wrapText="false" styleClass="monospace-field" promptText="CSV with an input column, or JSON Lines: {&quot;input&quot;:&quot;hello&quot;}"/>
                 <Label text="JSON Lines (.jsonl) uses one JSON object per line; it is not a single JSON array/document." wrapText="true" styleClass="helper-text"/>
                 <FlowPane prefWrapLength="900" styleClass="responsive-action-bar" hgap="8" vgap="8">
                     <Button text="Load CSV / JSON Lines…" fx:id="help_handleBrowseBatchInput" onAction="#handleBrowseBatchInput" styleClass="secondary-button"/>

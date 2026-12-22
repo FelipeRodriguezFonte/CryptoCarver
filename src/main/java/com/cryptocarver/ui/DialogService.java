@@ -3,6 +3,7 @@ package com.cryptocarver.ui;
 import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.model.ThemePreference;
 import com.cryptocarver.service.I18nService;
+import com.cryptocarver.service.UiText;
 import javafx.application.Platform;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
@@ -178,8 +179,9 @@ public final class DialogService {
 
     private void configure(Alert alert, Window owner, String title, String header) {
         if (owner != null) alert.initOwner(owner);
-        alert.setTitle(nonBlank(title, i18n.text("dialog.confirm")));
-        alert.setHeaderText(header);
+        alert.setTitle(UiText.localize(nonBlank(title, i18n.text("dialog.confirm"))));
+        alert.setHeaderText(UiText.localize(header));
+        alert.setContentText(UiText.localize(alert.getContentText()));
         alert.getDialogPane().getStyleClass().add("cc-dialog-pane");
         addThemeStylesheets(alert.getDialogPane());
     }
@@ -187,8 +189,8 @@ public final class DialogService {
     /** Applies the application's theme to custom JavaFX dialogs as well as alerts. */
     void configure(Dialog<?> dialog, Window owner, String title, String header) {
         if (owner != null) dialog.initOwner(owner);
-        dialog.setTitle(nonBlank(title, i18n.text("dialog.confirm")));
-        dialog.setHeaderText(header);
+        dialog.setTitle(UiText.localize(nonBlank(title, i18n.text("dialog.confirm"))));
+        dialog.setHeaderText(UiText.localize(header));
         dialog.getDialogPane().getStyleClass().add("cc-dialog-pane");
         addThemeStylesheets(dialog.getDialogPane());
     }

@@ -756,6 +756,9 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         startupCoordinator.initialize(startupView());
         installGlobalFormatHelpListeners();
         if (navigationRail != null) navigationRail.setOnHome(this::showQuickStart);
+        installBracketNavigation();
+        teachRunShortcut();
+        refreshNavigationTrail();
         if (resultUseInButton != null && resultExplainButton != null && explanationContainer != null) {
             resultFollowUp = new ResultFollowUp(new ResultFollowUp.View(resultUseInButton, resultExplainButton,
                     explanationContainer, mainScrollPane, rootStackPane), this::resolveCurrentOutputText,
@@ -889,7 +892,25 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     }
 
 
-    private ShellLocalizationCoordinator.View localizationView() { return ShellLocalizationCoordinator.createView(localizationControls(), COMMAND_PALETTE_SHORTCUT, FAVORITE_SHORTCUT); }
+    private ShellLocalizationCoordinator.View localizationView() {
+        ShellLocalizationCoordinator.View view = ShellLocalizationCoordinator.createView(localizationControls(), COMMAND_PALETTE_SHORTCUT, FAVORITE_SHORTCUT);
+        view.text(runOperationMenuItem, "menu.run");
+        view.text(navigateBackMenuItem, "menu.back");
+        view.text(navigateForwardMenuItem, "menu.forward");
+        view.text(toggleFavoriteMenuItem, "menu.favorite");
+        view.text(presentationModeMenuItem, "menu.presentation");
+        nameNavigationButton(navigateBackBtn, "menu.back", "Go Back");
+        nameNavigationButton(navigateForwardBtn, "menu.forward", "Go Forward");
+        return view;
+    }
+
+    private void nameNavigationButton(Button button, String key, String action) {
+        if (button == null) return;
+        String keys = com.cryptocarver.model.KeyboardShortcutRegistry.findShortcutByAction(action)
+                .map(com.cryptocarver.model.KeyboardShortcutEntry::getDisplayCombination).orElse("");
+        button.setAccessibleText(i18n.text(key));
+        button.setTooltip(new Tooltip(i18n.text(key) + " (" + keys + ")"));
+    }
 
     private ShellLocalizationCoordinator.Controls localizationControls() {
         return new ShellLocalizationCoordinator.Controls(
@@ -1167,6 +1188,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
 
         if (!java.util.Objects.equals(currentActiveOperation, itemName)) leaveCurrentOperation();
         this.currentActiveOperation = itemName;
+        visited(itemName);
         if (!"Process Designer".equals(itemName)) {
             exitProcessDesignerWorkspace();
         }
@@ -2386,7 +2408,9 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
 
     @FXML
     public void handleToggleSidePanel() {
-        boolean visible = sidePanel.isVisible();
+        // A narrow window folds the rail together with the panel; asking for the panel brings both.
+        boolean visible = sidePanel.isVisible() && navigationTree().isVisible();
+        if (!visible) showNavigationTree(true);
         sidePanel.setVisible(!visible);
         sidePanel.setManaged(!visible);
         updateStatus(visible ? "Side panel hidden" : "Side panel shown");
@@ -2401,8 +2425,125 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         updateStatus(visible ? "Inspector hidden" : "Inspector shown");
     }
 
+    // ---- Keyboard: run the page, go back and forward, present ----------------------------------
+
+    private static final String START_PAGE = "Quick Start";
+    private final com.cryptocarver.model.NavigationTrail navigationTrail = new com.cryptocarver.model.NavigationTrail();
+    @FXML private MenuItem runOperationMenuItem;
+    @FXML private MenuItem navigateBackMenuItem;
+    @FXML private MenuItem navigateForwardMenuItem;
+    @FXML private MenuItem toggleFavoriteMenuItem;
+    @FXML private CheckMenuItem presentationModeMenuItem;
+    @FXML private Button navigateBackBtn;
+    @FXML private Button navigateForwardBtn;
+    private PresentationMode presentationMode;
+    private boolean navigationVisibleBeforePresentation;
+    private boolean sidePanelVisibleBeforePresentation;
+    private boolean inspectorVisibleBeforePresentation;
+
+    /** Presses the main button of the page, wherever the cursor is. */
+    @FXML
+    public void handleRunMainAction() {
+        if (commandPaletteOverlay != null && commandPaletteOverlay.isVisible()) return;
+        java.util.Optional<Button> action = MainAction.find(contentContainer, cipherActionDock);
+        if (action.isEmpty()) updateStatus(i18n.text("run.none"));
+        else if (action.get().isDisabled()) updateStatus(i18n.text("run.notReady", action.get().getText()));
+        else action.get().fire();
+    }
+
+    @FXML
+    public void handleNavigateBack() { navigationTrail.back().ifPresent(this::reopenPage); }
+
+    @FXML
+    public void handleNavigateForward() { navigationTrail.forward().ifPresent(this::reopenPage); }
+
+    private void reopenPage(String page) {
+        if (START_PAGE.equals(page)) showQuickStart();
+        else navigateToModule(page);
+        refreshNavigationTrail();
+    }
+
+    private void visited(String page) {
+        navigationTrail.visit(page);
+        refreshNavigationTrail();
+    }
+
+    private void refreshNavigationTrail() {
+        boolean back = navigationTrail.canGoBack();
+        boolean forward = navigationTrail.canGoForward();
+        if (navigateBackBtn != null) navigateBackBtn.setDisable(!back);
+        if (navigateForwardBtn != null) navigateForwardBtn.setDisable(!forward);
+        if (navigateBackMenuItem != null) navigateBackMenuItem.setDisable(!back);
+        if (navigateForwardMenuItem != null) navigateForwardMenuItem.setDisable(!forward);
+    }
+
+    /**
+     * Command+[ and Command+] as in a browser. They are not the shortcuts of the menu because many
+     * keyboards, the Spanish one among them, have no key of their own for the brackets.
+     */
+    private void installBracketNavigation() {
+        if (rootStackPane == null) return;
+        rootStackPane.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, event -> {
+            if (!event.isShortcutDown() || event.isShiftDown()) return;
+            boolean back = event.getCode() == javafx.scene.input.KeyCode.OPEN_BRACKET || "[".equals(event.getText());
+            boolean forward = event.getCode() == javafx.scene.input.KeyCode.CLOSE_BRACKET || "]".equals(event.getText());
+            if (!back && !forward) return;
+            event.consume();
+            if (back) handleNavigateBack(); else handleNavigateForward();
+        });
+    }
+
+    /** Resting on the main button tells the keys that press it. */
+    private void teachRunShortcut() {
+        if (rootStackPane == null) return;
+        rootStackPane.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_ENTERED_TARGET, event -> {
+            if (event.getTarget() instanceof Button button && button.getTooltip() == null
+                    && button.getStyleClass().contains("primary-button")) {
+                button.setTooltip(new Tooltip(com.cryptocarver.model.PlatformShortcuts.display("Shortcut+Enter")));
+            }
+        });
+    }
+
+    @FXML
+    public void handleTogglePresentationMode() {
+        if (presentationMode == null) presentationMode = new PresentationMode(rootStackPane, mainPane, commandPaletteOverlay);
+        if (presentationMode.isOn()) {
+            presentationMode.leave();
+            showNavigationTree(navigationVisibleBeforePresentation);
+            showPanels(sidePanelVisibleBeforePresentation, inspectorVisibleBeforePresentation);
+            updateStatus(i18n.text("presentation.off"));
+        } else {
+            navigationVisibleBeforePresentation = navigationTree().isVisible();
+            sidePanelVisibleBeforePresentation = sidePanel.isVisible();
+            inspectorVisibleBeforePresentation = inspectorPanel.isVisible();
+            presentationMode.enter();
+            showNavigationTree(false);
+            showPanels(false, false);
+            updateStatus(i18n.text("presentation.on",
+                    com.cryptocarver.model.PlatformShortcuts.display("Shortcut+Shift+P")));
+        }
+        if (presentationModeMenuItem != null) presentationModeMenuItem.setSelected(presentationMode.isOn());
+    }
+
+    /** The rail and the side panel together. */
+    private Node navigationTree() { return sidePanel.getParent() == null ? sidePanel : sidePanel.getParent(); }
+
+    private void showNavigationTree(boolean show) {
+        navigationTree().setVisible(show);
+        navigationTree().setManaged(show);
+    }
+
+    private void showPanels(boolean side, boolean inspector) {
+        sidePanel.setVisible(side);
+        sidePanel.setManaged(side);
+        inspectorPanel.setVisible(inspector);
+        inspectorPanel.setManaged(inspector);
+        inspectorHiddenForCompactLayout = false;
+    }
+
     @FXML
     private void handleResetView() {
+        if (presentationMode != null && presentationMode.isOn()) handleTogglePresentationMode();
         sidePanel.setVisible(true);
         sidePanel.setManaged(true);
         inspectorPanel.setVisible(false);
@@ -2905,6 +3046,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     private void expandWssAccordionPane(String itemName) { modulePaneNavigator().expandWssAccordionPane(itemName); }
 
     public void showQuickStart() {
+        visited(START_PAGE);
         hideAllContainers();
         if (quickStartContainer != null) {
             quickStartContainer.setVisible(true);
@@ -3151,6 +3293,12 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
 
             @Override
             public void toggleSidePanel() { ModernMainController.this.handleToggleSidePanel(); }
+
+            @Override
+            public void runMainAction() { ModernMainController.this.handleRunMainAction(); }
+
+            @Override
+            public void togglePresentationMode() { ModernMainController.this.handleTogglePresentationMode(); }
 
             @Override
             public boolean hasCurrentResult() { return ModernMainController.this.hasCurrentResult(); }

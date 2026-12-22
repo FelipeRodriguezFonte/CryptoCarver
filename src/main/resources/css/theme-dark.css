@@ -43,5 +43,3 @@
     -fx-control-inner-background: #22303d;
     -fx-selection-bar-non-focused: #3b5166;
 }
-/* JavaFX darkens the field colour for the prompt, which disappears on a dark field. */
-.text-input { -fx-prompt-text-fill: -cc-text-disabled; }

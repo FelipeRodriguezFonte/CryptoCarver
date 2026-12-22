@@ -38,12 +38,13 @@ public final class ResponsiveWorkspaceSplitPane extends SplitPane {
         minWidth(content, CONTENT_MIN_WIDTH);
         minWidth(inspector, INSPECTOR_MIN_WIDTH);
 
+        // Only what the user drags is remembered: folding a panel or resizing the window moves them too.
         ChangeListener<Number> first = (observable, oldValue, newValue) -> {
-            if (!restoring && !treeCollapsed && tree.isVisible() && !hasHiddenChild(tree))
+            if (isPressed() && !restoring && !treeCollapsed && tree.isVisible() && !hasHiddenChild(tree))
                 AppSettings.getInstance().setWorkspaceTreeDividerPosition(newValue.doubleValue());
         };
         ChangeListener<Number> second = (observable, oldValue, newValue) -> {
-            if (!restoring && !inspectorCollapsed && inspector.isVisible())
+            if (isPressed() && !restoring && !inspectorCollapsed && inspector.isVisible())
                 AppSettings.getInstance().setWorkspaceInspectorDividerPosition(newValue.doubleValue());
         };
         // A hidden side panel must give its width to the content, whoever hides it.

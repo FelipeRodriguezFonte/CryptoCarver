@@ -399,6 +399,8 @@
     -fx-background-color: -cc-chrome-bg;
     -fx-background-radius: 10;
     -fx-padding: 2 8;
+    -fx-min-height: 0;
+    -fx-border-color: transparent;
     -fx-cursor: hand;
 }
 
@@ -482,7 +484,7 @@
 /* Status Bar */
 .status-bar {
     -fx-background-color: -color-bg-sidebar;
-    -fx-padding: 6 12;
+    -fx-padding: 0 12;
 }
 
 .separator-dark {
@@ -1146,6 +1148,7 @@
     -fx-font-size: 12px;
     -fx-font-weight: bold;
     -fx-padding: 2 6;
+    -fx-min-height: 0;
     -fx-background-radius: 3;
     -fx-cursor: hand;
 }
@@ -1328,8 +1331,12 @@
     -fx-background-color: -cc-bg-sunken;
 }
 
-/* The box has the focus from the start: the examples stay in sight until something is typed. */
-.start-page .text-area:focused { -fx-prompt-text-fill: -cc-text-disabled; }
+/* What a field expects stays in sight until something is typed; JavaFX hides it on focus. */
+.text-input,
+.text-input:focused { -fx-prompt-text-fill: -cc-text-disabled; }
+
+#commandSearchField,
+#commandSearchField:focused { -fx-prompt-text-fill: -cc-on-chrome-muted; }
 
 .start-intro,
 .start-facts {
@@ -1708,7 +1715,7 @@
 }
 
 .ux-inline-28a1631d79 {
-    -fx-padding: 8 0;
+    -fx-padding: 0;
 }
 
 .ux-inline-2b55dc6342 {

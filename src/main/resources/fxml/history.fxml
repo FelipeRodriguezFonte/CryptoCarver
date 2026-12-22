@@ -32,8 +32,8 @@
                     <Tooltip text="Choose Unsafe lab to reveal all values. This also controls report and recipe export." />
                 </tooltip>
             </ComboBox>
-            <Label styleClass="ux-inline-d8d7ab2893" fx:id="unsafeVisibilityWarningLabel" text="⚠ Unsafe lab: sensitive values are visible"  wrapText="true" minHeight="-Infinity"/>
         </HBox>
+        <Label styleClass="ux-inline-d8d7ab2893" fx:id="unsafeVisibilityWarningLabel" text="⚠ Unsafe lab: sensitive values are visible"  wrapText="true" minHeight="-Infinity"/>
 
         <FlowPane alignment="CENTER_LEFT" prefWrapLength="900.0" styleClass="responsive-action-bar">
             <Label text="Filter:" />

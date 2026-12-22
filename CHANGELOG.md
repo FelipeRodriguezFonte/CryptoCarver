@@ -42,6 +42,22 @@
 - **Controles compartidos donde se usan.** La longitud de KCV, la entrada y salida de
   Cifrado y las acciones de resultado de Pagos solo aparecen en las páginas que las usan.
   La ruta de EMV TLV y ODA muestra su propio nombre.
+- **Todo con el teclado.** ⌘↩ pulsa el botón principal de la página desde cualquier campo;
+  ⌘⌥← y ⌘⌥→ (o ⌘[ y ⌘]) van a la página anterior y a la siguiente, también con las flechas de
+  la cabecera. Lo escrito en cada página se conserva. ⌘⇧F, que se anunciaba y no hacía nada,
+  marca la favorita. La paleta de comandos muestra los atajos como se escriben en cada sistema.
+- **Modo presentación (⌘⇧P).** Agranda toda la interfaz, recoge los paneles laterales y escribe
+  abajo los atajos que se pulsan, para grabar o proyectar. Lo que se teclea en los campos no se
+  muestra ahí. Al salir, los paneles vuelven a estar como estaban.
+- **⌘B abre el panel lateral también en ventanas estrechas**, y el ancho de los paneles solo
+  cambia cuando se arrastra.
+- **Ventanas que seguían en inglés.** Acerca de, Diagnóstico, Conversor de época, Formateador
+  JSON e Inspector de bytes siguen el idioma elegido.
+- **Repaso de las 101 páginas.** Las listas con frases (operaciones modulares, FPE, DUKPT, CVV,
+  ASN.1, lotes) y los avisos de Clipboard Shelf siguen el idioma. Los ejemplos de los campos se
+  leen hasta que se escribe algo, y ninguno sale con las líneas pegadas. El aviso de valores
+  visibles del Histórico ocupa su propia línea, el Inspector de tokens no enseña un recuadro negro
+  vacío y la paleta de comandos ya no necesita barra horizontal.
 - **Compilación de prueba independiente.** `PACKAGE_PROFILE=ux ./package_macos.sh` crea
   otra aplicación con sus propios datos.
 

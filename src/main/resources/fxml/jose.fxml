@@ -28,7 +28,7 @@
                                 <ComboBox fx:id="jwtAlgoCombo" prefWidth="150" styleClass="form-field"/>
                                 <Label fx:id="jwtSecurityWarningLabel" wrapText="true" styleClass="helper-text"/>
                                 <Label text="Template:" styleClass="form-label"/>
-                                <ComboBox fx:id="jwtTemplateCombo" prefWidth="150" promptText="Select Template..." styleClass="form-field"/>
+                                <ComboBox fx:id="jwtTemplateCombo" prefWidth="180" promptText="Select Template..." styleClass="form-field"/>
                             </HBox>
 
                             <Label text="Serialization:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label"/>
@@ -595,8 +595,8 @@
 
         <TableView fx:id="jwaTable" styleClass="code-area" VBox.vgrow="ALWAYS" prefHeight="400">
             <columns>
-                <TableColumn fx:id="jwaNameCol" text="Algorithm" prefWidth="120"/>
-                <TableColumn fx:id="jwaTypeCol" text="Type" prefWidth="120"/>
+                <TableColumn fx:id="jwaNameCol" text="Algorithm" prefWidth="290"/>
+                <TableColumn fx:id="jwaTypeCol" text="Type" prefWidth="140"/>
                 <TableColumn fx:id="jwaDescCol" text="Description" prefWidth="350"/>
             </columns>
             <columnResizePolicy>
@@ -620,11 +620,12 @@
         <TextArea fx:id="inspectorInputArea" promptText="Paste JWS (eyJ...) or JWE (ey...) here..." prefRowCount="4" styleClass="monospace-field" wrapText="true"/>
 
         <Separator/>
-        <Label text="Visual Breakdown:" styleClass="form-label"/>
-
-        <ScrollPane fitToWidth="true" styleClass="edge-to-edge" prefHeight="400">
-             <TextFlow fx:id="inspectorOutputFlow" styleClass="code-area,ux-inline-9250a3b4b6"/>
-        </ScrollPane>
+        <VBox fx:id="inspectorBreakdown" spacing="14">
+            <Label text="Visual Breakdown:" styleClass="form-label"/>
+            <ScrollPane fitToWidth="true" styleClass="edge-to-edge" prefHeight="400">
+                <TextFlow fx:id="inspectorOutputFlow" styleClass="code-area,ux-inline-9250a3b4b6"/>
+            </ScrollPane>
+        </VBox>
     </VBox>
 
 </VBox>

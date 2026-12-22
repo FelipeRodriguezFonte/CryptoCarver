@@ -37,7 +37,7 @@ class UiTextTest {
     /** JWK and TR-31 field names, sample addresses and values that are the same in every language. */
     private static final Set<String> TECHNICAL = Set.of("result", "https://your-tsa.example/", "ENCRYPT", "DECRYPT",
             "Key Check Value (KCV):", "Key Block Protection Key (hex)", "🏷 Atalla Key Block (AKB)",
-            "kid, typ, cty, x5c, x5t, x5t#S256, public jwk", "use:", "sign, verify", "03 or 010001", "No");
+            "kid, typ, cty, x5c, x5t, x5t#S256, public jwk", "use:", "sign, verify", "03, 010001", "No");
 
     private I18nService service(LanguagePreference language) {
         I18nService service = new I18nService(new AppSettings(temporaryDirectory.resolve("settings.json")),

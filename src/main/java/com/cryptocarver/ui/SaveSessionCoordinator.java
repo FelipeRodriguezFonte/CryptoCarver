@@ -40,7 +40,7 @@ public final class SaveSessionCoordinator {
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setTitle(i18n.text("dialog.saveSession.title"));
         dialog.setHeaderText(i18n.text("dialog.saveSession.header"));
-        TextField nameField = new TextField("My Session");
+        TextField nameField = new TextField(com.cryptocarver.service.UiText.localize("My Session"));
         nameField.setPromptText(i18n.text("dialog.saveSession.prompt"));
         CheckBox includeSecrets = new CheckBox(i18n.text("savedSessions.includeSecrets"));
         includeSecrets.setSelected(false);

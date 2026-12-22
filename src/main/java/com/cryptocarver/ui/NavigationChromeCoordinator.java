@@ -149,7 +149,7 @@ final class NavigationChromeCoordinator {
         if(contractLabel!=null) {
             String text=OperationRegistry.getInstance().resolveNavigation(name).map(OperationTexts::title).orElseGet(() -> OperationTexts.name(name)); contractLabel.setText(text);
             String payload=i18n.text("toolbar.payloadTooltip");
-            if(p.contractDescription()!=null&&!p.contractDescription().isEmpty()) { Tooltip tip=new Tooltip(p.contractDescription()); contractLabel.setTooltip(tip); if(input!=null)input.setTooltip(new Tooltip(payload+"\n"+p.contractDescription())); if(output!=null)output.setTooltip(tip); }
+            if(p.contractDescription()!=null&&!p.contractDescription().isEmpty()) { String contract=UiText.localize(p.contractDescription()); Tooltip tip=new Tooltip(contract); contractLabel.setTooltip(tip); if(input!=null)input.setTooltip(new Tooltip(payload+"\n"+contract)); if(output!=null)output.setTooltip(tip); }
             else { contractLabel.setTooltip(null); if(input!=null)input.setTooltip(new Tooltip(payload)); if(output!=null)output.setTooltip(null); }
         }
     }

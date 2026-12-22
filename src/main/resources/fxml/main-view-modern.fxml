@@ -38,6 +38,8 @@
                 </Menu>
 
                 <Menu fx:id="editMenu" text="%menu.edit">
+                    <MenuItem fx:id="runOperationMenuItem" text="Run Operation" onAction="#handleRunMainAction" accelerator="Shortcut+Enter" />
+                    <SeparatorMenuItem />
                     <NativeTextEditMenuItem text="%menu.undo" operation="UNDO" />
                     <NativeTextEditMenuItem text="%menu.redo" operation="REDO" />
                     <SeparatorMenuItem />
@@ -55,8 +57,12 @@
 
                 <Menu fx:id="viewMenu" text="View">
                     <MenuItem fx:id="quickStartMenuItem" text="Quick Start" onAction="#handleQuickStart" accelerator="Shortcut+Shift+H" />
+                    <MenuItem fx:id="navigateBackMenuItem" text="Go Back" onAction="#handleNavigateBack" accelerator="Shortcut+Alt+Left" />
+                    <MenuItem fx:id="navigateForwardMenuItem" text="Go Forward" onAction="#handleNavigateForward" accelerator="Shortcut+Alt+Right" />
+                    <MenuItem fx:id="toggleFavoriteMenuItem" text="Toggle Favorite" onAction="#handleToggleFavorite" accelerator="Shortcut+Shift+F" />
                     <MenuItem fx:id="commandPaletteMenuItem" text="Command Palette..." onAction="#handleOpenCommandPalette" accelerator="Shortcut+K" />
                     <SeparatorMenuItem/>
+                    <CheckMenuItem fx:id="presentationModeMenuItem" text="Presentation Mode" onAction="#handleTogglePresentationMode" accelerator="Shortcut+Shift+P" />
                     <MenuItem fx:id="toggleSidePanelMenuItem" text="Toggle Side Panel" onAction="#handleToggleSidePanel" accelerator="Shortcut+B" />
                     <MenuItem fx:id="toggleInspectorMenuItem" text="Toggle Inspector" onAction="#handleToggleInspector" accelerator="Shortcut+I" />
                     <MenuItem fx:id="expandResultMenuItem" text="Expand Result" onAction="#handleOpenExpandedResultViewer" accelerator="Shortcut+Shift+E" />
@@ -170,6 +176,10 @@
 
                 <!-- Content Header with Breadcrumbs & Favorite Star Toggle -->
                 <HBox styleClass="content-header" alignment="CENTER_LEFT" spacing="10">
+                    <HBox alignment="CENTER_LEFT" minWidth="-Infinity">
+                        <Button fx:id="navigateBackBtn" text="←" onAction="#handleNavigateBack" styleClass="quiet-button,on-chrome" accessibleText="Go back" minWidth="-Infinity"/>
+                        <Button fx:id="navigateForwardBtn" text="→" onAction="#handleNavigateForward" styleClass="quiet-button,on-chrome" accessibleText="Go forward" minWidth="-Infinity"/>
+                    </HBox>
                     <HBox fx:id="breadcrumbContainer" alignment="CENTER_LEFT" spacing="4" styleClass="breadcrumb-container" HBox.hgrow="ALWAYS">
                         <Button fx:id="breadcrumbSectionBtn" text="Keys" styleClass="breadcrumb-button" onAction="#handleBreadcrumbSectionClick" accessibleText="Navigate to Section" minWidth="-Infinity"/>
                         <Label text="›" styleClass="breadcrumb-separator" fx:id="breadcrumbSep1"/>

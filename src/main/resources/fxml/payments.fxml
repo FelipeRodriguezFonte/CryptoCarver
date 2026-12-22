@@ -304,7 +304,7 @@
                         <ComboBox fx:id="iso8583LengthEncodingCombo" styleClass="form-field" maxWidth="Infinity" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
                     </GridPane>
                     <Label text="Message, or build definition (MTI then one field=value per line):" styleClass="form-label"/>
-                    <TextArea fx:id="iso8583MessageArea" prefRowCount="5" wrapText="true" styleClass="result-area,monospace-field" promptText="0200&#10;3=000000&#10;11=123456"/>
+                    <TextArea fx:id="iso8583MessageArea" prefRowCount="5" wrapText="true" styleClass="result-area,monospace-field" promptText="The MTI and one field per line: 0200, 3=000000, 11=123456"/>
                     <FlowPane hgap="8" vgap="8" styleClass="responsive-action-bar">
                         <Button id="help_handleParseIso8583" text="Parse message" onAction="#handleParseIso8583" styleClass="primary-button"/>
                         <Button id="help_handleBuildIso8583" text="Build message" onAction="#handleBuildIso8583" styleClass="secondary-button"/>

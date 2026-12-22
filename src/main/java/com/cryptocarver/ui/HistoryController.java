@@ -281,7 +281,7 @@ public class HistoryController {
     }
 
     private void handleHistoryShortcut(KeyEvent event) {
-        if (event.isShortcutDown() && event.getCode() == KeyCode.F) {
+        if (event.isShortcutDown() && !event.isShiftDown() && event.getCode() == KeyCode.F) {
             historyFilterField.requestFocus();
             historyFilterField.selectAll();
             event.consume();

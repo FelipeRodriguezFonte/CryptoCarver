@@ -1147,7 +1147,7 @@ public final class ModuleTextCatalog {
         map.put("Bitmap encoding:", "module.payments.iso8583.bitmapEncoding");
         map.put("Length encoding:", "module.payments.iso8583.lengthEncoding");
         map.put("Message, or build definition (MTI then one field=value per line):", "module.payments.iso8583.message");
-        map.put("0200\n3=000000\n11=123456", "module.payments.iso8583.messagePrompt");
+        map.put("The MTI and one field per line: 0200, 3=000000, 11=123456", "module.payments.iso8583.messagePrompt");
         map.put("Parse message", "module.payments.iso8583.parse");
         map.put("Build message", "module.payments.iso8583.build");
         map.put("Report:", "module.payments.iso8583.report");

@@ -135,6 +135,12 @@ public class JOSEController implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        if (inspectorBreakdown != null && inspectorOutputFlow != null) {
+            // Nothing to break down yet: an empty dark box would look like a result.
+            inspectorBreakdown.visibleProperty().bind(
+                    javafx.beans.binding.Bindings.isNotEmpty(inspectorOutputFlow.getChildren()));
+            inspectorBreakdown.managedProperty().bind(inspectorBreakdown.visibleProperty());
+        }
         JoseInitializationCoordinator initializer = initializationCoordinator();
         initializer.bindModuleI18n();
         initializer.initializeAcceptNoneLabel();
@@ -474,6 +480,8 @@ public class JOSEController implements Initializable {
     private ComboBox<String> jwsSerializationCombo;
 @FXML
     private TextFlow inspectorOutputFlow;
+    @FXML
+    private javafx.scene.layout.VBox inspectorBreakdown;
 @FXML
     private TextArea jweHeaderArea;
 @FXML

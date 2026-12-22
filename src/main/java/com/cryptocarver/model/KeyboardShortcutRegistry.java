@@ -10,6 +10,10 @@ import java.util.Optional;
 public class KeyboardShortcutRegistry {
 
     private static final List<KeyboardShortcutEntry> SHORTCUTS = List.of(
+            new KeyboardShortcutEntry("Run Operation", "Shortcut+Enter", "Press the main button of the page, wherever the cursor is", "Navigation"),
+            new KeyboardShortcutEntry("Go Back", "Shortcut+Alt+Left", "Return to the previous page. The [ key works like the arrow", "Navigation"),
+            new KeyboardShortcutEntry("Go Forward", "Shortcut+Alt+Right", "Go to the page you came back from. The ] key works like the arrow", "Navigation"),
+            new KeyboardShortcutEntry("Presentation Mode", "Shortcut+Shift+P", "Enlarge the interface and show the shortcuts you press, to present or record", "View"),
             new KeyboardShortcutEntry("Command Palette", "Shortcut+K", "Open operation search and quick palette", "Navigation"),
             new KeyboardShortcutEntry("Keyboard Shortcuts", "F1", "Show application keyboard shortcuts reference", "Help"),
             new KeyboardShortcutEntry("Help for this operation", "Shift+F1", "Open help for the focused control, or for the operation when the control has none", "Help"),

@@ -152,6 +152,11 @@ public final class CommandPaletteCoordinator {
     }
 
     private static final class PaletteCommandCell extends ListCell<CommandItem> {
+        PaletteCommandCell() {
+            // As wide as the list: a long description ends in an ellipsis instead of adding a scroll bar.
+            setPrefWidth(0);
+        }
+
         @Override
         protected void updateItem(CommandItem item, boolean empty) {
             super.updateItem(item, empty);
@@ -166,17 +171,20 @@ public final class CommandPaletteCoordinator {
             row.getStyleClass().add("command-palette-item");
             Label category = new Label(item.getCategory());
             category.getStyleClass().add("command-palette-category");
+            category.setMinWidth(Label.USE_PREF_SIZE);
             VBox text = new VBox(2);
             Label title = new Label(item.getTitle());
             title.getStyleClass().add("command-palette-item-title");
             Label description = new Label(item.getDescription());
             description.getStyleClass().add("command-palette-item-desc");
             text.getChildren().addAll(title, description);
+            text.setMinWidth(0);
             HBox.setHgrow(text, Priority.ALWAYS);
             row.getChildren().addAll(category, text);
             if (item.getShortcut() != null && !item.getShortcut().isEmpty()) {
-                Label shortcut = new Label(item.getShortcut());
+                Label shortcut = new Label(com.cryptocarver.model.PlatformShortcuts.display(item.getShortcut()));
                 shortcut.getStyleClass().add("command-palette-shortcut");
+                shortcut.setMinWidth(Label.USE_PREF_SIZE);
                 row.getChildren().add(shortcut);
             }
             row.setOpacity(item.isEnabled() ? 1.0 : 0.45);

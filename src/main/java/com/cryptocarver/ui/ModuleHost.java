@@ -57,6 +57,8 @@ public final class ModuleHost extends VBox {
             root.setManaged(true);
             getChildren().setAll(root);
             ByteFields.install(root);
+            MainAction.keepReadable(root);
+            LocalizedChoices.installIn(root);
             return root;
         } catch (java.io.IOException error) {
             throw new IllegalStateException("Unable to load module '" + resource + "'", error);

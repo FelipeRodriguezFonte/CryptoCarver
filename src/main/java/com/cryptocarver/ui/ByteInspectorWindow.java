@@ -58,7 +58,7 @@ public final class ByteInspectorWindow {
         selectionLength.setPromptText(UiText.localize("Select length"));
         selectionLength.setPrefWidth(90);
 
-        Button hex = new Button("Hex view");
+        Button hex = new Button(UiText.localize("Hex view"));
         hex.setOnAction(event -> {
             try {
                 byte[] bytes = GenericController.parseInput(input.getText(), format.getValue());
@@ -66,42 +66,42 @@ public final class ByteInspectorWindow {
                 int selectedOffset = selectionOffset.getText().isBlank() ? -1 : parse(selectionOffset, -1);
                 int selectedLength = parse(selectionLength, 0);
                 output.setText(HexInspector.render(bytes, offset, length, selectedOffset, selectedLength));
-            } catch (Exception e) { output.setText("Error: " + e.getMessage()); }
+            } catch (Exception e) { output.setText(UiText.localize("Error: " + e.getMessage())); }
         });
-        Button charsets = action("Charsets", input, format, output,
+        Button charsets = action(UiText.localize("Charsets"), input, format, output,
                 bytes -> CharsetInspector.compare(bytes, codePage.getValue()));
-        Button stats = action("Statistics", input, format, output, ByteStatistics::analyze);
-        Button controls = action("Controls", input, format, output, DataConverter::visualizeBytes);
+        Button stats = action(UiText.localize("Statistics"), input, format, output, ByteStatistics::analyze);
+        Button controls = action(UiText.localize("Controls"), input, format, output, DataConverter::visualizeBytes);
         Button xor = new Button("XOR");
         xor.setOnAction(event -> {
             try {
                 byte[] left = GenericController.parseInput(input.getText(), format.getValue());
                 byte[] right = GenericController.parseInput(secondInput.getText(), format.getValue());
                 output.setText(HexInspector.render(DataConverter.xor(left, right), 0, left.length));
-            } catch (Exception e) { output.setText("Error: " + e.getMessage()); }
+            } catch (Exception e) { output.setText(UiText.localize("Error: " + e.getMessage())); }
         });
-        Button compare = new Button("Compare");
+        Button compare = new Button(UiText.localize("Compare"));
         compare.setOnAction(event -> {
             try {
                 byte[] left = GenericController.parseInput(input.getText(), format.getValue());
                 byte[] right = GenericController.parseInput(secondInput.getText(), format.getValue());
                 int limit = Math.min(left.length, right.length), first = -1;
                 for (int i = 0; i < limit; i++) if (left[i] != right[i]) { first = i; break; }
-                output.setText(first >= 0 ? "First difference: offset " + first + " (0x" + Integer.toHexString(first).toUpperCase() + ")"
-                        : left.length == right.length ? "Buffers are identical." : "Buffers match for " + limit + " bytes; lengths differ.");
-            } catch (Exception e) { output.setText("Error: " + e.getMessage()); }
+                output.setText(UiText.localize(first >= 0 ? "First difference: offset " + first + " (0x" + Integer.toHexString(first).toUpperCase() + ")"
+                        : left.length == right.length ? "Buffers are identical." : "Buffers match for " + limit + " bytes; lengths differ."));
+            } catch (Exception e) { output.setText(UiText.localize("Error: " + e.getMessage())); }
         });
-        Button copy = new Button("Copy result");
+        Button copy = new Button(UiText.localize("Copy result"));
         copy.setOnAction(event -> {
             javafx.scene.input.ClipboardContent content = new javafx.scene.input.ClipboardContent();
             content.putString(output.getText());
             javafx.scene.input.Clipboard.getSystemClipboard().setContent(content);
         });
         HBox actions = new HBox(8, hex, charsets, stats, controls, xor, compare, copy);
-        HBox range = new HBox(6, new Label("View:"), viewOffset, viewLength, new Label("Selection:"), selectionOffset, selectionLength);
-        HBox settings = new HBox(8, new Label("Input format:"), format, new Label("EBCDIC:"), codePage);
-        VBox root = new VBox(8, settings, new Label("Input:"), input, range,
-                new Label("Second buffer (optional):"), secondInput, actions, new Label("Inspection result:"), output);
+        HBox range = new HBox(6, new Label(UiText.localize("View:")), viewOffset, viewLength, new Label(UiText.localize("Selection:")), selectionOffset, selectionLength);
+        HBox settings = new HBox(8, new Label(UiText.localize("Input format:")), format, new Label("EBCDIC:"), codePage);
+        VBox root = new VBox(8, settings, new Label(UiText.localize("Input:")), input, range,
+                new Label(UiText.localize("Second buffer (optional):")), secondInput, actions, new Label(UiText.localize("Inspection result:")), output);
         root.setPadding(new Insets(12));
         Stage stage = new Stage();
         stage.initOwner(owner);
@@ -140,7 +140,7 @@ public final class ByteInspectorWindow {
         Button button = new Button(label);
         button.setOnAction(event -> {
             try { output.setText(operation.apply(GenericController.parseInput(input.getText(), format.getValue()))); }
-            catch (Exception e) { output.setText("Error: " + e.getMessage()); }
+            catch (Exception e) { output.setText(UiText.localize("Error: " + e.getMessage())); }
         });
         return button;
     }

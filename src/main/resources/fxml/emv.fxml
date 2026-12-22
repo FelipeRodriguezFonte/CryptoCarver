@@ -20,7 +20,7 @@
                     <Separator/>
                     <Label text="CDOL/DDOL Builder" styleClass="form-label,ux-inline-689e8d50bc" wrapText="true" minHeight="-Infinity"/>
                     <TextField fx:id="emvDolTemplateField" promptText="DOL template, e.g. 9F02069F1A02" styleClass="monospace-field,form-field" maxWidth="Infinity"/>
-                    <TextArea fx:id="emvDolValuesArea" prefHeight="70" promptText="9F02=000000000100&#10;9F1A=0978" styleClass="monospace-field"/>
+                    <TextArea fx:id="emvDolValuesArea" prefHeight="70" promptText="One tag per line: 9F02=000000000100" styleClass="monospace-field"/>
                     <Button id="help_handleBuildDol" text="Build DOL Data" onAction="#handleBuildDol" styleClass="secondary-button" maxWidth="150"/>
                     <TextArea fx:id="emvDolResultArea" prefHeight="145" editable="false" wrapText="true" styleClass="result-area,monospace-field"/>
                 </VBox>
@@ -531,7 +531,7 @@
                                   GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="monospace-field"/>
 
                         <Label text="CA public key exponent:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                        <TextField fx:id="odaCaExponentField" promptText="03 or 010001" maxWidth="Infinity"
+                        <TextField fx:id="odaCaExponentField" promptText="03, 010001" maxWidth="Infinity"
                                    GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="monospace-field,form-field"/>
 
                         <Label text="Issuer certificate (90):" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
@@ -543,7 +543,7 @@
                                    GridPane.rowIndex="3" GridPane.columnIndex="1" styleClass="monospace-field,form-field"/>
 
                         <Label text="Issuer key exponent (9F32):" GridPane.rowIndex="4" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                        <TextField fx:id="odaIssuerExponentField" promptText="03 or 010001" maxWidth="Infinity"
+                        <TextField fx:id="odaIssuerExponentField" promptText="03, 010001" maxWidth="Infinity"
                                    GridPane.rowIndex="4" GridPane.columnIndex="1" styleClass="monospace-field,form-field"/>
 
                         <Label text="ICC certificate (9F46):" GridPane.rowIndex="5" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
@@ -555,7 +555,7 @@
                                    GridPane.rowIndex="6" GridPane.columnIndex="1" styleClass="monospace-field,form-field"/>
 
                         <Label text="ICC key exponent (9F47):" GridPane.rowIndex="7" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                        <TextField fx:id="odaIccExponentField" promptText="03 or 010001" maxWidth="Infinity"
+                        <TextField fx:id="odaIccExponentField" promptText="03, 010001" maxWidth="Infinity"
                                    GridPane.rowIndex="7" GridPane.columnIndex="1" styleClass="monospace-field,form-field"/>
 
                         <Label text="Static data to be authenticated:" GridPane.rowIndex="8" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>

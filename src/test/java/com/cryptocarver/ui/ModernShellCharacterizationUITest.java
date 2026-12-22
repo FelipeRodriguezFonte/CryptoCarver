@@ -189,7 +189,7 @@ class ModernShellCharacterizationUITest {
                     || KeyboardShortcutRegistry.findShortcutByAction(item.getText()).filter(found -> found == entry).isPresent()));
             if (entry.getActionName().equals("Toggle Favorite")) {
                 Button favorite = (Button) readField(controller, "favoriteToggleBtn");
-                registered = favorite.getTooltip().getText().contains(entry.getDisplayCombination());
+                registered &= favorite.getTooltip().getText().contains(entry.getDisplayCombination());
             }
             assertTrue(registered, "Unregistered shortcut: " + entry.getActionName() + "; menu entries=" + menuItems.stream()
                     .map(item -> item.getText() + "=" + item.getAccelerator()).toList());
@@ -200,6 +200,12 @@ class ModernShellCharacterizationUITest {
 
     private static List<String> expectedShortcutCatalog() {
         return List.of(
+                expectedShortcut("Shortcut+Enter", "Run Operation", "Press the main button of the page, wherever the cursor is"),
+                expectedShortcut("Shortcut+Alt+Left", "Go Back", "Return to the previous page. The [ key works like the arrow"),
+                expectedShortcut("Shortcut+Alt+Right", "Go Forward",
+                        "Go to the page you came back from. The ] key works like the arrow"),
+                expectedShortcut("Shortcut+Shift+P", "Presentation Mode",
+                        "Enlarge the interface and show the shortcuts you press, to present or record"),
                 expectedShortcut("Shortcut+K", "Command Palette", "Open operation search and quick palette"),
                 expectedShortcut("F1", "Keyboard Shortcuts", "Show application keyboard shortcuts reference"),
                 expectedShortcut("Shift+F1", "Help for this operation",

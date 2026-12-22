@@ -18,7 +18,7 @@
     </FlowPane>
 
     <TextArea styleClass="ux-inline-ea21460dc9" fx:id="workbenchInputArea" prefHeight="120" wrapText="true"
-              promptText="-----BEGIN CERTIFICATE-----... or {...} or Base64/Hex DER"/>
+              promptText="-----BEGIN CERTIFICATE-----... / {...} / DER (Base64, Hex)"/>
 
     <Label styleClass="ux-inline-4524890664" text="Detection &amp; Validation Results"/>
 
