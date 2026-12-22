@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.util.EpochTimestampConverter;
 import com.cryptocarver.util.JsonTextFormatter;
 import java.time.Instant;
@@ -47,7 +48,7 @@ public final class UtilityToolsCoordinator {
     public void handleEpochConverter() {
         try {
             Stage stage = new Stage();
-            stage.setTitle("Epoch Converter");
+            stage.setTitle(UiText.localize("Epoch Converter"));
             VBox root = new VBox(10);
             root.setPadding(new Insets(20));
             Label timestampLabel = new Label("Unix Timestamp (seconds):");
@@ -84,12 +85,12 @@ public final class UtilityToolsCoordinator {
     public void handleJsonFormatter() {
         try {
             Stage stage = new Stage();
-            stage.setTitle("JSON Formatter");
+            stage.setTitle(UiText.localize("JSON Formatter"));
             VBox root = new VBox(10);
             root.setPadding(new Insets(10));
             VBox.setVgrow(root, javafx.scene.layout.Priority.ALWAYS);
             TextArea input = new TextArea();
-            input.setPromptText("Paste JSON here...");
+            input.setPromptText(UiText.localize("Paste JSON here..."));
             TextArea output = new TextArea();
             output.setEditable(false);
             Button formatButton = new Button("Format");

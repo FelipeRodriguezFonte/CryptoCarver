@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.charset.StandardCharsets;
@@ -62,6 +63,7 @@ public final class OpenPgpController {
 
     @FXML
     public void initialize() {
+        AccordionDefaults.openFirst(openPgpAccordion);
         moduleI18n = ModuleI18n.bind(openPgpAccordion, ModuleTextCatalog.openPgp());
         IngestionUIHelper.bindField(openPgpPublicKeyArea, null, com.cryptocarver.model.MaterialDetectionResult.MaterialType.OPENPGP_PUBLIC_KEY);
         IngestionUIHelper.bindField(openPgpSecretKeyArea, null, com.cryptocarver.model.MaterialDetectionResult.MaterialType.OPENPGP_PRIVATE_KEY);
@@ -666,7 +668,7 @@ public final class OpenPgpController {
     private void loadText(TextArea destination, String description, String... patterns) {
         try {
             FileChooser chooser = new FileChooser();
-            chooser.setTitle("Load " + description);
+            chooser.setTitle(UiText.localize("Load " + description));
             chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(description, patterns));
             chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("All files", "*"));
             File file = chooser.showOpenDialog(destination.getScene() == null ? null : destination.getScene().getWindow());
@@ -689,7 +691,7 @@ public final class OpenPgpController {
         try {
             if (text == null || text.isBlank()) throw new IllegalArgumentException("No data is available to save");
             FileChooser chooser = new FileChooser();
-            chooser.setTitle("Save " + description);
+            chooser.setTitle(UiText.localize("Save " + description));
             chooser.setInitialFileName(filename);
             chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("ASCII-armored OpenPGP", "*.asc"));
             File file = chooser.showSaveDialog(openPgpOutputArea.getScene() == null ? null : openPgpOutputArea.getScene().getWindow());

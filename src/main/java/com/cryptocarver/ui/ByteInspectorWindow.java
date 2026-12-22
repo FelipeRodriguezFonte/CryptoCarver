@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.crypto.ByteStatistics;
 import com.cryptocarver.crypto.CharsetInspector;
 import com.cryptocarver.crypto.HexInspector;
@@ -28,10 +29,10 @@ public final class ByteInspectorWindow {
     public static void show(Stage owner, com.cryptocarver.model.help.HelpContextState helpState,
             Consumer<com.cryptocarver.model.help.HelpContext> helpOpener) {
         TextArea input = new TextArea();
-        input.setPromptText("Bytes to inspect");
+        input.setPromptText(UiText.localize("Bytes to inspect"));
         input.setPrefRowCount(5);
         TextArea secondInput = new TextArea();
-        secondInput.setPromptText("Second buffer (only for XOR / Compare)");
+        secondInput.setPromptText(UiText.localize("Second buffer (only for XOR / Compare)"));
         secondInput.setPrefRowCount(3);
         TextArea output = new TextArea();
         output.setEditable(false);
@@ -48,13 +49,13 @@ public final class ByteInspectorWindow {
         TextField viewOffset = new TextField("0");
         viewOffset.setPrefWidth(70);
         TextField viewLength = new TextField();
-        viewLength.setPromptText("View length");
+        viewLength.setPromptText(UiText.localize("View length"));
         viewLength.setPrefWidth(90);
         TextField selectionOffset = new TextField();
-        selectionOffset.setPromptText("Select offset");
+        selectionOffset.setPromptText(UiText.localize("Select offset"));
         selectionOffset.setPrefWidth(90);
         TextField selectionLength = new TextField();
-        selectionLength.setPromptText("Select length");
+        selectionLength.setPromptText(UiText.localize("Select length"));
         selectionLength.setPrefWidth(90);
 
         Button hex = new Button("Hex view");
@@ -104,7 +105,7 @@ public final class ByteInspectorWindow {
         root.setPadding(new Insets(12));
         Stage stage = new Stage();
         stage.initOwner(owner);
-        stage.setTitle("CryptoCarver — Byte Inspector");
+        stage.setTitle(UiText.localize("CryptoCarver — Byte Inspector"));
         stage.setScene(new Scene(root, 780, 650));
         if (helpState != null) {
             ContextualHelpButtonBinder help = new ContextualHelpButtonBinder(helpState, context -> {

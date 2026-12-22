@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.model.process.NodeCatalog;
 import com.cryptocarver.model.process.NodeDescriptor;
 import com.cryptocarver.model.process.NodeExecutionEvent;
@@ -176,9 +177,9 @@ public class ProcessDesignerController {
 
         setZoom(1.0);
 
-        ProcessDefinition.Node input = addNode("CONSOLE_INPUT", "Console input", 40, 60);
+        ProcessDefinition.Node input = addNode("CONSOLE_INPUT", UiText.localize("Console input"), 40, 60);
         ProcessDefinition.Node hash = addNode("HASH", "SHA-256", 270, 60);
-        ProcessDefinition.Node output = addNode("CONSOLE_OUTPUT", "Console output", 500, 60);
+        ProcessDefinition.Node output = addNode("CONSOLE_OUTPUT", UiText.localize("Console output"), 500, 60);
         connections.add(new ProcessDefinition.Connection(input.id, hash.id));
         connections.add(new ProcessDefinition.Connection(hash.id, output.id));
         select(input);
@@ -638,7 +639,7 @@ public class ProcessDesignerController {
         selected = null;
         selectedNodeIds.clear();
         selectedConnection = connection;
-        selectedNodeLabel.setText("Connection: " + nodeLabel(connection.from) + " → " + nodeLabel(connection.to));
+        selectedNodeLabel.setText(UiText.localize("Connection: " + nodeLabel(connection.from) + " → " + nodeLabel(connection.to)));
         if (nodeNameFieldGroup != null) {
             nodeNameFieldGroup.setVisible(false);
             nodeNameFieldGroup.setManaged(false);
@@ -752,8 +753,8 @@ public class ProcessDesignerController {
         } else if (node.type.endsWith("_DECODE")) {
             input = "Input: " + node.type.replace("_DECODE", "") + " or TEXT_UTF8";
         }
-        inputContractLabel.setText(input);
-        outputContractLabel.setText(output);
+        inputContractLabel.setText(UiText.localize(input));
+        outputContractLabel.setText(UiText.localize(output));
         inputContractLabel.setVisible(true); inputContractLabel.setManaged(true);
         outputContractLabel.setVisible(true); outputContractLabel.setManaged(true);
     }
@@ -878,7 +879,7 @@ public class ProcessDesignerController {
 
 
     // --- Node adding shortcuts for UI & test parity ---
-    @FXML public void handleAddConsoleInput() { addNode("CONSOLE_INPUT", "Console input", 60, 180); }
+    @FXML public void handleAddConsoleInput() { addNode("CONSOLE_INPUT", UiText.localize("Console input"), 60, 180); }
     @FXML public void handleAddFileInput() { addNode("FILE_INPUT", "File input", 60, 180); }
     @FXML public void handleAddHash() { addNode("HASH", "SHA-256", 280, 180); }
     @FXML public void handleAddEncrypt() { addNode("ENCRYPT", "Encrypt", 280, 180); }
@@ -905,7 +906,7 @@ public class ProcessDesignerController {
     @FXML public void handleAddUtf8Encode() { addNode("UTF8_ENCODE", "UTF-8 encode", 280, 180); }
     @FXML public void handleAddUtf8Decode() { addNode("UTF8_DECODE", "UTF-8 decode", 280, 180); }
     @FXML public void handleAddFileOutput() { addNode("FILE_OUTPUT", "File output", 500, 180); }
-    @FXML public void handleAddConsoleOutput() { addNode("CONSOLE_OUTPUT", "Console output", 500, 180); }
+    @FXML public void handleAddConsoleOutput() { addNode("CONSOLE_OUTPUT", UiText.localize("Console output"), 500, 180); }
 
     @FXML public void handleToggleInspector() {
         inspectorVisible = !inspectorVisible;
@@ -944,11 +945,11 @@ public class ProcessDesignerController {
     @FXML public void handleLoadSha256Preset() {
         ProcessDefinition preset = new ProcessDefinition();
         preset.name = "SHA-256 text digest";
-        ProcessDefinition.Node input = new ProcessDefinition.Node("input", "CONSOLE_INPUT", "Console input", 60, 160);
+        ProcessDefinition.Node input = new ProcessDefinition.Node("input", "CONSOLE_INPUT", UiText.localize("Console input"), 60, 160);
         input.configuration.put("value", "Hello, CryptoForge");
         ProcessDefinition.Node hash = new ProcessDefinition.Node("hash", "HASH", "SHA-256", 260, 160);
         hash.configuration.put("algorithm", "SHA-256");
-        ProcessDefinition.Node output = new ProcessDefinition.Node("output", "CONSOLE_OUTPUT", "Console output", 460, 160);
+        ProcessDefinition.Node output = new ProcessDefinition.Node("output", "CONSOLE_OUTPUT", UiText.localize("Console output"), 460, 160);
         preset.nodes.addAll(List.of(input, hash, output));
         preset.connections.add(new ProcessDefinition.Connection("input", "hash", "payload"));
         preset.connections.add(new ProcessDefinition.Connection("hash", "output", "input"));
@@ -958,10 +959,10 @@ public class ProcessDesignerController {
     @FXML public void handleLoadBase64Preset() {
         ProcessDefinition preset = new ProcessDefinition();
         preset.name = "Base64 text encode";
-        ProcessDefinition.Node input = new ProcessDefinition.Node("input", "CONSOLE_INPUT", "Console input", 60, 160);
+        ProcessDefinition.Node input = new ProcessDefinition.Node("input", "CONSOLE_INPUT", UiText.localize("Console input"), 60, 160);
         input.configuration.put("value", "Hello, CryptoForge");
         ProcessDefinition.Node encode = new ProcessDefinition.Node("encode", "BASE64_ENCODE", "Base64 Encode", 260, 160);
-        ProcessDefinition.Node output = new ProcessDefinition.Node("output", "CONSOLE_OUTPUT", "Console output", 460, 160);
+        ProcessDefinition.Node output = new ProcessDefinition.Node("output", "CONSOLE_OUTPUT", UiText.localize("Console output"), 460, 160);
         preset.nodes.addAll(List.of(input, encode, output));
         preset.connections.add(new ProcessDefinition.Connection("input", "encode", "input"));
         preset.connections.add(new ProcessDefinition.Connection("encode", "output", "input"));
@@ -1025,7 +1026,7 @@ public class ProcessDesignerController {
     @FXML public void handleSaveProcess() {
         saveSelectedNodeSettings();
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Save Process");
+        chooser.setTitle(UiText.localize("Save Process"));
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CryptoForge Process (*.cfprocess.json)", "*.cfprocess.json"));
         chooser.setInitialFileName(safeProcessFileName(normalizedProcessName(processNameField.getText())) + ".cfprocess.json");
         File file = chooser.showSaveDialog(workflowCanvas.getScene().getWindow());
@@ -1040,7 +1041,7 @@ public class ProcessDesignerController {
 
     @FXML public void handleLoadProcess() {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Open Process");
+        chooser.setTitle(UiText.localize("Open Process"));
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CryptoForge Process (*.cfprocess.json)", "*.cfprocess.json"));
         File file = chooser.showOpenDialog(workflowCanvas.getScene().getWindow());
         if (file == null) return;

@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,8 +26,13 @@ public final class ModuleTextCatalog {
                 icsf());
     }
 
+    /** Texts of the application window that no module owns. */
+    public static Map<String, String> shell() {
+        return common();
+    }
+
     private static Map<String, String> common() {
-        Map<String, String> map = new LinkedHashMap<>();
+        Map<String, String> map = new LinkedHashMap<>(UiText.keysByEnglishText());
         map.put("Apply Template:", "module.common.applyTemplate");
         map.put("Select a template...", "module.common.selectTemplate");
         map.put("Apply", "module.common.apply");
@@ -574,7 +580,7 @@ public final class ModuleTextCatalog {
     }
 
     public static Map<String, String> history() {
-        Map<String, String> map = new LinkedHashMap<>();
+        Map<String, String> map = common();
         map.put("Recent Operations", "module.history.title");
         map.put("Values:", "module.history.values");
         map.put("⚠ Unsafe lab: sensitive values are visible", "module.history.unsafe");
@@ -608,7 +614,7 @@ public final class ModuleTextCatalog {
     }
 
     public static Map<String, String> clipboardShelf() {
-        Map<String, String> map = new LinkedHashMap<>();
+        Map<String, String> map = common();
         map.put("Clipboard Shelf / Laboratory Notebook", "module.shelf.title");
         map.put("Stores, tags, annotates and compares results generated or copied during this session.", "module.shelf.help");
         map.put("Search label, operation, tag, note...", "module.shelf.searchPrompt");
@@ -642,7 +648,7 @@ public final class ModuleTextCatalog {
     }
 
     public static Map<String, String> compareResults() {
-        Map<String, String> map = new LinkedHashMap<>();
+        Map<String, String> map = common();
         map.put("Compare Laboratory Results", "module.compare.title");
         map.put("Zero-crypto side-by-side comparison of stored result snapshots.", "module.compare.help");
         map.put("Property", "module.compare.property");
@@ -936,7 +942,7 @@ public final class ModuleTextCatalog {
     public static Map<String, String> cose() {
         Map<String, String> map = common();
         map.put("COSE (RFC 9052/9053) — CBOR-binary sibling of JOSE", "module.cose.subtitle");
-        map.put("COSE_Sign1/COSE_Mac0/COSE_Encrypt0 (single-signer/single-key profile, same shape JOSE Compact covers). ES256/384/512, PS256/384/512 and EdDSA (Ed25519) are supported for signing — EdDSA needed a small compatibility shim (COSE-java hardcodes an old JCA provider name) and hand-built keys, both documented in COSEOperations.",
+        map.put("Sign (COSE_Sign1), authenticate (COSE_Mac0) or encrypt (COSE_Encrypt0) a CBOR message with one key. Signatures: ES256/384/512, PS256/384/512 and EdDSA (Ed25519).",
                 "module.cose.disclaimer");
         map.put("COSE_Sign1", "module.cose.sign1Title");
         map.put("COSE_Mac0", "module.cose.mac0Title");

@@ -35,7 +35,21 @@
   operación y la exporta como `.ccevidence`; **Revisar evidencias** abre una carpeta de
   entregas en solo lectura y comprueba su integridad, sin probar la autoría.
 
+- **Más funciones en el menú y en el buscador.** Generador de UUID, Gestión de CRL,
+  Utilidades de PIN (Offset y PVV) y Demo educativa de KEM tienen entrada propia;
+  antes solo se llegaba a ellas desde dentro de otra pantalla.
+
 ### Cambiado
+
+- **La interfaz sale en español cuando el idioma es español.** Menú lateral, buscador,
+  cabecera, Inspector, comprobaciones, Inicio rápido, listas, mensajes de estado y
+  avisos de error. Siguen en inglés los identificadores técnicos, el detalle de los
+  informes de resultado y los nombres con los que se guardan historial y favoritos.
+
+- **El primer arranque abre Inicio rápido**, y JWT, COSE, PAdES, ASiC, OpenPGP y Wallet
+  abren con su primera sección desplegada.
+
+- **Un solo aviso por error**, con los botones completos también en ventana estrecha.
 
 - **El lote ICSF / CCA vuelve a separar lo que el inventario del Python
   separaba.** Una DATA leída de su CV y una DATA con CV a ceros eran el mismo
@@ -47,6 +61,15 @@
   Los hallazgos no cambian.
 
 ### Corregido
+
+- **Tema oscuro completo.** Barra de menús, barra de módulos, barra de estado, cabecera y
+  marco del Inspector seguían en claro, y varias notas no se leían. En el tema claro, los
+  mensajes emergentes salían en blanco sobre blanco.
+
+- **Secretos ocultos también en los avisos en español.** El filtro de los detalles de error
+  reconoce «clave privada: …», «contraseña: …» y similares, no solo los nombres en inglés.
+
+- **Tildes en los textos ICSF / CCA.** Faltaban en buena parte del módulo.
 
 - El buscador (⌘K y panel lateral) encuentra las operaciones en español y por
   algoritmo: «firma», «clave», «certificado», «sha-256» o «aes gcm» no daban nada.

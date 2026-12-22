@@ -172,6 +172,7 @@ public final class UiNavigationRegistry {
         add(routes, new Route(Module.CERTIFICATES, "Validate Certificate"), "Validate Certificate");
         add(routes, new Route(Module.CERTIFICATES, "Validate Chain"),
                 "Validate Chain", "Validate Cert Chain", "Certificate Chain");
+        add(routes, new Route(Module.CERTIFICATES, "CRL Management"), "CRL Management");
         add(routes, new Route(Module.CERTIFICATES, "PAdES PDF Signatures"),
                 "PAdES PDF Signatures", "PAdES", "PDF Signatures");
         add(routes, new Route(Module.CERTIFICATES, "ASiC-S Containers"),
@@ -195,7 +196,7 @@ public final class UiNavigationRegistry {
         add(routes, new Route(Module.PROCESS_DESIGNER, "Process Designer"), "Process Designer");
         add(routes, new Route(Module.GENERIC, "Random Generator"),
                 "Random Number Generator", "Random Generation");
-        add(routes, new Route(Module.GENERIC, "UUID Generator"), "Generate UUID");
+        add(routes, new Route(Module.GENERIC, "UUID Generator"), "UUID Generator", "Generate UUID");
         add(routes, new Route(Module.GENERIC, "Check Digits"), "Check Digits", "Check Digits: Validate");
         add(routes, new Route(Module.GENERIC, "Modular Arithmetic"), "Modular Arithmetic");
         add(routes, new Route(Module.GENERIC, "Key & Certificate Format Workbench"),
@@ -207,7 +208,7 @@ public final class UiNavigationRegistry {
                 "PQC Key Export", "Kyber (ML-KEM)", "Dilithium (ML-DSA)");
         add(routes, new Route(Module.POST_QUANTUM, "Sign"), "PQC Sign/Verify", "PQC Sign", "PQC Verify");
         add(routes, new Route(Module.POST_QUANTUM, "KEM Educational Demo"),
-                "ML-KEM Encapsulate", "ML-KEM Decapsulate");
+                "KEM Educational Demo", "ML-KEM Encapsulate", "ML-KEM Decapsulate");
 
         add(routes, new Route(Module.XML_SECURITY, "Sign XML"),
                 "XML Security", "Sign XML (XAdES)", "XAdES Sign", "Save XAdES XML");
@@ -263,6 +264,7 @@ public final class UiNavigationRegistry {
                 "Encrypted PIN Blocks", "ISO PIN Blocks", "ISO 0", "ISO 2");
         add(routes, new Route(Module.PAYMENTS, "PIN Generation"),
                 "PIN Generation", "PIN Verification", "IBM 3624", "Generate PIN", "Verify PIN");
+        add(routes, new Route(Module.PAYMENTS, "PIN Utilities"), "PIN Utilities (Offset & PVV)", "PIN Utilities");
         add(routes, new Route(Module.PAYMENTS, "DUKPT KSN"), "DUKPT TDES", "DUKPT TDES / AES");
         add(routes, new Route(Module.PAYMENTS, "CVV Operations"),
                 "CVV Operations", "CVV Generation");

@@ -27,19 +27,27 @@
     -cc-info-text: #075985;
     -cc-secret: #7f1d1d;
     -cc-selection: #dbeafe;
+    /* App frame (menu bar, rail, headers, Inspector, status bar): dark in both themes, so it has
+       its own pair instead of borrowing the text colour, which turns light in the dark theme. */
+    -cc-chrome-bg: #2c3e50;
+    -cc-chrome-hover: #4a5568;
+    -cc-chrome-header: #4a5568;
+    -cc-on-chrome: #ffffff;
+    -cc-on-chrome-muted: #bdc3c7;
+    -cc-on-chrome-danger: #fee2e2;
     -color-primary: -cc-accent;
     -color-primary-dark: -cc-accent-hover;
     -color-primary-light: -cc-accent-hover;
     -color-accent: -cc-accent;
     -color-bg-base: -cc-bg-app;
     -color-bg-surface: -cc-bg-surface;
-    -color-bg-sidebar: -cc-text;
-    -color-bg-sidebar-hover: -cc-text-secondary;
-    -color-bg-header: -cc-text-secondary;
+    -color-bg-sidebar: -cc-chrome-bg;
+    -color-bg-sidebar-hover: -cc-chrome-hover;
+    -color-bg-header: -cc-chrome-header;
     -color-text-primary: -cc-text;
     -color-text-light: -cc-on-accent;
     -color-text-muted: -cc-text-secondary;
-    -color-text-subtle: -cc-border;
+    -color-text-subtle: -cc-on-chrome-muted;
     -color-border: -cc-border;
     -color-border-focus: -cc-focus-ring;
     -color-bg-subtle: -cc-bg-sunken;

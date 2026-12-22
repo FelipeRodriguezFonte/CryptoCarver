@@ -31,6 +31,7 @@ This document is generated automatically from `OperationRegistry`. Do not edit m
 | 📦 | ASiC-S Containers | `op_asic_s` | EXPERIMENTAL | HIGH | `ASiC-S Containers` | ASiC, ASiC-S, CAdES |
 | 🕵️ | CMS Inspector | `op_cms_inspector` | STABLE | LOW | `CMS Inspector` | PKCS7, CMS, SignedData, EnvelopedData |
 | 🗃 | CMS/PKCS#7 Operations | `op_cert_cms` | STABLE | HIGH | `CMS/PKCS#7 Operations` | PKCS7, CMS |
+| 🚫 | CRL Management | `op_cert_crl` | STABLE | HIGH | `CRL Management` | CRL, Revocation |
 | 🔗 | Certificate Chain | `op_cert_chain` | STABLE | LOW | `Certificate Chain` | - |
 | ⚖ | Compare Certificates | `op_cert_compare` | STABLE | LOW | `Compare Certificates` | - |
 | 📜 | Generate Certificate | `op_cert_gen` | STABLE | HIGH | `Generate Certificate` | - |
@@ -65,6 +66,7 @@ This document is generated automatically from `OperationRegistry`. Do not edit m
 | 🧮 | Modular Arithmetic | `op_gen_mod` | STABLE | NONE | `Modular Arithmetic` | - |
 | 🧩 | Process Designer | `op_gen_process_designer` | EXPERIMENTAL | LOW | `Process Designer` | workflow, canvas, pipeline, drag and drop |
 | 🎲 | Random Number Generator | `op_gen_random` | STABLE | NONE | `Random Number Generator` | - |
+| 🆔 | UUID Generator | `aux_uuid` | STABLE | NONE | `UUID Generator` | UUID, GUID |
 
 ## History
 
@@ -124,6 +126,7 @@ This document is generated automatically from `OperationRegistry`. Do not edit m
 | 🔒 | Encrypted PIN Blocks | `op_pay_enc_pin` | STABLE | HIGH | `Encrypted PIN Blocks` | - |
 | 📨 | ISO 8583 Message Inspector | `op_pay_iso8583` | EXPERIMENTAL | HIGH | `ISO 8583 Message Inspector` | ISO8583, ISO 8583, ISO 8583 parser |
 | 🔢 | PIN Generation | `op_pay_pin_gen` | STABLE | HIGH | `PIN Generation` | - |
+| 🔑 | PIN Utilities (Offset & PVV) | `op_pay_pin_utils` | STABLE | HIGH | `PIN Utilities (Offset & PVV)` | PVV, Offset |
 | 💳 | Thales Key Block | `op_pay_thales_key_block` | EXPERIMENTAL | LOW | `Thales Key Block` | Thales Key Block, key scheme S, key usage, optional header block |
 | 💳 | Thales Variant LMK | `op_pay_thales_lmk` | EXPERIMENTAL | HIGH | `Thales Variant LMK` | Thales, payShield, LMK, variant, key type code, key scheme |
 | 🖥 | payShield Host Command Bank | `op_pay_payshield_host_bank` | EXPERIMENTAL | HIGH | `payShield Host Command Bank` | HSM host frame, payShield command analyzer, Thales host protocol |
@@ -132,6 +135,7 @@ This document is generated automatically from `OperationRegistry`. Do not edit m
 
 | Icon | Title | ID | Status | Risk | Navigation Path | Aliases |
 |------|-------|----|--------|------|-----------------|---------|
+| 🎓 | KEM Educational Demo | `op_pqc_kem` | EXPERIMENTAL | HIGH | `KEM Educational Demo` | KEM, Encapsulation |
 | 🔮 | PQC Key Generation | `op_pqc_gen` | EXPERIMENTAL | HIGH | `PQC Key Generation` | ML-KEM, Kyber, ML-DSA, Dilithium |
 | ✒ | PQC Sign/Verify | `op_pqc_sign` | EXPERIMENTAL | HIGH | `PQC Sign/Verify` | SLH-DSA, SPHINCS+ |
 

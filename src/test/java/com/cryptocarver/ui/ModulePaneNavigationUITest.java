@@ -37,8 +37,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("ui")
 @EnabledIfSystemProperty(named = "runUiTests", matches = "true")
 class ModulePaneNavigationUITest {
-    private static final String EXPECTED_EN_SHA256 = "7cd9ee0c5f1f63e9fa7570ca7e26554f696853d6631cb5cbb7ebc59c84ea0f1f";
-    private static final String EXPECTED_ES_SHA256 = "650e3cd85b25839809e13ba68e0a7870929a86e80823c43999d2e86879ec6ef6";
+    private static final String EXPECTED_EN_SHA256 = "73cef8bfd62a76a714b0d819490de5e3e8a8c38b2c5e821362f1370affa24262";
+    private static final String EXPECTED_ES_SHA256 = "8266c29c4f3010dcba8fca3b128ef01dd00e2d401dc12a2692802880b708e471";
     private static final List<UiNavigationRegistry.Module> MODULES = List.of(
             UiNavigationRegistry.Module.KEYS_SYMMETRIC,
             UiNavigationRegistry.Module.KEYS_ASYMMETRIC,
@@ -239,8 +239,8 @@ class ModulePaneNavigationUITest {
         }
         String en = String.join("\n", rows.stream().filter(row -> row.startsWith("EN\t")).toList()) + "\n";
         String es = String.join("\n", rows.stream().filter(row -> row.startsWith("ES\t")).toList()) + "\n";
-        assertEquals("d724ed9eea9748381aa32d7012c2553733ef147d09991ea7e2015bb61b41d8af", sha256(en));
-        assertEquals("7029a5c66e7b736b7ac6cac553f9cdb184de1989e24c98e46dce458831e9a17c", sha256(es));
+        assertEquals("7dc024d3ecf89a62655ff512387bdf36896b4df813d2db08765828ab6a5777cf", sha256(en));
+        assertEquals("5ae99cc5ea28bf2b8b5dbf444700d1313a8a7afe52b827736ab2fed131d5fe86", sha256(es));
     }
 
     private String breadcrumb() {

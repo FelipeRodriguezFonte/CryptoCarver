@@ -222,7 +222,7 @@ class AuthenticationSignatureCharacterizationUITest {
                     assertFalse(spanishError.isBlank(), "Altered signature must show a readable ES message");
                     assertTrue(spanishError.toLowerCase(java.util.Locale.ROOT).contains("invalid")
                                     || spanishError.toLowerCase(java.util.Locale.ROOT).contains("failed")
-                                    || spanishError.toLowerCase(java.util.Locale.ROOT).contains("inválid"), spanishError);
+                                    || spanishError.toLowerCase(java.util.Locale.ROOT).contains("no es válid"), spanishError);
                     transcript.add(profile + " altered-signature ES=" + concise(spanishError));
                     inspectRestrictedSurfaces(profile, altered, privatePem.get(), shell, root,
                             transcript, violations);
@@ -245,7 +245,7 @@ class AuthenticationSignatureCharacterizationUITest {
         String joined = String.join("\n", transcript);
         Files.writeString(Path.of("target/authentication-signature-transcript.txt"), joined + "\n");
         assertTrue(violations.isEmpty(), String.join("\n", violations) + "\nTranscript:\n" + joined);
-        assertEquals("892112128b7a2f5d274d3f4c845d1298c3488e6296ac0da48c2fbc6b94d8d62f", digest(joined), joined);
+        assertEquals("065c1d412afa5bca369b3834c186739913e645a7c1d35017b342b107d18ceaf8", digest(joined), joined);
         onFx(() -> {
             ModernMainController shell = shellRef.get();
             if (shell != null) shell.shutdown();

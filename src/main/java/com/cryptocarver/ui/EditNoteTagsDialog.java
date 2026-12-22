@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.model.ClipboardEntry;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
@@ -24,22 +25,22 @@ public class EditNoteTagsDialog {
 
     public static Optional<Result> show(Window owner, ClipboardEntry entry) {
         Dialog<Result> dialog = new Dialog<>();
-        dialog.setTitle("Edit Tags & Note");
-        dialog.setHeaderText("Annotate context for: " + entry.getLabel());
+        dialog.setTitle(UiText.localize("Edit Tags & Note"));
+        dialog.setHeaderText(UiText.localize("Annotate context for: " + entry.getLabel()));
         if (owner != null) dialog.initOwner(owner);
 
         ButtonType saveButtonType = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(saveButtonType, ButtonType.CANCEL);
 
         TextField tagsField = new TextField();
-        tagsField.setPromptText("e.g. key, prod, v1 (comma separated, max 12)");
+        tagsField.setPromptText(UiText.localize("e.g. key, prod, v1 (comma separated, max 12)"));
         tagsField.setText(String.join(", ", entry.getTags()));
 
         Label tagsHintLabel = new Label("Max 12 tags. Separate tags with commas.");
         tagsHintLabel.setStyle("-fx-font-size: 11px; -fx-text-fill: #7f8c8d;");
 
         TextArea noteArea = new TextArea();
-        noteArea.setPromptText("Optional notes or laboratory context (max 1000 characters)...");
+        noteArea.setPromptText(UiText.localize("Optional notes or laboratory context (max 1000 characters)..."));
         noteArea.setWrapText(true);
         noteArea.setPrefRowCount(5);
         noteArea.setText(entry.getNote());
@@ -49,7 +50,7 @@ public class EditNoteTagsDialog {
 
         Runnable updateCharCount = () -> {
             int len = noteArea.getText() == null ? 0 : noteArea.getText().length();
-            charCountLabel.setText(len + " / 1000 chars");
+            charCountLabel.setText(UiText.localize(len + " / 1000 chars"));
             if (len > 1000) {
                 charCountLabel.setStyle("-fx-font-size: 11px; -fx-text-fill: #e74c3c;");
             } else {

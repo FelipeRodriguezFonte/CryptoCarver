@@ -52,16 +52,19 @@ final class JoseSectionCoordinator extends JoseCoordinatorSupport {
             if (v.jwtSection() != null) {
                 v.jwtSection().setManaged(true);
                 v.jwtSection().setVisible(true);
+                AccordionDefaults.openFirst(v.jwtSection());
             }
         } else if (sectionName.startsWith("JWE")) {
             if (v.jweSection() != null) {
                 v.jweSection().setManaged(true);
                 v.jweSection().setVisible(true);
+                AccordionDefaults.openFirst(v.jweSection());
             }
         } else if (sectionName.startsWith("JWK")) {
             if (v.jwkSection() != null) {
                 v.jwkSection().setManaged(true);
                 v.jwkSection().setVisible(true);
+                AccordionDefaults.openFirst(v.jwkSection());
             }
         } else if (sectionName.startsWith("JWA")) {
             if (v.jwaSection() != null) {

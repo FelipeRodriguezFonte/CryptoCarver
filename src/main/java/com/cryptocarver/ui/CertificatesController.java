@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
@@ -220,7 +221,7 @@ public class CertificatesController {
                     if (template.contains("PEM")) {
                         if (certFormatCombo != null) certFormatCombo.setValue("PEM");
                         if (certInputArea != null) {
-                            certInputArea.setPromptText("Paste certificate in PEM format... (PEM Certificate template)");
+                            certInputArea.setPromptText(UiText.localize("Paste certificate in PEM format... (PEM Certificate template)"));
                         }
                         if (statusReporter != null) {
                             statusReporter.updateStatus("Template Applied: Certificate inspection — PEM");

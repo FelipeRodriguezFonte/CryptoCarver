@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.crypto.CmsInspectionReport;
 import com.cryptocarver.crypto.CmsInspector;
 import com.cryptocarver.model.OperationDetail;
@@ -64,7 +65,7 @@ public class CmsInspectorController {
     void handleLoadCmsFile(ActionEvent event) {
         Window window = cmsInputArea.getScene().getWindow();
         FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Select CMS File (DER/PEM)");
+        fileChooser.setTitle(UiText.localize("Select CMS File (DER/PEM)"));
         File file = fileChooser.showOpenDialog(window);
         if (file != null) {
             if (file.length() > 16 * 1024 * 1024) {
@@ -95,7 +96,7 @@ public class CmsInspectorController {
     void handleLoadContentFile(ActionEvent event) {
         Window window = cmsContentArea.getScene().getWindow();
         FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Select Original Detached Content");
+        fileChooser.setTitle(UiText.localize("Select Original Detached Content"));
         File file = fileChooser.showOpenDialog(window);
         if (file != null) {
             if (file.length() > 16 * 1024 * 1024) {
@@ -117,7 +118,7 @@ public class CmsInspectorController {
     void handleSelectTruststore(ActionEvent event) {
         Window window = truststorePasswordField.getScene().getWindow();
         FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Select Truststore (JKS/PKCS12)");
+        fileChooser.setTitle(UiText.localize("Select Truststore (JKS/PKCS12)"));
         File file = fileChooser.showOpenDialog(window);
         if (file != null) {
             truststoreFile = file;
@@ -230,7 +231,7 @@ public class CmsInspectorController {
 
         Window window = cmsReportArea.getScene().getWindow();
         FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Save Report");
+        fileChooser.setTitle(UiText.localize("Save Report"));
         fileChooser.getExtensionFilters().addAll(
             new FileChooser.ExtensionFilter("JSON Files", "*.json"),
             new FileChooser.ExtensionFilter("Markdown Files", "*.md")

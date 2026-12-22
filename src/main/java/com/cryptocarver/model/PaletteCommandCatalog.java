@@ -50,10 +50,12 @@ public final class PaletteCommandCatalog {
             }
             List<String> keywords = new ArrayList<>(descriptor.getAliases());
             keywords.addAll(OperationSearchTerms.forOperation(descriptor.getId()));
+            keywords.add(descriptor.getTitle());
             keywords.add(descriptor.getCategory());
             keywords.add(descriptor.getNavigationPath());
-            commands.add(command("nav_" + descriptor.getId(), descriptor.getTitle(),
-                    i18n.text("command.category.navigation", descriptor.getCategory()), descriptor.getSubtitle(),
+            commands.add(command("nav_" + descriptor.getId(), OperationTexts.title(descriptor),
+                    i18n.text("command.category.navigation", OperationTexts.category(descriptor)),
+                    OperationTexts.summary(descriptor),
                     keywords, null, () -> true, () -> actions.navigateToModule(descriptor.getNavigationPath())));
         }
         commands.add(command("batch_encrypt_record", i18n.text("command.batch.encryptRecord.title"),

@@ -1,4 +1,5 @@
 package com.cryptocarver.ui;
+import com.cryptocarver.service.UiText;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
@@ -466,7 +467,7 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
             JoseKeyMaterial.SecretEncoding secretEncoding, Label status) {
         try {
             boolean valid = JOSEService.verifyDetachedJWS(detached, payload, algorithm, key, secretEncoding);
-            status.setText(valid ? "VALID DETACHED SIGNATURE" : "INVALID DETACHED SIGNATURE");
+            status.setText(UiText.localize(valid ? "VALID DETACHED SIGNATURE" : "INVALID DETACHED SIGNATURE"));
             status.setStyle(valid ? "-fx-text-fill: green;" : "-fx-text-fill: red;");
             OperationResult.Builder result = OperationResult.forOperation("Detached JWS Verification")
                     .input(detached.getBytes(StandardCharsets.US_ASCII)).detail("Algorithm", algorithm)

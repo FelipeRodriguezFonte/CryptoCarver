@@ -425,18 +425,21 @@ validate: help_handleValidateCertificate -> certificate, issuer, result
 # module-help:op_cert_chain begin
 @op_cert_chain certificates.fxml
 validate_chain: help_handleValidateCertificateChain, help_handleExportChainReport -> chain, crls, result
-generate_crl: help_handleGenerateCrl -> crl_issuer_cert, crl_issuer_key, crl_result
-revoke: help_handleRevokeCrl -> crl_issuer_cert, crl_issuer_key, existing_crl, serial, reason, crl_result
 .chain: chainInputArea
 .crls: chainCrlInputArea
 .result: chainResultArea
+# module-help:op_cert_chain end
+# module-help:op_cert_crl begin
+@op_cert_crl certificates.fxml
+generate_crl: help_handleGenerateCrl -> crl_issuer_cert, crl_issuer_key, crl_result
+revoke: help_handleRevokeCrl -> crl_issuer_cert, crl_issuer_key, existing_crl, serial, reason, crl_result
 .crl_issuer_cert: crlIssuerCertArea
 .crl_issuer_key: crlIssuerKeyArea
 .existing_crl: crlExistingCrlArea
 .serial: crlRevokeSerialField
 .reason: crlRevokeReasonCombo
 .crl_result: crlResultArea
-# module-help:op_cert_chain end
+# module-help:op_cert_crl end
 # module-help:op_cert_cms begin
 @op_cert_cms certificates.fxml
 sign: help_handleCMSSign -> input, sign_source, signer_cert, signer_key, token_alias, detached, cades, tsa_url, output
@@ -649,18 +652,21 @@ copy: help_handleCopyASN1Output -> output
 @op_pqc_gen pqc.fxml
 generate: pqcGenerateKeyBtn -> algorithm, public_key, private_key, details
 import_export: help_handleImportPQCKeys, help_handleExportPQCPublicKey, help_handleExportPQCPrivateKey, pqcKeyShelfMenu -> public_key, private_key
-kem: help_handlePQCEncapsulate, help_handlePQCDecapsulate -> kem_algorithm, kem_ciphertext, kem_secrets
 benchmark: pqcBenchmarkBtn -> benchmark_algorithm, benchmark
 .algorithm: pqcAlgorithmCombo
 .public_key: pqcPublicKeyArea
 .private_key: pqcPrivateKeyArea
 .details: pqcKeyDetailsArea
-.kem_algorithm: pqcKemAlgoCombo
-.kem_ciphertext: pqcKemCiphertextArea
-.kem_secrets: pqcKemSharedSecretField, pqcAliceSecretField
 .benchmark_algorithm: pqcBenchmarkAlgoCombo
 .benchmark: pqcBenchmarkArea
 # module-help:op_pqc_gen end
+# module-help:op_pqc_kem begin
+@op_pqc_kem pqc.fxml
+kem: help_handlePQCEncapsulate, help_handlePQCDecapsulate -> kem_algorithm, kem_ciphertext, kem_secrets
+.kem_algorithm: pqcKemAlgoCombo
+.kem_ciphertext: pqcKemCiphertextArea
+.kem_secrets: pqcKemSharedSecretField, pqcAliceSecretField
+# module-help:op_pqc_kem end
 # module-help:op_pqc_sign begin
 @op_pqc_sign pqc.fxml
 sign: help_handlePQCSign -> algorithm, input, signature
@@ -787,9 +793,6 @@ verify: help_handleVerifyCvv -> type, cvk, pan, expiry, service_code, atc, resul
 @op_pay_pin_gen payments.fxml
 generate_pin: help_handleGenerateIbm3624Pin -> pvk, decimalization, offset, pan, validation_data, ibm_result
 verify_pin: help_handleVerifyIbm3624Pin -> pvk, decimalization, offset, pan, pin_to_verify, ibm_result
-generate_offset: help_handleGenerateOffsetUtility -> offset_inputs, offset_result
-generate_pvv: help_handleGeneratePVVUtility -> pvv_inputs, pvv_result
-find_pin: help_handleDerivePinFromPvvUtility -> find_inputs, find_result
 .pvk: ibm3624PvkField
 .decimalization: ibm3624ConvTableField
 .offset: ibm3624OffsetField
@@ -797,13 +800,19 @@ find_pin: help_handleDerivePinFromPvvUtility -> find_inputs, find_result
 .validation_data: ibm3624StartField, ibm3624LengthField, ibm3624PadField
 .pin_to_verify: ibm3624PinVerifyField
 .ibm_result: ibm3624ResultArea
+# module-help:op_pay_pin_gen end
+# module-help:op_pay_pin_utils begin
+@op_pay_pin_utils payments.fxml
+generate_offset: help_handleGenerateOffsetUtility -> offset_inputs, offset_result
+generate_pvv: help_handleGeneratePVVUtility -> pvv_inputs, pvv_result
+find_pin: help_handleDerivePinFromPvvUtility -> find_inputs, find_result
 .offset_inputs: genOffsetPvkField, genOffsetDecTableField, genOffsetPanField, genOffsetPinField, genOffsetStartField, genOffsetLengthField, genOffsetPadField
 .offset_result: genOffsetResultArea
 .pvv_inputs: genPvvPvkField, genPvvPanField, genPvvPinField, genPvvKeyIndexField
 .pvv_result: genPvvResultArea
 .find_inputs: derivePvvPvkField, derivePvvPanField, derivePvvTargetPvvField, derivePvvKeyIndexField
 .find_result: derivePvvResultArea
-# module-help:op_pay_pin_gen end
+# module-help:op_pay_pin_utils end
 # module-help:op_pay_dukpt begin
 @op_pay_dukpt payments.fxml
 inspect: help_handleInspectDukpt -> scheme, bdk, ksn, usage, result

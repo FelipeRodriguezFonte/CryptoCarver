@@ -7,6 +7,7 @@ import com.cryptocarver.model.PreflightReport;
 import com.cryptocarver.model.PreflightStatus;
 import com.cryptocarver.model.help.HelpContext;
 import com.cryptocarver.service.I18nService;
+import com.cryptocarver.service.UiText;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -124,10 +125,16 @@ public final class ReadinessPanelCoordinator {
     if (firstIssue != null && firstIssue.getTargetControlKey() != null) {
       focusControl.accept(firstIssue.getTargetControlKey());
     }
+    // The banner below already names the first issue. Repeating it in the checklist
+    // only pushes the form down, so the checklist appears when it adds something.
+    long issues = report.getChecks().stream()
+        .filter(check -> check.getStatus() != PreflightStatus.READY)
+        .count();
+    panelActivated = issues > 1 || explicitReadinessHelp;
     HBox panel = readinessPanel.get();
     if (panel != null) {
-      panel.setManaged(true);
-      panel.setVisible(true);
+      panel.setManaged(panelActivated);
+      panel.setVisible(panelActivated);
     }
     I18nService i18n = I18nService.getInstance();
     String message =
@@ -174,7 +181,7 @@ public final class ReadinessPanelCoordinator {
     showDetails = !showDetails;
     Button toggle = readinessToggleDetailsButton.get();
     if (toggle != null) {
-      toggle.setText(showDetails ? "Hide Details" : "Show Details");
+      toggle.setText(UiText.localize(showDetails ? "Hide Details" : "Show Details"));
     }
     updateReadinessPanelUI();
   }
@@ -220,7 +227,7 @@ public final class ReadinessPanelCoordinator {
       Button checkButton =
           new Button(
               checkIcon(check.getStatus())
-                  + check.getName()
+                  + UiText.localize(check.getName())
                   + ": "
                   + localizedPreflightMessage(check));
       checkButton.getStyleClass().add("readiness-check-button");
@@ -466,7 +473,7 @@ public final class ReadinessPanelCoordinator {
     }
     if (lower.contains("odd number")) return i18n.text("preflight.input.hex.odd");
     if (lower.contains("base64")) return i18n.text("preflight.input.base64.invalid");
-    return message;
+    return UiText.localize(message);
   }
 
   private String localizedPreflightRemedy(PreflightCheck check) {
@@ -495,7 +502,7 @@ public final class ReadinessPanelCoordinator {
   }
 
   private void setBadge(Label badge, String text, String styleClass) {
-    badge.setText(text);
+    badge.setText(UiText.localize(text));
     badge.getStyleClass().setAll(styleClass);
     badge.setStyle("");
   }
@@ -568,8 +575,8 @@ public final class ReadinessPanelCoordinator {
     if (back != null) back.setDisable(guidedStep <= 1);
     if (next != null) next.setDisable(guidedStep >= 5);
     GuidedStepPolicy.StepText stepText = GuidedStepPolicy.text(guidedOperation.name(), guidedStep);
-    title.setText(stepText.title());
-    description.setText(stepText.description());
+    title.setText(UiText.localize(stepText.title()));
+    description.setText(UiText.localize(stepText.description()));
     if (guidedStep == 1 && inputFormatCombo.get() != null) {
       inputFormatCombo.get().requestFocus();
     }

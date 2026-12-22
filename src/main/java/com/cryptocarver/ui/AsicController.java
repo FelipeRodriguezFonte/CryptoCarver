@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.crypto.AsicOperations;
 import com.cryptocarver.model.OperationResult;
 import javafx.fxml.FXML;
@@ -60,6 +61,7 @@ public final class AsicController {
 
     @FXML
     private void initialize() {
+        AccordionDefaults.openFirst(asicAccordion);
         moduleI18n = ModuleI18n.bind(asicRoot, ModuleTextCatalog.asic());
         asicFormatCombo.getItems().setAll(t("module.asic.cades"), t("module.asic.xades"));
         asicLevelCombo.getItems().setAll(t("module.asic.baselineB"), t("module.asic.baselineT"),
@@ -75,10 +77,10 @@ public final class AsicController {
     @FXML private void handleChooseTrustStore() { chooseInput(asicTrustStorePathField, "Select local truststore"); }
 
     @FXML private void handleChooseRevocationFiles() {
-        FileChooser chooser = new FileChooser(); chooser.setTitle("Select local CRL/OCSP evidence");
+        FileChooser chooser = new FileChooser(); chooser.setTitle(UiText.localize("Select local CRL/OCSP evidence"));
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CRL / OCSP evidence", "*.crl", "*.pem", "*.der", "*.ocsp", "*.resp"));
         List<File> selected = chooser.showOpenMultipleDialog(owner());
-        if (selected != null && !selected.isEmpty()) { asicRevocationFiles = List.copyOf(selected); asicRevocationFilesField.setText(selected.size()+" evidence file(s) selected"); }
+        if (selected != null && !selected.isEmpty()) { asicRevocationFiles = List.copyOf(selected); asicRevocationFilesField.setText(UiText.localize(selected.size()+" evidence file(s) selected")); }
     }
 
     @FXML private void handleProfileChanged() {
@@ -90,11 +92,11 @@ public final class AsicController {
     @FXML
     private void handleChooseAsicEPayloads() {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Select ASiC-E payload files (one or more)");
+        chooser.setTitle(UiText.localize("Select ASiC-E payload files (one or more)"));
         List<File> selected = chooser.showOpenMultipleDialog(owner());
         if (selected == null || selected.isEmpty()) return;
         asicEPayloads = List.copyOf(selected);
-        if (asicEPayloadsField != null) asicEPayloadsField.setText(asicEPayloads.size() + " payload file(s) selected");
+        if (asicEPayloadsField != null) asicEPayloadsField.setText(UiText.localize(asicEPayloads.size() + " payload file(s) selected"));
     }
 
     @FXML
@@ -151,7 +153,7 @@ public final class AsicController {
     @FXML
     private void handleChooseOutput() {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Save ASiC-S container (new file required)");
+        chooser.setTitle(UiText.localize("Save ASiC-S container (new file required)"));
         chooser.setInitialFileName("signed-container.asics");
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("ASiC-S containers", "*.asics", "*.zip"));
         File file = chooser.showSaveDialog(owner());

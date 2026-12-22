@@ -50,7 +50,7 @@
 }
 
 .menu-bar > .container > .menu-button > .label {
-    -fx-text-fill: -color-text-light;
+    -fx-text-fill: -cc-on-chrome;
     -fx-font-size: 13px;
     -fx-font-weight: normal;
 }
@@ -200,13 +200,13 @@
 
 .rail-button:hover {
     -fx-background-color: -cc-alpha-01;
-    -fx-text-fill: -cc-on-accent;
+    -fx-text-fill: -cc-on-chrome;
 }
 
 .rail-button:selected {
     -fx-background-color: -cc-alpha-02;
     -fx-border-color: -cc-accent;
-    -fx-text-fill: -cc-on-accent;
+    -fx-text-fill: -cc-on-chrome;
 }
 
 .rail-button:focused {
@@ -229,7 +229,7 @@
 
 .rail-button:hover .cc-icon,
 .rail-button:selected .cc-icon {
-    -fx-icon-color: -cc-on-accent;
+    -fx-icon-color: -cc-on-chrome;
 }
 
 /* Group boundary: a centred hairline of its own, not a border on the button.
@@ -285,8 +285,12 @@
     -fx-background-color: -cc-bg-sunken;
 }
 
+.side-panel-search-icon {
+    -fx-icon-color: -color-text-muted;
+}
+
 .side-panel-header {
-    -fx-padding: 0 0 8 0;
+    -fx-padding: 8;
     -fx-border-color: -color-border;
     -fx-border-width: 0 0 1 0;
     -fx-border-style: solid;
@@ -312,7 +316,7 @@
 
 /* Two classes so the generic `.label` rule declared later cannot win. */
 .label.inspector-section-title {
-    -fx-text-fill: -color-text-light;
+    -fx-text-fill: -cc-on-chrome;
     -fx-font-weight: bold;
     -fx-font-size: 12px;
 }
@@ -517,30 +521,30 @@
 
 #statusLabel {
     -fx-font-size: 12px;
-    -fx-text-fill: -color-text-light;
+    -fx-text-fill: -cc-on-chrome;
     -fx-font-weight: bold;
 }
 
 #statusLabel:error {
-    -fx-text-fill: -cc-danger-bg;
+    -fx-text-fill: -cc-on-chrome-danger;
 }
 
 .status-label-info {
     -fx-font-size: 12px;
-    -fx-text-fill: -cc-border;
+    -fx-text-fill: -cc-on-chrome-muted;
 }
 
 .status-context-button {
     -fx-font-size: 11px;
-    -fx-text-fill: -cc-border;
-    -fx-background-color: -cc-text;
+    -fx-text-fill: -cc-on-chrome-muted;
+    -fx-background-color: -cc-chrome-bg;
     -fx-background-radius: 10;
     -fx-padding: 2 8;
     -fx-cursor: hand;
 }
 
 .status-context-button:hover, .status-context-button:focused {
-    -fx-background-color: -cc-text-secondary;
+    -fx-background-color: -cc-chrome-hover;
 }
 
 /* Separators */
@@ -579,14 +583,14 @@
 }
 
 .dialog-pane .header-panel .label {
-    -fx-text-fill: -color-text-light;
+    -fx-text-fill: -cc-on-accent;
     -fx-font-weight: bold;
 }
 
 /* Tooltips */
 .tooltip {
-    -fx-background-color: -color-bg-sidebar-hover;
-    -fx-text-fill: -color-text-light;
+    -fx-background-color: -cc-chrome-bg;
+    -fx-text-fill: -cc-on-chrome;
     -fx-font-size: 12px;
     -fx-background-radius: 3;
     -fx-padding: 5;
@@ -605,14 +609,14 @@
 }
 
 #contentTitleLabel {
-    -fx-text-fill: -cc-bg-surface; /* Pure white for max contrast */
+    -fx-text-fill: -cc-on-chrome; /* Pure white for max contrast */
     -fx-font-size: 18px; /* Slightly larger */
     -fx-font-weight: bold;
     -fx-effect: dropshadow(gaussian, -cc-alpha-04, 2, 0, 0, 1); /* Subtle shadow for legibility */
 }
 
 #contentSubtitleLabel {
-    -fx-text-fill: -cc-border; /* Light gray */
+    -fx-text-fill: -cc-on-chrome-muted; /* Light gray */
     -fx-font-size: 13px;
     -fx-font-weight: normal;
 }
@@ -638,7 +642,7 @@
 }
 
 .breadcrumb-button:hover {
-    -fx-text-fill: -cc-bg-surface;
+    -fx-text-fill: -cc-on-chrome;
     -fx-background-color: -cc-alpha-03;
 }
 
@@ -649,7 +653,7 @@
 }
 
 .breadcrumb-current {
-    -fx-text-fill: -cc-bg-surface;
+    -fx-text-fill: -cc-on-chrome;
     -fx-font-size: 15px;
     -fx-font-weight: bold;
 }
@@ -690,7 +694,7 @@
 
 /* Inspector Panel */
 .inspector-panel {
-    -fx-background-color: -cc-text; /* Keeping original for now, could be -color-bg-sidebar */
+    -fx-background-color: -cc-chrome-bg; /* Keeping original for now, could be -color-bg-sidebar */
     -fx-padding: 12;
 }
 
@@ -699,14 +703,14 @@
 }
 
 .inspector-title {
-    -fx-text-fill: -color-text-light;
+    -fx-text-fill: -cc-on-chrome;
     -fx-font-size: 14px;
     -fx-font-weight: bold;
 }
 
 .inspector-close-btn {
     -fx-background-color: transparent;
-    -fx-text-fill: -color-text-light;
+    -fx-text-fill: -cc-on-chrome;
     -fx-cursor: hand;
 }
 
@@ -717,18 +721,18 @@
 }
 
 .inspector-value {
-    -fx-text-fill: -color-text-light;
+    -fx-text-fill: -cc-on-chrome;
     -fx-font-size: 16px;
     -fx-font-weight: bold;
 }
 
 .inspector-value-small {
-    -fx-text-fill: -color-text-light;
+    -fx-text-fill: -cc-on-chrome;
     -fx-font-size: 13px;
 }
 
 .security-header {
-    -fx-text-fill: -color-text-light;
+    -fx-text-fill: -cc-on-chrome;
     -fx-font-size: 13px;
     -fx-font-weight: bold;
 }
@@ -739,7 +743,7 @@
 }
 
 .history-header {
-    -fx-text-fill: -color-text-light;
+    -fx-text-fill: -cc-on-chrome;
     -fx-font-size: 13px;
     -fx-font-weight: bold;
 }
@@ -798,7 +802,7 @@
 }
 
 .menu-bar > .container > .menu-button > .label {
-    -fx-text-fill: -color-text-light;
+    -fx-text-fill: -cc-on-chrome;
     -fx-font-size: 13px;
     -fx-font-weight: normal;
 }
@@ -1041,14 +1045,14 @@
 }
 
 .dialog-pane .header-panel .label {
-    -fx-text-fill: -color-text-light;
+    -fx-text-fill: -cc-on-accent;
     -fx-font-weight: bold;
 }
 
 /* Tooltips */
 .tooltip {
-    -fx-background-color: -color-bg-sidebar-hover;
-    -fx-text-fill: -color-text-light;
+    -fx-background-color: -cc-chrome-bg;
+    -fx-text-fill: -cc-on-chrome;
     -fx-font-size: 12px;
     -fx-background-radius: 3;
     -fx-padding: 5;
@@ -1067,7 +1071,7 @@
 }
 
 .content-title-label {
-    -fx-text-fill: -color-text-light;
+    -fx-text-fill: -cc-on-chrome;
     -fx-font-size: 16px;
     -fx-font-weight: bold;
 }
@@ -1096,7 +1100,7 @@
 /* Inspector Panel */
 .inspector-panel {
     -fx-background-color: 0; /* Was -cc-text, but usually sidebar color is -cc-text. Let's align with sidebar for now or use specific var */
-    -fx-background-color: -cc-text; /* Keeping original for now, could be -color-bg-sidebar */
+    -fx-background-color: -cc-chrome-bg; /* Keeping original for now, could be -color-bg-sidebar */
     -fx-padding: 12;
 }
 
@@ -1105,14 +1109,14 @@
 }
 
 .inspector-title {
-    -fx-text-fill: -color-text-light;
+    -fx-text-fill: -cc-on-chrome;
     -fx-font-size: 14px;
     -fx-font-weight: bold;
 }
 
 .inspector-close-btn {
     -fx-background-color: transparent;
-    -fx-text-fill: -color-text-light;
+    -fx-text-fill: -cc-on-chrome;
     -fx-cursor: hand;
 }
 
@@ -1123,18 +1127,18 @@
 }
 
 .inspector-value {
-    -fx-text-fill: -color-text-light;
+    -fx-text-fill: -cc-on-chrome;
     -fx-font-size: 16px;
     -fx-font-weight: bold;
 }
 
 .inspector-value-small {
-    -fx-text-fill: -color-text-light;
+    -fx-text-fill: -cc-on-chrome;
     -fx-font-size: 13px;
 }
 
 .security-header {
-    -fx-text-fill: -color-text-light;
+    -fx-text-fill: -cc-on-chrome;
     -fx-font-size: 13px;
     -fx-font-weight: bold;
 }
@@ -1145,7 +1149,7 @@
 }
 
 .history-header {
-    -fx-text-fill: -color-text-light;
+    -fx-text-fill: -cc-on-chrome;
     -fx-font-size: 13px;
     -fx-font-weight: bold;
 }
@@ -1190,11 +1194,11 @@
 
 /* Menu Bar - FIXED STYLING */
 .main-menu-bar {
-    -fx-background-color: -cc-text;
+    -fx-background-color: -cc-chrome-bg;
 }
 
 .menu-bar {
-    -fx-background-color: -cc-text;
+    -fx-background-color: -cc-chrome-bg;
     -fx-padding: 0;
 }
 
@@ -1204,17 +1208,17 @@
 }
 
 .menu-bar > .container > .menu-button > .label {
-    -fx-text-fill: white;
+    -fx-text-fill: -cc-on-chrome;
     -fx-font-size: 13px;
     -fx-font-weight: normal;
 }
 
 .menu-bar > .container > .menu-button:hover {
-    -fx-background-color: -cc-bg-surface-raised;
+    -fx-background-color: -cc-chrome-hover;
 }
 
 .menu-bar > .container > .menu-button:showing {
-    -fx-background-color: -cc-bg-surface-raised;
+    -fx-background-color: -cc-chrome-hover;
 }
 
 /* Context Menu and Menu Items */
@@ -1682,14 +1686,14 @@
 }
 
 .dialog-pane .header-panel .label {
-    -fx-text-fill: white;
+    -fx-text-fill: -cc-on-accent;
     -fx-font-weight: bold;
 }
 
 /* Tooltips */
 .tooltip {
-    -fx-background-color: -cc-bg-surface-raised;
-    -fx-text-fill: white;
+    -fx-background-color: -cc-chrome-bg;
+    -fx-text-fill: -cc-on-chrome;
     -fx-font-size: 12px;
     -fx-background-radius: 3;
     -fx-padding: 5;
@@ -2101,7 +2105,7 @@
 
 /* History Cards */
 .history-card {
-    -fx-background-color: -cc-text;
+    -fx-background-color: -cc-chrome-bg;
     -fx-padding: 10px 12px;
     -fx-background-radius: 6px;
     -fx-border-color: -cc-text;
@@ -2110,7 +2114,7 @@
 }
 
 .history-card-title {
-    -fx-text-fill: -cc-on-accent;
+    -fx-text-fill: -cc-on-chrome;
     -fx-font-weight: bold;
     -fx-font-size: 12px;
 }
@@ -2531,7 +2535,7 @@
 }
 
 .ux-inline-1ec5e1dd8f {
-    -fx-text-fill: -cc-inline-b42318; -fx-font-size: 11px; -fx-font-weight: bold;
+    -fx-text-fill: -cc-danger; -fx-font-size: 11px; -fx-font-weight: bold;
 }
 
 .ux-inline-1f32407d12 {
@@ -2759,7 +2763,7 @@
 }
 
 .ux-inline-7917b6784a {
-    -fx-text-fill: white; -fx-font-size: 10px;
+    -fx-text-fill: -cc-on-chrome; -fx-font-size: 10px;
 }
 
 .ux-inline-7c4e63cc14 {
@@ -2795,7 +2799,7 @@
 }
 
 .ux-inline-8eb1b6eca4 {
-    -fx-text-fill: white; -fx-font-weight: bold;
+    -fx-text-fill: -cc-on-chrome; -fx-font-weight: bold;
 }
 
 .ux-inline-9250a3b4b6 {
@@ -2923,7 +2927,7 @@
 }
 
 .ux-inline-bed983efd1 {
-    -fx-text-fill: -cc-inline-027a48; -fx-font-size: 11px; -fx-font-weight: bold;
+    -fx-text-fill: -cc-success; -fx-font-size: 11px; -fx-font-weight: bold;
 }
 
 .ux-inline-bfa169e50b {
@@ -3100,19 +3104,19 @@
 .label.status-label-main,
 .label.status-label-info,
 #statusLabel {
-    -fx-text-fill: -cc-on-accent;
+    -fx-text-fill: -cc-on-chrome;
 }
 
 .label.breadcrumb-current,
 .label.breadcrumb-separator {
-    -fx-text-fill: -cc-on-accent;
+    -fx-text-fill: -cc-on-chrome;
 }
 
 .label.ux-inline-8eb1b6eca4,
 .label.ux-inline-7917b6784a,
 .label.ux-inline-cb001c4862,
 .menu-bar > .container > .menu-button > .label {
-    -fx-text-fill: -cc-on-accent;
+    -fx-text-fill: -cc-on-chrome;
 }
 
 .label.ux-inline-0665f452ba,

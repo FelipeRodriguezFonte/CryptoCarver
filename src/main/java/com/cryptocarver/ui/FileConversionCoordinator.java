@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.crypto.StreamingFileTools;
 import com.cryptocarver.model.OperationResult;
 import com.cryptocarver.util.DataConverter;
@@ -73,21 +74,21 @@ final class FileConversionCoordinator {
 
     void handleBrowseInputFile() {
         javafx.stage.FileChooser fileChooser = new javafx.stage.FileChooser();
-        fileChooser.setTitle("Select Input File");
+        fileChooser.setTitle(UiText.localize("Select Input File"));
         java.io.File file = fileChooser.showOpenDialog(null);
         if (file != null && fileInputPathField != null) fileInputPathField.setText(file.getAbsolutePath());
     }
 
     void handleBrowseOutputFile() {
         javafx.stage.FileChooser fileChooser = new javafx.stage.FileChooser();
-        fileChooser.setTitle("Select Output File");
+        fileChooser.setTitle(UiText.localize("Select Output File"));
         java.io.File file = fileChooser.showSaveDialog(null);
         if (file != null && fileOutputPathField != null) fileOutputPathField.setText(file.getAbsolutePath());
     }
 
     void handleBrowseCompareFile() {
         javafx.stage.FileChooser fileChooser = new javafx.stage.FileChooser();
-        fileChooser.setTitle("Select File to Compare");
+        fileChooser.setTitle(UiText.localize("Select File to Compare"));
         java.io.File file = fileChooser.showOpenDialog(null);
         if (file != null && fileComparePathField != null) fileComparePathField.setText(file.getAbsolutePath());
     }
@@ -101,8 +102,8 @@ final class FileConversionCoordinator {
             boolean isTestMode = "true".equals(System.getProperty("test.mode"));
             if (!isTestMode && !outputPath.isEmpty() && java.nio.file.Files.exists(java.nio.file.Paths.get(outputPath))) {
                 javafx.scene.control.Alert confirm = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.CONFIRMATION);
-                confirm.setTitle("Overwrite existing file?");
-                confirm.setHeaderText("The selected output file already exists.");
+                confirm.setTitle(UiText.localize("Overwrite existing file?"));
+                confirm.setHeaderText(UiText.localize("The selected output file already exists."));
                 confirm.setContentText(outputPath);
                 if (confirm.showAndWait().orElse(javafx.scene.control.ButtonType.CANCEL) != javafx.scene.control.ButtonType.OK) {
                     if (reporter() != null) reporter().updateStatus("File conversion cancelled");

@@ -132,18 +132,27 @@ public class COSEController implements Initializable {
             if (sign1Section != null) {
                 sign1Section.setManaged(true);
                 sign1Section.setVisible(true);
+                openPane(sign1Section, sectionName, "Verify");
             }
-        } else if (sectionName.startsWith("COSE MAC0")) {
+        } else if (sectionName.startsWith("COSE MAC0") || sectionName.startsWith("COSE Verify MAC0")) {
             if (mac0Section != null) {
                 mac0Section.setManaged(true);
                 mac0Section.setVisible(true);
+                openPane(mac0Section, sectionName, "Verify");
             }
         } else if (sectionName.startsWith("COSE Encrypt0") || sectionName.startsWith("COSE Decrypt0")) {
             if (encrypt0Section != null) {
                 encrypt0Section.setManaged(true);
                 encrypt0Section.setVisible(true);
+                openPane(encrypt0Section, sectionName, "Decrypt");
             }
         }
+    }
+
+    /** Each section holds the producing task first and its counterpart second. */
+    private static void openPane(VBox section, String sectionName, String counterpart) {
+        if (sectionName.contains(counterpart)) AccordionDefaults.open(section, 1);
+        else AccordionDefaults.openFirst(section);
     }
 
     // ---------------------------------------------------------------- Sign1

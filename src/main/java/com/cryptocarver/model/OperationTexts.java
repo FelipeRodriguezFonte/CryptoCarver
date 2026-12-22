@@ -1,0 +1,46 @@
+package com.cryptocarver.model;
+
+import com.cryptocarver.service.I18nService;
+import com.cryptocarver.service.UiText;
+
+/**
+ * Names and descriptions of the operations as the user reads them.
+ *
+ * <p>The descriptor's own title, category and path stay in English because history,
+ * favourites and navigation use them as identifiers. In another language the texts come
+ * from the operation's help entry.</p>
+ */
+public final class OperationTexts {
+    private OperationTexts() { }
+
+    public static String title(OperationDescriptor operation) {
+        return fromHelp(operation.getId(), "title", operation.getTitle());
+    }
+
+    /** The first sentence of the help's purpose, or the descriptor's subtitle. */
+    public static String summary(OperationDescriptor operation) {
+        String purpose = fromHelp(operation.getId(), "purpose", operation.getSubtitle());
+        if (purpose.equals(operation.getSubtitle())) return purpose;
+        int end = purpose.indexOf(". ");
+        return end < 0 ? purpose : purpose.substring(0, end + 1);
+    }
+
+    public static String category(OperationDescriptor operation) {
+        return UiText.localize(operation.getCategory());
+    }
+
+    /** Translates an operation name or path; any other text is looked up as interface text. */
+    public static String name(String operation) {
+        if (operation == null) return null;
+        if (UiText.isEnglish(I18nService.getInstance())) return operation;
+        return OperationRegistry.getInstance().resolveNavigation(operation)
+                .map(OperationTexts::title).orElseGet(() -> UiText.localize(operation));
+    }
+
+    private static String fromHelp(String id, String field, String english) {
+        I18nService i18n = I18nService.getInstance();
+        String key = "help.operation." + id + "." + field;
+        if (UiText.isEnglish(i18n) || !i18n.getBundle().containsKey(key)) return UiText.localize(english);
+        return i18n.text(key);
+    }
+}

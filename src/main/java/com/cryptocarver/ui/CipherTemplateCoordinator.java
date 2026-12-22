@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextField;
 
@@ -110,9 +111,9 @@ final class CipherTemplateCoordinator {
                         paddingCombo.setValue("NoPadding");
                         symKeySourceCombo.setValue("Manual Input");
                         symmetricKeyField.setText("");
-                        symmetricKeyField.setPromptText("Enter key in hex (Select a Key)");
+                        symmetricKeyField.setPromptText(UiText.localize("Enter key in hex (Select a Key)"));
                         ivField.setText("");
-                        ivField.setPromptText("Click Generate for fresh GCM nonce...");
+                        ivField.setPromptText(UiText.localize("Click Generate for fresh GCM nonce..."));
                         gcmTagField.setText("");
                         aadField.setText("");
                         if (reporter() != null) {

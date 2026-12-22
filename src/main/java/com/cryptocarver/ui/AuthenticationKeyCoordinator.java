@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.crypto.AsymmetricKeyOperations;
 import com.cryptocarver.model.MaterialDetectionResult;
 import javafx.scene.control.ComboBox;
@@ -91,7 +92,7 @@ final class AuthenticationKeyCoordinator {
         if (privateKeyArea != null) privateKeyArea.setText(privatePem == null ? "" : privatePem);
         Label keyStatus = view.keyStatus().get();
         if (keyStatus != null) {
-            keyStatus.setText("Generated " + keyPair.getPublic().getAlgorithm() + " key pair loaded");
+            keyStatus.setText(UiText.localize("Generated " + keyPair.getPublic().getAlgorithm() + " key pair loaded"));
             keyStatus.setStyle("-fx-text-fill: green; -fx-font-size: 10px;");
         }
     }
@@ -114,13 +115,13 @@ final class AuthenticationKeyCoordinator {
 
             String keyType = keys.privateKey().getAlgorithm();
             int keySize = getKeySize(keys.privateKey());
-            keyStatus.setText(String.format("Private: %s %d bits", keyType, keySize));
+            keyStatus.setText(UiText.localize(String.format("Private: %s %d bits", keyType, keySize)));
             keyStatus.setStyle("-fx-text-fill: green; -fx-font-size: 10px;");
             reporter().updateStatus("Private key loaded: " + keyType);
 
         } catch (Exception e) {
             keys.setPrivateKey(null);
-            keyStatus.setText("Error loading private key");
+            keyStatus.setText(UiText.localize("Error loading private key"));
             keyStatus.setStyle("-fx-text-fill: red; -fx-font-size: 10px;");
 
             String help = "";
@@ -154,17 +155,17 @@ final class AuthenticationKeyCoordinator {
             int keySize = getKeySize(keys.publicKey());
             String currentText = keyStatus.getText();
             if (currentText.contains("Private")) {
-                keyStatus.setText(String.format("%s | Public: %s %d bits",
-                        currentText, keyType, keySize));
+                keyStatus.setText(UiText.localize(String.format("%s | Public: %s %d bits",
+                        currentText, keyType, keySize)));
             } else {
-                keyStatus.setText(String.format("Public: %s %d bits", keyType, keySize));
+                keyStatus.setText(UiText.localize(String.format("Public: %s %d bits", keyType, keySize)));
             }
             keyStatus.setStyle("-fx-text-fill: green; -fx-font-size: 10px;");
             reporter().updateStatus("Public key loaded: " + keyType);
 
         } catch (Exception e) {
             keys.setPublicKey(null);
-            keyStatus.setText("Error loading public key");
+            keyStatus.setText(UiText.localize("Error loading public key"));
             keyStatus.setStyle("-fx-text-fill: red; -fx-font-size: 10px;");
 
             String help = "";

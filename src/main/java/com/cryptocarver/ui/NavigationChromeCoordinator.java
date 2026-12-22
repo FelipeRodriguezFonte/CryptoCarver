@@ -6,7 +6,9 @@ import com.cryptocarver.model.OperationDescriptor;
 import com.cryptocarver.model.OperationFormatProfile;
 import com.cryptocarver.model.OperationFormatRegistry;
 import com.cryptocarver.model.OperationRegistry;
+import com.cryptocarver.model.OperationTexts;
 import com.cryptocarver.service.I18nService;
+import com.cryptocarver.service.UiText;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -65,10 +67,10 @@ final class NavigationChromeCoordinator {
     }
 
     void updateHeader(String name) {
-        String section="Cryptographic Operations", subsection=name;
+        String section="Cryptographic Operations", subsection=OperationTexts.name(name);
         var found=OperationRegistry.getInstance().resolveNavigation(name);
         if (found.isPresent()) {
-            OperationDescriptor d=found.get(); subsection=d.getTitle()+" · "+operationStatusSummary(d);
+            OperationDescriptor d=found.get(); subsection=OperationTexts.title(d)+" · "+operationStatusSummary(d);
         }
         if (name.contains("Post-Quantum") || name.contains("PQC") || name.contains("ML-KEM") || name.contains("ML-DSA") || name.contains("SLH-DSA") || name.contains("Kyber") || name.contains("Dilithium") || name.contains("SPHINCS")) section="Post-Quantum";
         else if (name.contains("XML") || name.contains("XAdES")) section="XML Security";
@@ -86,7 +88,7 @@ final class NavigationChromeCoordinator {
     }
 
     void updateSubtitle(String text) {
-        if (subtitle != null) { subtitle.setText(text); boolean has=text != null && !text.isEmpty(); subtitle.setVisible(has); subtitle.setManaged(has); }
+        if (subtitle != null) { subtitle.setText(UiText.localize(text)); boolean has=text != null && !text.isEmpty(); subtitle.setVisible(has); subtitle.setManaged(has); }
     }
     void updateBreadcrumbOnly(String name) { updateBreadcrumbs(name); }
     void updateFavoriteOnly(String name) { updateFavorite(name); }
@@ -111,7 +113,7 @@ final class NavigationChromeCoordinator {
         else if (path.resolvedRoute()) sectionLabel=i18n.text(path.sectionKey());
         else sectionLabel=descriptorCategory==null?i18n.text("bread.section"):localizedSectionText(descriptorCategory);
         String moduleLabel=path.moduleLabel()==null?i18n.text("bread.module"):path.moduleLabel();
-        String operationLabel=path.operationLabel();
+        String operationLabel=OperationTexts.name(path.operationLabel());
         if(sectionButton!=null) { sectionButton.setText(sectionLabel); sectionButton.setUserData(route.isPresent()?route.get().module():sectionLabel); sectionButton.setAccessibleText(i18n.text("bread.navigateSection",sectionLabel)); sectionButton.setTooltip(new Tooltip(i18n.text("bread.navigateSection",sectionLabel))); }
         String localized=localizedModuleText(moduleLabel);
         boolean showModule=route.isPresent() && route.get().section()!=null && !route.get().section().isBlank() && !localized.equalsIgnoreCase(sectionLabel) && !localized.equalsIgnoreCase(operationLabel);
@@ -145,7 +147,7 @@ final class NavigationChromeCoordinator {
             profileOperationChanged.accept(key);
         } finally { applyingFormatProfile = false; }
         if(contractLabel!=null) {
-            String text=OperationRegistry.getInstance().resolveNavigation(name).map(OperationDescriptor::getTitle).orElse(name); contractLabel.setText(text);
+            String text=OperationRegistry.getInstance().resolveNavigation(name).map(OperationTexts::title).orElseGet(() -> OperationTexts.name(name)); contractLabel.setText(text);
             String payload=i18n.text("toolbar.payloadTooltip");
             if(p.contractDescription()!=null&&!p.contractDescription().isEmpty()) { Tooltip tip=new Tooltip(p.contractDescription()); contractLabel.setTooltip(tip); if(input!=null)input.setTooltip(new Tooltip(payload+"\n"+p.contractDescription())); if(output!=null)output.setTooltip(tip); }
             else { contractLabel.setTooltip(null); if(input!=null)input.setTooltip(new Tooltip(payload)); if(output!=null)output.setTooltip(null); }
@@ -157,7 +159,8 @@ final class NavigationChromeCoordinator {
     }
     private static String operationStatusSummary(OperationDescriptor op) {
         String status=op.getStatus()==OperationDescriptor.Status.EXPERIMENTAL?"Experimental":"Stable";
-        return switch(op.getSecretRisk()){case NONE->status;case LOW->status+" · Low sensitivity";case HIGH->status+" · Sensitive material";case EXTREME->status+" · Highly sensitive material";};
+        status=UiText.localize(status);
+        return switch(op.getSecretRisk()){case NONE->status;case LOW->status+" · "+UiText.localize("Low sensitivity");case HIGH->status+" · "+UiText.localize("Sensitive material");case EXTREME->status+" · "+UiText.localize("Highly sensitive material");};
     }
     private String localizedSectionText(String value) { return textResolver.localizedSectionText(value); }
     private String localizedModuleText(String value) { return textResolver.localizedModuleText(value); }

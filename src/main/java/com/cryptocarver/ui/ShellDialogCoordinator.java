@@ -3,6 +3,7 @@ package com.cryptocarver.ui;
 import com.cryptocarver.model.DiagnosticsReportBuilder;
 import com.cryptocarver.model.KeyboardShortcutEntry;
 import com.cryptocarver.model.KeyboardShortcutRegistry;
+import com.cryptocarver.service.UiText;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -34,7 +35,7 @@ final class ShellDialogCoordinator {
             System.out.println("SHOW_INFO: " + title + " - " + message);
             return;
         }
-        dialogs.info(ownerProvider.get(), title, message);
+        dialogs.info(ownerProvider.get(), UiText.localize(title), UiText.localize(message));
     }
 
     void warning(String title, String message) {
@@ -42,14 +43,14 @@ final class ShellDialogCoordinator {
             System.out.println("SHOW_WARNING: " + title + " - " + message);
             return;
         }
-        dialogs.warning(ownerProvider.get(), title, message);
+        dialogs.warning(ownerProvider.get(), UiText.localize(title), UiText.localize(message));
     }
 
     void showKeyboardShortcuts() {
         VBox contentBox = new VBox(10);
         contentBox.setPrefWidth(540);
         contentBox.setStyle("-fx-padding: 10;");
-        Label intro = new Label("System Keyboard Shortcuts:");
+        Label intro = new Label(UiText.localize("System Keyboard Shortcuts:"));
         intro.setStyle("-fx-font-weight: bold; -fx-font-size: 13px;");
         contentBox.getChildren().add(intro);
         GridPane grid = new GridPane();
@@ -60,10 +61,10 @@ final class ShellDialogCoordinator {
         for (KeyboardShortcutEntry shortcut : KeyboardShortcutRegistry.getShortcuts()) {
             Label comboLabel = new Label(shortcut.getDisplayCombination());
             comboLabel.getStyleClass().add("quick-start-title");
-            Label actionLabel = new Label(shortcut.getActionName());
+            Label actionLabel = new Label(UiText.localize(shortcut.getActionName()));
             actionLabel.getStyleClass().add("heading-text");
             actionLabel.setStyle("-fx-font-size: 12px;");
-            Label descLabel = new Label(shortcut.getDescription());
+            Label descLabel = new Label(UiText.localize(shortcut.getDescription()));
             descLabel.getStyleClass().add("quick-start-description");
             grid.add(comboLabel, 0, row);
             grid.add(actionLabel, 1, row);

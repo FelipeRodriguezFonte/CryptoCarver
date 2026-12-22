@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.util.DataConverter;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -222,9 +223,9 @@ final class LabKeySelector {
 
             // Prompt user for key name
             javafx.scene.control.TextInputDialog dialog = new javafx.scene.control.TextInputDialog("Key-" + algo + "-" + (keyBytes.length * 8));
-            dialog.setTitle("Save Key to Lab");
-            dialog.setHeaderText("Specify a name for this key in Key Lab:");
-            dialog.setContentText("Name:");
+            dialog.setTitle(UiText.localize("Save Key to Lab"));
+            dialog.setHeaderText(UiText.localize("Specify a name for this key in Key Lab:"));
+            dialog.setContentText(UiText.localize("Name:"));
             java.util.Optional<String> nameResult = dialog.showAndWait();
             if (!nameResult.isPresent()) {
                 return; // User cancelled

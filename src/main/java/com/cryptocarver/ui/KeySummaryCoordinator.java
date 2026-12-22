@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.model.GeneratedAsymmetricKeySummary;
 import com.cryptocarver.util.DataConverter;
@@ -311,7 +312,7 @@ final class KeySummaryCoordinator extends KeysCoordinatorSupport {
             return;
         }
         FileChooser fc = new FileChooser();
-        fc.setTitle("Export Public Key PEM");
+        fc.setTitle(UiText.localize("Export Public Key PEM"));
         fc.setInitialFileName(defaultFilename);
         fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("PEM Files (*.pem, *.pub)", "*.pem", "*.pub"));
         java.io.File file = fc.showSaveDialog(null);
@@ -338,7 +339,7 @@ final class KeySummaryCoordinator extends KeysCoordinatorSupport {
             return;
         }
         FileChooser fc = new FileChooser();
-        fc.setTitle("Export Private Key PEM");
+        fc.setTitle(UiText.localize("Export Private Key PEM"));
         fc.setInitialFileName(defaultFilename);
         fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("PEM Files (*.pem, *.key)", "*.pem", "*.key"));
         java.io.File file = fc.showSaveDialog(null);

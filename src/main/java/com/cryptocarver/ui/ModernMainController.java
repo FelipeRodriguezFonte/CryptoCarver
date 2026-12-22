@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.stage.FileChooser;
@@ -207,6 +208,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
 
     // Quick Start & Guided Workflows
     @FXML private VBox quickStartContainer;
+    private final java.util.List<ModuleI18n.Binding> shellTexts = new java.util.ArrayList<>();
     @FXML private HBox guidedFlowPanel;
     @FXML private Label guideStepTitleLabel;
     @FXML private Label guideStepDescLabel;
@@ -792,6 +794,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
 
     /** Applies shell strings without changing operation names, routes or technical values. */
     public void applyLocalization() {
+        bindShellTexts();
         shellLocalizationCoordinator.applyLocalization(localizationView(), localizationState);
         if (operationHelpMenuItem != null) operationHelpMenuItem.setText(i18n.text("help.operation.open"));
         if (contextualHelpModeMenuItem != null) {
@@ -827,6 +830,15 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         contextualHelpState.setLocale(i18n.getLocale());
         if (contextualHelpCoordinator != null) contextualHelpCoordinator.refresh();
         if (contextualHelpWindowCoordinator != null) contextualHelpWindowCoordinator.refreshLocalization();
+    }
+
+    /** Quick Start, Saved Sessions and the empty page belong to no module, so the shell translates them. */
+    private void bindShellTexts() {
+        if (!shellTexts.isEmpty()) return;
+        for (Node node : new Node[] {quickStartContainer, savedSessionsContainer, contentPlaceholderLabel,
+                operationLabel}) {
+            if (node != null) shellTexts.add(ModuleI18n.bind(node, ModuleTextCatalog.shell()));
+        }
     }
 
     private void localizeFormatHelpButtons() {
@@ -1202,7 +1214,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         updateHelpContextAdapters(itemName);
         installModuleHelp(itemName);
 
-        updateStatus("Loaded: " + itemName);
+        updateStatus("Loaded: " + com.cryptocarver.model.OperationTexts.name(itemName));
         // An untouched form is naturally incomplete. Do not make that the
         // first thing users see; reveal the checklist after an edit, a real
         // warning, or an attempted execution.
@@ -1222,7 +1234,11 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         if (navigationChrome != null) navigationChrome.updateHeader(itemName);
     }
 
-    private void restoreStartupLastRoute() { navigationRouter.restoreStartupLastRoute(() -> com.cryptocarver.model.AppSettings.getInstance().getLastRoute(), this::navigateToModule); }
+    /** Without an operation to reopen (first start) the Quick Start cards are a better entry than a folded module. */
+    private void restoreStartupLastRoute() {
+        if (!navigationRouter.restoreStartupLastRoute(
+                () -> com.cryptocarver.model.AppSettings.getInstance().getLastRoute(), this::navigateToModule)) showQuickStart();
+    }
 
     private void updateBreadcrumbs(String operationName) {
         if (navigationChrome != null) navigationChrome.updateBreadcrumbOnly(operationName);
@@ -2005,13 +2021,13 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         }
 
         String requestedOperation = title == null || title.isBlank() ? "Unknown operation" : title;
-        contentPlaceholderLabel.setText(requestedOperation
-                + "\n\nNo view is registered for this legacy operation. Select a tool from the side panel.");
+        contentPlaceholderLabel.setText(UiText.localize(requestedOperation
+                + "\n\nNo view is registered for this legacy operation. Select a tool from the side panel."));
         contentPlaceholderLabel.setGraphic(IconRegistry.icon("clipboard"));
         contentPlaceholderLabel.setManaged(true);
         contentPlaceholderLabel.setVisible(true);
         updateContentHeader(requestedOperation);
-        updateContentSubtitle("No module available");
+        updateContentSubtitle(UiText.localize("No module available"));
     }
 
     private void expandAccordionPane(String paneName) { modulePaneNavigator().expandAccordionPane(paneName); }
@@ -2840,7 +2856,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
             quickStartContainer.setManaged(true);
         }
         updateContentHeader("Quick Start");
-        updateStatus("Quick Start dashboard active.");
+        updateStatus(i18n.text("quickStart.status"));
     }
 
     @FXML

@@ -2,6 +2,7 @@ package com.cryptocarver.ui;
 
 import com.cryptocarver.model.SecretVisibilityProfile;
 import com.cryptocarver.service.I18nService;
+import com.cryptocarver.service.UiText;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
@@ -29,7 +30,7 @@ final class StatusBarPresenter {
     }
 
     void showStatus(String message) {
-        show(message, isError(message));
+        show(UiText.localize(message), isError(message));
     }
 
     /** For a message already known to be an error, whatever its wording or language. */

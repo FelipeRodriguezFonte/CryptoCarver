@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.crypto.PadesOperations;
 import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.model.OperationResult;
@@ -72,6 +73,7 @@ public final class PadesController {
 
     @FXML
     private void initialize() {
+        AccordionDefaults.openFirst(padesAccordion);
         moduleI18n = ModuleI18n.bind(padesRoot, ModuleTextCatalog.pades());
         if (padesProfileCombo != null) {
             padesProfileCombo.getItems().setAll("Baseline-B", "Baseline-T", "Baseline-LT", "Baseline-LTA");
@@ -90,7 +92,7 @@ public final class PadesController {
     @FXML
     private void handleChooseOutput() {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Save signed PDF (new file required)");
+        chooser.setTitle(UiText.localize("Save signed PDF (new file required)"));
         chooser.setInitialFileName("signed-document.pdf");
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("PDF files", "*.pdf"));
         File file = chooser.showSaveDialog(owner());
@@ -110,13 +112,13 @@ public final class PadesController {
     @FXML
     private void handleChooseCrlEvidence() {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Select local CRL evidence (optional, 4 MiB each)");
+        chooser.setTitle(UiText.localize("Select local CRL evidence (optional, 4 MiB each)"));
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CRL evidence", "*.crl", "*.pem", "*.der"));
         List<File> selected = chooser.showOpenMultipleDialog(owner());
         if (selected == null || selected.isEmpty()) return;
         padesCrlEvidence = List.copyOf(selected);
         if (padesCrlEvidenceField != null) {
-            padesCrlEvidenceField.setText(padesCrlEvidence.size() + " local CRL file(s) selected");
+            padesCrlEvidenceField.setText(UiText.localize(padesCrlEvidence.size() + " local CRL file(s) selected"));
         }
     }
 

@@ -30,6 +30,7 @@ public class OperationRegistry {
         register(new OperationDescriptor("op_gen_process_designer", "Process Designer", "Generic", "Compose and execute safe data workflows", "🧩", OperationDescriptor.Status.EXPERIMENTAL, OperationDescriptor.SecretRisk.LOW, "Process Designer", Arrays.asList("workflow", "canvas", "pipeline", "drag and drop")));
         register(new OperationDescriptor("op_gen_file", "File Conversion", "Generic", "Convert file formats", "📁", OperationDescriptor.Status.STABLE, OperationDescriptor.SecretRisk.NONE, "File Conversion", Collections.emptyList()));
         register(new OperationDescriptor("op_gen_random", "Random Number Generator", "Generic", "Generate random bytes", "🎲", OperationDescriptor.Status.STABLE, OperationDescriptor.SecretRisk.NONE, "Random Number Generator", Collections.emptyList()));
+        register(new OperationDescriptor("aux_uuid", "UUID Generator", "Generic", "Generate random UUIDs (version 4)", "🆔", OperationDescriptor.Status.STABLE, OperationDescriptor.SecretRisk.NONE, "UUID Generator", Arrays.asList("UUID", "GUID")));
         register(new OperationDescriptor("op_gen_check_digits", "Check Digits", "Generic", "Calculate check digits", "🔢", OperationDescriptor.Status.STABLE, OperationDescriptor.SecretRisk.NONE, "Check Digits", Arrays.asList("Luhn")));
         register(new OperationDescriptor("op_gen_mod", "Modular Arithmetic", "Generic", "Math operations", "🧮", OperationDescriptor.Status.STABLE, OperationDescriptor.SecretRisk.NONE, "Modular Arithmetic", Collections.emptyList()));
         register(new OperationDescriptor("op_gen_clipboard", "Clipboard Shelf", "Generic", "Reuse copied session values across tools", "📋", OperationDescriptor.Status.STABLE, OperationDescriptor.SecretRisk.LOW, "Clipboard Shelf", Arrays.asList("Clipboard", "Copy history", "Shelf")));
@@ -83,6 +84,7 @@ public class OperationRegistry {
         // Post-Quantum
         register(new OperationDescriptor("op_pqc_gen", "PQC Key Generation", "Post-Quantum", "Generate PQC keys", "🔮", OperationDescriptor.Status.EXPERIMENTAL, OperationDescriptor.SecretRisk.HIGH, "PQC Key Generation", Arrays.asList("ML-KEM", "Kyber", "ML-DSA", "Dilithium")));
         register(new OperationDescriptor("op_pqc_sign", "PQC Sign/Verify", "Post-Quantum", "PQC signatures", "✒", OperationDescriptor.Status.EXPERIMENTAL, OperationDescriptor.SecretRisk.HIGH, "PQC Sign/Verify", Arrays.asList("SLH-DSA", "SPHINCS+")));
+        register(new OperationDescriptor("op_pqc_kem", "KEM Educational Demo", "Post-Quantum", "Agree on a shared secret with ML-KEM, step by step", "🎓", OperationDescriptor.Status.EXPERIMENTAL, OperationDescriptor.SecretRisk.HIGH, "KEM Educational Demo", Arrays.asList("KEM", "Encapsulation")));
 
         // XML Security
         register(new OperationDescriptor("op_xml_sign", "Sign XML (XAdES)", "XML Security", "Sign XML documents", "📝", OperationDescriptor.Status.STABLE, OperationDescriptor.SecretRisk.HIGH, "Sign XML (XAdES)", Arrays.asList("XAdES")));
@@ -103,6 +105,7 @@ public class OperationRegistry {
         register(new OperationDescriptor("op_cert_compare", "Compare Certificates", "Certificates", "Compare certs", "⚖", OperationDescriptor.Status.STABLE, OperationDescriptor.SecretRisk.LOW, "Compare Certificates", Collections.emptyList()));
         register(new OperationDescriptor("op_cert_val", "Validate Certificate", "Certificates", "Validate certs", "✅", OperationDescriptor.Status.STABLE, OperationDescriptor.SecretRisk.LOW, "Validate Certificate", Collections.emptyList()));
         register(new OperationDescriptor("op_cert_chain", "Certificate Chain", "Certificates", "Build chain", "🔗", OperationDescriptor.Status.STABLE, OperationDescriptor.SecretRisk.LOW, "Certificate Chain", Collections.emptyList()));
+        register(new OperationDescriptor("op_cert_crl", "CRL Management", "Certificates", "Generate a CRL and revoke certificates", "🚫", OperationDescriptor.Status.STABLE, OperationDescriptor.SecretRisk.HIGH, "CRL Management", Arrays.asList("CRL", "Revocation")));
         register(new OperationDescriptor("op_pades", "PAdES PDF Signatures", "Certificates", "Sign and inspect PDFs with PAdES Baseline-B", "📄", OperationDescriptor.Status.EXPERIMENTAL, OperationDescriptor.SecretRisk.HIGH, "PAdES PDF Signatures", Arrays.asList("PDF", "PAdES")));
         register(new OperationDescriptor("op_asic_s", "ASiC-S Containers", "Certificates", "Package one payload with a detached CAdES-BES signature", "📦", OperationDescriptor.Status.EXPERIMENTAL, OperationDescriptor.SecretRisk.HIGH, "ASiC-S Containers", Arrays.asList("ASiC", "ASiC-S", "CAdES")));
         register(new OperationDescriptor("op_cert_cms", "CMS/PKCS#7 Operations", "Certificates", "CMS operations", "🗃", OperationDescriptor.Status.STABLE, OperationDescriptor.SecretRisk.HIGH, "CMS/PKCS#7 Operations", Arrays.asList("PKCS7", "CMS")));
@@ -127,6 +130,7 @@ public class OperationRegistry {
         register(new OperationDescriptor("op_pay_clear_pin", "Clear PIN Blocks", "Payments", "Clear PIN blocks", "💳", OperationDescriptor.Status.STABLE, OperationDescriptor.SecretRisk.HIGH, "Clear PIN Blocks", Collections.emptyList()));
         register(new OperationDescriptor("op_pay_enc_pin", "Encrypted PIN Blocks", "Payments", "Encrypted PIN blocks", "🔒", OperationDescriptor.Status.STABLE, OperationDescriptor.SecretRisk.HIGH, "Encrypted PIN Blocks", Collections.emptyList()));
         register(new OperationDescriptor("op_pay_pin_gen", "PIN Generation", "Payments", "Generate PINs", "🔢", OperationDescriptor.Status.STABLE, OperationDescriptor.SecretRisk.HIGH, "PIN Generation", Collections.emptyList()));
+        register(new OperationDescriptor("op_pay_pin_utils", "PIN Utilities (Offset & PVV)", "Payments", "Calculate the IBM 3624 offset and the Visa PVV", "🔑", OperationDescriptor.Status.STABLE, OperationDescriptor.SecretRisk.HIGH, "PIN Utilities (Offset & PVV)", Arrays.asList("PVV", "Offset")));
         register(new OperationDescriptor("op_pay_cvv", "CVV Operations", "Payments", "CVV operations", "💳", OperationDescriptor.Status.STABLE, OperationDescriptor.SecretRisk.HIGH, "CVV Operations", Arrays.asList("CVV", "CVC")));
         register(new OperationDescriptor("op_pay_dukpt", "DUKPT TDES / AES", "Payments", "DUKPT operations", "🔑", OperationDescriptor.Status.STABLE, OperationDescriptor.SecretRisk.HIGH, "DUKPT TDES / AES", Arrays.asList("DUKPT")));
         register(new OperationDescriptor("op_pay_emv_tlv", "EMV TLV Inspector", "Payments", "Inspect EMV TLV", "🔍", OperationDescriptor.Status.STABLE, OperationDescriptor.SecretRisk.LOW, "EMV TLV Inspector", Arrays.asList("EMV")));
@@ -193,6 +197,7 @@ public class OperationRegistry {
                     List<String> keywords = new ArrayList<>(op.getAliases());
                     keywords.addAll(OperationSearchTerms.forOperation(op.getId()));
                     keywords.add(op.getId());
+                    keywords.add(OperationTexts.title(op));
                     return CommandSearchEngine.matches(query, op.getTitle(), op.getCategory(), op.getSubtitle(), keywords);
                 })
                 .collect(Collectors.toUnmodifiableList());

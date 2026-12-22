@@ -1,4 +1,5 @@
 package com.cryptocarver.ui;
+import com.cryptocarver.service.UiText;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
@@ -510,7 +511,7 @@ public class JOSEController implements Initializable {
     @FXML
     private void handleLoadJWKS() {
         javafx.stage.FileChooser fileChooser = new javafx.stage.FileChooser();
-        fileChooser.setTitle("Load JWKS File");
+        fileChooser.setTitle(UiText.localize("Load JWKS File"));
         fileChooser.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("JSON Files", "*.json"));
         java.io.File file = fileChooser.showOpenDialog(jwtPayloadArea.getScene().getWindow());
         if (file != null) {
@@ -896,8 +897,8 @@ public class JOSEController implements Initializable {
 
     private void initJwaTable() {
         jwaNameCol.setCellValueFactory(cell -> new javafx.beans.property.SimpleStringProperty(cell.getValue().name()));
-        jwaTypeCol.setCellValueFactory(cell -> new javafx.beans.property.SimpleStringProperty(cell.getValue().type()));
-        jwaDescCol.setCellValueFactory(cell -> new javafx.beans.property.SimpleStringProperty(cell.getValue().description()));
+        jwaTypeCol.setCellValueFactory(cell -> new javafx.beans.property.SimpleStringProperty(UiText.localize(cell.getValue().type())));
+        jwaDescCol.setCellValueFactory(cell -> new javafx.beans.property.SimpleStringProperty(UiText.localize(cell.getValue().description())));
         jwaTable.setItems(javafx.collections.FXCollections.observableArrayList(
                 new SimpleAlgo("HS256 / HS384 / HS512", "Signature", "HMAC using SHA-2"),
                 new SimpleAlgo("RS256 / RS384 / RS512", "Signature", "RSASSA-PKCS1-v1_5 using SHA-2"),

@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.crypto.SymmetricCipher;
 import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.model.help.SymmetricCapabilityPolicy;
@@ -1023,13 +1024,14 @@ public class CipherController implements AutoCloseable {
      */
     public void setSymmetricKeyField(TextField field) {
         this.symmetricKeyField = field;
-        symmetricKeyField.setPromptText("Key (Hex) - e.g., for AES-256: 64 hex characters");
+        symmetricKeyField.setPromptText(UiText.localize("Key (Hex) - e.g., for AES-256: 64 hex characters"));
     }
 
     public void setSymKeySourceCombo(ComboBox<String> combo) {
         this.symKeySourceCombo = combo;
         combo.getItems().addAll(SymmetricCapabilityPolicy.KEY_SOURCES);
         combo.setValue("Manual Input");
+        LocalizedChoices.install(combo);
         combo.setOnAction(e -> labKeys().updateKeySourceVisibility());
     }
 
@@ -1043,7 +1045,7 @@ public class CipherController implements AutoCloseable {
      */
     public void setIVField(TextField field) {
         this.ivField = field;
-        ivField.setPromptText("IV (Hex) - required for CBC, CTR, GCM, etc.");
+        ivField.setPromptText(UiText.localize("IV (Hex) - required for CBC, CTR, GCM, etc."));
     }
 
     public void setGcmTagField(TextField field) {
@@ -1053,7 +1055,7 @@ public class CipherController implements AutoCloseable {
 
     public void setAADField(TextField field) {
         this.aadField = field;
-        aadField.setPromptText("AAD (Hex or ASCII) - for GCM/Poly1305");
+        aadField.setPromptText(UiText.localize("AAD (Hex or ASCII) - for GCM/Poly1305"));
         fields().updateModeAndAlgorithmVisibility();
     }
 

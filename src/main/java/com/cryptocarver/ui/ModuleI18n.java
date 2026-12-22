@@ -4,6 +4,7 @@ import com.cryptocarver.service.I18nService;
 import javafx.application.Platform;
 import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.control.ComboBoxBase;
 import javafx.scene.control.Control;
 import javafx.scene.control.Accordion;
 import javafx.scene.control.Labeled;
@@ -110,6 +111,9 @@ public final class ModuleI18n {
             if (node instanceof Labeled labeled) {
                 addText(labeled.getText(), labeled::getText, labeled::setText);
             }
+            if (node instanceof ComboBoxBase<?> combo) {
+                addText(combo.getPromptText(), combo::getPromptText, combo::setPromptText);
+            }
             if (node instanceof TextInputControl input) {
                 addText(input.getPromptText(), input::getPromptText, input::setPromptText);
             }
@@ -153,6 +157,7 @@ public final class ModuleI18n {
             }
             if (node instanceof TableView<?> tableView) {
                 for (TableColumn<?, ?> column : tableView.getColumns()) index(column);
+                index(tableView.getPlaceholder());
             }
             if (node instanceof TabPane tabPane) {
                 for (Tab tab : tabPane.getTabs()) index(tab);

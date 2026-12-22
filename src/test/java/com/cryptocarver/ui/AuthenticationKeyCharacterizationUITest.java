@@ -187,7 +187,7 @@ class AuthenticationKeyCharacterizationUITest {
                     assertEquals(1, privateShelf.getItems().size());
                     privateShelf.getItems().get(0).fire();
                     assertNull(keys.privateKey(), "A malformed private PEM must clear only its private-key cache");
-                    assertEquals("Error loading private key", keyStatus.getText());
+                    assertEquals(com.cryptocarver.service.UiText.localize("Error loading private key"), keyStatus.getText());
                     String privateError = errorText(root);
                     assertFalse(privateError.isBlank(), "Malformed private key must show a readable error in " + language);
                     transcript.add(language + " malformed-private=" + jdkNeutral(concise(privateError)));
@@ -201,7 +201,7 @@ class AuthenticationKeyCharacterizationUITest {
                     assertEquals(1, publicShelf.getItems().size());
                     publicShelf.getItems().get(0).fire();
                     assertNull(keys.publicKey(), "A malformed public PEM must clear only its public-key cache");
-                    assertEquals("Error loading public key", keyStatus.getText());
+                    assertEquals(com.cryptocarver.service.UiText.localize("Error loading public key"), keyStatus.getText());
                     String publicError = errorText(root);
                     assertFalse(publicError.isBlank(), "Malformed public key must show a readable error in " + language);
                     transcript.add(language + " malformed-public=" + jdkNeutral(concise(publicError)));
@@ -230,7 +230,7 @@ class AuthenticationKeyCharacterizationUITest {
                 assertArrayEquals(pair.getPublic().getEncoded(), keys.publicKey().getEncoded());
                 assertEquals(privatePem.get(), privateArea.getText());
                 assertEquals(publicKeyPem, publicArea.getText());
-                assertEquals("Public: RSA 1024 bits", keyStatus.getText());
+                assertEquals(com.cryptocarver.service.UiText.localize("Public: RSA 1024 bits"), keyStatus.getText());
                 transcript.add("FULL_LAB shelf-selection=private/public cache=private/public status=" + keyStatus.getText());
 
                 keys.setPrivateKey(null); keys.setPublicKey(null);
@@ -242,7 +242,7 @@ class AuthenticationKeyCharacterizationUITest {
                 assertEquals(1, privateShelf.getItems().size());
                 privateShelf.getItems().get(0).fire();
                 assertNotNull(keys.privateKey()); assertNotNull(keys.publicKey());
-                assertEquals("Private: RSA 1024 bits", keyStatus.getText());
+                assertEquals(com.cryptocarver.service.UiText.localize("Private: RSA 1024 bits"), keyStatus.getText());
                 transcript.add("FULL_LAB shelf-selection=public/private cache=private/public status=" + keyStatus.getText());
                 shelf.clear();
                 runSignatureAndVerify(controller, shell, input, verifyField, signatures);
@@ -291,7 +291,7 @@ class AuthenticationKeyCharacterizationUITest {
         assertTrue(violations.isEmpty(), String.join("\n", violations) + "\nTranscript:\n" + joined);
         String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                 .digest(joined.getBytes(StandardCharsets.UTF_8)));
-        assertEquals("9d07a8f5e036b5f8c9a634e5ddfc2ebb69e340613fe0e338e55936e980ad42b9", digest, joined);
+        assertEquals("b0b3eb159f422095e769eaaa67c604b5a3a505bfd92ea23280c0c791ed1885f1", digest, joined);
         onFx(() -> {
             ModernMainController shell = shellRef.get();
             if (shell != null) shell.shutdown();

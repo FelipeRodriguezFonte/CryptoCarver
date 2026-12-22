@@ -207,15 +207,15 @@
                     <VBox spacing="2" HBox.hgrow="ALWAYS">
                         <HBox spacing="6" alignment="CENTER_LEFT">
                             <Label styleClass="ux-inline-da9c4cada5" text="⚠️" accessibleText=""/>
-                            <Label fx:id="errorBannerTitle" text="Operation Failed" accessibleText="Operation Failed" accessibleHelp="Error message" styleClass="error-banner-title"/>
+                            <Label fx:id="errorBannerTitle" minHeight="-Infinity" text="Operation Failed" accessibleText="Operation Failed" accessibleHelp="Error message" styleClass="error-banner-title" wrapText="true"/>
                         </HBox>
-                        <Label fx:id="errorBannerRemedy" text="Check parameters and try again." accessibleText="Check parameters and try again." accessibleHelp="Recommended action" styleClass="error-banner-remedy" wrapText="true"/>
+                        <Label fx:id="errorBannerRemedy" minHeight="-Infinity" text="Check parameters and try again." accessibleText="Check parameters and try again." accessibleHelp="Recommended action" styleClass="error-banner-remedy" wrapText="true"/>
                     </VBox>
                     <HBox spacing="6" alignment="CENTER_RIGHT">
-                        <Button fx:id="errorBannerGoToFieldBtn" text="Go to field" onAction="#handleErrorBannerGoToField" focusTraversable="true" accessibleText="Go to field" accessibleHelp="Move focus to the invalid field" styleClass="error-banner-btn-secondary" managed="false" visible="false"/>
-                        <Button fx:id="errorBannerHelpBtn" text="Help" onAction="#handleErrorBannerHelp" focusTraversable="true" accessibleText="Open help for this validation error" accessibleHelp="Explain the validation status and any linked rule" styleClass="error-banner-btn-secondary"/>
-                        <Button fx:id="errorBannerCopyDetailsBtn" text="Copy technical details" onAction="#handleErrorBannerCopyDetails" focusTraversable="true" accessibleText="Copy technical details" accessibleHelp="Copy redacted technical details" styleClass="error-banner-btn-secondary"/>
-                        <Button fx:id="errorBannerCloseBtn" text="✕" onAction="#handleErrorBannerClose" focusTraversable="true" styleClass="error-banner-btn-close" accessibleText="Dismiss the validation message" accessibleHelp="Close the error and restore focus"/>
+                        <Button fx:id="errorBannerGoToFieldBtn" minWidth="-Infinity" text="Go to field" onAction="#handleErrorBannerGoToField" focusTraversable="true" accessibleText="Go to field" accessibleHelp="Move focus to the invalid field" styleClass="error-banner-btn-secondary" managed="false" visible="false"/>
+                        <Button fx:id="errorBannerHelpBtn" minWidth="-Infinity" text="Help" onAction="#handleErrorBannerHelp" focusTraversable="true" accessibleText="Open help for this validation error" accessibleHelp="Explain the validation status and any linked rule" styleClass="error-banner-btn-secondary"/>
+                        <Button fx:id="errorBannerCopyDetailsBtn" minWidth="-Infinity" text="Copy technical details" onAction="#handleErrorBannerCopyDetails" focusTraversable="true" accessibleText="Copy technical details" accessibleHelp="Copy redacted technical details" styleClass="error-banner-btn-secondary"/>
+                        <Button fx:id="errorBannerCloseBtn" minWidth="-Infinity" text="✕" onAction="#handleErrorBannerClose" focusTraversable="true" styleClass="error-banner-btn-close" accessibleText="Dismiss the validation message" accessibleHelp="Close the error and restore focus"/>
                     </HBox>
                 </HBox>
 
@@ -223,25 +223,25 @@
                 <HBox fx:id="guidedFlowPanel" spacing="15" alignment="CENTER_LEFT" managed="false" visible="false" styleClass="guided-flow-panel,ux-inline-d8a3fb5a2c">
                     <VBox spacing="2" HBox.hgrow="ALWAYS">
                         <Label styleClass="ux-inline-47484768be" fx:id="guideStepTitleLabel" text="Step 1: Choose data/input format"/>
-                        <Label styleClass="ux-inline-b2d7ff5bea" fx:id="guideStepDescLabel" text="Configure the input source type and encoding on the format flow bar." wrapText="true"/>
+                        <Label styleClass="ux-inline-b2d7ff5bea" fx:id="guideStepDescLabel" minHeight="-Infinity" text="Configure the input source type and encoding on the format flow bar." wrapText="true"/>
                     </VBox>
                     <HBox spacing="8" alignment="CENTER_RIGHT">
-                        <Button fx:id="guideBackBtn" text="Back" onAction="#handleGuideBack" styleClass="secondary-button,ux-inline-401c00305b"/>
-                        <Button fx:id="guideNextBtn" text="Next" onAction="#handleGuideNext" styleClass="action-button-primary,ux-inline-401c00305b"/>
-                        <Button fx:id="guideSkipBtn" text="Skip Guidance" onAction="#handleGuideSkip" styleClass="secondary-button,ux-inline-401c00305b"/>
-                        <Button fx:id="guideExitBtn" text="Exit" onAction="#handleGuideExit" styleClass="secondary-button,ux-inline-401c00305b"/>
+                        <Button fx:id="guideBackBtn" minWidth="-Infinity" text="Back" onAction="#handleGuideBack" styleClass="secondary-button,ux-inline-401c00305b"/>
+                        <Button fx:id="guideNextBtn" minWidth="-Infinity" text="Next" onAction="#handleGuideNext" styleClass="action-button-primary,ux-inline-401c00305b"/>
+                        <Button fx:id="guideSkipBtn" minWidth="-Infinity" text="Skip Guidance" onAction="#handleGuideSkip" styleClass="secondary-button,ux-inline-401c00305b"/>
+                        <Button fx:id="guideExitBtn" minWidth="-Infinity" text="Exit" onAction="#handleGuideExit" styleClass="secondary-button,ux-inline-401c00305b"/>
                     </HBox>
                 </HBox>
 
                 <!-- Execution Readiness Panel (reusable compact card) -->
                 <HBox fx:id="readinessPanel" spacing="12" alignment="CENTER_LEFT" managed="false" visible="false" styleClass="readiness-panel,ux-inline-4ca8ef014b">
-                    <Label fx:id="readinessStatusBadge" text="✔ READY" styleClass="readiness-status-ready"/>
+                    <Label fx:id="readinessStatusBadge" minWidth="-Infinity" text="✔ READY" styleClass="readiness-status-ready"/>
                     <VBox spacing="2" HBox.hgrow="ALWAYS">
                         <Label styleClass="ux-inline-d9f657c0dd" fx:id="readinessSummaryLabel" text="Execution Readiness Checklist"/>
                         <FlowPane fx:id="readinessChecksContainer" hgap="10" vgap="4"/>
                     </VBox>
-                    <Button fx:id="readinessHelpBtn" text="Help for checks" onAction="#handleShowReadinessHelp" styleClass="secondary-button" accessibleText="Help for readiness checks" accessibleHelp="Review the state and meaning of the current checks"/>
-                    <Button fx:id="readinessToggleDetailsBtn" text="Show Details" onAction="#handleToggleReadinessDetails" styleClass="secondary-button,ux-inline-8e3aa95844"/>
+                    <Button fx:id="readinessHelpBtn" minWidth="-Infinity" text="Help for checks" onAction="#handleShowReadinessHelp" styleClass="secondary-button" accessibleText="Help for readiness checks" accessibleHelp="Review the state and meaning of the current checks"/>
+                    <Button fx:id="readinessToggleDetailsBtn" minWidth="-Infinity" text="Show Details" onAction="#handleToggleReadinessDetails" styleClass="secondary-button,ux-inline-8e3aa95844"/>
                 </HBox>
 
                 <!-- Scrollable Content -->

@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.crypto.XMLSignatureOperations;
 import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.model.OperationResult;
@@ -189,7 +190,7 @@ final class XmlSignatureSigningCoordinator {
                     : java.util.Optional.of(javafx.scene.control.ButtonType.OK);
             if (opt.isPresent() && opt.get() == javafx.scene.control.ButtonType.OK) {
                 javafx.stage.DirectoryChooser dc = new javafx.stage.DirectoryChooser();
-                dc.setTitle("Select folder to save reports");
+                dc.setTitle(UiText.localize("Select folder to save reports"));
                 java.io.File dir = dc.showDialog(view.xmlVerifyReportArea().get().getScene().getWindow());
                 if (dir != null) {
                     if (result.xmlSimpleReport() != null) Files.writeString(new File(dir, "SimpleReport.xml").toPath(), result.xmlSimpleReport());
@@ -232,7 +233,7 @@ final class XmlSignatureSigningCoordinator {
             return;
         }
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Save Signed XML");
+        chooser.setTitle(UiText.localize("Save Signed XML"));
         chooser.setInitialFileName("signed.xml");
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("XML files", "*.xml"));
         File target = chooser.showSaveDialog(null);

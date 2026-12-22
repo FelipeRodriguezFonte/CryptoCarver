@@ -78,7 +78,7 @@ class IcsfModuleI18nTest {
             // instead is the difference between repairing a byte and running a key ceremony.
             assertTrue(detail.contains("SUBDIVID"), language + ": " + detail);
             assertTrue(detail.toLowerCase().contains("documentation current")
-                            || detail.toLowerCase().contains("documentacion vigente"),
+                            || detail.toLowerCase().contains("documentación vigente"),
                     language + " must send the reader to the documentation of the day: " + detail);
         }
     }
@@ -165,8 +165,8 @@ class IcsfModuleI18nTest {
     void theResolverTranslatesClosedVocabulariesAndLeavesTechnicalIdentifiersAlone() {
         I18nService.getInstance().setPreference(LanguagePreference.ES);
         assertEquals("EN CLARO", IcsfTextResolver.value(SummaryKey.MATERIAL_STATE, "CLEAR"));
-        assertEquals("INVALIDO", IcsfTextResolver.value(SummaryKey.TVV, "INVALID"));
-        assertEquals("Ambito", IcsfTextResolver.dimension(SummaryKey.SCOPE));
+        assertEquals("INVÁLIDO", IcsfTextResolver.value(SummaryKey.TVV, "INVALID"));
+        assertEquals("Ámbito", IcsfTextResolver.dimension(SummaryKey.SCOPE));
 
         I18nService.getInstance().setPreference(LanguagePreference.EN);
         assertEquals("IN THE CLEAR", IcsfTextResolver.value(SummaryKey.MATERIAL_STATE, "CLEAR"));

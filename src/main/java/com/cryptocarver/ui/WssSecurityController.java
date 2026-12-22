@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.crypto.WssSecurityOperations;
 import com.cryptocarver.crypto.WssUsernameTokenOperations;
 import com.cryptocarver.crypto.WssEncryptionOperations;
@@ -420,9 +421,9 @@ public class WssSecurityController {
 
     private void updateUsernameTokenWarning(String passwordType) {
         boolean text = WssUsernameTokenOperations.PasswordType.PASSWORD_TEXT.displayName().equals(passwordType);
-        wssUsernameWarningLabel.setText(text
+        wssUsernameWarningLabel.setText(UiText.localize(text
                 ? "PasswordText exposes the password in the SOAP message. Use only over authenticated TLS."
-                : "PasswordDigest uses the UsernameToken Profile SHA-1 digest formula with a fresh nonce and Created value.");
+                : "PasswordDigest uses the UsernameToken Profile SHA-1 digest formula with a fresh nonce and Created value."));
         wssUsernameWarningLabel.setStyle(text
                 ? "-fx-text-fill: #b71c1c; -fx-font-weight: bold;"
                 : "-fx-text-fill: #52657a;");
@@ -509,9 +510,9 @@ public class WssSecurityController {
     private void updateEncryptionWarning(String algorithmName) {
         WssEncryptionOperations.DataEncryptionAlgorithm algorithm =
                 WssEncryptionOperations.DataEncryptionAlgorithm.fromDisplayName(algorithmName);
-        wssEncryptAlgorithmWarningLabel.setText(algorithm.authenticated()
+        wssEncryptAlgorithmWarningLabel.setText(UiText.localize(algorithm.authenticated()
                 ? "AES-GCM provides authenticated encryption and is recommended."
-                : "AES-CBC does not authenticate the ciphertext. Use only for interoperability testing.");
+                : "AES-CBC does not authenticate the ciphertext. Use only for interoperability testing."));
         wssEncryptAlgorithmWarningLabel.setStyle(algorithm.authenticated()
                 ? "-fx-text-fill: #52657a;" : "-fx-text-fill: #b71c1c; -fx-font-weight: bold;");
     }

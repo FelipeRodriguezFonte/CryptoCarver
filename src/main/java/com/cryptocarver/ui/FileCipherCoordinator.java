@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.crypto.EBCDICConverter;
 import com.cryptocarver.crypto.LineFileCipher;
 import com.cryptocarver.crypto.StreamingCipher;
@@ -146,7 +147,7 @@ final class FileCipherCoordinator {
             java.io.File dest = chooser.showSaveDialog(null);
             if (dest != null) {
                 Files.writeString(dest.toPath(), json);
-                reporter().updateStatus("Receta exportada a " + dest.getName());
+                reporter().updateStatus("Recipe exported to " + dest.getName());
             }
         } catch (Exception e) {
             dialogService.error("Error de Exportación", "No se pudo exportar la receta\n\n" + e.getMessage());
@@ -222,7 +223,7 @@ final class FileCipherCoordinator {
 
     void chooseFileCipherSource() {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Select source file");
+        chooser.setTitle(UiText.localize("Select source file"));
         java.io.File selected = chooser.showOpenDialog(null);
         if (selected != null) fileCipherSourceField.setText(selected.getAbsolutePath());
     }

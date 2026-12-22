@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.model.OperationResult;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
@@ -181,7 +182,7 @@ final class BatchRunnerCoordinator {
 
     void handleBrowseBatchInput() {
         javafx.stage.FileChooser chooser = new javafx.stage.FileChooser();
-        chooser.setTitle("Load Batch Input");
+        chooser.setTitle(UiText.localize("Load Batch Input"));
         chooser.getExtensionFilters().addAll(
                 new javafx.stage.FileChooser.ExtensionFilter("Batch data", "*.csv", "*.jsonl", "*.ndjson", "*.txt"),
                 new javafx.stage.FileChooser.ExtensionFilter("All files", "*.*"));
@@ -274,9 +275,9 @@ final class BatchRunnerCoordinator {
                 if (isEncrypt && "AES-256-CBC".equals(alg) && iv != null
                         && LabPrompt.CBC_IV_REUSE.shouldShow()) {
                     javafx.scene.control.Alert confirm = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.CONFIRMATION);
-                    confirm.setTitle("CBC IV Reuse");
-                    confirm.setHeaderText("Security Warning: Static IV in CBC mode");
-                    confirm.setContentText("Reusing the same IV across multiple encryption records leaks structural information if identical plaintexts share the same IV.\n\nDo you want to proceed?");
+                    confirm.setTitle(UiText.localize("CBC IV Reuse"));
+                    confirm.setHeaderText(UiText.localize("Security Warning: Static IV in CBC mode"));
+                    confirm.setContentText(UiText.localize("Reusing the same IV across multiple encryption records leaks structural information if identical plaintexts share the same IV.\n\nDo you want to proceed?"));
                     java.util.Optional<javafx.scene.control.ButtonType> result = confirm.showAndWait();
                     if (result.isEmpty() || result.get() != javafx.scene.control.ButtonType.OK) {
                         return;
