@@ -257,6 +257,35 @@ public class CertificateGenerator {
     /**
      * Build Distinguished Name from config
      */
+    private static final List<String> RSA_SIGNATURE_ALGORITHMS =
+            List.of("SHA256withRSA", "SHA384withRSA", "SHA512withRSA");
+    private static final List<String> ECDSA_SIGNATURE_ALGORITHMS =
+            List.of("SHA256withECDSA", "SHA384withECDSA", "SHA512withECDSA");
+
+    /**
+     * Signature algorithms offered for a key type of the certificate generator. A key
+     * whose family is only known once it is read (a pasted PEM, a PKCS#11 alias) gets
+     * both families; {@link #isSignatureAlgorithmCompatible} then checks the real key.
+     */
+    public static List<String> signatureAlgorithmsForKeyType(String keyType) {
+        if (keyType != null && keyType.startsWith("RSA")) return RSA_SIGNATURE_ALGORITHMS;
+        if (keyType != null && keyType.startsWith("ECDSA")) return ECDSA_SIGNATURE_ALGORITHMS;
+        List<String> all = new ArrayList<>(RSA_SIGNATURE_ALGORITHMS);
+        all.addAll(ECDSA_SIGNATURE_ALGORITHMS);
+        return List.copyOf(all);
+    }
+
+    /** Whether a "SHAxxxwithRSA/ECDSA" algorithm can sign with a key of this family. */
+    public static boolean isSignatureAlgorithmCompatible(String signatureAlgorithm, String keyAlgorithm) {
+        if (signatureAlgorithm == null || keyAlgorithm == null) return false;
+        String sig = signatureAlgorithm.toUpperCase(java.util.Locale.ROOT);
+        String key = keyAlgorithm.toUpperCase(java.util.Locale.ROOT);
+        if (sig.endsWith("WITHRSA") || sig.contains("WITHRSAANDMGF1")) return key.equals("RSA");
+        if (sig.endsWith("WITHECDSA")) return key.equals("EC") || key.equals("ECDSA");
+        if (sig.equals("ED25519") || sig.equals("ED448")) return key.equals(sig) || key.equals("EDDSA");
+        return true;
+    }
+
     public static String buildDistinguishedName(CertificateConfig config) {
         StringBuilder dn = new StringBuilder();
 

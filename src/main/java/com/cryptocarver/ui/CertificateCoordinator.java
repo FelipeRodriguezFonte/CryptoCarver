@@ -71,10 +71,27 @@ final class CertificateCoordinator extends KeysCoordinatorSupport {
         view().certKeyTypeCombo().getItems().addAll("RSA-2048", "RSA-4096", "ECDSA-P256", "ECDSA-P384", "Local PEM (Parse Area)", "PKCS#11 Active Alias");
         view().certKeyTypeCombo().setValue("RSA-2048");
 
-        view().certSignAlgoCombo().getItems().addAll("SHA256withRSA", "SHA384withRSA", "SHA512withRSA");
-        view().certSignAlgoCombo().setValue("SHA256withRSA");
+        syncSignatureAlgorithms("RSA-2048");
+        // The signature algorithm has to match the key family: SHA256withRSA cannot sign with
+        // an ECDSA key, and offering only RSA algorithms made every ECDSA certificate fail.
+        view().certKeyTypeCombo().valueProperty().addListener((obs, old, keyType) -> syncSignatureAlgorithms(keyType));
 
         view().certValidityField().setText("365");
+    }
+
+    private void syncSignatureAlgorithms(String keyType) {
+        var combo = view().certSignAlgoCombo();
+        String current = combo.getValue();
+        java.util.List<String> allowed = CertificateGenerator.signatureAlgorithmsForKeyType(keyType);
+        combo.getItems().setAll(allowed);
+        combo.setValue(current != null && allowed.contains(current) ? current : allowed.get(0));
+    }
+
+    private boolean rejectIncompatibleSignatureAlgorithm(String signatureAlgorithm, java.security.PublicKey publicKey) {
+        if (CertificateGenerator.isSignatureAlgorithmCompatible(signatureAlgorithm, publicKey.getAlgorithm())) return false;
+        showError("Input Error", "Signature algorithm " + signatureAlgorithm + " cannot sign with a "
+                + publicKey.getAlgorithm() + " key. Choose an algorithm for that key type.");
+        return true;
     }
 
     void initializeCertificateParse() {
@@ -301,6 +318,7 @@ final class CertificateCoordinator extends KeysCoordinatorSupport {
             config.country = view().certCountryField() != null ? view().certCountryField().getText().trim() : "ES";
             config.validityDays = validity;
             config.signatureAlgorithm = view().certSignAlgoCombo().getValue();
+            if (rejectIncompatibleSignatureAlgorithm(config.signatureAlgorithm, keyPair.getPublic())) return;
             applySanConfiguration(config);
 
             // Email is optional - only add if provided
@@ -370,6 +388,7 @@ final class CertificateCoordinator extends KeysCoordinatorSupport {
                 PrivateKey privateKey = KeysMaterialSupport.parsePrivateMaterial(pem);
                 PublicKey publicKey = AsymmetricKeyOperations.derivePublicKey(privateKey);
                 KeyPair pair = new KeyPair(publicKey, privateKey);
+                if (rejectIncompatibleSignatureAlgorithm(config.signatureAlgorithm, publicKey)) return;
                 csrPem = CertificateGenerator.generateCSR(pair, config);
                 keyDesc = "Local PEM Key";
             } else if ("PKCS#11 Active Alias".equals(selected)) {
@@ -381,6 +400,7 @@ final class CertificateCoordinator extends KeysCoordinatorSupport {
                 if (selected.startsWith("RSA")) pair = AsymmetricKeyOperations.generateRSAKeyPair(Integer.parseInt(selected.substring(4)));
                 else if (selected.startsWith("ECDSA")) pair = AsymmetricKeyOperations.generateECDSAFpKeyPair(selected.equals("ECDSA-P256") ? "secp256r1" : "secp384r1");
                 else throw new IllegalArgumentException("Unsupported CSR key type");
+                if (rejectIncompatibleSignatureAlgorithm(config.signatureAlgorithm, pair.getPublic())) return;
                 csrPem = CertificateGenerator.generateCSR(pair, config);
                 keyDesc = "Generated " + selected + "\n\n=== PRIVATE KEY (LABORATORY ONLY) ===\n" + AsymmetricKeyOperations.exportPrivateKeyPEM(pair.getPrivate());
             }
