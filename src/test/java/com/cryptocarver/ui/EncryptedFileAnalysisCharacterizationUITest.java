@@ -70,7 +70,7 @@ class EncryptedFileAnalysisCharacterizationUITest {
 
         assertTrue(run.result.contains("=== ENCRYPTED FILE ANALYSIS REPORT ==="), run.result);
         assertTrue(run.result.contains("AES-128"), run.result);
-        assertEquals("d735fff3cbd37e16850546f3dfa3b89239abfb0226c7e471c1fdf956b160e1c3", run.digest(), run.dump());
+        assertEquals("3a86d8810ee6779621228b232a967390441ab5758cee6a33541ced42ab78e3e7", run.digest(), run.dump());
     }
 
     @Test
@@ -81,7 +81,7 @@ class EncryptedFileAnalysisCharacterizationUITest {
         Run run = analyse(source, KEY_128, IV_128, "", null);
 
         assertTrue(run.result.contains("BASE64"), run.result);
-        assertEquals("afac2d1cd206da235e1fed6b740a70424ebeee91e94dbf4dce6b0a6c64a60ca5", run.digest(), run.dump());
+        assertEquals("9159054b33738fb714403e5807ba60b737e9ff3b640aa96e6bd45073d9ae5342", run.digest(), run.dump());
     }
 
     @Test
@@ -91,7 +91,7 @@ class EncryptedFileAnalysisCharacterizationUITest {
         Run run = analyse(source, KEY_128, "", "", null);
 
         assertTrue(run.result.contains("INDEPENDENT"), run.result);
-        assertEquals("42af07e8226e587d542e396961466b894832a6519be3458fc4b786d981def79d", run.digest(), run.dump());
+        assertEquals("fadd8073e4a707b2338585e3806dc40c8bd0a58bb5148e96cad0a6aa0fa0fbe0", run.digest(), run.dump());
     }
 
     @Test
@@ -105,7 +105,7 @@ class EncryptedFileAnalysisCharacterizationUITest {
         Run run = analyse(source, KEY_128, GCM_NONCE, AAD, tagFile);
 
         assertTrue(run.result.contains("GCM"), run.result);
-        assertEquals("42fa342b6af73c6110624ae90de08e73ed1024ef5c170d4acc17062bc093d3c2", run.digest(), run.dump());
+        assertEquals("507ac89881e69445d86eb418bfaa3a1221942ccbb29764b7bfa1938890b85d0d", run.digest(), run.dump());
     }
 
     @Test

@@ -136,7 +136,7 @@ curl -X POST http://127.0.0.1:8787/v1/transform/sha-256 \\
 
 El slug se obtiene de los nombres del catálogo: por ejemplo, `SHA-256 (UTF-8 → Hex)` es `sha-256`, `SHA3-256 (UTF-8 → Hex)` es `sha3-256`, CRC32C es `crc32c` y `UTF-8 → Hexadecimal` es `utf8-to-hex`. Los endpoints anteriores `/v1/sha256`, `/v1/base64url/encode` y `/v1/base64url/decode` siguen disponibles. El límite de petición es 1 MiB. Una operación desconocida responde 404; JSON o entradas no válidas responden 400 con un mensaje claro. El servicio no ofrece operaciones con claves ni PIN.
 
-El catálogo incluye SHA-1, SHA-224, SHA3-256, SHA3-512 y MD5 (marcado como legacy), CRC32/CRC32C, conversiones Base32/Base58/Base94 y BCD empaquetado, AMEX SE, validación PAN, Track 2, EMV TLV, estado APDU e inspección ASN.1/TLV, además de las transformaciones previas. BCD rellena con un cero inicial las entradas decimales de longitud impar. BLAKE2b-256 no está disponible en `HashOperations`.
+El catálogo incluye SHA-1, SHA-224, SHA-512/256, SHA3-256, SHA3-384, SHA3-512, SHAKE128 (32 bytes), SHAKE256 (64 bytes), BLAKE2b-256/512, BLAKE2s-256 y MD5 (marcado como legacy), CRC32/CRC32C, conversiones Base32/Base58/Base94 y BCD empaquetado, AMEX SE, validación PAN, Track 2, EMV TLV, estado APDU e inspección ASN.1/TLV, además de las transformaciones previas. BCD rellena con un cero inicial las entradas decimales de longitud impar. BLAKE2b-256 no está disponible en `HashOperations`.
 
 # Informe de cadena PKI por línea de comandos
 

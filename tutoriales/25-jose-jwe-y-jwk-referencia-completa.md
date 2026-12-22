@@ -91,7 +91,7 @@ Un JWE combina dos decisiones independientes:
 
 | Control | Qué hace |
 |---|---|
-| **Key Management** | Algoritmo `alg`. Diecinueve opciones (tabla 2.2). Por defecto la primera de la lista, `RSA1_5`, marcada como insegura: **cámbiala** |
+| **Key Management** | Algoritmo `alg`. Diecinueve opciones (tabla 2.2). Por defecto, `RSA-OAEP-256` |
 | **Content** | Algoritmo `enc`. Por defecto `A256GCM` |
 | **Compress (DEF)** | Añade `zip: DEF` y comprime el payload con DEFLATE antes de cifrar |
 | **Secret Format** | Cómo leer secretos y contraseñas. Se ignora con claves RSA/EC/OKP |

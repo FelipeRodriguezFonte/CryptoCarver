@@ -43,6 +43,7 @@ public final class SafeTemplateAllowlist {
             ),
             MODULE_HASHING, Set.of(
                     "hashAlgorithmCombo",
+                    "hashOutputLengthField",
                     "inputFormatCombo",
                     "outputFormatCombo"
             ),

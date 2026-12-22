@@ -114,10 +114,11 @@ final class SymmetricFieldsPresenter {
         SymmetricCapabilityPolicy.State capabilities = SymmetricCapabilityPolicy.resolve(algo, mode);
         boolean isStreamCipher = capabilities.streamCipher();
         boolean isGCM = !isStreamCipher && mode.equalsIgnoreCase("GCM");
+        boolean isCCM = !isStreamCipher && mode.equalsIgnoreCase("CCM");
         boolean isECB = capabilities.ecb();
         boolean isChaChaPoly = algo.equalsIgnoreCase("ChaCha20-Poly1305");
         boolean isXChaChaPoly = algo.equalsIgnoreCase("XChaCha20-Poly1305");
-        boolean isAEAD = isGCM || isChaChaPoly || isXChaChaPoly;
+        boolean isAEAD = isGCM || isCCM || isChaChaPoly || isXChaChaPoly;
 
         // Mode & Padding combo disabled state for Stream Ciphers
         if (isStreamCipher) {
@@ -153,6 +154,8 @@ final class SymmetricFieldsPresenter {
                     ivField.setPromptText(UiText.localize("Hex Nonce (24 bytes recommended for XChaCha20-Poly1305)"));
                 } else if (isChaChaPoly) {
                     ivField.setPromptText(UiText.localize("Hex Nonce (12 bytes recommended for ChaCha20-Poly1305)"));
+                } else if (isCCM) {
+                    ivField.setPromptText(UiText.localize("Hex Nonce (7 to 13 bytes for CCM; 12 recommended)"));
                 } else {
                     ivField.setPromptText(UiText.localize("Hex Nonce (12 bytes recommended for GCM)"));
                 }
@@ -195,7 +198,7 @@ final class SymmetricFieldsPresenter {
             if (aeadNoteLabel != null) { aeadNoteLabel.setVisible(false); aeadNoteLabel.setManaged(false); }
         }
 
-        updateMaterialBadges(algo, mode, isStreamCipher, isAEAD, isXChaChaPoly, isChaChaPoly, isGCM);
+        updateMaterialBadges(algo, mode, isStreamCipher, isAEAD, isXChaChaPoly, isChaChaPoly, isGCM, isCCM);
     }
 
     private void initMaterialBadges() {
@@ -240,7 +243,7 @@ final class SymmetricFieldsPresenter {
         sync.run();
     }
 
-    private void updateMaterialBadges(String algo, String mode, boolean isStreamCipher, boolean isAEAD, boolean isXChaChaPoly, boolean isChaChaPoly, boolean isGCM) {
+    private void updateMaterialBadges(String algo, String mode, boolean isStreamCipher, boolean isAEAD, boolean isXChaChaPoly, boolean isChaChaPoly, boolean isGCM, boolean isCCM) {
         initMaterialBadges();
         if (symmetricAlgorithmCombo == null) return;
 
@@ -281,11 +284,14 @@ final class SymmetricFieldsPresenter {
 
         int expectedNonceBytes = SymmetricCapabilityPolicy.resolve(algo, mode).generatedIvBytes();
         if (ivBadge != null) {
-            if (expectedNonceBytes > 0) ivBadge.setExpectedBytes(expectedNonceBytes);
+            if (isCCM) ivBadge.setAcceptedByteLengths(7, 8, 9, 10, 11, 12, 13);
+            else if (expectedNonceBytes > 0) ivBadge.setExpectedBytes(expectedNonceBytes);
             ivBadge.updateState();
         }
         if (tagBadge != null) {
-            tagBadge.setExpectedBytes(16);
+            if (isCCM) tagBadge.setAcceptedByteLengths(
+                    SymmetricCipher.CCM_TAG_LENGTHS.stream().mapToInt(Integer::intValue).toArray());
+            else tagBadge.setExpectedBytes(16);
             tagBadge.updateState();
         }
         if (aadBadge != null) {

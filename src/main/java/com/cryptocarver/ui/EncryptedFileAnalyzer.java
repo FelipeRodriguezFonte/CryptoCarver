@@ -799,6 +799,8 @@ final class EncryptedFileAnalyzer {
             }
 
             for (String mode : SymmetricCipher.SUPPORTED_MODES) {
+                // CCM is defined only for 128-bit block ciphers.
+                if ("CCM".equals(mode) && !algorithm.startsWith("AES")) continue;
                 if (SymmetricCipher.supportsPadding(mode)) {
                     for (String padding : SymmetricCipher.SUPPORTED_PADDINGS) {
                         // PKCS7 is normalized to PKCS5 in this app/provider stack, avoid duplicate attempts.
@@ -1387,6 +1389,12 @@ final class EncryptedFileAnalyzer {
         }
 
         byte[] tag = DataConverter.hexToBytes(tagHex);
+        if ("CCM".equalsIgnoreCase(algorithmLabel)) {
+            if (!SymmetricCipher.CCM_TAG_LENGTHS.contains(tag.length)) {
+                throw new IllegalArgumentException("CCM Tag must be 4, 6, 8, 10, 12, 14 or 16 bytes");
+            }
+            return tag;
+        }
         if (tag.length != 16) {
             throw new IllegalArgumentException("Auth Tag must be 16 bytes (32 hex chars)");
         }
@@ -1428,10 +1436,12 @@ final class EncryptedFileAnalyzer {
 
         byte[] iv = getIVForMode(mode);
         byte[] aadBytes = getAADBytes();
-        if ("GCM".equalsIgnoreCase(mode)) {
-            byte[] optionalTag = getTagBytes(false, "GCM");
+        int tagLength = SymmetricCipher.DEFAULT_TAG_LENGTH;
+        if (SymmetricCipher.isAeadMode(mode)) {
+            byte[] optionalTag = getTagBytes(false, mode);
             ciphertext = appendTag(ciphertext, optionalTag);
+            if (optionalTag != null) tagLength = optionalTag.length;
         }
-        return SymmetricCipher.decrypt(ciphertext, key, algorithm, mode, padding, iv, aadBytes);
+        return SymmetricCipher.decrypt(ciphertext, key, algorithm, mode, padding, iv, aadBytes, tagLength);
     }
 }

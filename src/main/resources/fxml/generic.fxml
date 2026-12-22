@@ -43,6 +43,8 @@
                 <HBox spacing="8" alignment="CENTER_LEFT">
                     <Label text="Algorithm:" styleClass="form-label"/>
                     <ComboBox fx:id="hashAlgorithmCombo" prefWidth="200" styleClass="form-field"/>
+                    <Label fx:id="hashOutputLengthLabel" text="Output length (bytes):" styleClass="form-label" minWidth="-Infinity" visible="false" managed="false"/>
+                    <TextField fx:id="hashOutputLengthField" prefWidth="90" styleClass="form-field" visible="false" managed="false"/>
                 </HBox>
 
                 <Label text="Input:" styleClass="form-label" minWidth="-Infinity"/>

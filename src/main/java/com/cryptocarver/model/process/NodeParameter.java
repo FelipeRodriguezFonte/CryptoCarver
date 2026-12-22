@@ -14,7 +14,7 @@ public record NodeParameter(
     String defaultValue,        // Initial/default configuration value
     boolean sensitive,          // Whether this is sensitive secret data (never serialized)
     String helpKey,             // Optional i18n key for contextual help/tooltip
-    String visibleWhen          // Optional conditional visibility ("otherKey=targetValue")
+    String visibleWhen          // Optional conditional visibility ("otherKey=targetValue" or "otherKey=value1|value2")
 ) {
     public NodeParameter {
         Objects.requireNonNull(key, "Parameter key cannot be null");

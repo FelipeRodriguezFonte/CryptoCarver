@@ -2,8 +2,11 @@ package com.cryptocarver.ui;
 
 import com.cryptocarver.crypto.HashOperations;
 import com.cryptocarver.model.OperationResult;
+import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
 import javafx.scene.control.TextInputControl;
 
 import java.security.NoSuchAlgorithmException;
@@ -21,12 +24,16 @@ final class HashingCoordinator {
     /** The pane's controls, injected into GenericController from generic.fxml. */
     record View(ComboBox<String> template,
             ComboBox<String> algorithm,
+            Label outputLengthLabel,
+            TextField outputLength,
             TextArea input,
             TextArea output) {
     }
 
     private final ComboBox<String> hashTemplateCombo;
     private final ComboBox<String> hashAlgorithmCombo;
+    private final Label hashOutputLengthLabel;
+    private final TextField hashOutputLengthField;
     private final TextArea hashInputArea;
     private final TextArea hashOutputArea;
     private final Supplier<StatusReporter> reporter;
@@ -42,6 +49,8 @@ final class HashingCoordinator {
             Consumer<String> sharedOutputFormat) {
         this.hashTemplateCombo = view.template();
         this.hashAlgorithmCombo = view.algorithm();
+        this.hashOutputLengthLabel = view.outputLengthLabel();
+        this.hashOutputLengthField = view.outputLength();
         this.hashInputArea = view.input();
         this.hashOutputArea = view.output();
         this.reporter = reporter;
@@ -57,9 +66,29 @@ final class HashingCoordinator {
             hashAlgorithmCombo.getItems().addAll(HashOperations.SUPPORTED_ALGORITHMS);
             hashAlgorithmCombo.getItems().add("CRC32");
             for (HashOperations.Crc32Variant variant : HashOperations.Crc32Variant.values()) hashAlgorithmCombo.getItems().add(variant.displayName());
+            hashAlgorithmCombo.valueProperty().addListener((obs, previous, algorithm) ->
+                    showOutputLength(previous, algorithm));
             hashAlgorithmCombo.setValue("SHA-256");
         }
         refreshHashTemplateCombo();
+    }
+
+    /** Only the SHAKE functions ask for a length; it starts at the recommended one. */
+    private void showOutputLength(String previous, String algorithm) {
+        if (hashOutputLengthField == null) return;
+        boolean selectable = HashOperations.hasSelectableOutputLength(algorithm);
+        for (Node node : new Node[] { hashOutputLengthLabel, hashOutputLengthField }) {
+            node.setVisible(selectable);
+            node.setManaged(selectable);
+        }
+        if (!selectable) return;
+        String current = hashOutputLengthField.getText();
+        boolean untouched = current == null || current.isBlank()
+                || HashOperations.hasSelectableOutputLength(previous)
+                        && current.trim().equals(String.valueOf(HashOperations.defaultOutputLength(previous)));
+        if (untouched) {
+            hashOutputLengthField.setText(String.valueOf(HashOperations.defaultOutputLength(algorithm)));
+        }
     }
 
     private StatusReporter reporter() {
@@ -108,6 +137,7 @@ final class HashingCoordinator {
 
         Map<String, java.util.function.Consumer<String>> setters = Map.of(
                 "hashAlgorithmCombo", v -> { if (hashAlgorithmCombo != null) hashAlgorithmCombo.setValue(v); },
+                "hashOutputLengthField", v -> { if (hashOutputLengthField != null) hashOutputLengthField.setText(v); },
                 "inputFormatCombo", sharedInputFormat,
                 "outputFormatCombo", sharedOutputFormat
         );
@@ -140,6 +170,9 @@ final class HashingCoordinator {
     void handleSaveHashTemplate() {
         Map<String, String> params = new java.util.LinkedHashMap<>();
         if (hashAlgorithmCombo != null && hashAlgorithmCombo.getValue() != null) params.put("hashAlgorithmCombo", hashAlgorithmCombo.getValue());
+        if (hashOutputLengthField != null && hashOutputLengthField.isVisible() && !hashOutputLengthField.getText().isBlank()) {
+            params.put("hashOutputLengthField", hashOutputLengthField.getText().trim());
+        }
         if (toolbarInput() != null && toolbarInput().getValue() != null) params.put("inputFormatCombo", toolbarInput().getValue());
         if (toolbarOutput() != null && toolbarOutput().getValue() != null) params.put("outputFormatCombo", toolbarOutput().getValue());
         javafx.stage.Window owner = hashTemplateCombo != null && hashTemplateCombo.getScene() != null ? hashTemplateCombo.getScene().getWindow() : null;
@@ -163,6 +196,7 @@ final class HashingCoordinator {
 
     void handleResetHashDefaults() {
         hashAlgorithmCombo.setValue("SHA-256");
+        if (hashOutputLengthField != null) hashOutputLengthField.clear();
         if (reporter() != null) {
             reporter().setInputFormat("Text (UTF-8)");
             reporter().setOutputFormat("Hexadecimal");
@@ -218,15 +252,28 @@ final class HashingCoordinator {
                 return;
             }
 
+            boolean selectableLength = HashOperations.hasSelectableOutputLength(algorithm);
+            int outputLength = HashOperations.defaultOutputLength(algorithm);
+            if (selectableLength && hashOutputLengthField != null) {
+                try {
+                    outputLength = HashOperations.parseOutputLength(hashOutputLengthField.getText());
+                } catch (IllegalArgumentException e) {
+                    reporter().showError("Output Length Error", e.getMessage());
+                    return;
+                }
+            }
+
             // Calculate hash
-            byte[] hash = HashOperations.calculateHash(inputData, algorithm);
+            byte[] hash = HashOperations.calculateHash(inputData, algorithm, outputLength);
             String formattedHash = GenericController.formatBytes(hash, outputFormat);
 
             // Display result
             targetOutputArea.setText(formattedHash);
-            reporter().publish(OperationResult.forOperation("Hashing: " + algorithm)
+            OperationResult.Builder result = OperationResult.forOperation("Hashing: " + algorithm)
                     .input(inputData).output(hash)
-                    .detail("Algorithm", algorithm).detail("Input Format", inputFormat)
+                    .detail("Algorithm", algorithm);
+            if (selectableLength) result.detail("Output Length", hash.length + " bytes");
+            reporter().publish(result.detail("Input Format", inputFormat)
                     .detail("Output Format", outputFormat)
                     .status("Hash calculated using " + algorithm
                             + (inputData.length == 0 ? " (empty input, 0 bytes)" : "")).build());

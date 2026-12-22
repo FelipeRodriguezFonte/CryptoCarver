@@ -54,6 +54,9 @@ public final class JweComposer {
             "PBES2-HS256+A128KW", "PBES2-HS384+A192KW", "PBES2-HS512+A256KW",
             "dir");
 
+    /** Selected when a form opens: the first two of the list are kept only to interoperate. */
+    public static final String DEFAULT_KEY_ALGORITHM = "RSA-OAEP-256";
+
     /** Content-encryption algorithms (RFC 7518 §5.1), in UI order. */
     public static final List<String> CONTENT_ALGORITHMS = List.of(
             "A128GCM", "A192GCM", "A256GCM", "A128CBC-HS256", "A192CBC-HS384", "A256CBC-HS512");

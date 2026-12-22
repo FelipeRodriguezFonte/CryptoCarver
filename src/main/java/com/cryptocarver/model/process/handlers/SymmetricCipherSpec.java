@@ -8,6 +8,11 @@ public enum SymmetricCipherSpec {
         12, true, Set.of(16, 24, 32), "Modern AEAD",
         "Nonce: 12 bytes / 96 bits\nAAD: optional input port\nAuthenticated encryption: yes", true
     ),
+    AES_CCM(
+        "AES/CCM/NoPadding", "AES", "CCM", "NoPadding",
+        12, true, Set.of(16, 24, 32), "Modern AEAD",
+        "Nonce: 12 bytes / 96 bits\nAAD: optional input port\nAuthenticated encryption: yes\nTag: 16 bytes, appended to the ciphertext", true
+    ),
     AES_CBC(
         "AES/CBC/PKCS7Padding", "AES", "CBC", "PKCS7Padding",
         16, false, Set.of(16, 24, 32), "AES block modes",

@@ -554,7 +554,7 @@ public final class KeyOperationsNodeHandler implements ProcessNodeHandler {
         result.add(new NodeDescriptor("KEYPAIR_GENERATE", "Key Operations", "module.process.type.keypairGenerate", "module.process.desc.keypairGenerate", "🗝",
                 List.of(combo("algorithm", "module.process.param.algorithm", List.of("RSA", "DSA", "ECDSA", "EdDSA"), "RSA"),
                         combo("keySize", "module.process.param.keySize", List.of("2048", "3072", "4096"), "2048"),
-                        combo("curve", "module.process.param.curve", List.of("secp256r1", "secp384r1", "secp521r1"), "secp256r1"))));
+                        combo("curve", "module.process.param.curve", List.of("secp256r1", "secp384r1", "secp521r1", "secp256k1"), "secp256r1"))));
         result.add(new NodeDescriptor("KEY_MATERIAL_INSPECT", "Key Operations", "module.process.type.key.inspect", "module.process.desc.key.inspect", "🧾",
                 List.of(combo("algorithm", "module.process.param.algorithm", List.of("AES", "DESede", "RSA", "DSA", "EC", "Ed25519"), "AES"),
                         secret("key", "module.process.param.keyMaterial"),

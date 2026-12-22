@@ -13,7 +13,7 @@ import java.util.function.Supplier;
 /**
  * Symmetric encryption and decryption of the cipher screen's shared input area: block ciphers
  * with their modes and paddings, the stream ciphers (ChaCha20, Salsa20) and the AEAD ones
- * (GCM, ChaCha20-Poly1305, XChaCha20-Poly1305), whose results show ciphertext and tag apart.
+ * (GCM, CCM, ChaCha20-Poly1305, XChaCha20-Poly1305), whose results show ciphertext and tag apart.
  * The key comes from the manual field or from a Key Lab entry. It remembers the last AEAD
  * result for the Shelf package and warns when an IV/nonce is reused with the same key.
  */
@@ -194,8 +194,8 @@ final class SymmetricCipherCoordinator {
                 ciphertext = SymmetricCipher.encrypt(plaintext, manualKey, algorithm, mode, padding, iv, aadBytes);
             }
 
-            // Special handling for GCM - extract and show TAG separately
-            if (mode.equalsIgnoreCase("GCM")) {
+            // Special handling for GCM and CCM - extract and show TAG separately
+            if (SymmetricCipher.isAeadMode(mode)) {
                 displayGCMResult(ciphertext, true);
             } else {
                 // Display normal resul
@@ -223,8 +223,8 @@ final class SymmetricCipherCoordinator {
 
     private void warnIfNonceReused(String algorithm, String mode, String hsmKeyId, byte[] manualKey, byte[] iv) {
         // Modes that turn the IV/nonce into a keystream: reusing it with the same key exposes the
-        // XOR of the plaintexts (and, for GCM/Poly1305, allows forging the tag).
-        boolean keystream = "GCM".equalsIgnoreCase(mode)
+        // XOR of the plaintexts (and, for GCM/CCM/Poly1305, allows forging the tag).
+        boolean keystream = SymmetricCipher.isAeadMode(mode)
                 || "CTR".equalsIgnoreCase(mode)
                 || SymmetricCipher.isStreamCipher(algorithm);
         if (!keystream || iv == null) return;
@@ -318,11 +318,16 @@ final class SymmetricCipherCoordinator {
             // Decrypt with block cipher
             byte[] plaintext;
 
-            // Handle GCM Tag for decryption
-            if (mode.equalsIgnoreCase("GCM") && gcmTagField != null && !gcmTagField.getText().trim().isEmpty()) {
+            // Handle the GCM or CCM tag for decryption
+            if (SymmetricCipher.isAeadMode(mode) && gcmTagField != null && !gcmTagField.getText().trim().isEmpty()) {
                 String tagHex = gcmTagField.getText().trim();
                 byte[] tag = DataConverter.hexToBytes(tagHex);
-                if (tag.length != 16) {
+                if ("CCM".equalsIgnoreCase(mode)) {
+                    if (!SymmetricCipher.CCM_TAG_LENGTHS.contains(tag.length)) {
+                        reporter().showError("Tag Error", "CCM Tag must be 4, 6, 8, 10, 12, 14 or 16 bytes");
+                        return;
+                    }
+                } else if (tag.length != 16) {
                     reporter().showError("Tag Error", "GCM Tag must be 16 bytes (32 hex chars)");
                     return;
                 }
@@ -333,9 +338,9 @@ final class SymmetricCipherCoordinator {
                 System.arraycopy(tag, 0, combined, ciphertext.length, tag.length);
 
                 if (hsmKeyId != null) {
-                    plaintext = com.cryptocarver.crypto.hsm.SimulatedHsmProvider.getInstance().decryptSymmetric(hsmKeyId, combined, algorithm, mode, padding, iv, aadBytes);
+                    plaintext = com.cryptocarver.crypto.hsm.SimulatedHsmProvider.getInstance().decryptSymmetric(hsmKeyId, combined, algorithm, mode, padding, iv, aadBytes, tag.length);
                 } else {
-                    plaintext = SymmetricCipher.decrypt(combined, manualKey, algorithm, mode, padding, iv, aadBytes);
+                    plaintext = SymmetricCipher.decrypt(combined, manualKey, algorithm, mode, padding, iv, aadBytes, tag.length);
                 }
             } else {
                 if (hsmKeyId != null) {
@@ -345,9 +350,9 @@ final class SymmetricCipherCoordinator {
                 }
             }
 
-            // Special handling for GCM - show TAG verification message
+            // Special handling for GCM and CCM - show TAG verification message
             String enriched = null;
-            if (mode.equalsIgnoreCase("GCM")) {
+            if (SymmetricCipher.isAeadMode(mode)) {
                 enriched = displayGCMResult(plaintext, false);
             } else {
                 // Display normal resul
@@ -448,17 +453,17 @@ final class SymmetricCipherCoordinator {
     }
 
     /**
-     * Display GCM encryption/decryption result with TAG shown separately
-     * In GCM, the last 16 bytes are the authentication TAG (only for encryption)
+     * Display GCM or CCM encryption/decryption result with TAG shown separately
+     * In both modes, the last 16 bytes are the authentication TAG (only for encryption)
      */
     private String displayGCMResult(byte[] data, boolean isEncryption) {
         String algorithm = symmetricAlgorithmCombo.getValue();
         String mode = cipherModeCombo.getValue();
         String label = algorithm;
 
-        // Adjust label for AES-GCM vs Poly1305 variants
-        if (mode != null && mode.equalsIgnoreCase("GCM") && !algorithm.contains("Poly1305")) {
-            label = algorithm + "-GCM";
+        // Adjust label for AES-GCM and AES-CCM vs Poly1305 variants
+        if (SymmetricCipher.isAeadMode(mode) && !algorithm.contains("Poly1305")) {
+            label = algorithm + "-" + mode;
         }
 
         if (isEncryption) {
@@ -468,7 +473,7 @@ final class SymmetricCipherCoordinator {
                 return "";
             }
 
-            // GCM TAG is 16 bytes (128 bits) at the end
+            // The TAG is 16 bytes (128 bits) at the end
             int tagLength = 16;
             byte[] ciphertext = new byte[data.length - tagLength];
             byte[] tag = new byte[tagLength];
@@ -779,7 +784,7 @@ final class SymmetricCipherCoordinator {
         if (lastAeadCiphertext == null || lastAeadTag == null || symmetricAlgorithmCombo == null) return null;
         String algorithm = symmetricAlgorithmCombo.getValue();
         String mode = cipherModeCombo == null ? "" : cipherModeCombo.getValue();
-        boolean supported = "GCM".equalsIgnoreCase(mode)
+        boolean supported = SymmetricCipher.isAeadMode(mode)
                 || "ChaCha20-Poly1305".equalsIgnoreCase(algorithm)
                 || "XChaCha20-Poly1305".equalsIgnoreCase(algorithm);
         if (!supported || ivField == null || ivField.getText().isBlank()) return null;

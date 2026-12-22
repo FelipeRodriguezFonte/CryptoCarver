@@ -385,6 +385,12 @@ public class SimulatedHsmProvider {
         return com.cryptocarver.crypto.SymmetricCipher.decrypt(ciphertext, getBytes(key), algorithm, mode, padding, iv, aad);
     }
 
+    /** Decrypts a ciphertext that ends with a tag of {@code tagLength} bytes. */
+    public byte[] decryptSymmetric(String keyId, byte[] ciphertext, String algorithm, String mode, String padding, byte[] iv, byte[] aad, int tagLength) throws Exception {
+        Key key = getUsableKey(keyId, KeyUsage.DECRYPT);
+        return com.cryptocarver.crypto.SymmetricCipher.decrypt(ciphertext, getBytes(key), algorithm, mode, padding, iv, aad, tagLength);
+    }
+
     public byte[] decryptSymmetric(String keyId, byte[] ciphertext, String algorithm, String mode, String padding, byte[] iv) throws Exception {
         return decryptSymmetric(keyId, ciphertext, algorithm, mode, padding, iv, null);
     }

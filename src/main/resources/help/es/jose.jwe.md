@@ -12,7 +12,7 @@ JSON Web Encryption (JWE) cifra y autentica un contenido. El campo `alg` gestion
 
 ## Opciones de gestión de claves
 
-El transporte RSA necesita la clave pública al cifrar y la privada correspondiente al descifrar. `RSA1_5` está disponible por compatibilidad; las variantes OAEP usan el hash indicado por el identificador JWA. AES-KW y AES-GCMKW usan una clave compartida de envoltura. GCMKW tiene un IV y una etiqueta de envoltura propios, distintos del IV y la etiqueta del contenido.
+El transporte RSA necesita la clave pública al cifrar y la privada correspondiente al descifrar. El panel empieza en `RSA-OAEP-256`; `RSA1_5` está disponible solo por compatibilidad; las variantes OAEP usan el hash indicado por el identificador JWA. AES-KW y AES-GCMKW usan una clave compartida de envoltura. GCMKW tiene un IV y una etiqueta de envoltura propios, distintos del IV y la etiqueta del contenido.
 
 ECDH-ES usa una clave destinataria EC u OKP. La variante directa deriva la CEK; las variantes `+AxxxKW` derivan una clave AES de envoltura. `apu` y `apv` son datos opcionales de participantes. PBES2-HS256+A128KW, PBES2-HS384+A192KW y PBES2-HS512+A256KW derivan una clave de envoltura desde una contraseña y usan las iteraciones configuradas. Si el campo está vacío, el valor predeterminado es 600000; si contiene un valor, debe convertirse en un entero de al menos 1000. La interfaz aplica esta validación a cualquier `alg` de cifrado, también si no es PBES2. Esto documenta la regla de entrada de la aplicación y no afirma una política universal. `dir` usa directamente el secreto simétrico como CEK, cuyo tamaño depende de `enc`.
 

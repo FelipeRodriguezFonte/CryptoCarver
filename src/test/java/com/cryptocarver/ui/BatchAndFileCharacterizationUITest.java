@@ -203,7 +203,7 @@ class BatchAndFileCharacterizationUITest {
                     + panel.text("batchKeyField") + "'");
         });
         // Updated because the invalid key error is now localized via the EN/ES bundles.
-        assertEquals("9474d302b27906800b6fdc5fcab8309c79269fa805f1d28bffa45f4309e7f191", digest(transcript), String.join("\n", transcript));
+        assertEquals("39855e97a9c8b16153f7036bb84a8e74ef6232adf6aad6f1f746adf1090a152f", digest(transcript), String.join("\n", transcript));
     }
 
     private Panel lastPanel;

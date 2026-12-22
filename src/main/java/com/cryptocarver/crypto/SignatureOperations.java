@@ -26,6 +26,7 @@ public class SignatureOperations {
         // RSA PKCS#1 v1.5 (classic, widely compatible)
         "RSA-SHA1-PKCS1",
         "RSA-SHA256-PKCS1",
+        "RSA-SHA384-PKCS1",
         "RSA-SHA512-PKCS1",
         // RSA-PSS (modern, more secure - probabilistic)
         "RSA-SHA256-PSS",
@@ -87,6 +88,8 @@ public class SignatureOperations {
                 return "SHA1withRSA";
             case "RSA-SHA256-PKCS1":
                 return "SHA256withRSA";
+            case "RSA-SHA384-PKCS1":
+                return "SHA384withRSA";
             case "RSA-SHA512-PKCS1":
                 return "SHA512withRSA";
             // RSA-PSS (modern, probabilistic)
@@ -120,6 +123,8 @@ public class SignatureOperations {
                 return "RSA-PKCS#1 v1.5 with SHA-1 (deprecated, legacy only)";
             case "RSA-SHA256-PKCS1":
                 return "RSA-PKCS#1 v1.5 with SHA-256 (classic, widely compatible)";
+            case "RSA-SHA384-PKCS1":
+                return "RSA-PKCS#1 v1.5 with SHA-384 (classic, high security)";
             case "RSA-SHA512-PKCS1":
                 return "RSA-PKCS#1 v1.5 with SHA-512 (classic, high security)";
             // RSA-PSS

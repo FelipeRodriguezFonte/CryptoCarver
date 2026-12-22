@@ -63,8 +63,8 @@ class EncryptedFileAnalysisPrivacyReproductionTest {
                     () -> assertFalse(html.contains(keyHex), "report.html exposes invented key"),
                     () -> assertFalse(text.contains(marker), "report.txt exposes recovered text"),
                     () -> assertFalse(html.contains(marker), "report.html exposes recovered text"),
-                    () -> assertEquals("9c8ab4ca13ab56bd3c38b8d97fa09a7ac6f2a53a37f892cb3093a7eb46b33d4e", digest(text)),
-                    () -> assertEquals("9ba6bb0a128385ce1d07ceba171bb3782ee23b9acaa55fd42b7e9feba47c4c41", digest(html)));
+                    () -> assertEquals("492a8aa741d6100c1fe3b36ca02ca44bf1f60d0cf88a4cc8f2f8ac7e7f7532d5", digest(text)),
+                    () -> assertEquals("834da16a22b6d2f3a4e3cbd0b1d46842575ac74352bc3b92cbbf90b609f6a356", digest(html)));
         } finally {
             // No controller, history, Shelf or status service is instantiated or mutated.
             AppSettings.setInstanceForTesting(previous);
@@ -99,8 +99,8 @@ class EncryptedFileAnalysisPrivacyReproductionTest {
         assertTrue(csv.contains(marker));
         assertEquals(outcome.reportText(), text);
         assertAll(
-                () -> assertEquals("2adf3008b59fdb915e72e81b388fbc758dc5a92a8c346bff2a75aa390ff97f7b", digest(text)),
-                () -> assertEquals("112d49157698153337d875683c0cb20b3b0383b36f65bc9bbe460ead3f64e1fb", digest(html)));
+                () -> assertEquals("bd9b2f57c90a62e7850d755e463e7d796418a915e554f913debba9740fc8bec5", digest(text)),
+                () -> assertEquals("154f0726635d7ea2854e5134dceb967b4fa2f31655124f101b9d8acabfc52e1b", digest(html)));
     }
 
     @ParameterizedTest

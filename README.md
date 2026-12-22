@@ -107,7 +107,7 @@ La idea es ir **evolucionando las capacidades** de la herramienta según las nec
 ## ⚡ Características Principales
 
 ### 🔢 Operaciones Genéricas
-- Hashing (MD5, SHA-1, SHA-256, SHA-384, SHA-512, SHA3, SHAKE, RIPEMD160)
+- Hashing (MD5, SHA-1, SHA-256, SHA-384, SHA-512, SHA-512/256, SHA3, SHAKE128/256, BLAKE2b/BLAKE2s)
 - Conversión de formatos (Hex, Base64, Binary, Text)
 - Aritmética modular
 - Generación de UUIDs
@@ -115,7 +115,7 @@ La idea es ir **evolucionando las capacidades** de la herramienta según las nec
 
 ### 🔐 Criptografía Simétrica
 - Algoritmos: DES, 3DES, AES (128/192/256 bits)
-- Modos: ECB, CBC, CTR, GCM, CFB, OFB
+- Modos: ECB, CBC, CTR, GCM, CCM, CFB, OFB
 - Padding: PKCS5/7, ISO10126, ISO7816-4, Zeros
 
 ### 🔑 Gestión de Claves
@@ -294,7 +294,7 @@ java -jar cryptocarver.jar --cli icsf-batch tokens.txt --csv inventario.csv --tx
 ### ✍️ Firmas Digitales
 - RSA (SHA256withRSA, SHA384withRSA, SHA512withRSA)
 - RSA-PSS
-- ECDSA (P-256, P-384, P-521)
+- ECDSA (P-256, P-384, P-521, secp256k1)
 - Ed25519
 - Paquetes de validación pre-configurados
 

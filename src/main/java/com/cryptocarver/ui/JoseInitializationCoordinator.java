@@ -96,7 +96,7 @@ final class JoseInitializationCoordinator extends JoseCoordinatorSupport {
     void initializeJweAlgorithms() {
         if (view().jweKeyAlgoCombo() != null && view().jweKeyAlgoCombo().getItems().isEmpty()) {
             view().jweKeyAlgoCombo().getItems().setAll(JweComposer.KEY_ALGORITHMS);
-            view().jweKeyAlgoCombo().getSelectionModel().selectFirst();
+            view().jweKeyAlgoCombo().getSelectionModel().select(JweComposer.DEFAULT_KEY_ALGORITHM);
         }
         if (view().jweContentAlgoCombo() != null && view().jweContentAlgoCombo().getItems().isEmpty()) {
             view().jweContentAlgoCombo().getItems().setAll(JweComposer.CONTENT_ALGORITHMS);
@@ -148,7 +148,7 @@ final class JoseInitializationCoordinator extends JoseCoordinatorSupport {
         }
         if (view().nestedKeyAlgoCombo() != null && view().nestedKeyAlgoCombo().getItems().isEmpty()) {
             view().nestedKeyAlgoCombo().getItems().setAll(JweComposer.KEY_ALGORITHMS);
-            view().nestedKeyAlgoCombo().getSelectionModel().selectFirst();
+            view().nestedKeyAlgoCombo().getSelectionModel().select(JweComposer.DEFAULT_KEY_ALGORITHM);
         }
         if (view().nestedContentAlgoCombo() != null && view().nestedContentAlgoCombo().getItems().isEmpty()) {
             view().nestedContentAlgoCombo().getItems().setAll(JweComposer.CONTENT_ALGORITHMS);

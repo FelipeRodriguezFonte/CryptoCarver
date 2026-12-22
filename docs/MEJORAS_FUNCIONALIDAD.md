@@ -46,9 +46,9 @@ Las versiones A/B/C validan KBPK TDES de 16/24 bytes; D valida KBPK AES de 16/24
 
 ## 8. Batch Runner — catálogo determinista — hecho
 
-`BatchOperationCatalog` ofrece hashes SHA-1, SHA-224, SHA3-256, SHA3-512 y MD5 (identificado como legacy), CRC32/CRC32C, conversiones UTF-8/Hex/Base64/Base64URL/Base32/Base58/Base94 y BCD empaquetado, dígitos AMEX SE, validación PAN, análisis Track 2 y EMV TLV, estado APDU e inspección ASN.1/TLV. Las operaciones reutilizan `HashOperations`, `CodecRegistry`, `DataConverter`, `CheckDigitCalculator`, `PaymentOperations`, `EmvTlv`, `ApduStatus` y `SafeTransformations`; no reciben claves ni PIN. La CLI `batch` y la selección de lotes de la interfaz leen el catálogo automáticamente.
+`BatchOperationCatalog` ofrece hashes SHA-1, SHA-224, SHA-512/256, SHA3-256, SHA3-384, SHA3-512, SHAKE128, SHAKE256, BLAKE2b-256/512, BLAKE2s-256 y MD5 (identificado como legacy), CRC32/CRC32C, conversiones UTF-8/Hex/Base64/Base64URL/Base32/Base58/Base94 y BCD empaquetado, dígitos AMEX SE, validación PAN, análisis Track 2 y EMV TLV, estado APDU e inspección ASN.1/TLV. Las operaciones reutilizan `HashOperations`, `CodecRegistry`, `DataConverter`, `CheckDigitCalculator`, `PaymentOperations`, `EmvTlv`, `ApduStatus` y `SafeTransformations`; no reciben claves ni PIN. La CLI `batch` y la selección de lotes de la interfaz leen el catálogo automáticamente.
 
-No hay implementación BLAKE2b-256 en `HashOperations`; esa variante no se ofrece. Para BCD, las entradas impares se rellenan con un cero inicial al empaquetar.
+Para BCD, las entradas impares se rellenan con un cero inicial al empaquetar.
 
 `run-process --batch` permite aplicar columnas `nodo.parametro` a procesos guardados, con una ejecución y un resultado por fila; véase `CryptoCarverCli` y los tests del modo lote.
 

@@ -89,7 +89,7 @@ class CipherFieldsCharacterizationUITest {
                 transcript.add(panel.fields(each[0] + "/" + each[1]));
             }
         });
-        assertEquals("703db4ddb5a2d2d7a0d5311a569f4e22ac0122d2896648da05adf7e59710ad26", digest(transcript), String.join("\n", transcript));
+        assertEquals("d55e2cb056abc8d88659fff6a58329cc41abd76a14a41b4fdb9448115beff420", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
@@ -115,7 +115,7 @@ class CipherFieldsCharacterizationUITest {
             panel.field("symmetricKeyField").setText("XYZ");
             transcript.add(panel.fields("bad hex key"));
         });
-        assertEquals("6472afcd8b2070c55011e5d504c957a3cc72e15e9597e4244343362c054460dc", digest(transcript), String.join("\n", transcript));
+        assertEquals("5c12c8daf2e277700a229bd8f204cdab226fa30c33be1529cbf358082a55aefa", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
@@ -213,7 +213,7 @@ class CipherFieldsCharacterizationUITest {
             panel.controller().saveCurrentKeyToHsm();
             transcript.add(panel.reporter().drain());
         });
-        assertEquals("d23f76b8c5be5698f361c041249a51e95dee31532cff4fecfe1a04907ccbe888", digest(transcript), String.join("\n", transcript));
+        assertEquals("16dcc0395f5d0c46c902a402fb09c2430e679cfa48983a1ab18bef106690622f", digest(transcript), String.join("\n", transcript));
     }
 
     @Test

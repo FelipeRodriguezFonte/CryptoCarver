@@ -10,7 +10,7 @@ La acción se ejecuta en el mismo panel donde se introducen los parámetros del 
 |---|---|
 | Datos de entrada | Prueba RAW, hexadecimal, Base64, UTF-8, EBCDIC Cp037 y EBCDIC Cp500. En cada caso registra cuál produjo el candidato. |
 | Clave | La longitud reduce los algoritmos candidatos: 8 bytes para DES; 16 para AES-128; 24 para 3DES/AES-192; 32 para AES-256 y cifradores de flujo. |
-| Algoritmo, modo y padding | Ensaya combinaciones compatibles de AES, DES, 3DES y cifradores de flujo; CBC/ECB/CTR/GCM/CFB/OFB y paddings pertinentes. |
+| Algoritmo, modo y padding | Ensaya combinaciones compatibles de AES, DES, 3DES y cifradores de flujo; CBC/ECB/CTR/GCM/CCM/CFB/OFB y paddings pertinentes. |
 | IV/nonce, AAD y tag | Los usa tal como se introducen. No los reconstruye ni relaja la autenticación. Un tag de GCM incorrecto impide el candidato GCM correcto. |
 | Calidad del resultado | Valida UTF-8, mide caracteres imprimibles y controles, reconoce texto hex/Base64 y estima texto EBCDIC Cp037/Cp500. |
 | Padding CBC/ECB | Descifra también sin retirar el relleno y busca patrones PKCS#5/#7, ISO7816-4, ISO10126 o ZeroByte para ajustar la puntuación. |

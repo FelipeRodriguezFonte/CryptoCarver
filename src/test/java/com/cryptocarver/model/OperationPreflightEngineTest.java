@@ -80,6 +80,29 @@ class OperationPreflightEngineTest {
     }
 
     @Test
+    @DisplayName("Symmetric Cipher: AES-CCM checks the nonce, the tag length and the algorithm")
+    void testSymmetricCipherCcm() {
+        assertEquals(PreflightStatus.READY, ccm("AES-128", "10111213141516", null, true).getOverallStatus());
+        assertEquals(PreflightStatus.READY, ccm("AES-128", "101112131415161718191A1B", "4DAC255D", false).getOverallStatus());
+
+        PreflightReport longNonce = ccm("AES-128", "00".repeat(16), null, true);
+        assertEquals(PreflightStatus.BLOCKED, longNonce.getOverallStatus());
+        assertEquals("ivField", longNonce.getFirstNonReadyCheck().getTargetControlKey());
+
+        PreflightReport oddTag = ccm("AES-128", "10111213141516", "4DAC255D00", false);
+        assertEquals(PreflightStatus.BLOCKED, oddTag.getOverallStatus());
+        assertEquals("gcmTagField", oddTag.getFirstNonReadyCheck().getTargetControlKey());
+
+        assertEquals(PreflightStatus.BLOCKED, ccm("3DES", "10111213141516", null, true).getOverallStatus());
+    }
+
+    private static PreflightReport ccm(String algorithm, String nonce, String tag, boolean encrypt) {
+        return OperationPreflightEngine.checkSymmetricCipher(
+                encrypt ? "Hello World" : "7162015B", encrypt ? "Plain Text" : "Hexadecimal", algorithm, "CCM", "NoPadding",
+                "Manual Input", "404142434445464748494A4B4C4D4E4F", null, false, nonce, tag, null, encrypt);
+    }
+
+    @Test
     @DisplayName("Symmetric Cipher: 3DES rejects unsupported key lengths")
     void testTripleDesInvalidKeyLength() {
         PreflightReport report = OperationPreflightEngine.checkSymmetricCipher(
