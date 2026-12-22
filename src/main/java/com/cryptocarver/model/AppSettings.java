@@ -32,8 +32,7 @@ public final class AppSettings {
     }
 
     private static Path defaultSettingsFile() {
-        String home = System.getProperty("user.home", System.getProperty("java.io.tmpdir"));
-        return Paths.get(home, ".cryptocarver", "settings.json");
+        return com.cryptocarver.utils.AppPaths.dataDirectory().resolve("settings.json");
     }
 
     private static volatile AppSettings instanceOverride;

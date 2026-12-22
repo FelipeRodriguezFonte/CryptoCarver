@@ -346,9 +346,7 @@ public class ClipboardShelfManager {
     }
 
     private static Path resolveDefaultPath() {
-        String userHome = System.getProperty("user.home");
-        if (userHome == null || userHome.isBlank()) userHome = System.getProperty("java.io.tmpdir");
-        Path modernDirectory = Paths.get(userHome, ".cryptocarver");
+        Path modernDirectory = com.cryptocarver.utils.AppPaths.dataDirectory();
         Path defaultPath = modernDirectory.resolve(SHELF_FILE);
         ensureParentDirectory(defaultPath);
         return defaultPath;

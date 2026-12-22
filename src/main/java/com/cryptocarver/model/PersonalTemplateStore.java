@@ -51,8 +51,7 @@ public final class PersonalTemplateStore {
     }
 
     private static Path defaultTemplatesFile() {
-        String home = System.getProperty("user.home", System.getProperty("java.io.tmpdir"));
-        return Paths.get(home, ".cryptocarver", "templates.json");
+        return com.cryptocarver.utils.AppPaths.dataDirectory().resolve("templates.json");
     }
 
     public synchronized List<SafeOperationTemplate> getAllTemplates() {

@@ -14,8 +14,7 @@ public final class WindowStateStore {
     private final Path file;
 
     public WindowStateStore() {
-        this(Paths.get(System.getProperty("user.home", System.getProperty("java.io.tmpdir")),
-                ".cryptocarver", "window-state.json"));
+        this(com.cryptocarver.utils.AppPaths.dataDirectory().resolve("window-state.json"));
     }
 
     public WindowStateStore(Path file) {

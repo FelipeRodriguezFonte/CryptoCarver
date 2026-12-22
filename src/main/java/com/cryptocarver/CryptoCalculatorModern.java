@@ -59,7 +59,8 @@ public class CryptoCalculatorModern extends Application {
                     com.cryptocarver.model.AppSettings.getInstance().getThemePreference())));
 
             // Setup stage
-            primaryStage.setTitle("CryptoCarver");
+            String profile = com.cryptocarver.utils.AppPaths.profile();
+            primaryStage.setTitle(profile.isEmpty() ? "CryptoCarver" : "CryptoCarver (" + profile + ")");
             primaryStage.setScene(scene);
             // Clamped as well: a minimum larger than the screen makes the window
             // impossible to resize back into view.

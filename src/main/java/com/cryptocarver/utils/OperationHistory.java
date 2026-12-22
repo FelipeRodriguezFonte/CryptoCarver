@@ -23,16 +23,10 @@ public class OperationHistory {
 
     private OperationHistory() {
         try {
-            // Get user home directory safely
-            String userHome = System.getProperty("user.home");
-            if (userHome == null || userHome.isEmpty()) {
-                userHome = System.getProperty("java.io.tmpdir");
-            }
-
-            Path configDir = Paths.get(userHome, ".cryptocarver");
+            Path configDir = com.cryptocarver.utils.AppPaths.dataDirectory();
             historyFilePath = configDir.resolve("history.json");
-            Path legacyFile = Paths.get(userHome, ".crypto-calculator", "history.json");
-            if (!Files.exists(historyFilePath) && Files.exists(legacyFile)) {
+            Path legacyFile = com.cryptocarver.utils.AppPaths.home().resolve(".crypto-calculator").resolve("history.json");
+            if (com.cryptocarver.utils.AppPaths.profile().isEmpty() && !Files.exists(historyFilePath) && Files.exists(legacyFile)) {
                 Files.createDirectories(configDir);
                 Files.copy(legacyFile, historyFilePath);
             }

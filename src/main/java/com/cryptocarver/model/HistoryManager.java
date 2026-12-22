@@ -135,15 +135,15 @@ public class HistoryManager {
     }
 
     private static Path resolveDefaultPath() {
-        String userHome = System.getProperty("user.home");
-        if (userHome == null || userHome.isBlank()) userHome = System.getProperty("java.io.tmpdir");
-        Path modernDirectory = Paths.get(userHome, ".cryptocarver");
+        Path modernDirectory = com.cryptocarver.utils.AppPaths.dataDirectory();
         Path modernHistory = modernDirectory.resolve(HISTORY_FILE);
         ensureParentDirectory(modernHistory);
-        if (!Files.exists(modernHistory)) {
+        // A trial profile starts empty: the old history belongs to the installed application.
+        if (!Files.exists(modernHistory) && com.cryptocarver.utils.AppPaths.profile().isEmpty()) {
+            Path userHome = com.cryptocarver.utils.AppPaths.home();
             migrateLegacyHistory(modernHistory,
-                    Paths.get(userHome, ".cryptocalc", HISTORY_FILE),
-                    Paths.get(userHome, ".crypto-calculator", HISTORY_FILE));
+                    userHome.resolve(".cryptocalc").resolve(HISTORY_FILE),
+                    userHome.resolve(".crypto-calculator").resolve(HISTORY_FILE));
         }
         return modernHistory;
     }

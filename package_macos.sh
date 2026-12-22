@@ -7,7 +7,14 @@ find_java
 find_maven
 
 # Configuration
-APP_NAME="CryptoCarver"
+# PACKAGE_PROFILE=ux builds "CryptoCarver ux", which can be installed next to the normal
+# application: it has its own bundle identifier and keeps its data in ~/.cryptocarver-ux.
+PACKAGE_PROFILE="${PACKAGE_PROFILE:-}"
+if [ -n "$PACKAGE_PROFILE" ] && ! [[ "$PACKAGE_PROFILE" =~ ^[A-Za-z0-9-]{1,32}$ ]]; then
+    echo "Error: PACKAGE_PROFILE solo admite letras, cifras y guiones." >&2
+    exit 1
+fi
+APP_NAME="CryptoCarver${PACKAGE_PROFILE:+ $PACKAGE_PROFILE}"
 MAIN_CLASS="com.cryptocarver.Launcher"
 ICON_SOURCE="src/main/resources/icons/app-icon.png"
 ICON_TARGET="src/main/resources/icons/app-icon.icns"
@@ -121,6 +128,13 @@ JPACKAGE_ARGS=(
   --java-options "-Xmx512m"
   --verbose
 )
+
+if [ -n "$PACKAGE_PROFILE" ]; then
+    JPACKAGE_ARGS+=(
+      --java-options "-Dcryptocarver.profile=$PACKAGE_PROFILE"
+      --mac-package-identifier "com.cryptocarver.$PACKAGE_PROFILE"
+    )
+fi
 
 if [ -n "$APP_ICON" ]; then
     JPACKAGE_ARGS+=(--icon "$APP_ICON")

@@ -221,8 +221,7 @@ public class SimulatedHsmProvider {
         if (customPath != null && !customPath.isEmpty()) {
             return java.nio.file.Paths.get(customPath);
         }
-        String home = System.getProperty("user.home", System.getProperty("java.io.tmpdir"));
-        return java.nio.file.Paths.get(home, ".cryptocarver", "key_lab.json");
+        return com.cryptocarver.utils.AppPaths.dataDirectory().resolve("key_lab.json");
     }
 
     private synchronized void load() {
