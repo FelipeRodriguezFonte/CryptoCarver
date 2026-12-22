@@ -2206,6 +2206,46 @@
 .start-suggestion-action { -fx-text-fill: -cc-text; -fx-font-size: 13px; -fx-font-weight: bold; }
 .start-suggestion-operation { -fx-text-fill: -cc-text-secondary; -fx-font-size: 12px; }
 
+/* The arrow keeps its distance from the text */
+.use-in-button { -fx-padding: 0; }
+.use-in-button > .label { -fx-padding: 8px 4px 8px 12px; }
+.use-in-button > .arrow-button { -fx-padding: 0 12px 0 4px; }
+
+/* Step-by-step explanation, under the operation it belongs to */
+.explanation {
+    -fx-background-color: -cc-bg-surface;
+    -fx-border-color: -cc-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-padding: 16px;
+}
+
+.explanation-title { -fx-text-fill: -cc-text; -fx-font-size: 18px; -fx-font-weight: bold; }
+.explanation-step-title { -fx-text-fill: -cc-text; -fx-font-size: 14px; -fx-font-weight: bold; }
+.explanation-text { -fx-text-fill: -cc-text-secondary; -fx-font-size: 13px; }
+.explanation-label { -fx-text-fill: -cc-text-secondary; -fx-font-size: 12px; }
+.explanation-value { -fx-text-fill: -cc-text; -fx-font-family: "Monospaced"; -fx-font-size: 12px; }
+.explanation-copyable { -fx-cursor: hand; }
+
+.explanation-values {
+    -fx-background-color: -cc-bg-sunken;
+    -fx-background-radius: 4px;
+    -fx-padding: 9px 12px;
+}
+
+.explanation-number {
+    -fx-background-color: -cc-info-bg;
+    -fx-text-fill: -cc-info-text;
+    -fx-background-radius: 12px;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+    -fx-alignment: center;
+    -fx-pref-width: 24px;
+    -fx-min-height: 24px;
+    -fx-pref-height: 24px;
+}
+
 /* Inspector Labels & Values */
 .inspector-label {
     -fx-text-fill: -cc-text-secondary;

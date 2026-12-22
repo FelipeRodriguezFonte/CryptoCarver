@@ -200,6 +200,10 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML private Button resultExpandButton;
     @FXML private Button resultShelfButton;
     @FXML private Button resultCopyButton;
+    @FXML private MenuButton resultUseInButton;
+    @FXML private Button resultExplainButton;
+    @FXML private VBox explanationContainer;
+    private ResultFollowUp resultFollowUp;
     private ContextualHelpButtonBinder resultActionHelp;
     private ModuleHelpInstaller moduleHelp;
     private boolean processDesignerGrowthTracked;
@@ -753,6 +757,11 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         startupCoordinator.initialize(startupView());
         installGlobalFormatHelpListeners();
         if (navigationRail != null) navigationRail.setOnHome(this::showQuickStart);
+        if (resultUseInButton != null && resultExplainButton != null && explanationContainer != null) {
+            resultFollowUp = new ResultFollowUp(new ResultFollowUp.View(resultUseInButton, resultExplainButton,
+                    explanationContainer, mainScrollPane, rootStackPane), this::resolveCurrentOutputText,
+                    this::openSuggestion, this::updateStatus);
+        }
         if (rootStackPane != null && quickStartContainer != null) startPage().acceptDropsOn(rootStackPane, this::showQuickStart);
         InspectorChrome.showSessionLogWhenUsable(sessionTrailCountLabel, inspectorAddSessionStepButton,
                 inspectorExportSessionTrailButton, inspectorClearSessionTrailButton);
@@ -2199,7 +2208,8 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
 
     private ResultPublicationCoordinator resultPublicationCoordinator() {
         if (resultPublicationCoordinator == null) resultPublicationCoordinator = new ResultPublicationCoordinator(
-                result -> { lastPublishedOperation = result.getOperation(); lastPublishedResultSnapshot = result; lastPublishedScreen = currentActiveOperation; },
+                result -> { lastPublishedOperation = result.getOperation(); lastPublishedResultSnapshot = result; lastPublishedScreen = currentActiveOperation;
+                        if (resultFollowUp != null) resultFollowUp.published(result); },
                 result -> updateInspector(result.getOperation(), result.getInput(), result.getOutput(), result.getDetails()),
                 () -> { evidenceSessionCoordinator().recordPublishedResult(); refreshSessionTrailNavigation(); },
                 (result, details) -> addToHistory(result.getOperation(), details, currentActiveOperation),
@@ -2210,6 +2220,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
 
     /** The strip announces a success, so it cannot stay next to a later error. */
     private void hideResultSummary() {
+        if (resultFollowUp != null) resultFollowUp.cleared();
         if (resultSummaryBar != null) {
             resultSummaryBar.setManaged(false);
             resultSummaryBar.setVisible(false);

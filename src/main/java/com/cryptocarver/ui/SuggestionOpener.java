@@ -52,7 +52,7 @@ final class SuggestionOpener {
         return first;
     }
 
-    private static boolean isOnScreen(Node node) {
+    static boolean isOnScreen(Node node) {
         for (Node up = node; up != null; up = up.getParent()) {
             if (!up.isVisible() || up instanceof TitledPane pane && !pane.isExpanded()) return false;
         }

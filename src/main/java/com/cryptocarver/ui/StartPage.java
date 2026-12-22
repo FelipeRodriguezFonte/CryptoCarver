@@ -198,7 +198,7 @@ final class StartPage {
     }
 
     private Button button(Suggestion suggestion) {
-        Label action = new Label(text("start.action." + suggestion.action()));
+        Label action = new Label(actionText(suggestion));
         action.getStyleClass().add("start-suggestion-action");
         action.setMinWidth(Region.USE_PREF_SIZE);
         Label operation = new Label(operationTitle(suggestion.operation()));
@@ -214,7 +214,11 @@ final class StartPage {
         return button;
     }
 
-    private static String operationTitle(String route) {
+    static String actionText(Suggestion suggestion) {
+        return text("start.action." + suggestion.action());
+    }
+
+    static String operationTitle(String route) {
         // Track 2 is a page of the EMV operation without an entry of its own; the action already names it.
         return OperationRegistry.getInstance().resolveNavigation(route).map(OperationTexts::title).orElse("");
     }

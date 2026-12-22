@@ -140,6 +140,9 @@ final class ShellLocalizationCoordinator {
     view.text(controls.inputFormatLabel(), "toolbar.payloadFormat");
     view.text(controls.outputFormatLabel(), "toolbar.output");
     view.text(controls.resultSaveStepButton(), "sessionTrail.saveStep");
+    view.text(controls.resultExpandButton(), "toolbar.expand");
+    view.text(controls.resultShelfButton(), "toolbar.addShelf");
+    view.text(controls.resultCopyButton(), "toolbar.copy");
     view.text(controls.inspectorSessionTrailTitle(), "sessionTrail.title");
     view.text(controls.inspectorAddSessionStepButton(), "sessionTrail.addCurrent");
     view.text(controls.inspectorExportSessionTrailButton(), "sessionTrail.exportAll");

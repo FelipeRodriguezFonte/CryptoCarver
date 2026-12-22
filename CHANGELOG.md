@@ -17,6 +17,14 @@
   hexadecimal, y propone qué hacer. Al elegir, la operación se abre con el dato en su campo;
   calcular sigue siendo cosa del botón. También vale soltar un archivo en cualquier parte de
   la ventana. Lo pegado no se guarda ni sale del equipo.
+- **«Usar en…» en cada resultado.** La barra del último resultado dice qué es y lo lleva, ya
+  puesto en su campo, a las operaciones donde tiene sentido, sin copiar y pegar.
+- **«Explicar» muestra el resultado paso a paso con tus datos.** Disponible en conversión
+  manual, hash, cifrado por bloques (ECB, CBC, CTR, CFB, OFB y GCM), HMAC, CMAC, firmas RSA
+  PKCS#1 y ECDSA, KCV, CVV, bloques PIN ISO de 8 bytes y Luhn. Cada paso se recalcula; si los
+  campos ya no corresponden al resultado, lo dice en lugar de explicar otra cosa. Los pasos
+  con claves solo se ven con la visibilidad completa.
+- Los botones de la barra del último resultado ya siguen el idioma elegido.
 - **Botón «Inicio»** en lo alto de la barra lateral.
 - **Clave MAC legible en el tema oscuro.** Su recuadro ya no se queda blanco.
 - **Inspector legible.** La ayuda se muestra sin marcas de Markdown ni nombres de clases;

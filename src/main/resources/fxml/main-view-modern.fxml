@@ -195,6 +195,8 @@
                         <Label fx:id="resultStatusBadge" text="NEUTRAL" styleClass="result-status-neutral" accessibleText="Last operation result status: NEUTRAL"/>
                     </FlowPane>
                     <FlowPane prefWrapLength="400" hgap="6" vgap="6" alignment="CENTER_RIGHT" styleClass="responsive-action-bar">
+                        <Button fx:id="resultExplainButton" text="Explain" styleClass="secondary-button"/>
+                        <MenuButton fx:id="resultUseInButton" text="Use in…" styleClass="secondary-button,use-in-button"/>
                         <Button fx:id="resultSaveStepButton" text="Save Step" onAction="#handleSaveCurrentResultAsSessionStep" styleClass="secondary-button" accessibleText="Save the current result in the session trail"/>
                         <Button fx:id="resultExpandButton" text="Expand Result" onAction="#handleOpenExpandedResultViewer" styleClass="secondary-button" accessibleText="Expand result viewer"/>
                         <Button fx:id="resultShelfButton" text="Add to Shelf" onAction="#handleAddCurrentOutputToShelf" styleClass="secondary-button" accessibleText="Add current output to clipboard shelf"/>
@@ -350,6 +352,9 @@
 
                     <!-- Process Designer Container -->
                     <ModuleHost fx:id="processDesignerContainer" resource="/fxml/process_designer.fxml" managed="false" visible="false" />
+
+                    <!-- How the current result came out -->
+                    <VBox fx:id="explanationContainer" spacing="14" managed="false" visible="false"/>
 
                     </VBox>
                 </ScrollPane>
