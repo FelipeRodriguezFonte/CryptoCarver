@@ -162,7 +162,7 @@
                             maxWidth="180" styleClass="action-button,primary-action"/>
                     <Button text="Compare Files (streaming)" fx:id="help_handleCompareFiles" onAction="#handleCompareFiles"
                             maxWidth="180" styleClass="secondary-button" minWidth="-Infinity"/>
-                    <Button text="Hash File SHA-256 (streaming)" fx:id="help_handleHashFileStreaming" onAction="#handleHashFileStreaming"
+                    <Button text="Hash File SHA-256 (streaming)" minWidth="-Infinity" fx:id="help_handleHashFileStreaming" onAction="#handleHashFileStreaming"
                             maxWidth="200" styleClass="secondary-button"/>
                     <Button text="Preview First 4 KiB" fx:id="help_handlePreviewFileStreaming" onAction="#handlePreviewFileStreaming"
                             maxWidth="180" styleClass="secondary-button" minWidth="-Infinity"/>
@@ -197,12 +197,12 @@
                  </HBox>
                  <TextArea fx:id="manualInputArea" prefRowCount="3" wrapText="true" styleClass="monospace-field"/>
 
-                 <HBox spacing="8" alignment="CENTER_LEFT">
+                 <FlowPane hgap="8" vgap="6" rowValignment="CENTER">
                      <CheckBox fx:id="ebcdicConversionCheck" text="Enable EBCDIC conversion"/>
                      <ComboBox fx:id="ebcdicDirectionCombo" prefWidth="190" disable="true" styleClass="form-field"/>
                      <Label text="Code page:" styleClass="form-label"/>
                      <ComboBox fx:id="ebcdicCodePageCombo" prefWidth="205" disable="true" styleClass="form-field"/>
-                 </HBox>
+                 </FlowPane>
 
                  <HBox spacing="8" alignment="CENTER_LEFT">
                      <Label text="Output:" styleClass="form-label"/>
@@ -257,11 +257,11 @@
         <TitledPane fx:id="uuidPane" text="🆔 UUID Generator" expanded="false">
             <VBox spacing="12" styleClass="module-pane-content">
                 <HBox spacing="8" alignment="CENTER_LEFT">
-                    <Label text="Generate random UUID (v4):" styleClass="form-label"/>
+                    <Label text="Generate random UUID (v4):" styleClass="form-label" minWidth="-Infinity"/>
                     <TextField fx:id="uuidOutputField" editable="false" styleClass="monospace-field,form-field" prefWidth="350"/>
                     <Button text="Generate UUID" fx:id="help_handleGenerateUUID" onAction="#handleGenerateUUID"
                             maxWidth="180" styleClass="action-button,primary-action"/>
-                    <Button text="Copy UUID" fx:id="help_handleCopyUUID" onAction="#handleCopyUUID" styleClass="secondary-button"/>
+                    <Button text="Copy UUID" minWidth="-Infinity" fx:id="help_handleCopyUUID" onAction="#handleCopyUUID" styleClass="secondary-button"/>
                 </HBox>
             </VBox>
         </TitledPane>

@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.service.I18nService;
 import java.util.function.Supplier;
@@ -32,7 +33,7 @@ final class ShellAsyncProgressCoordinator {
             }
             if (view.spinner() != null) {
                 view.spinner().setProgress(-1);
-                view.spinner().setAccessibleText("Working: " + progressTitle(operationName));
+                view.spinner().setAccessibleText(UiText.localize("Working: " + progressTitle(operationName)));
                 view.spinner().setVisible(true);
                 view.spinner().setManaged(true);
             }
@@ -64,12 +65,12 @@ final class ShellAsyncProgressCoordinator {
             view.label().setAccessibleText(text);
         }
 
-        if (view.spinner() != null) view.spinner().setAccessibleText("Working: " + progressTitle(details.getOperationName()));
+        if (view.spinner() != null) view.spinner().setAccessibleText(UiText.localize("Working: " + progressTitle(details.getOperationName())));
         if (details.getTotalBytes() > 0) {
             double ratio = Math.min(1.0, (double) details.getBytesProcessed() / details.getTotalBytes());
             if (view.bar() != null) {
                 view.bar().setProgress(ratio);
-                view.bar().setAccessibleText(String.format(java.util.Locale.US, "Progress: %d%%", Math.round(ratio * 100)));
+                view.bar().setAccessibleText(UiText.localize(String.format(java.util.Locale.US, "Progress: %d%%", Math.round(ratio * 100))));
                 view.bar().setVisible(true);
                 view.bar().setManaged(true);
             }
@@ -80,7 +81,7 @@ final class ShellAsyncProgressCoordinator {
         } else {
             if (view.spinner() != null) {
                 view.spinner().setProgress(-1);
-                view.spinner().setAccessibleText("Working: " + progressTitle(details.getOperationName()));
+                view.spinner().setAccessibleText(UiText.localize("Working: " + progressTitle(details.getOperationName())));
                 view.spinner().setVisible(true);
                 view.spinner().setManaged(true);
             }

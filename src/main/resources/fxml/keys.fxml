@@ -886,8 +886,8 @@
                         <HBox spacing="12" alignment="CENTER_LEFT">
                             <Label text="Key Size:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <ComboBox fx:id="rsaKeySizeCombo" prefWidth="120" styleClass="form-field"/>
-                            <Button fx:id="rsaGenerateBtn" text="Generate RSA Key Pair" onAction="#handleGenerateRSA" styleClass="action-button,primary-action"/>
-                            <Label styleClass="ux-inline-09fb9a43ce" text="⚠️ Keys &gt; 4096 bits may take several seconds"/>
+                            <Button fx:id="rsaGenerateBtn" text="Generate RSA Key Pair" minWidth="210" onAction="#handleGenerateRSA" styleClass="action-button,primary-action"/>
+                            <Label styleClass="ux-inline-09fb9a43ce" wrapText="true" text="⚠️ Keys &gt; 4096 bits may take several seconds"/>
                         </HBox>
 
                         <!-- Block 3: Generated Key Pair Summary -->

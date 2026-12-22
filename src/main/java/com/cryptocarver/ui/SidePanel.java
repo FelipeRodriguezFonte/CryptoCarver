@@ -2,6 +2,7 @@ package com.cryptocarver.ui;
 
 import com.cryptocarver.model.OperationDescriptor;
 import com.cryptocarver.model.OperationRegistry;
+import com.cryptocarver.model.OperationTexts;
 import com.cryptocarver.service.I18nService;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -50,8 +51,8 @@ public class SidePanel extends VBox {
             this.historyCommand = cmd;
             // Navigation recents are intentionally compact: the timestamp is
             // useful context, but does not belong in the tree row label.
-            this.label = cmd.getLabel() == null ? cmd.getNavigationOperation()
-                    : cmd.getNavigationOperation() + " — " + cmd.getLabel();
+            this.label = OperationTexts.name(cmd.getNavigationOperation())
+                    + (cmd.getLabel() == null ? "" : " — " + OperationTexts.name(cmd.getLabel()));
             this.descriptor = OperationRegistry.getInstance().resolveNavigation(cmd.getNavigationOperation()).orElse(null);
         }
 
@@ -61,14 +62,15 @@ public class SidePanel extends VBox {
 
     public SidePanel() {
         // Panel styling via CSS.
-        // 280 is the floor and the preferred width, not a ceiling. This panel
+        // 280 is the preferred width, not a ceiling, and the floor matches the column in
+        // main-view-modern.fxml: a higher one is clipped on both sides. This panel
         // sits in the split pane's tree column, and a fixed maximum meant the
         // column could be wider than the panel would ever draw: the divider is
         // persisted and defaults to 0.22 of the window, so on any reasonably
         // wide screen there was a band of dead grey between the list and the
         // content, and dragging the divider only made it wider. Growing into
         // the column is what makes the divider mean something.
-        setMinWidth(280);
+        setMinWidth(200);
         setMaxWidth(Double.MAX_VALUE);
         setPrefWidth(280);
         getStyleClass().add("side-panel");
@@ -127,7 +129,7 @@ public class SidePanel extends VBox {
                     if (item.descriptor != null) {
                         HBox content = new HBox(5);
                         content.setAlignment(Pos.CENTER_LEFT);
-                        Label textLabel = new Label(item.historyCommand != null ? item.label : item.descriptor.getTitle());
+                        Label textLabel = new Label(item.historyCommand != null ? item.label : OperationTexts.title(item.descriptor));
                         // Group icons provide hierarchy; leaf rows stay quiet and scannable.
                         if (!newValIsLeaf(item)) {
                             content.getChildren().add(IconRegistry.operation(item.descriptor.getId(), item.descriptor.getIcon()));
@@ -149,8 +151,8 @@ public class SidePanel extends VBox {
                         setText(null);
 
                         // Keep category and aliases discoverable without making the narrow navigation tree wider.
-                        String tooltipText = item.descriptor.getSubtitle()
-                                + "\n" + I18nService.getInstance().text("side.category", item.descriptor.getCategory());
+                        String tooltipText = OperationTexts.summary(item.descriptor)
+                                + "\n" + I18nService.getInstance().text("side.category", OperationTexts.category(item.descriptor));
                         if (!item.descriptor.getAliases().isEmpty()) {
                             tooltipText += "\n" + I18nService.getInstance().text("side.aliases", String.join(", ", item.descriptor.getAliases()));
                         }

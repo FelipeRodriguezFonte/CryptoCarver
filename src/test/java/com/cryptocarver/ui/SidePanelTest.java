@@ -46,7 +46,7 @@ class SidePanelTest {
 
             TextField search = getField(panel, "searchField");
             search.setText("Kyber");
-            assertEquals("Search Results (1)", getTree(panel).getRoot().getValue().toString());
+            assertEquals("Search Results (2)", getTree(panel).getRoot().getValue().toString());
             search.fireEvent(new javafx.event.ActionEvent());
             assertEquals("PQC Key Generation", selectedRef.get());
 

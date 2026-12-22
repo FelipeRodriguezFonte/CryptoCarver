@@ -3,7 +3,9 @@ package com.cryptocarver.ui;
 import com.cryptocarver.model.OperationDetail;
 import com.cryptocarver.model.OperationDescriptor;
 import com.cryptocarver.model.OperationRegistry;
+import com.cryptocarver.model.OperationTexts;
 import com.cryptocarver.model.SessionOperationStep;
+import com.cryptocarver.service.UiText;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.VBox;
@@ -40,7 +42,7 @@ final class OperationInspectorPresenter {
 
     private void present(String operation, String inputCount, String outputCount, List<OperationDetail> details) {
         String operationName = operation == null ? "" : operation;
-        if (operationLabel != null) operationLabel.setText(operationName);
+        if (operationLabel != null) operationLabel.setText(OperationTexts.name(operationName));
         if (inputBytesLabel != null) inputBytesLabel.setText(inputCount);
         if (outputBytesLabel != null) outputBytesLabel.setText(outputCount);
 
@@ -54,7 +56,7 @@ final class OperationInspectorPresenter {
             if (details == null) {
                 securityTipLabel.setText("");
             } else {
-                securityTipLabel.setText(securityTip(operationName));
+                securityTipLabel.setText(UiText.localize(securityTip(operationName)));
             }
         }
     }
@@ -68,14 +70,14 @@ final class OperationInspectorPresenter {
 
     private static List<OperationDetail> contextDetails(OperationDescriptor descriptor) {
         List<OperationDetail> details = new java.util.ArrayList<>();
-        details.add(OperationDetail.publicDetail("Purpose", descriptor.getSubtitle()));
-        details.add(OperationDetail.publicDetail("Category", descriptor.getCategory()));
-        details.add(OperationDetail.publicDetail("Maturity", descriptor.getStatus().name()));
-        details.add(OperationDetail.publicDetail("Sensitivity", descriptor.getSecretRisk().name()));
+        details.add(OperationDetail.publicDetail("Purpose", OperationTexts.summary(descriptor)));
+        details.add(OperationDetail.publicDetail("Category", OperationTexts.category(descriptor)));
+        details.add(OperationDetail.publicDetail("Maturity", UiText.localize(descriptor.getStatus().name())));
+        details.add(OperationDetail.publicDetail("Sensitivity", UiText.localize(descriptor.getSecretRisk().name())));
         Guidance guidance = guidanceFor(descriptor.getCategory());
-        details.add(OperationDetail.publicDetail("Expected input", guidance.input()));
-        details.add(OperationDetail.publicDetail("Produces", guidance.output()));
-        details.add(OperationDetail.publicDetail("Key parameters", guidance.parameters()));
+        details.add(OperationDetail.publicDetail("Expected input", UiText.localize(guidance.input())));
+        details.add(OperationDetail.publicDetail("Produces", UiText.localize(guidance.output())));
+        details.add(OperationDetail.publicDetail("Key parameters", UiText.localize(guidance.parameters())));
         if (!descriptor.getAliases().isEmpty()) {
             details.add(OperationDetail.publicDetail("Also found as", String.join(", ", descriptor.getAliases())));
         }
@@ -142,7 +144,7 @@ final class OperationInspectorPresenter {
             if (detail == null) continue;
             VBox row = new VBox(2);
             row.getStyleClass().add("inspector-detail-stack");
-            Label key = new Label(detail.name() + ":");
+            Label key = new Label(UiText.localize(detail.name()) + ":");
             key.getStyleClass().addAll("inspector-detail-key", "inspector-label");
             Label value = new Label(detail.value() == null ? "" : detail.value());
             value.getStyleClass().addAll("inspector-detail-value", "inspector-value");

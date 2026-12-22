@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.crypto.SignatureOperations;
 import com.cryptocarver.crypto.MACOperations;
 import com.cryptocarver.util.DataConverter;
@@ -371,6 +372,7 @@ public class AuthenticationController {
         if (macKeySourceCombo != null) {
             macKeySourceCombo.getItems().addAll("Manual Input", "Simulated HSM", "PKCS#11 Token");
             macKeySourceCombo.setValue("Manual Input");
+            LocalizedChoices.install(macKeySourceCombo);
             macKeySourceCombo.valueProperty().addListener((obs, oldVal, newVal) -> {
                 updateMacKeySourceVisibility();
                 refreshHsmKeys();
@@ -621,11 +623,11 @@ public class AuthenticationController {
             case "Poly1305" -> "exactly 32 bytes; one-time use";
             default -> MACOperations.getExpectedKeySize(algorithm);
         };
-        authMacKeyInfoLabel.setText("Expected key: " + expectedKey);
-        if (authMacAlgorithmInfoLabel != null) authMacAlgorithmInfoLabel.setText(profile.info());
+        authMacKeyInfoLabel.setText(UiText.localize("Expected key: " + expectedKey));
+        if (authMacAlgorithmInfoLabel != null) authMacAlgorithmInfoLabel.setText(UiText.localize(profile.info()));
         if (authMacWarningLabel != null) {
             boolean warning = profile.warning() != null && !profile.warning().isBlank();
-            authMacWarningLabel.setText(warning ? "⚠ " + profile.warning() : "");
+            authMacWarningLabel.setText(warning ? "⚠ " + UiText.localize(profile.warning()) : "");
             authMacWarningLabel.setVisible(warning);
             authMacWarningLabel.setManaged(warning);
         }
@@ -646,13 +648,13 @@ public class AuthenticationController {
         authMacTruncationCombo.setValue(selected);
 
         if (authMacKeyField != null) {
-            authMacKeyField.setPromptText(switch (algorithm) {
+            authMacKeyField.setPromptText(UiText.localize(switch (algorithm) {
                 case "Poly1305" -> "32-byte one-time key in hexadecimal (64 hex characters)";
                 case "CMAC-AES", "CBC-MAC-AES", "GMAC-AES" -> "AES key in hexadecimal (16, 24 or 32 bytes)";
                 case "CMAC-3DES", "CBC-MAC-3DES", "ANSI-X9.19", "AS2805.4.1", "Retail-MAC-3DES" ->
                         "3DES key in hexadecimal (16 or 24 bytes)";
                 default -> "MAC key in hexadecimal";
-            });
+            }));
         }
     }
 

@@ -7,6 +7,22 @@
     -cc-border: #526579;
     -cc-border-strong: #71869b;
     -cc-navigation-text-background: -cc-text;
+    /* Text colours written for a light background. */
+    -cc-inline-37474f: #cfd8dc;
+    -cc-inline-555: #b0bec5;
+    -cc-inline-607d8b: #b0bec5;
+    -cc-inline-666: #b0bec5;
+    -cc-inline-7f8c8d: #b0bec5;
+    -cc-inline-999: #b0bec5;
+    -cc-inline-9a3412: #fdba74;
+    -cc-inline-c0392b: #f1948a;
+    -cc-inline-16a085: #5eead4;
+    -cc-chrome-bg: #111a22;
+    -cc-chrome-hover: #2c3e50;
+    -cc-chrome-header: #22303d;
+    -cc-on-chrome: #ecf0f1;
+    -cc-on-chrome-muted: #a9b7c6;
+    -cc-on-chrome-danger: #fecaca;
     -cc-text: #ecf0f1;
     -cc-text-secondary: #cbd5e0;
     -cc-text-disabled: #94a3b8;

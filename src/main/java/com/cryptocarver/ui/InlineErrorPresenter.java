@@ -363,6 +363,8 @@ public class InlineErrorPresenter {
         String redacted = text.replaceAll("-----BEGIN[^-]+-----[\\s\\S]*?-----END[^-]+-----", "[REDACTED_PEM_BLOCK]");
         // Redact key/secret/iv/nonce/aad/password/pin/tag/token/payload parameter patterns
         redacted = redacted.replaceAll("(?i)(key|secret|secretkey|privatekey|publickey|iv|nonce|aad|password|passphrase|pass|pin|tag|token|payload|signature|cert|certificate|plaintext|ciphertext)[:=]\\s*\\S+", "$1=[REDACTED]");
+        // The same parameters in a translated message, where adjectives follow the noun ("clave privada RSA: ...")
+        redacted = redacted.replaceAll("(?iu)\\b((?:clave|secreto|contraseña|frase de paso|etiqueta|firma|certificado|datos|texto en claro|texto cifrado)(?:\\s+[\\p{L}\\p{N}()-]+){0,3})\\s*[:=]\\s*(?!\\[REDACTED)\\S+", "$1=[REDACTED]");
         // Redact long Base64 blocks (40+ chars of A-Za-z0-9+/=)
         redacted = redacted.replaceAll("\\b[A-Za-z0-9+/]{40,}={0,2}\\b", "[REDACTED_BASE64]");
         // Redact long hexadecimal strings (32+ chars)

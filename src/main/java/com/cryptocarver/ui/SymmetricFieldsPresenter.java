@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.crypto.SymmetricCipher;
 import com.cryptocarver.model.help.SymmetricCapabilityPolicy;
 import com.cryptocarver.ui.component.MaterialFieldBadge;
@@ -149,11 +150,11 @@ final class SymmetricFieldsPresenter {
                 ivField.setManaged(true);
                 ivField.setDisable(false);
                 if (isXChaChaPoly) {
-                    ivField.setPromptText("Hex Nonce (24 bytes recommended for XChaCha20-Poly1305)");
+                    ivField.setPromptText(UiText.localize("Hex Nonce (24 bytes recommended for XChaCha20-Poly1305)"));
                 } else if (isChaChaPoly) {
-                    ivField.setPromptText("Hex Nonce (12 bytes recommended for ChaCha20-Poly1305)");
+                    ivField.setPromptText(UiText.localize("Hex Nonce (12 bytes recommended for ChaCha20-Poly1305)"));
                 } else {
-                    ivField.setPromptText("Hex Nonce (12 bytes recommended for GCM)");
+                    ivField.setPromptText(UiText.localize("Hex Nonce (12 bytes recommended for GCM)"));
                 }
             }
             if (gcmTagLabel != null) { gcmTagLabel.setVisible(true); gcmTagLabel.setManaged(true); }
@@ -161,7 +162,7 @@ final class SymmetricFieldsPresenter {
                 gcmTagField.setVisible(true);
                 gcmTagField.setManaged(true);
                 gcmTagField.setDisable(false);
-                gcmTagField.setPromptText("Hex Tag (16 bytes; required for AEAD Decryption)");
+                gcmTagField.setPromptText(UiText.localize("Hex Tag (16 bytes; required for AEAD Decryption)"));
             }
             if (aadLabel != null) { aadLabel.setVisible(true); aadLabel.setManaged(true); }
             if (aadField != null) {
@@ -180,10 +181,10 @@ final class SymmetricFieldsPresenter {
                 ivField.setManaged(true);
                 ivField.setDisable(false);
                 if (isStreamCipher) {
-                    ivField.setPromptText("Hex Nonce (" + recommendedIvLength(algo, mode)
-                            + " bytes recommended for " + algo + ")");
+                    ivField.setPromptText(UiText.localize("Hex Nonce (" + recommendedIvLength(algo, mode)
+                            + " bytes recommended for " + algo + ")"));
                 } else {
-                    ivField.setPromptText("Hex IV (required for " + mode + " mode)...");
+                    ivField.setPromptText(UiText.localize("Hex IV (required for " + mode + " mode)..."));
                 }
             }
             if (gcmTagLabel != null) { gcmTagLabel.setVisible(false); gcmTagLabel.setManaged(false); }

@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.crypto.BitShifter;
 import com.cryptocarver.crypto.CompressionCodec;
 import com.cryptocarver.crypto.EBCDICConverter;
@@ -493,9 +494,9 @@ final class ManualConversionCoordinator {
 
         if (manualInputFormatCombo != null && !manualInputFormatCombo.getItems().contains(targetFormat)) {
             javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.WARNING);
-            alert.setTitle("Format Not Supported");
-            alert.setHeaderText("Incompatible Format");
-            alert.setContentText("The format " + format + " is not supported by Manual Conversion.");
+            alert.setTitle(UiText.localize("Format Not Supported"));
+            alert.setHeaderText(UiText.localize("Incompatible Format"));
+            alert.setContentText(UiText.localize("The format " + format + " is not supported by Manual Conversion."));
             alert.showAndWait();
             return;
         }

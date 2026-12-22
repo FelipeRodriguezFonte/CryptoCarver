@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.model.ClipboardEntry;
 import com.cryptocarver.model.ClipboardShelfManager;
 import com.cryptocarver.model.OperationDetail;
@@ -42,7 +43,7 @@ public final class ClipboardShelfWindow {
 
     public void show(Window owner) {
         Stage stage = new Stage();
-        stage.setTitle("Clipboard Shelf — Copy workspace");
+        stage.setTitle(UiText.localize("Clipboard Shelf — Copy workspace"));
         if (owner != null) {
             stage.initOwner(owner);
         }
@@ -67,7 +68,7 @@ public final class ClipboardShelfWindow {
         TextArea preview = new TextArea();
         preview.setEditable(false);
         preview.setWrapText(true);
-        preview.setPromptText("Select one or more entries to inspect or copy.");
+        preview.setPromptText(UiText.localize("Select one or more entries to inspect or copy."));
         VBox.setVgrow(preview, Priority.ALWAYS);
 
         Label policy = new Label();

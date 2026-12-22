@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.crypto.TsaDiagnostics;
 import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.model.OperationResult;
@@ -219,7 +220,7 @@ final class XmlSignatureTimestampCoordinator {
 
     void handleSaveTimestampToken() {
         if (lastTimestampToken == null) { reporter.get().showError("Save Timestamp", t("module.xml.feedback.timestampTokenRequired")); return; }
-        FileChooser chooser = new FileChooser(); chooser.setTitle("Save RFC 3161 Timestamp Token"); chooser.setInitialFileName("timestamp.tsr");
+        FileChooser chooser = new FileChooser(); chooser.setTitle(UiText.localize("Save RFC 3161 Timestamp Token")); chooser.setInitialFileName("timestamp.tsr");
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Timestamp response", "*.tsr", "*.tst"));
         File file = chooser.showSaveDialog(null); if (file == null) return;
         try { Files.write(file.toPath(), lastTimestampToken); reporter.get().updateStatus(t("module.xml.feedback.timestampSaved", file.getName())); }

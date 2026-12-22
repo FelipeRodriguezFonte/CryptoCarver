@@ -1,6 +1,9 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.model.OperationTexts;
+import com.cryptocarver.service.UiText;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.function.Function;
 
 /** Resolves translated shell text without depending on JavaFX. */
@@ -51,7 +54,7 @@ public final class ShellTextResolver {
       case "General" -> "bread.module";
       default -> null;
     };
-    return key == null ? value : translate.apply(key);
+    return key == null ? OperationTexts.name(value) : translate.apply(key);
   }
 
   public UserFacingError localizedError(UserFacingError error) {
@@ -72,20 +75,23 @@ public final class ShellTextResolver {
         error.helpContext());
   }
 
-  /** Errors without a dedicated translation keep their detail but get a translated title and fallback remedy. */
+  /** Errors without a dedicated entry are translated text by text; what has no translation stays as it is. */
   private UserFacingError withCommonTextLocalized(UserFacingError error) {
     String titleKey = commonTitleKey(error.title());
     boolean fallbackRemedy = FALLBACK_REMEDY.equals(error.remedy());
-    if (titleKey == null && !fallbackRemedy) {
+    String title = titleKey == null ? UiText.localize(error.title()) : translate.apply(titleKey);
+    String detail = UiText.localize(error.detail());
+    String remedy =
+        fallbackRemedy
+            ? translate.apply("error.wrap.fallback.remedy")
+            : UiText.localize(error.remedy());
+    if (Objects.equals(title, error.title())
+        && Objects.equals(detail, error.detail())
+        && Objects.equals(remedy, error.remedy())) {
       return error;
     }
     return new UserFacingError(
-        titleKey == null ? error.title() : translate.apply(titleKey),
-        error.detail(),
-        fallbackRemedy ? translate.apply("error.wrap.fallback.remedy") : error.remedy(),
-        error.fieldKey(),
-        error.cause(),
-        error.helpContext());
+        title, detail, remedy, error.fieldKey(), error.cause(), error.helpContext());
   }
 
   private static String commonTitleKey(String title) {

@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.model.ClipboardEntry;
 import com.cryptocarver.model.ClipboardShelfManager;
@@ -192,11 +193,11 @@ public class HistoryController {
             @Override
             public String toString(SecretVisibilityProfile value) {
                 if (value == null) return "";
-                return switch (value) {
+                return UiText.localize(switch (value) {
                     case FULL_LAB -> "Unsafe lab — show all values";
                     case MASKED -> "Masked — hide sensitive values";
                     case REDACTED -> "Redacted — remove secret values";
-                };
+                });
             }
 
             @Override
@@ -342,6 +343,7 @@ public class HistoryController {
                 .sorted()
                 .toList();
         java.util.ArrayList<String> options = new java.util.ArrayList<>();
+        LocalizedChoices.install(historyModuleFilterCombo);
         options.add("All modules");
         options.addAll(modules);
         if (!historyModuleFilterCombo.getItems().equals(options)) {
@@ -460,7 +462,7 @@ public class HistoryController {
         String record = com.cryptocarver.utils.HistoryRecordExporter.toJson(
                 historyTable.getSelectionModel().getSelectedItem(), visibility);
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Export History Record");
+        chooser.setTitle(UiText.localize("Export History Record"));
         chooser.setInitialFileName("cryptocarver-history-record.json");
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON", "*.json"));
         File file = chooser.showSaveDialog(mainHistoryContainer == null || mainHistoryContainer.getScene() == null
@@ -484,7 +486,7 @@ public class HistoryController {
         String record = com.cryptocarver.utils.HistoryRecordExporter.toJson(
                 new java.util.ArrayList<>(historyTable.getItems()), visibility);
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Export Visible History Records");
+        chooser.setTitle(UiText.localize("Export Visible History Records"));
         chooser.setInitialFileName("cryptocarver-visible-history.json");
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON", "*.json"));
         File file = chooser.showSaveDialog(mainHistoryContainer == null || mainHistoryContainer.getScene() == null
@@ -612,7 +614,7 @@ public class HistoryController {
         }
 
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Export Operation Recipe");
+        chooser.setTitle(UiText.localize("Export Operation Recipe"));
         chooser.setInitialFileName("cryptocarver-recipe.json");
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Recipe JSON", "*.json"));
         File file = chooser.showSaveDialog(mainHistoryContainer.getScene().getWindow());
@@ -641,7 +643,7 @@ public class HistoryController {
         String report = com.cryptocarver.utils.HistoryReportExporter.toMarkdown(item, visibility);
 
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Export Operation Report");
+        chooser.setTitle(UiText.localize("Export Operation Report"));
         chooser.setInitialFileName("cryptocarver-operation-report.md");
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Markdown", "*.md"));
         File file = chooser.showSaveDialog(mainHistoryContainer == null || mainHistoryContainer.getScene() == null
@@ -749,7 +751,7 @@ public class HistoryController {
         TableView<HistoryComparator.DiffEntry> diffTable = new TableView<>();
         diffTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
-        TableColumn<HistoryComparator.DiffEntry, String> keyCol = new TableColumn<>("Property");
+        TableColumn<HistoryComparator.DiffEntry, String> keyCol = new TableColumn<>(UiText.localize("Property"));
         keyCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().key));
 
         TableColumn<HistoryComparator.DiffEntry, String> val1Col = new TableColumn<>("Item 1\n" + selected.get(0).getTimestamp());
@@ -805,7 +807,7 @@ public class HistoryController {
     @FXML
     private void importOperationRecipe(ActionEvent event) {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Import Operation Recipe");
+        chooser.setTitle(UiText.localize("Import Operation Recipe"));
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Recipe JSON", "*.json"));
         File file = chooser.showOpenDialog(mainHistoryContainer.getScene().getWindow());
         if (file == null) return;
@@ -820,8 +822,8 @@ public class HistoryController {
             Map<String, String> variables = new LinkedHashMap<>();
             for (String name : variableNames) {
                 TextInputDialog variableDialog = new TextInputDialog();
-                variableDialog.setTitle("Recipe variable");
-                variableDialog.setHeaderText("Value required for ${" + name + "}");
+                variableDialog.setTitle(UiText.localize("Recipe variable"));
+                variableDialog.setHeaderText(UiText.localize("Value required for ${" + name + "}"));
                 variableDialog.setContentText(name + ":");
                 Optional<String> value = variableDialog.showAndWait();
                 if (value.isEmpty()) return;

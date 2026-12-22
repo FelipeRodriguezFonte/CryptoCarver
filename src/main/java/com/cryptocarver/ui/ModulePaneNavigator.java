@@ -132,6 +132,8 @@ final class ModulePaneNavigator {
                 targetPane = "ISO 8583 Message Inspector";
             } else if (itemName.contains("Host Command")) {
                 targetPane = "Host Command Bank";
+            } else if (itemName.contains("PIN Utilities")) {
+                targetPane = "PIN Utilities";
             } else if (itemName.contains("DUKPT")) {
                 targetPane = "DUKPT KSN";
             } else if (itemName.contains("CVV")) {

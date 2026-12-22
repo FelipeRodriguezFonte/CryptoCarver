@@ -81,10 +81,12 @@ final class NavigationRouter {
         return null;
     }
 
-    void restoreStartupLastRoute(Supplier<String> lastRoute, Consumer<String> navigate) {
+    /** Opens the operation used last; false when there is none to reopen. */
+    boolean restoreStartupLastRoute(Supplier<String> lastRoute, Consumer<String> navigate) {
         try {
             String route=lastRoute.get();
-            if(route!=null&&!route.isBlank()&&UiNavigationRegistry.resolve(route).isPresent()) navigate.accept(route);
+            if(route!=null&&!route.isBlank()&&UiNavigationRegistry.resolve(route).isPresent()) { navigate.accept(route); return true; }
         } catch(Exception ignored) { /* Preferences must not prevent shell startup. */ }
+        return false;
     }
 }

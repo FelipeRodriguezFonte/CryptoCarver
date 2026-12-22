@@ -228,7 +228,7 @@ class AuthenticationMacCharacterizationUITest {
                         assertFalse(error.isBlank(), "Altered MAC must show a readable message in " + language);
                         assertTrue(error.toLowerCase(java.util.Locale.ROOT).contains("invalid")
                                         || error.toLowerCase(java.util.Locale.ROOT).contains("failed")
-                                        || error.toLowerCase(java.util.Locale.ROOT).contains("inválid")
+                                        || error.toLowerCase(java.util.Locale.ROOT).contains("no es válid")
                                         || error.toLowerCase(java.util.Locale.ROOT).contains("incorrect"),
                                 error);
                         transcript.add(profile + " altered-MAC " + language + "=" + concise(error));
@@ -260,7 +260,7 @@ class AuthenticationMacCharacterizationUITest {
         assertTrue(violations.isEmpty(), String.join("\n", violations) + "\nTranscript:\n" + joined);
         String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                 .digest(joined.getBytes(StandardCharsets.UTF_8)));
-        assertEquals("95e2692fb07d42fca1f02df27fda47240d1cdb0120120ed8e153031880dad598", digest, joined);
+        assertEquals("340df32c084c4b1d65c12d7998cbe65db7c37e6c7f8ca5c3552bdb0788b40362", digest, joined);
         onFx(() -> {
             ModernMainController shell = shellRef.get();
             if (shell != null) shell.shutdown();

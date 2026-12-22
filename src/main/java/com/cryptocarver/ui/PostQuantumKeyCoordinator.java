@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.crypto.PostQuantumOperations;
 import com.cryptocarver.model.OperationDetail;
 import com.cryptocarver.model.OperationResult;
@@ -92,7 +93,7 @@ final class PostQuantumKeyCoordinator {
                     }
 
                     if (view.keyStatusLabel() != null) {
-                        view.keyStatusLabel().setText("Generated " + algo + " Key Pair");
+                        view.keyStatusLabel().setText(UiText.localize("Generated " + algo + " Key Pair"));
                     }
                     List<OperationDetail> details = describeKeyPair(algo, "Generated");
                     if (view.keyDetailsArea() != null) view.keyDetailsArea().setText(formatDetails(details));
@@ -132,7 +133,7 @@ final class PostQuantumKeyCoordinator {
 
     void handleImportPQCKeys() {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Select PQC public and/or private PEM/DER keys");
+        chooser.setTitle(UiText.localize("Select PQC public and/or private PEM/DER keys"));
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(
                 "PQC key files (PEM/DER)", "*.pem", "*.der", "*.pub", "*.key"));
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("All files", "*.*"));
@@ -264,7 +265,7 @@ final class PostQuantumKeyCoordinator {
         }
 
         if (lastDetectedAlgorithm != null) {
-            if (view.keyStatusLabel() != null) view.keyStatusLabel().setText("Imported PQC key material for " + lastDetectedAlgorithm);
+            if (view.keyStatusLabel() != null) view.keyStatusLabel().setText(UiText.localize("Imported PQC key material for " + lastDetectedAlgorithm));
             List<OperationDetail> details = describeKeyPair(lastDetectedAlgorithm, "Imported");
             if (view.keyDetailsArea() != null) view.keyDetailsArea().setText(formatDetails(details));
             if (reporter() != null) {
@@ -393,7 +394,7 @@ final class PostQuantumKeyCoordinator {
             return;
         }
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Export PQC " + pemType);
+        chooser.setTitle(UiText.localize("Export PQC " + pemType));
         chooser.setInitialFileName(filename);
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("PEM files", "*.pem"));
         File file = chooser.showSaveDialog(null);

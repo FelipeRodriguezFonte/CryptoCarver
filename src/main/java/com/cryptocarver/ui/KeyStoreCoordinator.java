@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.crypto.*;
 import com.cryptocarver.model.OperationResult;
 import com.cryptocarver.model.AppSettings;
@@ -270,7 +271,7 @@ final class KeyStoreCoordinator extends KeysCoordinatorSupport {
 
     void choosePkcs11Library() {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Select PKCS#11 native library");
+        chooser.setTitle(UiText.localize("Select PKCS#11 native library"));
         chooser.getExtensionFilters().addAll(
                 new FileChooser.ExtensionFilter("PKCS#11 libraries", "*.dylib", "*.so", "*.dll"),
                 new FileChooser.ExtensionFilter("All files", "*"));
@@ -768,7 +769,7 @@ final class KeyStoreCoordinator extends KeysCoordinatorSupport {
 
     void chooseKeyStore() {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Select PKCS#12, JKS or JCEKS KeyStore");
+        chooser.setTitle(UiText.localize("Select PKCS#12, JKS or JCEKS KeyStore"));
         chooser.getExtensionFilters().addAll(
                 new FileChooser.ExtensionFilter("KeyStores", "*.p12", "*.pfx", "*.jks", "*.jceks"),
                 new FileChooser.ExtensionFilter("All files", "*"));

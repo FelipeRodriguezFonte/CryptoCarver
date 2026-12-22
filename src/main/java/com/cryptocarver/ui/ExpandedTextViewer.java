@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -45,7 +46,7 @@ final class ExpandedTextViewer {
         if (stage == null) {
             createStage(owner);
         }
-        stage.setTitle(title == null || title.isBlank() ? "Expanded Result" : title);
+        stage.setTitle(UiText.localize(title == null || title.isBlank() ? "Expanded Result" : title));
         // A viewer is reused between operations. Reset per-result navigation so
         // a search/selection from the previous result cannot make the second
         // opening appear stale or jump to an unrelated offset.
@@ -93,7 +94,7 @@ final class ExpandedTextViewer {
         VBox.setVgrow(contentArea, Priority.ALWAYS);
 
         searchField = new TextField();
-        searchField.setPromptText("Find in result");
+        searchField.setPromptText(UiText.localize("Find in result"));
         searchField.setPrefWidth(220);
         searchField.setMinWidth(160);
         searchField.setOnAction(event -> findNext());
@@ -142,7 +143,7 @@ final class ExpandedTextViewer {
         stage.setMinWidth(640);
         stage.setMinHeight(420);
         stage.maximizedProperty().addListener((observable, wasMaximized, isMaximized) ->
-                maximizeButton.setText(isMaximized ? "Restore" : "Maximize"));
+                maximizeButton.setText(UiText.localize(isMaximized ? "Restore" : "Maximize")));
         scene.addEventFilter(KeyEvent.KEY_PRESSED, this::handleShortcut);
     }
 
@@ -203,7 +204,7 @@ final class ExpandedTextViewer {
         if (matches.isEmpty()) {
             matches = findOccurrences(contentArea.getText(), query);
             if (matches.isEmpty()) {
-                findStatusLabel.setText("No matches");
+                findStatusLabel.setText(UiText.localize("No matches"));
                 return false;
             }
         }
@@ -249,12 +250,12 @@ final class ExpandedTextViewer {
         ClipboardContent clipboardContent = new ClipboardContent();
         clipboardContent.putString(selected == null || selected.isEmpty() ? contentArea.getText() : selected);
         Clipboard.getSystemClipboard().setContent(clipboardContent);
-        findStatusLabel.setText(selected == null || selected.isEmpty() ? "Copied all" : "Copied selection");
+        findStatusLabel.setText(UiText.localize(selected == null || selected.isEmpty() ? "Copied all" : "Copied selection"));
     }
 
     private void saveContent() {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Save expanded result");
+        chooser.setTitle(UiText.localize("Save expanded result"));
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Text files", "*.txt"));
         File selected = chooser.showSaveDialog(stage);
         if (selected == null) {
@@ -263,14 +264,14 @@ final class ExpandedTextViewer {
         try {
             Files.writeString(selected.toPath(), contentArea.getText(), StandardCharsets.UTF_8);
         } catch (IOException exception) {
-            metricsLabel.setText("Could not save result: " + exception.getMessage());
+            metricsLabel.setText(UiText.localize("Could not save result: " + exception.getMessage()));
         }
     }
 
     private void updateMetrics() {
         String content = contentArea.getText();
         long lines = content.isEmpty() ? 0 : content.lines().count();
-        metricsLabel.setText(content.length() + " chars · " + content.getBytes(StandardCharsets.UTF_8).length
-                + " UTF-8 bytes · " + lines + " lines");
+        metricsLabel.setText(UiText.localize(content.length() + " chars · " + content.getBytes(StandardCharsets.UTF_8).length
+                + " UTF-8 bytes · " + lines + " lines"));
     }
 }

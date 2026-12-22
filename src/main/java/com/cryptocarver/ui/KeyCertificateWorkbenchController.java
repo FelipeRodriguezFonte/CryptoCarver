@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.model.OperationResult;
 import com.cryptocarver.model.OperationDetail;
 import com.cryptocarver.model.ClipboardEntry;
@@ -163,7 +164,7 @@ public class KeyCertificateWorkbenchController {
     @FXML
     private void handleLoadFile(ActionEvent event) {
         FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Open Key or Certificate File");
+        fileChooser.setTitle(UiText.localize("Open Key or Certificate File"));
         File file = fileChooser.showOpenDialog(workbenchInputArea.getScene().getWindow());
         if (file != null) {
             if (!canLoadFile(file)) {
@@ -207,9 +208,9 @@ public class KeyCertificateWorkbenchController {
             java.util.List<String> choices = new java.util.ArrayList<>(map.keySet());
 
             javafx.scene.control.ChoiceDialog<String> dialog = new javafx.scene.control.ChoiceDialog<>(choices.get(0), choices);
-            dialog.setTitle("Load from Shelf");
-            dialog.setHeaderText("Select an entry to load into the workbench:");
-            dialog.setContentText("Entry:");
+            dialog.setTitle(UiText.localize("Load from Shelf"));
+            dialog.setHeaderText(UiText.localize("Select an entry to load into the workbench:"));
+            dialog.setContentText(UiText.localize("Entry:"));
 
             java.util.Optional<String> result = dialog.showAndWait();
             if (result.isPresent()) {
@@ -274,13 +275,13 @@ public class KeyCertificateWorkbenchController {
     }
 
     private void clearUI() {
-        lblFormat.setText("Unknown");
-        lblAlgorithm.setText("N/A");
+        lblFormat.setText(UiText.localize("Unknown"));
+        lblAlgorithm.setText(UiText.localize("N/A"));
         lblHasPrivate.setText("No");
-        lblSubject.setText("N/A");
-        lblKeySize.setText("N/A");
-        lblFingerprint.setText("N/A");
-        lblValidity.setText("N/A");
+        lblSubject.setText(UiText.localize("N/A"));
+        lblKeySize.setText(UiText.localize("N/A"));
+        lblFingerprint.setText(UiText.localize("N/A"));
+        lblValidity.setText(UiText.localize("N/A"));
         lastParsedResult = null;
         lastParsedInput = null;
         shelfOutputState = ShelfOutputState.NONE;
@@ -302,7 +303,7 @@ public class KeyCertificateWorkbenchController {
         try {
             input = getRawBytes(inputStr);
         } catch (Exception e) {
-            lblFormat.setText("Invalid Input");
+            lblFormat.setText(UiText.localize("Invalid Input"));
             return;
         }
 
@@ -335,20 +336,20 @@ public class KeyCertificateWorkbenchController {
                 keystoreTable.setVisible(true);
                 keystoreTable.setManaged(true);
                 keystoreTable.setItems(FXCollections.observableArrayList(result.keystoreEntries));
-                lblFormat.setText(result.formatString != null ? result.formatString : "Keystore");
+                lblFormat.setText(UiText.localize(result.formatString != null ? result.formatString : "Keystore"));
             } else {
                 singleItemGrid.setVisible(true);
                 singleItemGrid.setManaged(true);
                 keystoreTable.setVisible(false);
                 keystoreTable.setManaged(false);
 
-                lblFormat.setText(result.formatString != null ? result.formatString : "Unknown");
-                lblAlgorithm.setText(result.algorithm != null ? result.algorithm : "N/A");
-                lblHasPrivate.setText(result.hasPrivateKey ? (result.isEncrypted ? "Yes (Encrypted)" : "Yes") : "No");
-                lblSubject.setText(result.subject != null ? result.subject : "N/A");
-                lblKeySize.setText(result.keySize > 0 ? String.valueOf(result.keySize) + " bits" : "N/A");
-                lblFingerprint.setText(result.sha256Fingerprint != null ? result.sha256Fingerprint : "N/A");
-                lblValidity.setText((result.notBefore != null && result.notAfter != null) ? (result.notBefore + " to " + result.notAfter) : "N/A");
+                lblFormat.setText(UiText.localize(result.formatString != null ? result.formatString : "Unknown"));
+                lblAlgorithm.setText(result.algorithm != null ? result.algorithm : UiText.localize("N/A"));
+                lblHasPrivate.setText(UiText.localize(result.hasPrivateKey ? (result.isEncrypted ? "Yes (Encrypted)" : "Yes") : "No"));
+                lblSubject.setText(result.subject != null ? result.subject : UiText.localize("N/A"));
+                lblKeySize.setText(result.keySize > 0 ? result.keySize + " bits" : UiText.localize("N/A"));
+                lblFingerprint.setText(result.sha256Fingerprint != null ? result.sha256Fingerprint : UiText.localize("N/A"));
+                lblValidity.setText((result.notBefore != null && result.notAfter != null) ? (result.notBefore + " – " + result.notAfter) : UiText.localize("N/A"));
             }
 
             if (statusReporter != null) {
@@ -358,7 +359,7 @@ public class KeyCertificateWorkbenchController {
             lastParsedResult = null;
             lastParsedInput = null;
             shelfOutputState = ShelfOutputState.ERROR;
-            lblFormat.setText("Error: " + e.getMessage());
+            lblFormat.setText(UiText.localize("Error: " + e.getMessage()));
         } finally {
             if (password != null) {
                 java.util.Arrays.fill(password, '\0');
@@ -368,10 +369,10 @@ public class KeyCertificateWorkbenchController {
     }
 
     private void resetLabels() {
-        lblFormat.setText("Unknown / Unrecognized");
-        lblAlgorithm.setText("N/A");
+        lblFormat.setText(UiText.localize("Unknown / Unrecognized"));
+        lblAlgorithm.setText(UiText.localize("N/A"));
         lblHasPrivate.setText("No");
-        lblSubject.setText("N/A");
+        lblSubject.setText(UiText.localize("N/A"));
     }
 
     @FXML

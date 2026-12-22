@@ -343,7 +343,7 @@ class IcsfTokenControllerUITest {
                     field(loader, "icsfTokenSummaryTable", TableView.class);
 
             boolean translatedDimension = summary.getItems().stream()
-                    .anyMatch(row -> "Ambito".equals(row.field()));
+                    .anyMatch(row -> "Ámbito".equals(row.field()));
             boolean technicalKeyType = summary.getItems().stream()
                     .anyMatch(row -> "IMPORTER".equals(row.value()));
 

@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.util.DataConverter;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
@@ -130,15 +131,15 @@ final class KdfKeyWrapCoordinator extends KeysCoordinatorSupport {
         if (view().kdfInputHelpLabel() != null) {
             String format = view().kdfInputFormatCombo() == null || view().kdfInputFormatCombo().getValue() == null
                     ? "UTF-8" : view().kdfInputFormatCombo().getValue();
-            view().kdfInputHelpLabel().setText("Input key material — interpreted as " + format + " using Input key material format above.");
+            view().kdfInputHelpLabel().setText(UiText.localize("Input key material — interpreted as " + format + " using Input key material format above."));
         }
     }
 
     private void updateKdfEncodedFieldHint(TextField field, ComboBox<String> formatCombo, String label) {
         if (field == null) return;
         String format = formatCombo == null || formatCombo.getValue() == null ? "UTF-8" : formatCombo.getValue();
-        field.setPromptText(label + " (" + format + ")...");
-        field.setAccessibleText(label + "; encoding: " + format);
+        field.setPromptText(UiText.localize(label + " (" + format + ")..."));
+        field.setAccessibleText(UiText.localize(label + "; encoding: " + format));
         validateKdfEncodedField(field, formatCombo);
     }
 
@@ -189,7 +190,7 @@ final class KdfKeyWrapCoordinator extends KeysCoordinatorSupport {
             }
             if (view().kdfSaltField() != null) {
                 view().kdfSaltField().setDisable(false);
-                view().kdfSaltField().setPromptText("Optional salt (zeros if omitted)");
+                view().kdfSaltField().setPromptText(UiText.localize("Optional salt (zeros if omitted)"));
             }
             if (view().kdfInfoBox() != null) {
                 view().kdfInfoBox().setVisible(true);
@@ -197,7 +198,7 @@ final class KdfKeyWrapCoordinator extends KeysCoordinatorSupport {
             }
             if (view().kdfInfoField() != null) {
                 view().kdfInfoField().setDisable(false);
-                view().kdfInfoField().setPromptText("Optional application context");
+                view().kdfInfoField().setPromptText(UiText.localize("Optional application context"));
             }
         } else if (algorithm.startsWith("NIST-800-108")) {
             if (view().kdfIterationsLabel() != null) {
@@ -215,7 +216,7 @@ final class KdfKeyWrapCoordinator extends KeysCoordinatorSupport {
             }
             if (view().kdfSaltField() != null) {
                 view().kdfSaltField().setDisable(false);
-                view().kdfSaltField().setPromptText("Label (optional)");
+                view().kdfSaltField().setPromptText(UiText.localize("Label (optional)"));
             }
             if (view().kdfInfoBox() != null) {
                 view().kdfInfoBox().setVisible(true);
@@ -223,7 +224,7 @@ final class KdfKeyWrapCoordinator extends KeysCoordinatorSupport {
             }
             if (view().kdfInfoField() != null) {
                 view().kdfInfoField().setDisable(false);
-                view().kdfInfoField().setPromptText("Context (optional)");
+                view().kdfInfoField().setPromptText(UiText.localize("Context (optional)"));
             }
         } else if (algorithm.startsWith("X9.63")) {
             if (view().kdfIterationsLabel() != null) {
@@ -245,7 +246,7 @@ final class KdfKeyWrapCoordinator extends KeysCoordinatorSupport {
             }
             if (view().kdfInfoField() != null) {
                 view().kdfInfoField().setDisable(false);
-                view().kdfInfoField().setPromptText("Shared info (optional)");
+                view().kdfInfoField().setPromptText(UiText.localize("Shared info (optional)"));
             }
         } else if (algorithm.startsWith("PBKDF2")) {
             if (view().kdfIterationsLabel() != null) {
@@ -268,7 +269,7 @@ final class KdfKeyWrapCoordinator extends KeysCoordinatorSupport {
             }
             if (view().kdfSaltField() != null) {
                 view().kdfSaltField().setDisable(false);
-                view().kdfSaltField().setPromptText("Required salt");
+                view().kdfSaltField().setPromptText(UiText.localize("Required salt"));
             }
         } else if (algorithm.equals("SCrypt")) {
             if (view().kdfIterationsLabel() != null) {
@@ -291,7 +292,7 @@ final class KdfKeyWrapCoordinator extends KeysCoordinatorSupport {
             }
             if (view().kdfSaltField() != null) {
                 view().kdfSaltField().setDisable(false);
-                view().kdfSaltField().setPromptText("Required salt");
+                view().kdfSaltField().setPromptText(UiText.localize("Required salt"));
             }
         } else if (algorithm.equals("Argon2id")) {
             if (view().kdfIterationsLabel() != null) {
@@ -314,7 +315,7 @@ final class KdfKeyWrapCoordinator extends KeysCoordinatorSupport {
             }
             if (view().kdfSaltField() != null) {
                 view().kdfSaltField().setDisable(false);
-                view().kdfSaltField().setPromptText("Required salt");
+                view().kdfSaltField().setPromptText(UiText.localize("Required salt"));
             }
         }
 

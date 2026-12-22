@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.model.process.NodeCatalog;
 import com.cryptocarver.model.process.NodeDescriptor;
 import com.cryptocarver.model.process.ProcessDefinition;
@@ -167,7 +168,7 @@ final class ProcessSelectionCoordinator {
                     }
                     if (connectMenuButton != null) {
                         connectMenuButton.getItems().clear();
-                        connectMenuButton.setText("Connect " + view.nodeLabel().apply(pair.get(0)) + " to...");
+                        connectMenuButton.setText(UiText.localize("Connect " + view.nodeLabel().apply(pair.get(0)) + " to..."));
                         for (ProcessNodeHandler.PortDefinition port : availablePorts) {
                             MenuItem item = new MenuItem("Connect to " + view.portLabel().apply(port.name()));
                             item.setOnAction(event -> view.connectToPort().accept(port.name()));
@@ -186,10 +187,10 @@ final class ProcessSelectionCoordinator {
                         connectSelectedButton.setVisible(true);
                         connectSelectedButton.setManaged(true);
                         connectSelectedButton.setDisable(availablePorts.isEmpty());
-                        connectSelectedButton.setText(availablePorts.isEmpty()
+                        connectSelectedButton.setText(UiText.localize(availablePorts.isEmpty()
                                 ? "No compatible free input ports"
                                 : "Connect " + view.nodeLabel().apply(pair.get(0)) + " → "
-                                        + view.nodeLabel().apply(pair.get(1)));
+                                        + view.nodeLabel().apply(pair.get(1))));
                         connectSelectedButton.setOnAction(event -> view.connectToPort().accept(
                                 availablePorts.isEmpty() ? null : availablePorts.get(0).name()));
                     }

@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.asn1.ASN1Parser;
 import com.cryptocarver.asn1.ASN1TreeNode;
 import com.cryptocarver.util.DataConverter;
@@ -143,7 +144,7 @@ public class ASN1Controller {
                 InlineValidationSupport.show(reporter, t("preflight.title"),
                         t("module.asn1.feedback.strictDer", derReport.message()),
                         t("preflight.remedy.input"), "asn1InputArea", null);
-                asn1StatusLabel.setText("✗ Invalid DER");
+                asn1StatusLabel.setText(UiText.localize("✗ Invalid DER"));
                 asn1StatusLabel.setStyle("-fx-text-fill: #e74c3c;");
                 return;
             }
@@ -372,7 +373,7 @@ public class ASN1Controller {
         }
 
         FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Save ASN.1 Tree");
+        fileChooser.setTitle(UiText.localize("Save ASN.1 Tree"));
         fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Text Files", "*.txt"));
         fileChooser.setInitialFileName("asn1_tree.txt");
 
@@ -408,7 +409,7 @@ public class ASN1Controller {
     @FXML
     private void handleLoadASN1OidRegistry() {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Load ASN.1 OID Registry");
+        chooser.setTitle(UiText.localize("Load ASN.1 OID Registry"));
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON Files", "*.json"));
         File file = chooser.showOpenDialog(null);
         if (file == null) return;
@@ -500,9 +501,9 @@ public class ASN1Controller {
     private void handleEditASN1Node(ASN1TreeNode node) {
         if (asn1TreeView == null || asn1TreeView.getRoot() == null) return;
         TextInputDialog dialog = new TextInputDialog(DataConverter.bytesToHex(node.getRawValue()));
-        dialog.setTitle("Edit ASN.1 Node");
-        dialog.setHeaderText("Edit the raw hex of this node (including tag and length).");
-        dialog.setContentText("New Hex:");
+        dialog.setTitle(UiText.localize("Edit ASN.1 Node"));
+        dialog.setHeaderText(UiText.localize("Edit the raw hex of this node (including tag and length)."));
+        dialog.setContentText(UiText.localize("New Hex:"));
 
         dialog.showAndWait().ifPresent(hex -> {
             try {
@@ -526,9 +527,9 @@ public class ASN1Controller {
         if (node == null) return;
         String originalHex = DataConverter.bytesToHex(node.getRawValue());
         TextInputDialog dialog = new TextInputDialog("");
-        dialog.setTitle("Compare Hex");
-        dialog.setHeaderText("Original Hex: " + originalHex + "\nLength: " + node.getRawValue().length + " bytes");
-        dialog.setContentText("Enter Hex to compare:");
+        dialog.setTitle(UiText.localize("Compare Hex"));
+        dialog.setHeaderText(UiText.localize("Original Hex: " + originalHex + "\nLength: " + node.getRawValue().length + " bytes"));
+        dialog.setContentText(UiText.localize("Enter Hex to compare:"));
 
         dialog.showAndWait().ifPresent(hex -> {
             try {
@@ -550,9 +551,9 @@ public class ASN1Controller {
         if (node == null) return;
         List<String> choices = java.util.Arrays.asList("JSON", "Markdown");
         ChoiceDialog<String> dialog = new ChoiceDialog<>("JSON", choices);
-        dialog.setTitle("Export ASN.1 Node");
-        dialog.setHeaderText("Choose export format");
-        dialog.setContentText("Format:");
+        dialog.setTitle(UiText.localize("Export ASN.1 Node"));
+        dialog.setHeaderText(UiText.localize("Choose export format"));
+        dialog.setContentText(UiText.localize("Format:"));
 
         dialog.showAndWait().ifPresent(format -> {
             try {
@@ -561,7 +562,7 @@ public class ASN1Controller {
                     : com.cryptocarver.asn1.ASN1TreeExporter.toMarkdown(node);
 
                 FileChooser fileChooser = new FileChooser();
-                fileChooser.setTitle("Save ASN.1 " + format);
+                fileChooser.setTitle(UiText.localize("Save ASN.1 " + format));
                 fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(format + " Files", format.equals("JSON") ? "*.json" : "*.md"));
                 fileChooser.setInitialFileName("asn1_node." + (format.equals("JSON") ? "json" : "md"));
 

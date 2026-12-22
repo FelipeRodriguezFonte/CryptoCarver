@@ -231,6 +231,7 @@ public class WalletController implements Initializable {
         if (section != null) {
             section.setManaged(true);
             section.setVisible(true);
+            AccordionDefaults.openFirst(section);
         }
     }
 

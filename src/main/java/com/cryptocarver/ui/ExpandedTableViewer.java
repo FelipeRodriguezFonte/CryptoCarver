@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -81,7 +82,7 @@ final class ExpandedTableViewer {
 
         metricsLabel = new Label();
         filterField = new TextField();
-        filterField.setPromptText("Filter visible values");
+        filterField.setPromptText(UiText.localize("Filter visible values"));
         filterField.setPrefWidth(190);
         filterField.textProperty().addListener((observable, oldValue, newValue) -> applyFilter());
         Button clearFilterButton = new Button("Clear filter");
@@ -122,7 +123,7 @@ final class ExpandedTableViewer {
         stage.setMinWidth(720);
         stage.setMinHeight(450);
         stage.maximizedProperty().addListener((observable, wasMaximized, isMaximized) ->
-                maximizeButton.setText(isMaximized ? "Restore" : "Maximize"));
+                maximizeButton.setText(UiText.localize(isMaximized ? "Restore" : "Maximize")));
         scene.addEventFilter(KeyEvent.KEY_PRESSED, this::handleShortcut);
     }
 
@@ -165,9 +166,9 @@ final class ExpandedTableViewer {
                         && value.toLowerCase(Locale.ROOT).contains(needle)))
                 .toList();
         expandedTable.setItems(FXCollections.observableArrayList(visible));
-        metricsLabel.setText((visible.size() == allRows.size()
+        metricsLabel.setText(UiText.localize((visible.size() == allRows.size()
                 ? visible.size() + " rows" : visible.size() + " of " + allRows.size() + " rows")
-                + " · " + headers.size() + " columns");
+                + " · " + headers.size() + " columns"));
     }
 
     private void handleShortcut(KeyEvent event) {
@@ -219,7 +220,7 @@ final class ExpandedTableViewer {
 
     private void saveCsv() {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Save expanded table");
+        chooser.setTitle(UiText.localize("Save expanded table"));
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV files", "*.csv"));
         File selected = chooser.showSaveDialog(stage);
         if (selected == null) {
@@ -228,13 +229,13 @@ final class ExpandedTableViewer {
         try {
             Files.writeString(selected.toPath(), toCsv(), StandardCharsets.UTF_8);
         } catch (IOException exception) {
-            metricsLabel.setText("Could not save table: " + exception.getMessage());
+            metricsLabel.setText(UiText.localize("Could not save table: " + exception.getMessage()));
         }
     }
 
     private void saveJson() {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Save expanded table as JSON");
+        chooser.setTitle(UiText.localize("Save expanded table as JSON"));
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON files", "*.json"));
         File selected = chooser.showSaveDialog(stage);
         if (selected == null) {
@@ -243,7 +244,7 @@ final class ExpandedTableViewer {
         try {
             Files.writeString(selected.toPath(), toJson(), StandardCharsets.UTF_8);
         } catch (IOException exception) {
-            metricsLabel.setText("Could not save table: " + exception.getMessage());
+            metricsLabel.setText(UiText.localize("Could not save table: " + exception.getMessage()));
         }
     }
 

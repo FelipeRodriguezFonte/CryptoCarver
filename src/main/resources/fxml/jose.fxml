@@ -374,13 +374,15 @@
                             </columnConstraints>
 
                             <Label text="Key Management:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label"/>
-                            <HBox spacing="10" alignment="CENTER_LEFT" GridPane.rowIndex="0" GridPane.columnIndex="1">
-                                <ComboBox fx:id="jweKeyAlgoCombo" prefWidth="150" styleClass="form-field"/>
-                                <Label fx:id="jweSecurityWarningLabel" wrapText="true" styleClass="helper-text"/>
-                                <Label text="Content:" styleClass="form-label"/>
-                                <ComboBox fx:id="jweContentAlgoCombo" prefWidth="150" styleClass="form-field"/>
-                                <CheckBox fx:id="jweCompressCheck" text="Compress (DEF)"/>
-                            </HBox>
+                            <VBox spacing="6" GridPane.rowIndex="0" GridPane.columnIndex="1">
+                                <FlowPane hgap="10" vgap="6" rowValignment="CENTER">
+                                    <ComboBox fx:id="jweKeyAlgoCombo" prefWidth="150" styleClass="form-field"/>
+                                    <Label text="Content:" styleClass="form-label"/>
+                                    <ComboBox fx:id="jweContentAlgoCombo" prefWidth="150" styleClass="form-field"/>
+                                    <CheckBox fx:id="jweCompressCheck" text="Compress (DEF)"/>
+                                </FlowPane>
+                                <Label fx:id="jweSecurityWarningLabel" wrapText="true" minHeight="-Infinity" styleClass="helper-text"/>
+                            </VBox>
 
                             <Label text="Secret Format:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label"/>
                             <HBox spacing="10" alignment="CENTER_LEFT" GridPane.rowIndex="1" GridPane.columnIndex="1">

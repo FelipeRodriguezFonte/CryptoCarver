@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.crypto.*;
 import com.cryptocarver.crypto.hsm.KeyMaterial;
 import com.cryptocarver.model.AppSettings;
@@ -115,8 +116,8 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
 
         // Show metadata dialog
         javafx.scene.control.Dialog<javafx.scene.control.ButtonType> dialog = new javafx.scene.control.Dialog<>();
-        dialog.setTitle("Save Generated Key to Key Lab");
-        dialog.setHeaderText("Specify key metadata for Simulated HSM / Key Lab");
+        dialog.setTitle(UiText.localize("Save Generated Key to Key Lab"));
+        dialog.setHeaderText(UiText.localize("Specify key metadata for Simulated HSM / Key Lab"));
 
         javafx.scene.control.ButtonType saveButtonType = new javafx.scene.control.ButtonType("Save to Key Lab", javafx.scene.control.ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(saveButtonType, javafx.scene.control.ButtonType.CANCEL);
@@ -135,7 +136,7 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
 
         javafx.scene.control.Label nameLabel = new javafx.scene.control.Label("Name (1-100 chars):");
         javafx.scene.control.TextField nameField = new javafx.scene.control.TextField("Generated " + algoName + " Key");
-        nameField.setPromptText("Enter key name...");
+        nameField.setPromptText(UiText.localize("Enter key name..."));
         grid.add(nameLabel, 0, 1);
         grid.add(nameField, 1, 1);
 
@@ -254,6 +255,7 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
         if (view().keyLabStatusFilterCombo() != null) {
             view().keyLabStatusFilterCombo().getItems().setAll("Active Only", "Archived Only", "All Keys");
             view().keyLabStatusFilterCombo().setValue("Active Only");
+            LocalizedChoices.install(view().keyLabStatusFilterCombo());
             view().keyLabStatusFilterCombo().setOnAction(e -> refreshKeyLabTable());
         }
 
@@ -272,11 +274,11 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
         }
 
         if (view().keyLabTable() != null) {
-            TableColumn<KeyMaterial, String> nameCol = new TableColumn<>("Name");
+            TableColumn<KeyMaterial, String> nameCol = new TableColumn<>(UiText.localize("Name"));
             nameCol.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getName()));
             nameCol.setPrefWidth(120);
 
-            TableColumn<KeyMaterial, String> algoCol = new TableColumn<>("Algorithm");
+            TableColumn<KeyMaterial, String> algoCol = new TableColumn<>(UiText.localize("Algorithm"));
             algoCol.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getAlgorithm()));
             algoCol.setPrefWidth(80);
 
@@ -288,11 +290,11 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
             kcvCol.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getKcv()));
             kcvCol.setPrefWidth(60);
 
-            TableColumn<KeyMaterial, String> originCol = new TableColumn<>("Origin");
+            TableColumn<KeyMaterial, String> originCol = new TableColumn<>(UiText.localize("Origin"));
             originCol.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getOrigin()));
             originCol.setPrefWidth(80);
 
-            TableColumn<KeyMaterial, String> statusCol = new TableColumn<>("Status");
+            TableColumn<KeyMaterial, String> statusCol = new TableColumn<>(UiText.localize("Status"));
             statusCol.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getStatus()));
             statusCol.setPrefWidth(70);
 
@@ -336,9 +338,9 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
             view().keyLabImportBytesField().setDisable(!isFullLab);
             if (!isFullLab) {
                 view().keyLabImportBytesField().setText("");
-                view().keyLabImportBytesField().setPromptText("Importing secret key material requires FULL_LAB");
+                view().keyLabImportBytesField().setPromptText(UiText.localize("Importing secret key material requires FULL_LAB"));
             } else {
-                view().keyLabImportBytesField().setPromptText("Or paste raw key bytes in hex...");
+                view().keyLabImportBytesField().setPromptText(UiText.localize("Or paste raw key bytes in hex..."));
             }
         }
         if (view().keyLabImportBtn() != null) {
@@ -401,7 +403,7 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
         view().keyLabDetailIdField().setText(km.getId());
         view().keyLabDetailNameField().setText(km.getName());
         view().keyLabDetailAlgoLabel().setText(km.getAlgorithm());
-        view().keyLabDetailBitsLabel().setText(km.getSize() + " bits");
+        view().keyLabDetailBitsLabel().setText(UiText.localize(km.getSize() + " bits"));
         setKeyLabUsageControls(km);
         view().keyLabDetailExportabilityLabel().setText(km.getExportability().name());
         view().keyLabDetailKcvLabel().setText(km.getKcv());
@@ -411,7 +413,7 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
         java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         view().keyLabDetailCreatedLabel().setText(sdf.format(new java.util.Date(km.getCreated())));
         view().keyLabDetailModifiedLabel().setText(sdf.format(new java.util.Date(km.getModified())));
-        view().keyLabDetailStatusLabel().setText(km.getStatus() + (km.hasKeyMaterial() ? "" : " (Metadata-only)"));
+        view().keyLabDetailStatusLabel().setText(UiText.localize(km.getStatus() + (km.hasKeyMaterial() ? "" : " (Metadata-only)")));
 
         boolean isFullLab = AppSettings.isFullLab();
         boolean isExportable = km.getExportability() == com.cryptocarver.crypto.hsm.KeyExportability.EXPORTABLE;
@@ -420,9 +422,9 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
         view().keyLabDetailValueField().setText("************************");
 
         if ("ARCHIVED".equalsIgnoreCase(km.getStatus())) {
-            view().keyLabArchiveBtn().setText("Restore");
+            view().keyLabArchiveBtn().setText(UiText.localize("Restore"));
         } else {
-            view().keyLabArchiveBtn().setText("Archive");
+            view().keyLabArchiveBtn().setText(UiText.localize("Archive"));
         }
         updateKeyLabUseActions(km);
     }
@@ -474,19 +476,19 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
     void clearKeyLabDetails() {
         view().keyLabDetailIdField().clear();
         view().keyLabDetailNameField().clear();
-        view().keyLabDetailAlgoLabel().setText("N/A");
-        view().keyLabDetailBitsLabel().setText("N/A");
+        view().keyLabDetailAlgoLabel().setText(UiText.localize("N/A"));
+        view().keyLabDetailBitsLabel().setText(UiText.localize("N/A"));
         setKeyLabUsageControls(null);
-        view().keyLabDetailExportabilityLabel().setText("N/A");
-        view().keyLabDetailKcvLabel().setText("N/A");
-        view().keyLabDetailFingerprintLabel().setText("N/A");
-        view().keyLabDetailOriginLabel().setText("N/A");
-        view().keyLabDetailCreatedLabel().setText("N/A");
-        view().keyLabDetailModifiedLabel().setText("N/A");
-        view().keyLabDetailStatusLabel().setText("N/A");
+        view().keyLabDetailExportabilityLabel().setText(UiText.localize("N/A"));
+        view().keyLabDetailKcvLabel().setText(UiText.localize("N/A"));
+        view().keyLabDetailFingerprintLabel().setText(UiText.localize("N/A"));
+        view().keyLabDetailOriginLabel().setText(UiText.localize("N/A"));
+        view().keyLabDetailCreatedLabel().setText(UiText.localize("N/A"));
+        view().keyLabDetailModifiedLabel().setText(UiText.localize("N/A"));
+        view().keyLabDetailStatusLabel().setText(UiText.localize("N/A"));
         view().keyLabDetailValueField().clear();
         view().keyLabRevealBtn().setDisable(true);
-        view().keyLabArchiveBtn().setText("Archive");
+        view().keyLabArchiveBtn().setText(UiText.localize("Archive"));
         updateKeyLabUseActions(null);
     }
 
@@ -768,7 +770,7 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
 
     void handleImportKeyLabMetadata() {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Import Key Lab Metadata Manifest");
+        chooser.setTitle(UiText.localize("Import Key Lab Metadata Manifest"));
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON Files", "*.json"));
         java.io.File file = chooser.showOpenDialog(view().keyLabTable().getScene().getWindow());
         if (file != null) {
@@ -787,7 +789,7 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
 
     void handleExportKeyLabMetadata() {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Export Key Lab Metadata Manifest (No Secrets)");
+        chooser.setTitle(UiText.localize("Export Key Lab Metadata Manifest (No Secrets)"));
         chooser.setInitialFileName("key-lab-metadata.json");
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON Files", "*.json"));
         java.io.File file = chooser.showSaveDialog(view().keyLabTable().getScene().getWindow());

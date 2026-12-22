@@ -55,7 +55,7 @@ class IcsfInventoryDiffRendererTest {
         String spanish = IcsfInventoryDiffRenderer.renderText(diff(), new Locale("es"),
                 ExportProfile.SHAREABLE_SUMMARY);
         assertTrue(spanish.contains("Perfil: Resumen para compartir"), spanish);
-        assertTrue(flat(spanish).contains("no prueba que el cambio sea legitimo"), spanish);
+        assertTrue(flat(spanish).contains("no prueba que el cambio sea legítimo"), spanish);
     }
 
     @Test

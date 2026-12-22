@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.crypto.*;
 import com.cryptocarver.model.OperationResult;
 import com.cryptocarver.model.AppSettings;
@@ -290,7 +291,7 @@ final class CmsCoordinator extends KeysCoordinatorSupport {
             }
 
             FileChooser chooser = new FileChooser();
-            chooser.setTitle("Select CAdES-LT Evidence (CRL required; certificates optional)");
+            chooser.setTitle(UiText.localize("Select CAdES-LT Evidence (CRL required; certificates optional)"));
             chooser.getExtensionFilters().addAll(
                     new FileChooser.ExtensionFilter("CRL or certificate evidence", "*.crl", "*.cer", "*.crt", "*.der", "*.pem"),
                     new FileChooser.ExtensionFilter("All files", "*.*"));

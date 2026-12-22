@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.crypto.PaymentProfileVerifier;
 import com.cryptocarver.model.payments.PaymentProfile;
 import com.cryptocarver.model.payments.PaymentProfileManager;
@@ -116,7 +117,7 @@ public final class LaboratoryMenuCoordinator {
 
     private void verifyProfile(PaymentProfile profile) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Laboratory Verification");
+        alert.setTitle(UiText.localize("Laboratory Verification"));
         alert.setHeaderText(profile.getName());
         com.cryptocarver.crypto.VerificationResult result = PaymentProfileVerifier.verify(profile);
         StringBuilder content = new StringBuilder();
