@@ -112,6 +112,9 @@
 
 ### Corregido
 
+- **Relleno del PIN block ISO formato 3.** Ahora es aleatorio de verdad y solo usa los dígitos
+  de A a F, como pide ISO 9564-1; antes salía del reloj y podía llevar cifras. Los bloques
+  anteriores se siguen leyendo.
 - **El nodo Firmar del Process Designer usa el algoritmo elegido** cuando la clave llega
   del flujo; antes firmaba siempre con RSA y SHA-256.
 
