@@ -43,7 +43,9 @@ public class MaterialFieldBadge extends Label {
     private Set<Integer> acceptedByteLengths;
     private final Consumer<Locale> localeListener = locale -> {
         try {
-            Platform.runLater(this::leaveOrEnterField);
+            // At once when possible: a waiting task would hold the window even after it is closed.
+            if (Platform.isFxApplicationThread()) leaveOrEnterField();
+            else Platform.runLater(this::leaveOrEnterField);
         } catch (IllegalStateException noToolkit) {
             // Nothing is on screen; the next change of the field writes it in the new language.
         }

@@ -338,6 +338,7 @@ class CipherModuleContextualHelpUITest {
                         Object compact = field(shell, "contextualHelpWindowCoordinator");
                         assertEquals(width < 1100, compact instanceof ContextualHelpWindowCoordinator window && window.isShowing());
                         shell.shutdown(); stage.close(); stage = null;
+                        UiTestLifecycleExtension.runPending();
                     }
                 }
             } catch (Throwable failure) { throw new RuntimeException(failure); }

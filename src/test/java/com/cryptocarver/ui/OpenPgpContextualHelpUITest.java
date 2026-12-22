@@ -150,6 +150,7 @@ class OpenPgpContextualHelpUITest {
                         buttons.forEach(ContextualHelpTestSupport::shiftF1);
                         assertEquals(afterRouteChange, state.current(), "route change makes OpenPGP help controls inert");
                         shell.shutdown(); stage.close(); stage = null;
+                        UiTestLifecycleExtension.runPending();
                     }
                 }
             } catch (Throwable failure) { throw new RuntimeException(failure); }

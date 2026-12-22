@@ -256,6 +256,7 @@ class ContextualHelpRegressionUITest {
                         assertEquals(13, ((HelpContextAdapter) field(shell, "cipherHelpContextAdapter")).bindingCount());
                         helpMode.setSelected(false); shell.handleToggleContextualHelpMode();
                         shell.shutdown(); owner.close(); owner.setScene(null);
+                        UiTestLifecycleExtension.runPending();
                     }
                 }
             } catch (Exception error) { throw new AssertionError(error); }
@@ -323,6 +324,7 @@ class ContextualHelpRegressionUITest {
                         inputFormat.setValue("Base64"); ContextualHelpTestSupport.shiftF1(field(shell, "inputFormatCombo"));
                         assertContainsText(currentHelp(shell), I18nService.getInstance().text("help.format.option.base64.input"));
                         shell.shutdown(); owner.close(); owner.setScene(null);
+                        UiTestLifecycleExtension.runPending();
                     }
                 }
             } catch (Exception error) { throw new AssertionError(error); }
@@ -376,6 +378,7 @@ class ContextualHelpRegressionUITest {
                     generic.handleDecodeBase64Url();
                     assertEquals("", output.getText(), language + " / strict codec action rejects whitespace");
                     shell.shutdown(); owner.close(); owner.setScene(null);
+                    UiTestLifecycleExtension.runPending();
                 }
             } catch (Exception error) { throw new AssertionError(error); }
         });
@@ -740,6 +743,7 @@ class ContextualHelpRegressionUITest {
                     assertEquals("000102030405060708090A0B0C0D0E0F", key.getText());
                     assertEquals("PRESERVED_OUTPUT_SENTINEL", output.getText());
                     shell.shutdown(); owner.close(); owner.setScene(null);
+                    UiTestLifecycleExtension.runPending();
                 }
               }
             } catch (Exception error) { throw new AssertionError(error); }
@@ -806,6 +810,7 @@ class ContextualHelpRegressionUITest {
                 assertEquals("READINESS_HELP_FIXTURE", ((TextArea) field(cipher, "cipherInputArea")).getText());
                 assertEquals("OUTPUT_MUST_NOT_CHANGE", ((TextArea) field(cipher, "cipherOutputArea")).getText());
                 shell.shutdown(); owner.close(); owner.setScene(null);
+                UiTestLifecycleExtension.runPending();
               }
             } catch (Exception error) { throw new AssertionError(error); }
         });
@@ -873,6 +878,7 @@ class ContextualHelpRegressionUITest {
                 assertEquals("DIGEST_HELP_FIXTURE", hashInput.getText());
                 assertTrue(report.isExecutable(), "Opening help must preserve executability");
                 shell.shutdown(); owner.close(); owner.setScene(null);
+                UiTestLifecycleExtension.runPending();
               }
             } catch (Exception error) { throw new AssertionError(error); }
         });

@@ -243,6 +243,7 @@ class PinBlockContextualHelpUITest {
                             assertEquals("encrypt_key", state.current().fieldId(), "Compact close/reopen must preserve the C081 field");
                         }
                         mode.setSelected(false); shell.handleToggleContextualHelpMode(); shell.shutdown(); stage.close(); stage.setScene(null);
+                        UiTestLifecycleExtension.runPending();
                     }
                 }
             } catch (Exception error) { throw new AssertionError(error); }
