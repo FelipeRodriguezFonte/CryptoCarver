@@ -46,8 +46,8 @@ public final class EmvTlv {
             case "5A" -> "PAN: " + bcd(value).replaceAll("F$", "");
             case "5F24" -> bcdDate("expiry", value);
             case "9A" -> bcdDate("date", value);
-            case "5F2A" -> "currency: " + currencyName(Integer.parseInt(value, 16)) + " (" + Integer.parseInt(value, 16) + ")";
-            case "9F1A" -> "country: " + countryName(Integer.parseInt(value, 16)) + " (" + Integer.parseInt(value, 16) + ")";
+            case "5F2A" -> numericCode("currency", value, EmvTlv::currencyName);
+            case "9F1A" -> numericCode("country", value, EmvTlv::countryName);
             case "9F36" -> "counter: " + Integer.parseInt(value, 16);
             case "50" -> "label: " + new String(hexToBytes(value), java.nio.charset.StandardCharsets.US_ASCII);
             case "57" -> "track 2: " + bcd(value).replace('D', '=');
@@ -96,6 +96,12 @@ public final class EmvTlv {
     private static void appendSummary(StringBuilder out, String label, String value) { if (value != null && !value.isBlank()) out.append(label).append(": ").append(value).append("\n"); }
     private static void flatten(List<Item> items, List<Item> output) { for (Item item : items) { output.add(item); flatten(item.children(), output); } }
     private static String bcdDate(String label, String value) { String bcd = bcd(value); return bcd.length() == 6 && !bcd.startsWith("(") ? label + ": 20" + bcd.substring(0, 2) + "-" + bcd.substring(2, 4) + "-" + bcd.substring(4, 6) : label + ": invalid BCD date"; }
+    /** ISO 4217 and ISO 3166 numeric codes travel as BCD (format n 3), so 0978 reads 978, not 0x0978. */
+    private static String numericCode(String label, String value, java.util.function.IntFunction<String> name) {
+        if (!value.matches("[0-9]{4}")) return label + ": invalid BCD code";
+        int code = Integer.parseInt(value, 10);
+        return label + ": " + name.apply(code) + " (" + String.format(java.util.Locale.ROOT, "%03d", code) + ")";
+    }
     private static String currencyName(int code) { return switch (code) { case 978 -> "EUR"; case 840 -> "USD"; case 826 -> "GBP"; case 392 -> "JPY"; default -> "ISO 4217 numeric"; }; }
     private static String countryName(int code) { return switch (code) { case 724 -> "Spain"; case 250 -> "France"; case 276 -> "Germany"; case 380 -> "Italy"; case 826 -> "United Kingdom"; case 840 -> "United States"; default -> "ISO 3166 numeric"; }; }
     private static String transactionType(String value) { return switch (value == null ? "" : value.toUpperCase(java.util.Locale.ROOT)) { case "00" -> "purchase"; case "01" -> "cash advance"; case "09" -> "purchase with cashback"; case "20" -> "return/refund"; default -> "EMV code " + value; }; }

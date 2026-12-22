@@ -49,6 +49,18 @@ Para inventariar objetos: `pkcs11-tool --module /opt/homebrew/opt/softhsm/lib/so
 | `CKA_EXTRACTABLE = false` | Mantener la clave dentro del token | Exportar la privada o envolverla para extraerla. |
 | `CKA_ID` | Vincular pública, privada y certificado | Depender solo de un alias que pueda cambiar. |
 
+### Asociar un certificado a la clave
+
+CryptoCarver usa el proveedor `SunPKCS11` de Java, que solo muestra una clave privada si el token contiene un certificado con el mismo `CKA_ID`. Con el par recién generado, el inventario indicaría 0 objetos. Certifica la clave pública con una CA de laboratorio; hace falta OpenSSL 3:
+
+1. Extrae la pública: `pkcs11-tool --module /opt/homebrew/opt/softhsm/lib/softhsm/libsofthsm2.so --slot-index 0 --login --pin 123456 --read-object --type pubkey --id 02 -o pub.der`
+2. Pásala a PEM: `openssl pkey -pubin -inform DER -in pub.der -out pub.pem`
+3. Crea la CA: `openssl req -x509 -newkey rsa:2048 -nodes -keyout ca.key -out ca.pem -days 365 -subj "/CN=CA Laboratorio HSM/C=ES"`
+4. Emite el certificado: `openssl x509 -new -CA ca.pem -CAkey ca.key -force_pubkey pub.pem -subj "/CN=Firma en HSM/C=ES" -days 365 -outform DER -out cert.der`
+5. Guárdalo con el mismo identificador: `pkcs11-tool --module /opt/homebrew/opt/softhsm/lib/softhsm/libsofthsm2.so --slot-index 0 --login --pin 123456 --write-object cert.der --type cert --id 02 --label cc-app-signing`
+
+La privada no sale del token en ningún paso: la CA solo firma la clave pública.
+
 ## Caso 3. Conectar e inventariar desde CryptoCarver
 
 1. Abre **Claves → PKCS#11 Token**.
@@ -97,7 +109,7 @@ CMS detached exige guardar exactamente el contenido original, porque no queda em
 | `Connect & Inspect` falla al cargar la biblioteca | Ruta, arquitectura o dependencias incorrectas | Usa la ruta absoluta de la biblioteca del sistema actual. |
 | Token equivocado | Se usó ID numérico en lugar del índice de lista | Confirma etiqueta y usa `slotListIndex`. |
 | Login fallido | PIN de usuario incorrecto o token bloqueado | Verifica estado del token; no pruebes PINes de producción. |
-| No aparece el alias | `CKA_ID`, etiqueta, clase u objetos de otro slot | Inventaría con `pkcs11-tool` y compara identificadores. |
+| No aparece el alias | Certificado con el mismo `CKA_ID`, etiqueta, clase u objetos de otro slot | Inventaría con `pkcs11-tool` y compara identificadores. |
 | La firma falla | Falta `CKA_SIGN` o mecanismo compatible | Revisa atributos y mecanismo, no exportes la clave. |
 | Wrap rechazado | Clave objetivo no extraíble | Es la política correcta; crea un flujo de transporte aprobado. |
 

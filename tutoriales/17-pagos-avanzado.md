@@ -165,11 +165,14 @@ CryptoCarver obtiene la clave maestra de tarjeta
 Después abre **ARQC Generation** y usa la clave de sesión anterior. Para evitar
 ambigüedad de campos individuales, pega como **Terminal Data (Raw)**:
 
-`000000001000000000000000097800000000000009781911220012345678`
+`0000000010000000000000000724000000000009781911220012345678`
+
+Son 29 bytes, en este orden: importe (6), otro importe (6), país `0724` (2),
+TVR (5), moneda `0978` (2), fecha (3), tipo (1) y número impredecible (4).
 
 Con padding **Method 1 (ISO 9797-1)**, la salida es:
 
-`ARQC = 0F3432AE696C3331`
+`ARQC = 886200CFB7976AB4`
 
 ![ARQC calculado a partir de los bytes de transacción](imagenes/cryptocarver-17-emv-arqc.jpeg)
 

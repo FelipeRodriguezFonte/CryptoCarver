@@ -168,7 +168,7 @@ Selecciona **dCVV (Dynamic)** e introduce `ATC/Tracker = 001`. En este perfil, e
 
 ![Entrada dCVV](imagenes/cryptocarver-11-caso12-dcvv-entrada.jpeg)
 
-El resultado para el vector es `dCVV = 991`. Repite la operación con ATC `002`: debe producir otro valor. El cambio es esperado y permite evitar que un valor dinámico se comporte como un CVV estático.
+El resultado para el vector es `dCVV = 232`. Repite la operación con ATC `002`: el valor cambia a `241`. El cambio es esperado y permite evitar que un valor dinámico se comporte como un CVV estático.
 
 ![Salida dCVV](imagenes/cryptocarver-11-caso12-dcvv-salida.jpeg)
 

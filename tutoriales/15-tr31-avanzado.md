@@ -35,7 +35,7 @@ La especificación completa de ANSI X9.143 es de acceso comercial. Este tutorial
 | Cabecera | Atributos legibles que describen y limitan la clave | `D0112D0AB00E0000` |
 | Carga confidencial | Clave, longitud y relleno cifrados | Segmento hexadecimal posterior a la cabecera |
 | Autenticador | Detecta cambios en cabecera y carga protegida | MAC final de 16 caracteres en esta implementación |
-| Bloques opcionales | Metadatos adicionales autenticados | `KS02ABCD` en el laboratorio |
+| Bloques opcionales | Metadatos adicionales autenticados | `KS08ABCD` en el laboratorio |
 
 La cabecera viaja en claro. Eso permite enrutar y prevalidar el bloque sin conocer la KBPK, pero también revela metadatos como el propósito de la clave. Su integridad queda vinculada al bloque: cambiar `D0` por `P0`, `E` por `N` o cualquier dato opcional debe invalidar la autenticación.
 
@@ -288,25 +288,25 @@ CryptoCarver acepta una representación compacta:
 
 | Campo | Ejemplo | Interpretación en CryptoCarver |
 |---|---|---|
-| `NN` | `01` | Un bloque opcional, expresado en hexadecimal |
+| `NN` | `01` | Un bloque opcional, en dos dígitos decimales |
 | `RR` | `00` | Campo reservado |
 | `ID` | `KS` | Identificador del bloque |
-| `LL` | `02` | Dos bytes de datos, expresados en hexadecimal |
-| `DATA` | `ABCD` | Dos bytes de contenido |
+| `LL` | `08` | Longitud total del bloque en caracteres, en hexadecimal; incluye `ID` y `LL` |
+| `DATA` | `ABCD` | Cuatro caracteres de contenido |
 
-Introduce `0100KS02ABCD` en **Optional blocks** manteniendo el perfil D anterior. La aplicación genera:
+Introduce `0100KS08ABCD` en **Optional blocks** manteniendo el perfil D anterior. La aplicación genera:
 
-`D0120D0AB00E0100KS02ABCD12F3C225EB91C0944F357C8A8188EAE05E012331569EB07FAC34DE19FE36BA89231A3C90A5ED04D784118FB3E2B499A5`
+`D0120D0AB00E0100KS08ABCDE77478AA8877805A9CCED2AFD1E9E9CEB5A2D9A14C851ECF9E995CB85B29F511F08B43EE00E0CA2F1DBC1F0B8206371C`
 
 ![Bloque TR-31 versión D con un bloque opcional KS](imagenes/cryptocarver-15-tr31-bloque-opcional.jpeg)
 
 La cabecera autenticada pasa de `D0112D0AB00E0000` a:
 
-`D0120D0AB00E0100KS02ABCD`
+`D0120D0AB00E0100KS08ABCD`
 
 Cambian la longitud total, el contador de opcionales, la carga cifrada y el MAC. Aunque la clave y la KBPK son las mismas, el resultado no puede conservar el autenticador anterior porque los metadatos forman parte del contenido protegido.
 
-> `KS02ABCD` es un valor sintáctico de laboratorio. Acuerda el identificador, el contenido, la codificación y la semántica con el receptor. Los bloques opcionales se transmiten en claro y están autenticados, pero no necesariamente son secretos ni universalmente admitidos.
+> `KS08ABCD` es un valor sintáctico de laboratorio: un `KS` real lleva un KSN, y por eso **Parse Header** muestra un aviso sobre su contenido. Acuerda el identificador, el contenido, la codificación y la semántica con el receptor. Los bloques opcionales se transmiten en claro y están autenticados, pero no necesariamente son secretos ni universalmente admitidos.
 
 ## Laboratorio 4: Alteración y fallo cerrado
 
