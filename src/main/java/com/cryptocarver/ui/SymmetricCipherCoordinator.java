@@ -82,7 +82,18 @@ final class SymmetricCipherCoordinator {
     // Last AEAD encryption components, kept separately from the rendered result.
     private String lastAeadCiphertext;
     private String lastAeadTag;
+    private CipherResult lastResult;
     private final java.util.Set<String> usedAeadNonces = new java.util.HashSet<>();
+
+    CipherResult lastResult() {
+        return lastResult;
+    }
+
+    /** A failed operation must not leave the previous result on screen as if it were its own. */
+    private void clearPreviousResult() {
+        lastResult = null;
+        cipherOutputArea.clear();
+    }
 
     private String getHsmKeyId() {
         if (symKeySourceCombo != null && "Simulated HSM".equals(symKeySourceCombo.getValue())) {
@@ -116,6 +127,7 @@ final class SymmetricCipherCoordinator {
         if (reporter() != null && !reporter().checkPreflightReadiness("Symmetric Cipher", true)) {
             return;
         }
+        clearPreviousResult();
         try {
             // Get inputs
             byte[] plaintext = getInputDataAsBytes();
@@ -237,6 +249,7 @@ final class SymmetricCipherCoordinator {
         if (reporter() != null && !reporter().checkPreflightReadiness("Symmetric Cipher", false)) {
             return;
         }
+        clearPreviousResult();
         try {
             // Get inputs
             byte[] ciphertext = getInputDataAsBytes();
@@ -406,6 +419,7 @@ final class SymmetricCipherCoordinator {
             format = "Hexadecimal";
 
         cipherOutputArea.setText(formatOutputData(data, format));
+        lastResult = new CipherResult(data, null, format, cipherOutputArea.getText());
     }
 
     static String formatOutputData(byte[] data, String format) {
@@ -504,6 +518,7 @@ final class SymmetricCipherCoordinator {
             output.append("ℹ️  The TAG provides authentication - it must match exactly.");
 
             cipherOutputArea.setText(output.toString());
+            lastResult = new CipherResult(ciphertext, tag, format, cipherOutputArea.getText());
             return output.toString();
 
         } else {
@@ -541,6 +556,7 @@ final class SymmetricCipherCoordinator {
             output.append("✅ TAG VERIFIED - Integrity Confirmed\n");
 
             cipherOutputArea.setText(output.toString());
+            lastResult = new CipherResult(data, null, format, cipherOutputArea.getText());
             return output.toString();
         }
     }

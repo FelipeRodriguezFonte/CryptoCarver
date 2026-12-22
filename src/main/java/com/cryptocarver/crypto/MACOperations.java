@@ -501,9 +501,10 @@ public class MACOperations {
         int keyBits = key.length * 8;
 
         if (algorithm.startsWith("HMAC-")) {
-            // HMAC accepts any key size, but recommend at least hash size
-            if (keyBits < 128) {
-                throw new IllegalArgumentException("HMAC key should be at least 128 bits (16 bytes)");
+            // RFC 2104 allows any key length, and published vectors use short ones (RFC 4231
+            // test case 2 uses "Jefe"). Only an empty key is refused.
+            if (key.length == 0) {
+                throw new IllegalArgumentException("HMAC key must not be empty");
             }
         } else if (algorithm.contains("AES")) {
             if (keyBits != 128 && keyBits != 192 && keyBits != 256) {

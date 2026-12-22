@@ -94,7 +94,7 @@ class GenericConversionCharacterizationUITest {
             panel.invoke("handleResetHashDefaults");
             transcript.add(panel.step("reset algorithm " + panel.combo("hashAlgorithmCombo").getValue(), null));
         });
-        assertEquals("80a0cba713caef534744540b8cc186e3577a37ac27d1f7a2d65a1209bb96fd31", digest(transcript), String.join("\n", transcript));
+        assertEquals("e7938c3a0cbd22184ff1d490fab40167c8ea6b22f2e3188d2ed76e77d4bf3f4b", digest(transcript), String.join("\n", transcript));
     }
 
     @Test

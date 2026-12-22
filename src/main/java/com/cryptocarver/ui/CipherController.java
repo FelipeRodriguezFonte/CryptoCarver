@@ -601,7 +601,18 @@ public class CipherController implements AutoCloseable {
 
     @FXML
     private void handleUseCipherResultAsInput() {
-        cipherInputArea.setText(cipherOutputArea.getText());
+        String shown = cipherOutputArea.getText();
+        if (shown == null || shown.isEmpty()) return;
+        CipherResult result = java.util.stream.Stream.of(symmetric().lastResult(), rsa().lastResult())
+                .filter(candidate -> candidate != null && candidate.isShownIn(shown)).findFirst().orElse(null);
+        if (result == null || cipherInputFormatCombo == null) {
+            cipherInputArea.setText(shown);
+        } else {
+            CipherResult.Input next = result.asInput(cipherInputFormatCombo.getItems());
+            cipherInputFormatCombo.setValue(next.format());
+            cipherInputArea.setText(next.text());
+            if (result.tag() != null) gcmTagField.setText(DataConverter.bytesToHex(result.tag()));
+        }
         if (statusReporter instanceof ModernMainController modern) modern.revealCipherEditor(cipherInputArea);
     }
 

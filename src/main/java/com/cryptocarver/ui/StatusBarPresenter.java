@@ -29,8 +29,16 @@ final class StatusBarPresenter {
     }
 
     void showStatus(String message) {
+        show(message, isError(message));
+    }
+
+    /** For a message already known to be an error, whatever its wording or language. */
+    void showError(String message) {
+        show(InlineErrorPresenter.safeAccessibleText(message), true);
+    }
+
+    private void show(String message, boolean error) {
         if (messageLabel == null) return;
-        boolean error = isError(message);
         String icon = error ? "×" : "✓";
         String safeMessage = message == null || message.isBlank() ? i18n.text("status.ready") : message;
         String time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)

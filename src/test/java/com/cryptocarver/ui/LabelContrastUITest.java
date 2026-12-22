@@ -151,6 +151,49 @@ class LabelContrastUITest {
         assertTrue(findings.isEmpty(), "Module tab captions below 4.5:1: " + findings);
     }
 
+    @Test void dropdownsTablesAndPromptsHaveContrastInBothThemes() throws Exception {
+        fx(() -> {
+            javafx.scene.control.ComboBox<String> combo = new javafx.scene.control.ComboBox<>();
+            combo.getItems().add("AES-256");
+            combo.setValue("AES-256");
+            javafx.scene.control.TableView<String> table = new javafx.scene.control.TableView<>();
+            javafx.scene.control.TableColumn<String, String> column = new javafx.scene.control.TableColumn<>("Name");
+            column.setCellValueFactory(row -> new javafx.beans.property.SimpleStringProperty(row.getValue()));
+            table.getColumns().add(column);
+            table.getItems().addAll("first", "second");
+            javafx.scene.control.TextField prompt = new javafx.scene.control.TextField();
+            prompt.setPromptText("Hex key");
+            Parent root = new javafx.scene.layout.VBox(new Label("focus"), combo, prompt, table);
+            Scene scene = new Scene(root, 600, 400);
+            Stage stage = new Stage();
+            stage.setScene(scene);
+            try {
+                stage.show();
+                for (String theme : List.of("theme-light.css", "theme-dark.css")) {
+                    useTheme(scene, theme);
+                    table.getSelectionModel().select(0);
+                    root.applyCss(); root.layout();
+                    boolean dark = theme.contains("dark");
+                    if (dark) assertTrue(luminance(effectiveBackground(table)) < .2, "White table in the dark theme");
+                    int cells = 0;
+                    for (Node node : descendants(root)) {
+                        if (!(node instanceof javafx.scene.control.IndexedCell<?> cell)
+                                || cell.getText() == null || cell.getText().isBlank()) continue;
+                        cells++;
+                        double ratio = contrast((Color) cell.getTextFill(), effectiveBackground(cell));
+                        assertTrue(ratio >= 4.5, theme + " '" + cell.getText() + "' contrast " + ratio);
+                    }
+                    assertTrue(cells >= 3, "The dropdown value and both rows must be measured, got " + cells);
+                    if (!dark) continue; // The light prompt is the JavaFX default, unchanged here.
+                    Node text = descendants(prompt).stream().filter(node -> node instanceof javafx.scene.text.Text t
+                            && "Hex key".equals(t.getText())).findFirst().orElseThrow();
+                    double ratio = contrast((Color) ((javafx.scene.text.Text) text).getFill(), effectiveBackground(prompt));
+                    assertTrue(ratio >= 4.5, theme + " prompt contrast " + ratio);
+                }
+            } finally { stage.close(); }
+        });
+    }
+
     private static void visitTabs(Node node, Consumer<TabPane> visit) {
         if (node instanceof TabPane tabs) {
             visit.accept(tabs);

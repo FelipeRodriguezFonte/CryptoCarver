@@ -49,6 +49,7 @@ public final class PaletteCommandCatalog {
                 continue;
             }
             List<String> keywords = new ArrayList<>(descriptor.getAliases());
+            keywords.addAll(OperationSearchTerms.forOperation(descriptor.getId()));
             keywords.add(descriptor.getCategory());
             keywords.add(descriptor.getNavigationPath());
             commands.add(command("nav_" + descriptor.getId(), descriptor.getTitle(),
@@ -121,14 +122,24 @@ public final class PaletteCommandCatalog {
     private static void addMacCommands(List<CommandItem> commands, I18nService i18n, Actions actions) {
         String navigation = i18n.text("command.category.navigation", i18n.text("nav.authentication"));
         commands.add(command("nav_auth_hmac", i18n.text("command.hmac.title"), navigation,
-                i18n.text("command.hmac.description"), Arrays.asList("HMAC", "Message Authentication Codes", "MAC"),
+                i18n.text("command.hmac.description"), macKeywords("HMAC"),
                 null, () -> true, () -> actions.navigateToModule("MAC")));
         commands.add(command("nav_auth_cmac", i18n.text("command.cmac.title"), navigation,
-                i18n.text("command.cmac.description"), Arrays.asList("CMAC", "Message Authentication Codes", "MAC"),
+                i18n.text("command.cmac.description"), macKeywords("CMAC"),
                 null, () -> true, () -> actions.navigateToModule("MAC")));
         commands.add(command("nav_auth_retail_mac", i18n.text("command.retailMac.title"),
                 i18n.text("command.category.navigation", i18n.text("nav.payments")),
                 i18n.text("command.retailMac.description"), Arrays.asList("Retail MAC", "MAC", "EMV", "ISO 9797-1"),
                 null, () -> true, () -> actions.navigateToModule("EMV Operations")));
+    }
+
+    private static List<String> macKeywords(String name) {
+        List<String> keywords = new ArrayList<>(List.of(name, "Message Authentication Codes", "MAC"));
+        // The two commands open the same screen, but each one answers only to its own algorithm.
+        OperationSearchTerms.forOperation("op_auth_mac").stream()
+                .filter(term -> !term.contains("MAC") || term.startsWith(name))
+                .filter(term -> !term.startsWith("RFC") || "HMAC".equals(name))
+                .forEach(keywords::add);
+        return keywords;
     }
 }

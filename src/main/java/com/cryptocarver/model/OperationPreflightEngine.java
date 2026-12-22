@@ -210,8 +210,9 @@ public final class OperationPreflightEngine {
     public static PreflightReport checkHashing(String inputData, String inputFormat, String algorithm) {
         List<PreflightCheck> checks = new ArrayList<>();
 
-        if (inputData == null || inputData.trim().isEmpty()) {
-            checks.add(new PreflightCheck("Input Payload", PreflightStatus.INCOMPLETE, "Input payload is empty. Enter text to hash.", "hashInputArea"));
+        // Nothing to hash is still a valid input: the digest of zero bytes is a reference value.
+        if (inputData == null || inputData.isEmpty()) {
+            checks.add(new PreflightCheck("Input Payload", PreflightStatus.READY, "No payload entered: the digest of zero bytes will be calculated.", "hashInputArea"));
         } else {
             checks.add(new PreflightCheck("Input Payload", PreflightStatus.READY, "Input payload present.", "hashInputArea"));
         }

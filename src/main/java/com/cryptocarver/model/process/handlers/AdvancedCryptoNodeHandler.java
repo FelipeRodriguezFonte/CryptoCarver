@@ -396,8 +396,8 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
 
     private static void validateMacKey(byte[] key, String algorithm) {
         if (key == null) throw new IllegalArgumentException("MAC key is required");
-        if (algorithm.startsWith("HMAC-") && key.length < 16) {
-            throw new IllegalArgumentException("HMAC key should be at least 128 bits (16 bytes)");
+        if (algorithm.startsWith("HMAC-") && key.length == 0) {
+            throw new IllegalArgumentException("HMAC key must not be empty");
         }
         if ("CMAC-AES".equals(algorithm) && key.length != 16 && key.length != 24 && key.length != 32) {
             throw new IllegalArgumentException("CMAC-AES requires a 16, 24, or 32-byte AES key. Actual: " + key.length);
