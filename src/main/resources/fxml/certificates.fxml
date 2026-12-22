@@ -273,7 +273,7 @@
                                         <Label text="Detached Data (for verification only):" styleClass="form-label"/>
                                         <TextArea fx:id="cmsVerifyDataArea" promptText="Enter original raw data here if verifying a detached signature..." prefHeight="50" styleClass="monospace-field"/>
 
-                                        <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
+                                        <FlowPane prefWrapLength="620" styleClass="responsive-action-bar">
                                              <CheckBox fx:id="cmsDetachedCheck" text="Detached Signature (Sign)"/>
                                              <CheckBox fx:id="cmsCadesBesCheck" text="CAdES-BES">
                                                  <tooltip><Tooltip text="Adds the ETSI CAdES-BES signingCertificateV2 signed attribute. This is not a timestamped or long-term profile."/></tooltip>

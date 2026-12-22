@@ -995,6 +995,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
             }
             cipherController.initModern(this, inputFormatCombo, outputFormatCombo,
                     () -> keysController == null ? null : keysController.getLastGeneratedKeyPair());
+            ByteFields.follow(cipherController.getInputArea(), inputFormatCombo);
         }
     }
 
@@ -1002,6 +1003,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         if (authenticationContainerController == null) authenticationContainerController = ensureModule(authenticationContainer, AuthenticationController.class);
         if (authenticationContainerController != null) {
             authenticationContainerController.init(this, inputFormatCombo, outputFormatCombo);
+            ByteFields.follow(authenticationContainerController.getInputArea(), inputFormatCombo);
         }
     }
 

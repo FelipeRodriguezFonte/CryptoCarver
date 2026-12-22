@@ -205,42 +205,23 @@ final class SymmetricFieldsPresenter {
         if (symKeyBadgeLabel != null && symKeyBadge == null) {
             symKeyBadge = new MaterialFieldBadge("Manual Key");
             symKeyBadge.attach(symmetricKeyField, "Hex");
-            mirrorMaterialBadge(symKeyBadge, symKeyBadgeLabel);
+            symKeyBadge.showIn(symKeyBadgeLabel);
         }
         if (ivBadgeLabel != null && ivBadge == null) {
             ivBadge = new MaterialFieldBadge("IV / Nonce");
             ivBadge.attach(ivField, "Hex");
-            mirrorMaterialBadge(ivBadge, ivBadgeLabel);
+            ivBadge.showIn(ivBadgeLabel);
         }
         if (gcmTagBadgeLabel != null && tagBadge == null) {
             tagBadge = new MaterialFieldBadge("AEAD Tag");
             tagBadge.attach(gcmTagField, "Hex");
-            mirrorMaterialBadge(tagBadge, gcmTagBadgeLabel);
+            tagBadge.showIn(gcmTagBadgeLabel);
         }
         if (aadBadgeLabel != null && aadBadge == null) {
             aadBadge = new MaterialFieldBadge("AAD");
             aadBadge.attach(aadField, "Hex / ASCII");
-            mirrorMaterialBadge(aadBadge, aadBadgeLabel);
+            aadBadge.showIn(aadBadgeLabel);
         }
-    }
-
-    private static void mirrorMaterialBadge(
-            MaterialFieldBadge source,
-            Label target) {
-        Runnable sync = () -> {
-            target.setText(source.getText());
-            target.getStyleClass().setAll(source.getStyleClass());
-            boolean hasUsefulStatus = source.getCurrentStatus()
-                    != MaterialFieldBadge.Status.EMPTY;
-            boolean show = hasUsefulStatus && source.isVisible() && source.isManaged();
-            target.setVisible(show);
-            target.setManaged(show);
-        };
-        source.textProperty().addListener((obs, oldVal, newVal) -> sync.run());
-        source.visibleProperty().addListener((obs, oldVal, newVal) -> sync.run());
-        source.managedProperty().addListener((obs, oldVal, newVal) -> sync.run());
-        source.getStyleClass().addListener((javafx.collections.ListChangeListener<String>) c -> sync.run());
-        sync.run();
     }
 
     private void updateMaterialBadges(String algo, String mode, boolean isStreamCipher, boolean isAEAD, boolean isXChaChaPoly, boolean isChaChaPoly, boolean isGCM, boolean isCCM) {
@@ -270,7 +251,8 @@ final class SymmetricFieldsPresenter {
                 }
             } else if (symKeyBadge != null) {
                 symKeyBadge.setPurpose("Key Lab Key");
-                symKeyBadge.updateStateIncomplete("Select HSM Key from Lab");
+                symKeyBadge.updateStateIncomplete(
+                        com.cryptocarver.service.I18nService.getInstance().text("bytes.info.pickKey"));
             }
         } else if (symKeyBadge != null) {
             symKeyBadge.setPurpose("Manual Key");

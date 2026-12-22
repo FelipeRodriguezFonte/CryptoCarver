@@ -104,10 +104,7 @@ public class CertificatesController {
         if (certBadgeLabel != null && certBadge == null) {
             certBadge = new com.cryptocarver.ui.component.MaterialFieldBadge("Certificate");
             certBadge.attach(certInputArea, "PEM / DER");
-            certBadge.textProperty().addListener((obs, oldVal, newVal) -> certBadgeLabel.setText(newVal));
-            certBadge.getStyleClass().addListener((javafx.collections.ListChangeListener<String>) c -> {
-                certBadgeLabel.getStyleClass().setAll(certBadge.getStyleClass());
-            });
+            certBadge.showIn(certBadgeLabel);
         }
         IngestionUIHelper.bindField(certIssueCsrArea, null, com.cryptocarver.model.MaterialDetectionResult.MaterialType.PEM_CSR);
         IngestionUIHelper.bindField(certIssueCaCertArea, null, com.cryptocarver.model.MaterialDetectionResult.MaterialType.PEM_CERTIFICATE);

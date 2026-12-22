@@ -78,25 +78,25 @@ public class MaterialFieldBadgeTest {
         // Empty input
         assertEquals(MaterialFieldBadge.Status.EMPTY, badge.getCurrentStatus());
         assertEquals(0, badge.getCurrentByteCount());
-        assertTrue(badge.getText().contains("Empty"));
+        assertEquals("", badge.getText());
 
         // Valid 32-byte (64 hex char) AES-256 key
         input.setText("00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff");
         assertEquals(MaterialFieldBadge.Status.VALID, badge.getCurrentStatus());
         assertEquals(32, badge.getCurrentByteCount());
-        assertTrue(badge.getText().contains("Valid · 32 bytes"));
+        assertTrue(badge.getText().equals("Hexadecimal · 32 bytes"));
         assertFalse(input.getStyleClass().contains("input-field-error"));
 
         // Odd length hex
         input.setText("00112233445566778899aabbccddeeff0");
         assertEquals(MaterialFieldBadge.Status.INVALID, badge.getCurrentStatus());
-        assertTrue(badge.getText().contains("Invalid"));
+        assertTrue(badge.getText().contains("one digit is missing"));
         assertTrue(input.getStyleClass().contains("input-field-error"));
 
         // Invalid hex characters
         input.setText("00112233445566778899aabbccddeeffZZ");
         assertEquals(MaterialFieldBadge.Status.INVALID, badge.getCurrentStatus());
-        assertTrue(badge.getText().contains("Invalid hex chars"));
+        assertTrue(badge.getText().contains("is not hexadecimal"));
     }
 
     @Test
@@ -107,7 +107,7 @@ public class MaterialFieldBadgeTest {
         badge.attach(input, "Hex");
 
         assertEquals(MaterialFieldBadge.Status.INVALID, badge.getCurrentStatus());
-        assertTrue(badge.getText().contains("16B (expected 32B)"));
+        assertTrue(badge.getText().contains("16 bytes, but it needs 32"));
 
         // Update input to 32 bytes
         input.setText("00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff");
@@ -127,7 +127,7 @@ public class MaterialFieldBadgeTest {
         assertEquals(MaterialFieldBadge.Status.VALID, badge.getCurrentStatus());
         input.setText("0011223344556677");
         assertEquals(MaterialFieldBadge.Status.INVALID, badge.getCurrentStatus());
-        assertTrue(badge.getText().contains("expected 16 or 24B"));
+        assertTrue(badge.getText().contains("8 bytes, but it needs 16 or 24"));
     }
 
     @Test
@@ -148,7 +148,7 @@ public class MaterialFieldBadgeTest {
         // Invalid Base64
         input.setText("Invalid_Base64!@#");
         assertEquals(MaterialFieldBadge.Status.INVALID, badge.getCurrentStatus());
-        assertTrue(badge.getText().contains("Invalid Base64"));
+        assertTrue(badge.getText().contains("Not valid Base64"));
     }
 
     @Test
@@ -168,7 +168,7 @@ public class MaterialFieldBadgeTest {
         formatCombo.setValue("Hex");
         assertEquals("Hello World!", input.getText(), "Input text must NOT be erased or converted on format change");
         assertEquals(MaterialFieldBadge.Status.INVALID, badge.getCurrentStatus());
-        assertTrue(badge.getText().contains("Invalid hex chars"));
+        assertTrue(badge.getText().contains("not hexadecimal"));
     }
 
     @Test
@@ -179,12 +179,12 @@ public class MaterialFieldBadgeTest {
         // Available key reference
         badge.updateStateKeyReference("MyAESKey", "AES-256", "1A2B3C", true);
         assertEquals(MaterialFieldBadge.Status.VALID, badge.getCurrentStatus());
-        assertTrue(badge.getText().contains("MyAESKey (AES-256) KCV: 1A2B3C · Available"));
+        assertTrue(badge.getText().equals("MyAESKey (AES-256) · KCV 1A2B3C"));
 
         // Metadata-only key reference
         badge.updateStateKeyReference("MissingKey", "AES-128", "000000", false);
         assertEquals(MaterialFieldBadge.Status.INVALID, badge.getCurrentStatus());
-        assertTrue(badge.getText().contains("Metadata-only"));
+        assertTrue(badge.getText().contains("without key material"));
     }
 
     @Test
@@ -195,7 +195,7 @@ public class MaterialFieldBadgeTest {
 
         badge.updateStateIncomplete("Salt required");
         assertEquals(MaterialFieldBadge.Status.INCOMPLETE, badge.getCurrentStatus());
-        assertTrue(badge.getText().contains("Incomplete · Salt required"));
+        assertTrue(badge.getText().equals("Salt required"));
     }
 
     @Test
@@ -208,15 +208,13 @@ public class MaterialFieldBadgeTest {
         input.setText("00112233");
         assertEquals(MaterialFieldBadge.Status.VALID, badge.getCurrentStatus());
         assertEquals(4, badge.getCurrentByteCount());
-        assertTrue(badge.getText().contains("Valid · 4 bytes"));
-        assertTrue(badge.getText().contains("[Hex]"));
+        assertEquals("Hexadecimal · 4 bytes", badge.getText());
 
         // Non-hex ASCII AAD: "hello" (5 bytes)
         input.setText("hello");
         assertEquals(MaterialFieldBadge.Status.VALID, badge.getCurrentStatus());
         assertEquals(5, badge.getCurrentByteCount());
-        assertTrue(badge.getText().contains("Valid · 5 bytes"));
-        assertTrue(badge.getText().contains("[ASCII]"));
+        assertEquals("Text (ASCII) · 5 bytes", badge.getText());
     }
 
     @Test
@@ -245,12 +243,12 @@ public class MaterialFieldBadgeTest {
         // Corrupt PEM payload with invalid Base64 chars -> must be INVALID
         input.setText("-----BEGIN CERTIFICATE-----\nMIICXzCCAcgCCQ... \n-----END CERTIFICATE-----");
         assertEquals(MaterialFieldBadge.Status.INVALID, badge.getCurrentStatus(), "Corrupt PEM payload with '...' must evaluate to INVALID");
-        assertTrue(badge.getText().contains("Invalid"));
+        assertTrue(badge.getText().contains("Not valid"));
 
         // Arbitrary hex string that is NOT a valid DER certificate -> must be INVALID
         input.setText("3082014a020101");
         assertEquals(MaterialFieldBadge.Status.INVALID, badge.getCurrentStatus(), "Arbitrary hex sequence must evaluate to INVALID X.509 DER structure");
-        assertTrue(badge.getText().contains("Invalid X.509 DER structure"));
+        assertTrue(badge.getText().contains("Not valid PEM / DER"));
 
         // Valid self-signed X.509 PEM certificate
         KeyPairGenerator keyGen = KeyPairGenerator.getInstance("RSA");
@@ -266,7 +264,7 @@ public class MaterialFieldBadgeTest {
         input.setText(validPem);
         assertEquals(MaterialFieldBadge.Status.VALID, badge.getCurrentStatus(), "Valid self-signed PEM certificate must evaluate to VALID");
         assertEquals(cert.getEncoded().length, badge.getCurrentByteCount());
-        assertTrue(badge.getText().contains("[PEM]"));
+        assertTrue(badge.getText().contains("X.509 Certificate"));
     }
 
     @Test

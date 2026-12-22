@@ -85,6 +85,12 @@ public class MaterialDetectionResult {
         return statusLabelText;
     }
 
+    /** The localized status text without the "Detected:" that opens it, for places that only show material. */
+    public String describe(String localizedStatus) {
+        String kind = localizedStatus.substring(localizedStatus.indexOf(": ") + 1).strip();
+        return kind.isEmpty() ? kind : Character.toUpperCase(kind.charAt(0)) + kind.substring(1);
+    }
+
     public String getErrorMessage() {
         return errorMessage;
     }

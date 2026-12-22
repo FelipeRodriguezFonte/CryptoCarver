@@ -87,26 +87,17 @@ final class KdfKeyWrapCoordinator extends KeysCoordinatorSupport {
         if (view().kdfInputBadgeLabel() != null && kdfInputBadge == null) {
             kdfInputBadge = new com.cryptocarver.ui.component.MaterialFieldBadge("Input Key Material");
             kdfInputBadge.attach(view().kdfInputField(), view().kdfInputFormatCombo());
-            kdfInputBadge.textProperty().addListener((obs, oldVal, newVal) -> view().kdfInputBadgeLabel().setText(newVal));
-            kdfInputBadge.getStyleClass().addListener((javafx.collections.ListChangeListener<String>) c -> {
-                view().kdfInputBadgeLabel().getStyleClass().setAll(kdfInputBadge.getStyleClass());
-            });
+            kdfInputBadge.showIn(view().kdfInputBadgeLabel());
         }
         if (view().kdfSaltBadgeLabel() != null && kdfSaltBadge == null) {
             kdfSaltBadge = new com.cryptocarver.ui.component.MaterialFieldBadge("Salt");
             kdfSaltBadge.attach(view().kdfSaltField(), view().kdfSaltFormatCombo());
-            kdfSaltBadge.textProperty().addListener((obs, oldVal, newVal) -> view().kdfSaltBadgeLabel().setText(newVal));
-            kdfSaltBadge.getStyleClass().addListener((javafx.collections.ListChangeListener<String>) c -> {
-                view().kdfSaltBadgeLabel().getStyleClass().setAll(kdfSaltBadge.getStyleClass());
-            });
+            kdfSaltBadge.showIn(view().kdfSaltBadgeLabel());
         }
         if (view().kdfInfoBadgeLabel() != null && kdfInfoBadge == null) {
             kdfInfoBadge = new com.cryptocarver.ui.component.MaterialFieldBadge("Info");
             kdfInfoBadge.attach(view().kdfInfoField(), view().kdfInfoFormatCombo());
-            kdfInfoBadge.textProperty().addListener((obs, oldVal, newVal) -> view().kdfInfoBadgeLabel().setText(newVal));
-            kdfInfoBadge.getStyleClass().addListener((javafx.collections.ListChangeListener<String>) c -> {
-                view().kdfInfoBadgeLabel().getStyleClass().setAll(kdfInfoBadge.getStyleClass());
-            });
+            kdfInfoBadge.showIn(view().kdfInfoBadgeLabel());
         }
 
         // Add listener to update parameters based on algorithm
@@ -116,9 +107,9 @@ final class KdfKeyWrapCoordinator extends KeysCoordinatorSupport {
         view().kdfInputFormatCombo().valueProperty().addListener((obs, oldVal, newVal) -> updateKdfFormatHints());
         view().kdfSaltFormatCombo().valueProperty().addListener((obs, oldVal, newVal) -> updateKdfFormatHints());
         view().kdfInfoFormatCombo().valueProperty().addListener((obs, oldVal, newVal) -> updateKdfFormatHints());
-        view().kdfInputField().textProperty().addListener((obs, oldVal, newVal) -> validateKdfEncodedField(view().kdfInputField(), view().kdfInputFormatCombo()));
-        view().kdfSaltField().textProperty().addListener((obs, oldVal, newVal) -> validateKdfEncodedField(view().kdfSaltField(), view().kdfSaltFormatCombo()));
-        view().kdfInfoField().textProperty().addListener((obs, oldVal, newVal) -> validateKdfEncodedField(view().kdfInfoField(), view().kdfInfoFormatCombo()));
+        view().kdfInputField().textProperty().addListener((obs, oldVal, newVal) -> refreshKdfBadges(view().kdfInputField()));
+        view().kdfSaltField().textProperty().addListener((obs, oldVal, newVal) -> refreshKdfBadges(view().kdfSaltField()));
+        view().kdfInfoField().textProperty().addListener((obs, oldVal, newVal) -> refreshKdfBadges(view().kdfInfoField()));
 
         updateKDFParameters("HKDF-SHA256");
         updateKdfFormatHints();
@@ -140,19 +131,13 @@ final class KdfKeyWrapCoordinator extends KeysCoordinatorSupport {
         String format = formatCombo == null || formatCombo.getValue() == null ? "UTF-8" : formatCombo.getValue();
         field.setPromptText(UiText.localize(label + " (" + format + ")..."));
         field.setAccessibleText(UiText.localize(label + "; encoding: " + format));
-        validateKdfEncodedField(field, formatCombo);
+        refreshKdfBadges(field);
     }
 
-    private void validateKdfEncodedField(TextField field, ComboBox<String> formatCombo) {
+    /** The badge under each field says what is wrong; editing only clears the mark a failed run left. */
+    private void refreshKdfBadges(TextField field) {
         if (field == null) return;
-        String value = field.getText() == null ? "" : field.getText().trim();
-        String format = formatCombo == null ? null : formatCombo.getValue();
-        boolean invalid = !value.isEmpty() && (format == null || KdfKeyWrapLogic.parseData(value, format) == null);
-        if (invalid) {
-            if (!field.getStyleClass().contains("field-error")) field.getStyleClass().add("field-error");
-        } else {
-            field.getStyleClass().remove("field-error");
-        }
+        field.getStyleClass().remove("field-error");
         if (kdfInputBadge != null) kdfInputBadge.updateState();
         if (kdfSaltBadge != null) kdfSaltBadge.updateState();
         if (kdfInfoBadge != null) kdfInfoBadge.updateState();

@@ -237,12 +237,6 @@ public class CipherController implements AutoCloseable {
         rsa().configure();
 
         fpe().configure();
-        setupHexValidation(fpeKeyField);
-        setupHexValidation(fpeTweakField);
-
-        setupHexValidation(symmetricKeyField);
-        setupHexValidation(ivField);
-        setupHexValidation(gcmTagField);
 
         IngestionUIHelper.bindField(symmetricKeyField, null, com.cryptocarver.model.MaterialDetectionResult.MaterialType.HEX, com.cryptocarver.model.MaterialDetectionResult.MaterialType.BASE64, com.cryptocarver.model.MaterialDetectionResult.MaterialType.TEXT_UNKNOWN);
         IngestionUIHelper.bindField(ivField, null, com.cryptocarver.model.MaterialDetectionResult.MaterialType.HEX);
@@ -1136,6 +1130,8 @@ public class CipherController implements AutoCloseable {
         return cipherOutputArea != null ? cipherOutputArea.getText() : "";
     }
 
+    TextArea getInputArea() { return cipherInputArea; }
+
     public TextArea getOutputArea() {
         return cipherOutputArea;
     }
@@ -1215,24 +1211,6 @@ public class CipherController implements AutoCloseable {
         if (ivField != null) ivField.setText(packageData.artifact("nonce"));
         if (gcmTagField != null) gcmTagField.setText(packageData.artifact("authTag"));
         if (aadField != null) aadField.setText(packageData.artifact("aad") == null ? "" : packageData.artifact("aad"));
-    }
-
-    private void setupHexValidation(TextField field) {
-        if (field == null) return;
-        field.textProperty().addListener((obs, old, val) -> {
-            if (val != null && !val.trim().isEmpty() && !isValidHex(val.trim())) {
-                if (!field.getStyleClass().contains("field-error")) {
-                    field.getStyleClass().add("field-error");
-                }
-            } else {
-                field.getStyleClass().remove("field-error");
-            }
-        });
-    }
-
-    private boolean isValidHex(String value) {
-        if (value == null) return false;
-        return value.matches("^[0-9a-fA-F]*$");
     }
 
     public ComboBox<String> getSymmetricAlgorithmCombo() { return symmetricAlgorithmCombo; }

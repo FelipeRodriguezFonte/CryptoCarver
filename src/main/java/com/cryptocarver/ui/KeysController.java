@@ -590,20 +590,7 @@ public class KeysController {
         initializeEd25519(eddsaPublicKeyArea, eddsaPrivateKeyArea);
         initializeKeyLab();
 
-        setupHexValidation(keyInputField);
-        setupHexValidation(keyToSplitField);
-        setupHexValidation(component1Field);
-        setupHexValidation(component2Field);
-        setupHexValidation(component3Field);
-        setupHexValidation(component4Field);
-        setupHexValidation(component5Field);
         keySummaryCoordinator().initializeSummaryListeners();
-        setupHexValidation(keyWrapKekField);
-        setupHexValidation(keyWrapDataField);
-        setupHexValidation(tr31KbpkExportField);
-        setupHexValidation(tr31KeyToWrapField);
-        setupHexValidation(tr31KbpkImportField);
-        setupHexValidation(keyLabImportBytesField);
 
         showSymmetricSection();
         OperationPages.install(symmetricKeysContainer);
@@ -1412,10 +1399,6 @@ public class KeysController {
     @FXML private void handleExportKeyLabMetadata() { keyLabCoordinator().handleExportKeyLabMetadata(); }
 
     public void selectKeyInKeyLab(String keyId) { keyLabCoordinator().selectKeyInKeyLab(keyId); }
-
-    private void setupHexValidation(TextField field) { symmetricKeyCoordinator().setupHexValidation(field); }
-
-    private void setupHexValidation(TextArea field) { symmetricKeyCoordinator().setupHexValidation(field); }
 
     @FXML private TextField thalesLmkField;
     @FXML private TextField thalesKeyTypeField;

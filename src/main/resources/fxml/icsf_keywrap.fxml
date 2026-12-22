@@ -14,7 +14,7 @@
                text="⚠ Key material is handled IN THE CLEAR here, because that is what reproducing the host's arithmetic requires. Use test keys. The reports this writes carry whole keys and whole tokens in hexadecimal."
                wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
 
-        <TabPane fx:id="icsfKeyWrapTabs" tabClosingPolicy="UNAVAILABLE" prefHeight="330">
+        <TabPane fx:id="icsfKeyWrapTabs" tabClosingPolicy="UNAVAILABLE">
 
             <!-- ============================ EXPORT ============================ -->
             <Tab fx:id="icsfKeyWrapExportTab" text="Export (CSNBKEX)">

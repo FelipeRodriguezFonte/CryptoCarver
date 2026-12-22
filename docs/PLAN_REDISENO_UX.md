@@ -15,7 +15,7 @@ Recorrido objetivo: **pegar → reconocer → operar → entender**. El motor cr
 |---|---|---|
 | 1. Piloto en Genérico | Una operación por página, hash y conversiones en vivo, Inspector legible | Hecha |
 | 2. Resto de módulos | Páginas en Claves, Pagos, EMV, Certificados, Cifrado, Autenticación, PQC, XML, WSS, JOSE, COSE y Wallet; pestañas para las tareas que el árbol no lista | Hecha |
-| 3. Campo de bytes único | Formato detectado, contador de bytes y error junto al campo en todas las entradas | Pendiente |
+| 3. Campo de bytes único | Formato detectado, contador de bytes y error junto al campo en todas las entradas | Hecha |
 | 4. Pegar y reconocer | Inicio con una caja que identifica JWT, PEM, TR-31, TLV, hexadecimal… y propone operaciones; arrastrar archivos | Pendiente |
 | 5. Encadenar y explicar | «Usar en…» en cada resultado y explicación paso a paso con los datos del usuario | Pendiente |
 | 6. Sistema visual | 4 tamaños de letra, 3 tipos de botón, una acción principal por página, selector de formato solo donde se aplica | Pendiente |

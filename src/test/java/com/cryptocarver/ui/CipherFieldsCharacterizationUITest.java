@@ -89,7 +89,7 @@ class CipherFieldsCharacterizationUITest {
                 transcript.add(panel.fields(each[0] + "/" + each[1]));
             }
         });
-        assertEquals("d55e2cb056abc8d88659fff6a58329cc41abd76a14a41b4fdb9448115beff420", digest(transcript), String.join("\n", transcript));
+        assertEquals("1161e3e857a1fc14b2c0a3395dbaaa2e5cda848e84c7e0e7f726ab8698a4ae80", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
@@ -115,7 +115,7 @@ class CipherFieldsCharacterizationUITest {
             panel.field("symmetricKeyField").setText("XYZ");
             transcript.add(panel.fields("bad hex key"));
         });
-        assertEquals("5c12c8daf2e277700a229bd8f204cdab226fa30c33be1529cbf358082a55aefa", digest(transcript), String.join("\n", transcript));
+        assertEquals("f5343a86e704ec2d9946a9729527cd8cd1a92f474a12b0843bceea8e1368ec31", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
@@ -173,9 +173,9 @@ class CipherFieldsCharacterizationUITest {
         withPanel(panel -> {
             panel.combo("cipherModeCombo").setValue("GCM");
             panel.field("aadField").setText("header.v1");
-            assertTrue(!panel.field("aadField").getStyleClass().contains("field-error"));
+            assertTrue(!panel.field("aadField").getStyleClass().contains("input-field-error"));
             panel.field("ivField").setText("XYZ");
-            assertTrue(panel.field("ivField").getStyleClass().contains("field-error"));
+            assertTrue(panel.field("ivField").getStyleClass().contains("input-field-error"));
         });
     }
 
@@ -213,7 +213,7 @@ class CipherFieldsCharacterizationUITest {
             panel.controller().saveCurrentKeyToHsm();
             transcript.add(panel.reporter().drain());
         });
-        assertEquals("16dcc0395f5d0c46c902a402fb09c2430e679cfa48983a1ab18bef106690622f", digest(transcript), String.join("\n", transcript));
+        assertEquals("f5755c465114b05df368225cfdd70246e89b02c5c6bf2b2a7ff93f5fb205991f", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
@@ -329,8 +329,8 @@ class CipherFieldsCharacterizationUITest {
                 if (node instanceof ComboBox<?> box) out.append(" value=").append(box.getValue());
                 if (node instanceof Label label) out.append(" text=").append(label.getText())
                         .append(" class=").append(label.getStyleClass());
-                if (node instanceof Control control && control.getStyleClass().contains("field-error")) {
-                    out.append(" field-error");
+                if (node instanceof Control control && control.getStyleClass().contains("input-field-error")) {
+                    out.append(" input-field-error");
                 }
                 if (node instanceof Button) out.append(" button");
             }

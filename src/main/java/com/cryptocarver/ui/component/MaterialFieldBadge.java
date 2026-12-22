@@ -2,6 +2,11 @@ package com.cryptocarver.ui.component;
 
 import com.cryptocarver.crypto.CertificateGenerator;
 import com.cryptocarver.crypto.SharedMaterialParser;
+import com.cryptocarver.model.MaterialDetectionResult;
+import com.cryptocarver.service.CryptoMaterialDetector;
+import com.cryptocarver.service.I18nService;
+import com.cryptocarver.service.UiText;
+import javafx.application.Platform;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextInputControl;
@@ -9,7 +14,9 @@ import javafx.scene.control.TextInputControl;
 import java.nio.charset.StandardCharsets;
 import java.security.cert.X509Certificate;
 import java.util.Base64;
+import java.util.Locale;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -34,8 +41,16 @@ public class MaterialFieldBadge extends Label {
     private TextInputControl targetInput;
     private Integer expectedBytes;
     private Set<Integer> acceptedByteLengths;
+    private final Consumer<Locale> localeListener = locale -> {
+        try {
+            Platform.runLater(this::leaveOrEnterField);
+        } catch (IllegalStateException noToolkit) {
+            // Nothing is on screen; the next change of the field writes it in the new language.
+        }
+    };
     private Status currentStatus = Status.EMPTY;
     private int currentByteCount = 0;
+    private boolean aboutText = true;
     private String currentFormatName = "UTF-8";
 
     public MaterialFieldBadge() {
@@ -54,6 +69,8 @@ public class MaterialFieldBadge extends Label {
         this.fixedFormat = defaultFormat;
         if (input != null) {
             input.textProperty().addListener((obs, oldVal, newVal) -> updateState());
+            input.focusedProperty().addListener((obs, oldVal, newVal) -> leaveOrEnterField());
+            I18nService.getInstance().addLocaleChangeListener(localeListener);
             visibleProperty().bind(input.visibleProperty());
             managedProperty().bind(input.managedProperty());
         }
@@ -65,6 +82,8 @@ public class MaterialFieldBadge extends Label {
         this.formatCombo = formatCombo;
         if (input != null) {
             input.textProperty().addListener((obs, oldVal, newVal) -> updateState());
+            input.focusedProperty().addListener((obs, oldVal, newVal) -> leaveOrEnterField());
+            I18nService.getInstance().addLocaleChangeListener(localeListener);
             visibleProperty().bind(input.visibleProperty());
             managedProperty().bind(input.managedProperty());
         }
@@ -72,6 +91,11 @@ public class MaterialFieldBadge extends Label {
             formatCombo.valueProperty().addListener((obs, oldVal, newVal) -> updateState());
         }
         updateState();
+    }
+
+    /** A key reference or a missing choice is not about the text of the field, so it stays. */
+    private void leaveOrEnterField() {
+        if (aboutText) updateState();
     }
 
     public void setPurpose(String purpose) {
@@ -119,6 +143,7 @@ public class MaterialFieldBadge extends Label {
     }
 
     public void updateState() {
+        this.aboutText = true;
         String format = fixedFormat;
         if (formatCombo != null && formatCombo.getValue() != null) {
             format = formatCombo.getValue();
@@ -132,7 +157,7 @@ public class MaterialFieldBadge extends Label {
         if (rawText == null || rawText.trim().isEmpty()) {
             this.currentStatus = Status.EMPTY;
             this.currentByteCount = 0;
-            setText(formatMessage("Empty", format));
+            setText("");
             applyStyle(Status.EMPTY);
             if (targetInput != null) {
                 targetInput.getStyleClass().remove("input-field-error");
@@ -144,7 +169,7 @@ public class MaterialFieldBadge extends Label {
         String trimmed = rawText.trim();
         boolean valid = true;
         int byteCount = 0;
-        String errorDetail = null;
+        ByteReading reading = null;
         String detectedFormatLabel = format;
 
         String fmtUpper = format.toUpperCase();
@@ -159,7 +184,6 @@ public class MaterialFieldBadge extends Label {
                     detectedFormatLabel = "HEX";
                 } catch (Exception e) {
                     valid = false;
-                    errorDetail = e.getMessage() != null ? e.getMessage() : "Invalid Hex format";
                 }
             } else {
                 try {
@@ -168,7 +192,6 @@ public class MaterialFieldBadge extends Label {
                     detectedFormatLabel = "BASE64";
                 } catch (Exception e) {
                     valid = false;
-                    errorDetail = "Invalid Hex / Base64 format";
                 }
             }
         } else if (fmtUpper.contains("HEX") && fmtUpper.contains("ASCII")) {
@@ -198,7 +221,6 @@ public class MaterialFieldBadge extends Label {
                     }
                 } catch (Exception e) {
                     valid = false;
-                    errorDetail = e.getMessage() != null ? e.getMessage() : "Invalid PEM material structure";
                 }
             } else {
                 try {
@@ -207,30 +229,12 @@ public class MaterialFieldBadge extends Label {
                     detectedFormatLabel = "DER";
                 } catch (Exception e) {
                     valid = false;
-                    errorDetail = "Invalid X.509 DER structure";
                 }
             }
         } else if (fmtUpper.contains("HEX")) {
-            String hexClean = trimmed.replaceAll("\\s+", "");
-            if (!hexClean.matches("^[0-9a-fA-F]*$")) {
-                valid = false;
-                errorDetail = "Invalid hex chars";
-            } else if (hexClean.length() % 2 != 0) {
-                valid = false;
-                errorDetail = "Odd hex length (" + hexClean.length() + " chars)";
-            } else {
-                byteCount = hexClean.length() / 2;
-                if (acceptedByteLengths != null && !acceptedByteLengths.isEmpty()
-                        && !acceptedByteLengths.contains(byteCount)) {
-                    valid = false;
-                    String expected = acceptedByteLengths.stream().sorted()
-                            .map(String::valueOf).collect(Collectors.joining(" or "));
-                    errorDetail = byteCount + "B (expected " + expected + "B)";
-                } else if (expectedBytes != null && expectedBytes > 0 && byteCount != expectedBytes) {
-                    valid = false;
-                    errorDetail = byteCount + "B (expected " + expectedBytes + "B)";
-                }
-            }
+            reading = ByteReading.hex(trimmed, ByteReading.Separators.SPACES, lengths());
+            valid = reading.state() == ByteReading.State.READY;
+            byteCount = reading.bytes();
         } else if (fmtUpper.contains("BASE64")) {
             String b64Clean = trimmed.replaceAll("\\s+", "");
             try {
@@ -238,7 +242,6 @@ public class MaterialFieldBadge extends Label {
                 byteCount = decoded.length;
             } catch (Exception e) {
                 valid = false;
-                errorDetail = "Invalid Base64 format";
             }
         } else if (fmtUpper.contains("PEM")) {
             try {
@@ -262,7 +265,6 @@ public class MaterialFieldBadge extends Label {
                 }
             } catch (Exception e) {
                 valid = false;
-                errorDetail = e.getMessage() != null ? e.getMessage() : "Invalid PEM structure";
             }
         } else if (fmtUpper.contains("DER")) {
             try {
@@ -271,7 +273,6 @@ public class MaterialFieldBadge extends Label {
                 detectedFormatLabel = "DER";
             } catch (Exception e) {
                 valid = false;
-                errorDetail = "Invalid X.509 DER structure";
             }
         } else {
             // Default UTF-8 / Text — byte count of trimmed input to match handlers
@@ -281,25 +282,31 @@ public class MaterialFieldBadge extends Label {
         this.currentByteCount = byteCount;
         if (valid) {
             this.currentStatus = Status.VALID;
-            setText(formatMessage("Valid · " + byteCount + " bytes", detectedFormatLabel));
+            setText(reading != null ? reading.message()
+                    : describe(detectedFormatLabel, trimmed, byteCount));
             applyStyle(Status.VALID);
             if (targetInput != null) {
                 targetInput.getStyleClass().remove("input-field-error");
             }
         } else {
             this.currentStatus = Status.INVALID;
-            setText(formatMessage("Invalid · " + (errorDetail != null ? errorDetail : "Format error"), detectedFormatLabel));
-            applyStyle(Status.INVALID);
-            if (targetInput != null && !targetInput.getStyleClass().contains("input-field-error")) {
-                targetInput.getStyleClass().add("input-field-error");
+            setText(reading != null ? reading.message() : ByteReading.invalid(format).message());
+            // Half a key is not a mistake while its digits are still being typed.
+            boolean typing = reading != null && reading.state() == ByteReading.State.UNFINISHED
+                    && targetInput != null && targetInput.isFocused();
+            applyStyle(typing ? Status.EMPTY : Status.INVALID);
+            if (targetInput != null) {
+                targetInput.getStyleClass().remove("input-field-error");
+                if (!typing) targetInput.getStyleClass().add("input-field-error");
             }
         }
     }
 
     public void updateStateNotApplicable() {
+        this.aboutText = false;
         this.currentStatus = Status.NOT_APPLICABLE;
         this.currentByteCount = 0;
-        setText(purpose != null ? purpose + ": Not applicable" : "Not applicable");
+        setText("");
         applyStyle(Status.NOT_APPLICABLE);
         if (targetInput != null) {
             targetInput.getStyleClass().remove("input-field-error");
@@ -307,10 +314,10 @@ public class MaterialFieldBadge extends Label {
     }
 
     public void updateStateIncomplete(String reason) {
+        this.aboutText = false;
         this.currentStatus = Status.INCOMPLETE;
         this.currentByteCount = 0;
-        String fmtName = fixedFormat != null ? fixedFormat : (formatCombo != null && formatCombo.getValue() != null ? formatCombo.getValue() : "UTF-8");
-        setText(formatMessage("Incomplete · " + (reason != null ? reason : "Required"), fmtName));
+        setText(reason == null ? "" : reason);
         applyStyle(Status.INCOMPLETE);
         if (targetInput != null && !targetInput.getStyleClass().contains("input-field-error")) {
             targetInput.getStyleClass().add("input-field-error");
@@ -318,14 +325,13 @@ public class MaterialFieldBadge extends Label {
     }
 
     public void updateStateKeyReference(String keyName, String algorithm, String kcv, boolean available) {
+        this.aboutText = false;
         this.currentStatus = available ? Status.VALID : Status.INVALID;
         this.currentByteCount = 0;
-        StringBuilder sb = new StringBuilder();
-        if (purpose != null) sb.append(purpose).append(" ");
-        sb.append("[Reference]: ").append(keyName != null ? keyName : "Selected");
+        StringBuilder sb = new StringBuilder(keyName != null ? keyName : "");
         if (algorithm != null) sb.append(" (").append(algorithm).append(")");
-        if (kcv != null && !kcv.isEmpty()) sb.append(" KCV: ").append(kcv);
-        sb.append(available ? " · Available" : " · Metadata-only");
+        if (kcv != null && !kcv.isEmpty()) sb.append(" · KCV ").append(kcv);
+        if (!available) sb.append(" · ").append(I18nService.getInstance().text("bytes.info.metadataOnly"));
         setText(sb.toString());
         applyStyle(available ? Status.VALID : Status.INVALID);
         if (targetInput != null) {
@@ -337,15 +343,36 @@ public class MaterialFieldBadge extends Label {
         }
     }
 
-    private String formatMessage(String stateText, String formatName) {
-        StringBuilder sb = new StringBuilder();
-        if (purpose != null && !purpose.trim().isEmpty()) {
-            sb.append(purpose).append(" [").append(formatName != null ? formatName : "UTF-8").append("]: ");
-        } else if (formatName != null && !formatName.trim().isEmpty()) {
-            sb.append("[").append(formatName).append("]: ");
+    /** Certificates and keys say what they are; anything else, its format and size. */
+    private static String describe(String format, String text, int bytes) {
+        if ("PEM".equals(format) || "DER".equals(format)) {
+            MaterialDetectionResult found = CryptoMaterialDetector.detect(text);
+            if (found.getType().isPem()) return found.describe(UiText.localize(found.getStatusLabelText()));
+            return bytes > 0 ? ByteReading.ready(format, bytes).message() : format;
         }
-        sb.append(stateText);
-        return sb.toString();
+        return ByteReading.ready("HEX".equals(format) ? "Hexadecimal" : "BASE64".equals(format) ? "Base64" : format,
+                bytes).message();
+    }
+
+    private int[] lengths() {
+        if (acceptedByteLengths != null) return acceptedByteLengths.stream().mapToInt(Integer::intValue).toArray();
+        return expectedBytes != null && expectedBytes > 0 ? new int[]{expectedBytes} : new int[0];
+    }
+
+    /** Shows this state in a label of the form, which takes no room while there is nothing to say. */
+    public void showIn(Label target) {
+        Runnable update = () -> {
+            target.setText(getText());
+            target.getStyleClass().setAll(getStyleClass());
+            boolean show = !getText().isEmpty() && isVisible() && isManaged();
+            target.setVisible(show);
+            target.setManaged(show);
+        };
+        textProperty().addListener(observable -> update.run());
+        visibleProperty().addListener(observable -> update.run());
+        managedProperty().addListener(observable -> update.run());
+        getStyleClass().addListener((javafx.beans.InvalidationListener) observable -> update.run());
+        update.run();
     }
 
     private void applyStyle(Status status) {

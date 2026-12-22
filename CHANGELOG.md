@@ -8,6 +8,11 @@
 - **Hash y conversión en vivo.** El resultado sigue a lo que se escribe, con el número de
   bytes o el motivo por el que aún no es válido junto al campo. Al historial solo entra
   lo que se calcula con el botón.
+- **Cada campo de bytes dice qué contiene.** Bajo las entradas hexadecimales, de claves y de
+  datos aparece el formato, los bytes y, si algo falla, el motivo: qué carácter sobra, qué
+  longitud hace falta o si lo pegado parece Base64, PEM o JSON. Mientras se escribe no se
+  marca como error lo que solo está a medias.
+- **Clave MAC legible en el tema oscuro.** Su recuadro ya no se queda blanco.
 - **Inspector legible.** La ayuda se muestra sin marcas de Markdown ni nombres de clases;
   el registro de sesión y los consejos aparecen cuando tienen contenido.
 - **Controles compartidos donde se usan.** La longitud de KCV, la entrada y salida de

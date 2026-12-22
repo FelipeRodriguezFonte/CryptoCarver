@@ -2438,7 +2438,7 @@ class ModernMainControllerUITest {
 
         assertEquals(16, iv.getText().length(), "A 3DES IV must contain 8 bytes / 16 hex characters");
         assertTrue(ivBadge.isVisible());
-        assertTrue(ivBadge.getText().contains("Valid · 8 bytes"));
+        assertTrue(ivBadge.getText().contains("Hexadecimal · 8 bytes"));
         assertFalse(tagBadge.isVisible());
         assertFalse(tagBadge.isManaged());
         assertFalse(aadBadge.isVisible());
