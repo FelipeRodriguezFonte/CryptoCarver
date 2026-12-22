@@ -153,7 +153,10 @@ class IcsfBatchExportProfileTest {
 
     @Test
     void theExistingEntryPointsAreUnchanged() {
-        IcsfBatchReport report = report();
+        IcsfBatchReport analysed = report();
+        // The same report stamped long ago: no token card may show the clock at render time.
+        IcsfBatchReport report = new IcsfBatchReport(analysed.items(), analysed.requestedFormat(),
+                analysed.origin(), "2001-02-03 04:05:06", analysed.statistics(), analysed.findings());
 
         String legacy = IcsfBatchRenderer.renderFull(report, true, Locale.ENGLISH);
         String local = IcsfBatchRenderer.renderFull(report, true, Locale.ENGLISH, ExportProfile.LOCAL_DETAIL);
@@ -163,6 +166,11 @@ class IcsfBatchExportProfileTest {
                 ("Profile: Local detail — contains full tokens" + System.lineSeparator()
                         + System.lineSeparator()).length());
         assertFalse(legacy.startsWith("Profile:"));
+        // Every token card carries the batch's own time, not the clock at render time, so
+        // rendering the same report twice gives the same text however long it takes.
+        var stamps = legacy.lines().filter(line -> line.strip().startsWith("Generated: ")).toList();
+        assertTrue(stamps.size() > 1, "the summary and the token cards are stamped");
+        for (String stamp : stamps) assertEquals("Generated: 2001-02-03 04:05:06", stamp.strip());
         assertTrue(legacy.contains(MARKER), "the legacy report still carries the labels");
         assertTrue(new String(IcsfBatchRenderer.toCsvBytes(report), StandardCharsets.UTF_8)
                 .contains(IcsfHex.hex(tokens.get(0))), "the legacy CSV still carries the tokens");

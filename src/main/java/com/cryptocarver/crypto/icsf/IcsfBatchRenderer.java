@@ -179,7 +179,7 @@ public final class IcsfBatchRenderer {
                 continue;
             }
             lines.add(IcsfTokenReport.renderText(item.result(), report.origin(),
-                    item.entry().data(), locale));
+                    item.entry().data(), locale, report.generated()));
         }
         return String.join(System.lineSeparator(), lines);
     }
