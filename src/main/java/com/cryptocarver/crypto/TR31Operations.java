@@ -95,7 +95,7 @@ public class TR31Operations {
             .modeOfUse(mode)
             .exportability(exportability);
         String normalizedOptionalBlocks = normalizeOptionalBlocks(optionalBlocks);
-        validateOptionalCombinations(normalizedOptionalBlocks, usage, algorithm);
+        validateOptionalCombinations(parseCompactBlocks(normalizedOptionalBlocks), usage, algorithm);
         if (!normalizedOptionalBlocks.isEmpty()) builder.optionalBlocks(normalizedOptionalBlocks);
 
         String header = builder.build();
@@ -305,9 +305,9 @@ public class TR31Operations {
     }
 
     /** Cross-field rules backed by OpenEMV tr31 and IBM's X9.143 block-data profile. */
-    private static void validateOptionalCombinations(String optionalBlocks, String usage, char algorithm) {
+    private static void validateOptionalCombinations(java.util.List<OptionalBlock> optionalBlocks, String usage, char algorithm) {
         boolean hm = false, da = false;
-        for (OptionalBlock block : parseCompactBlocks(optionalBlocks)) {
+        for (OptionalBlock block : optionalBlocks) {
             hm |= "HM".equals(block.id());
             da |= "DA".equals(block.id());
         }
@@ -592,7 +592,7 @@ public class TR31Operations {
             }
             header.optionalBlocks = keyBlock.substring(16, position);
             if (position > header.keyBlockLength) throw new IllegalArgumentException("Optional blocks exceed declared key-block length");
-            try { validateOptionalCombinations(header.optionalBlocks, header.keyUsage, header.algorithm.charAt(0)); }
+            try { validateOptionalCombinations(header.optionalBlockDetails, header.keyUsage, header.algorithm.charAt(0)); }
             catch (IllegalArgumentException e) { header.diagnostics.add("ERROR: " + e.getMessage()); }
 
             return header;

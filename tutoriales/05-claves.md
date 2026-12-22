@@ -80,8 +80,8 @@ El KCV se comparte, la clave no. Compara el KCV por un canal distinto al usado p
 ### Caso 5: Quiero comprobar que una clave recibida es la correcta
 
 1. Abre **Validation & KCV** y pega una clave de laboratorio. Para reproducir el pantallazo usa `857222E62F415369659E30D610E88BACC2EEF7B269D31FF6143B0D0659664ABF`.
-2. Pulsa **Validate & Calculate KCVs**. La aplicación identifica AES-256, 32 bytes y paridad no aplicable.
-3. Compara el informe: VISA/Atalla/AES `7CEF52`, SHA-256 `0B814B` y CMAC `543CEB`.
+2. Desmarca **Use 4-byte KCVs** para obtener KCV de 3 bytes y pulsa **Validate & Calculate KCVs**. La aplicación identifica AES-256, 32 bytes y paridad no aplicable.
+3. Compara el informe: VISA/Atalla/AES `7CEF52`, SHA-256 `0B814B` y CMAC `249B3B`. Este KCV CMAC se calcula sobre una entrada vacía; un sistema que use un bloque de ceros obtendrá `02DC45` con la misma clave.
 4. Si el KCV acordado no coincide, detén el proceso: puede ser otra clave, una conversión equivocada o una variante/algoritmo de KCV distinto.
 
 ## División XOR por componentes
@@ -111,7 +111,7 @@ Registra algoritmo, hash, salt, info/contexto, iteraciones y longitud de salida.
 
 ### Caso 7: Quiero derivar una clave de sesión con HKDF
 
-En **Key Derivation (KDF)** selecciona **HKDF-SHA256**, especifica si el IKM, salt e info están en hex o UTF-8 y fija la longitud de salida. Para un vector de prueba de HKDF-SHA256 usa IKM `0B` repetido 22 veces, salt `000102030405060708090A0B0C`, info `F0F1F2F3F4F5F6F7F8F9` y salida de 42 bytes; la salida esperada comienza por `3CB25F25FAACD57A90434F64D036F2A2`.
+En **Key Derivation (KDF)** selecciona **HKDF-SHA256**, especifica si el IKM, salt e info están en hex o UTF-8 y fija la longitud de salida. Para un vector de prueba de HKDF-SHA256 usa IKM `0B` repetido 22 veces, salt `000102030405060708090A0B0C`, info `F0F1F2F3F4F5F6F7F8F9` y salida de 42 bytes; la salida esperada comienza por `3CB25F25FAACD57A90434F64D0362F2A`.
 
 En cambio, usa PBKDF2 únicamente para contraseñas: conserva hash, salt aleatorio, número de iteraciones y longitud. No sustituyas HKDF por PBKDF2 cuando el material de entrada ya es un secreto de alta entropía.
 

@@ -138,7 +138,7 @@ La sección **Wrap / Unwrap key objects** permite que un objeto de clave sea pro
 
 La política manda sobre la interfaz: si el objeto destino no tiene `CKA_EXTRACTABLE=true`, una operación de envoltura puede ser rechazada. Ese rechazo es una protección correcta, no un error a sortear. En producción se recomienda crear la clave destino directamente en el token y usar una KEK o mecanismo de transporte aprobado, en lugar de habilitar exportación para «hacer que funcione».
 
-**Diagnóstico ordenado si no conecta.** (1) comprueba que la ruta carga la biblioteca correcta y su arquitectura; (2) confirma `slotListIndex` y la etiqueta; (3) verifica PIN y estado de login; (4) busca el `CKA_ID` exacto; (5) revisa mecanismos y atributos antes de diseñar el flujo. No intentes resolver una ausencia de mecanismo exportando la clave del HSM.
+**Diagnóstico ordenado si no conecta.** (1) comprueba que la ruta carga la biblioteca correcta y su arquitectura; (2) confirma `slotListIndex` y la etiqueta; (3) verifica PIN y estado de login; (4) busca el `CKA_ID` exacto y comprueba que la privada tiene un certificado con ese mismo `CKA_ID`: sin él, SunPKCS11 no la lista; (5) revisa mecanismos y atributos antes de diseñar el flujo. No intentes resolver una ausencia de mecanismo exportando la clave del HSM.
 
 ## Errores que evitan incidentes
 

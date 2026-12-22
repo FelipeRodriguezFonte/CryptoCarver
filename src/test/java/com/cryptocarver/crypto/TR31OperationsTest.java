@@ -79,6 +79,20 @@ class TR31OperationsTest {
     }
 
     @Test
+    void headerDiagnosticsAcceptAValidOptionalBlock() throws Exception {
+        TR31Operations.TR31Header header = TR31Operations.TR31Header.parse("B0040B0TX00N0100KS1800112233445566778899");
+        assertTrue(header.getDiagnostics().stream().noneMatch(message -> message.startsWith("ERROR")),
+                () -> header.getDiagnostics().toString());
+    }
+
+    @Test
+    void headerDiagnosticsStillReportInvalidBlockCombinations() throws Exception {
+        TR31Operations.TR31Header header = TR31Operations.TR31Header.parse("B0022B0TX00N0100HM0621");
+        assertTrue(header.getDiagnostics().contains("ERROR: HM is defined for HMAC algorithm H"),
+                () -> header.getDiagnostics().toString());
+    }
+
+    @Test
     void rejectsTruncatedOptionalBlock() {
         IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
                 () -> TR31Operations.TR31Header.parse("B0024P0TE00E0100KS02AB"));
