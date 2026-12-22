@@ -54,6 +54,8 @@ class ByteFieldsUITest {
             "compressedHexInputArea", "crlRevokeSerialField", "atcField",
             // Several formats told apart by their own screen.
             "workbenchInputArea", "cmsInputArea", "icsfInspectInputArea",
+            // The start page says what the content is in its own answer.
+            "startInputArea",
             // A PAN and its sequence number, digits only, and a cryptogram that may carry a scheme letter.
             "smPanSeqField", "thalesCryptogramField", "thalesCheckValueField", "tr31KeyLengthField");
 

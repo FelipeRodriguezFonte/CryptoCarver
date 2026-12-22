@@ -309,6 +309,16 @@ public class SidePanel extends VBox {
         }
     }
 
+    /** Leaves no operation marked, for a page that belongs to none. */
+    void clearSelection() {
+        synchronizingSelection = true;
+        try {
+            navigationTree.getSelectionModel().clearSelection();
+        } finally {
+            synchronizingSelection = false;
+        }
+    }
+
     /** Selects and reveals the leaf for an externally initiated operation without re-entering navigation. */
     public boolean selectOperation(String navigationPath) {
         TreeItem<OperationNode> item = findOperation(rootItem, navigationPath);

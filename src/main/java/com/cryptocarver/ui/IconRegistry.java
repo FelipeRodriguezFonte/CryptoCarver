@@ -23,6 +23,7 @@ public final class IconRegistry {
     private IconRegistry() { }
 
     private static final Map<String, Ikon> ICONS = Map.ofEntries(
+            Map.entry("home", MaterialDesignH.HOME_OUTLINE),
             Map.entry("search", MaterialDesignM.MAGNIFY),
             Map.entry("processDesigner", MaterialDesignS.SITEMAP),
             Map.entry("generic", MaterialDesignW.WRENCH),

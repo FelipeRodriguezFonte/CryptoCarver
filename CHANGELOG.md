@@ -12,6 +12,12 @@
   datos aparece el formato, los bytes y, si algo falla, el motivo: qué carácter sobra, qué
   longitud hace falta o si lo pegado parece Base64, PEM o JSON. Mientras se escribe no se
   marca como error lo que solo está a medias.
+- **Pega algo y mira qué es.** La página de inicio tiene una caja que reconoce certificados,
+  claves, tokens, bloques TR-31, Thales y Atalla, EMV, ISO 8583, CBOR, ASN.1, XML, Base64 o
+  hexadecimal, y propone qué hacer. Al elegir, la operación se abre con el dato en su campo;
+  calcular sigue siendo cosa del botón. También vale soltar un archivo en cualquier parte de
+  la ventana. Lo pegado no se guarda ni sale del equipo.
+- **Botón «Inicio»** en lo alto de la barra lateral.
 - **Clave MAC legible en el tema oscuro.** Su recuadro ya no se queda blanco.
 - **Inspector legible.** La ayuda se muestra sin marcas de Markdown ni nombres de clases;
   el registro de sesión y los consejos aparecen cuando tienen contenido.

@@ -250,75 +250,43 @@
 
                         <!-- Quick Start Container -->
                         <VBox styleClass="ux-inline-8d20c1fddd" fx:id="quickStartContainer" managed="false" visible="false" spacing="20">
-                            <VBox spacing="5">
-                                <Label text="Laboratory Quick Start" styleClass="quick-start-title,ux-inline-fb7f3b0802"/>
-                                <Label text="Choose a guided workflow to easily configure standard cryptographic and data operations." styleClass="quick-start-description,ux-inline-da9c4cada5"/>
-                            </VBox>
+                            <Label text="Laboratory Quick Start" styleClass="quick-start-title,ux-inline-fb7f3b0802"/>
 
-                            <GridPane hgap="15" vgap="15">
+                            <GridPane hgap="12" vgap="12">
                                 <columnConstraints>
-                                    <ColumnConstraints percentWidth="50"/>
-                                    <ColumnConstraints percentWidth="50"/>
+                                    <ColumnConstraints percentWidth="33.3"/>
+                                    <ColumnConstraints percentWidth="33.3"/>
+                                    <ColumnConstraints percentWidth="33.3"/>
                                 </columnConstraints>
-
-                                <!-- Card 1: Encrypt a message -->
-                                <VBox styleClass="form-group-box" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                <VBox styleClass="quick-start-card" spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="0">
                                     <Label text="🔒 Encrypt a message" styleClass="form-group-title"/>
                                     <Label text="Secure data using symmetric keys (e.g. AES-256)." styleClass="helper-text" wrapText="true"/>
-                                    <HBox styleClass="ux-inline-b5ef81bd0a" spacing="8" alignment="CENTER_LEFT">
-                                        <Label styleClass="ux-inline-0ed0fa4650" text="Sensitivity:"/>
-                                        <Label styleClass="ux-inline-c0bff2bb67" text="Medium (Key Material / Secrets)"/>
-                                    </HBox>
-                                    <Region styleClass="ux-inline-f82d03488b" VBox.vgrow="ALWAYS"/>
-                                    <Button text="Start guided flow" onAction="#handleStartGuidedEncrypt" styleClass="action-button-primary,ux-inline-7011792fac"/>
+                                    <Region VBox.vgrow="ALWAYS"/>
+                                    <Button text="Start guided flow" onAction="#handleStartGuidedEncrypt" styleClass="secondary-button"/>
                                 </VBox>
-
-                                <!-- Card 2: Calculate a hash -->
-                                <VBox styleClass="form-group-box" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                <VBox styleClass="quick-start-card" spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="0">
                                     <Label text="🔐 Calculate a hash" styleClass="form-group-title"/>
                                     <Label text="Generate a secure one-way hash (e.g. SHA-256)." styleClass="helper-text" wrapText="true"/>
-                                    <HBox styleClass="ux-inline-b5ef81bd0a" spacing="8" alignment="CENTER_LEFT">
-                                        <Label styleClass="ux-inline-0ed0fa4650" text="Sensitivity:"/>
-                                        <Label styleClass="ux-inline-bed983efd1" text="Low (No secrets involved)"/>
-                                    </HBox>
-                                    <Region styleClass="ux-inline-f82d03488b" VBox.vgrow="ALWAYS"/>
-                                    <Button text="Start guided flow" onAction="#handleStartGuidedHash" styleClass="action-button-primary,ux-inline-7011792fac"/>
+                                    <Region VBox.vgrow="ALWAYS"/>
+                                    <Button text="Start guided flow" onAction="#handleStartGuidedHash" styleClass="secondary-button"/>
                                 </VBox>
-
-                                <!-- Card 3: Sign or verify data -->
-                                <VBox styleClass="form-group-box" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                <VBox styleClass="quick-start-card" spacing="6" GridPane.columnIndex="2" GridPane.rowIndex="0">
                                     <Label text="🖋 Sign or verify data" styleClass="form-group-title"/>
                                     <Label text="Generate asymmetric signatures or verify authenticity." styleClass="helper-text" wrapText="true"/>
-                                    <HBox styleClass="ux-inline-b5ef81bd0a" spacing="8" alignment="CENTER_LEFT">
-                                        <Label styleClass="ux-inline-0ed0fa4650" text="Sensitivity:"/>
-                                        <Label styleClass="ux-inline-1ec5e1dd8f" text="High (Private signing keys)"/>
-                                    </HBox>
-                                    <Region styleClass="ux-inline-f82d03488b" VBox.vgrow="ALWAYS"/>
-                                    <Button text="Start guided flow" onAction="#handleStartGuidedSign" styleClass="action-button-primary,ux-inline-7011792fac"/>
+                                    <Region VBox.vgrow="ALWAYS"/>
+                                    <Button text="Start guided flow" onAction="#handleStartGuidedSign" styleClass="secondary-button"/>
                                 </VBox>
-
-                                <!-- Card 4: Inspect a certificate -->
-                                <VBox styleClass="form-group-box" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                <VBox styleClass="quick-start-card" spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="1">
                                     <Label text="🔍 Inspect a certificate" styleClass="form-group-title"/>
                                     <Label text="Parse and validate public X.509 certificates." styleClass="helper-text" wrapText="true"/>
-                                    <HBox styleClass="ux-inline-b5ef81bd0a" spacing="8" alignment="CENTER_LEFT">
-                                        <Label styleClass="ux-inline-0ed0fa4650" text="Sensitivity:"/>
-                                        <Label styleClass="ux-inline-bed983efd1" text="Low (Public data only)"/>
-                                    </HBox>
-                                    <Region styleClass="ux-inline-f82d03488b" VBox.vgrow="ALWAYS"/>
-                                    <Button text="Start guided flow" onAction="#handleStartGuidedCert" styleClass="action-button-primary,ux-inline-7011792fac"/>
+                                    <Region VBox.vgrow="ALWAYS"/>
+                                    <Button text="Start guided flow" onAction="#handleStartGuidedCert" styleClass="secondary-button"/>
                                 </VBox>
-
-                                <!-- Card 5: Convert encodings -->
-                                <VBox styleClass="form-group-box" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                                <VBox styleClass="quick-start-card" spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="1">
                                     <Label text="🔄 Convert encodings" styleClass="form-group-title"/>
                                     <Label text="Transform data formats (Base64, Hex, EBCDIC, etc.)." styleClass="helper-text" wrapText="true"/>
-                                    <HBox styleClass="ux-inline-b5ef81bd0a" spacing="8" alignment="CENTER_LEFT">
-                                        <Label styleClass="ux-inline-0ed0fa4650" text="Sensitivity:"/>
-                                        <Label styleClass="ux-inline-bed983efd1" text="Low (No secrets)"/>
-                                    </HBox>
-                                    <Region styleClass="ux-inline-f82d03488b" VBox.vgrow="ALWAYS"/>
-                                    <Button text="Start guided flow" onAction="#handleStartGuidedConvert" styleClass="action-button-primary,ux-inline-7011792fac"/>
+                                    <Region VBox.vgrow="ALWAYS"/>
+                                    <Button text="Start guided flow" onAction="#handleStartGuidedConvert" styleClass="secondary-button"/>
                                 </VBox>
                             </GridPane>
                         </VBox>

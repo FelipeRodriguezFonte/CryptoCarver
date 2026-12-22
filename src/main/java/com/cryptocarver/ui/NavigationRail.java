@@ -2,6 +2,7 @@ package com.cryptocarver.ui;
 
 import com.cryptocarver.service.I18nService;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
@@ -21,6 +22,10 @@ public class NavigationRail extends VBox {
     private SidePanel sidePanel;
     private Consumer<Section> onSectionSelected;
     private boolean syncingSelection;
+    /** Not a section: it opens the start page, which belongs to none. */
+    private final Button homeButton;
+    private static final javafx.css.PseudoClass SELECTED = javafx.css.PseudoClass.getPseudoClass("selected");
+    private Runnable onHome;
 
     // Navigation sections
     public enum Section {
@@ -72,6 +77,12 @@ public class NavigationRail extends VBox {
         setMaxWidth(64);
         setPrefWidth(64);
 
+        homeButton = homeButton();
+        getChildren().add(homeButton);
+        toggleGroup.selectedToggleProperty().addListener((observable, before, section) -> {
+            if (section != null) homeButton.pseudoClassStateChanged(SELECTED, false);
+        });
+
         // Create buttons for main sections
         for (Section section : Section.values()) {
             if (section == Section.SEARCH) continue;
@@ -86,6 +97,46 @@ public class NavigationRail extends VBox {
 
         // Select Keys by default
         selectSection(Section.KEYS);
+    }
+
+    private Button homeButton() {
+        Button button = new Button(I18nService.getInstance().text("nav.home"));
+        var icon = IconRegistry.icon("home");
+        icon.setIconSize(18);
+        button.setGraphic(icon);
+        button.setId("railHomeButton");
+        button.getStyleClass().setAll("rail-button");
+        button.setMinSize(60, 46);
+        button.setPrefSize(60, 46);
+        button.setMaxSize(60, 46);
+        button.setContentDisplay(javafx.scene.control.ContentDisplay.TOP);
+        button.setGraphicTextGap(3);
+        describeHome(button);
+        button.setOnAction(event -> { if (onHome != null) onHome.run(); });
+        return button;
+    }
+
+    private static void describeHome(Button button) {
+        String label = I18nService.getInstance().text("nav.home");
+        button.setText(label);
+        button.setTooltip(new Tooltip(I18nService.getInstance().text("nav.home.help")));
+        button.setAccessibleText(label);
+        button.setAccessibleHelp(I18nService.getInstance().text("nav.home.help"));
+    }
+
+    void setOnHome(Runnable action) {
+        this.onHome = action;
+    }
+
+    /** Marks the start page as the open one: no section is. */
+    void selectHome() {
+        syncingSelection = true;
+        try {
+            toggleGroup.selectToggle(null);
+            homeButton.pseudoClassStateChanged(SELECTED, true);
+        } finally {
+            syncingSelection = false;
+        }
     }
 
     private void addButton(Section section) {
@@ -179,6 +230,7 @@ public class NavigationRail extends VBox {
 
     /** Reapplies only user-visible rail labels; section identity and routes remain unchanged. */
     public void refreshLocalizedText() {
+        describeHome(homeButton);
         for (var node : getChildren()) {
             if (node instanceof ToggleButton button && button.getUserData() instanceof Section section) {
                 String label = localizedLabel(section);

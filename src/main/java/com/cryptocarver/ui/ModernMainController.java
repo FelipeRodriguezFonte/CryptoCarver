@@ -208,6 +208,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
 
     // Quick Start & Guided Workflows
     @FXML private VBox quickStartContainer;
+    private StartPage startPage;
     private final java.util.List<ModuleI18n.Binding> shellTexts = new java.util.ArrayList<>();
     @FXML private HBox guidedFlowPanel;
     @FXML private Label guideStepTitleLabel;
@@ -751,6 +752,8 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     public void initialize() {
         startupCoordinator.initialize(startupView());
         installGlobalFormatHelpListeners();
+        if (navigationRail != null) navigationRail.setOnHome(this::showQuickStart);
+        if (rootStackPane != null && quickStartContainer != null) startPage().acceptDropsOn(rootStackPane, this::showQuickStart);
         InspectorChrome.showSessionLogWhenUsable(sessionTrailCountLabel, inspectorAddSessionStepButton,
                 inspectorExportSessionTrailButton, inspectorClearSessionTrailButton);
         InspectorChrome.showTipsHeadingWithTip(inspectorSecurityTipsTitle, securityTipBox);
@@ -2058,6 +2061,10 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
 
     @FXML
     private void handleClearInput() {
+        if (quickStartContainer != null && quickStartContainer.isVisible()) {
+            startPage().clear();
+            return;
+        }
         shellHistoryCoordinator().clearInput();
     }
 
@@ -2859,9 +2866,28 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         if (quickStartContainer != null) {
             quickStartContainer.setVisible(true);
             quickStartContainer.setManaged(true);
+            startPage().focus();
         }
+        if (navigationRail != null) navigationRail.selectHome();
+        // Otherwise choosing again the operation left behind would not be a change, and nothing would open.
+        if (sidePanel != null) sidePanel.clearSelection();
         updateContentHeader("Quick Start");
         updateStatus(i18n.text("quickStart.status"));
+    }
+
+    /** The box of the start page, created the first time the shell needs it. */
+    StartPage startPage() {
+        if (startPage == null) startPage = new StartPage(quickStartContainer, this::openSuggestion);
+        return startPage;
+    }
+
+    /** Opens the operation with the recognised value in its field; running it stays with the user. */
+    void openSuggestion(com.cryptocarver.service.InputRecognizer.Suggestion suggestion) {
+        navigateToModule(suggestion.operation());
+        // Navigation finishes opening the page on the next turn.
+        Platform.runLater(() -> {
+            if (SuggestionOpener.fill(rootStackPane, suggestion)) updateStatus(i18n.text("start.filled"));
+        });
     }
 
     @FXML
