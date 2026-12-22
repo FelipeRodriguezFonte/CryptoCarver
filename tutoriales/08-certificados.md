@@ -86,7 +86,9 @@ Un certificado puede tener firma válida y aun así fallar por expiración, nomb
 
 **Compare Certificates** decodifica dos PEM X.509 y produce un diff estructurado (`[DIFF] campo`, valor izquierdo, valor derecho) de sujeto, emisor, serie, `notBefore`/`notAfter`, algoritmo de firma, huella SHA-256 de la clave pública, `BasicConstraints`, `KeyUsage` y SAN. Úsalo para responder "¿es exactamente este certificado el que se emitió?" antes de aceptar un reemplazo, una renovación o un archivo que dice ser el mismo que ya conocías.
 
-Para el ejercicio hay dos certificados autofirmados de laboratorio en [datos/](datos/): [certificado-laboratorio-comparacion-a.pem](datos/certificado-laboratorio-comparacion-a.pem) y [certificado-laboratorio-comparacion-b.pem](datos/certificado-laboratorio-comparacion-b.pem). Comparten emisor tipo (CN de laboratorio, misma O y C) pero tienen sujeto, clave, serie y periodo de validez distintos.
+Para el ejercicio hay dos certificados autofirmados de laboratorio en [datos/](datos/): [certificado-laboratorio-comparacion-a.pem](datos/certificado-laboratorio-comparacion-a.pem) y [certificado-laboratorio-comparacion-b.pem](datos/certificado-laboratorio-comparacion-b.pem). Comparten emisor tipo (CN de laboratorio, misma O y C) pero tienen sujeto, clave, serie y periodo de validez distintos. El A es válido hasta el 1 de diciembre de 2036 y el B, hasta el 15 de diciembre de 2037.
+
+Hay un tercero, [certificado-laboratorio-caducado.pem](datos/certificado-laboratorio-caducado.pem), que venció el 9 de septiembre de 2026. Es la versión anterior del A, con la misma clave: sirve para ver un rechazo por fechas y para reconocer una renovación.
 
 1. Abre **Certificates > Compare Certificates**.
 2. Pega `certificado-laboratorio-comparacion-a.pem` en el campo izquierdo y `certificado-laboratorio-comparacion-b.pem` en el derecho.
@@ -95,6 +97,12 @@ Para el ejercicio hay dos certificados autofirmados de laboratorio en [datos/](d
 ### Prueba negativa
 
 Copia el mismo archivo (`certificado-laboratorio-comparacion-a.pem`) en ambos campos y pulsa **Compare**: el informe debe cambiar a `✓ No differences in the inspected certificate fields.`, sin listar ningún `[DIFF]`. Si ves diferencias con el mismo archivo pegado dos veces, revisa que no haya un salto de línea o espacio final distinto entre los dos pegados: el comparador trabaja sobre los campos decodificados, no sobre el texto PEM, así que un resultado idéntico exige que ambos PEM decodifiquen a la misma estructura.
+
+### Reconocer una renovación y un certificado caducado
+
+1. Compara `certificado-laboratorio-caducado.pem` con `certificado-laboratorio-comparacion-a.pem`: solo deben salir `[DIFF] Serial`, `[DIFF] Not Before` y `[DIFF] Not After`. Mismo sujeto y misma clave: es una renovación.
+2. En **Validate Certificate**, pega el caducado en **Certificate (PEM)** y también en **Issuer Certificate**, porque es autofirmado. Debe dar `INVALID` con motivo `Expired`, aunque la firma salga como `VERIFIED`.
+3. Repite con el A en los dos campos: el resultado pasa a `VALID`.
 
 ## Caso 5: CMS SignedData
 
