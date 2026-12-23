@@ -74,7 +74,9 @@ final class StatusBarPresenter {
 
     private boolean isError(String message) {
         if (message == null || isProfileLoad(message)) return false;
-        String normalized = message.toLowerCase(java.util.Locale.ROOT);
+        // A count of zero errors is good news.
+        String normalized = message.toLowerCase(java.util.Locale.ROOT)
+                .replaceAll("\\b0 (con |with )?(error|fall)\\p{L}*(\\(\\p{L}+\\))?", "");
         return normalized.contains("error") || normalized.contains("failed") || normalized.contains("fall")
                 || normalized.contains("blocked") || normalized.contains("invalid") || normalized.contains("no ");
     }

@@ -1598,10 +1598,6 @@
     -fx-font-size: 15px; -fx-text-fill: -cc-inline-7f8c8d;
 }
 
-.ux-inline-0e499b662a {
-    -fx-background-color: -cc-palette-21; -fx-padding: 10; -fx-border-color: -cc-inline-e0e0e0; -fx-border-radius: 4;
-}
-
 .ux-inline-0ed0fa4650 {
     -fx-font-size: 12px; -fx-font-weight: bold;
 }
@@ -2221,6 +2217,85 @@
 .scroll-bar > .increment-button, .scroll-bar > .decrement-button { -fx-background-color: transparent; -fx-padding: 0; }
 .scroll-bar:vertical > .increment-button > .increment-arrow, .scroll-bar:vertical > .decrement-button > .decrement-arrow { -fx-shape: ""; -fx-padding: 0 5; }
 .scroll-bar:horizontal > .increment-button > .increment-arrow, .scroll-bar:horizontal > .decrement-button > .decrement-arrow { -fx-shape: ""; -fx-padding: 5 0; }
+
+/* ---- Tables: flat, with one thin line between rows. ---- */
+.table-view {
+    -fx-background-color: -cc-border, -cc-bg-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-padding: 1;
+    -fx-table-cell-border-color: transparent;
+}
+.table-view .column-header-background,
+.table-view .column-header-background > .filler,
+.table-view .column-header {
+    -fx-background-color: -cc-border, -cc-bg-sunken;
+    -fx-background-insets: 0, 0 0 1 0;
+    -fx-size: 30px;
+}
+.table-view .column-header-background { -fx-background-radius: 5 5 0 0, 5 5 0 0; }
+.table-view .column-header > .label {
+    -fx-alignment: center-left;
+    -fx-font-size: 12px;
+    -fx-padding: 0 10;
+    -fx-text-fill: -cc-text-secondary;
+}
+.table-view .table-row-cell,
+.table-view .table-row-cell:odd {
+    -fx-background-color: -cc-border, -cc-bg-surface;
+    -fx-background-insets: 0, 0 0 1 0;
+    -fx-cell-size: 32px;
+}
+.table-view .table-row-cell:empty { -fx-background-color: transparent; }
+.table-view .table-row-cell:filled:hover { -fx-background-color: -cc-border, -cc-bg-sunken; }
+.table-view .table-row-cell:filled:selected {
+    -fx-background: -cc-selection;
+    -fx-background-color: -cc-border, -cc-selection;
+    -fx-table-cell-border-color: transparent;
+}
+.table-view .table-row-cell.row-different { -fx-background-color: -cc-border, -cc-danger-bg; }
+.table-view .table-row-cell > .table-cell { -fx-alignment: center-left; -fx-padding: 4 10; }
+.cell-text { -fx-fill: -cc-text; }
+
+/* A window opened from the main one. */
+.secondary-window { -fx-background-color: -cc-bg-app; }
+
+/* What a verdict says, wherever it is shown. */
+.text-danger, .label.text-danger { -fx-text-fill: -cc-danger-text; -fx-font-weight: bold; }
+.status-badge {
+    -fx-background-color: -cc-bg-sunken;
+    -fx-background-radius: 4;
+    -fx-font-weight: bold;
+    -fx-padding: 4 10;
+    -fx-text-fill: -cc-text;
+}
+.status-badge.passed { -fx-background-color: -cc-success-bg; -fx-text-fill: -cc-success-text; }
+.status-badge.failed { -fx-background-color: -cc-danger-bg; -fx-text-fill: -cc-danger-text; }
+.text-area.verdict-report.passed { -fx-control-inner-background: -cc-success-bg; -fx-text-fill: -cc-success-text; }
+.text-area.verdict-report.failed { -fx-control-inner-background: -cc-danger-bg; -fx-text-fill: -cc-danger-text; }
+.text-area.verdict-report.unsure { -fx-control-inner-background: -cc-warning-bg; -fx-text-fill: -cc-warning-text; }
+
+.saved-session {
+    -fx-background-color: -cc-bg-surface;
+    -fx-background-radius: 8;
+    -fx-border-color: -cc-border;
+    -fx-border-radius: 8;
+    -fx-padding: 12 14;
+}
+.saved-session-name { -fx-font-weight: bold; -fx-text-fill: -cc-text; }
+
+/* The parts of a token, each with the colour it has in its own field. */
+.token-breakdown { -fx-background-color: -cc-bg-surface; -fx-padding: 4; }
+.token-breakdown > .tone-plain { -fx-fill: -cc-text; }
+.token-breakdown > .tone-title { -fx-fill: -cc-accent; }
+.token-breakdown > .tone-header { -fx-fill: -cc-info; }
+.token-breakdown > .tone-payload { -fx-fill: -cc-success; }
+.token-breakdown > .tone-output { -fx-fill: -cc-role-output; }
+.token-breakdown > .tone-key { -fx-fill: -cc-role-key; }
+.token-breakdown > .tone-iv { -fx-fill: -cc-role-iv; }
+.token-breakdown > .tone-tag { -fx-fill: -cc-role-output; }
+.token-breakdown > .tone-muted { -fx-fill: -cc-text-secondary; }
+.token-breakdown > .tone-error { -fx-fill: -cc-danger; }
 
 /* ---- Process Designer ---- */
 .process-palette {

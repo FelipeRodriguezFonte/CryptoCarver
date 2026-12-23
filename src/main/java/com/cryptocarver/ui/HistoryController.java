@@ -52,14 +52,18 @@ public class HistoryController {
     @FXML private Button compareBtn;
     @FXML private Button editLabelBtn;
     @FXML private Button deleteSelectedBtn;
-    @FXML private Button exportReportBtn;
-    @FXML private Button copyReportBtn;
-    @FXML private Button exportRecipeBtn;
+    @FXML private MenuItem exportReportBtn;
+    @FXML private MenuItem copyReportBtn;
+    @FXML private MenuItem exportRecipeBtn;
     @FXML private Button openHistoryDetailBtn;
     @FXML private Button copyHistoryDetailBtn;
     @FXML private Button addHistoryToShelfBtn;
-    @FXML private Button exportJsonRecordBtn;
-    @FXML private Button exportVisibleJsonBtn;
+    @FXML private Button clearHistoryFilterBtn;
+    @FXML private MenuButton historyExportMenu;
+    @FXML private MenuItem clearHistoryBtn;
+    @FXML private VBox historyDetailCard;
+    @FXML private MenuItem exportJsonRecordBtn;
+    @FXML private MenuItem exportVisibleJsonBtn;
     @FXML private TableView<HistoryCommand> historyTable;
     @FXML private TableColumn<HistoryCommand, String> timeCol;
     @FXML private TableColumn<HistoryCommand, String> opCol;
@@ -125,7 +129,7 @@ public class HistoryController {
         });
 
         // Details columns
-        nameCol.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().name()));
+        nameCol.setCellValueFactory(data -> new SimpleStringProperty(UiText.localize(data.getValue().name())));
         valCol.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().value()));
         valCol.setCellFactory(column -> new TableCell<>() {
             @Override
@@ -186,6 +190,17 @@ public class HistoryController {
             historyTable.getSelectionModel().getSelectedItems()
         ));
 
+        // Without operations there is nothing to detail, to compare or to export.
+        javafx.beans.binding.BooleanBinding some = Bindings.isNotEmpty(historyTable.getItems());
+        for (javafx.scene.Node part : List.of(historyDetailCard, compareBtn, editLabelBtn, deleteSelectedBtn)) {
+            part.visibleProperty().bind(some);
+            part.managedProperty().bind(some);
+        }
+        clearHistoryBtn.disableProperty().bind(Bindings.isEmpty(historyTable.getItems()));
+        clearHistoryFilterBtn.managedProperty().bind(clearHistoryFilterBtn.visibleProperty());
+        clearHistoryFilterBtn.visibleProperty().bind(Bindings.createBooleanBinding(this::isFiltered,
+                historyFilterField.textProperty(), historyModuleFilterCombo.valueProperty()));
+
         // Combo Box
         visibilityCombo.getItems().setAll(SecretVisibilityProfile.values());
         visibilityCombo.setConverter(new StringConverter<>() {
@@ -230,8 +245,8 @@ public class HistoryController {
 
     /** Gives the legacy "Export History" navigation route a meaningful target. */
     public void focusExportActions() {
-        if (exportVisibleJsonBtn != null) {
-            exportVisibleJsonBtn.requestFocus();
+        if (historyExportMenu != null) {
+            historyExportMenu.requestFocus();
         }
     }
 
@@ -247,6 +262,10 @@ public class HistoryController {
                     .filter(item -> matchesFilter(item, query) && matchesModule(item, module))
                     .toList();
             historyTable.getItems().setAll(filtered);
+            Label nothing = new Label(t(isFiltered() ? "module.history.noMatch" : "module.history.empty"));
+            nothing.getStyleClass().add("table-placeholder-cta");
+            nothing.setWrapText(true);
+            historyTable.setPlaceholder(nothing);
             historyTable.getSelectionModel().clearSelection();
             for (int index = 0; index < filtered.size(); index++) {
                 if (selectedIds.contains(filtered.get(index).getId())) {
@@ -263,6 +282,12 @@ public class HistoryController {
                         : t("module.history.filteredOperations", filtered.size(), total));
             }
         }
+    }
+
+    private boolean isFiltered() {
+        String text = historyFilterField.getText();
+        String module = historyModuleFilterCombo.getValue();
+        return text != null && !text.isBlank() || module != null && !module.isBlank() && !"All modules".equals(module);
     }
 
     /** Selects and reveals the exact execution chosen in the global side panel. */
@@ -775,13 +800,8 @@ public class HistoryController {
             @Override
             protected void updateItem(HistoryComparator.DiffEntry item, boolean empty) {
                 super.updateItem(item, empty);
-                if (item == null || empty) {
-                    setStyle("");
-                } else if (item.isDifferent) {
-                    setStyle("-fx-background-color: #ffcdd2;");
-                } else {
-                    setStyle("");
-                }
+                getStyleClass().remove("row-different");
+                if (!empty && item != null && item.isDifferent) getStyleClass().add("row-different");
             }
         });
 

@@ -7,7 +7,6 @@ import com.cryptocarver.crypto.HexInspector;
 import com.cryptocarver.crypto.EBCDICConverter;
 import com.cryptocarver.util.DataConverter;
 import javafx.geometry.Insets;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -38,7 +37,7 @@ public final class ByteInspectorWindow {
         output.setEditable(false);
         output.setWrapText(false);
         output.setPrefRowCount(16);
-        output.setStyle("-fx-font-family: monospace;");
+        output.getStyleClass().add("cipher-monospace");
         ComboBox<String> format = new ComboBox<>();
         format.getItems().addAll("Hexadecimal", "Base64", "Base64URL", "Text (UTF-8)", "Binary", "Decimal");
         format.setValue("Hexadecimal");
@@ -106,7 +105,7 @@ public final class ByteInspectorWindow {
         Stage stage = new Stage();
         stage.initOwner(owner);
         stage.setTitle(UiText.localize("CryptoCarver — Byte Inspector"));
-        stage.setScene(new Scene(root, 780, 650));
+        stage.setScene(OwnedScene.of(root, 780, 650, owner));
         if (helpState != null) {
             ContextualHelpButtonBinder help = new ContextualHelpButtonBinder(helpState, context -> {
                 helpState.replace(context);

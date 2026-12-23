@@ -85,6 +85,7 @@ public final class IcsfInventoryCompareController {
     @FXML private ComboBox<ExportProfile> icsfCompareProfileCombo;
     @FXML private Label icsfCompareFeedbackLabel;
     @FXML private Label icsfCompareSummaryLabel;
+    @FXML private javafx.scene.layout.VBox icsfCompareResults;
     @FXML private ComboBox<KindChoice> icsfCompareKindCombo;
     @FXML private TableView<DiffEntry> icsfCompareTable;
     @FXML private TableColumn<DiffEntry, String> icsfCompareKindColumn;
@@ -118,6 +119,9 @@ public final class IcsfInventoryCompareController {
         setUpKindFilter();
         setUpTable();
         showEmpty();
+        // Until two inventories are compared there is nothing to read or to save.
+        icsfCompareResults.visibleProperty().bind(icsfCompareSummaryLabel.textProperty().isNotEmpty());
+        icsfCompareResults.managedProperty().bind(icsfCompareResults.visibleProperty());
 
         i18nBinding = ModuleI18n.bind(icsfComparePane, ModuleTextCatalog.icsf());
         localeChangeListener = locale -> refreshLocalizedRuntimeText();

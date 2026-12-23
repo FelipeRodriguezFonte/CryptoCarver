@@ -128,13 +128,18 @@ class VisualSystemUITest {
         fx(() -> {
             open("UUID Generator");
             run("genericContainerController", "handleGenerateUUID");
+            Node bar = root.lookup("#resultSummaryBar");
+            assertFalse(bar.isVisible());
+
+            open("ICSF / CCA Key Token Analyzer");
+            ((javafx.scene.control.MenuButton) root.lookup("#icsfTokenExamplesMenu")).getItems().get(0).fire();
+            ((javafx.scene.control.ButtonBase) root.lookup("#icsfTokenRoot").lookup("#help_handleAnalyze")).fire();
             root.applyCss();
             root.layout();
-            Node bar = root.lookup("#resultSummaryBar");
             Node page = root.lookup("#mainScrollPane");
             assertTrue(bar.isVisible());
             assertTrue(bar.localToScene(0, 0).getY() >= page.localToScene(page.getBoundsInLocal()).getMaxY() - 1);
-            assertEquals(com.cryptocarver.model.OperationTexts.name("UUID Generator"), this.<Label>node("resultOpLabel").getText());
+            assertEquals(com.cryptocarver.model.OperationTexts.name("ICSF / CCA Key Token Analyzer"), this.<Label>node("resultOpLabel").getText());
 
             open("Symmetric Ciphers");
             this.<ComboBox<String>>node("symmetricAlgorithmCombo").setValue("AES-128");

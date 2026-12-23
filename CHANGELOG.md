@@ -27,6 +27,16 @@
 - **Avisos sobre lo que se ha usado.** ECB, CBC, CTR, GCM o MD5 dicen su riesgo concreto. Si
   falta la clave o el IV, el campo se marca y recibe el cursor.
 - Colores, tipografía de los datos y barras de desplazamiento nuevos, en claro y en oscuro.
+- **Histórico, Laboratorio de claves, UUID, inspector de tokens y analizador ICSF, también en dos
+  columnas.** En el Shelf, el detalle aparece debajo de la lista al elegir una fila.
+- **Solo se ofrece lo que se puede hacer.** Sin operaciones, resultados o inventarios no se ven
+  filtros, borrados ni exportaciones. Lo menos usado está en «Más…» y «Exportar…».
+- **Tablas más limpias**, sin rayas y con las columnas alineadas, y los mismos colores en todas.
+- **Las ventanas aparte siguen el tema.** Comparar resultados, la copia del Shelf, el inspector de
+  bytes y la ayuda salían siempre en claro. La comparación está ya en español.
+- «Limpiar Shelf» pide confirmación. Un análisis ICSF con «0 con errores» ya no sale en rojo.
+- **El Laboratorio de claves genera claves AES** (antes daba error siempre) y una 3DES de 192 bits
+  tiene de verdad tres claves: se creaba de 128.
 - **Una operación por página.** Los módulos ya no muestran las cabeceras plegadas de las
   demás operaciones. Las tareas que el árbol no lista una a una (JWT, JWE, JWK, COSE,
   Wallet, cálculos EMV, benchmark PQC, perfiles PKCS#11) tienen pestañas.

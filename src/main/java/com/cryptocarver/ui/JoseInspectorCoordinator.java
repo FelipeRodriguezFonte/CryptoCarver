@@ -1,7 +1,6 @@
 package com.cryptocarver.ui;
 
 import com.nimbusds.jose.util.Base64URL;
-import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
@@ -54,56 +53,56 @@ final class JoseInspectorCoordinator {
                 inspectJsonSerialization(token.trim(), outputFlow, depth, prefix);
             } else if (parts.length == 3) {
                 // JWS
-                addText(outputFlow, prefix + "[JWS Detected]\n", Color.LIGHTGREEN, true);
-                addSection(outputFlow, "HEADER", parts[0], Color.RED, true, depth);
-                String payload = addSection(outputFlow, "PAYLOAD", parts[1], Color.MAGENTA, true, depth);
-                addSection(outputFlow, "SIGNATURE", parts[2], Color.CYAN, false, depth);
+                addText(outputFlow, prefix + "[JWS Detected]\n", "title", true);
+                addSection(outputFlow, "HEADER", parts[0], "header", true, depth);
+                String payload = addSection(outputFlow, "PAYLOAD", parts[1], "payload", true, depth);
+                addSection(outputFlow, "SIGNATURE", parts[2], "output", false, depth);
 
                 // Recursion check on Payload
                 if (payload != null && (payload.startsWith("ey") || payload.startsWith("{"))) {
                     // Check if it looks like a token
                     if (payload.split("\\.").length >= 3) {
-                        addText(outputFlow, "\n" + indent + "=== NESTED TOKEN IN PAYLOAD ===\n", Color.GOLD, true);
+                        addText(outputFlow, "\n" + indent + "=== NESTED TOKEN IN PAYLOAD ===\n", "title", true);
                         inspectTokenRecursive(payload, outputFlow, depth + 1);
                     }
                 }
 
             } else if (parts.length == 5) {
                 // JWE
-                addText(outputFlow, prefix + "[JWE Detected]\n", Color.LIGHTBLUE, true);
-                String header = addSection(outputFlow, "HEADER", parts[0], Color.RED, true, depth);
-                addSection(outputFlow, "ENCRYPTED KEY", parts[1], Color.ORANGE, false, depth);
-                addSection(outputFlow, "IV", parts[2], Color.GREEN, false, depth);
-                addSection(outputFlow, "CIPHERTEXT", parts[3], Color.BLUE, false, depth);
-                addSection(outputFlow, "TAG", parts[4], Color.YELLOW, false, depth);
+                addText(outputFlow, prefix + "[JWE Detected]\n", "title", true);
+                String header = addSection(outputFlow, "HEADER", parts[0], "header", true, depth);
+                addSection(outputFlow, "ENCRYPTED KEY", parts[1], "key", false, depth);
+                addSection(outputFlow, "IV", parts[2], "iv", false, depth);
+                addSection(outputFlow, "CIPHERTEXT", parts[3], "output", false, depth);
+                addSection(outputFlow, "TAG", parts[4], "tag", false, depth);
 
                 // Hint for Nested JWE
                 if (header != null && (header.contains("\"cty\":\"JWT\"") || header.contains("\"cty\": \"JWT\""))) {
                     addText(outputFlow, "\n" + indent
                             + " > NOTE: Header indicates 'cty':'JWT'. This JWE contains a Nested Token (likely Signed).\n",
-                            Color.GOLD, true);
+                            "title", true);
                     addText(outputFlow, indent
                             + " > Decrypt this token in the 'JWE' tab, then inspect the result to see the inner token.\n",
-                            Color.GOLD, false);
+                            "title", false);
                 }
             } else {
-                addText(outputFlow, prefix + "Unknown/Raw Data: " + token + "\n\n", Color.WHITE);
+                addText(outputFlow, prefix + "Unknown/Raw Data: " + token + "\n\n", "plain");
             }
         } catch (Exception e) {
-            addText(outputFlow, prefix + "Error: " + e.getMessage() + "\n", Color.RED);
+            addText(outputFlow, prefix + "Error: " + e.getMessage() + "\n", "error");
         }
     }
 
-    private String addSection(TextFlow flow, String title, String part, Color color, boolean isJson, int depth) {
+    private String addSection(TextFlow flow, String title, String part, String tone, boolean isJson, int depth) {
 
         String indent = "  ".repeat(depth);
-        addText(flow, indent + "=== " + title + " ===\n", color, true);
-        addText(flow, indent + "Raw: " + part + "\n", Color.GRAY);
+        addText(flow, indent + "=== " + title + " ===\n", tone, true);
+        addText(flow, indent + "Raw: " + part + "\n", "muted");
 
         String decodedContent = null;
         try {
             if (part.isEmpty()) {
-                addText(flow, indent + "(Empty)\n\n", Color.WHITE);
+                addText(flow, indent + "(Empty)\n\n", "plain");
                 return null;
             }
             Base64URL b64 = new Base64URL(part);
@@ -129,10 +128,10 @@ final class JoseInspectorCoordinator {
             }
             // Indent decoded outpu
             decoded = decoded.replace("\n", "\n" + indent);
-            addText(flow, indent + decoded + "\n\n", Color.WHITE);
+            addText(flow, indent + decoded + "\n\n", "plain");
 
         } catch (Exception e) {
-            addText(flow, indent + "Could not decode: " + e.getMessage() + "\n\n", Color.RED);
+            addText(flow, indent + "Could not decode: " + e.getMessage() + "\n\n", "error");
         }
         return decodedContent;
     }
@@ -143,10 +142,10 @@ final class JoseInspectorCoordinator {
         String indent = "  ".repeat(depth);
         if (members.containsKey("ciphertext")) {
             boolean general = members.containsKey("recipients");
-            addText(flow, prefix + "[JWE JSON Detected — " + (general ? "General" : "Flattened") + "]\n", Color.LIGHTBLUE, true);
-            addOptionalSection(flow, "PROTECTED HEADER", members.get("protected"), Color.RED, true, depth);
+            addText(flow, prefix + "[JWE JSON Detected — " + (general ? "General" : "Flattened") + "]\n", "title", true);
+            addOptionalSection(flow, "PROTECTED HEADER", members.get("protected"), "header", true, depth);
             if (members.get("unprotected") != null) addJsonMember(flow, "SHARED UNPROTECTED HEADER", members.get("unprotected"), depth);
-            addOptionalSection(flow, "AAD", members.get("aad"), Color.MAGENTA, true, depth);
+            addOptionalSection(flow, "AAD", members.get("aad"), "payload", true, depth);
             List<Map<String, Object>> recipients = new ArrayList<>();
             if (general) {
                 for (Map<String, Object> recipient : com.nimbusds.jose.util.JSONObjectUtils.getJSONObjectArray(members, "recipients")) {
@@ -158,18 +157,18 @@ final class JoseInspectorCoordinator {
             for (int i = 0; i < recipients.size(); i++) {
                 String label = general ? "RECIPIENT " + (i + 1) + " " : "";
                 if (recipients.get(i).get("header") != null) addJsonMember(flow, label + "HEADER", recipients.get(i).get("header"), depth);
-                addOptionalSection(flow, label + "ENCRYPTED KEY", recipients.get(i).get("encrypted_key"), Color.ORANGE, false, depth);
+                addOptionalSection(flow, label + "ENCRYPTED KEY", recipients.get(i).get("encrypted_key"), "key", false, depth);
             }
-            addOptionalSection(flow, "IV", members.get("iv"), Color.GREEN, false, depth);
-            addOptionalSection(flow, "CIPHERTEXT", members.get("ciphertext"), Color.BLUE, false, depth);
-            addOptionalSection(flow, "TAG", members.get("tag"), Color.YELLOW, false, depth);
+            addOptionalSection(flow, "IV", members.get("iv"), "iv", false, depth);
+            addOptionalSection(flow, "CIPHERTEXT", members.get("ciphertext"), "output", false, depth);
+            addOptionalSection(flow, "TAG", members.get("tag"), "tag", false, depth);
         } else if (members.containsKey("signatures") || members.containsKey("signature")) {
             boolean general = members.containsKey("signatures");
-            addText(flow, prefix + "[JWS JSON Detected — " + (general ? "General" : "Flattened") + "]\n", Color.LIGHTGREEN, true);
+            addText(flow, prefix + "[JWS JSON Detected — " + (general ? "General" : "Flattened") + "]\n", "title", true);
             if (members.get("payload") == null) {
-                addText(flow, indent + "=== PAYLOAD ===\n" + indent + "(Detached — not included)\n\n", Color.MAGENTA, true);
+                addText(flow, indent + "=== PAYLOAD ===\n" + indent + "(Detached — not included)\n\n", "payload", true);
             } else {
-                addSection(flow, "PAYLOAD", String.valueOf(members.get("payload")), Color.MAGENTA, true, depth);
+                addSection(flow, "PAYLOAD", String.valueOf(members.get("payload")), "payload", true, depth);
             }
             List<Map<String, Object>> signatures = new ArrayList<>();
             if (general) {
@@ -181,23 +180,23 @@ final class JoseInspectorCoordinator {
             }
             for (int i = 0; i < signatures.size(); i++) {
                 String label = general ? "SIGNATURE " + (i + 1) + " " : "";
-                addOptionalSection(flow, label + "PROTECTED HEADER", signatures.get(i).get("protected"), Color.RED, true, depth);
+                addOptionalSection(flow, label + "PROTECTED HEADER", signatures.get(i).get("protected"), "header", true, depth);
                 if (signatures.get(i).get("header") != null) addJsonMember(flow, label + "UNPROTECTED HEADER", signatures.get(i).get("header"), depth);
-                addOptionalSection(flow, label + "SIGNATURE", signatures.get(i).get("signature"), Color.CYAN, false, depth);
+                addOptionalSection(flow, label + "SIGNATURE", signatures.get(i).get("signature"), "output", false, depth);
             }
         } else {
-            addText(flow, prefix + "JSON without JWS/JWE members (no 'ciphertext', 'signature' or 'signatures').\n\n", Color.WHITE);
+            addText(flow, prefix + "JSON without JWS/JWE members (no 'ciphertext', 'signature' or 'signatures').\n\n", "plain");
         }
     }
 
-    private void addOptionalSection(TextFlow flow, String title, Object value, Color color, boolean isJson, int depth) {
-        if (value != null) addSection(flow, title, String.valueOf(value), color, isJson, depth);
+    private void addOptionalSection(TextFlow flow, String title, Object value, String tone, boolean isJson, int depth) {
+        if (value != null) addSection(flow, title, String.valueOf(value), tone, isJson, depth);
     }
 
     private void addJsonMember(TextFlow flow, String title, Object value, int depth) {
         String indent = "  ".repeat(depth);
-        addText(flow, indent + "=== " + title + " ===\n", Color.RED, true);
-        addText(flow, indent + prettyJson(new com.google.gson.Gson().toJson(value)).replace("\n", "\n" + indent) + "\n\n", Color.WHITE);
+        addText(flow, indent + "=== " + title + " ===\n", "header", true);
+        addText(flow, indent + prettyJson(new com.google.gson.Gson().toJson(value)).replace("\n", "\n" + indent) + "\n\n", "plain");
     }
 
     private static String prettyJson(String json) {
@@ -209,14 +208,16 @@ final class JoseInspectorCoordinator {
         }
     }
 
-    private void addText(TextFlow flow, String text, Color color) {
-        addText(flow, text, color, false);
+    private void addText(TextFlow flow, String text, String tone) {
+        addText(flow, text, tone, false);
     }
 
-    private void addText(TextFlow flow, String text, Color color, boolean bold) {
+    private void addText(TextFlow flow, String text, String tone, boolean bold) {
         Text t = new Text(text);
-        t.setFill(color);
+        // The colours are those of the theme, the same a key, an IV or a result have in its own field.
+        t.getStyleClass().add("tone-" + tone);
         t.setFont(Font.font("Monospaced", bold ? FontWeight.BOLD : FontWeight.NORMAL, 13));
+        t.getStyleClass().add("text");
         flow.getChildren().add(t);
     }
 

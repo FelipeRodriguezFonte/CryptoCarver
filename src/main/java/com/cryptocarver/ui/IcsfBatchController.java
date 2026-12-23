@@ -98,6 +98,7 @@ public final class IcsfBatchController {
     @FXML private ProgressIndicator icsfBatchProgress;
     @FXML private Label icsfBatchFeedbackLabel;
     @FXML private TabPane icsfBatchTabs;
+    @FXML private VBox icsfBatchResults;
     @FXML private Tab icsfBatchInventoryTab;
     @FXML private Tab icsfBatchDetailTab;
     @FXML private Button icsfBatchOpenDetailButton;
@@ -164,6 +165,9 @@ public final class IcsfBatchController {
         setUpFindingsTable();
         setUpInventoryTable();
         setUpDetailTab();
+        // Until a batch is analysed there is nothing to read or to save.
+        icsfBatchResults.visibleProperty().bind(icsfBatchReportArea.textProperty().isNotEmpty());
+        icsfBatchResults.managedProperty().bind(icsfBatchResults.visibleProperty());
 
         i18nBinding = ModuleI18n.bind(icsfBatchPane, ModuleTextCatalog.icsf());
         localeChangeListener = locale -> refreshLocalizedRuntimeText();

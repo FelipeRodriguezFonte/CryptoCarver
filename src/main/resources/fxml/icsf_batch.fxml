@@ -42,115 +42,121 @@
             <Button fx:id="icsfBatchAnalyzeButton" id="help_handleAnalyze" text="Analyze batch" onAction="#handleAnalyze" styleClass="primary-button"/>
             <Button id="help_handleLoadFile" text="Load File…" onAction="#handleLoadFile" styleClass="secondary-button"/>
             <Button id="help_handleLoadSample" text="Load Example Batch" onAction="#handleLoadSample" styleClass="secondary-button"/>
-            <Button fx:id="icsfBatchSaveTextButton" id="help_handleSaveText" text="Save Report (.txt)…" onAction="#handleSaveText" styleClass="secondary-button"/>
-            <Button fx:id="icsfBatchSaveCsvButton" id="help_handleSaveCsv" text="Save Inventory (.csv)…" onAction="#handleSaveCsv" styleClass="secondary-button"/>
-            <Button fx:id="icsfBatchSaveHistoryButton" text="Save History (.json)…" onAction="#handleSaveHistory" styleClass="secondary-button"/>
-            <Button fx:id="icsfBatchSaveSnapshotButton" id="help_handleSaveSnapshot" text="Save Snapshot (.json)…" onAction="#handleSaveSnapshot" styleClass="secondary-button"/>
-            <Button fx:id="icsfBatchClearButton" id="help_handleClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
-            <Button fx:id="icsfBatchResetButton" id="help_handleReset" text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
+            <Button fx:id="icsfBatchClearButton" id="help_handleClear" text="Clear" onAction="#handleClear" styleClass="quiet-button"/>
+            <Button fx:id="icsfBatchResetButton" id="help_handleReset" text="Reset Defaults" onAction="#handleReset" styleClass="quiet-button"/>
             <ProgressIndicator fx:id="icsfBatchProgress" progress="-1" prefWidth="22" prefHeight="22"
                                visible="false" managed="false"/>
             <Button fx:id="icsfBatchCancelButton" id="help_handleCancel" text="Cancel" onAction="#handleCancel"
                     visible="false" managed="false" disable="true" styleClass="secondary-button"/>
         </FlowPane>
-        <HBox spacing="8" alignment="CENTER_LEFT">
-            <Label text="Export profile:"/>
-            <ComboBox fx:id="icsfBatchProfileCombo" prefWidth="320" styleClass="form-field"/>
-        </HBox>
-        <Label text="By default the summary omits labels, tokens, Control Vectors, TVVs and MKVPs. Treat labeled files as confidential. You can choose columns when saving CSV."
-               wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
-        <CheckBox fx:id="icsfBatchLabelsCheck" wrapText="true"/>
-        <CheckBox fx:id="icsfBatchDetailCheck" selected="true"
-                  text="Include the full per-token detail in the saved .txt (turn off for large batches: a whole CKDS runs to tens of megabytes)" wrapText="true" minHeight="-Infinity"/>
 
         <Label fx:id="icsfBatchFeedbackLabel" text="Ready" wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
 
-        <TabPane fx:id="icsfBatchTabs" tabClosingPolicy="UNAVAILABLE" prefHeight="430" prefWidth="400" VBox.vgrow="ALWAYS">
-            <tabs>
-                <Tab fx:id="icsfBatchStatisticsTab" text="Statistics">
-                    <VBox styleClass="module-pane-content" spacing="6">
-                        <TableView fx:id="icsfBatchStatisticsTable" prefWidth="400" VBox.vgrow="ALWAYS">
-                            <columns>
-                                <TableColumn fx:id="icsfStatDimensionColumn" text="Dimension" prefWidth="220"/>
-                                <TableColumn fx:id="icsfStatValueColumn" text="Value" prefWidth="300"/>
-                                <TableColumn fx:id="icsfStatCountColumn" text="Tokens" prefWidth="90"/>
-                                <TableColumn fx:id="icsfStatPercentColumn" text="Share" prefWidth="90"/>
-                            </columns>
-                        </TableView>
-                    </VBox>
-                </Tab>
-
-                <Tab fx:id="icsfBatchFindingsTab" text="Findings">
-                    <VBox styleClass="module-pane-content" spacing="6">
-                        <Label text="Double-click a finding to filter the inventory by it."
-                               wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
-                        <TableView fx:id="icsfBatchFindingsTable" prefHeight="200" prefWidth="400" VBox.vgrow="ALWAYS">
-                            <columns>
-                                <TableColumn fx:id="icsfFindingSeverityColumn" text="Severity" prefWidth="100"/>
-                                <TableColumn fx:id="icsfFindingCodeColumn" text="Code" prefWidth="220"/>
-                                <TableColumn fx:id="icsfFindingTitleColumn" text="What it is" prefWidth="360"/>
-                                <TableColumn fx:id="icsfFindingCountColumn" text="Tokens" prefWidth="80"/>
-                            </columns>
-                        </TableView>
-                        <TextArea fx:id="icsfBatchFindingDetailArea" editable="false" prefHeight="150"
-                                  wrapText="true"
-                                  promptText="Select a finding to read what it is and what to do about it."
-                                  styleClass="result-area"/>
-                    </VBox>
-                </Tab>
-
-                <Tab fx:id="icsfBatchInventoryTab" text="Inventory">
-                    <VBox styleClass="module-pane-content" spacing="6">
-                        <HBox spacing="8">
-                            <Label text="Filter:"/>
-                            <TextField fx:id="icsfBatchFilterField" promptText="label, key type, finding…"
-                                       HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="form-field"/>
-                            <Button id="help_handleClearFilter" text="Clear filter" onAction="#handleClearFilter" styleClass="secondary-button"/>
-                            <Button fx:id="icsfBatchOpenDetailButton" id="help_handleOpenDetail" text="Open detail" onAction="#handleOpenDetail" disable="true" styleClass="secondary-button"/>
-                        </HBox>
-                        <Label text="Double-click a row, or select one and press Open detail, to read that token's full card."
-                               wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
-                        <TableView fx:id="icsfBatchInventoryTable" prefWidth="400" VBox.vgrow="ALWAYS"/>
-                    </VBox>
-                </Tab>
-
-                <Tab fx:id="icsfBatchDetailTab" text="Token detail">
-                    <VBox styleClass="module-pane-content" spacing="6">
-                        <Label fx:id="icsfBatchDetailPlaceholderLabel"
-                               text="Double-click an inventory row, or select one and press Open detail."
-                               wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
-                        <VBox fx:id="icsfBatchDetailContent" spacing="6" visible="false" managed="false" VBox.vgrow="ALWAYS">
-                            <HBox spacing="8">
-                                <Label fx:id="icsfBatchDetailTitleLabel" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-                                <Button fx:id="icsfBatchBackToInventoryButton" id="help_handleBackToInventory" text="Back to inventory" onAction="#handleBackToInventory" styleClass="secondary-button"/>
-                            </HBox>
-                            <Label fx:id="icsfBatchDetailWarningLabel"
-                                   text="This detail carries the full token in hexadecimal: do not paste it into tickets or chats."
-                                   wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
-                            <TableView fx:id="icsfBatchDetailSummaryTable" prefHeight="200" prefWidth="400">
+        <!-- What the analysis gives, and what can be saved of it. -->
+        <VBox fx:id="icsfBatchResults" spacing="10" VBox.vgrow="ALWAYS">
+            <TabPane fx:id="icsfBatchTabs" tabClosingPolicy="UNAVAILABLE" prefHeight="430" prefWidth="400" VBox.vgrow="ALWAYS">
+                <tabs>
+                    <Tab fx:id="icsfBatchStatisticsTab" text="Statistics">
+                        <VBox styleClass="module-pane-content" spacing="6">
+                            <TableView fx:id="icsfBatchStatisticsTable" prefWidth="400" VBox.vgrow="ALWAYS">
                                 <columns>
-                                    <TableColumn fx:id="icsfBatchDetailFieldColumn" text="Field" prefWidth="180"/>
-                                    <TableColumn fx:id="icsfBatchDetailValueColumn" text="Value" prefWidth="220"/>
-                                    <TableColumn fx:id="icsfBatchDetailDetailColumn" text="Explanation" prefWidth="400"/>
+                                    <TableColumn fx:id="icsfStatDimensionColumn" text="Dimension" prefWidth="220"/>
+                                    <TableColumn fx:id="icsfStatValueColumn" text="Value" prefWidth="300"/>
+                                    <TableColumn fx:id="icsfStatCountColumn" text="Tokens" prefWidth="90"/>
+                                    <TableColumn fx:id="icsfStatPercentColumn" text="Share" prefWidth="90"/>
                                 </columns>
                             </TableView>
-                            <Label fx:id="icsfBatchDetailFindingsLabel" wrapText="true" minHeight="-Infinity"/>
-                            <TextArea fx:id="icsfBatchDetailArea" editable="false" VBox.vgrow="ALWAYS"
+                        </VBox>
+                    </Tab>
+
+                    <Tab fx:id="icsfBatchFindingsTab" text="Findings">
+                        <VBox styleClass="module-pane-content" spacing="6">
+                            <Label text="Double-click a finding to filter the inventory by it."
+                                   wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+                            <TableView fx:id="icsfBatchFindingsTable" prefHeight="200" prefWidth="400" VBox.vgrow="ALWAYS">
+                                <columns>
+                                    <TableColumn fx:id="icsfFindingSeverityColumn" text="Severity" prefWidth="100"/>
+                                    <TableColumn fx:id="icsfFindingCodeColumn" text="Code" prefWidth="220"/>
+                                    <TableColumn fx:id="icsfFindingTitleColumn" text="What it is" prefWidth="360"/>
+                                    <TableColumn fx:id="icsfFindingCountColumn" text="Tokens" prefWidth="80"/>
+                                </columns>
+                            </TableView>
+                            <TextArea fx:id="icsfBatchFindingDetailArea" editable="false" prefHeight="150"
+                                      wrapText="true"
+                                      promptText="Select a finding to read what it is and what to do about it."
+                                      styleClass="result-area"/>
+                        </VBox>
+                    </Tab>
+
+                    <Tab fx:id="icsfBatchInventoryTab" text="Inventory">
+                        <VBox styleClass="module-pane-content" spacing="6">
+                            <HBox spacing="8">
+                                <Label text="Filter:"/>
+                                <TextField fx:id="icsfBatchFilterField" promptText="label, key type, finding…"
+                                           HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="form-field"/>
+                                <Button id="help_handleClearFilter" text="Clear filter" onAction="#handleClearFilter" styleClass="secondary-button"/>
+                                <Button fx:id="icsfBatchOpenDetailButton" id="help_handleOpenDetail" text="Open detail" onAction="#handleOpenDetail" disable="true" styleClass="secondary-button"/>
+                            </HBox>
+                            <Label text="Double-click a row, or select one and press Open detail, to read that token's full card."
+                                   wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+                            <TableView fx:id="icsfBatchInventoryTable" prefWidth="400" VBox.vgrow="ALWAYS"/>
+                        </VBox>
+                    </Tab>
+
+                    <Tab fx:id="icsfBatchDetailTab" text="Token detail">
+                        <VBox styleClass="module-pane-content" spacing="6">
+                            <Label fx:id="icsfBatchDetailPlaceholderLabel"
+                                   text="Double-click an inventory row, or select one and press Open detail."
+                                   wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+                            <VBox fx:id="icsfBatchDetailContent" spacing="6" visible="false" managed="false" VBox.vgrow="ALWAYS">
+                                <HBox spacing="8">
+                                    <Label fx:id="icsfBatchDetailTitleLabel" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                    <Button fx:id="icsfBatchBackToInventoryButton" id="help_handleBackToInventory" text="Back to inventory" onAction="#handleBackToInventory" styleClass="secondary-button"/>
+                                </HBox>
+                                <Label fx:id="icsfBatchDetailWarningLabel"
+                                       text="This detail carries the full token in hexadecimal: do not paste it into tickets or chats."
+                                       wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+                                <TableView fx:id="icsfBatchDetailSummaryTable" prefHeight="200" prefWidth="400">
+                                    <columns>
+                                        <TableColumn fx:id="icsfBatchDetailFieldColumn" text="Field" prefWidth="180"/>
+                                        <TableColumn fx:id="icsfBatchDetailValueColumn" text="Value" prefWidth="220"/>
+                                        <TableColumn fx:id="icsfBatchDetailDetailColumn" text="Explanation" prefWidth="400"/>
+                                    </columns>
+                                </TableView>
+                                <Label fx:id="icsfBatchDetailFindingsLabel" wrapText="true" minHeight="-Infinity"/>
+                                <TextArea fx:id="icsfBatchDetailArea" editable="false" VBox.vgrow="ALWAYS"
+                                          styleClass="result-area,monospace-field"/>
+                            </VBox>
+                        </VBox>
+                    </Tab>
+
+                    <Tab fx:id="icsfBatchReportTab" text="Report">
+                        <VBox styleClass="module-pane-content" spacing="6">
+                            <Label text="This is the report without the per-token detail — exactly what the .txt carries when the detail box below is unchecked. With it checked, the saved file adds the full card for every token behind this."
+                                   wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+                            <TextArea fx:id="icsfBatchReportArea" editable="false" VBox.vgrow="ALWAYS"
+                                      promptText="The report, exactly as it is saved, so it can be read without leaving the application."
                                       styleClass="result-area,monospace-field"/>
                         </VBox>
-                    </VBox>
-                </Tab>
-
-                <Tab fx:id="icsfBatchReportTab" text="Report">
-                    <VBox styleClass="module-pane-content" spacing="6">
-                        <Label text="This is the report without the per-token detail — exactly what the .txt carries when the detail box above is unchecked. With it checked, the saved file adds the full card for every token behind this."
-                               wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
-                        <TextArea fx:id="icsfBatchReportArea" editable="false" VBox.vgrow="ALWAYS"
-                                  promptText="The report, exactly as it is saved, so it can be read without leaving the application."
-                                  styleClass="result-area,monospace-field"/>
-                    </VBox>
-                </Tab>
-            </tabs>
-        </TabPane>
+                    </Tab>
+                </tabs>
+            </TabPane>
+            <Separator/>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="Export profile:"/>
+                <ComboBox fx:id="icsfBatchProfileCombo" prefWidth="320" styleClass="form-field"/>
+            </HBox>
+            <Label text="By default the summary omits labels, tokens, Control Vectors, TVVs and MKVPs. Treat labeled files as confidential. You can choose columns when saving CSV."
+                   wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+            <CheckBox fx:id="icsfBatchLabelsCheck" wrapText="true"/>
+            <CheckBox fx:id="icsfBatchDetailCheck" selected="true"
+                      text="Include the full per-token detail in the saved .txt (turn off for large batches: a whole CKDS runs to tens of megabytes)" wrapText="true" minHeight="-Infinity"/>
+            <FlowPane hgap="8" vgap="6" styleClass="responsive-action-bar">
+                <Button fx:id="icsfBatchSaveTextButton" id="help_handleSaveText" text="Save Report (.txt)…" onAction="#handleSaveText" styleClass="secondary-button"/>
+                <Button fx:id="icsfBatchSaveCsvButton" id="help_handleSaveCsv" text="Save Inventory (.csv)…" onAction="#handleSaveCsv" styleClass="secondary-button"/>
+                <Button fx:id="icsfBatchSaveHistoryButton" text="Save History (.json)…" onAction="#handleSaveHistory" styleClass="secondary-button"/>
+                <Button fx:id="icsfBatchSaveSnapshotButton" id="help_handleSaveSnapshot" text="Save Snapshot (.json)…" onAction="#handleSaveSnapshot" styleClass="secondary-button"/>
+            </FlowPane>
+        </VBox>
     </VBox>
 </TitledPane>

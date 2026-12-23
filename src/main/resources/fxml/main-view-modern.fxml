@@ -288,13 +288,7 @@
                         <ModuleHost fx:id="wallet" resource="/fxml/wallet.fxml" managed="false" visible="false" />
 
 
-                        <VBox styleClass="ux-inline-8d20c1fddd" fx:id="savedSessionsContainer" managed="false" visible="false" spacing="15">
-                            <!-- Header -->
-                            <VBox spacing="5">
-                                <Label styleClass="ux-inline-98d654c0fb" text="Saved Sessions"/>
-                                <Label styleClass="ux-inline-0665f452ba" text="Restore your previous work sessions."/>
-                            </VBox>
-
+                        <VBox fx:id="savedSessionsContainer" managed="false" visible="false" spacing="15">
                             <!-- Sessions List -->
                             <VBox fx:id="savedSessionsList" spacing="10"/>
                         </VBox>

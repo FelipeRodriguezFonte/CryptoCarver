@@ -285,6 +285,8 @@ public class KeysController {
     @FXML private TabPane eddsaKeyMaterialTabs;
 
     @FXML private TitledPane keyLabPane;
+    @FXML private javafx.scene.layout.VBox keyLabDetailCard;
+    @FXML private TitledPane keyLabAddPane;
     @FXML private TextField keyLabSearchField;
     @FXML private ComboBox<String> keyLabStatusFilterCombo;
     @FXML private TableView<KeyMaterial> keyLabTable;
@@ -586,6 +588,8 @@ public class KeysController {
         initializeECDSAFp(ecdsaCurveCombo, ecdsaPublicKeyArea, ecdsaPrivateKeyArea);
         initializeEd25519(eddsaPublicKeyArea, eddsaPrivateKeyArea);
         initializeKeyLab();
+        // With no keys yet, adding one is all there is to do.
+        keyLabAddPane.setExpanded(keyLabTable.getItems().isEmpty());
 
         keySummaryCoordinator().initializeSummaryListeners();
 
@@ -596,6 +600,8 @@ public class KeysController {
         kcvLengthRow.visibleProperty().bind(keyLabPane.visibleProperty().or(keyGenerationPane.visibleProperty())
                 .or(validationPane.visibleProperty()));
         kcvLengthRow.managedProperty().bind(kcvLengthRow.visibleProperty());
+        keyLabDetailCard.visibleProperty().bind(keyLabTable.getSelectionModel().selectedItemProperty().isNotNull());
+        keyLabDetailCard.managedProperty().bind(keyLabDetailCard.visibleProperty());
         // The tree lists the token but not its profiles.
         OperationPages.addTabs(accordionOf(symmetricKeysContainer), List.of(pkcs11TokenPane, pkcs11Profiles));
     }

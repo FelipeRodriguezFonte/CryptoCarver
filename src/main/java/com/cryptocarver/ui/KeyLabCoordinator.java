@@ -131,7 +131,7 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
         javafx.scene.control.Label summaryLabel = new javafx.scene.control.Label(
                 "Algorithm: " + algoName + "  |  Length: " + (keyBytes.length * 8) + " bits  |  KCV: " + kcvHex + "  |  Origin: Generated"
         );
-        summaryLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: #3b82f6;");
+        summaryLabel.getStyleClass().add("form-group-title");
         grid.add(summaryLabel, 0, 0, 2, 1);
 
         javafx.scene.control.Label nameLabel = new javafx.scene.control.Label("Name (1-100 chars):");
@@ -288,14 +288,14 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
 
             TableColumn<KeyMaterial, String> kcvCol = new TableColumn<>("KCV");
             kcvCol.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getKcv()));
-            kcvCol.setPrefWidth(60);
+            kcvCol.setPrefWidth(92);
 
             TableColumn<KeyMaterial, String> originCol = new TableColumn<>(UiText.localize("Origin"));
             originCol.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getOrigin()));
             originCol.setPrefWidth(80);
 
             TableColumn<KeyMaterial, String> statusCol = new TableColumn<>(UiText.localize("Status"));
-            statusCol.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getStatus()));
+            statusCol.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(UiText.localize(d.getValue().getStatus())));
             statusCol.setPrefWidth(70);
 
             view().keyLabTable().getColumns().setAll(nameCol, algoCol, bitsCol, kcvCol, originCol, statusCol);
@@ -548,17 +548,12 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
                 else if (sizeStr.contains("64")) size = 64;
             }
 
-            String keyTypeMap = "AES";
-            if ("3DES".equals(algo)) keyTypeMap = "3DES";
-            else if ("DES".equals(algo)) keyTypeMap = "DES";
-            else if ("ChaCha20".equals(algo)) keyTypeMap = "AES-256";
-
-            byte[] keyBytes = com.cryptocarver.crypto.KeyOperations.generateKey(keyTypeMap, true);
-            if ("AES".equals(algo) && keyBytes.length != (size / 8)) {
-                byte[] temp = new byte[size / 8];
-                System.arraycopy(keyBytes, 0, temp, 0, temp.length);
-                keyBytes = temp;
-            }
+            byte[] keyBytes = com.cryptocarver.crypto.KeyOperations.generateKey(switch (algo) {
+                case "DES" -> "DES";
+                case "3DES" -> size == 192 ? "3DES-3KEY" : "3DES-2KEY";
+                case "ChaCha20" -> "AES-256";
+                default -> "AES-" + size;
+            }, true);
 
             String realAlgo = algo;
             if ("ChaCha20".equals(algo)) realAlgo = "ChaCha20";

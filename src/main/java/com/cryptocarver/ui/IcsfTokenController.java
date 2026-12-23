@@ -53,7 +53,7 @@ public final class IcsfTokenController {
     static final int MAX_TOKEN_FILE_BYTES = 64 * 1024;
 
     @FXML private TitledPane icsfTokenPane;
-    @FXML private VBox icsfTokenRoot;
+    @FXML private ResponsiveColumns icsfTokenRoot;
     @FXML private ComboBox<Origin> icsfTokenOriginCombo;
     @FXML private ComboBox<InputShape> icsfTokenFormatCombo;
     @FXML private TextArea icsfTokenInputArea;
@@ -113,6 +113,10 @@ public final class IcsfTokenController {
                 data -> new ReadOnlyStringWrapper(data.getValue().value()));
         icsfTokenSummaryDetailColumn.setCellValueFactory(
                 data -> new ReadOnlyStringWrapper(data.getValue().detail()));
+        // In half a page the texts need more than one line; cut short, they would explain nothing.
+        icsfTokenSummaryFieldColumn.setCellFactory(WrappedTextCell::new);
+        icsfTokenSummaryValueColumn.setCellFactory(WrappedTextCell::new);
+        icsfTokenSummaryDetailColumn.setCellFactory(WrappedTextCell::new);
         icsfTokenSummaryTable.setItems(summaryRows);
         // A result describes the text it was produced from. Once that text changes — edited,
         // replaced, or rewritten by a History reopen — the card and report no longer apply.

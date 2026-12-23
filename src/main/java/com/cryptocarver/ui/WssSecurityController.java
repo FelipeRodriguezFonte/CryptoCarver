@@ -333,11 +333,11 @@ public class WssSecurityController {
             wssVerifyReportArea.setText(sb.toString());
 
             if (res.getStatus() == WssSecurityOperations.WssVerificationResult.Status.VALID) {
-                wssVerifyReportArea.setStyle("-fx-control-inner-background: #e8f5e9; -fx-font-family: 'Monospaced'; -fx-font-size: 12px;");
+                markReport("passed");
             } else if (res.getStatus() == WssSecurityOperations.WssVerificationResult.Status.INVALID) {
-                wssVerifyReportArea.setStyle("-fx-control-inner-background: #ffebee; -fx-font-family: 'Monospaced'; -fx-font-size: 12px;");
+                markReport("failed");
             } else {
-                wssVerifyReportArea.setStyle("-fx-control-inner-background: #fff3e0; -fx-font-family: 'Monospaced'; -fx-font-size: 12px;");
+                markReport("unsure");
             }
 
             if (statusReporter != null) {
@@ -348,8 +348,14 @@ public class WssSecurityController {
             LOG.error("WSS Verify Error", e);
             showError(t("module.wss.error.generic", e.getMessage()));
             wssVerifyReportArea.setText(t("module.wss.errorReport", e.getMessage()));
-            wssVerifyReportArea.setStyle("-fx-control-inner-background: #fff3e0; -fx-font-family: 'Monospaced'; -fx-font-size: 12px;");
+            markReport("unsure");
         }
+    }
+
+    /** Colours the report by its verdict, with the colours of the theme. */
+    private void markReport(String verdict) {
+        wssVerifyReportArea.getStyleClass().removeAll("verdict-report", "passed", "failed", "unsure");
+        wssVerifyReportArea.getStyleClass().addAll("verdict-report", verdict);
     }
 
     @FXML

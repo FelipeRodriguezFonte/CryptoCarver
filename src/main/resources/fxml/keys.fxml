@@ -15,26 +15,26 @@
         <VBox fx:id="icsfOrientation" spacing="6" styleClass="above-card">
             <fx:define><ToggleGroup fx:id="icsfOrientationGroup"/></fx:define>
             <Label text="ICSF / CCA: what do you need to do?" styleClass="icsf-orientation-title"/>
-            <FlowPane hgap="12" vgap="8" prefWrapLength="900">
-                <VBox spacing="2" prefWidth="280">
+            <FlowPane hgap="12" vgap="8" prefWrapLength="1020">
+                <VBox spacing="2" prefWidth="245">
                     <ToggleButton fx:id="icsfOrientTokenToggle" text="Inspect a token" toggleGroup="$icsfOrientationGroup"
                                   onAction="#handleIcsfOrientToken" mnemonicParsing="false" styleClass="icsf-orientation-button"
                                   accessibleText="Inspect a token: read one key token and see its fields, read-only"/>
                     <Label text="Read one key token and see its fields (read-only)." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
                 </VBox>
-                <VBox spacing="2" prefWidth="280">
+                <VBox spacing="2" prefWidth="245">
                     <ToggleButton fx:id="icsfOrientBatchToggle" text="Audit an inventory" toggleGroup="$icsfOrientationGroup"
                                   onAction="#handleIcsfOrientBatch" mnemonicParsing="false" styleClass="icsf-orientation-button"
                                   accessibleText="Audit an inventory: analyse a batch of tokens for statistics and findings"/>
                     <Label text="Analyse a batch of tokens for statistics and findings." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
                 </VBox>
-                <VBox spacing="2" prefWidth="280">
+                <VBox spacing="2" prefWidth="245">
                     <ToggleButton fx:id="icsfOrientKeyWrapToggle" text="Export / import in the lab" toggleGroup="$icsfOrientationGroup"
                                   onAction="#handleIcsfOrientKeyWrap" mnemonicParsing="false" styleClass="icsf-orientation-button"
                                   accessibleText="Export or import in the lab: wrap and unwrap test keys; not the read-only analysis, nor TR-31 or TR-34"/>
                     <Label text="Wrap and unwrap test keys. Not the read-only analysis, nor TR-31 / TR-34." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
                 </VBox>
-                <VBox spacing="2" prefWidth="280">
+                <VBox spacing="2" prefWidth="245">
                     <ToggleButton fx:id="icsfOrientCompareToggle" text="Compare inventories" toggleGroup="$icsfOrientationGroup"
                                   onAction="#handleIcsfOrientCompare" mnemonicParsing="false" styleClass="icsf-orientation-button"
                                   accessibleText="Compare inventories: compare two saved inventory snapshots to see what was added, removed or changed"/>
@@ -45,130 +45,124 @@
         <Accordion styleClass="module-accordion">
             <panes>
                 <!-- KEY LAB -->
-                <TitledPane text="🎛 Key Lab" fx:id="keyLabPane" expanded="true">
-                    <VBox spacing="10" styleClass="module-pane-content">
-                        <HBox spacing="10" alignment="CENTER_LEFT">
-                            <Label text="Search:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                            <TextField fx:id="keyLabSearchField" promptText="Search keys by name or algorithm..." HBox.hgrow="ALWAYS"/>
-                            <ComboBox fx:id="keyLabStatusFilterCombo" prefWidth="120"/>
-                            <Button id="help_handleImportKeyLabMetadata" text="Import Metadata" onAction="#handleImportKeyLabMetadata" styleClass="secondary-button"/>
-                            <Button id="help_handleExportKeyLabMetadata" text="Export Metadata" onAction="#handleExportKeyLabMetadata" styleClass="secondary-button"/>
-                        </HBox>
-                        <SplitPane styleClass="ux-inline-45aaaa888d" dividerPositions="0.55" prefHeight="540" VBox.vgrow="ALWAYS">
-                            <!-- Left Side: Table & Creation Toolbar -->
-                            <VBox spacing="10">
-                                <TableView fx:id="keyLabTable" VBox.vgrow="ALWAYS" prefHeight="250">
-                                    <placeholder>
-                                        <Label text="No keys in Lab. Generate or import one below!"/>
-                                    </placeholder>
-                                </TableView>
-                                <TitledPane text="Add New Key" expanded="false" styleClass="sub-accordion">
-                                    <VBox spacing="8">
-                                        <GridPane hgap="8" vgap="8">
-                                            <columnConstraints>
-                                                <ColumnConstraints minWidth="80" prefWidth="80"/>
-                                                <ColumnConstraints minWidth="150" prefWidth="180" hgrow="ALWAYS"/>
-                                            </columnConstraints>
-                                            <rowConstraints>
-                                                <RowConstraints minHeight="25"/>
-                                                <RowConstraints minHeight="25"/>
-                                                <RowConstraints minHeight="25"/>
-                                            </rowConstraints>
-                                            <Label text="Name:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                            <TextField fx:id="keyLabNewNameField" promptText="Enter key alias/name..." GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <TitledPane text="🎛 Key Lab" fx:id="keyLabPane" expanded="true" styleClass="page-columns">
+                    <ResponsiveColumns minimumWidth="820" minHeight="-Infinity">
+                        <VBox minWidth="0" spacing="10" styleClass="module-pane-content">
+                            <HBox spacing="8" alignment="CENTER_LEFT">
+                                <TextField fx:id="keyLabSearchField" promptText="Search keys by name or algorithm..." accessibleText="Search:" HBox.hgrow="ALWAYS"/>
+                                <ComboBox fx:id="keyLabStatusFilterCombo" prefWidth="130"/>
+                            </HBox>
+                            <TableView fx:id="keyLabTable" prefHeight="300">
+                                <placeholder>
+                                    <Label text="No keys in Lab. Generate or import one below!"/>
+                                </placeholder>
+                            </TableView>
+                            <FlowPane hgap="6" vgap="6" styleClass="responsive-action-bar">
+                                <Button id="help_handleImportKeyLabMetadata" text="Import Metadata" onAction="#handleImportKeyLabMetadata" styleClass="quiet-button"/>
+                                <Button id="help_handleExportKeyLabMetadata" text="Export Metadata" onAction="#handleExportKeyLabMetadata" styleClass="quiet-button"/>
+                            </FlowPane>
+                            <TitledPane fx:id="keyLabAddPane" text="Add New Key" expanded="false" styleClass="sub-accordion">
+                                <VBox spacing="8">
+                                    <GridPane hgap="8" vgap="8">
+                                        <columnConstraints>
+                                            <ColumnConstraints minWidth="80" prefWidth="80"/>
+                                            <ColumnConstraints minWidth="150" prefWidth="180" hgrow="ALWAYS"/>
+                                        </columnConstraints>
+                                        <rowConstraints>
+                                            <RowConstraints minHeight="25"/>
+                                            <RowConstraints minHeight="25"/>
+                                            <RowConstraints minHeight="25"/>
+                                        </rowConstraints>
+                                        <Label text="Name:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                        <TextField fx:id="keyLabNewNameField" promptText="Enter key alias/name..." GridPane.rowIndex="0" GridPane.columnIndex="1"/>
 
-                                            <Label text="Algorithm:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                            <ComboBox fx:id="keyLabNewAlgoCombo" GridPane.rowIndex="1" GridPane.columnIndex="1" maxWidth="Infinity"/>
+                                        <Label text="Algorithm:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                        <ComboBox fx:id="keyLabNewAlgoCombo" GridPane.rowIndex="1" GridPane.columnIndex="1" maxWidth="Infinity"/>
 
-                                            <Label text="Key Size:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                            <ComboBox fx:id="keyLabNewSizeCombo" GridPane.rowIndex="2" GridPane.columnIndex="1" maxWidth="Infinity"/>
-                                        </GridPane>
-                                        <HBox spacing="8" alignment="CENTER_LEFT">
-                                            <Button id="help_handleKeyLabGenerate" text="Generate Key" onAction="#handleKeyLabGenerate" styleClass="primary-button"/>
-                                            <Separator orientation="VERTICAL"/>
-                                            <PasswordField fx:id="keyLabImportBytesField" promptText="Or paste raw key bytes in hex..." HBox.hgrow="ALWAYS" styleClass="monospace-field"/>
-                                            <Button fx:id="keyLabImportBtn" text="Import Key" onAction="#handleKeyLabImport" styleClass="secondary-button"/>
-                                        </HBox>
-                                    </VBox>
-                                </TitledPane>
-                            </VBox>
-                            <!-- Right Side: Detail Panel -->
-                            <VBox spacing="10" minWidth="0">
-                                <ScrollPane styleClass="ux-inline-45aaaa888d" fitToWidth="true" VBox.vgrow="ALWAYS">
-                                    <VBox styleClass="ux-inline-17c9699888" spacing="8">
-                                        <Label styleClass="ux-inline-99c054f9a3" text="Key Details"/>
-                                        <GridPane hgap="8" vgap="6">
-                                            <columnConstraints>
-                                                <ColumnConstraints minWidth="90" prefWidth="90"/>
-                                                <ColumnConstraints hgrow="ALWAYS"/>
-                                            </columnConstraints>
-                                            <Label text="ID/Alias:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                            <TextField fx:id="keyLabDetailIdField" editable="false" styleClass="monospace-field" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                                        <Label text="Key Size:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                        <ComboBox fx:id="keyLabNewSizeCombo" GridPane.rowIndex="2" GridPane.columnIndex="1" maxWidth="Infinity"/>
+                                    </GridPane>
+                                    <HBox spacing="8" alignment="CENTER_LEFT">
+                                        <Button id="help_handleKeyLabGenerate" text="Generate Key" onAction="#handleKeyLabGenerate" styleClass="primary-button"/>
+                                        <Separator orientation="VERTICAL"/>
+                                        <PasswordField fx:id="keyLabImportBytesField" promptText="Or paste raw key bytes in hex..." HBox.hgrow="ALWAYS" styleClass="monospace-field"/>
+                                        <Button fx:id="keyLabImportBtn" text="Import Key" onAction="#handleKeyLabImport" styleClass="secondary-button"/>
+                                    </HBox>
+                                </VBox>
+                            </TitledPane>
+                        </VBox>
+                        <!-- Only while a key is selected. -->
+                        <VBox fx:id="keyLabDetailCard" minWidth="0" styleClass="form-group-box">
+                            <Label styleClass="form-group-title" text="Key Details"/>
+                            <GridPane hgap="8" vgap="6">
+                                <columnConstraints>
+                                    <ColumnConstraints minWidth="90" prefWidth="90"/>
+                                    <ColumnConstraints hgrow="ALWAYS"/>
+                                </columnConstraints>
+                                <Label text="ID/Alias:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <TextField fx:id="keyLabDetailIdField" editable="false" styleClass="monospace-field" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
 
-                                            <Label text="Name:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                            <TextField fx:id="keyLabDetailNameField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                                <Label text="Name:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <TextField fx:id="keyLabDetailNameField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
 
-                                            <Label text="Algorithm:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                            <Label styleClass="ux-inline-689e8d50bc" fx:id="keyLabDetailAlgoLabel" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                                <Label text="Algorithm:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <Label styleClass="ux-inline-689e8d50bc" fx:id="keyLabDetailAlgoLabel" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
 
-                                            <Label text="Bits:" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                            <Label fx:id="keyLabDetailBitsLabel" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                                <Label text="Bits:" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <Label fx:id="keyLabDetailBitsLabel" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
 
-                                            <Label text="Usages:" GridPane.rowIndex="4" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                            <FlowPane hgap="8" vgap="4" GridPane.rowIndex="4" GridPane.columnIndex="1">
-                                                <CheckBox fx:id="keyLabUsageEncryptCheck" text="ENCRYPT"/>
-                                                <CheckBox fx:id="keyLabUsageDecryptCheck" text="DECRYPT"/>
-                                                <CheckBox fx:id="keyLabUsageMacCheck" text="MAC"/>
-                                                <CheckBox fx:id="keyLabUsageWrapCheck" text="WRAP"/>
-                                                <CheckBox fx:id="keyLabUsageUnwrapCheck" text="UNWRAP"/>
-                                            </FlowPane>
-
-                                            <Label text="Exportability:" GridPane.rowIndex="5" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                            <Label fx:id="keyLabDetailExportabilityLabel" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
-
-                                            <Label text="KCV:" GridPane.rowIndex="6" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                            <Label fx:id="keyLabDetailKcvLabel" styleClass="monospace-field" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
-
-                                            <Label text="Fingerprint:" GridPane.rowIndex="7" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                            <Label fx:id="keyLabDetailFingerprintLabel" styleClass="monospace-field" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
-
-                                            <Label text="Origin:" GridPane.rowIndex="8" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                            <Label fx:id="keyLabDetailOriginLabel" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
-
-                                            <Label text="Created:" GridPane.rowIndex="9" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                            <Label fx:id="keyLabDetailCreatedLabel" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
-
-                                            <Label text="Modified:" GridPane.rowIndex="10" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                            <Label fx:id="keyLabDetailModifiedLabel" GridPane.rowIndex="10" GridPane.columnIndex="1"/>
-
-                                            <Label text="Status:" GridPane.rowIndex="11" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                            <Label fx:id="keyLabDetailStatusLabel" GridPane.rowIndex="11" GridPane.columnIndex="1"/>
-
-                                            <Label text="Key Value:" GridPane.rowIndex="12" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                            <VBox spacing="4" GridPane.rowIndex="12" GridPane.columnIndex="1">
-                                                <TextField fx:id="keyLabDetailValueField" editable="false" styleClass="monospace-field"/>
-                                                <FlowPane hgap="6" vgap="4">
-                                                    <Button fx:id="keyLabRevealBtn" text="Reveal Value" onAction="#handleKeyLabReveal" styleClass="secondary-button,compact-button" minWidth="-Infinity"/>
-                                                    <Button id="help_handleKeyLabCopyId" text="Copy ID" onAction="#handleKeyLabCopyId" styleClass="secondary-button,compact-button" minWidth="-Infinity"/>
-                                                </FlowPane>
-                                            </VBox>
-                                        </GridPane>
-                                    </VBox>
-                                </ScrollPane>
-                                <FlowPane hgap="6" vgap="6" prefWrapLength="300">
-                                    <Button fx:id="keyLabUseCipherBtn" text="Use in Symmetric Cipher"
-                                            onAction="#handleUseKeyLabInCipher" disable="true"
-                                            styleClass="primary-button"/>
-                                    <Button fx:id="keyLabUseMacBtn" text="Use in MAC"
-                                            onAction="#handleUseKeyLabInMac" disable="true"
-                                            styleClass="secondary-button"/>
-                                    <Button id="help_handleKeyLabSaveMetadata" text="Save Metadata" onAction="#handleKeyLabSaveMetadata" styleClass="secondary-button"/>
-                                    <Button fx:id="keyLabArchiveBtn" text="Archive" onAction="#handleKeyLabArchive" styleClass="secondary-button"/>
-                                    <Button id="help_handleKeyLabDelete" text="Delete Key" onAction="#handleKeyLabDelete" styleClass="danger-button"/>
+                                <Label text="Usages:" GridPane.rowIndex="4" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <FlowPane hgap="8" vgap="4" GridPane.rowIndex="4" GridPane.columnIndex="1">
+                                    <CheckBox fx:id="keyLabUsageEncryptCheck" text="ENCRYPT"/>
+                                    <CheckBox fx:id="keyLabUsageDecryptCheck" text="DECRYPT"/>
+                                    <CheckBox fx:id="keyLabUsageMacCheck" text="MAC"/>
+                                    <CheckBox fx:id="keyLabUsageWrapCheck" text="WRAP"/>
+                                    <CheckBox fx:id="keyLabUsageUnwrapCheck" text="UNWRAP"/>
                                 </FlowPane>
-                            </VBox>
-                        </SplitPane>
-                    </VBox>
+
+                                <Label text="Exportability:" GridPane.rowIndex="5" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <Label fx:id="keyLabDetailExportabilityLabel" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+                                <Label text="KCV:" GridPane.rowIndex="6" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <Label fx:id="keyLabDetailKcvLabel" styleClass="monospace-field" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+                                <Label text="Fingerprint:" GridPane.rowIndex="7" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <Label fx:id="keyLabDetailFingerprintLabel" styleClass="monospace-field" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+
+                                <Label text="Origin:" GridPane.rowIndex="8" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <Label fx:id="keyLabDetailOriginLabel" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
+
+                                <Label text="Created:" GridPane.rowIndex="9" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <Label fx:id="keyLabDetailCreatedLabel" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
+
+                                <Label text="Modified:" GridPane.rowIndex="10" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <Label fx:id="keyLabDetailModifiedLabel" GridPane.rowIndex="10" GridPane.columnIndex="1"/>
+
+                                <Label text="Status:" GridPane.rowIndex="11" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <Label fx:id="keyLabDetailStatusLabel" GridPane.rowIndex="11" GridPane.columnIndex="1"/>
+
+                                <Label text="Key Value:" GridPane.rowIndex="12" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <VBox spacing="4" GridPane.rowIndex="12" GridPane.columnIndex="1">
+                                    <TextField fx:id="keyLabDetailValueField" editable="false" styleClass="monospace-field"/>
+                                    <FlowPane hgap="6" vgap="4">
+                                        <Button fx:id="keyLabRevealBtn" text="Reveal Value" onAction="#handleKeyLabReveal" styleClass="secondary-button,compact-button" minWidth="-Infinity"/>
+                                        <Button id="help_handleKeyLabCopyId" text="Copy ID" onAction="#handleKeyLabCopyId" styleClass="secondary-button,compact-button" minWidth="-Infinity"/>
+                                    </FlowPane>
+                                </VBox>
+                            </GridPane>
+                            <FlowPane hgap="6" vgap="6" prefWrapLength="300">
+                                <Button fx:id="keyLabUseCipherBtn" text="Use in Symmetric Cipher"
+                                        onAction="#handleUseKeyLabInCipher" disable="true"
+                                        styleClass="primary-button"/>
+                                <Button fx:id="keyLabUseMacBtn" text="Use in MAC"
+                                        onAction="#handleUseKeyLabInMac" disable="true"
+                                        styleClass="secondary-button"/>
+                                <Button id="help_handleKeyLabSaveMetadata" text="Save Metadata" onAction="#handleKeyLabSaveMetadata" styleClass="secondary-button"/>
+                                <Button fx:id="keyLabArchiveBtn" text="Archive" onAction="#handleKeyLabArchive" styleClass="secondary-button"/>
+                                <Button id="help_handleKeyLabDelete" text="Delete Key" onAction="#handleKeyLabDelete" styleClass="danger-button"/>
+                            </FlowPane>
+                        </VBox>
+                    </ResponsiveColumns>
                 </TitledPane>
 
                 <!-- KEY GENERATION -->

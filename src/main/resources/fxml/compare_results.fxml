@@ -6,7 +6,7 @@
 
 <VBox fx:id="compareResultsRoot" spacing="12" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.cryptocarver.ui.CompareResultsController"
-      prefWidth="750" prefHeight="550" stylesheets="@../css/styles.css">
+      prefWidth="750" prefHeight="550">
 
     <padding>
         <Insets top="15" right="15" bottom="15" left="15"/>
@@ -14,19 +14,19 @@
 
     <HBox spacing="10" alignment="CENTER_LEFT">
         <VBox HBox.hgrow="ALWAYS">
-            <Label text="Compare Laboratory Results" styleClass="header-label"/>
-            <Label text="Zero-crypto side-by-side comparison of stored result snapshots." styleClass="description-label"/>
+            <Label text="Compare Laboratory Results" styleClass="form-group-title"/>
+            <Label text="Zero-crypto side-by-side comparison of stored result snapshots." styleClass="helper-text" wrapText="true"/>
         </VBox>
-        <Label styleClass="ux-inline-0a302aaada" fx:id="statusBadgeLabel"/>
+        <Label styleClass="status-badge" fx:id="statusBadgeLabel"/>
     </HBox>
 
     <Label styleClass="ux-inline-e355f9be32" fx:id="summaryLabel" wrapText="true"/>
 
-    <GridPane styleClass="ux-inline-0e499b662a" hgap="15" vgap="8">
+    <GridPane styleClass="form-group-box" hgap="15" vgap="8" minHeight="-Infinity">
         <columnConstraints>
-            <ColumnConstraints prefWidth="130"/>
-            <ColumnConstraints percentWidth="43"/>
-            <ColumnConstraints percentWidth="43"/>
+            <ColumnConstraints percentWidth="22"/>
+            <ColumnConstraints percentWidth="39"/>
+            <ColumnConstraints percentWidth="39"/>
         </columnConstraints>
 
         <Label styleClass="ux-inline-689e8d50bc" text="Property" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
