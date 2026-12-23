@@ -187,8 +187,9 @@ class EmvArpcCharacterizationUITest {
                     ((TextField) get(controller, "skARPCField")).setText("1234");
                     result.clear();
                     controller.handleGenerateARPC();
-                    String actual = concise(result.getText());
+                    assertEquals("", result.getText());
                     String expected = I18nService.getInstance().text("module.emv.error.arpcSessionKeyLength");
+                    String actual = concise(ShownError.in(shell, expected));
                     String diagnostic = stableDiagnostic(actual, expected);
                     transcript.add(language + " invalid-session-key-length=" + diagnostic);
                     if (!expected.equals(actual)) localizationFailures.add(language + " ARPC key-length error is not localized");
@@ -219,8 +220,9 @@ class EmvArpcCharacterizationUITest {
                 }
 
                 controller.handleVerifyARQC();
-                String verifyAfterClear = concise(((TextArea) get(controller, "arqcResultArea")).getText());
+                assertEquals("", ((TextArea) get(controller, "arqcResultArea")).getText());
                 String expectedVerify = I18nService.getInstance().text("module.emv.error.generateFirst");
+                String verifyAfterClear = concise(ShownError.in(shell, expectedVerify));
                 boolean cacheCleared = verifyAfterClear.equals(expectedVerify);
                 transcript.add("clear arqc-cache=" + (cacheCleared ? "cleared" : "residual"));
                 if (!cacheCleared) violations.add("module clear retained generated ARQC verification cache");

@@ -15,8 +15,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.Tooltip;
-import javafx.scene.input.Clipboard;
-import javafx.scene.input.ClipboardContent;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -38,6 +36,9 @@ import java.util.function.Supplier;
  * <p>The page owns the text area with the value, which is always written without blanks. Grouping it
  * draws another one on top; nothing reads that one. A page with several operations gives an area for
  * each: the card shows the last one written, and lets the reader go back to the others.</p>
+ *
+ * <p>When what the page writes is a report, with headings and names, the card reads it and draws it as that,
+ * with the value the operation returns on top. The text goes on being there for whoever prefers it.</p>
  */
 @DefaultProperty("output")
 public final class ResultCard extends VBox {
@@ -56,6 +57,13 @@ public final class ResultCard extends VBox {
     private final FlowPane actions = new FlowPane(6, 6);
     private final Label advice = new Label();
     private final VBox explanation = new VBox();
+    private final CheckBox asText = new CheckBox();
+    private final Label mainName = new Label();
+    private final Label mainValue = new Label();
+    private final Button mainCopy = new Button();
+    private final HBox mainLine = new HBox(8, mainValue, mainCopy);
+    private final VBox mainRow = new VBox(2, mainName, mainLine);
+    private final ReportView report = new ReportView();
     private Runnable onGrouping;
     /** Every area of the page with the one that shows it grouped, the main one first. */
     private final Map<TextArea, GroupedHexArea> areas = new LinkedHashMap<>();
@@ -70,9 +78,17 @@ public final class ResultCard extends VBox {
     private String ownPrompt;
     private List<Part> shownParts = List.of();
     private int[] sizes;
-    private String factKey;
+    private Supplier<String> ownFact;
     private boolean ownTitle;
     private Boolean valid;
+    /** The ways of writing what the operation returned, and the one the report uses. */
+    private List<String> wanted = List.of();
+    private String returned;
+    private boolean returnsReport;
+    private List<ReportText.Block> blocks = List.of();
+    private boolean drawn;
+    /** What the report itself concludes; it is said above and not again below. */
+    private ReportText.Block outcome;
     private final List<Runnable> ownTexts = new java.util.ArrayList<>();
     private SecurityAdvice shownAdvice;
     /** Held here because the service only keeps a weak reference. */
@@ -85,7 +101,10 @@ public final class ResultCard extends VBox {
         getStyleClass().add("result-card");
         setMinWidth(0);
         title.getStyleClass().add("form-group-title");
-        title.setMinWidth(Region.USE_PREF_SIZE);
+        // A long name takes two lines before it pushes out what is beside it.
+        title.setMinWidth(0);
+        title.setWrapText(true);
+        title.setMinHeight(Region.USE_PREF_SIZE);
         Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
         group.setMinWidth(Region.USE_PREF_SIZE);
@@ -95,7 +114,11 @@ public final class ResultCard extends VBox {
             onGrouping.run();
         });
         group.selectedProperty().addListener((observable, before, after) -> drawValue());
-        HBox header = new HBox(10, title, gap, group, format);
+        group.getStyleClass().add("result-grouping");
+        asText.getStyleClass().add("result-as-text");
+        asText.setMinWidth(Region.USE_PREF_SIZE);
+        asText.selectedProperty().addListener((observable, before, after) -> drawValue());
+        HBox header = new HBox(10, title, gap, asText, group, format);
         header.setAlignment(Pos.CENTER_LEFT);
         facts.getStyleClass().add("input-info");
         actions.getStyleClass().add("result-actions");
@@ -113,7 +136,16 @@ public final class ResultCard extends VBox {
         }
         verdict.setMinHeight(Region.USE_PREF_SIZE);
         verdict.setWrapText(true);
-        getChildren().addAll(header, outputTabs, verdict, value, facts, parts, actions, extraActions, advice, explanation);
+        mainName.getStyleClass().add("report-name");
+        mainValue.getStyleClass().addAll("monospace-field", "result-main");
+        mainValue.setWrapText(true);
+        mainValue.setMinHeight(Region.USE_PREF_SIZE);
+        mainValue.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(mainValue, Priority.ALWAYS);
+        mainCopy.getStyleClass().addAll("quiet-button", "compact-button");
+        mainCopy.setMinWidth(Region.USE_PREF_SIZE);
+        mainCopy.setOnAction(event -> ReportView.copy(returned));
+        getChildren().addAll(header, outputTabs, verdict, mainRow, value, facts, parts, actions, extraActions, advice, report, explanation);
         I18nService.getInstance().addLocaleChangeListener(localeListener);
         localize();
         cleared();
@@ -268,6 +300,33 @@ public final class ResultCard extends VBox {
         describe();
     }
 
+    /** The bytes the operation returned, to find them in the report and put them above it. */
+    void highlight(byte[] bytes) {
+        if (!showsReport()) return;
+        if (bytes == null || bytes.length == 0) {
+            wanted = List.of();
+            drawValue();
+            return;
+        }
+        String asWritten = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+        // A page that returns its own report has no size to tell and no value apart from what the report points at.
+        returnsReport = compact(asWritten).equals(compact(output.getText()));
+        wanted = returnsReport ? List.of() : List.of(compact(asWritten), com.cryptocarver.util.DataConverter.bytesToHex(bytes),
+                java.util.Base64.getEncoder().encodeToString(bytes));
+        describe();
+        drawValue();
+    }
+
+    /** The value above the report; null when there is none apart. */
+    String mainValue() { return mainRow.isVisible() ? returned : null; }
+
+    private static String compact(String text) { return text.replaceAll("\\s", ""); }
+
+    /** What is read on screen, as text: a report goes in the language of the interface, and without its drawings. */
+    String readable(String text) {
+        return showsReport() && !asText.isSelected() ? ReportText.readable(text) : text;
+    }
+
     /** A check returns yes or no: the value of an earlier operation goes, the report of a page that writes one stays. */
     void checked(int inputBytes, boolean passed) {
         if (!showsReport()) output.clear();
@@ -277,16 +336,27 @@ public final class ResultCard extends VBox {
         drawValue();
     }
 
+    /** For a page that checks something and writes a report of its own: says yes or no above it. */
+    static void verdict(TextArea report, int inputBytes, boolean passed) {
+        for (Node up = report; up != null; up = up.getParent()) {
+            if (up instanceof ResultCard card) card.checked(inputBytes, passed);
+        }
+    }
+
     /** One more thing to know about the value, until the next one. */
-    void addFact(String key) {
-        factKey = key;
+    void addFact(String key) { addFact(() -> text(key)); }
+
+    void addFact(Supplier<String> fact) {
+        ownFact = fact;
         describe();
     }
 
     void cleared() {
         sizes = null;
+        wanted = List.of();
+        returnsReport = false;
         valid = null;
-        factKey = null;
+        ownFact = null;
         shownAdvice = null;
         describe();
     }
@@ -301,38 +371,85 @@ public final class ResultCard extends VBox {
 
     private void describe() {
         // A page that only explains what it was given returns no bytes to count.
-        String size = sizes == null || !showsLatest() || valid == null && sizes[1] == 0 ? ""
+        String size = sizes == null || returnsReport || !showsLatest() || valid == null && sizes[1] == 0 ? ""
                 : valid == null ? sizes[0] == 0 ? text("resultCard.outputSize", sizes[1]) : text("resultCard.size", sizes[0], sizes[1])
                 : text("resultCard.checkedSize", sizes[0]);
-        verdict.setText(valid == null ? "" : text(valid ? "resultCard.valid" : "resultCard.invalid"));
-        verdict.getStyleClass().setAll("label", "result-verdict", Boolean.FALSE.equals(valid) ? "failed" : "passed");
-        show(verdict, valid != null);
+        showVerdict();
         drawActions();
-        show(value, valid == null || output != null && !output.getText().isEmpty());
-        String fact = factKey == null ? "" : text(factKey);
+        showValue();
+        String fact = ownFact == null ? "" : ownFact.get();
         facts.setText(size + (size.isEmpty() || fact.isEmpty() ? "" : " · ") + fact);
         show(facts, !facts.getText().isEmpty());
         advice.setText(shownAdvice == null ? "" : shownAdvice.text());
         show(advice, shownAdvice != null);
     }
 
+    /** Yes or no, from the page that checked something or from the report when it comes to one conclusion. */
+    private void showVerdict() {
+        boolean passed = valid != null ? valid : outcome != null && ReportText.passed(outcome);
+        verdict.setText(valid != null ? text((showsReport() ? "resultCard.report." : "resultCard.") + (valid ? "valid" : "invalid"))
+                : outcome == null ? "" : (passed ? "✓ " : "✗ ") + ReportText.said(outcome));
+        verdict.getStyleClass().setAll("label", "result-verdict", passed ? "passed" : "failed");
+        show(verdict, valid != null || outcome != null);
+    }
+
     private void drawValue() {
         if (output == null) return;
-        boolean possible = GroupedHexArea.canGroup(output.getText());
+        drawReport();
+        boolean possible = !drawn ? GroupedHexArea.canGroup(output.getText()) : GroupedHexArea.canGroup(returned);
         show(group, possible);
-        boolean on = possible && group.isSelected();
+        if (returned != null) mainValue.setText(possible && group.isSelected() ? ResultPanel.groupHex(returned, 8) : returned);
+        boolean on = !drawn && possible && group.isSelected();
         areas.forEach((area, grouped) -> {
             if (on && area == output) grouped.refresh();
             show(grouped, on && area == output);
             show(area, area == output);
         });
-        output.setFocusTraversable(!on);
+        output.setFocusTraversable(!on && !drawn);
         tabs.forEach((area, tab) -> {
             show(tab, !area.getText().isBlank());
             tab.setSelected(area == output);
         });
         show(outputTabs, tabs.keySet().stream().filter(area -> !area.getText().isBlank()).count() > 1);
         drawActions();
+    }
+
+    /** The report as names and values, with what the operation returned apart from the rest. */
+    private void drawReport() {
+        List<ReportText.Block> read = showsReport() && !output.isEditable() ? ReportText.parse(output.getText()) : List.of();
+        show(asText, !read.isEmpty());
+        if (asText.isSelected()) read = List.of();
+        drawn = !read.isEmpty();
+        outcome = valid == null ? ReportText.outcome(read) : null;
+        if (outcome != null) read = ReportText.without(read, outcome);
+        ReportText.Row main = hasResult() && valid == null ? ReportText.main(read, wanted) : null;
+        returned = main == null ? null : main.value();
+        if (main != null) read = ReportText.without(read, main);
+        blocks = ReportText.localize(read);
+        showVerdict();
+        // The first heading names the report, and there is already a place for that.
+        String heading = !blocks.isEmpty() && blocks.get(0) instanceof ReportText.Heading first ? first.text() : null;
+        if (!ownTitle) title.setText(heading == null ? text("module.common.outputResult") : heading);
+        report.show(heading == null || ownTitle ? blocks : blocks.subList(1, blocks.size()));
+        show(report, !blocks.isEmpty());
+        mainName.setText(main == null ? "" : ReportText.name(main));
+        show(mainRow, main != null);
+        showValue();
+    }
+
+    /** With the report drawn, the area stays in its place for whoever reads the page, without taking any. */
+    private void showValue() {
+        boolean something = valid == null || output != null && !output.getText().isEmpty();
+        value.setVisible(something);
+        value.setManaged(something && !drawn);
+        value.setClip(drawn ? new javafx.scene.shape.Rectangle() : null);
+        value.setMinHeight(showsReport() && !drawn ? heightOf(output.getText()) : Region.USE_COMPUTED_SIZE);
+    }
+
+    /** As tall as the text needs, up to most of a window: reading a report through a slot is a nuisance. */
+    private static double heightOf(String text) {
+        long lines = text.lines().mapToLong(line -> 1 + line.length() / 58).sum();
+        return Math.max(160, Math.min(620, 24 + 19 * lines));
     }
 
     /** Nothing can be done with a result until there is one. */
@@ -355,11 +472,7 @@ public final class ResultCard extends VBox {
         copy.getStyleClass().addAll("quiet-button", "compact-button");
         copy.setMinWidth(Region.USE_PREF_SIZE);
         copy.setAccessibleText(text("resultPanel.action.copy") + ": " + name.getText());
-        copy.setOnAction(event -> {
-            ClipboardContent content = new ClipboardContent();
-            content.putString(part.value());
-            Clipboard.getSystemClipboard().setContent(content);
-        });
+        copy.setOnAction(event -> ReportView.copy(part.value()));
         HBox line = new HBox(8, shown, copy);
         line.setAlignment(Pos.TOP_LEFT);
         return new VBox(2, name, line);
@@ -370,10 +483,15 @@ public final class ResultCard extends VBox {
         group.setTooltip(new Tooltip(text("resultCard.group.help")));
         group.setAccessibleHelp(text("resultCard.group.help"));
         if (!ownTitle) title.setText(text("module.common.outputResult"));
+        asText.setText(text("resultCard.asText"));
+        asText.setTooltip(new Tooltip(text("resultCard.asText.help")));
+        asText.setAccessibleHelp(text("resultCard.asText.help"));
+        mainCopy.setText(text("resultPanel.action.copy"));
         ownTexts.forEach(Runnable::run);
         areas.keySet().stream().filter(area -> !area.isEditable()).forEach(area -> area.setPromptText(text("resultCard.empty")));
         showParts(shownParts);
         describe();
+        drawValue();
     }
 
     private static void show(Node node, boolean visible) {

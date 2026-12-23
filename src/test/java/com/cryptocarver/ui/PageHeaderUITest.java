@@ -223,7 +223,7 @@ class PageHeaderUITest {
             ((Button) node("help_handleGenerateKey")).fire();
             ResultCard card = ResultCard.findShown(node("contentContainer"));
             TextArea value = card.getOutput();
-            CheckBox spaces = (CheckBox) card.lookup(".check-box");
+            CheckBox spaces = (CheckBox) card.lookup(".result-grouping");
             Node spaced = card.lookupAll(".text-area").stream().filter(GroupedHexArea.class::isInstance).findFirst().orElseThrow();
             assertEquals("Con espacios", spaces.getText());
             assertFalse(spaces.isSelected());

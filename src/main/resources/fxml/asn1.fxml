@@ -17,65 +17,65 @@
                     <tabs>
                         <Tab text="Decode">
                             <content>
-                                <ResponsiveColumns minHeight="-Infinity">
+                                <VBox spacing="14.0">
                                     <VBox minWidth="0" styleClass="module-pane-content" spacing="10.0">
-                                        <children>
-                                            <GridPane hgap="10.0" vgap="10.0">
-                                                <columnConstraints>
-                                                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" percentWidth="40.0" />
-                                                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" percentWidth="60.0" />
-                                                </columnConstraints>
-                                                <rowConstraints>
-                                                    <RowConstraints minHeight="10.0" vgrow="SOMETIMES" />
-                                                </rowConstraints>
-                                                <children>
-                                                    <VBox spacing="5.0">
-                                                        <children>
-                                                            <Label styleClass="section-label" text="Input Format" wrapText="true" minHeight="-Infinity" />
-                                                            <ComboBox fx:id="asn1InputFormatCombo" maxWidth="1.7976931348623157E308" />
-                                                        </children>
-                                                    </VBox>
-                                                    <VBox spacing="5.0" GridPane.columnIndex="1">
-                                                        <children>
-                                                            <Label styleClass="section-label" text="Example / Type" wrapText="true" minHeight="-Infinity" />
-                                                            <ComboBox fx:id="asn1TypeCombo" maxWidth="1.7976931348623157E308" onAction="#handleLoadASN1Example" />
-                                                        </children>
-                                                    </VBox>
-                                                </children>
-                                            </GridPane>
-
-                                            <Label styleClass="section-label" text="ASN.1 Data (Hex, Base64, or PEM)" wrapText="true" minHeight="-Infinity" />
-                                            <TextArea styleClass="ux-inline-8e6d20ca1b" fx:id="asn1InputArea" prefHeight="100.0" promptText="Paste ASN.1 data here..." wrapText="true"/>
-
-                                            <FlowPane hgap="10.0" vgap="8.0" alignment="CENTER_LEFT" styleClass="responsive-action-bar">
-                                                <children>
-                                                    <Button id="help_handleParseASN1" mnemonicParsing="false" onAction="#handleParseASN1" styleClass="primary-button" text="Parse ASN.1" />
-                                                    <Button styleClass="secondary-button" id="help_handleLoadASN1OidRegistry" mnemonicParsing="false" onAction="#handleLoadASN1OidRegistry" text="Load OID Registry" />
-                                                    <Button styleClass="secondary-button" id="help_handleCanonicalizeASN1Der" mnemonicParsing="false" onAction="#handleCanonicalizeASN1Der" text="Canonicalize DER" />
-                                                    <CheckBox fx:id="asn1StrictDerCheck" text="Strict DER Mode" />
-                                                    <Label fx:id="asn1StatusLabel" text="Ready" />
-                                                </children>
-                                            </FlowPane>
-
-                                            <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
-                                                <Button id="help_handleClearASN1" onAction="#handleClearASN1" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
-                                                <Button id="help_resetModule" onAction="#resetModule" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
+                                        <FlowPane hgap="16.0" vgap="8.0" alignment="CENTER_LEFT" rowValignment="CENTER">
+                                            <HBox spacing="8.0" alignment="CENTER_LEFT">
+                                                <Label styleClass="section-label" text="Input Format" minWidth="-Infinity" minHeight="-Infinity" />
+                                                <ComboBox fx:id="asn1InputFormatCombo" />
                                             </HBox>
-                                            <Label styleClass="section-label" text="Structure Tree" wrapText="true" minHeight="-Infinity" />
-                                            <TreeView fx:id="asn1TreeView" prefHeight="320.0" />
-                                        </children>
+                                            <HBox spacing="8.0" alignment="CENTER_LEFT">
+                                                <Label styleClass="section-label" text="Example / Type" minWidth="-Infinity" minHeight="-Infinity" />
+                                                <ComboBox fx:id="asn1TypeCombo" onAction="#handleLoadASN1Example" />
+                                            </HBox>
+                                            <CheckBox fx:id="asn1StrictDerCheck" text="Strict DER Mode" />
+                                        </FlowPane>
+                                        <Label styleClass="section-label" text="ASN.1 Data (Hex, Base64, or PEM)" wrapText="true" minHeight="-Infinity" />
+                                        <TextArea styleClass="asn1-input" fx:id="asn1InputArea" promptText="Paste ASN.1 data here..." wrapText="true"/>
+                                        <FlowPane hgap="10.0" vgap="8.0" alignment="CENTER_LEFT" styleClass="responsive-action-bar">
+                                            <Button id="help_handleParseASN1" mnemonicParsing="false" onAction="#handleParseASN1" styleClass="primary-button" text="Parse ASN.1" />
+                                            <Button styleClass="secondary-button" id="help_handleCanonicalizeASN1Der" mnemonicParsing="false" onAction="#handleCanonicalizeASN1Der" text="Canonicalize DER" />
+                                            <Button styleClass="secondary-button" id="help_handleLoadASN1OidRegistry" mnemonicParsing="false" onAction="#handleLoadASN1OidRegistry" text="Load OID Registry" />
+                                        </FlowPane>
+                                        <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
+                                            <Button id="help_handleClearASN1" onAction="#handleClearASN1" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
+                                            <Button id="help_resetModule" onAction="#resetModule" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
+                                        </HBox>
                                     </VBox>
-                                    <ResultCard>
-                                        <output>
-                                            <TextArea fx:id="asn1DetailsArea" styleClass="cipher-io-area,cipher-monospace,result-report"/>
-                                        </output>
-                                        <extraActions>
-                                            <Button styleClass="quiet-button" id="help_handleExportASN1Tree" mnemonicParsing="false" onAction="#handleExportASN1Tree" text="Export Tree" />
-                                            <Button styleClass="quiet-button" id="help_handleExportASN1Json" mnemonicParsing="false" onAction="#handleExportASN1Json" text="Export JSON" />
-                                            <Button styleClass="quiet-button" id="help_handleExportASN1Markdown" mnemonicParsing="false" onAction="#handleExportASN1Markdown" text="Export Markdown" />
-                                        </extraActions>
-                                    </ResultCard>
-                                </ResponsiveColumns>
+                                    <ResponsiveColumns firstShare="64" minHeight="-Infinity">
+                                        <VBox minWidth="0" styleClass="module-pane-content" spacing="10.0">
+                                            <FlowPane hgap="10.0" vgap="6.0" alignment="BASELINE_LEFT" rowValignment="BASELINE">
+                                                <Label styleClass="form-group-title" text="Structure Tree" minHeight="-Infinity" />
+                                                <Label fx:id="asn1StatusLabel" styleClass="input-info" wrapText="true" minHeight="-Infinity" />
+                                            </FlowPane>
+                                            <HBox fx:id="asn1TreeTools" spacing="10.0" alignment="CENTER_LEFT">
+                                                <TextField fx:id="asn1SearchField" styleClass="search-words" HBox.hgrow="ALWAYS" />
+                                                <Label fx:id="asn1CountLabel" styleClass="input-info" minWidth="-Infinity" />
+                                                <Button fx:id="asn1CollapseButton" text="Collapse" styleClass="quiet-button" mnemonicParsing="false" minWidth="-Infinity" />
+                                                <Button fx:id="asn1ExpandButton" text="Expand" styleClass="quiet-button" mnemonicParsing="false" minWidth="-Infinity" />
+                                            </HBox>
+                                            <TreeTableView fx:id="asn1TreeView" />
+                                            <FlowPane fx:id="asn1ExportActions" hgap="6.0" vgap="6.0" styleClass="result-actions">
+                                                <Button styleClass="quiet-button" id="help_handleExportASN1Tree" mnemonicParsing="false" onAction="#handleExportASN1Tree" text="Export Tree" />
+                                                <Button styleClass="quiet-button" id="help_handleExportASN1Json" mnemonicParsing="false" onAction="#handleExportASN1Json" text="Export JSON" />
+                                                <Button styleClass="quiet-button" id="help_handleExportASN1Markdown" mnemonicParsing="false" onAction="#handleExportASN1Markdown" text="Export Markdown" />
+                                            </FlowPane>
+                                        </VBox>
+                                        <ResultCard fx:id="asn1ElementCard">
+                                            <output>
+                                                <TextArea fx:id="asn1DetailsArea" styleClass="cipher-io-area,cipher-monospace"/>
+                                            </output>
+                                            <others>
+                                                <TextArea fx:id="asn1CanonicalArea" styleClass="cipher-io-area,cipher-monospace"/>
+                                            </others>
+                                            <extraActions>
+                                                <Button fx:id="asn1EditButton" text="Edit…" styleClass="quiet-button" mnemonicParsing="false" />
+                                                <Button fx:id="asn1CompareButton" text="Compare…" styleClass="quiet-button" mnemonicParsing="false" />
+                                                <Button fx:id="asn1ExportButton" text="Export Element…" styleClass="quiet-button" mnemonicParsing="false" />
+                                            </extraActions>
+                                        </ResultCard>
+                                    </ResponsiveColumns>
+                                </VBox>
                             </content>
                         </Tab>
                         <Tab text="Encode">

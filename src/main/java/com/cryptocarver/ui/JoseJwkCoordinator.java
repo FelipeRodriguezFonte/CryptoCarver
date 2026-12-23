@@ -71,6 +71,12 @@ final class JoseJwkCoordinator extends JoseCoordinatorSupport {
         return Objects.equals(text, jwksDisplay) && jwksMaterial != null ? jwksMaterial : text;
     }
 
+    /** The material may be private: what failed is told without repeating what the library says of it. */
+    private void noResult(TextArea area, String reason, Exception cause) {
+        InlineValidationSupport.noResult(reporter(), area, reason, "jwkInputArea",
+                cause == null ? null : new IllegalArgumentException(cause.getClass().getSimpleName()));
+    }
+
     private void presentJwks(String content) {
         boolean secret;
         try { secret = JWKSet.parse(content).getKeys().stream().anyMatch(JWK::isPrivate); }
@@ -309,7 +315,7 @@ final class JoseJwkCoordinator extends JoseCoordinatorSupport {
     /** {@code secretEncoding} decodes an OCT secret; asymmetric keys ignore it. */
     public void convertPemToJwk(String pem, String keyType, String keyId, String use, String keyOps,
             JoseKeyMaterial.SecretEncoding secretEncoding, TextArea outputArea) {
-        if (pem == null || pem.trim().isEmpty()) { outputArea.setText("Error: Input PEM is empty."); return; }
+        if (pem == null || pem.trim().isEmpty()) { noResult(outputArea, "Input PEM is empty.", null); return; }
         try {
             String kid = keyId == null || keyId.isBlank() ? null : keyId.trim();
             JWK jwk = "OCT".equalsIgnoreCase(keyType)
@@ -320,7 +326,7 @@ final class JoseJwkCoordinator extends JoseCoordinatorSupport {
             if (kid == null) jwk = withKeyId(jwk, thumbprint);
             present("PEM to JWK", jwk.toJSONString() + "\n\n// Thumbprint (SHA-256): " + thumbprint, jwk.isPrivate(), outputArea);
         } catch (Exception e) {
-            present("PEM to JWK", "Error converting to JWK: " + t("module.jose.jwkInvalidMaterial"), false, outputArea);
+            noResult(outputArea, t("module.jose.jwkInvalidMaterial"), e);
             LOG.error("PEM key import failed for key type {}", keyType);
         }
     }
@@ -401,14 +407,14 @@ final class JoseJwkCoordinator extends JoseCoordinatorSupport {
                 sb.append("=== Public Key (PEM) ===\n").append(pem("PUBLIC KEY", JoseKeyMaterial.publicKey(json).getEncoded())).append('\n');
                 if (okp.isPrivate()) sb.append("=== Private Key (PEM) ===\n").append(pem("PRIVATE KEY", JoseKeyMaterial.privateKey(json).getEncoded()));
                 present("JWK to PEM", sb.toString(), jwk.isPrivate(), outputArea);
-            } else outputArea.setText("Unsupported or Unknown Key Type for PEM export: " + jwk.getKeyType());
-        } catch (Exception e) { present("JWK to PEM", "Error converting JWK to PEM: " + t("module.jose.jwkInvalidMaterial"), false, outputArea); }
+            } else noResult(outputArea, "Unsupported or Unknown Key Type for PEM export: " + jwk.getKeyType(), null);
+        } catch (Exception e) { noResult(outputArea, t("module.jose.jwkInvalidMaterial"), e); }
     }
 
     public void calculateThumbprint(String input, TextArea outputArea) {
         try {
             JWK jwk = input.trim().startsWith("{") ? JWK.parse(input) : asymmetricJwk(input, null, null);
             present("JWK Thumbprint", "SHA-256 Thumbprint (RFC 7638):\n" + jwk.computeThumbprint(), false, outputArea);
-        } catch (Exception e) { present("JWK Thumbprint", "Error calculating thumbprint: " + t("module.jose.jwkInvalidMaterial"), false, outputArea); }
+        } catch (Exception e) { noResult(outputArea, t("module.jose.jwkInvalidMaterial"), e); }
     }
 }

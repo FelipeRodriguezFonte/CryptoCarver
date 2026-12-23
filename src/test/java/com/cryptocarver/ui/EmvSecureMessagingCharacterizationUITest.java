@@ -48,7 +48,8 @@ class EmvSecureMessagingCharacterizationUITest extends EmvExtractionCharacteriza
                 }
                 ((TextInputControl)get(c,"smPinField")).setText("12");
                 c.handleSmEncipherPin();
-                String error=((TextInputControl)get(c,"smResultArea")).getText();
+                assertEquals("",((TextInputControl)get(c,"smResultArea")).getText());
+                String error=ShownError.in(shell);
                 assertTrue(error.contains(I18nService.getInstance().text("module.emv.sm.pinInvalid")));
                 lines.add(scheme + " validation="+error);
             }

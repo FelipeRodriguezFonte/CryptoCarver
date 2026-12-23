@@ -39,6 +39,9 @@ el paquete resultante.
   otra operación, **Shelf**, para tenerlo a mano, **Ampliar** y **Guardar**. Algunas operaciones
   añaden **Explicar**. En los valores hexadecimales, **Con espacios** solo cambia cómo se ven: al
   copiar, guardar o usar en otra página el dato va siempre seguido.
+- **Los informes.** Cuando la operación devuelve varios datos, el principal va arriba con su botón
+  de copiar y el resto en filas. Si se comprobaba algo, arriba se lee si es válido. **Ver como
+  texto** muestra el informe sin dibujar.
 
 ## Formatos y conversor
 

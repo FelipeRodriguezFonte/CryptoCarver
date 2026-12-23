@@ -246,10 +246,8 @@ final class HsmHostCommandCoordinator {
             }
             updateStatus(t("module.payments.hsmHost.status"));
         } catch (Exception e) {
-            if (hsmHostResultArea != null) {
-                hsmHostResultArea.setText(
-                        t("module.payments.hsmHost.error", String.valueOf(e.getMessage())));
-            }
+            InlineValidationSupport.noResult(reporter(), hsmHostResultArea,
+                    t("module.payments.hsmHost.error", String.valueOf(e.getMessage())), null, e);
         }
     }
 

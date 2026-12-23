@@ -3,10 +3,11 @@ EN	AES Key Wrap	KEYS_SYMMETRIC	AES Key Wrap	🔗 AES Key Wrap (RFC 3394 / RFC 56
 EN	AKB	KEYS_SYMMETRIC	Atalla Key Block (AKB)	🏷 Atalla Key Block (AKB)	Symmetric Keys > Atalla Key Block (AKB)
 EN	ARPC Generation	EMV	ARPC	🔄 ARQC Validation & ARPC	EMV & Smartcards > ARPC > ARPC Generation
 EN	ARQC Generation	EMV	ARQC	💳 ARQC Generation	EMV & Smartcards > ARQC > ARQC Generation
-EN	ASN.1	CERTIFICATES	ASN.1 Decoder	🔍 ASN.1 Decoder	Certificates & CMS > ASN.1 Decoder > ASN.1
-EN	ASN.1 Decoder	CERTIFICATES	ASN.1 Decoder	🔍 ASN.1 Decoder	Certificates & CMS > ASN.1 Decoder
-EN	ASN.1 Encode	CERTIFICATES	ASN.1 Decoder	🔍 ASN.1 Decoder	Certificates & CMS > ASN.1 Decoder > ASN.1 Encode
-EN	ASN.1 Parse	CERTIFICATES	ASN.1 Decoder	🔍 ASN.1 Decoder	Certificates & CMS > ASN.1 Decoder > ASN.1 Parse
+EN	ASN.1	CERTIFICATES	ASN.1 Decoder	🔍 ASN.1 Decoder	ASN.1
+EN	ASN.1 Canonical DER	CERTIFICATES	ASN.1 Decoder	🔍 ASN.1 Decoder	ASN.1 > ASN.1 Canonical DER
+EN	ASN.1 Decoder	CERTIFICATES	ASN.1 Decoder	🔍 ASN.1 Decoder	ASN.1 > ASN.1 Decoder
+EN	ASN.1 Encode	CERTIFICATES	ASN.1 Decoder	🔍 ASN.1 Decoder	ASN.1 > ASN.1 Encode
+EN	ASN.1 Parse	CERTIFICATES	ASN.1 Decoder	🔍 ASN.1 Decoder	ASN.1 > ASN.1 Parse
 EN	ASiC	CERTIFICATES	ASiC-S Containers	📦 ASiC-S Containers	Certificates & CMS > ASiC-S Containers
 EN	ASiC-S	CERTIFICATES	ASiC-S Containers	📦 ASiC-S Containers	Certificates & CMS > ASiC-S Containers
 EN	ASiC-S Containers	CERTIFICATES	ASiC-S Containers	📦 ASiC-S Containers	Certificates & CMS > ASiC-S Containers
@@ -41,7 +42,7 @@ EN	DES/3DES Encryption	CIPHER	Symmetric Cipher	<none>	Ciphers > Symmetric Cipher
 EN	DSA Key Generation	KEYS_ASYMMETRIC	DSA Key Generation	🔑 DSA Key Generation	Asymmetric Keys > DSA Key Generation
 EN	DUKPT TDES	PAYMENTS	DUKPT KSN	🔐 DUKPT KSN, TDES & AES	Payment Cryptography > DUKPT KSN > DUKPT TDES
 EN	DUKPT TDES / AES	PAYMENTS	DUKPT KSN	🔐 DUKPT KSN, TDES & AES	Payment Cryptography > DUKPT KSN > DUKPT TDES / AES
-EN	Decode ASN.1	CERTIFICATES	ASN.1 Decoder	🔍 ASN.1 Decoder	Certificates & CMS > ASN.1 Decoder > Decode ASN.1
+EN	Decode ASN.1	CERTIFICATES	ASN.1 Decoder	🔍 ASN.1 Decoder	ASN.1 > Decode ASN.1
 EN	Decode EBCDIC	GENERIC	Manual Conversion	🔤 Manual Conversion	Utilities > Manual Conversion > Decode EBCDIC
 EN	Decode PIN Block	PAYMENTS	Clear PIN Blocks	🔢 Clear PIN Blocks	Payment Cryptography > Clear PIN Blocks > Decode PIN Block
 EN	Decrypt SOAP Body (WSS)	WSS_SECURITY	Decrypt SOAP Body	🔓 Decrypt SOAP Body (WSS)	WSS Security > Decrypt SOAP Body > Decrypt SOAP Body (WSS)
@@ -55,7 +56,7 @@ EN	EMV Operations	EMV	Session Key	🔑 Session Key Derivation	EMV & Smartcards >
 EN	EMV TLV Inspector	EMV	EMV TLV Inspector	🔬 EMV TLV Inspector	EMV & Smartcards > EMV TLV Inspector
 EN	EMV Tool	EMV	Session Key	🔑 Session Key Derivation	EMV & Smartcards > Session Key > EMV Tool
 EN	EdDSA Key Generation	KEYS_ASYMMETRIC	EdDSA Key Generation	⚡ EdDSA Key Generation	Asymmetric Keys > EdDSA Key Generation
-EN	Encode ASN.1	CERTIFICATES	ASN.1 Decoder	🔍 ASN.1 Decoder	Certificates & CMS > ASN.1 Decoder > Encode ASN.1
+EN	Encode ASN.1	CERTIFICATES	ASN.1 Decoder	🔍 ASN.1 Decoder	ASN.1 > Encode ASN.1
 EN	Encode EBCDIC	GENERIC	Manual Conversion	🔤 Manual Conversion	Utilities > Manual Conversion > Encode EBCDIC
 EN	Encode PIN Block	PAYMENTS	Clear PIN Blocks	🔢 Clear PIN Blocks	Payment Cryptography > Clear PIN Blocks > Encode PIN Block
 EN	Encoding/Conversion	GENERIC	File Conversion	🔄 File Conversion	Utilities > File Conversion > Encoding/Conversion
@@ -200,10 +201,11 @@ ES	AES Key Wrap	KEYS_SYMMETRIC	AES Key Wrap	🔗 AES Key Wrap (RFC 3394 / RFC 56
 ES	AKB	KEYS_SYMMETRIC	Atalla Key Block (AKB)	🏷 Atalla Key Block (AKB)	Claves simétricas > Atalla Key Block (AKB)
 ES	ARPC Generation	EMV	ARPC	🔄 Validación ARQC y ARPC	EMV y smartcards > ARPC > ARPC Generation
 ES	ARQC Generation	EMV	ARQC	💳 Generación ARQC	EMV y smartcards > ARQC > ARQC Generation
-ES	ASN.1	CERTIFICATES	ASN.1 Decoder	🔍 Decodificador ASN.1	Certificados y CMS > Decodificador ASN.1 > ASN.1
-ES	ASN.1 Decoder	CERTIFICATES	ASN.1 Decoder	🔍 Decodificador ASN.1	Certificados y CMS > Decodificador ASN.1
-ES	ASN.1 Encode	CERTIFICATES	ASN.1 Decoder	🔍 Decodificador ASN.1	Certificados y CMS > Decodificador ASN.1 > ASN.1 Encode
-ES	ASN.1 Parse	CERTIFICATES	ASN.1 Decoder	🔍 Decodificador ASN.1	Certificados y CMS > Decodificador ASN.1 > ASN.1 Parse
+ES	ASN.1	CERTIFICATES	ASN.1 Decoder	🔍 Decodificador ASN.1	ASN.1
+ES	ASN.1 Canonical DER	CERTIFICATES	ASN.1 Decoder	🔍 Decodificador ASN.1	ASN.1 > ASN.1 Canonical DER
+ES	ASN.1 Decoder	CERTIFICATES	ASN.1 Decoder	🔍 Decodificador ASN.1	ASN.1 > Decodificador ASN.1
+ES	ASN.1 Encode	CERTIFICATES	ASN.1 Decoder	🔍 Decodificador ASN.1	ASN.1 > ASN.1 Encode
+ES	ASN.1 Parse	CERTIFICATES	ASN.1 Decoder	🔍 Decodificador ASN.1	ASN.1 > ASN.1 Parse
 ES	ASiC	CERTIFICATES	ASiC-S Containers	📦 Contenedores ASiC-S	Certificados y CMS > Contenedores ASiC
 ES	ASiC-S	CERTIFICATES	ASiC-S Containers	📦 Contenedores ASiC-S	Certificados y CMS > Contenedores ASiC
 ES	ASiC-S Containers	CERTIFICATES	ASiC-S Containers	📦 Contenedores ASiC-S	Certificados y CMS > Contenedores ASiC
@@ -238,7 +240,7 @@ ES	DES/3DES Encryption	CIPHER	Symmetric Cipher	<none>	Cifrados > Cifrado simétr
 ES	DSA Key Generation	KEYS_ASYMMETRIC	DSA Key Generation	🔑 Generación de claves DSA	Claves asimétricas > Generación de claves DSA
 ES	DUKPT TDES	PAYMENTS	DUKPT KSN	🔐 DUKPT KSN, TDES y AES	Criptografía de pagos > DUKPT KSN > DUKPT TDES
 ES	DUKPT TDES / AES	PAYMENTS	DUKPT KSN	🔐 DUKPT KSN, TDES y AES	Criptografía de pagos > DUKPT KSN > DUKPT TDES / AES
-ES	Decode ASN.1	CERTIFICATES	ASN.1 Decoder	🔍 Decodificador ASN.1	Certificados y CMS > Decodificador ASN.1 > Decodificar ASN.1
+ES	Decode ASN.1	CERTIFICATES	ASN.1 Decoder	🔍 Decodificador ASN.1	ASN.1 > Decodificar ASN.1
 ES	Decode EBCDIC	GENERIC	Manual Conversion	🔤 Conversión manual	Utilidades > Conversión manual > Decode EBCDIC
 ES	Decode PIN Block	PAYMENTS	Clear PIN Blocks	🔢 Bloques PIN en claro	Criptografía de pagos > Bloques PIN en claro > Decode PIN Block
 ES	Decrypt SOAP Body (WSS)	WSS_SECURITY	Decrypt SOAP Body	🔓 Descifrar cuerpo SOAP (WSS)	Seguridad WSS > Descifrar SOAP Body > Descifrar SOAP Body (WSS)
@@ -252,7 +254,7 @@ ES	EMV Operations	EMV	Session Key	🔑 Derivación de clave de sesión	EMV y sma
 ES	EMV TLV Inspector	EMV	EMV TLV Inspector	🔬 Inspector EMV TLV	EMV y smartcards > Inspector TLV EMV
 ES	EMV Tool	EMV	Session Key	🔑 Derivación de clave de sesión	EMV y smartcards > Clave de sesión > EMV Tool
 ES	EdDSA Key Generation	KEYS_ASYMMETRIC	EdDSA Key Generation	⚡ Generación de claves EdDSA	Claves asimétricas > Generación de claves EdDSA
-ES	Encode ASN.1	CERTIFICATES	ASN.1 Decoder	🔍 Decodificador ASN.1	Certificados y CMS > Decodificador ASN.1 > Codificar ASN.1
+ES	Encode ASN.1	CERTIFICATES	ASN.1 Decoder	🔍 Decodificador ASN.1	ASN.1 > Codificar ASN.1
 ES	Encode EBCDIC	GENERIC	Manual Conversion	🔤 Conversión manual	Utilidades > Conversión manual > Encode EBCDIC
 ES	Encode PIN Block	PAYMENTS	Clear PIN Blocks	🔢 Bloques PIN en claro	Criptografía de pagos > Bloques PIN en claro > Encode PIN Block
 ES	Encoding/Conversion	GENERIC	File Conversion	🔄 Conversión de archivos	Utilidades > Conversión de archivos > Encoding/Conversion

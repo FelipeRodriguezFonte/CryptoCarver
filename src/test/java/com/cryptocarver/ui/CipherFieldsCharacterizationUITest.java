@@ -252,7 +252,7 @@ class CipherFieldsCharacterizationUITest {
             panel.controller().handleFpe();
             transcript.add(panel.reporter().drain());
         });
-        assertEquals("ee46cf95db1d39ce1d932d476a759495bfbb7307d978a97fd0ee56e78336f6da", digest(transcript), String.join("\n", transcript));
+        assertEquals("97f34ae3302c5f8ecccabc8a0fc16228a9593ed04098e35fe37fdaa494c23278", digest(transcript), String.join("\n", transcript));
     }
 
     private static KeyMaterial labKey(String id, String name, String algorithm, int bytes, Set<KeyUsage> usages) {

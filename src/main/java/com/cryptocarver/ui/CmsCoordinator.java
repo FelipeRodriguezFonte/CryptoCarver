@@ -236,8 +236,7 @@ final class CmsCoordinator extends KeysCoordinatorSupport {
                     .status("CMS verification: " + (result.verified ? "valid" : "invalid")).build());
 
         } catch (Exception e) {
-            view().cmsOutputArea().setText("Verification Failed: " + e.getMessage());
-            updateStatus("Verification failed");
+            InlineValidationSupport.noResult(reporter(), view().cmsOutputArea(), e.getMessage(), "cmsInputArea", e);
             LOG.warn("Key operation failed", e);
         }
     }
@@ -270,8 +269,8 @@ final class CmsCoordinator extends KeysCoordinatorSupport {
                     updateStatus("CMS revocation validation completed: " + report.getRevocation().status());
                 },
                 error -> {
-                    view().cmsOutputArea().setText("Verification Failed: " + (error.getMessage() == null ? "CMS validation failed" : error.getMessage()));
-                    updateStatus("Verification failed");
+                    InlineValidationSupport.noResult(reporter(), view().cmsOutputArea(),
+                            error.getMessage() == null ? "CMS validation failed" : error.getMessage(), "cmsInputArea", error);
                 },
                 () -> updateStatus("CMS validation cancelled"));
     }
@@ -426,8 +425,7 @@ final class CmsCoordinator extends KeysCoordinatorSupport {
                     .detail("Private Key", "[not persisted]")
                     .status("CMS data decrypted successfully").build());
         } catch (Exception e) {
-            view().cmsOutputArea().setText("Decryption Failed: " + e.getMessage());
-            updateStatus("Decryption failed");
+            InlineValidationSupport.noResult(reporter(), view().cmsOutputArea(), e.getMessage(), "cmsInputArea", e);
             LOG.warn("Key operation failed", e);
         }
     }

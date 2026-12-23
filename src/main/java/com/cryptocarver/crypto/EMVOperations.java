@@ -603,6 +603,6 @@ public class EMVOperations {
      */
     public static String formatATC(String atc) {
         int atcValue = Integer.parseInt(atc, 16);
-        return String.format("ATC: %s (Decimal: %d transactions)", atc, atcValue);
+        return String.format("%s (%d transactions)", atc, atcValue);
     }
 }

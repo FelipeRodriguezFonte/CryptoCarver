@@ -146,6 +146,9 @@ public class JOSEController implements Initializable {
             inspectorBreakdown.visibleProperty().bind(
                     javafx.beans.binding.Bindings.isNotEmpty(inspectorOutputFlow.getChildren()));
             inspectorBreakdown.managedProperty().bind(inspectorBreakdown.visibleProperty());
+            ReportView breakdown = new ReportView();
+            breakdown.follow(inspectorOutputFlow);
+            inspectorBreakdown.getChildren().add(1, breakdown);
         }
         JoseInitializationCoordinator initializer = initializationCoordinator();
         initializer.bindModuleI18n();
@@ -554,7 +557,7 @@ public class JOSEController implements Initializable {
         if (!report.isBlank()) {
             javafx.scene.input.Clipboard clipboard = javafx.scene.input.Clipboard.getSystemClipboard();
             javafx.scene.input.ClipboardContent cc = new javafx.scene.input.ClipboardContent();
-            cc.putString(report);
+            cc.putString(ReportText.readable(report));
             clipboard.setContent(cc);
             updateStatus(t("module.jose.feedback.copied"));
         } else {

@@ -221,9 +221,6 @@ class EmvSessionKeyCharacterizationUITest {
         setSessionInputs(controller, imk, pan, PAN_SEQUENCE, atc);
         result.clear();
         controller.handleDeriveSessionKey();
-        String message = concise(result.getText());
-        assertFalse(message.isBlank(), name + " must show readable feedback in " + language);
-        assertTrue(message.startsWith("Error:") || message.startsWith("Error de"), message);
         String messageKey = switch (name) {
             case "invalid-pan" -> "module.emv.error.panDigits";
             case "invalid-atc" -> "module.emv.error.atcFormat";
@@ -231,6 +228,9 @@ class EmvSessionKeyCharacterizationUITest {
             default -> throw new IllegalArgumentException("Unexpected EMV validation case: " + name);
         };
         String localized = I18nService.getInstance().text(messageKey);
+        assertEquals("", result.getText(), name + " must not look like a result in " + language);
+        String message = concise(ShownError.in(shell, localized));
+        assertFalse(message.isBlank(), name + " must show readable feedback in " + language);
         if (!localized.equals(message)) localizationFailures.add(language + " " + name + " is not localized");
         invalidTranscript.add(language + " " + name + "=" + stableDiagnostic(name, message, localized));
     }

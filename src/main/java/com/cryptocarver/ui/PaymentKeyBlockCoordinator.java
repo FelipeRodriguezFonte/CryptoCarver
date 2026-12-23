@@ -155,9 +155,8 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
                         .build());
             }
         } catch (Exception e) {
-            if (view().thalesResultArea() != null) {
-                view().thalesResultArea().setText(t("module.keys.thales.error", String.valueOf(e.getMessage())));
-            }
+            InlineValidationSupport.noResult(reporter(), view().thalesResultArea(),
+                    t("module.keys.thales.error", String.valueOf(e.getMessage())), null, e);
         }
     }
 
@@ -173,9 +172,8 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
                         .build());
             }
         } catch (Exception e) {
-            if (view().keyBlockResultArea() != null) {
-                view().keyBlockResultArea().setText(t("module.keys.keyBlock.error", String.valueOf(e.getMessage())));
-            }
+            InlineValidationSupport.noResult(reporter(), view().keyBlockResultArea(),
+                    t("module.keys.keyBlock.error", String.valueOf(e.getMessage())), null, e);
         }
     }
 
@@ -191,9 +189,8 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
                         .build());
             }
         } catch (Exception e) {
-            if (view().keyBlockResultArea() != null) {
-                view().keyBlockResultArea().setText(t("module.keys.keyBlock.error", String.valueOf(e.getMessage())));
-            }
+            InlineValidationSupport.noResult(reporter(), view().keyBlockResultArea(),
+                    t("module.keys.keyBlock.error", String.valueOf(e.getMessage())), null, e);
         }
     }
 
@@ -292,7 +289,7 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
                     AtallaAkbOperations.unwrap(thalesText(view().atallaMfkField()), block));
             atallaPublish("Atalla AKB Generate", report);
         } catch (Exception e) {
-            if (view().atallaResultArea() != null) view().atallaResultArea().setText("Error: " + e.getMessage());
+            InlineValidationSupport.noResult(reporter(), view().atallaResultArea(), e.getMessage(), null, e);
         }
     }
 
@@ -303,7 +300,7 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
             view().atallaHeaderField().setText(unwrapped.akb().header());
             atallaPublish("Atalla AKB Unwrap", AtallaAkbOperations.describe(unwrapped));
         } catch (Exception e) {
-            if (view().atallaResultArea() != null) view().atallaResultArea().setText("Error: " + e.getMessage());
+            InlineValidationSupport.noResult(reporter(), view().atallaResultArea(), e.getMessage(), null, e);
         }
     }
 

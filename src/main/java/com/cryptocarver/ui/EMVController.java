@@ -31,6 +31,10 @@ public class EMVController {
     public void initializeTlvInspector(TextArea input, TextArea output) { this.emvTlvInputArea = input; this.emvTlvResultArea = output; }
     public void initializeDolBuilder(TextField template, TextArea values, TextArea output) { this.emvDolTemplateField = template; this.emvDolValuesArea = values; this.emvDolResultArea = output; }
 
+    private void noResult(TextArea area, String reason, String fieldKey, Exception cause) {
+        InlineValidationSupport.noResult(mainController, area, reason, fieldKey, cause);
+    }
+
     public void handleBuildDol() {
         try {
             java.util.Map<String, String> values = new java.util.LinkedHashMap<>();
@@ -60,7 +64,7 @@ public class EMVController {
                         .detail("Warnings", String.valueOf(result.warnings().size()))
                         .status(t("module.emv.status.dol")).build());
             }
-        } catch (Exception e) { emvDolResultArea.setText(t("module.emv.error.dol", e.getMessage())); }
+        } catch (Exception e) { noResult(emvDolResultArea, t("module.emv.error.dol", e.getMessage()), emvDolTemplateField.getId(), e); }
     }
 
     public void handleInspectTlv() {
@@ -88,7 +92,7 @@ public class EMVController {
                         .detail("Total objects", String.valueOf(analysis.totalItems()))
                         .status(t("module.emv.status.tlv")).build());
             }
-        } catch (Exception e) { emvTlvResultArea.setText(t("module.emv.error.tlv", e.getMessage())); }
+        } catch (Exception e) { noResult(emvTlvResultArea, t("module.emv.error.tlv", e.getMessage()), emvTlvInputArea.getId(), e); }
     }
 
     private void appendTlv(StringBuilder out, java.util.List<EmvTlv.Item> items, String indent) {
@@ -596,7 +600,7 @@ public class EMVController {
             emvShow(dsResultArea, t("module.emv.ds.dspkResult", value));
             emvPublish("module.emv.ds.dspkAction", "module.emv.ds.status", value, true,
                     java.util.List.of(OperationDetail.secretDetail("DSPK", value)));
-        } catch (Exception e) { emvShow(dsResultArea, t("module.emv.ds.error", e.getMessage())); }
+        } catch (Exception e) { noResult(dsResultArea, t("module.emv.ds.error", e.getMessage()), null, e); }
     }
 
     public void handleDsDigest() {
@@ -608,7 +612,7 @@ public class EMVController {
             emvShow(dsResultArea, t("module.emv.ds.digestResult", value));
             emvPublish("module.emv.ds.digestAction", "module.emv.ds.status", value, false,
                     java.util.List.of(OperationDetail.publicDetail("Digest", value)));
-        } catch (Exception e) { emvShow(dsResultArea, t("module.emv.ds.error", e.getMessage())); }
+        } catch (Exception e) { noResult(dsResultArea, t("module.emv.ds.error", e.getMessage()), null, e); }
     }
 
     public void handleDsSummary() {
@@ -621,7 +625,7 @@ public class EMVController {
             emvShow(dsResultArea, t("module.emv.ds.summaryResult", value));
             emvPublish("module.emv.ds.summaryAction", "module.emv.ds.status", value, false,
                     java.util.List.of(OperationDetail.publicDetail("DS Summary", value)));
-        } catch (Exception e) { emvShow(dsResultArea, t("module.emv.ds.error", e.getMessage())); }
+        } catch (Exception e) { noResult(dsResultArea, t("module.emv.ds.error", e.getMessage()), null, e); }
     }
 
     public void handleIccDnLoadExample() {
@@ -637,7 +641,7 @@ public class EMVController {
             emvShow(dnResultArea, t("module.emv.iccDn.result", dn));
             emvPublish("module.emv.iccDn.action", "module.emv.iccDn.status", dn, false,
                     java.util.List.of(OperationDetail.publicDetail("Dynamic number", dn)));
-        } catch (Exception e) { emvShow(dnResultArea, t("module.emv.iccDn.error", e.getMessage())); }
+        } catch (Exception e) { noResult(dnResultArea, t("module.emv.iccDn.error", e.getMessage()), null, e); }
     }
 
     public void handleCapLoadExample() {
@@ -659,7 +663,7 @@ public class EMVController {
                             OperationDetail.publicDetail("IPB data", cap.paddedIpb()),
                             OperationDetail.publicDetail("Compressed data", cap.compressedBits()),
                             OperationDetail.publicDetail("Token", cap.token())));
-        } catch (Exception e) { emvShow(capResultArea, t("module.emv.cap.error", e.getMessage())); }
+        } catch (Exception e) { noResult(capResultArea, t("module.emv.cap.error", e.getMessage()), null, e); }
     }
 
     // ============================================================================

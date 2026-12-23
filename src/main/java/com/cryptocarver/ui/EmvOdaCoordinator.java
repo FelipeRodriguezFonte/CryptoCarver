@@ -183,9 +183,8 @@ final class EmvOdaCoordinator {
                         .build());
             }
         } catch (Exception e) {
-            if (view.odaResultArea().get() != null) {
-                view.odaResultArea().get().setText(t("module.emv.oda.error", String.valueOf(e.getMessage())));
-            }
+            InlineValidationSupport.noResult(reporter.get(), view.odaResultArea().get(),
+                    t("module.emv.oda.error", String.valueOf(e.getMessage())), null, e);
         }
     }
 

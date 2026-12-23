@@ -310,7 +310,7 @@ public final class AtallaAkbOperations {
         }
         report.append("\nUnwrapped\n");
         report.append("  key           : ").append(unwrapped.clearKey()).append('\n');
-        report.append("  padding       : ").append(unwrapped.padding()).append('\n');
+        if (!unwrapped.padding().isEmpty()) report.append("  padding       : ").append(unwrapped.padding()).append('\n');
         report.append("  check value   : ").append(checkValue(unwrapped.clearKey())).append('\n');
         if (!unwrapped.authentic()) {
             report.append("\nThe key above came out of the block, but the MAC does not match, so\n");

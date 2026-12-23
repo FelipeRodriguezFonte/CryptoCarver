@@ -241,7 +241,8 @@ public class ASN1Parser {
 
             // Create label with bit length (like JS decoder)
             String integerLabel = "INTEGER (" + bitLength + " bit)";
-            node = new ASN1TreeNode(integerLabel, tag, tagNumber, false, encoded, decodedValue, depth, length, offset);
+            node = new ASN1TreeNode(integerLabel, tag, tagNumber, false, encoded, decodedValue, depth, length, offset)
+                    .holding(value.toByteArray(), null);
 
         } else if (primitive instanceof ASN1ObjectIdentifier) {
             ASN1ObjectIdentifier oid = (ASN1ObjectIdentifier) primitive;
@@ -291,7 +292,8 @@ public class ASN1Parser {
                     decodedValue += " (" + stringValue + ")";
                 }
 
-                node = new ASN1TreeNode(label, tag, tagNumber, false, encoded, decodedValue, depth, length, offset);
+                node = new ASN1TreeNode(label, tag, tagNumber, false, encoded, decodedValue, depth, length, offset)
+                        .holding(octets, stringValue == null ? null : stringValue.substring(1, stringValue.length() - 1));
             }
 
         } else if (primitive instanceof ASN1BitString) {
@@ -307,7 +309,8 @@ public class ASN1Parser {
 
             // Create label with bit length (like JS decoder)
             String bitStringLabel = "BIT STRING (" + bitLength + " bit)";
-            node = new ASN1TreeNode(bitStringLabel, tag, tagNumber, false, encoded, decodedValue, depth, length, offset);
+            node = new ASN1TreeNode(bitStringLabel, tag, tagNumber, false, encoded, decodedValue, depth, length, offset)
+                    .holding(bytes, null);
 
         } else if (primitive instanceof ASN1UTCTime) {
             ASN1UTCTime utcTime = (ASN1UTCTime) primitive;
@@ -334,7 +337,8 @@ public class ASN1Parser {
         } else if (primitive instanceof ASN1String) {
             ASN1String asn1String = (ASN1String) primitive;
             decodedValue = "\"" + asn1String.getString() + "\"";
-            node = new ASN1TreeNode(label, tag, tagNumber, false, encoded, decodedValue, depth, length, offset);
+            node = new ASN1TreeNode(label, tag, tagNumber, false, encoded, decodedValue, depth, length, offset)
+                    .holding(java.util.Arrays.copyOfRange(encoded, Math.min(headerLen, encoded.length), encoded.length), asn1String.getString());
 
         } else if (primitive instanceof ASN1Boolean) {
             ASN1Boolean bool = (ASN1Boolean) primitive;

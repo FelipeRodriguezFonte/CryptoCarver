@@ -33,7 +33,8 @@ class EmvVisaHceControllerTest {
     @Test void exampleRunsAllThreeStepsAndPublishesSecrets() throws Exception {
         EMVController controller = wire();
         List<OperationResult> published = new ArrayList<>();
-        controller.init(new Reporter(published));
+        List<String> errors = new ArrayList<>();
+        controller.init(new Reporter(published, errors));
         controller.handleHceLoadExample();
         assertEquals("94E3194C02105E3B153438D562D5A49D", field(controller, "hceUdkField").getText());
         assertEquals("26", field(controller, "hceYearField").getText());
@@ -60,13 +61,16 @@ class EmvVisaHceControllerTest {
     @Test void malformedTerminalFieldIsTranslatedAndNotPublished() throws Exception {
         EMVController controller = wire();
         List<OperationResult> published = new ArrayList<>();
-        controller.init(new Reporter(published));
+        List<String> errors = new ArrayList<>();
+        controller.init(new Reporter(published, errors));
         controller.handleHceLoadExample();
         controller.handleHceLuk();
         field(controller, "hceCountryField").setText("071");
         controller.handleHceQvsdc();
-        assertTrue(result(controller).contains(I18nService.getInstance().text("module.emv.hce.hexLength",
-                I18nService.getInstance().text("module.emv.hce.country"), 2)), result(controller));
+        assertEquals("", result(controller));
+        assertEquals(1, errors.size());
+        assertTrue(errors.get(0).contains(I18nService.getInstance().text("module.emv.hce.hexLength",
+                I18nService.getInstance().text("module.emv.hce.country"), 2)), errors.get(0));
         assertEquals(1, published.size());
     }
 
@@ -98,10 +102,10 @@ class EmvVisaHceControllerTest {
     private static void set(EMVController c, String name, Object value) throws Exception {
         Field f = EMVController.class.getDeclaredField(name); f.setAccessible(true); f.set(c, value);
     }
-    private record Reporter(List<OperationResult> results) implements StatusReporter {
+    private record Reporter(List<OperationResult> results, List<String> errors) implements StatusReporter {
         @Override public void publish(OperationResult result) { results.add(result); }
         @Override public void updateStatus(String message) { }
         @Override public void updateInspector(String operation, byte[] input, byte[] output, List<OperationDetail> details) { }
-        @Override public void showError(String title, String message) { }
+        @Override public void showError(String title, String message) { errors.add(message); }
     }
 }

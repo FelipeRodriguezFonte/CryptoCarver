@@ -89,9 +89,6 @@ public class PKCS7Schema {
                     if (encapContent.getChildren().size() >= 2) {
                         ASN1TreeNode content = encapContent.getChildren().get(1);
                         addContextLabel(content, "eContent");
-                        if (!content.getChildren().isEmpty()) {
-                            addContextLabel(content.getChildren().get(0), "OCTET STRING");
-                        }
                     }
                 }
                 idx++;
@@ -105,8 +102,10 @@ public class PKCS7Schema {
                 addContextLabel(certs, "certificates");
                 if (!certs.getChildren().isEmpty()) {
                     ASN1TreeNode certSeq = certs.getChildren().get(0);
-                    addContextLabel(certSeq, "CertificateSet");
-                    for (ASN1TreeNode cert : certSeq.getChildren()) {
+                    // With only one certificate, the implicit tag leaves it here without a set around.
+                    boolean alone = certSeq.getChildren().size() == 3 && certSeq.getChildren().get(2).getTag().equals("BIT STRING");
+                    if (!alone) addContextLabel(certSeq, "CertificateSet");
+                    for (ASN1TreeNode cert : alone ? java.util.List.of(certSeq) : certSeq.getChildren()) {
                         addContextLabel(cert, "Certificate");
                         // Apply X.509 labels to embedded certificate
                         X509CertificateSchema.applyX509Labels(cert);
@@ -249,17 +248,6 @@ public class PKCS7Schema {
      * Add contextual label to node
      */
     private static void addContextLabel(ASN1TreeNode node, String contextLabel) {
-        if (node == null) return;
-
-        String currentLabel = node.getLabel();
-
-        // If label already has multiple words, might already be contextualized
-        String[] parts = currentLabel.split(" ", 2);
-        if (parts.length > 1 && !parts[0].matches("INTEGER|SEQUENCE|SET|OCTET|BIT|OID|UTF8String|UTCTime|GeneralizedTime|BOOLEAN|NULL|\\[\\d+\\]")) {
-            return; // Already contextualized
-        }
-
-        // Prepend context label
-        node.setLabel(contextLabel + " " + currentLabel);
+        if (node != null) node.nameIt(contextLabel);
     }
 }

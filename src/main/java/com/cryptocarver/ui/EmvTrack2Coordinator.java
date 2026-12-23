@@ -38,7 +38,8 @@ final class EmvTrack2Coordinator {
             TextArea resultArea = view.resultArea().get();
 
             if (pan.isEmpty() || expiry.isEmpty() || serviceCode.isEmpty()) {
-                resultArea.setText(text("module.emv.feedback.trackRequired"));
+                InlineValidationSupport.noResult(reporter.get(), resultArea, text("module.emv.feedback.trackRequired"),
+                        InlineValidationSupport.firstEmpty(view.pan().get(), view.expiry().get(), view.serviceCode().get()), null);
                 return;
             }
 
@@ -79,7 +80,7 @@ final class EmvTrack2Coordinator {
                     .status(text("module.emv.status.trackEncoded")).build());
 
         } catch (Exception e) {
-            view.resultArea().get().setText(text("module.emv.error.generate", e.getMessage()));
+            InlineValidationSupport.noResult(reporter.get(), view.resultArea().get(), text("module.emv.error.generate", e.getMessage()), null, e);
         }
     }
 
@@ -89,13 +90,13 @@ final class EmvTrack2Coordinator {
             TextArea resultArea = view.resultArea().get();
 
             if (track2Input.isEmpty()) {
-                resultArea.setText(text("module.emv.feedback.trackDataRequired"));
+                InlineValidationSupport.noResult(reporter.get(), resultArea, text("module.emv.feedback.trackDataRequired"),
+                        view.track2Input().get().getId(), null);
                 return;
             }
             if (!track2Input.matches("(?i)[0-9]{12,19}(?:D|=)[0-9]{7}[0-9A-F]*")) {
-                resultArea.setText(text("module.emv.track2.invalid"));
-                resultArea.setVisible(true);
-                resultArea.setManaged(true);
+                InlineValidationSupport.noResult(reporter.get(), resultArea, text("module.emv.track2.invalid"),
+                        view.track2Input().get().getId(), null);
                 return;
             }
 
@@ -111,7 +112,7 @@ final class EmvTrack2Coordinator {
                     .status(text("module.emv.status.trackDecoded")).build());
 
         } catch (Exception e) {
-            view.resultArea().get().setText(text("module.emv.error.generate", e.getMessage()));
+            InlineValidationSupport.noResult(reporter.get(), view.resultArea().get(), text("module.emv.error.generate", e.getMessage()), null, e);
         }
     }
 

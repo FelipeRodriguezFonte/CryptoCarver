@@ -105,6 +105,10 @@ final class PinBlockCoordinator {
         if (reporter() != null) reporter().updateStatus(message);
     }
 
+    private void rejected(String reason, String fieldKey) {
+        InlineValidationSupport.noResult(reporter(), pinBlockResultArea, reason, fieldKey, null);
+    }
+
     private void showError(String title, String message) {
         showError(title, message, null);
     }
@@ -167,23 +171,17 @@ final class PinBlockCoordinator {
 
             // Validate inputs
             if (pin.isEmpty() || (selectedFormat.usesPan() && pan.isEmpty())) {
-                pinBlockResultArea.setText(t("module.payments.error.pinPanRequired"));
-                pinBlockResultArea.setManaged(true);
-                pinBlockResultArea.setVisible(true);
+                rejected(t("module.payments.error.pinPanRequired"), InlineValidationSupport.firstEmpty(pinField, panFieldEncode));
                 return;
             }
 
             if (!pin.matches("\\d{4,12}")) {
-                pinBlockResultArea.setText(t("module.payments.error.pinLength"));
-                pinBlockResultArea.setManaged(true);
-                pinBlockResultArea.setVisible(true);
+                rejected(t("module.payments.error.pinLength"), pinField.getId());
                 return;
             }
 
             if (!pan.isEmpty() && !pan.matches("\\d{13,19}")) {
-                pinBlockResultArea.setText(t("module.payments.error.panInvalid"));
-                pinBlockResultArea.setManaged(true);
-                pinBlockResultArea.setVisible(true);
+                rejected(t("module.payments.error.panInvalid"), panFieldEncode.getId());
                 return;
             }
 
@@ -238,10 +236,7 @@ final class PinBlockCoordinator {
                     .status(t("module.payments.status.success")).build());
 
         } catch (Exception e) {
-            pinBlockResultArea.setText(t("module.payments.error.operation", t("module.payments.result.pinBlockEncodingTitle"), e.getMessage()));
-            pinBlockResultArea.setManaged(true);
-            pinBlockResultArea.setVisible(true);
-            updateStatus(t("module.payments.error.operation", t("module.payments.result.pinBlockEncodingTitle"), e.getMessage()));
+            InlineValidationSupport.noResult(reporter(), pinBlockResultArea, e.getMessage(), null, e);
         }
     }
 
@@ -255,9 +250,7 @@ final class PinBlockCoordinator {
 
             // Validate inputs
             if (pinBlock.isEmpty() || (selectedFormat.usesPan() && pan.isEmpty())) {
-                pinBlockResultArea.setText(t("module.payments.error.pinPanRequired"));
-                pinBlockResultArea.setManaged(true);
-                pinBlockResultArea.setVisible(true);
+                rejected(t("module.payments.error.pinPanRequired"), InlineValidationSupport.firstEmpty(pinBlockField, panFieldDecode));
                 return;
             }
 
@@ -266,17 +259,13 @@ final class PinBlockCoordinator {
             int expectedLength = isISO4 ? 32 : 16;
 
             if (!pinBlock.matches("[0-9A-Fa-f]*")) {
-                pinBlockResultArea.setText(t("module.payments.error.pinBlockNotHex"));
-                pinBlockResultArea.setManaged(true);
-                pinBlockResultArea.setVisible(true);
+                rejected(t("module.payments.error.pinBlockNotHex"), pinBlockField.getId());
                 return;
             }
 
             if (!pinBlock.matches("[0-9A-Fa-f]{" + expectedLength + "}")) {
-                pinBlockResultArea.setText(t("module.payments.error.pinBlockInvalid",
-                        expectedLength, format, pinBlock.length()));
-                pinBlockResultArea.setManaged(true);
-                pinBlockResultArea.setVisible(true);
+                rejected(t("module.payments.error.pinBlockInvalid",
+                        expectedLength, format, pinBlock.length()), pinBlockField.getId());
                 return;
             }
 
@@ -285,9 +274,7 @@ final class PinBlockCoordinator {
             boolean isValidIso4PanBlock = isISO4 && pan.matches("[0-9A-Fa-f]{32}");
 
             if ((selectedFormat.usesPan() || !pan.isEmpty()) && !isValidPan && !isValidIso4PanBlock) {
-                pinBlockResultArea.setText(t("module.payments.error.panInvalid"));
-                pinBlockResultArea.setManaged(true);
-                pinBlockResultArea.setVisible(true);
+                rejected(t("module.payments.error.panInvalid"), panFieldDecode.getId());
                 return;
             }
 
@@ -318,10 +305,7 @@ final class PinBlockCoordinator {
                     .status(t("module.payments.status.success")).build());
 
         } catch (Exception e) {
-            pinBlockResultArea.setText(t("module.payments.error.operation", t("module.payments.result.pinBlockDecodingTitle"), e.getMessage()));
-            pinBlockResultArea.setManaged(true);
-            pinBlockResultArea.setVisible(true);
-            updateStatus(t("module.payments.error.operation", t("module.payments.result.pinBlockDecodingTitle"), e.getMessage()));
+            InlineValidationSupport.noResult(reporter(), pinBlockResultArea, e.getMessage(), null, e);
         }
     }
 

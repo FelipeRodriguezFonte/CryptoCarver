@@ -101,7 +101,7 @@ public class CryptoEnvelopeInspectorController {
             }
         } catch (Exception e) {
             if (statusReporter != null) statusReporter.showError("Envelope Error", t("module.envelope.inspectFailed", e.getMessage()));
-            envelopeReportArea.setText(t("module.envelope.errorGeneric", e.getMessage()));
+            envelopeReportArea.clear();
         }
     }
 

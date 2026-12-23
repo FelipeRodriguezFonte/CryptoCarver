@@ -1,7 +1,9 @@
 package com.cryptocarver.ui;
 
+import javafx.beans.value.ChangeListener;
 import javafx.geometry.Orientation;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.layout.Region;
@@ -15,8 +17,17 @@ import java.util.Optional;
  */
 public final class PageTabs extends TabPane {
     public PageTabs() {
-        getSelectionModel().selectedItemProperty().addListener((selected, before, tab) -> requestLayout());
+        getSelectionModel().selectedItemProperty().addListener((selected, before, tab) -> {
+            if (before != null && before.getContent() instanceof Parent closed) closed.needsLayoutProperty().removeListener(changed);
+            if (tab != null && tab.getContent() instanceof Parent content) content.needsLayoutProperty().addListener(changed);
+            requestLayout();
+        });
     }
+
+    /** The plain control keeps to itself that what is inside has another height, and a long result was cut. */
+    private final ChangeListener<Boolean> changed = (needs, before, now) -> {
+        if (now) requestLayout();
+    };
 
     @Override
     public Orientation getContentBias() {

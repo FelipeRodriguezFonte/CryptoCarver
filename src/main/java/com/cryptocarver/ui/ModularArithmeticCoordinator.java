@@ -186,8 +186,9 @@ final class ModularArithmeticCoordinator {
 
                             modResultArea.setText(output.toString());
                         } catch (ArithmeticException e) {
-                            modResultArea.setText("ERROR: " + e.getMessage() +
-                                    "\n\nModular reciprocal only exists when gcd(a, m) = 1");
+                            InlineValidationSupport.noResult(reporter(), modResultArea, e.getMessage()
+                                    + " Modular reciprocal only exists when gcd(a, m) = 1.", modOperandAField.getId(), e);
+                            return;
                         }
                         break;
 
@@ -234,7 +235,7 @@ final class ModularArithmeticCoordinator {
                         .status("Modular operation completed").build());
 
             } catch (ArithmeticException e) {
-                modResultArea.setText("ERROR: " + e.getMessage());
+                InlineValidationSupport.noResult(reporter(), modResultArea, e.getMessage(), null, e);
             }
 
         } catch (Exception e) {

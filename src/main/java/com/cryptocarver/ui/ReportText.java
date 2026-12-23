@@ -1,0 +1,461 @@
+package com.cryptocarver.ui;
+
+import com.cryptocarver.service.ReportWords;
+
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+/**
+ * A report written as plain text, read back into what it says: headings, names with their values, remarks,
+ * and what has a layout of its own. The operations go on writing text, which is what is saved and compared.
+ */
+final class ReportText {
+    /** How something came out, for what is said with a tick, a cross or a warning. */
+    enum Tone { PLAIN, GOOD, BAD, WARNING, INFO }
+
+    sealed interface Block permits Heading, Row, Claim, Note, Layout { }
+
+    record Heading(String text) implements Block { }
+
+    /** Marked when the report itself points at it as what came out. */
+    record Row(String name, String value, Tone tone, boolean marked) implements Block {
+        Row(String name, String value, Tone tone) { this(name, value, tone, false); }
+    }
+
+    /** A member of a JSON object: neither its name nor its value are words of the program. */
+    record Claim(String name, String value) implements Block { }
+
+    record Note(String text, Tone tone) implements Block { }
+
+    /** A tree, a PEM block or anything else whose blanks mean something. */
+    record Layout(String text) implements Block { }
+
+    /** From here on it is not a summary to read, and drawing it piece by piece would be slow. */
+    private static final int LONGEST = 500;
+
+    private static final Pattern RULE = Pattern.compile("\\s*[=\\-─═_*~]{3,}\\s*");
+    private static final Pattern MARKED = Pattern.compile("\\s*(?:={2,}|-{2,}|─{2,}|═{2,}|\\*{2,}|#{1,3})\\s+(\\S.*?)\\s*(?:={2,}|-{2,}|─{2,}|═{2,}|\\*{2,}|#{1,3})?\\s*");
+    private static final Pattern ROW = Pattern.compile("\\s*([^\\s:(\\[{\"<][^:]{0,79}?)\\s*:\\s+(\\S.*)");
+    private static final Pattern NAME_ALONE = Pattern.compile("\\s*([^\\s:(\\[{\"<][^:]{0,79}?)\\s*:");
+    private static final Pattern STEP = Pattern.compile("(?i)(?:step|paso|phase|fase)\\s+\\d+.*");
+    private static final Pattern BULLET = Pattern.compile("\\s*[-•*·>]\\s+(?:NOTE:\\s+)?(\\S.*)");
+    private static final Pattern TAG = Pattern.compile("\\s*\\[([A-Z_ ]{2,24})]\\s+(\\S.*)");
+    private static final Pattern BRANCH = Pattern.compile("\\s*└─+\\s*(\\S.*)");
+    private static final Pattern BOXED_NAME = Pattern.compile("\\s*\\[([^\\]]{2,80})]\\s*");
+    private static final Pattern MATERIAL = Pattern.compile("(?:[0-9A-Fa-f]{2}\\s?){4,}|[A-Za-z0-9+/_\\-]{24,}={0,2}");
+    private static final Pattern COUNTED = Pattern.compile("([0-9A-Fa-f]{8,}) \\((\\d+) bytes\\)");
+    /** "(hex: 0123…)", said of the line before. */
+    private static final Pattern IN_HEX = Pattern.compile("\\(hex: ([0-9A-Fa-f]+)\\)");
+    /** A value and whether it is the one expected. */
+    private static final Pattern COMPARED = Pattern.compile("([0-9A-Fa-f]{4,})\\s{2,}(MATCHES|DOES NOT MATCH)");
+    private static final Pattern HEX = Pattern.compile("(?:[0-9A-Fa-f]{2}\\s*)+");
+    /** What {@link java.util.Date#toString()} writes, which no language uses. */
+    private static final Pattern JAVA_DATE = Pattern.compile("(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\\d{2}) (\\d{2}:\\d{2}:\\d{2}) (\\S+) (\\d{4})");
+    private static final String MONTHS = "JanFebMarAprMayJunJulAugSepOctNovDec";
+
+    private ReportText() { }
+
+    // ---- Reading -----------------------------------------------------------------------------
+
+    /** The parts of the report; none when the text is a value, a document, or anything that is not a report. */
+    static List<Block> parse(String text) {
+        String whole = text == null ? "" : text.strip();
+        if (whole.isEmpty() || whole.matches("(?s)[{<].*[}>]") || whole.matches("(?s)\\[\\s*[\\[{\"].*]") || whole.startsWith("-----BEGIN")) return List.of();
+        String[] lines = text.replace("\r", "").replace("\t", "    ").split("\n");
+        if (lines.length > LONGEST) return List.of();
+        List<Block> blocks = new Reader(lines).read();
+        long said = blocks.stream().filter(block -> block instanceof Row || block instanceof Claim).count();
+        long headings = blocks.stream().filter(block -> block instanceof Heading).count();
+        return said > 1 || said + headings > 1 || said == 1 && blocks.size() > 1 ? blocks : List.of();
+    }
+
+    private static final class Reader {
+        private final String[] lines;
+        private final List<Block> blocks = new ArrayList<>();
+        private int at;
+
+        Reader(String[] lines) { this.lines = lines; }
+
+        List<Block> read() {
+            for (at = 0; at < lines.length; at++) {
+                String line = lines[at];
+                if (line.isBlank() || RULE.matcher(line).matches()) continue;
+                if (pem() || json() || tree() || heading() || boxed()) continue;
+                line(line);
+            }
+            return withoutEmptyHeadings();
+        }
+
+        private String next(int ahead) { return at + ahead < lines.length ? lines[at + ahead] : ""; }
+
+        private boolean pem() {
+            if (!lines[at].strip().startsWith("-----BEGIN")) return false;
+            StringBuilder block = new StringBuilder(lines[at].strip());
+            while (at + 1 < lines.length && !lines[at].strip().startsWith("-----END")) block.append('\n').append(lines[++at].strip());
+            blocks.add(new Layout(block.toString()));
+            return true;
+        }
+
+        /** An object, in one line or in several, is as many names with their values. */
+        private boolean json() {
+            if (!lines[at].strip().startsWith("{")) return false;
+            StringBuilder text = new StringBuilder();
+            for (int end = at; end < lines.length && end < at + 200; end++) {
+                text.append(lines[end]).append('\n');
+                if (!lines[end].strip().endsWith("}")) continue;
+                List<Block> claims = claims(text.toString());
+                if (claims.isEmpty()) continue;
+                blocks.addAll(claims);
+                at = end;
+                return true;
+            }
+            return false;
+        }
+
+        /** Lines at three or more depths, or joined by drawn branches, are read by their place on the page. */
+        private boolean tree() {
+            if (endsAHeading(lines[at])) return false;
+            if (at > 0 && !lines[at - 1].isBlank() && !RULE.matcher(lines[at - 1]).matches() && !endsAHeading(lines[at - 1])) return false;
+            Set<Integer> depths = new LinkedHashSet<>();
+            boolean drawn = false;
+            boolean named = true;
+            int end = at;
+            for (; end < lines.length && !lines[end].isBlank() && !RULE.matcher(lines[end]).matches(); end++) {
+                depths.add(lines[end].length() - lines[end].stripLeading().length());
+                drawn |= lines[end].matches("\\s*[├│].*");
+                named &= end == at && opens(lines[at]) || ROW.matcher(lines[end]).matches() || NAME_ALONE.matcher(lines[end]).matches() || BULLET.matcher(lines[end]).matches();
+            }
+            if (end - at < 2 || !drawn && (named || depths.size() < 3)) return false;
+            String block = String.join("\n", List.of(lines).subList(at, end));
+            blocks.add(new Layout(block.stripIndent().stripTrailing()));
+            at = end - 1;
+            return true;
+        }
+
+        private static boolean endsAHeading(String line) { return MARKED.matcher(line).matches() || shouts(line); }
+
+        /** "Declared profiles" with what it is about further in, in the lines below. */
+        private boolean opens(String line) {
+            return !line.startsWith(" ") && next(1).startsWith("  ") && line.strip().length() <= 60 && !NAME_ALONE.matcher(line).matches()
+                    && !BULLET.matcher(line).matches() && !TAG.matcher(line).matches() && !BOXED_NAME.matcher(line).matches();
+        }
+
+        private boolean heading() {
+            String line = lines[at];
+            Matcher marked = MARKED.matcher(line);
+            boolean underlined = RULE.matcher(next(1)).matches();
+            boolean row = ROW.matcher(line).matches();
+            String text;
+            if (marked.matches()) text = marked.group(1);
+            else if (underlined && (!row || STEP.matcher(line.strip()).matches()) && !MATERIAL.matcher(line.strip()).matches()) text = line;
+            else if (!row && (shouts(line) || opens(line))) text = line;
+            else return false;
+            Tone tone = tone(text);
+            text = bare(text).replaceFirst(":$", "");
+            if (NAME_ALONE.matcher(line).matches() && !underlined && nameWithValueBelow()) return true;
+            blocks.add(tone == Tone.PLAIN ? new Heading(text) : new Note(text, tone));
+            return true;
+        }
+
+        /** "[BDK]" and, under it, "└─ 0123…". */
+        private boolean boxed() {
+            Matcher name = BOXED_NAME.matcher(lines[at]);
+            if (!name.matches()) return false;
+            if (!BRANCH.matcher(next(1)).matches()) {
+                blocks.add(new Heading(name.group(1)));
+                return true;
+            }
+            List<String> values = new ArrayList<>();
+            for (Matcher branch = BRANCH.matcher(next(1)); branch.matches(); branch = BRANCH.matcher(next(1))) {
+                values.add(branch.group(1));
+                at++;
+            }
+            blocks.add(new Row(name.group(1), String.join("\n", values), Tone.PLAIN));
+            return true;
+        }
+
+        private void line(String line) {
+            if (NAME_ALONE.matcher(line).matches()) {
+                if (!nameWithValueBelow()) blocks.add(new Heading(line.strip().replaceFirst("\\s*:$", "")));
+                return;
+            }
+            Matcher tag = TAG.matcher(line);
+            if (tag.matches()) {
+                said(tag.group(2), toneOf(tag.group(1).strip()), tag.group(1).strip());
+                return;
+            }
+            Matcher bullet = BULLET.matcher(line);
+            if (bullet.matches()) {
+                tag = TAG.matcher(bullet.group(1));
+                if (tag.matches()) said(tag.group(2), toneOf(tag.group(1).strip()), tag.group(1).strip());
+                else said(bullet.group(1), tone(bullet.group(1)), null);
+                return;
+            }
+            String[] several = line.split("\\s+\\|\\s+|\\s+-\\s+(?=\\p{Lu}[^:]{2,30}:\\s)");
+            if (several.length > 1 && List.of(several).stream().allMatch(part -> ROW.matcher(part).matches())) {
+                for (String part : several) said(part, Tone.PLAIN, null);
+                return;
+            }
+            said(line, tone(line), null);
+        }
+
+        /** "Name:" with its value in the lines below; false when what is below are more names. */
+        private boolean nameWithValueBelow() {
+            List<String> values = new ArrayList<>();
+            for (int i = at + 1; i < lines.length && !lines[i].isBlank(); i++) {
+                String below = lines[i];
+                if (RULE.matcher(below).matches() || ROW.matcher(below).matches() || NAME_ALONE.matcher(below).matches()
+                        || BULLET.matcher(below).matches() || TAG.matcher(below).matches() || tone(below) != Tone.PLAIN
+                        || !values.isEmpty() && below.stripLeading().startsWith("(")) break;
+                values.add(below.strip());
+            }
+            if (values.isEmpty() || values.size() > 1 && !values.stream().allMatch(value -> MATERIAL.matcher(value).matches() || HEX.matcher(value).matches())) return false;
+            if (values.get(0).startsWith("-----BEGIN")) return false;
+            blocks.add(new Row(bare(lines[at].strip().replaceFirst("\\s*:$", "")), joined(values), Tone.PLAIN));
+            at += values.size();
+            return true;
+        }
+
+        private void said(String line, Tone tone, String tag) {
+            String clean = bare(line);
+            if (line.matches("\\s*[❌✗✘✖⚠✅✓✔ℹ].*")) {
+                blocks.add(new Note(clean, tone));
+                return;
+            }
+            Matcher aside = IN_HEX.matcher(clean);
+            if (aside.matches() && !blocks.isEmpty() && blocks.get(blocks.size() - 1) instanceof Row told) {
+                blocks.add(new Row(told.name().replaceFirst("\\s*\\(.*\\)$", "") + " (hex)", aside.group(1), Tone.PLAIN));
+                return;
+            }
+            Matcher row = ROW.matcher(clean);
+            if (row.matches() && row.group(1).split("\\s+").length <= 9) {
+                String value = ("NOT_EVALUATED".equals(tag) ? "Not evaluated: " : "") + row.group(2).strip();
+                Matcher compared = COMPARED.matcher(value);
+                if (compared.matches()) {
+                    blocks.add(new Row(row.group(1), compared.group(1), Tone.PLAIN));
+                    blocks.add(new Row(row.group(1), compared.group(2), tone(compared.group(2))));
+                    return;
+                }
+                Tone own = tone == Tone.PLAIN ? tone(value) : tone;
+                Matcher counted = COUNTED.matcher(value);
+                if (counted.matches()) {
+                    blocks.add(new Row(row.group(1) + " (" + counted.group(2) + " bytes)", counted.group(1), own));
+                    return;
+                }
+                blocks.add(new Row(row.group(1), joined(List.of(bare(value))), own, line.matches("\\s*[➜→].*")));
+            } else if (MATERIAL.matcher(clean).matches()) {
+                blocks.add(new Layout(joined(List.of(clean))));
+            } else {
+                blocks.add(new Note(("DIFF".equals(tag) ? "Different: " : "SAME".equals(tag) ? "Same: " : "") + clean, tone));
+            }
+        }
+
+        private List<Block> withoutEmptyHeadings() {
+            List<Block> kept = new ArrayList<>();
+            for (int i = 0; i < blocks.size(); i++) {
+                boolean empty = blocks.get(i) instanceof Heading && (i + 1 == blocks.size() || blocks.get(i + 1) instanceof Heading);
+                // The first one names the report.
+                if (!empty || i == 0 && blocks.size() > 1) kept.add(blocks.get(i));
+            }
+            return kept;
+        }
+    }
+
+    private static List<Block> claims(String json) {
+        try {
+            List<Block> claims = new ArrayList<>();
+            JsonParser.parseString(json).getAsJsonObject().entrySet().forEach(member -> {
+                String value = member.getValue().isJsonPrimitive() ? member.getValue().getAsString() : member.getValue().toString();
+                claims.add(new Claim(member.getKey(), value + moment(member.getKey(), value)));
+            });
+            return claims;
+        } catch (JsonParseException | IllegalStateException notAnObject) {
+            return List.of();
+        }
+    }
+
+    /** The dates of a token are seconds that nobody reads. */
+    private static String moment(String name, String value) {
+        if (!name.matches("exp|nbf|iat|auth_time|updated_at") || !value.matches("\\d{9,11}")) return "";
+        return " (" + Instant.ofEpochSecond(Long.parseLong(value)).toString().replace("T", " ").replace("Z", " UTC") + ")";
+    }
+
+    /** Lines of bytes are one value; and it is written without blanks. */
+    private static String joined(List<String> values) {
+        String text = String.join("\n", values);
+        return HEX.matcher(text).matches() && text.replaceAll("\\s", "").length() >= 8 ? text.replaceAll("\\s", "") : text;
+    }
+
+    private static boolean shouts(String line) {
+        // What is said between brackets is an aside, in whatever voice.
+        String text = line.strip().replaceAll("\\s*\\(.*?\\)", "");
+        return text.length() >= 4 && text.length() <= 70 && text.matches(".*\\p{Lu}{3}.*") && text.equals(text.toUpperCase(Locale.ROOT))
+                && !HEX.matcher(text).matches() && !text.matches(".*[=;{}<>].*") && text.matches("\\p{Lu}.*")
+                && (text.contains(" ") || text.matches("\\p{Lu}{6,}:?"));
+    }
+
+    private static Tone tone(String text) {
+        if (text.matches("(?:VALID|PASSED|VERIFIED|SUCCESS|MATCHES|WELL FORMED)(?: \\(.*)?")) return Tone.GOOD;
+        if (text.matches("(?:INVALID|FAILED|REVOKED|EXPIRED|MALFORMED|DOES NOT MATCH|NOT YET VALID)\\b.*")) return Tone.BAD;
+        if (text.matches("(?s).*[❌✗✘✖].*")) return Tone.BAD;
+        if (text.matches("(?s).*⚠.*")) return Tone.WARNING;
+        if (text.matches("(?s).*[✅✓✔].*")) return Tone.GOOD;
+        return text.contains("ℹ") ? Tone.INFO : Tone.PLAIN;
+    }
+
+    private static Tone toneOf(String tag) {
+        return switch (tag) {
+            case "VALID", "OK", "PASS", "SAME", "MATCH", "EQUAL" -> Tone.GOOD;
+            case "INVALID", "ERROR", "FAIL", "FAILED", "REVOKED", "EXPIRED" -> Tone.BAD;
+            case "WARN", "WARNING", "DIFF", "UNKNOWN", "INDETERMINATE" -> Tone.WARNING;
+            case "INFO", "NOTE" -> Tone.INFO;
+            default -> Tone.PLAIN;
+        };
+    }
+
+    /** Without the marks that say with a drawing what is now said with a colour. */
+    private static String bare(String text) {
+        return text.replaceAll("[❌✗✘✖⚠✅✓✔ℹ➜→\\uFE0F]", "").replaceAll("^\\s*[•·]\\s+", "").strip();
+    }
+
+    // ---- Yes or no ---------------------------------------------------------------------------
+
+    private static final Pattern OUTCOME = Pattern.compile("(?i)status|estado|(?:chain )?validation(?: result)?|verification result|result|verdict|resultado|validación");
+    private static final Pattern SAID = Pattern.compile("ARQC IS (?:IN)?VALID|(?:NO )?MATCH: .*|WSS Signature is (?:in)?valid.*|(?:IN)?VALID OpenPGP .*");
+
+    /** What the report concludes, when it concludes one thing; null when it says several or none. */
+    static Block outcome(List<Block> blocks) {
+        List<Block> found = blocks.stream().filter(block -> block instanceof Row row
+                ? OUTCOME.matcher(row.name()).matches() && (row.tone() == Tone.GOOD || row.tone() == Tone.BAD)
+                : block instanceof Note note && SAID.matcher(note.text()).matches()).toList();
+        return found.size() == 1 ? found.get(0) : null;
+    }
+
+    static boolean passed(Block outcome) {
+        if (outcome instanceof Row row) return row.tone() == Tone.GOOD;
+        String text = ((Note) outcome).text();
+        return !text.matches("NO MATCH.*|INVALID.*|.* (?:is invalid|IS INVALID)\\b.*");
+    }
+
+    // ---- What came out -----------------------------------------------------------------------
+
+    /** What the reader came for: the value the operation returned or, without one, what the report points at. */
+    static Row main(List<Block> blocks, List<String> written) {
+        Heading above = null;
+        for (Block block : blocks) {
+            String value = block instanceof Row row ? row.value() : block instanceof Layout layout ? layout.text() : "";
+            String compact = value.replaceAll("\\s", "");
+            if (!compact.isEmpty() && written.stream().anyMatch(compact::equalsIgnoreCase)) {
+                return block instanceof Row row ? row : new Row(above == null ? "" : above.text(), value, Tone.PLAIN);
+            }
+            above = block instanceof Heading heading ? heading : null;
+        }
+        if (!written.isEmpty()) return null;
+        Row last = null;
+        for (Block block : blocks) if (block instanceof Row row && row.marked()) last = row;
+        for (Block block : blocks) {
+            if (last == null && block instanceof Row row && RESULT.matcher(row.name()).matches()) last = row;
+        }
+        return last;
+    }
+
+    private static final Pattern RESULT = Pattern.compile("(?i)(?:results?|resultado)\\b.{0,20}|(?:un)?wrapped(?: key)?|(?:combined|recovered|derived|generated) key|KCV(?: \\(VISA\\))?|AKB");
+
+    /** The rest of the report, also without the heading that was only for that value. */
+    static List<Block> without(List<Block> blocks, Block main) {
+        List<Block> rest = new ArrayList<>(blocks);
+        if (rest.remove(main) || !(main instanceof Row value)) return rest;
+        for (int i = 0; i < rest.size(); i++) {
+            if (!(rest.get(i) instanceof Layout layout) || !layout.text().equals(value.value())) continue;
+            rest.remove(i);
+            if (i > 0 && rest.get(i - 1) instanceof Heading && (i == rest.size() || rest.get(i) instanceof Heading)) rest.remove(i - 1);
+            break;
+        }
+        return rest;
+    }
+
+    // ---- Writing -----------------------------------------------------------------------------
+
+    /** In the language of the interface, with the dates in the order everybody reads. */
+    static List<Block> localize(List<Block> blocks) {
+        return blocks.stream().map(ReportText::localize).toList();
+    }
+
+    private static Block localize(Block block) {
+        if (block instanceof Heading heading) return new Heading(calm(ReportWords.name(heading.text())));
+        if (block instanceof Row row) {
+            return new Row(calm(ReportWords.name(row.name())), dates(ReportWords.value(row.name(), row.value())), row.tone(), row.marked());
+        }
+        if (block instanceof Claim) return block;
+        if (block instanceof Note note) return new Note(dates(ReportWords.sentence(note.text())), note.tone());
+        return new Layout(((Layout) block).text().lines().map(ReportText::localizeLine).collect(Collectors.joining("\n")));
+    }
+
+    /** A line of a tree keeps its place; what it says goes like the rest. */
+    private static String localizeLine(String line) {
+        String text = line.stripLeading();
+        String before = line.substring(0, line.length() - text.length());
+        Matcher row = ROW.matcher(text);
+        if (row.matches()) return before + ReportWords.name(row.group(1)) + ": " + ReportWords.value(row.group(1), row.group(2));
+        return before + (text.contains(" ") ? ReportWords.sentence(text) : text);
+    }
+
+    static String name(Row row) { return ((Heading) localize(new Heading(row.name()))).text(); }
+
+    /** A conclusion in one line; "Status" adds nothing to what it says. */
+    static String said(Block outcome) {
+        Block read = localize(outcome);
+        if (read instanceof Note note) return note.text();
+        Row row = (Row) read;
+        return ((Row) outcome).name().matches("(?i)status|estado|result|resultado") ? row.value() : row.name() + ": " + lower(row.value());
+    }
+
+    private static String lower(String text) {
+        return text.matches("\\p{Lu}\\p{Ll}.*") ? text.substring(0, 1).toLowerCase(Locale.ROOT) + text.substring(1) : text;
+    }
+
+    /** The same as plain text, to copy: with no rules or drawings. */
+    static String write(List<Block> blocks) {
+        return blocks.stream().map(ReportText::write).collect(Collectors.joining("\n")).strip();
+    }
+
+    private static String write(Block block) {
+        if (block instanceof Heading heading) return "\n" + heading.text();
+        if (block instanceof Row row) return row.name() + ": " + row.value();
+        if (block instanceof Claim claim) return claim.name() + ": " + claim.value();
+        return block instanceof Note note ? note.text() : ((Layout) block).text();
+    }
+
+    /** The text of a report as it is read on screen; any other text, as it is. */
+    static String readable(String text) {
+        List<Block> read = parse(text);
+        return read.isEmpty() ? text : write(localize(read));
+    }
+
+    static String dates(String text) {
+        return JAVA_DATE.matcher(text).replaceAll(date -> Matcher.quoteReplacement(String.format("%s-%02d-%s %s %s", date.group(5),
+                MONTHS.indexOf(date.group(1)) / 3 + 1, date.group(2), date.group(3), date.group(4))));
+    }
+
+    /** "KEY BLOCK EXPORT" is a voice raised; what is an abbreviation stays as it is. */
+    private static String calm(String text) {
+        if (!shouts(text)) return text;
+        StringBuilder out = new StringBuilder();
+        for (String word : text.split(" ")) {
+            boolean abbreviation = !word.matches("\\(?\\p{Lu}{4,}(?:-\\p{Lu}+)?[,.:)]?") || ReportWords.isAbbreviation(word.replaceAll("[^\\p{Lu}]", ""));
+            String said = abbreviation && !word.matches("(?:AND|FOR|THE|OF|TO|KEY|PAN|DE|DEL|LA|EL|Y|CON|IN|BY|IS)") || word.equals("PAN") ? word : word.toLowerCase(Locale.ROOT);
+            out.append(out.isEmpty() ? "" : " ").append(said);
+        }
+        return out.substring(0, 1).toUpperCase(Locale.ROOT) + out.substring(1);
+    }
+}

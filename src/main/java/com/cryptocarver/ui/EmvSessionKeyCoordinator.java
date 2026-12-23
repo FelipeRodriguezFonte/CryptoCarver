@@ -56,7 +56,9 @@ final class EmvSessionKeyCoordinator {
             String atc = view.atcField().get().getText().trim().replaceAll("\\s+", "");
 
             if (imk.isEmpty() || pan.isEmpty()) {
-                view.sessionKeyResultArea().get().setText(text("module.emv.feedback.sessionRequired"));
+                InlineValidationSupport.noResult(reporter.get(), view.sessionKeyResultArea().get(),
+                        text("module.emv.feedback.sessionRequired"),
+                        InlineValidationSupport.firstEmpty(view.imkField().get(), view.panFieldSession().get()), null);
                 return;
             }
 
@@ -90,7 +92,7 @@ final class EmvSessionKeyCoordinator {
                 result.append("───────────────────────────\n");
                 String sessionKey = EMVOperations.deriveSessionKey(iccMK, atc, "");
                 result.append("ICC Master Key: ").append(iccMK).append("\n");
-                result.append("ATC: ").append(atc).append(" (").append(EMVOperations.formatATC(atc)).append(")\n");
+                result.append("ATC: ").append(EMVOperations.formatATC(atc)).append("\n");
                 result.append("➜ Session Key: ").append(sessionKey).append("\n\n");
             }
 
@@ -110,10 +112,7 @@ final class EmvSessionKeyCoordinator {
                     .status(text("module.emv.status.session")).build());
 
         } catch (Exception e) {
-            TextArea result = view.sessionKeyResultArea().get();
-            result.setText(sessionKeyErrorMessage(e));
-            result.setVisible(true);
-            result.setManaged(true);
+            InlineValidationSupport.noResult(reporter.get(), view.sessionKeyResultArea().get(), sessionKeyErrorMessage(e), null, e);
         }
     }
 
@@ -163,7 +162,7 @@ final class EmvSessionKeyCoordinator {
                         .status(text("module.emv.sm.status")).build());
             }
         } catch (Exception e) {
-            showSm(text("module.emv.sm.error", e.getMessage()));
+            InlineValidationSupport.noResult(reporter.get(), view.smResultArea().get(), text("module.emv.sm.error", e.getMessage()), null, e);
         }
     }
 

@@ -122,7 +122,8 @@ class KeysSplit3CharacterizationUITest {
             keys.handleKeyBlockExample();
             text("keyBlockLmkField", "0123456789ABCDEF8080808080808080FEDCBA9876543212");
             keys.handleKeyBlockUnwrap();
-            assertTrue(text("keyBlockResultArea").toLowerCase().contains("does not match"));
+            assertEquals("", text("keyBlockResultArea"));
+            assertTrue(ShownError.in(shell).toLowerCase().contains("does not match"), ShownError.in(shell));
         });
     }
 
