@@ -4,6 +4,8 @@ import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.service.I18nService;
 import javafx.application.Platform;
 import javafx.beans.DefaultProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -18,6 +20,7 @@ import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TitledPane;
+import javafx.scene.control.ToggleButton;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
@@ -28,8 +31,10 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -38,7 +43,8 @@ import java.util.function.Supplier;
  * there is one, and how it came out.
  *
  * <p>The page owns the text area with the value, which is always written without blanks. Grouping it
- * draws another one on top; nothing reads that one.</p>
+ * draws another one on top; nothing reads that one. A page with several operations gives an area for
+ * each: the card shows the last one written, and lets the reader go back to the others.</p>
  */
 @DefaultProperty("output")
 public final class ResultCard extends VBox {
@@ -49,6 +55,8 @@ public final class ResultCard extends VBox {
     private final HBox format = new HBox();
     private final CheckBox group = new CheckBox();
     private final StackPane value = new StackPane();
+    private final FlowPane outputTabs = new FlowPane(4, 4);
+    private final FlowPane extraActions = new FlowPane(6, 6);
     private final VBox parts = new VBox(8);
     private final Label verdict = new Label();
     private final Label facts = new Label();
@@ -56,8 +64,17 @@ public final class ResultCard extends VBox {
     private final Label advice = new Label();
     private final VBox explanation = new VBox();
     private Runnable onGrouping;
+    /** Every area of the page with the one that shows it grouped, the main one first. */
+    private final Map<TextArea, GroupedHexArea> areas = new LinkedHashMap<>();
+    private final Map<TextArea, ToggleButton> tabs = new LinkedHashMap<>();
+    private final ObservableList<TextArea> others = FXCollections.observableArrayList();
+    private TextArea main;
+    /** The area on screen, and the one the last operation wrote. */
     private TextArea output;
-    private GroupedHexArea grouped;
+    private TextArea latest;
+    private boolean published = true;
+    private boolean editableOutput;
+    private String ownPrompt;
     private List<Part> shownParts = List.of();
     private int[] sizes;
     private String factKey;
@@ -89,6 +106,14 @@ public final class ResultCard extends VBox {
         header.setAlignment(Pos.CENTER_LEFT);
         facts.getStyleClass().add("input-info");
         actions.getStyleClass().add("result-actions");
+        extraActions.getStyleClass().add("result-actions");
+        extraActions.getChildren().addListener((ListChangeListener<Node>) change ->
+                show(extraActions, !extraActions.getChildren().isEmpty()));
+        show(extraActions, false);
+        show(outputTabs, false);
+        others.addListener((ListChangeListener<TextArea>) change -> {
+            while (change.next()) change.getAddedSubList().forEach(this::add);
+        });
         advice.getStyleClass().add("result-advice");
         for (Label text : List.of(facts, advice)) {
             text.setWrapText(true);
@@ -96,7 +121,7 @@ public final class ResultCard extends VBox {
         }
         verdict.setMinHeight(Region.USE_PREF_SIZE);
         verdict.setWrapText(true);
-        getChildren().addAll(header, verdict, value, facts, parts, actions, advice, explanation);
+        getChildren().addAll(header, outputTabs, verdict, value, facts, parts, actions, extraActions, advice, explanation);
         I18nService.getInstance().addLocaleChangeListener(localeListener);
         localize();
         cleared();
@@ -104,11 +129,15 @@ public final class ResultCard extends VBox {
 
     /** The card of the page on screen, also when nothing has been drawn yet; null when it has none. */
     static ResultCard findShown(Node place) {
-        if (place == null || !place.isVisible()) return null;
+        return place == null || !place.isVisible() ? null : findInside(place);
+    }
+
+    private static ResultCard findInside(Node place) {
         if (place instanceof ResultCard card) return card;
+        // The content of a page that is just being opened becomes visible a moment later.
+        if (place instanceof TitledPane page) return page.getContent() == null ? null : findInside(page.getContent());
         List<? extends Node> inside = place instanceof Accordion pages
                 ? pages.getExpandedPane() == null ? List.of() : List.of(pages.getExpandedPane())
-                : place instanceof TitledPane page ? page.getContent() == null ? List.of() : List.of(page.getContent())
                 : place instanceof ScrollPane scroll ? scroll.getContent() == null ? List.of() : List.of(scroll.getContent())
                 : place instanceof SplitPane split ? split.getItems()
                 : place instanceof TabPane tabs ? selected(tabs)
@@ -135,24 +164,78 @@ public final class ResultCard extends VBox {
         title.setText(text);
     }
 
+    /** The area on screen: the main one until an operation writes another. */
     public TextArea getOutput() { return output; }
 
     public void setOutput(TextArea area) {
+        main = area;
         output = area;
+        latest = area;
+        ownPrompt = area.getPromptText();
+        add(area);
+    }
+
+    /** The results of the other operations of the page. With an accessible text, that is the name to go back to them. */
+    public ObservableList<TextArea> getOthers() { return others; }
+
+    private void add(TextArea area) {
         area.getStyleClass().add("result-value");
         area.setWrapText(true);
         area.setEditable(false);
-        grouped = new GroupedHexArea(area);
+        GroupedHexArea grouped = new GroupedHexArea(area);
         grouped.getStyleClass().add("result-value");
-        value.getChildren().setAll(area, grouped);
+        areas.put(area, grouped);
+        value.getChildren().addAll(area, grouped);
+        if (area.getAccessibleText() != null) addTab(area);
         area.textProperty().addListener((observable, before, after) -> {
             // What was said of the previous value is not true of this one.
             cleared();
             showParts(List.of());
-            drawValue();
+            if (!after.isBlank()) latest = area;
+            else if (area == latest) latest = main;
+            open(latest);
         });
         localize();
         drawValue();
+    }
+
+    private void addTab(TextArea area) {
+        ToggleButton tab = new ToggleButton();
+        tab.getStyleClass().add("result-tab");
+        tab.setMinWidth(Region.USE_PREF_SIZE);
+        Runnable name = () -> tab.setText(area.getAccessibleText().replaceAll(":\\s*$", ""));
+        area.accessibleTextProperty().addListener((observable, before, after) -> name.run());
+        name.run();
+        tab.setOnAction(event -> open(area));
+        tabs.put(area, tab);
+        outputTabs.getChildren().add(tab);
+    }
+
+    private void open(TextArea area) {
+        output = area;
+        describe();
+        drawValue();
+    }
+
+    /** Whether what is on screen is the result of the last operation, and not an earlier one the reader went back to. */
+    boolean showsLatest() { return output == latest; }
+
+    /** Buttons that only this page has, such as saving the value in a file. */
+    public ObservableList<Node> getExtraActions() { return extraActions.getChildren(); }
+
+    public boolean isPublished() { return published; }
+
+    /** False in a page that only writes on screen: its result cannot be a step of the session. */
+    public void setPublished(boolean reachesTheSession) { published = reachesTheSession; }
+
+    public boolean isEditableOutput() { return editableOutput; }
+
+    /** For a page that also reads the value from here, such as a token to create or to check. */
+    public void setEditableOutput(boolean editable) {
+        editableOutput = editable;
+        if (main == null) return;
+        main.setEditable(editable);
+        if (editable) main.setPromptText(ownPrompt);
     }
 
     /** What chooses how the value is written, for a page with a format of its own. */
@@ -166,7 +249,7 @@ public final class ResultCard extends VBox {
         addAction("copy", "secondary-button", () -> shell.get().copyCurrentResult());
         addAction("shelf", "quiet-button", () -> shell.get().addCurrentResultToShelf());
         addAction("expand", "quiet-button", () -> shell.get().expandCurrentResult());
-        addAction("saveStep", "quiet-button", () -> shell.get().saveCurrentResultAsSessionStep());
+        if (published) addAction("saveStep", "quiet-button", () -> shell.get().saveCurrentResultAsSessionStep());
         if (useAsInput != null) addAction("chain", "quiet-button", useAsInput);
     }
 
@@ -241,8 +324,12 @@ public final class ResultCard extends VBox {
 
     boolean hasResult() { return sizes != null; }
 
+    /** Whether the text on screen comes from an operation that also returned its value by itself. */
+    boolean returnedValue() { return hasResult() && valid == null && sizes[1] > 0 && showsLatest(); }
+
     private void describe() {
-        String size = sizes == null ? ""
+        // A page that only explains what it was given returns no bytes to count.
+        String size = sizes == null || !showsLatest() || valid == null && sizes[1] == 0 ? ""
                 : valid == null ? sizes[0] == 0 ? text("resultCard.outputSize", sizes[1]) : text("resultCard.size", sizes[0], sizes[1])
                 : text("resultCard.checkedSize", sizes[0]);
         verdict.setText(valid == null ? "" : text(valid ? "resultCard.valid" : "resultCard.invalid"));
@@ -261,9 +348,17 @@ public final class ResultCard extends VBox {
         boolean possible = GroupedHexArea.canGroup(output.getText());
         show(group, possible);
         boolean on = possible && group.isSelected();
-        if (on) grouped.refresh();
-        show(grouped, on);
+        areas.forEach((area, grouped) -> {
+            if (on && area == output) grouped.refresh();
+            show(grouped, on && area == output);
+            show(area, area == output);
+        });
         output.setFocusTraversable(!on);
+        tabs.forEach((area, tab) -> {
+            show(tab, !area.getText().isBlank());
+            tab.setSelected(area == output);
+        });
+        show(outputTabs, tabs.keySet().stream().filter(area -> !area.getText().isBlank()).count() > 1);
     }
 
     private Node row(Part part) {
@@ -295,7 +390,7 @@ public final class ResultCard extends VBox {
         group.setAccessibleHelp(text("resultCard.group.help"));
         if (!ownTitle) title.setText(text("module.common.outputResult"));
         ownTexts.forEach(Runnable::run);
-        if (output != null) output.setPromptText(text("resultCard.empty"));
+        areas.keySet().stream().filter(area -> !area.isEditable()).forEach(area -> area.setPromptText(text("resultCard.empty")));
         showParts(shownParts);
         describe();
     }

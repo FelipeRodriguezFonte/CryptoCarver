@@ -88,10 +88,10 @@ final class PostQuantumKemCoordinator {
                 boolean match = MessageDigest.isEqual(keys.bobSecret(), secret);
                 if (match) {
                     view.status().setText(t("module.pqc.match"));
-                    view.status().setStyle("-fx-text-fill: green; -fx-font-weight: bold;");
+                    view.status().setStyle("-fx-text-fill: -cc-success; -fx-font-weight: bold;");
                 } else {
                     view.status().setText(t("module.pqc.mismatch"));
-                    view.status().setStyle("-fx-text-fill: red; -fx-font-weight: bold;");
+                    view.status().setStyle("-fx-text-fill: -cc-danger; -fx-font-weight: bold;");
                 }
             } else {
                 view.status().setText(t("module.pqc.bobSecretUnknown"));

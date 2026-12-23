@@ -66,7 +66,7 @@ class JoseJweCharacterizationUITest {
                     p.invoke("handleDecryptJWE");
                     assertNull(p.reporter.error);
                     assertEquals(PAYLOAD, p.area("jweDecodedPayloadArea").getText());
-                    assertTrue(p.label("jweStatusLabel").getStyle().contains("green"));
+                    assertTrue(p.label("jweStatusLabel").getStyle().contains("-cc-success"));
                     assertTrue(p.area("jweDecryptedKeyArea").getText().contains("not displayed automatically"));
                     assertFalse(p.area("jweDecryptedKeyArea").getText().contains(KEY));
                     p.published("decrypted_"+serialization);

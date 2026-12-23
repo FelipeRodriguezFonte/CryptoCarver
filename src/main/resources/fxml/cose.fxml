@@ -22,13 +22,13 @@
                 <TitledPane text="Sign" expanded="true" styleClass="page-columns">
                     <ResponsiveColumns minHeight="-Infinity">
                         <VBox minWidth="0" spacing="8" styleClass="module-pane-content">
-                            <Label text="Algorithm:" styleClass="form-label"/>
+                            <Label text="Algorithm:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <ComboBox fx:id="sign1AlgoCombo" prefWidth="220" styleClass="form-field"/>
-                            <Label text="Private Key (PEM, EC or RSA):" styleClass="form-label"/>
+                            <Label text="Private Key (PEM, EC or RSA):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextArea styleClass="ux-inline-ea21460dc9" fx:id="sign1PrivateKeyArea" prefHeight="80" wrapText="true" promptText="-----BEGIN PRIVATE KEY-----"/>
-                            <Label text="Public Key (PEM, optional but recommended):" styleClass="form-label"/>
+                            <Label text="Public Key (PEM, optional but recommended):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextArea styleClass="ux-inline-ea21460dc9" fx:id="sign1PublicKeyArea" prefHeight="80" wrapText="true" promptText="-----BEGIN PUBLIC KEY-----"/>
-                            <Label text="Payload:" styleClass="form-label"/>
+                            <Label text="Payload:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextArea fx:id="sign1PayloadArea" prefHeight="70" wrapText="true" promptText="Text to sign"/>
                             <Button id="help_handleSign1" text="Sign (COSE__Sign1)" onAction="#handleSign1" styleClass="primary-button" maxWidth="220"/>
                         </VBox>
@@ -42,9 +42,9 @@
                 <TitledPane text="Verify" styleClass="page-columns">
                     <ResponsiveColumns minHeight="-Infinity">
                         <VBox minWidth="0" spacing="8" styleClass="module-pane-content">
-                            <Label text="Public Key (PEM):" styleClass="form-label"/>
+                            <Label text="Public Key (PEM):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextArea styleClass="ux-inline-ea21460dc9" fx:id="verify1PublicKeyArea" prefHeight="80" wrapText="true" promptText="-----BEGIN PUBLIC KEY-----"/>
-                            <Label text="COSE_Sign1 Message (hex):" styleClass="form-label"/>
+                            <Label text="COSE_Sign1 Message (hex):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextArea styleClass="ux-inline-ea21460dc9" fx:id="verify1MessageArea" prefHeight="90" wrapText="true" promptText="Paste the hex-encoded COSE_Sign1 message"/>
                             <Button id="help_handleVerify1" text="Verify (COSE__Sign1)" onAction="#handleVerify1" styleClass="primary-button" maxWidth="220"/>
                         </VBox>
@@ -66,14 +66,14 @@
                 <TitledPane text="Create MAC" expanded="true" styleClass="page-columns">
                     <ResponsiveColumns minHeight="-Infinity">
                         <VBox minWidth="0" spacing="8" styleClass="module-pane-content">
-                            <Label text="Algorithm:" styleClass="form-label"/>
+                            <Label text="Algorithm:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <ComboBox fx:id="mac0AlgoCombo" prefWidth="220" styleClass="form-field"/>
-                            <Label text="Key (hex):" styleClass="form-label"/>
+                            <Label text="Key (hex):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <HBox spacing="6">
                                 <TextField styleClass="ux-inline-ea21460dc9" fx:id="mac0KeyField" HBox.hgrow="ALWAYS" promptText="Symmetric MAC key in hex"/>
-                                <Button id="help_handleGenerateMac0Key" text="Generate Key" onAction="#handleGenerateMac0Key" styleClass="secondary-button"/>
+                                <Button id="help_handleGenerateMac0Key" text="Generate Key" onAction="#handleGenerateMac0Key" styleClass="secondary-button" minWidth="-Infinity"/>
                             </HBox>
-                            <Label text="Payload:" styleClass="form-label"/>
+                            <Label text="Payload:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextArea fx:id="mac0PayloadArea" prefHeight="70" wrapText="true" promptText="Text to MAC"/>
                             <Button id="help_handleMac0" text="Create (COSE__Mac0)" onAction="#handleMac0" styleClass="primary-button" maxWidth="220"/>
                         </VBox>
@@ -87,9 +87,9 @@
                 <TitledPane text="Verify MAC" styleClass="page-columns">
                     <ResponsiveColumns minHeight="-Infinity">
                         <VBox minWidth="0" spacing="8" styleClass="module-pane-content">
-                            <Label text="Key (hex):" styleClass="form-label"/>
+                            <Label text="Key (hex):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextField styleClass="ux-inline-ea21460dc9" fx:id="verifyMac0KeyField" promptText="Symmetric MAC key in hex"/>
-                            <Label text="COSE_Mac0 Message (hex):" styleClass="form-label"/>
+                            <Label text="COSE_Mac0 Message (hex):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextArea styleClass="ux-inline-ea21460dc9" fx:id="verifyMac0MessageArea" prefHeight="90" wrapText="true" promptText="Paste the hex-encoded COSE_Mac0 message"/>
                             <Button id="help_handleVerifyMac0" text="Verify (COSE__Mac0)" onAction="#handleVerifyMac0" styleClass="primary-button" maxWidth="220"/>
                         </VBox>
@@ -111,14 +111,14 @@
                 <TitledPane text="Encrypt" expanded="true" styleClass="page-columns">
                     <ResponsiveColumns minHeight="-Infinity">
                         <VBox minWidth="0" spacing="8" styleClass="module-pane-content">
-                            <Label text="Algorithm:" styleClass="form-label"/>
+                            <Label text="Algorithm:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <ComboBox fx:id="encrypt0AlgoCombo" prefWidth="220" styleClass="form-field"/>
-                            <Label text="Key (hex):" styleClass="form-label"/>
+                            <Label text="Key (hex):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <HBox spacing="6">
                                 <TextField styleClass="ux-inline-ea21460dc9" fx:id="encrypt0KeyField" HBox.hgrow="ALWAYS" promptText="Symmetric key in hex"/>
-                                <Button id="help_handleGenerateEncrypt0Key" text="Generate Key" onAction="#handleGenerateEncrypt0Key" styleClass="secondary-button"/>
+                                <Button id="help_handleGenerateEncrypt0Key" text="Generate Key" onAction="#handleGenerateEncrypt0Key" styleClass="secondary-button" minWidth="-Infinity"/>
                             </HBox>
-                            <Label text="Payload:" styleClass="form-label"/>
+                            <Label text="Payload:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextArea fx:id="encrypt0PayloadArea" prefHeight="70" wrapText="true" promptText="Text to encrypt"/>
                             <Button id="help_handleEncrypt0" text="Encrypt (COSE__Encrypt0)" onAction="#handleEncrypt0" styleClass="primary-button" maxWidth="220"/>
                         </VBox>
@@ -132,9 +132,9 @@
                 <TitledPane text="Decrypt" styleClass="page-columns">
                     <ResponsiveColumns minHeight="-Infinity">
                         <VBox minWidth="0" spacing="8" styleClass="module-pane-content">
-                            <Label text="Key (hex):" styleClass="form-label"/>
+                            <Label text="Key (hex):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextField styleClass="ux-inline-ea21460dc9" fx:id="decrypt0KeyField" promptText="Symmetric key in hex"/>
-                            <Label text="COSE_Encrypt0 Message (hex):" styleClass="form-label"/>
+                            <Label text="COSE_Encrypt0 Message (hex):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextArea styleClass="ux-inline-ea21460dc9" fx:id="decrypt0MessageArea" prefHeight="90" wrapText="true" promptText="Paste the hex-encoded COSE_Encrypt0 message"/>
                             <Button id="help_handleDecrypt0" text="Decrypt (COSE__Encrypt0)" onAction="#handleDecrypt0" styleClass="primary-button" maxWidth="220"/>
                         </VBox>

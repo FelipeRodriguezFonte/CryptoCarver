@@ -192,20 +192,40 @@ class ModulePagesUITest {
 
     @Test
     void everyPageWithAResultHasItsOwnCardWithTheSameActions() throws Exception {
-        for (String operation : List.of("CVV Operations", "Clear PIN Blocks", "DUKPT", "EMV Operations", "JWT (Signed)",
-                "COSE_Sign1", "Key Generation", "TR-31 Key Blocks", "RSA Key Exchange")) {
-            open(operation);
+        // They show a table, a list, two keys or the steps of a lesson, not one value.
+        Set<String> without = new java.util.TreeSet<>();
+        Set<String> own = new java.util.TreeSet<>();
+        for (OperationDescriptor operation : OperationRegistry.getInstance().getAll()) {
+            open(operation.getTitle());
             fx(() -> {
-                ResultCard card = ResultCard.findShown(root.lookup("#contentContainer"));
-                assertNotNull(card, operation);
-                List<String> actions = card.actionRow().getChildren().stream().map(Node::getId).toList();
-                assertEquals(List.of("copyResultAction", "resultUseInButton", "resultExplainButton", "shelfResultAction",
-                        "expandResultAction", "saveStepResultAction"), actions.subList(0, 6), operation);
+                ResultCard card = shownCard();
+                if (card == null) {
+                    without.add(operation.getId());
+                    return;
+                }
+                String page = operation.getId();
                 TextArea output = card.getOutput();
-                assertFalse(output.isEditable(), operation);
-                assertTrue(output.isVisible() && output.isManaged(), operation);
+                assertTrue(output.isVisible() && output.isManaged(), page);
+                assertFalse(output.isEditable(), page);
+                List<String> actions = card.actionRow().getChildren().stream().map(Node::getId).map(String::valueOf).toList();
+                assertEquals(List.of("resultUseInButton", "resultExplainButton"), actions.subList(1, 3), page);
+                // The ciphers and the workbench declare theirs, which do more than the usual ones.
+                if (!actions.get(0).equals("copyResultAction")) {
+                    own.add(page);
+                    return;
+                }
+                List<String> usual = new ArrayList<>(List.of("copyResultAction", "resultUseInButton", "resultExplainButton",
+                        "shelfResultAction", "expandResultAction"));
+                if (card.isPublished()) usual.add("saveStepResultAction");
+                assertEquals(usual, actions.subList(0, usual.size()), page);
+                assertEquals(card.isPublished(), actions.contains("saveStepResultAction"), page);
             });
         }
+        assertEquals(Set.of("op_asym_ciphers", "op_gen_hash", "op_keys_format_workbench", "op_sym_ciphers"), own);
+        assertEquals(Set.of("aux_uuid", "op_gen_clipboard", "op_gen_process_designer", "op_hist_export", "op_hist_recent",
+                "op_hist_saved", "op_jose_insp", "op_jose_jwa", "op_keys_dsa", "op_keys_ecdsa", "op_keys_eddsa",
+                "op_keys_icsf_batch", "op_keys_icsf_compare", "op_keys_icsf_token", "op_keys_lab", "op_keys_rsa",
+                "op_pqc_gen", "op_pqc_kem"), without);
     }
 
     @Test
@@ -221,6 +241,22 @@ class ModulePagesUITest {
             assertEquals("tr31ImportResultArea", shownCard().getOutput().getId());
             assertSame(shownCard().actionRow(), root.lookup("#resultUseInButton").getParent(), "the shared actions follow the card");
         });
+    }
+
+    @Test
+    void theCardOnScreenFollowsTheTasksOfAModule() throws Exception {
+        open("JWT (Signed)");
+        for (String output : List.of("jwtDecodedPayloadArea", "detachedTokenArea", "jwtOutputArea")) {
+            fx(() -> {
+                Node page = root.lookup("#" + output);
+                while (!OperationPages.isPage(page)) page = page.getParent();
+                ((javafx.scene.control.Accordion) page.getParent()).setExpandedPane((javafx.scene.control.TitledPane) page);
+            });
+            fx(() -> {
+                assertEquals(output, shownCard().getOutput().getId());
+                assertSame(shownCard().actionRow(), root.lookup("#resultUseInButton").getParent(), output);
+            });
+        }
     }
 
     private ResultCard shownCard() { return ResultCard.findShown(root.lookup("#contentContainer")); }

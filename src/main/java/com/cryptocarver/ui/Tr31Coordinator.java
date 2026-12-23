@@ -172,18 +172,7 @@ final class Tr31Coordinator {
             var header = outcome.header();
             String report = outcome.report();
 
-            javafx.application.Platform.runLater(() -> {
-                view.tr31ExportResultArea().setVisible(true);
-                view.tr31ExportResultArea().setManaged(true);
-                view.tr31ExportResultArea().setText(report);
-
-                // Force layout update specifically for VBox parent
-                if (view.tr31ExportResultArea().getParent() != null) {
-                    view.tr31ExportResultArea().getParent().requestLayout();
-                    // If parent is VBox/HBox/Grid, this helps trigger resize
-                    view.tr31ExportResultArea().getParent().layout();
-                }
-            });
+            view.tr31ExportResultArea().setText(report);
 
             updateStatus(t("module.keys.tr31.status.wrapped"));
 

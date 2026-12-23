@@ -226,6 +226,95 @@ class ResultCardUITest {
     }
 
     @Test
+    void whatIsReusedIsOnScreenWhenTheOperationReturnsNoValueOfItsOwn() throws Exception {
+        page("Check Digits", Map.of("checkDigitInput", "7992739871"));
+        run("genericContainerController", "handleCalculateCheckDigit");
+        fx(() -> assertEquals("79927398713", controller.shownResultText()));
+
+        // This page never tells the shell what it returned.
+        page("Format-Preserving Encryption", Map.of("fpeKeyField", "2B7E151628AED2A6ABF7158809CF4F3C", "fpeInputArea", "0123456789"));
+        run("cipherContainerController", "handleFpe");
+        fx(() -> assertEquals("2433477484", controller.shownResultText()));
+
+        // The inspector returns an explanation and no bytes.
+        page("ASN.1 Decoder", Map.of("asn1InputArea", "3006020101020102"));
+        fx(() -> this.<Button>node("help_handleParseASN1").fire());
+        settle();
+        fx(() -> {
+            assertEquals(card().getOutput().getText(), controller.shownResultText());
+            assertTrue(controller.shownResultText().contains("SEQUENCE"), controller.shownResultText());
+            assertFalse(((Label) card().lookup(".input-info")).isVisible(), "There are no bytes to count");
+        });
+    }
+
+    @Test
+    void whatTheVisibilityHidesIsNotReusedFromAReportEither() throws Exception {
+        for (var profile : List.of(com.cryptocarver.model.SecretVisibilityProfile.MASKED, com.cryptocarver.model.SecretVisibilityProfile.REDACTED)) {
+            fx(() -> AppSettings.getInstance().setSecretVisibilityProfile(profile));
+            page("Clear PIN Blocks", Map.of("pinField", "1234", "panFieldEncode", "4123456789012345"));
+            run("paymentsContainerController", "handleEncodePinBlock");
+            fx(() -> assertTrue(List.of("", "***MASKED***").contains(controller.shownResultText()), profile + " " + controller.shownResultText()));
+        }
+    }
+
+    @Test
+    void aPageWithSeveralOperationsShowsTheLastResultAndKeepsTheOthers() throws Exception {
+        String key = "0123456789ABCDEFFEDCBA9876543210";
+        page("PIN Utilities (Offset & PVV)", Map.of("genOffsetPvkField", key, "genOffsetPanField", "4123456789012345", "genOffsetPinField", "1234"));
+        run("paymentsContainerController", "handleGenerateOffsetUtility");
+        String offset = shownResult("genOffsetResultArea");
+        fx(() -> assertEquals(List.of(), resultTabs(), "One result needs no tabs"));
+
+        page("PIN Utilities (Offset & PVV)", Map.of("genPvvPvkField", key, "genPvvPanField", "4123456789012345", "genPvvPinField", "1234", "genPvvKeyIndexField", "1"));
+        run("paymentsContainerController", "handleGeneratePVVUtility");
+        String pvv = shownResult("genPvvResultArea");
+        assertTrue(offset.matches("\\d{4}") && pvv.matches("\\d{4}"), offset + " " + pvv);
+        fx(() -> {
+            assertEquals(List.of("Generar offset", "Generar PVV"), resultTabs().stream().map(javafx.scene.control.ToggleButton::getText).toList());
+            assertTrue(resultTabs().get(1).isSelected());
+            assertTrue(((Label) card().lookup(".input-info")).isVisible());
+            resultTabs().get(0).fire();
+        });
+        fx(() -> {
+            assertEquals("genOffsetResultArea", card().getOutput().getId());
+            assertEquals(card().getOutput().getText(), controller.shownResultText(), "The PVV is not the value of what is on screen now");
+            assertFalse(((Label) card().lookup(".input-info")).isVisible(), "The size is that of the PVV");
+        });
+    }
+
+    @Test
+    void theResultStaysInSightWhileALongFormIsScrolled() throws Exception {
+        fx(() -> root.getScene().getWindow().setHeight(720));
+        page("PIN Utilities (Offset & PVV)", Map.of());
+        javafx.scene.control.ScrollPane scroll = node("mainScrollPane");
+        fx(() -> {
+            assertEquals(0, card().getTranslateY());
+            scroll.setVvalue(scroll.getVmax());
+        });
+        settle();
+        fx(() -> {
+            javafx.geometry.Bounds window = scroll.localToScene(scroll.getLayoutBounds());
+            javafx.geometry.Bounds shown = card().localToScene(card().getLayoutBounds());
+            assertTrue(card().getTranslateY() > 0);
+            assertTrue(shown.getMinY() >= window.getMinY() && shown.getMaxY() <= window.getMaxY() + 1, shown + " in " + window);
+            scroll.setVvalue(0);
+        });
+        settle();
+        fx(() -> assertEquals(0, card().getTranslateY()));
+    }
+
+    @Test
+    void aTokenToCheckCanBeWrittenWhereItIsCreated() throws Exception {
+        page("JWT (Signed)", Map.of());
+        fx(() -> {
+            javafx.scene.control.TextArea token = node("detachedTokenArea");
+            assertTrue(token.isEditable());
+            assertEquals("header..signature", token.getPromptText());
+            assertFalse(this.<javafx.scene.control.TextArea>node("jwtDecodedPayloadArea").isEditable());
+        });
+    }
+
+    @Test
     void aReportOfTheCheckStaysUnderItsVerdict() throws Exception {
         page("PIN Generation", Map.of("ibm3624PvkField", "0123456789ABCDEFFEDCBA9876543210", "ibm3624PanField", "4123456789012345",
                 "ibm3624OffsetField", "0000", "ibm3624PinVerifyField", "0000"));
@@ -262,6 +351,21 @@ class ResultCardUITest {
     private ResultCard card() {
         return root.lookupAll(".result-card").stream().map(ResultCard.class::cast).filter(ResultCardUITest::shown)
                 .findFirst().orElseThrow();
+    }
+
+    private String shownResult(String area) throws Exception {
+        String[] value = new String[1];
+        fx(() -> {
+            assertEquals(area, card().getOutput().getId());
+            assertTrue(card().getOutput().isVisible());
+            value[0] = controller.shownResultText();
+        });
+        return value[0];
+    }
+
+    private List<javafx.scene.control.ToggleButton> resultTabs() {
+        return card().lookupAll(".result-tab").stream().filter(ResultCardUITest::shown)
+                .map(javafx.scene.control.ToggleButton.class::cast).toList();
     }
 
     private CheckBox grouping() { return (CheckBox) card().lookup(".check-box"); }

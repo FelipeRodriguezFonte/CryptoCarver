@@ -26,17 +26,17 @@
                                     <ColumnConstraints hgrow="ALWAYS"/>
                                 </columnConstraints>
 
-                                <Label text="Algorithm:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label"/>
+                                <Label text="Algorithm:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                 <FlowPane hgap="10" vgap="6" rowValignment="CENTER" GridPane.rowIndex="0" GridPane.columnIndex="1">
                                     <ComboBox fx:id="jwtAlgoCombo" prefWidth="150" styleClass="form-field"/>
                                     <HBox spacing="6" alignment="CENTER_LEFT">
-                                        <Label text="Template:" styleClass="form-label"/>
+                                        <Label text="Template:" styleClass="form-label" minWidth="-Infinity"/>
                                         <ComboBox fx:id="jwtTemplateCombo" prefWidth="180" promptText="Select Template..." styleClass="form-field"/>
                                     </HBox>
                                     <Label fx:id="jwtSecurityWarningLabel" wrapText="true" styleClass="helper-text"/>
                                 </FlowPane>
 
-                                <Label text="Serialization:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label"/>
+                                <Label text="Serialization:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                 <FlowPane hgap="10" vgap="6" rowValignment="CENTER" GridPane.rowIndex="1" GridPane.columnIndex="1">
                                     <ComboBox fx:id="jwsSerializationCombo" prefWidth="150" promptText="Compact" styleClass="form-field"/>
                                     <CheckBox fx:id="jwsUnencodedPayloadCheck" text="Unencoded Payload (b64=false)">
@@ -45,7 +45,7 @@
                                 </FlowPane>
 
                                 <HBox spacing="10" alignment="CENTER_LEFT" GridPane.rowIndex="2" GridPane.columnIndex="0">
-                                    <Label text="Signing Key 1:" styleClass="form-label"/>
+                                    <Label text="Signing Key 1:" styleClass="form-label" minWidth="-Infinity"/>
                                 </HBox>
                                 <VBox spacing="5" GridPane.rowIndex="2" GridPane.columnIndex="1">
                                     <FlowPane styleClass="responsive-action-bar">
@@ -67,9 +67,9 @@
                                             <ColumnConstraints minWidth="150" prefWidth="150"/>
                                             <ColumnConstraints hgrow="ALWAYS"/>
                                         </columnConstraints>
-                                        <Label text="Algorithm 2:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label"/>
+                                        <Label text="Algorithm 2:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                         <ComboBox fx:id="jwtAlgo2Combo" prefWidth="150" GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="form-field"/>
-                                        <Label text="Signing Key 2:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label"/>
+                                        <Label text="Signing Key 2:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                         <TextArea fx:id="jwtKeyArea2" promptText="Optional. Required if using General JSON with two signers..." prefRowCount="2" GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="monospace-field"/>
                                     </GridPane>
                                 </VBox>
@@ -82,20 +82,20 @@
                                             <ColumnConstraints minWidth="120" prefWidth="120"/>
                                             <ColumnConstraints hgrow="ALWAYS"/>
                                         </columnConstraints>
-                                        <Label text="Issuer (iss):" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label"/>
+                                        <Label text="Issuer (iss):" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                         <TextField fx:id="jwtIssField" promptText="e.g. auth.server" GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="form-field"/>
 
-                                        <Label text="Subject (sub):" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label"/>
+                                        <Label text="Subject (sub):" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                         <TextField fx:id="jwtSubField" promptText="e.g. user_123" GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="form-field"/>
 
-                                        <Label text="Audience (aud):" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label"/>
+                                        <Label text="Audience (aud):" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                         <TextField fx:id="jwtAudField" promptText="e.g. my-api" GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="form-field"/>
 
-                                        <Label text="Valid for:" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label"/>
+                                        <Label text="Valid for:" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                         <HBox spacing="10" alignment="CENTER_LEFT" GridPane.rowIndex="3" GridPane.columnIndex="1">
                                             <TextField fx:id="jwtExpField" promptText="1" prefWidth="60" styleClass="form-field"/>
-                                            <Label text="hours"/>
-                                            <Button id="help_handleApplyJWTClaims" text="Apply to Payload" onAction="#handleApplyJWTClaims" styleClass="secondary-button"/>
+                                            <Label text="hours" minWidth="-Infinity"/>
+                                            <Button id="help_handleApplyJWTClaims" text="Apply to Payload" onAction="#handleApplyJWTClaims" styleClass="secondary-button" minWidth="-Infinity"/>
                                         </HBox>
                                     </GridPane>
                                     <GridPane hgap="10" vgap="9" styleClass="form-grid">
@@ -129,10 +129,10 @@
                                 </VBox>
                             </TitledPane>
 
-                            <Label text="Payload (JSON):" styleClass="form-label"/>
+                            <Label text="Payload (JSON):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextArea fx:id="jwtPayloadArea" promptText='{"sub":"1234567890", "name":"John Doe", "iat":1516239022}' prefRowCount="4" styleClass="monospace-field"/>
 
-                            <Label fx:id="jwtProtectedHeaderLabel" text="Additional protected header (JSON, optional):" styleClass="form-label"/>
+                            <Label fx:id="jwtProtectedHeaderLabel" text="Additional protected header (JSON, optional):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextArea fx:id="jwtProtectedHeaderArea" promptText='{"kid":"key-1", "jku":"https://example.invalid/jwks.json"}' prefRowCount="2" styleClass="monospace-field"/>
 
                             <Button id="help_handleGenerateSignedJWT" text="Generate Signed JWT" onAction="#handleGenerateSignedJWT" styleClass="primary-button"/>
@@ -147,144 +147,149 @@
                 </TitledPane>
 
                 <!-- VALIDATE PANE -->
-                <TitledPane text="Decode / Validate JWT">
-                    <VBox spacing="12" styleClass="module-pane-content">
-                        <FlowPane styleClass="responsive-action-bar">
-                            <Label text="Teaching scenarios:" styleClass="form-label"/>
-                            <ComboBox fx:id="jwtScenarioCombo" prefWidth="340" styleClass="form-field"/>
-                            <Button id="help_handleLoadJwtScenario" text="Load scenario" onAction="#handleLoadJwtScenario" styleClass="secondary-button"/>
-                        </FlowPane>
-                        <Label text="JWT Token:" styleClass="form-label"/>
-                        <TextArea fx:id="jwtValidateTokenArea" promptText="Paste JWT here..." prefRowCount="3" styleClass="monospace-field" wrapText="true"/>
-                        <FlowPane styleClass="responsive-action-bar">
-                            <Button fx:id="jwtDecodeButton" id="help_handleDecodeJWT" text="Decode without validation" onAction="#handleDecodeJWT" styleClass="secondary-button"/>
-                            <Label text="No key required. Signature and claims are not checked." wrapText="true" styleClass="helper-text"/>
-                        </FlowPane>
+                <TitledPane text="Decode / Validate JWT" styleClass="page-columns">
+                    <ResponsiveColumns minimumWidth="960" minHeight="-Infinity">
+                        <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
+                            <FlowPane styleClass="responsive-action-bar">
+                                <Label text="Teaching scenarios:" styleClass="form-label"/>
+                                <ComboBox fx:id="jwtScenarioCombo" prefWidth="340" styleClass="form-field"/>
+                                <Button id="help_handleLoadJwtScenario" text="Load scenario" onAction="#handleLoadJwtScenario" styleClass="secondary-button"/>
+                            </FlowPane>
+                            <Label text="JWT Token:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                            <TextArea fx:id="jwtValidateTokenArea" promptText="Paste JWT here..." prefRowCount="3" styleClass="monospace-field" wrapText="true"/>
+                            <FlowPane styleClass="responsive-action-bar">
+                                <Button fx:id="jwtDecodeButton" id="help_handleDecodeJWT" text="Decode without validation" onAction="#handleDecodeJWT" styleClass="secondary-button"/>
+                                <Label text="No key required. Signature and claims are not checked." wrapText="true" styleClass="helper-text"/>
+                            </FlowPane>
 
-                        <GridPane hgap="10" vgap="9" styleClass="form-grid">
-                            <columnConstraints>
-                                <ColumnConstraints minWidth="150" prefWidth="150"/>
-                                <ColumnConstraints hgrow="ALWAYS"/>
-                            </columnConstraints>
+                            <GridPane hgap="10" vgap="9" styleClass="form-grid">
+                                <columnConstraints>
+                                    <ColumnConstraints minWidth="150" prefWidth="150"/>
+                                    <ColumnConstraints hgrow="ALWAYS"/>
+                                </columnConstraints>
 
-                            <VBox spacing="5" GridPane.rowIndex="0" GridPane.columnIndex="0">
-                                <Label text="Verification Key:" styleClass="form-label"/>
+                                <VBox spacing="5" GridPane.rowIndex="0" GridPane.columnIndex="0">
+                                    <Label text="Verification Key:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                </VBox>
+                                <VBox spacing="5" GridPane.rowIndex="0" GridPane.columnIndex="1">
+                                    <FlowPane styleClass="responsive-action-bar">
+                                        <Button id="help_handleLoadJWTValidateKey" text="Import from File..." onAction="#handleLoadJWTValidateKey" styleClass="secondary-button"/>
+                                        <MenuButton fx:id="jwtValidateKeyShelfMenu" text="Use from Shelf" styleClass="secondary-button" onShowing="#handlePopulateJwtValidateKeyShelf"/>
+                                        <Label text="Secret Format:" styleClass="form-label"/>
+                                        <ComboBox fx:id="jwtValidateSecretFormatCombo" prefWidth="170" styleClass="form-field">
+                                            <tooltip><Tooltip text="How an HMAC secret is read. Ignored for RSA/EC keys."/></tooltip>
+                                        </ComboBox>
+                                    </FlowPane>
+                                    <TextArea fx:id="jwtValidateKeyArea" promptText="Enter secret (for HMAC) or paste Public Key PEM (for RSA/EC)..." prefRowCount="3" styleClass="monospace-field"/>
+                                </VBox>
+                            </GridPane>
+
+                            <TitledPane text="Advanced Validation Settings" expanded="false">
+                                <VBox spacing="10" styleClass="module-pane-content">
+                                    <GridPane hgap="10" vgap="9" styleClass="form-grid">
+                                        <columnConstraints>
+                                            <ColumnConstraints minWidth="150" prefWidth="150"/>
+                                            <ColumnConstraints hgrow="ALWAYS"/>
+                                        </columnConstraints>
+
+                                        <Label text="Expected Issuer (iss):" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                        <TextField fx:id="jwtExpectedIssField" promptText="e.g. auth.server" GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="form-field"/>
+
+                                        <Label text="Expected Audience (aud):" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                        <TextField fx:id="jwtExpectedAudField" promptText="e.g. my-api" GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="form-field"/>
+
+                                        <Label text="Clock Skew (sec):" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                        <TextField fx:id="jwtClockSkewField" text="60" minWidth="80" prefWidth="80" maxWidth="100" GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="form-field"/>
+                                    </GridPane>
+                                    <Label text="Time tolerance in seconds for exp, nbf and iat checks." wrapText="true" styleClass="helper-text"/>
+                                    <CheckBox fx:id="jwtCheckExpiryCheck" text="Check Expiration (exp/nbf/iat)" selected="true" wrapText="true" maxWidth="Infinity"/>
+                                    <CheckBox fx:id="jwtOidcStrictCheck" text="Strict OIDC Profile" wrapText="true" maxWidth="Infinity"/>
+                                    <CheckBox fx:id="jwtAcceptNoneCheck" selected="false" wrapText="true" maxWidth="Infinity"/>
+                                    <CheckBox fx:id="jwtTrustHeaderKeyCheck" selected="false" wrapText="true" maxWidth="Infinity"/>
+                                </VBox>
+                            </TitledPane>
+
+                            <Label fx:id="jwtTrustAnchorsLabel" text="x5c trust anchors (PEM):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                            <TextArea fx:id="jwtTrustAnchorsArea" prefRowCount="3" wrapText="true" styleClass="form-field,monospace-field"/>
+                            <HBox spacing="10" alignment="CENTER_LEFT">
+                                <Label fx:id="jwtCertificateDateLabel" text="Certificate validation date (ISO-8601, empty = now):" styleClass="form-label"/>
+                                <TextField fx:id="jwtCertificateDateField" styleClass="form-field"/>
+                            </HBox>
+                            <FlowPane styleClass="responsive-action-bar">
+                                <Button id="help_handleValidateJWT" text="Verify &amp; Decode" onAction="#handleValidateJWT" styleClass="primary-button"/>
+                            </FlowPane>
+                            <Label fx:id="jwtStatusLabel" text="" wrapText="true" styleClass="helper-text"/>
+                        </VBox>
+                        <VBox spacing="14" minWidth="0">
+                            <ResultCard>
+                                <output>
+                                    <TextArea fx:id="jwtDecodedPayloadArea" accessibleText="Decoded Payload:" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                                </output>
+                                <others>
+                                    <TextArea fx:id="jwtDecodedHeaderArea" accessibleText="Decoded Header:" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                                </others>
+                            </ResultCard>
+                            <VBox spacing="8" styleClass="form-group-box">
+                                <Label text="Explanation by layer" styleClass="form-group-title" wrapText="true" minHeight="-Infinity"/>
+                                <Label fx:id="jwtVerdictLabel" text="" wrapText="true" minHeight="-Infinity" styleClass="helper-text"/>
+                                <TextArea fx:id="jwtExplanationArea" promptText="Layers of the decision (status and reason)..." prefRowCount="9" styleClass="monospace-field" editable="false" wrapText="true"/>
+                                <Label text="Claim Checks:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <TextArea fx:id="jwtFindingsArea" promptText="Issuer, audience, time and critical-header findings..." prefRowCount="3" styleClass="monospace-field" editable="false" wrapText="true"/>
                             </VBox>
-                            <VBox spacing="5" GridPane.rowIndex="0" GridPane.columnIndex="1">
-                                <FlowPane styleClass="responsive-action-bar">
-                                    <Button id="help_handleLoadJWTValidateKey" text="Import from File..." onAction="#handleLoadJWTValidateKey" styleClass="secondary-button"/>
-                                    <MenuButton fx:id="jwtValidateKeyShelfMenu" text="Use from Shelf" styleClass="secondary-button" onShowing="#handlePopulateJwtValidateKeyShelf"/>
-                                    <Label text="Secret Format:" styleClass="form-label"/>
-                                    <ComboBox fx:id="jwtValidateSecretFormatCombo" prefWidth="170" styleClass="form-field">
-                                        <tooltip><Tooltip text="How an HMAC secret is read. Ignored for RSA/EC keys."/></tooltip>
-                                    </ComboBox>
-                                </FlowPane>
-                                <TextArea fx:id="jwtValidateKeyArea" promptText="Enter secret (for HMAC) or paste Public Key PEM (for RSA/EC)..." prefRowCount="3" styleClass="monospace-field"/>
-                            </VBox>
-                        </GridPane>
-
-                        <TitledPane text="Advanced Validation Settings" expanded="false">
-                            <VBox spacing="10" styleClass="module-pane-content">
-                                <GridPane hgap="10" vgap="9" styleClass="form-grid">
-                                    <columnConstraints>
-                                        <ColumnConstraints minWidth="150" prefWidth="150"/>
-                                        <ColumnConstraints hgrow="ALWAYS"/>
-                                    </columnConstraints>
-
-                                    <Label text="Expected Issuer (iss):" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label"/>
-                                    <TextField fx:id="jwtExpectedIssField" promptText="e.g. auth.server" GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="form-field"/>
-
-                                    <Label text="Expected Audience (aud):" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label"/>
-                                    <TextField fx:id="jwtExpectedAudField" promptText="e.g. my-api" GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="form-field"/>
-
-                                    <Label text="Clock Skew (sec):" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label"/>
-                                    <TextField fx:id="jwtClockSkewField" text="60" minWidth="80" prefWidth="80" maxWidth="100" GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="form-field"/>
-                                </GridPane>
-                                <Label text="Time tolerance in seconds for exp, nbf and iat checks." wrapText="true" styleClass="helper-text"/>
-                                <CheckBox fx:id="jwtCheckExpiryCheck" text="Check Expiration (exp/nbf/iat)" selected="true" wrapText="true" maxWidth="Infinity"/>
-                                <CheckBox fx:id="jwtOidcStrictCheck" text="Strict OIDC Profile" wrapText="true" maxWidth="Infinity"/>
-                                <CheckBox fx:id="jwtAcceptNoneCheck" selected="false" wrapText="true" maxWidth="Infinity"/>
-                                <CheckBox fx:id="jwtTrustHeaderKeyCheck" selected="false" wrapText="true" maxWidth="Infinity"/>
-                            </VBox>
-                        </TitledPane>
-
-                        <Label fx:id="jwtTrustAnchorsLabel" text="x5c trust anchors (PEM):" styleClass="form-label"/>
-                        <TextArea fx:id="jwtTrustAnchorsArea" prefRowCount="3" wrapText="true" styleClass="form-field,monospace-field"/>
-                        <HBox spacing="10" alignment="CENTER_LEFT">
-                            <Label fx:id="jwtCertificateDateLabel" text="Certificate validation date (ISO-8601, empty = now):" styleClass="form-label"/>
-                            <TextField fx:id="jwtCertificateDateField" styleClass="form-field"/>
-                        </HBox>
-                        <FlowPane styleClass="responsive-action-bar">
-                            <Button id="help_handleValidateJWT" text="Verify &amp; Decode" onAction="#handleValidateJWT" styleClass="primary-button"/>
-                        </FlowPane>
-                        <Label fx:id="jwtStatusLabel" text="" wrapText="true" styleClass="helper-text"/>
-
-                        <GridPane hgap="10" vgap="9" styleClass="form-grid">
-                            <columnConstraints>
-                                <ColumnConstraints minWidth="150" prefWidth="150"/>
-                                <ColumnConstraints hgrow="ALWAYS"/>
-                            </columnConstraints>
-                            <Label text="Decoded Header:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label"/>
-                            <TextArea fx:id="jwtDecodedHeaderArea" promptText="Header JSON..." prefRowCount="3" GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="result-area,monospace-field" editable="false"/>
-
-                            <Label text="Decoded Payload:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label"/>
-                            <TextArea fx:id="jwtDecodedPayloadArea" promptText="Payload JSON..." prefRowCount="5" GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="result-area,monospace-field" editable="false"/>
-                            <Label text="Claim Checks:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label"/>
-                            <TextArea fx:id="jwtFindingsArea" promptText="Issuer, audience, time and critical-header findings..." prefRowCount="3" GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="result-area,monospace-field" editable="false" wrapText="true"/>
-                            <Label text="Explanation by layer" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label"/>
-                            <VBox spacing="5" GridPane.rowIndex="3" GridPane.columnIndex="1">
-                                <Label fx:id="jwtVerdictLabel" text="" wrapText="true" styleClass="helper-text"/>
-                                <TextArea fx:id="jwtExplanationArea" promptText="Layers of the decision (status and reason)..." prefRowCount="9" styleClass="result-area,monospace-field" editable="false" wrapText="true"/>
-                            </VBox>
-                        </GridPane>
-                    </VBox>
+                        </VBox>
+                    </ResponsiveColumns>
                 </TitledPane>
 
                 <!-- DETACHED JWS PANE -->
-                <TitledPane text="JWS Detached (External Payload)">
-                    <VBox spacing="12" styleClass="module-pane-content">
-                        <GridPane hgap="10" vgap="9" styleClass="form-grid">
-                            <columnConstraints>
-                                <ColumnConstraints minWidth="150" prefWidth="150"/>
-                                <ColumnConstraints hgrow="ALWAYS"/>
-                            </columnConstraints>
-                            <Label text="Algorithm:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label"/>
-                            <HBox spacing="8" alignment="CENTER_LEFT" GridPane.rowIndex="0" GridPane.columnIndex="1">
-                                <ComboBox fx:id="detachedAlgoCombo" prefWidth="180" promptText="HS256 / RS256 / ES256" styleClass="form-field"/>
-                                <Label fx:id="detachedSecurityWarningLabel" wrapText="true" styleClass="helper-text"/>
+                <TitledPane text="JWS Detached (External Payload)" styleClass="page-columns">
+                    <ResponsiveColumns minimumWidth="960" minHeight="-Infinity">
+                        <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
+                            <GridPane hgap="10" vgap="9" styleClass="form-grid">
+                                <columnConstraints>
+                                    <ColumnConstraints minWidth="150" prefWidth="150"/>
+                                    <ColumnConstraints hgrow="ALWAYS"/>
+                                </columnConstraints>
+                                <Label text="Algorithm:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <HBox spacing="8" alignment="CENTER_LEFT" GridPane.rowIndex="0" GridPane.columnIndex="1">
+                                    <ComboBox fx:id="detachedAlgoCombo" prefWidth="180" promptText="HS256 / RS256 / ES256" styleClass="form-field"/>
+                                    <Label fx:id="detachedSecurityWarningLabel" wrapText="true" styleClass="helper-text"/>
+                                </HBox>
+
+                                <Label text="Serialization:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <HBox spacing="10" alignment="CENTER_LEFT" GridPane.rowIndex="1" GridPane.columnIndex="1">
+                                    <ComboBox fx:id="detachedSerializationCombo" prefWidth="150" promptText="Compact" styleClass="form-field"/>
+                                    <CheckBox fx:id="detachedUnencodedCheck" text="b64=false"/>
+                                </HBox>
+
+                                <Label text="External Payload:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <TextArea fx:id="detachedPayloadArea" prefRowCount="3" GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="monospace-field"/>
+
+                                <Label text="Signing Key:" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <TextArea fx:id="detachedSigningKeyArea" promptText="Secret or Private PEM" prefRowCount="3" GridPane.rowIndex="3" GridPane.columnIndex="1" styleClass="monospace-field"/>
+
+                                <Label text="Verification Key:" GridPane.rowIndex="4" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <TextArea fx:id="detachedVerificationKeyArea" promptText="Same Secret or Public PEM" prefRowCount="3" GridPane.rowIndex="4" GridPane.columnIndex="1" styleClass="monospace-field"/>
+                                <Label text="Secret Format:" GridPane.rowIndex="5" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <ComboBox fx:id="detachedSecretFormatCombo" prefWidth="170" GridPane.rowIndex="5" GridPane.columnIndex="1" styleClass="form-field">
+                                    <tooltip><Tooltip text="How an HMAC secret is read. Ignored for RSA/EC keys."/></tooltip>
+                                </ComboBox>
+                            </GridPane>
+
+                            <Label fx:id="detachedProtectedHeaderLabel" text="Additional protected header (JSON):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                            <TextArea fx:id="detachedProtectedHeaderSecretArea" prefRowCount="3" wrapText="true" promptText="kid, typ, cty, x5c, x5t, x5t#S256, public jwk" styleClass="form-field,monospace-field"/>
+                            <HBox spacing="10" alignment="CENTER_LEFT">
+                                <Button id="help_handleGenerateDetachedJWS" text="Generate Detached JWS" onAction="#handleGenerateDetachedJWS" styleClass="primary-button" minWidth="-Infinity"/>
+                                <Button id="help_handleVerifyDetachedJWS" text="Verify Detached JWS" onAction="#handleVerifyDetachedJWS" styleClass="secondary-button" minWidth="-Infinity"/>
                             </HBox>
 
-                            <Label text="Serialization:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label"/>
-                            <HBox spacing="10" alignment="CENTER_LEFT" GridPane.rowIndex="1" GridPane.columnIndex="1">
-                                <ComboBox fx:id="detachedSerializationCombo" prefWidth="150" promptText="Compact" styleClass="form-field"/>
-                                <CheckBox fx:id="detachedUnencodedCheck" text="b64=false"/>
-                            </HBox>
-
-                            <Label text="External Payload:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label"/>
-                            <TextArea fx:id="detachedPayloadArea" prefRowCount="3" GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="monospace-field"/>
-
-                            <Label text="Signing Key:" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label"/>
-                            <TextArea fx:id="detachedSigningKeyArea" promptText="Secret or Private PEM" prefRowCount="3" GridPane.rowIndex="3" GridPane.columnIndex="1" styleClass="monospace-field"/>
-
-                            <Label text="Verification Key:" GridPane.rowIndex="4" GridPane.columnIndex="0" styleClass="form-label"/>
-                            <TextArea fx:id="detachedVerificationKeyArea" promptText="Same Secret or Public PEM" prefRowCount="3" GridPane.rowIndex="4" GridPane.columnIndex="1" styleClass="monospace-field"/>
-                            <Label text="Secret Format:" GridPane.rowIndex="5" GridPane.columnIndex="0" styleClass="form-label"/>
-                            <ComboBox fx:id="detachedSecretFormatCombo" prefWidth="170" GridPane.rowIndex="5" GridPane.columnIndex="1" styleClass="form-field">
-                                <tooltip><Tooltip text="How an HMAC secret is read. Ignored for RSA/EC keys."/></tooltip>
-                            </ComboBox>
-                        </GridPane>
-
-                        <Label fx:id="detachedProtectedHeaderLabel" text="Additional protected header (JSON):" styleClass="form-label"/>
-                        <TextArea fx:id="detachedProtectedHeaderSecretArea" prefRowCount="3" wrapText="true" promptText="kid, typ, cty, x5c, x5t, x5t#S256, public jwk" styleClass="form-field,monospace-field"/>
-                        <HBox spacing="10" alignment="CENTER_LEFT">
-                            <Button id="help_handleGenerateDetachedJWS" text="Generate Detached JWS" onAction="#handleGenerateDetachedJWS" styleClass="primary-button"/>
-                            <Button id="help_handleVerifyDetachedJWS" text="Verify Detached JWS" onAction="#handleVerifyDetachedJWS" styleClass="secondary-button"/>
-                        </HBox>
-
-                        <Label text="Output / Result:" styleClass="form-label"/>
-                        <TextArea fx:id="detachedTokenArea" prefRowCount="3" promptText="header..signature" styleClass="result-area,monospace-field" wrapText="true"/>
-                        <Label fx:id="detachedStatusLabel" styleClass="helper-text"/>
-                    </VBox>
+                            <Label fx:id="detachedStatusLabel" styleClass="helper-text"/>
+                        </VBox>
+                        <ResultCard editableOutput="true">
+                            <output>
+                                <TextArea fx:id="detachedTokenArea" promptText="header..signature" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                            </output>
+                        </ResultCard>
+                    </ResponsiveColumns>
                 </TitledPane>
             </panes>
         </Accordion>
@@ -304,7 +309,7 @@
                                     <ColumnConstraints hgrow="ALWAYS" minWidth="0"/>
                                 </columnConstraints>
 
-                                <Label text="Key Type:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label"/>
+                                <Label text="Key Type:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                 <FlowPane hgap="10" vgap="6" rowValignment="CENTER" GridPane.rowIndex="0" GridPane.columnIndex="1">
                                     <ComboBox fx:id="jwkKeyTypeCombo" prefWidth="120" styleClass="form-field"/>
                                     <HBox spacing="6" alignment="CENTER_LEFT">
@@ -317,7 +322,7 @@
                                     </HBox>
                                 </FlowPane>
 
-                                <Label fx:id="jwkUseLabel" text="use:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label"/>
+                                <Label fx:id="jwkUseLabel" text="use:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                 <FlowPane hgap="10" vgap="6" rowValignment="CENTER" GridPane.rowIndex="1" GridPane.columnIndex="1">
                                     <ComboBox fx:id="jwkUseCombo" prefWidth="100" styleClass="form-field"/>
                                     <HBox spacing="6" alignment="CENTER_LEFT">
@@ -332,7 +337,7 @@
                                     </HBox>
                                 </FlowPane>
 
-                                <Label fx:id="jwkInputLabel" text="Input:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label"/>
+                                <Label fx:id="jwkInputLabel" text="Input:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                 <TextArea fx:id="jwkInputArea" promptText="Paste PEM Key or JWK JSON..." prefRowCount="4" GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="monospace-field"/>
                             </GridPane>
 
@@ -393,12 +398,12 @@
                                     <ColumnConstraints hgrow="ALWAYS"/>
                                 </columnConstraints>
 
-                                <Label text="Key Management:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label"/>
+                                <Label text="Key Management:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                 <VBox spacing="6" GridPane.rowIndex="0" GridPane.columnIndex="1">
                                     <FlowPane hgap="10" vgap="6" rowValignment="CENTER">
                                         <ComboBox fx:id="jweKeyAlgoCombo" prefWidth="150" styleClass="form-field"/>
                                         <HBox spacing="6" alignment="CENTER_LEFT">
-                                            <Label text="Content:" styleClass="form-label"/>
+                                            <Label text="Content:" styleClass="form-label" minWidth="-Infinity"/>
                                             <ComboBox fx:id="jweContentAlgoCombo" prefWidth="150" styleClass="form-field"/>
                                         </HBox>
                                         <CheckBox fx:id="jweCompressCheck" text="Compress (DEF)"/>
@@ -406,19 +411,19 @@
                                     <Label fx:id="jweSecurityWarningLabel" wrapText="true" minHeight="-Infinity" styleClass="helper-text"/>
                                 </VBox>
 
-                                <Label text="Secret Format:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label"/>
+                                <Label text="Secret Format:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                 <FlowPane hgap="10" vgap="6" rowValignment="CENTER" GridPane.rowIndex="1" GridPane.columnIndex="1">
                                     <ComboBox fx:id="jweKeyFormatCombo" prefWidth="170" styleClass="form-field">
                                         <tooltip><Tooltip text="How a shared secret (AES-KW, AES-GCMKW, dir) or PBES2 password is read. Ignored for RSA/EC keys."/></tooltip>
                                     </ComboBox>
                                     <HBox spacing="6" alignment="CENTER_LEFT">
-                                        <Label text="PBES2 Iterations:" styleClass="form-label"/>
+                                        <Label text="PBES2 Iterations:" styleClass="form-label" minWidth="-Infinity"/>
                                         <TextField fx:id="jwePbes2IterField" prefWidth="100" styleClass="form-field"/>
                                     </HBox>
                                 </FlowPane>
 
                                 <VBox spacing="5" GridPane.rowIndex="2" GridPane.columnIndex="0">
-                                    <Label text="Recipient Key:" styleClass="form-label"/>
+                                    <Label text="Recipient Key:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                 </VBox>
                                 <VBox spacing="5" GridPane.rowIndex="2" GridPane.columnIndex="1">
                                     <FlowPane styleClass="responsive-action-bar">
@@ -428,14 +433,14 @@
                                     <TextArea fx:id="jwePublicKeyArea" promptText="RSA/EC public key (PEM, certificate or JWK) · JWKS with alg per key for several recipients (General JSON) · shared secret (AES-KW, dir) · password (PBES2)" prefRowCount="3" styleClass="monospace-field"/>
                                 </VBox>
 
-                                <Label text="Payload (Any String):" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label"/>
+                                <Label text="Payload (Any String):" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                 <TextArea fx:id="jwePayloadArea" promptText="Secret Data..." prefRowCount="3" GridPane.rowIndex="3" GridPane.columnIndex="1" styleClass="monospace-field"/>
 
-                                <Label text="Serialization:" GridPane.rowIndex="4" GridPane.columnIndex="0" styleClass="form-label"/>
+                                <Label text="Serialization:" GridPane.rowIndex="4" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                 <FlowPane hgap="10" vgap="6" rowValignment="CENTER" GridPane.rowIndex="4" GridPane.columnIndex="1">
                                     <ComboBox fx:id="jweSerializationCombo" prefWidth="150" styleClass="form-field"/>
                                     <HBox spacing="6" alignment="CENTER_LEFT">
-                                        <Label text="AAD:" styleClass="form-label"/>
+                                        <Label text="AAD:" styleClass="form-label" minWidth="-Infinity"/>
                                         <TextField fx:id="jweAadField" promptText="JSON serializations only · UTF-8 text" prefWidth="230" styleClass="form-field"/>
                                     </HBox>
                                 </FlowPane>
@@ -448,17 +453,17 @@
                                             <ColumnConstraints minWidth="150" prefWidth="150"/>
                                             <ColumnConstraints hgrow="ALWAYS"/>
                                         </columnConstraints>
-                                        <Label text="Key ID (kid):" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label"/>
+                                        <Label text="Key ID (kid):" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                         <TextField fx:id="jweKidField" promptText="Recipient key identifier" GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="form-field"/>
-                                        <Label text="Type (typ):" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label"/>
+                                        <Label text="Type (typ):" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                         <TextField fx:id="jweTypField" promptText="e.g. JWT" GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="form-field"/>
-                                        <Label text="Content Type (cty):" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label"/>
+                                        <Label text="Content Type (cty):" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                         <TextField fx:id="jweCtyField" promptText="JWT when the payload is a signed token" GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="form-field"/>
-                                        <Label text="Party U Info (apu):" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label"/>
+                                        <Label text="Party U Info (apu):" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                         <TextField fx:id="jweApuField" promptText="ECDH-ES only · text, sent Base64URL-encoded" GridPane.rowIndex="3" GridPane.columnIndex="1" styleClass="form-field"/>
-                                        <Label text="Party V Info (apv):" GridPane.rowIndex="4" GridPane.columnIndex="0" styleClass="form-label"/>
+                                        <Label text="Party V Info (apv):" GridPane.rowIndex="4" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                         <TextField fx:id="jweApvField" promptText="ECDH-ES only · text, sent Base64URL-encoded" GridPane.rowIndex="4" GridPane.columnIndex="1" styleClass="form-field"/>
-                                        <Label text="Custom Parameters:" GridPane.rowIndex="5" GridPane.columnIndex="0" styleClass="form-label"/>
+                                        <Label text="Custom Parameters:" GridPane.rowIndex="5" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                         <TextArea fx:id="jweCustomHeaderArea" promptText='{"x5t#S256": "...", "iss": "..."}' prefRowCount="2" GridPane.rowIndex="5" GridPane.columnIndex="1" styleClass="monospace-field"/>
                                     </GridPane>
                                 </VBox>
@@ -475,148 +480,146 @@
                     </ResponsiveColumns>
                 </TitledPane>
 
-                <TitledPane fx:id="jweDecryptPane" text="Decrypt">
-                    <VBox spacing="12" styleClass="module-pane-content">
-                        <Label text="JWE Token:" styleClass="form-label"/>
-                        <TextArea fx:id="jweInputArea" promptText="Paste compact or JSON-serialized JWE here..." prefRowCount="3" styleClass="monospace-field" wrapText="true"/>
+                <TitledPane fx:id="jweDecryptPane" text="Decrypt" styleClass="page-columns">
+                    <ResponsiveColumns minimumWidth="960" minHeight="-Infinity">
+                        <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
+                            <Label text="JWE Token:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                            <TextArea fx:id="jweInputArea" promptText="Paste compact or JSON-serialized JWE here..." prefRowCount="3" styleClass="monospace-field" wrapText="true"/>
 
-                        <GridPane hgap="10" vgap="9" styleClass="form-grid">
-                            <columnConstraints>
-                                <ColumnConstraints minWidth="150" prefWidth="150"/>
-                                <ColumnConstraints hgrow="ALWAYS"/>
-                            </columnConstraints>
-                            <VBox spacing="5" GridPane.rowIndex="0" GridPane.columnIndex="0">
-                                <Label text="Private Key / Secret:" styleClass="form-label"/>
-                            </VBox>
-                            <VBox spacing="5" GridPane.rowIndex="0" GridPane.columnIndex="1">
-                                <FlowPane styleClass="responsive-action-bar">
-                                    <Button fx:id="jwePrivateKeyImportBtn" text="Import from File..." onAction="#handleLoadJWEPrivateKey" styleClass="secondary-button"/>
-                                    <MenuButton fx:id="jwePrivKeyShelfMenu" text="Use from Shelf" styleClass="secondary-button" onShowing="#handlePopulateJwePrivKeyShelf"/>
-                                </FlowPane>
-                                <TextArea fx:id="jwePrivateKeyArea" promptText="RSA/EC private key (PEM or JWK) · shared secret (AES-KW, dir) · password (PBES2)" prefRowCount="3" styleClass="monospace-field"/>
-                            </VBox>
-                            <Label text="Secret Format:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label"/>
-                            <ComboBox fx:id="jweDecryptKeyFormatCombo" prefWidth="170" GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="form-field"/>
-                        </GridPane>
+                            <GridPane hgap="10" vgap="9" styleClass="form-grid">
+                                <columnConstraints>
+                                    <ColumnConstraints minWidth="150" prefWidth="150"/>
+                                    <ColumnConstraints hgrow="ALWAYS"/>
+                                </columnConstraints>
+                                <VBox spacing="5" GridPane.rowIndex="0" GridPane.columnIndex="0">
+                                    <Label text="Private Key / Secret:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                </VBox>
+                                <VBox spacing="5" GridPane.rowIndex="0" GridPane.columnIndex="1">
+                                    <FlowPane styleClass="responsive-action-bar">
+                                        <Button fx:id="jwePrivateKeyImportBtn" text="Import from File..." onAction="#handleLoadJWEPrivateKey" styleClass="secondary-button"/>
+                                        <MenuButton fx:id="jwePrivKeyShelfMenu" text="Use from Shelf" styleClass="secondary-button" onShowing="#handlePopulateJwePrivKeyShelf"/>
+                                    </FlowPane>
+                                    <TextArea fx:id="jwePrivateKeyArea" promptText="RSA/EC private key (PEM or JWK) · shared secret (AES-KW, dir) · password (PBES2)" prefRowCount="3" styleClass="monospace-field"/>
+                                </VBox>
+                                <Label text="Secret Format:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <ComboBox fx:id="jweDecryptKeyFormatCombo" prefWidth="170" GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="form-field"/>
+                            </GridPane>
 
-                        <HBox spacing="10" alignment="CENTER_LEFT">
-                            <Button fx:id="jweDecryptActionBtn" text="Decrypt JWE" onAction="#handleDecryptJWE" styleClass="primary-button"/>
-                            <Label fx:id="jweStatusLabel" text="" styleClass="helper-text"/>
-                        </HBox>
+                            <HBox spacing="10" alignment="CENTER_LEFT">
+                                <Button fx:id="jweDecryptActionBtn" text="Decrypt JWE" onAction="#handleDecryptJWE" styleClass="primary-button" minWidth="-Infinity"/>
+                                <Label fx:id="jweStatusLabel" text="" styleClass="helper-text"/>
+                            </HBox>
+                        </VBox>
+                        <VBox spacing="14" minWidth="0">
+                            <ResultCard>
+                                <output>
+                                    <TextArea fx:id="jweDecodedPayloadArea" accessibleText="Decoded Payload:" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                                </output>
+                                <others>
+                                    <TextArea fx:id="jweDecodedHeaderArea" accessibleText="Decoded Header:" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                                </others>
+                            </ResultCard>
+                            <TitledPane text="Visual Breakdown (Layer 6)" expanded="false">
+                                <VBox spacing="8" styleClass="module-pane-content">
+                                    <GridPane hgap="10" vgap="9" styleClass="form-grid">
+                                        <columnConstraints>
+                                            <ColumnConstraints minWidth="180" prefWidth="180"/>
+                                            <ColumnConstraints hgrow="ALWAYS"/>
+                                        </columnConstraints>
 
-                        <GridPane hgap="10" vgap="9" styleClass="form-grid">
-                            <columnConstraints>
-                                <ColumnConstraints minWidth="150" prefWidth="150"/>
-                                <ColumnConstraints hgrow="ALWAYS"/>
-                            </columnConstraints>
-                            <Label text="Decoded Header:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label"/>
-                            <TextArea fx:id="jweDecodedHeaderArea" promptText="Header JSON..." prefRowCount="3" GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="result-area,monospace-field" editable="false"/>
+                                        <Label text="Protected Header:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                        <TextArea fx:id="jweHeaderArea" prefRowCount="2" GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="monospace-field" editable="false"/>
 
-                            <Label text="Decoded Payload:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label"/>
-                            <TextArea fx:id="jweDecodedPayloadArea" promptText="Payload..." prefRowCount="3" GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="result-area,monospace-field" editable="false"/>
-                        </GridPane>
+                                        <Label text="Encrypted Key:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                        <TextArea fx:id="jweEncryptedKeyArea" prefRowCount="2" GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="monospace-field" editable="false"/>
 
-                        <TitledPane text="Visual Breakdown (Layer 6)" expanded="false">
-                            <VBox spacing="8" styleClass="module-pane-content">
-                                <GridPane hgap="10" vgap="9" styleClass="form-grid">
-                                    <columnConstraints>
-                                        <ColumnConstraints minWidth="180" prefWidth="180"/>
-                                        <ColumnConstraints hgrow="ALWAYS"/>
-                                    </columnConstraints>
+                                <Label text="CEK status:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                        <TextArea fx:id="jweDecryptedKeyArea" prefRowCount="2" GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="monospace-field" editable="false"/>
 
-                                    <Label text="Protected Header:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label"/>
-                                    <TextArea fx:id="jweHeaderArea" prefRowCount="2" GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="monospace-field" editable="false"/>
+                                        <Label text="Initialization Vector (IV):" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                        <TextArea fx:id="jweIVArea" prefRowCount="2" GridPane.rowIndex="3" GridPane.columnIndex="1" styleClass="monospace-field" editable="false"/>
 
-                                    <Label text="Encrypted Key:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label"/>
-                                    <TextArea fx:id="jweEncryptedKeyArea" prefRowCount="2" GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="monospace-field" editable="false"/>
+                                        <Label text="Ciphertext (Truncated):" GridPane.rowIndex="4" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                        <TextArea fx:id="jweCiphertextArea" prefRowCount="2" GridPane.rowIndex="4" GridPane.columnIndex="1" styleClass="monospace-field" editable="false"/>
 
-                            <Label text="CEK status:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label"/>
-                                    <TextArea fx:id="jweDecryptedKeyArea" prefRowCount="2" GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="monospace-field" editable="false"/>
-
-                                    <Label text="Initialization Vector (IV):" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label"/>
-                                    <TextArea fx:id="jweIVArea" prefRowCount="2" GridPane.rowIndex="3" GridPane.columnIndex="1" styleClass="monospace-field" editable="false"/>
-
-                                    <Label text="Ciphertext (Truncated):" GridPane.rowIndex="4" GridPane.columnIndex="0" styleClass="form-label"/>
-                                    <TextArea fx:id="jweCiphertextArea" prefRowCount="2" GridPane.rowIndex="4" GridPane.columnIndex="1" styleClass="monospace-field" editable="false"/>
-
-                                    <Label text="Authentication Tag:" GridPane.rowIndex="5" GridPane.columnIndex="0" styleClass="form-label"/>
-                                    <TextArea fx:id="jweAuthTagArea" prefRowCount="2" GridPane.rowIndex="5" GridPane.columnIndex="1" styleClass="monospace-field" editable="false"/>
-                                </GridPane>
-                            </VBox>
-                        </TitledPane>
-                    </VBox>
+                                        <Label text="Authentication Tag:" GridPane.rowIndex="5" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                        <TextArea fx:id="jweAuthTagArea" prefRowCount="2" GridPane.rowIndex="5" GridPane.columnIndex="1" styleClass="monospace-field" editable="false"/>
+                                    </GridPane>
+                                </VBox>
+                            </TitledPane>
+                        </VBox>
+                    </ResponsiveColumns>
                 </TitledPane>
 
-                <TitledPane text="Nested (Sign + Encrypt)">
-                    <VBox spacing="12" styleClass="module-pane-content">
-                        <Label styleClass="ux-inline-a0728ad430" text="1. Inner Token (Signed):"/>
-                        <GridPane hgap="10" vgap="9" styleClass="form-grid">
-                            <columnConstraints>
-                                <ColumnConstraints minWidth="150" prefWidth="150"/>
-                                <ColumnConstraints hgrow="ALWAYS"/>
-                            </columnConstraints>
-                            <Label text="Sign Algo:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label"/>
-                            <HBox spacing="10" alignment="CENTER_LEFT" GridPane.rowIndex="0" GridPane.columnIndex="1">
-                                <ComboBox fx:id="nestedSignAlgoCombo" prefWidth="120" styleClass="form-field"/>
-                                <Label fx:id="nestedSecurityWarningLabel" wrapText="true" styleClass="helper-text"/>
-                                <Label text="Signing Key:" styleClass="form-label"/>
-                                <Button id="help_handleLoadNestedSigningKey" text="Import..." onAction="#handleLoadNestedSigningKey" styleClass="quiet-button"/>
+                <TitledPane text="Nested (Sign + Encrypt)" styleClass="page-columns">
+                    <ResponsiveColumns minimumWidth="960" minHeight="-Infinity">
+                        <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
+                            <Label styleClass="ux-inline-a0728ad430" text="1. Inner Token (Signed):" wrapText="true" minHeight="-Infinity"/>
+                            <GridPane hgap="10" vgap="9" styleClass="form-grid">
+                                <columnConstraints>
+                                    <ColumnConstraints minWidth="150" prefWidth="150"/>
+                                    <ColumnConstraints hgrow="ALWAYS"/>
+                                </columnConstraints>
+                                <Label text="Sign Algo:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <HBox spacing="10" alignment="CENTER_LEFT" GridPane.rowIndex="0" GridPane.columnIndex="1">
+                                    <ComboBox fx:id="nestedSignAlgoCombo" prefWidth="120" styleClass="form-field"/>
+                                    <Label fx:id="nestedSecurityWarningLabel" wrapText="true" styleClass="helper-text"/>
+                                    <Label text="Signing Key:" styleClass="form-label" minWidth="-Infinity"/>
+                                    <Button id="help_handleLoadNestedSigningKey" text="Import..." onAction="#handleLoadNestedSigningKey" styleClass="quiet-button" minWidth="-Infinity"/>
+                                </HBox>
+
+                                <Label text="Signing Key Value:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <TextArea fx:id="nestedSigningKeyArea" promptText="Private Key or Secret..." prefRowCount="2" GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="monospace-field"/>
+
+                                <Label text="Payload:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <TextArea fx:id="nestedPayloadArea" promptText="{ 'sub': 'user' }..." prefRowCount="2" GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="monospace-field"/>
+                                <Label text="Secret Format:" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <ComboBox fx:id="nestedSecretFormatCombo" prefWidth="170" GridPane.rowIndex="3" GridPane.columnIndex="1" styleClass="form-field">
+                                    <tooltip><Tooltip text="How the HMAC signing secret and the dir key are read. Ignored for RSA/EC keys."/></tooltip>
+                                </ComboBox>
+                            </GridPane>
+
+                            <Separator/>
+
+                            <Label styleClass="ux-inline-a0728ad430" text="2. Outer Token (Encrypted):" wrapText="true" minHeight="-Infinity"/>
+                            <GridPane hgap="10" vgap="9" styleClass="form-grid">
+                                <columnConstraints>
+                                    <ColumnConstraints minWidth="150" prefWidth="150"/>
+                                    <ColumnConstraints hgrow="ALWAYS"/>
+                                </columnConstraints>
+                                <Label text="Key Algo:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                <HBox spacing="10" alignment="CENTER_LEFT" GridPane.rowIndex="0" GridPane.columnIndex="1">
+                                    <ComboBox fx:id="nestedKeyAlgoCombo" prefWidth="120" styleClass="form-field"/>
+                                    <Label text="Content Algo:" styleClass="form-label" minWidth="-Infinity"/>
+                                    <ComboBox fx:id="nestedContentAlgoCombo" prefWidth="120" styleClass="form-field"/>
+                                    <CheckBox fx:id="nestedCompressCheck" text="Compress (DEF)"/>
+                                </HBox>
+
+                                <VBox spacing="5" GridPane.rowIndex="1" GridPane.columnIndex="0">
+                                    <Label text="Recipient Public Key:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                </VBox>
+                                <VBox spacing="5" GridPane.rowIndex="1" GridPane.columnIndex="1">
+                                    <Button id="help_handleLoadNestedEncryptionKey" text="Import..." onAction="#handleLoadNestedEncryptionKey" styleClass="quiet-button"/>
+                                    <TextArea fx:id="nestedEncryptionKeyArea" promptText="RSA Public Key (Encryption) / RSA Private Key (Decryption)..." prefRowCount="2" styleClass="monospace-field"/>
+                                </VBox>
+                            </GridPane>
+
+                            <HBox spacing="10" alignment="CENTER_LEFT">
+                                <Button id="help_handleGenerateNestedJWT" text="Generate Nested JWT" onAction="#handleGenerateNestedJWT" styleClass="primary-button" minWidth="-Infinity"/>
+                                <Button id="help_handleVerifyNestedJWT" text="Decrypt &amp; Verify Nested JWT" onAction="#handleVerifyNestedJWT" styleClass="secondary-button" minWidth="-Infinity"/>
+                                <Label fx:id="nestedStatusLabel" styleClass="helper-text"/>
                             </HBox>
 
-                            <Label text="Signing Key Value:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label"/>
-                            <TextArea fx:id="nestedSigningKeyArea" promptText="Private Key or Secret..." prefRowCount="2" GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="monospace-field"/>
-
-                            <Label text="Payload:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label"/>
-                            <TextArea fx:id="nestedPayloadArea" promptText="{ 'sub': 'user' }..." prefRowCount="2" GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="monospace-field"/>
-                            <Label text="Secret Format:" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label"/>
-                            <ComboBox fx:id="nestedSecretFormatCombo" prefWidth="170" GridPane.rowIndex="3" GridPane.columnIndex="1" styleClass="form-field">
-                                <tooltip><Tooltip text="How the HMAC signing secret and the dir key are read. Ignored for RSA/EC keys."/></tooltip>
-                            </ComboBox>
-                        </GridPane>
-
-                        <Separator/>
-
-                        <Label styleClass="ux-inline-a0728ad430" text="2. Outer Token (Encrypted):"/>
-                        <GridPane hgap="10" vgap="9" styleClass="form-grid">
-                            <columnConstraints>
-                                <ColumnConstraints minWidth="150" prefWidth="150"/>
-                                <ColumnConstraints hgrow="ALWAYS"/>
-                            </columnConstraints>
-                            <Label text="Key Algo:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label"/>
-                            <HBox spacing="10" alignment="CENTER_LEFT" GridPane.rowIndex="0" GridPane.columnIndex="1">
-                                <ComboBox fx:id="nestedKeyAlgoCombo" prefWidth="120" styleClass="form-field"/>
-                                <Label text="Content Algo:" styleClass="form-label"/>
-                                <ComboBox fx:id="nestedContentAlgoCombo" prefWidth="120" styleClass="form-field"/>
-                                <CheckBox fx:id="nestedCompressCheck" text="Compress (DEF)"/>
-                            </HBox>
-
-                            <VBox spacing="5" GridPane.rowIndex="1" GridPane.columnIndex="0">
-                                <Label text="Recipient Public Key:" styleClass="form-label"/>
-                            </VBox>
-                            <VBox spacing="5" GridPane.rowIndex="1" GridPane.columnIndex="1">
-                                <Button id="help_handleLoadNestedEncryptionKey" text="Import..." onAction="#handleLoadNestedEncryptionKey" styleClass="quiet-button"/>
-                                <TextArea fx:id="nestedEncryptionKeyArea" promptText="RSA Public Key (Encryption) / RSA Private Key (Decryption)..." prefRowCount="2" styleClass="monospace-field"/>
-                            </VBox>
-                        </GridPane>
-
-                        <HBox spacing="10" alignment="CENTER_LEFT">
-                            <Button id="help_handleGenerateNestedJWT" text="Generate Nested JWT" onAction="#handleGenerateNestedJWT" styleClass="primary-button"/>
-                            <Button id="help_handleVerifyNestedJWT" text="Decrypt &amp; Verify Nested JWT" onAction="#handleVerifyNestedJWT" styleClass="secondary-button"/>
-                            <Label fx:id="nestedStatusLabel" styleClass="helper-text"/>
-                        </HBox>
-
-                        <GridPane hgap="10" vgap="9" styleClass="form-grid">
-                            <columnConstraints>
-                                <ColumnConstraints minWidth="150" prefWidth="150"/>
-                                <ColumnConstraints hgrow="ALWAYS"/>
-                            </columnConstraints>
-                            <Label text="Token (Input/Output):" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label"/>
-                            <TextArea fx:id="nestedOutputArea" promptText="Nested Token..." prefRowCount="3" GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="monospace-field" wrapText="true"/>
-
-                            <Label text="Inner Payload (Output):" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label"/>
-                            <TextArea fx:id="nestedPayloadOutputArea" promptText="Decrypted &amp; Verified Payload..." prefRowCount="3" GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="result-area,monospace-field" editable="false"/>
-                        </GridPane>
-                    </VBox>
+                        </VBox>
+                        <ResultCard editableOutput="true">
+                            <output>
+                                <TextArea fx:id="nestedOutputArea" promptText="Nested Token..." accessibleText="Token (Input/Output):" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                            </output>
+                            <others>
+                                <TextArea fx:id="nestedPayloadOutputArea" accessibleText="Inner Payload (Output):" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                            </others>
+                        </ResultCard>
+                    </ResponsiveColumns>
                 </TitledPane>
             </panes>
         </Accordion>

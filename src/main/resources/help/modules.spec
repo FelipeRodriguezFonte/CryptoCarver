@@ -642,7 +642,6 @@ clear_reset: help_handleClearASN1, help_resetModule -> input
 # module-help:op_asn1_enc begin
 @op_asn1_enc asn1.fxml
 encode: help_handleEncodeASN1 -> type, value_format, value, output
-copy: help_handleCopyASN1Output -> output
 .type: asn1EncodeTypeCombo
 .value_format: asn1EncodeInputFormatCombo
 .value: asn1EncodeInputArea

@@ -2177,8 +2177,23 @@
 
 .text-area.result-value { -fx-text-fill: -cc-role-output; }
 
+/* The other results of a page with several operations. */
+.toggle-button.result-tab {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 2 0;
+    -fx-background-radius: 0;
+    -fx-effect: null;
+    -fx-font-size: 12px;
+    -fx-padding: 3 8;
+    -fx-text-fill: -cc-text-secondary;
+}
+.toggle-button.result-tab:selected { -fx-border-color: transparent transparent -cc-accent transparent; -fx-text-fill: -cc-text; }
+.toggle-button.result-tab:focused { -fx-background-color: -cc-bg-sunken; }
+
 /* A result that is a whole report, not one value. */
 .cipher-io-area.result-report { -fx-pref-height: 320; }
+.cipher-io-area.result-short { -fx-pref-height: 90; }
 
 .result-verdict { -fx-font-size: 15px; -fx-font-weight: bold; }
 .result-verdict.passed { -fx-text-fill: -cc-success-text; }

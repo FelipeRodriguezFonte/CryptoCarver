@@ -4,11 +4,12 @@
 
 - **Un solo menú lateral.** Las secciones y sus operaciones están en la misma columna, con la
   búsqueda arriba. El Inspector se abre cuando se pide y ya no ocupa sitio desde el principio.
-- **Dos columnas: a la izquierda lo que entra, a la derecha lo que sale.** En cifrado simétrico y
-  RSA, Hash, MAC, firmas digitales, conversión manual, generación de claves, claves simétricas y
-  bloques de claves, pagos, EMV, JWT, JWE, JWK y COSE. En cifrado, MAC y firmas el algoritmo y los
-  botones quedan siempre a la vista. Cada formato se elige junto a su dato y desaparece la barra
-  de formatos.
+- **Dos columnas: a la izquierda lo que entra, a la derecha lo que sale**, en todas las páginas que
+  devuelven un resultado. En cifrado, MAC y firmas el algoritmo y los botones quedan siempre a la
+  vista. Cada formato se elige junto a su dato y desaparece la barra de formatos.
+- **El resultado no se pierde de vista.** Al bajar por un formulario largo, su panel baja también.
+  Si la página hace varias cosas, como las utilidades de PIN o el token PKCS#11, muestra lo último
+  calculado y guarda lo anterior en pestañas.
 - **Todos los resultados llevan los mismos botones**: Copiar, «Usar en…», Explicar, Shelf, Ampliar
   y Guardar. Comprobar un MAC, una firma, un CVV o un PIN responde «Correcto» o «No coincide».
 - **Generar claves con menos botones.** Quedan a la vista Generar, copiar la pública y copiar la

@@ -1,20 +1,26 @@
 package com.cryptocarver.ui;
 
+import javafx.beans.InvalidationListener;
 import javafx.geometry.VPos;
 import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 
 /**
  * What goes in at the left and what comes out at the right; in a narrow page, one under the other.
- * A page that hides one of the two gives all the width to the other.
+ * A page that hides one of the two gives all the width to the other. Next to a longer form, the result
+ * stays in sight while the page is scrolled.
  */
 public final class ResponsiveColumns extends GridPane {
     private static final double FIRST_COLUMN = 52;
+    /** What is left above the result when the page is scrolled. */
+    private static final double MARGIN = 12;
 
     private double minimumWidth = 740;
     private Boolean wide;
-    private final javafx.beans.InvalidationListener shown = managed -> arrange();
+    private final InvalidationListener shown = managed -> arrange();
 
     public ResponsiveColumns() {
         setHgap(16);
@@ -29,6 +35,56 @@ public final class ResponsiveColumns extends GridPane {
             arrange();
         });
         arrange();
+        sceneProperty().addListener((observable, before, scene) -> watch(scene == null ? null : scrollAround()));
+        heightProperty().addListener(moved);
+    }
+
+    // ---- The result, in sight ----------------------------------------------------------------
+
+    private final InvalidationListener moved = change -> follow();
+    private ScrollPane scroll;
+
+    private ScrollPane scrollAround() {
+        for (Parent up = getParent(); up != null; up = up.getParent()) if (up instanceof ScrollPane found) return found;
+        return null;
+    }
+
+    private void watch(ScrollPane around) {
+        if (scroll == around) return;
+        if (scroll != null) {
+            scroll.vvalueProperty().removeListener(moved);
+            scroll.viewportBoundsProperty().removeListener(moved);
+        }
+        scroll = around;
+        if (scroll != null) {
+            scroll.vvalueProperty().addListener(moved);
+            scroll.viewportBoundsProperty().addListener(moved);
+        }
+        follow();
+    }
+
+    @Override
+    protected void layoutChildren() {
+        super.layoutChildren();
+        follow();
+    }
+
+    /** Moves the second column down as much as the page has gone up, within the height of the first one. */
+    private void follow() {
+        if (getChildren().size() < 2) return;
+        Node result = getChildren().get(1);
+        double down = 0;
+        if (Boolean.TRUE.equals(wide) && scroll != null && scroll.getContent() != null) {
+            Node page = scroll.getContent();
+            double window = scroll.getViewportBounds().getHeight();
+            double hidden = Math.max(0, page.getLayoutBounds().getHeight() - window)
+                    * (scroll.getVvalue() - scroll.getVmin()) / (scroll.getVmax() - scroll.getVmin());
+            double top = page.sceneToLocal(localToScene(0, 0)).getY();
+            double height = result.getLayoutBounds().getHeight();
+            // One taller than the window could never be read to its end.
+            if (height + 2 * MARGIN <= window) down = Math.max(0, Math.min(hidden + MARGIN - top, getHeight() - height));
+        }
+        result.setTranslateY(Math.rint(down));
     }
 
     public double getMinimumWidth() { return minimumWidth; }

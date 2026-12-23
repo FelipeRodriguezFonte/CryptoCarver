@@ -35,8 +35,8 @@ class JoseJwtExplanationUITest {
                 assertTrue(explanation.contains("Signature and key [PASS]"), explanation);
                 assertTrue(explanation.contains("Audience [FAIL]"), explanation);
                 assertTrue(p.label("jwtVerdictLabel").getText().contains("another audience"));
-                assertTrue(p.label("jwtVerdictLabel").getStyle().contains("red"));
-                assertTrue(p.label("jwtStatusLabel").getStyle().contains("orange"));
+                assertTrue(p.label("jwtVerdictLabel").getStyle().contains("-cc-danger"));
+                assertTrue(p.label("jwtStatusLabel").getStyle().contains("-cc-warning"));
                 assertEquals("PASS", detail(p, "Layer Signature"));
                 assertEquals("FAIL", detail(p, "Layer Audience"));
                 assertEquals("REJECTED", detail(p, "Verdict"));
@@ -59,13 +59,13 @@ class JoseJwtExplanationUITest {
                 p.combo("jwtScenarioCombo").setValue("validIdToken");
                 p.invoke("handleLoadJwtScenario");
                 p.invoke("handleValidateJWT");
-                assertTrue(p.label("jwtStatusLabel").getStyle().contains("green"));
-                assertTrue(p.label("jwtVerdictLabel").getStyle().contains("green"));
+                assertTrue(p.label("jwtStatusLabel").getStyle().contains("-cc-success"));
+                assertTrue(p.label("jwtVerdictLabel").getStyle().contains("-cc-success"));
                 assertEquals("ACCEPTED", detail(p, "Verdict"));
                 p.combo("jwtScenarioCombo").setValue("kidMissing");
                 p.invoke("handleLoadJwtScenario");
                 p.invoke("handleValidateJWT");
-                assertTrue(p.label("jwtStatusLabel").getStyle().contains("red"));
+                assertTrue(p.label("jwtStatusLabel").getStyle().contains("-cc-danger"));
                 assertTrue(p.area("jwtExplanationArea").getText().contains("Signature and key [FAIL]"));
             } catch (Exception e) { throw new RuntimeException(e); }
         });

@@ -2224,9 +2224,17 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         updateStatus(i18n.text("status.outputCopied"));
     }
 
-    /** The value to reuse: what the page shows, or the published result when the page shows a report around it. */
+    /** The value to reuse: what the page shows, or the value alone when the page shows a report around it. */
     String shownResultText() {
-        return resultCard() == null || resultCard().showsReport() ? resolveCurrentOutputText() : renderResultArea(resultCard().getOutput());
+        ResultCard card = resultCard();
+        if (card == null) return resolveCurrentOutputText();
+        String shown = renderResultArea(card.getOutput());
+        if (!card.showsReport() || !card.returnedValue()) return shown;
+        String value = resolveCurrentOutputText();
+        // What the visibility hides stays hidden, whatever the report around it says.
+        if (value.isBlank() || value.equals("***MASKED***")) return value;
+        // Only when it is one of the things the report says: what is copied is always something on screen.
+        return shown.replaceAll("\\s", "").contains(value.replaceAll("\\s", "")) ? value : shown;
     }
 
     /** Adds the active rendered result to the in-session Clipboard Shelf. */

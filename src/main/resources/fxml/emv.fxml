@@ -13,19 +13,27 @@
     </HBox>
     <Accordion styleClass="module-accordion">
         <panes>
-            <TitledPane fx:id="emvTlvPane" text="🔬 EMV TLV Inspector">
-                <VBox spacing="12" styleClass="module-pane-content">
-                    <Label text="BER-TLV hexadecimal:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                    <TextArea fx:id="emvTlvInputArea" prefHeight="100" promptText="9F02060000000001005F2A020978" styleClass="monospace-field"/>
-                    <Button id="help_handleInspectTlv" text="Inspect EMV TLV" onAction="#handleInspectTlv" styleClass="primary-button" maxWidth="160"/>
-                    <TextArea fx:id="emvTlvResultArea" prefHeight="180" editable="false" styleClass="result-area,monospace-field"/>
-                    <Separator/>
-                    <Label text="CDOL/DDOL Builder" styleClass="form-label,ux-inline-689e8d50bc" wrapText="true" minHeight="-Infinity"/>
-                    <TextField fx:id="emvDolTemplateField" promptText="DOL template, e.g. 9F02069F1A02" styleClass="monospace-field,form-field" maxWidth="Infinity"/>
-                    <TextArea fx:id="emvDolValuesArea" prefHeight="70" promptText="One tag per line: 9F02=000000000100" styleClass="monospace-field"/>
-                    <Button id="help_handleBuildDol" text="Build DOL Data" onAction="#handleBuildDol" styleClass="secondary-button" maxWidth="150"/>
-                    <TextArea fx:id="emvDolResultArea" prefHeight="145" editable="false" wrapText="true" styleClass="result-area,monospace-field"/>
-                </VBox>
+            <TitledPane fx:id="emvTlvPane" text="🔬 EMV TLV Inspector" styleClass="page-columns">
+                <ResponsiveColumns minHeight="-Infinity">
+                    <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
+                        <Label text="BER-TLV hexadecimal:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                        <TextArea fx:id="emvTlvInputArea" prefHeight="100" promptText="9F02060000000001005F2A020978" styleClass="monospace-field"/>
+                        <Button id="help_handleInspectTlv" text="Inspect EMV TLV" onAction="#handleInspectTlv" styleClass="primary-button" maxWidth="160"/>
+                        <Separator/>
+                        <Label text="CDOL/DDOL Builder" styleClass="form-label,ux-inline-689e8d50bc" wrapText="true" minHeight="-Infinity"/>
+                        <TextField fx:id="emvDolTemplateField" promptText="DOL template, e.g. 9F02069F1A02" styleClass="monospace-field,form-field" maxWidth="Infinity"/>
+                        <TextArea fx:id="emvDolValuesArea" prefHeight="70" promptText="One tag per line: 9F02=000000000100" styleClass="monospace-field"/>
+                        <Button id="help_handleBuildDol" text="Build DOL Data" onAction="#handleBuildDol" styleClass="secondary-button" maxWidth="150"/>
+                    </VBox>
+                    <ResultCard>
+                        <output>
+                            <TextArea fx:id="emvTlvResultArea" accessibleText="Inspect EMV TLV" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                        </output>
+                        <others>
+                            <TextArea fx:id="emvDolResultArea" accessibleText="Build DOL Data" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                        </others>
+                    </ResultCard>
+                </ResponsiveColumns>
             </TitledPane>
 
             <!-- SESSION KEY DERIVATION -->
@@ -201,9 +209,9 @@
 
                         <HBox spacing="8">
                             <Button id="help_handleGenerateARPC" text="Generate ARPC" onAction="#handleGenerateARPC"
-                                    styleClass="primary-button" maxWidth="150"/>
+                                    styleClass="primary-button" maxWidth="150" minWidth="-Infinity"/>
                             <Button id="help_handleVerifyARQC" text="Verify ARQC (Sim)" onAction="#handleVerifyARQC"
-                                    styleClass="secondary-button" maxWidth="150"/>
+                                    styleClass="secondary-button" maxWidth="150" minWidth="-Infinity"/>
                         </HBox>
 
                     </VBox>
@@ -223,7 +231,7 @@
                         <HBox spacing="8" alignment="CENTER_LEFT">
                             <Label text="Scheme:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <ComboBox fx:id="smSchemeCombo" prefWidth="180" styleClass="form-field"/>
-                            <Button id="help_handleSmLoadExample" text="Load Example" onAction="#handleSmLoadExample" styleClass="secondary-button" maxWidth="140"/>
+                            <Button id="help_handleSmLoadExample" text="Load Example" onAction="#handleSmLoadExample" styleClass="secondary-button" maxWidth="140" minWidth="-Infinity"/>
                         </HBox>
 
                         <Label text="1. Card and session keys" styleClass="form-label,ux-inline-689e8d50bc" wrapText="true" minHeight="-Infinity"/>
@@ -567,7 +575,7 @@
                         <HBox spacing="8">
                             <Button id="help_handleOdaIssueTestCard" text="Issue Test Card" onAction="#handleOdaIssueTestCard"
                                     styleClass="secondary-button" minWidth="-Infinity"/>
-                            <Button id="help_handleOdaClear" text="Clear ODA" onAction="#handleOdaClear" styleClass="secondary-button" maxWidth="120"/>
+                            <Button id="help_handleOdaClear" text="Clear ODA" onAction="#handleOdaClear" styleClass="secondary-button" maxWidth="120" minWidth="-Infinity"/>
                         </HBox>
 
                         <Separator/>

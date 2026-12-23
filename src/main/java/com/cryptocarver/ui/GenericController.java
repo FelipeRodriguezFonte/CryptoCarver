@@ -98,14 +98,14 @@ public class GenericController {
     @FXML private TextField bitShiftBitsField;
 
     @FXML private TextField checkDigitInput;
-    @FXML private TextField checkDigitOutput;
+    @FXML private TextArea checkDigitOutput;
 
     @FXML private TitledPane compressedHexPane;
     @FXML private CompressedHexController compressedHexPaneController;
     @FXML private TitledPane uuidPane;
 
     @FXML private KeyCertificateWorkbenchController keyCertificateWorkbenchController;
-    @FXML private javafx.scene.layout.VBox keyCertificateWorkbench;
+    @FXML private ResponsiveColumns keyCertificateWorkbench;
 
     public KeyCertificateWorkbenchController getKeyCertificateWorkbenchController() {
         return keyCertificateWorkbenchController;

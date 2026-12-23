@@ -186,7 +186,7 @@
                             <ComboBox fx:id="keyTypeCombo" GridPane.rowIndex="0" GridPane.columnIndex="1" maxWidth="Infinity" styleClass="form-field"/>
 
                             <CheckBox styleClass="ux-inline-ab4da656fa" fx:id="forceOddParityCheck" text="Force Odd Parity (DES/3DES)"
-                                      selected="true" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+                                      selected="true" GridPane.rowIndex="0" GridPane.columnIndex="2" wrapText="true" minHeight="-Infinity"/>
                         </GridPane>
 
                         <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
@@ -198,7 +198,7 @@
 
                         <VBox fx:id="generatedKeySummaryCard" visible="false" managed="false" spacing="8" styleClass="summary-card,info-card,ux-inline-3733110c09">
                             <HBox alignment="CENTER_LEFT" spacing="10">
-                                <Label styleClass="ux-inline-ad77a4257f" text="Generated Key Summary"/>
+                                <Label styleClass="ux-inline-ad77a4257f" text="Generated Key Summary" minWidth="-Infinity"/>
                                 <Label styleClass="ux-inline-d7b7368de8" fx:id="summarySavedStatusLabel" text=""/>
                             </HBox>
                             <GridPane hgap="12" vgap="6">
@@ -223,7 +223,7 @@
                                 <Label fx:id="summaryParityLabel" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
 
                                 <Label text="Origin:" GridPane.rowIndex="5" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                <Label fx:id="summaryOriginLabel" text="Generated locally" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                                <Label fx:id="summaryOriginLabel" text="Generated locally" GridPane.rowIndex="5" GridPane.columnIndex="1" wrapText="true" minHeight="-Infinity"/>
                             </GridPane>
 
                             <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
@@ -286,10 +286,10 @@
             <TitledPane text="🗄 KeyStore Inspector" styleClass="page-columns">
                 <ResponsiveColumns minHeight="-Infinity">
                     <VBox minWidth="0" styleClass="module-pane-content" spacing="5">
-                        <Label styleClass="ux-inline-39414733db" text="Lists metadata only; it never exports private or secret keys."/>
+                        <Label styleClass="ux-inline-39414733db" text="Lists metadata only; it never exports private or secret keys." wrapText="true" minHeight="-Infinity"/>
                         <HBox spacing="5">
                             <ComboBox fx:id="keyStoreProfileCombo" promptText="Saved profile" HBox.hgrow="ALWAYS"/>
-                            <Button id="help_handleLoadKeyStoreProfile" text="Load" onAction="#handleLoadKeyStoreProfile" styleClass="secondary-button"/>
+                            <Button id="help_handleLoadKeyStoreProfile" text="Load" onAction="#handleLoadKeyStoreProfile" styleClass="secondary-button" minWidth="-Infinity"/>
                         </HBox>
                         <HBox spacing="6">
                             <ComboBox fx:id="keyStoreTypeCombo" prefWidth="110"/>
@@ -298,11 +298,11 @@
                         <CheckBox styleClass="ux-inline-db352fe452" fx:id="keyStoreUnsafeExtractCheck" text="Unsafe extraction: show exportable private/secret keys in clear (laboratory only)" wrapText="true"/>
                         <HBox spacing="5">
                             <TextField styleClass="ux-inline-ba9ea6419e" fx:id="keyStorePathField" promptText="PKCS#12, JKS or JCEKS file path" HBox.hgrow="ALWAYS"/>
-                            <Button id="help_handleChooseKeyStore" text="Browse…" onAction="#handleChooseKeyStore" styleClass="secondary-button"/>
+                            <Button id="help_handleChooseKeyStore" text="Browse…" onAction="#handleChooseKeyStore" styleClass="secondary-button" minWidth="-Infinity"/>
                         </HBox>
                         <HBox spacing="5">
                             <TextField fx:id="keyStoreProfileNameField" promptText="Profile name (path/type only; no password)" HBox.hgrow="ALWAYS"/>
-                            <Button id="help_handleSaveKeyStoreProfile" text="Save Profile" onAction="#handleSaveKeyStoreProfile" styleClass="secondary-button"/>
+                            <Button id="help_handleSaveKeyStoreProfile" text="Save Profile" onAction="#handleSaveKeyStoreProfile" styleClass="secondary-button" minWidth="-Infinity"/>
                         </HBox>
                         <Button id="help_handleInspectKeyStore" text="Inspect KeyStore" onAction="#handleInspectKeyStore" styleClass="primary-button" maxWidth="160"/>
                     </VBox>
@@ -315,86 +315,93 @@
             </TitledPane>
 
             <!-- PKCS#11 TOKEN (laboratory integration) -->
-            <TitledPane fx:id="pkcs11TokenPane" text="🔐 PKCS#11 Token">
-                <VBox styleClass="module-pane-content" spacing="5">
-                    <Label styleClass="ux-inline-39414733db" text="Connect a real laboratory token through the JVM SunPKCS11 provider. The PIN is used only for this session and is never saved." wrapText="true" minHeight="-Infinity"/>
-                    <HBox spacing="6">
-                        <TextField fx:id="pkcs11NameField" promptText="Token profile name" prefWidth="180"/>
-                        <TextField fx:id="pkcs11SlotField" promptText="Slot index" prefWidth="90"/>
-                        <PasswordField fx:id="pkcs11PinField" promptText="User PIN (not stored)" HBox.hgrow="ALWAYS"/>
-                    </HBox>
-                    <HBox spacing="5">
-                        <TextField styleClass="ux-inline-ba9ea6419e" fx:id="pkcs11LibraryField" promptText="Native PKCS#11 library (.dylib, .so or .dll)" HBox.hgrow="ALWAYS"/>
-                        <Button id="help_handleChoosePkcs11Library" text="Browse…" onAction="#handleChoosePkcs11Library" styleClass="secondary-button"/>
-                    </HBox>
-                    <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
-                        <ComboBox fx:id="pkcs11ProfileCombo" promptText="Saved Profiles" prefWidth="200"/>
-                        <Button id="help_handleSavePkcs11Profile" text="Save Profile" onAction="#handleSavePkcs11Profile" styleClass="secondary-button"/>
-                        <Button id="help_handleDeletePkcs11Profile" text="Delete" onAction="#handleDeletePkcs11Profile" styleClass="danger-button"/>
-                    </FlowPane>
-                    <HBox spacing="6">
-                        <Button id="help_handleConnectPkcs11" text="Connect &amp; Inspect" onAction="#handleConnectPkcs11" styleClass="primary-button"/>
-                        <Button id="help_handleDisconnectPkcs11" text="Disconnect" onAction="#handleDisconnectPkcs11" styleClass="secondary-button"/>
-                    </HBox>
-                    <TextArea styleClass="ux-inline-e258d05449" fx:id="pkcs11ReportArea" prefHeight="190" editable="false" wrapText="true"
-                              promptText="Token provider and public object metadata will appear here; keys are never exported."/>
-                    <Separator/>
-                    <Label styleClass="ux-inline-0ed0fa4650" text="Token signature test (hex data)"/>
-                    <Label styleClass="ux-inline-39414733db" text="Uses the selected private-key object inside the token. It does not read or export the private key." wrapText="true" minHeight="-Infinity"/>
-                    <HBox spacing="6">
-                        <ComboBox fx:id="pkcs11SigningKeyCombo" promptText="Private key alias" HBox.hgrow="ALWAYS"/>
-                        <ComboBox fx:id="pkcs11SignatureAlgorithmCombo" prefWidth="175"/>
-                    </HBox>
-                    <TextArea styleClass="ux-inline-e258d05449" fx:id="pkcs11DataArea" prefHeight="55" promptText="Data to sign (hexadecimal)" wrapText="true"/>
-                    <HBox spacing="6">
-                        <Button id="help_handlePkcs11Sign" text="Sign Data" onAction="#handlePkcs11Sign" styleClass="secondary-button"/>
-                        <Button id="help_handlePkcs11Verify" text="Verify Signature" onAction="#handlePkcs11Verify" styleClass="secondary-button"/>
-                    </HBox>
-                    <TextArea styleClass="ux-inline-e258d05449" fx:id="pkcs11SignatureArea" prefHeight="55" promptText="Signature (hexadecimal)" wrapText="true"/>
-                    <Separator/>
-                    <Label styleClass="ux-inline-0ed0fa4650" text="Public certificate chain"/>
-                    <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
-                        <ComboBox fx:id="pkcs11CertificateAliasCombo" promptText="Certificate alias" HBox.hgrow="ALWAYS"/>
-                        <Button id="help_handleShowPkcs11Certificate" text="Show PEM Chain" onAction="#handleShowPkcs11Certificate" styleClass="secondary-button"/>
-                        <Button id="help_handleUpdatePkcs11CertificateChain" text="Update Chain" onAction="#handleUpdatePkcs11CertificateChain" styleClass="secondary-button"/>
-                    </FlowPane>
-                    <TextArea styleClass="ux-inline-e258d05449" fx:id="pkcs11CertificateArea" prefHeight="90" editable="true" promptText="Paste PEM chain here to update, or use Show PEM Chain to view." wrapText="true"/>
-                    <Separator/>
-                    <Label styleClass="ux-inline-0ed0fa4650" text="JWT / JWS using token key"/>
-                    <Label styleClass="ux-inline-39414733db" text="Creates a compact JWS with the same selected token private-key alias. Claims must be a JSON object." wrapText="true" minHeight="-Infinity"/>
-                    <ComboBox fx:id="pkcs11JwtAlgorithmCombo" prefWidth="150"/>
-                    <TextArea styleClass="ux-inline-e258d05449" fx:id="pkcs11JwtPayloadArea" prefHeight="65" promptText='JWT claims JSON, e.g. {&quot;sub&quot;:&quot;lab&quot;}' wrapText="true"/>
-                    <Button id="help_handleGeneratePkcs11Jwt" text="Create Signed JWT" onAction="#handleGeneratePkcs11Jwt" styleClass="secondary-button"/>
-                    <TextArea styleClass="ux-inline-e258d05449" fx:id="pkcs11JwtOutputArea" prefHeight="75" editable="false" promptText="Compact JWS will appear here" wrapText="true"/>
-                    <Separator/>
-                    <Label styleClass="ux-inline-0ed0fa4650" text="CMS / PKCS#7 SignedData"/>
-                    <Label styleClass="ux-inline-39414733db" text="Creates CMS with the selected token private-key and its public X.509 certificate. Output is Base64." wrapText="true" minHeight="-Infinity"/>
-                    <TextArea styleClass="ux-inline-e258d05449" fx:id="pkcs11CmsDataArea" prefHeight="55" promptText="Content to sign (hexadecimal)" wrapText="true"/>
-                    <CheckBox styleClass="ux-inline-ab4da656fa" fx:id="pkcs11CmsDetachedCheck" text="Detached CMS (do not embed content)"/>
-                    <Button id="help_handleGeneratePkcs11Cms" text="Create CMS SignedData" onAction="#handleGeneratePkcs11Cms" styleClass="secondary-button"/>
-                    <TextArea styleClass="ux-inline-e258d05449" fx:id="pkcs11CmsOutputArea" prefHeight="75" editable="false" promptText="Base64 CMS/PKCS#7 will appear here" wrapText="true"/>
-                    <Separator/>
-                    <Label styleClass="ux-inline-0ed0fa4650" text="Wrap / Unwrap key objects (native token operation)"/>
-                    <Label styleClass="ux-inline-39414733db" text="Wraps a token key object under another token key's public part without ever exposing raw key bytes to the JVM. Only tokens whose CKA_EXTRACTABLE attribute is true for the target key allow this — a rejection here is the token correctly enforcing that boundary, not an error." wrapText="true" minHeight="-Infinity"/>
-                    <HBox spacing="6">
-                        <ComboBox fx:id="pkcs11WrappingKeyCombo" promptText="Wrapping key alias (public part)" HBox.hgrow="ALWAYS"/>
-                        <ComboBox fx:id="pkcs11WrapKeyCombo" promptText="Key to wrap alias" HBox.hgrow="ALWAYS"/>
-                        <ComboBox fx:id="pkcs11WrapTransformationCombo" prefWidth="230"/>
-                    </HBox>
-                    <Button id="help_handlePkcs11Wrap" text="Wrap Key" onAction="#handlePkcs11Wrap" styleClass="secondary-button"/>
-                    <TextArea styleClass="ux-inline-e258d05449" fx:id="pkcs11WrapResultArea" prefHeight="65" editable="false" promptText="Wrapped key (hexadecimal) will appear here" wrapText="true"/>
-                    <HBox spacing="6">
-                        <ComboBox fx:id="pkcs11UnwrappingKeyCombo" promptText="Unwrapping key alias (private part)" HBox.hgrow="ALWAYS"/>
-                        <ComboBox fx:id="pkcs11UnwrapTransformationCombo" prefWidth="230"/>
-                    </HBox>
-                    <TextArea styleClass="ux-inline-e258d05449" fx:id="pkcs11UnwrapDataArea" prefHeight="55" promptText="Wrapped key (hexadecimal)" wrapText="true"/>
-                    <HBox spacing="6">
-                        <TextField fx:id="pkcs11UnwrapAlgorithmField" promptText="Recovered key algorithm, e.g. AES" prefWidth="220"/>
-                        <ComboBox fx:id="pkcs11UnwrapTypeCombo" prefWidth="150"/>
-                    </HBox>
-                    <Button id="help_handlePkcs11Unwrap" text="Unwrap Key" onAction="#handlePkcs11Unwrap" styleClass="secondary-button"/>
-                    <TextArea styleClass="ux-inline-e258d05449" fx:id="pkcs11UnwrapResultArea" prefHeight="65" editable="false" promptText="Unwrap result summary will appear here (key material itself is never displayed)" wrapText="true"/>
-                </VBox>
+            <TitledPane fx:id="pkcs11TokenPane" text="🔐 PKCS#11 Token" styleClass="page-columns">
+                <ResponsiveColumns minHeight="-Infinity">
+                    <VBox minWidth="0" styleClass="module-pane-content" spacing="5">
+                        <Label styleClass="ux-inline-39414733db" text="Connect a real laboratory token through the JVM SunPKCS11 provider. The PIN is used only for this session and is never saved." wrapText="true" minHeight="-Infinity"/>
+                        <HBox spacing="6">
+                            <TextField fx:id="pkcs11NameField" promptText="Token profile name" prefWidth="180"/>
+                            <TextField fx:id="pkcs11SlotField" promptText="Slot index" prefWidth="90"/>
+                            <PasswordField fx:id="pkcs11PinField" promptText="User PIN (not stored)" HBox.hgrow="ALWAYS"/>
+                        </HBox>
+                        <HBox spacing="5">
+                            <TextField styleClass="ux-inline-ba9ea6419e" fx:id="pkcs11LibraryField" promptText="Native PKCS#11 library (.dylib, .so or .dll)" HBox.hgrow="ALWAYS"/>
+                            <Button id="help_handleChoosePkcs11Library" text="Browse…" onAction="#handleChoosePkcs11Library" styleClass="secondary-button" minWidth="-Infinity"/>
+                        </HBox>
+                        <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
+                            <ComboBox fx:id="pkcs11ProfileCombo" promptText="Saved Profiles" prefWidth="200"/>
+                            <Button id="help_handleSavePkcs11Profile" text="Save Profile" onAction="#handleSavePkcs11Profile" styleClass="secondary-button"/>
+                            <Button id="help_handleDeletePkcs11Profile" text="Delete" onAction="#handleDeletePkcs11Profile" styleClass="danger-button"/>
+                        </FlowPane>
+                        <HBox spacing="6">
+                            <Button id="help_handleConnectPkcs11" text="Connect &amp; Inspect" onAction="#handleConnectPkcs11" styleClass="primary-button" minWidth="-Infinity"/>
+                            <Button id="help_handleDisconnectPkcs11" text="Disconnect" onAction="#handleDisconnectPkcs11" styleClass="secondary-button" minWidth="-Infinity"/>
+                        </HBox>
+                        <Separator/>
+                        <Label styleClass="ux-inline-0ed0fa4650" text="Token signature test (hex data)" wrapText="true" minHeight="-Infinity"/>
+                        <Label styleClass="ux-inline-39414733db" text="Uses the selected private-key object inside the token. It does not read or export the private key." wrapText="true" minHeight="-Infinity"/>
+                        <HBox spacing="6">
+                            <ComboBox fx:id="pkcs11SigningKeyCombo" promptText="Private key alias" HBox.hgrow="ALWAYS"/>
+                            <ComboBox fx:id="pkcs11SignatureAlgorithmCombo" prefWidth="175"/>
+                        </HBox>
+                        <TextArea styleClass="ux-inline-e258d05449" fx:id="pkcs11DataArea" prefHeight="55" promptText="Data to sign (hexadecimal)" wrapText="true"/>
+                        <HBox spacing="6">
+                            <Button id="help_handlePkcs11Sign" text="Sign Data" onAction="#handlePkcs11Sign" styleClass="secondary-button" minWidth="-Infinity"/>
+                            <Button id="help_handlePkcs11Verify" text="Verify Signature" onAction="#handlePkcs11Verify" styleClass="secondary-button" minWidth="-Infinity"/>
+                        </HBox>
+                        <TextArea styleClass="ux-inline-e258d05449" fx:id="pkcs11SignatureArea" prefHeight="55" promptText="Signature (hexadecimal)" wrapText="true"/>
+                        <Separator/>
+                        <Label styleClass="ux-inline-0ed0fa4650" text="Public certificate chain" wrapText="true" minHeight="-Infinity"/>
+                        <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
+                            <ComboBox fx:id="pkcs11CertificateAliasCombo" promptText="Certificate alias" HBox.hgrow="ALWAYS"/>
+                            <Button id="help_handleShowPkcs11Certificate" text="Show PEM Chain" onAction="#handleShowPkcs11Certificate" styleClass="secondary-button"/>
+                            <Button id="help_handleUpdatePkcs11CertificateChain" text="Update Chain" onAction="#handleUpdatePkcs11CertificateChain" styleClass="secondary-button"/>
+                        </FlowPane>
+                        <TextArea styleClass="ux-inline-e258d05449" fx:id="pkcs11CertificateArea" prefHeight="90" editable="true" promptText="Paste PEM chain here to update, or use Show PEM Chain to view." wrapText="true"/>
+                        <Separator/>
+                        <Label styleClass="ux-inline-0ed0fa4650" text="JWT / JWS using token key" wrapText="true" minHeight="-Infinity"/>
+                        <Label styleClass="ux-inline-39414733db" text="Creates a compact JWS with the same selected token private-key alias. Claims must be a JSON object." wrapText="true" minHeight="-Infinity"/>
+                        <ComboBox fx:id="pkcs11JwtAlgorithmCombo" prefWidth="150"/>
+                        <TextArea styleClass="ux-inline-e258d05449" fx:id="pkcs11JwtPayloadArea" prefHeight="65" promptText='JWT claims JSON, e.g. {&quot;sub&quot;:&quot;lab&quot;}' wrapText="true"/>
+                        <Button id="help_handleGeneratePkcs11Jwt" text="Create Signed JWT" onAction="#handleGeneratePkcs11Jwt" styleClass="secondary-button"/>
+                        <Separator/>
+                        <Label styleClass="ux-inline-0ed0fa4650" text="CMS / PKCS#7 SignedData" wrapText="true" minHeight="-Infinity"/>
+                        <Label styleClass="ux-inline-39414733db" text="Creates CMS with the selected token private-key and its public X.509 certificate. Output is Base64." wrapText="true" minHeight="-Infinity"/>
+                        <TextArea styleClass="ux-inline-e258d05449" fx:id="pkcs11CmsDataArea" prefHeight="55" promptText="Content to sign (hexadecimal)" wrapText="true"/>
+                        <CheckBox styleClass="ux-inline-ab4da656fa" fx:id="pkcs11CmsDetachedCheck" text="Detached CMS (do not embed content)" wrapText="true" minHeight="-Infinity"/>
+                        <Button id="help_handleGeneratePkcs11Cms" text="Create CMS SignedData" onAction="#handleGeneratePkcs11Cms" styleClass="secondary-button"/>
+                        <Separator/>
+                        <Label styleClass="ux-inline-0ed0fa4650" text="Wrap / Unwrap key objects (native token operation)" wrapText="true" minHeight="-Infinity"/>
+                        <Label styleClass="ux-inline-39414733db" text="Wraps a token key object under another token key's public part without ever exposing raw key bytes to the JVM. Only tokens whose CKA_EXTRACTABLE attribute is true for the target key allow this — a rejection here is the token correctly enforcing that boundary, not an error." wrapText="true" minHeight="-Infinity"/>
+                        <FlowPane hgap="8" vgap="8" prefWrapLength="360" alignment="CENTER_LEFT">
+                            <ComboBox fx:id="pkcs11WrappingKeyCombo" prefWidth="320" promptText="Wrapping key alias (public part)"/>
+                            <ComboBox fx:id="pkcs11WrapKeyCombo" prefWidth="230" promptText="Key to wrap alias"/>
+                            <ComboBox fx:id="pkcs11WrapTransformationCombo" prefWidth="230"/>
+                        </FlowPane>
+                        <Button id="help_handlePkcs11Wrap" text="Wrap Key" onAction="#handlePkcs11Wrap" styleClass="secondary-button"/>
+                        <FlowPane hgap="8" vgap="8" prefWrapLength="360" alignment="CENTER_LEFT">
+                            <ComboBox fx:id="pkcs11UnwrappingKeyCombo" prefWidth="330" promptText="Unwrapping key alias (private part)"/>
+                            <ComboBox fx:id="pkcs11UnwrapTransformationCombo" prefWidth="230"/>
+                        </FlowPane>
+                        <TextArea styleClass="ux-inline-e258d05449" fx:id="pkcs11UnwrapDataArea" prefHeight="55" promptText="Wrapped key (hexadecimal)" wrapText="true"/>
+                        <HBox spacing="6">
+                            <TextField fx:id="pkcs11UnwrapAlgorithmField" promptText="Recovered key algorithm, e.g. AES" prefWidth="220"/>
+                            <ComboBox fx:id="pkcs11UnwrapTypeCombo" prefWidth="150"/>
+                        </HBox>
+                        <Button id="help_handlePkcs11Unwrap" text="Unwrap Key" onAction="#handlePkcs11Unwrap" styleClass="secondary-button"/>
+                    </VBox>
+                    <ResultCard>
+                        <output>
+                            <TextArea fx:id="pkcs11ReportArea" accessibleText="Connect &amp; Inspect" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                        </output>
+                        <others>
+                            <TextArea fx:id="pkcs11JwtOutputArea" accessibleText="Create Signed JWT" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                            <TextArea fx:id="pkcs11CmsOutputArea" accessibleText="Create CMS SignedData" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                            <TextArea fx:id="pkcs11WrapResultArea" accessibleText="Wrap Key" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                            <TextArea fx:id="pkcs11UnwrapResultArea" accessibleText="Unwrap Key" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                        </others>
+                    </ResultCard>
+                </ResponsiveColumns>
             </TitledPane>
 
             <!-- KEY PAIR COMPARISON -->
@@ -425,10 +432,10 @@
                                               promptText="Enter key to split..."/>
 
                                     <HBox spacing="8" alignment="CENTER_LEFT">
-                                        <Label text="Parts:"/>
+                                        <Label text="Parts:" minWidth="-Infinity"/>
                                         <ComboBox fx:id="numComponentsCombo" prefWidth="80"/>
                                         <Button id="help_handleSplitKey" text="Split Key" onAction="#handleSplitKey"
-                                                styleClass="primary-button"/>
+                                                styleClass="primary-button" minWidth="-Infinity"/>
                                     </HBox>
                                 </VBox>
                             </Tab>
@@ -441,23 +448,23 @@
                                             <ColumnConstraints hgrow="ALWAYS"/>
                                         </columnConstraints>
 
-                                        <Label text="Component 1:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                        <Label text="Component 1:" GridPane.rowIndex="0" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
                                         <TextField styleClass="ux-inline-ea21460dc9" fx:id="component1Field" promptText="Required"
                                                   GridPane.rowIndex="0" GridPane.columnIndex="1"/>
 
-                                        <Label text="Component 2:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                        <Label text="Component 2:" GridPane.rowIndex="1" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
                                         <TextField styleClass="ux-inline-ea21460dc9" fx:id="component2Field" promptText="Required"
                                                   GridPane.rowIndex="1" GridPane.columnIndex="1"/>
 
-                                        <Label text="Component 3:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                                        <Label text="Component 3:" GridPane.rowIndex="2" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
                                         <TextField styleClass="ux-inline-ea21460dc9" fx:id="component3Field" promptText="Optional"
                                                   GridPane.rowIndex="2" GridPane.columnIndex="1"/>
 
-                                        <Label text="Component 4:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                                        <Label text="Component 4:" GridPane.rowIndex="3" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
                                         <TextField styleClass="ux-inline-ea21460dc9" fx:id="component4Field" promptText="Optional"
                                                   GridPane.rowIndex="3" GridPane.columnIndex="1"/>
 
-                                        <Label text="Component 5:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                                        <Label text="Component 5:" GridPane.rowIndex="4" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
                                         <TextField styleClass="ux-inline-ea21460dc9" fx:id="component5Field" promptText="Optional"
                                                   GridPane.rowIndex="4" GridPane.columnIndex="1"/>
                                     </GridPane>
@@ -489,7 +496,7 @@
                                 <ColumnConstraints hgrow="ALWAYS"/>
                             </columnConstraints>
 
-                            <Label styleClass="ux-inline-ba9ea6419e" text="Algorithm:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <Label styleClass="ux-inline-ba9ea6419e" text="Algorithm:" GridPane.rowIndex="0" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
                             <ComboBox styleClass="ux-inline-ba9ea6419e" fx:id="kdfAlgorithmCombo" GridPane.rowIndex="0" GridPane.columnIndex="1"
                                      GridPane.columnSpan="3" prefWidth="180"/>
 
@@ -497,19 +504,19 @@
                             <ComboBox styleClass="ux-inline-ba9ea6419e" fx:id="kdfInputFormatCombo" GridPane.rowIndex="1" GridPane.columnIndex="1"
                                      prefWidth="90"/>
 
-                            <Label styleClass="ux-inline-ba9ea6419e" fx:id="kdfIterationsLabel" text="Iterations:" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+                            <Label styleClass="ux-inline-ba9ea6419e" fx:id="kdfIterationsLabel" text="Iterations:" GridPane.rowIndex="1" GridPane.columnIndex="2" wrapText="true" minHeight="-Infinity"/>
                             <TextField styleClass="ux-inline-ba9ea6419e" fx:id="kdfIterationsField" text="10000" GridPane.rowIndex="1" GridPane.columnIndex="3"
                                       prefWidth="60"/>
 
-                            <Label styleClass="ux-inline-ba9ea6419e" text="Output:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                            <Label styleClass="ux-inline-ba9ea6419e" text="Output:" GridPane.rowIndex="2" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
                             <HBox spacing="3" GridPane.rowIndex="2" GridPane.columnIndex="1">
                                 <TextField styleClass="ux-inline-ba9ea6419e" fx:id="kdfOutputLengthField" text="32" prefWidth="50"/>
-                                <Label styleClass="ux-inline-ab4da656fa" text="bytes"/>
+                                <Label styleClass="ux-inline-ab4da656fa" text="bytes" minWidth="-Infinity"/>
                             </HBox>
                         </GridPane>
 
                         <Label fx:id="kdfInputHelpLabel" text="Input key material — encoded using Input key material format above."
-                               styleClass="helper-text"/>
+                               styleClass="helper-text" wrapText="true" minHeight="-Infinity"/>
                         <VBox spacing="2">
                             <TextField styleClass="ux-inline-ea21460dc9" fx:id="kdfInputField" promptText="Input key material (UTF-8)..."
                                        accessibleText="Input key material. Its encoding is selected in Input key material format above."/>
@@ -519,9 +526,9 @@
                         <HBox spacing="4">
                             <VBox fx:id="kdfSaltBox" spacing="2" HBox.hgrow="ALWAYS">
                                 <HBox spacing="3" alignment="CENTER_LEFT">
-                                    <Label styleClass="ux-inline-ab4da656fa" text="Salt:"/>
+                                    <Label styleClass="ux-inline-ab4da656fa" text="Salt:" minWidth="-Infinity"/>
                                     <ComboBox styleClass="ux-inline-ab4da656fa" fx:id="kdfSaltFormatCombo" prefWidth="70"/>
-                                    <Button id="help_handleGenerateKdfSalt" text="Generate" onAction="#handleGenerateKdfSalt" styleClass="secondary-button,compact-button"/>
+                                    <Button id="help_handleGenerateKdfSalt" text="Generate" onAction="#handleGenerateKdfSalt" styleClass="secondary-button,compact-button" minWidth="-Infinity"/>
                                 </HBox>
                                 <TextField styleClass="ux-inline-ab4da656fa" fx:id="kdfSaltField" promptText="Optional"/>
                                 <Label fx:id="kdfSaltBadgeLabel" styleClass="material-field-badge" managed="true" visible="true"/>
@@ -529,7 +536,7 @@
 
                             <VBox fx:id="kdfInfoBox" spacing="2" HBox.hgrow="ALWAYS">
                                 <HBox spacing="3" alignment="CENTER_LEFT">
-                                    <Label styleClass="ux-inline-ab4da656fa" text="Info:"/>
+                                    <Label styleClass="ux-inline-ab4da656fa" text="Info:" minWidth="-Infinity"/>
                                     <ComboBox styleClass="ux-inline-ab4da656fa" fx:id="kdfInfoFormatCombo" prefWidth="90"/>
                                 </HBox>
                                 <TextField styleClass="ux-inline-ab4da656fa" fx:id="kdfInfoField" promptText="HKDF only"/>
@@ -556,7 +563,7 @@
                 <ResponsiveColumns minHeight="-Infinity">
                     <VBox minWidth="0" styleClass="module-pane-content" spacing="5">
                         <HBox spacing="8" alignment="CENTER_LEFT">
-                            <Label styleClass="ux-inline-ba9ea6419e" text="Mode:"/>
+                            <Label styleClass="ux-inline-ba9ea6419e" text="Mode:" minWidth="-Infinity"/>
                             <ComboBox styleClass="ux-inline-ba9ea6419e" fx:id="keyWrapModeCombo" prefWidth="210"/>
                             <CheckBox styleClass="ux-inline-ba9ea6419e" fx:id="keyWrapUnwrapCheck" text="Unwrap"/>
                         </HBox>
@@ -579,10 +586,10 @@
                         <Tab text="Export (Wrap)">
                             <ResponsiveColumns minHeight="-Infinity">
                                 <VBox minWidth="0" styleClass="module-pane-content" spacing="6">
-                                    <Label styleClass="ux-inline-ba9ea6419e" text="KBPK:"/>
+                                    <Label styleClass="ux-inline-ba9ea6419e" text="KBPK:" wrapText="true" minHeight="-Infinity"/>
                                     <TextField styleClass="ux-inline-ea21460dc9" fx:id="tr31KbpkExportField" promptText="Key Block Protection Key (hex)"/>
 
-                                    <Label styleClass="ux-inline-ba9ea6419e" text="Key to Wrap:"/>
+                                    <Label styleClass="ux-inline-ba9ea6419e" text="Key to Wrap:" wrapText="true" minHeight="-Infinity"/>
                                     <TextField styleClass="ux-inline-ea21460dc9" fx:id="tr31KeyToWrapField" promptText="Key in hex"/>
 
                                     <GridPane hgap="8" vgap="4">
@@ -591,35 +598,35 @@
                                             <ColumnConstraints hgrow="ALWAYS"/>
                                         </columnConstraints>
 
-                                        <Label styleClass="ux-inline-ba9ea6419e" text="Version:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                        <Label styleClass="ux-inline-ba9ea6419e" text="Version:" GridPane.rowIndex="0" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
                                         <ComboBox styleClass="ux-inline-ba9ea6419e" fx:id="tr31VersionCombo" GridPane.rowIndex="0" GridPane.columnIndex="1"
                                                  prefWidth="280"/>
 
-                                        <Label styleClass="ux-inline-ba9ea6419e" text="Usage:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                        <Label styleClass="ux-inline-ba9ea6419e" text="Usage:" GridPane.rowIndex="1" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
                                         <ComboBox styleClass="ux-inline-ba9ea6419e" fx:id="tr31UsageCombo" GridPane.rowIndex="1" GridPane.columnIndex="1"
                                                  prefWidth="280"/>
 
-                                        <Label styleClass="ux-inline-ba9ea6419e" text="Algorithm:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                                        <Label styleClass="ux-inline-ba9ea6419e" text="Algorithm:" GridPane.rowIndex="2" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
                                         <ComboBox styleClass="ux-inline-ba9ea6419e" fx:id="tr31AlgorithmCombo" GridPane.rowIndex="2" GridPane.columnIndex="1"
                                                  prefWidth="280"/>
 
-                                        <Label styleClass="ux-inline-ba9ea6419e" text="Mode:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                                        <Label styleClass="ux-inline-ba9ea6419e" text="Mode:" GridPane.rowIndex="3" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
                                         <ComboBox styleClass="ux-inline-ba9ea6419e" fx:id="tr31ModeCombo" GridPane.rowIndex="3" GridPane.columnIndex="1"
                                                  prefWidth="280"/>
 
-                                        <Label styleClass="ux-inline-ba9ea6419e" text="Exportability:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                                        <Label styleClass="ux-inline-ba9ea6419e" text="Exportability:" GridPane.rowIndex="4" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
                                         <ComboBox styleClass="ux-inline-ba9ea6419e" fx:id="tr31ExportabilityCombo" GridPane.rowIndex="4" GridPane.columnIndex="1"
                                                  prefWidth="280"/>
                                     </GridPane>
-                                    <Label styleClass="ux-inline-ba9ea6419e" text="Optional blocks (compact, optional):"/>
+                                    <Label styleClass="ux-inline-ba9ea6419e" text="Optional blocks (compact, optional):" wrapText="true" minHeight="-Infinity"/>
                                     <ComboBox styleClass="ux-inline-ba9ea6419e" fx:id="tr31OptionalBlockCombo" prefWidth="240"/>
                                     <TextField styleClass="ux-inline-ea21460dc9" fx:id="tr31OptionalBlocksField"/>
 
                                     <Button id="help_handleTR31Export" text="Wrap Key (Export)" onAction="#handleTR31Export"
                                             styleClass="primary-button" maxWidth="180"/>
                                     <HBox spacing="6">
-                                        <Button id="help_handleTR31Clear" text="Clear" onAction="#handleTR31Clear" styleClass="secondary-button"/>
-                                        <Button id="help_handleTR31Reset" text="Reset Defaults" onAction="#handleTR31Reset" styleClass="secondary-button"/>
+                                        <Button id="help_handleTR31Clear" text="Clear" onAction="#handleTR31Clear" styleClass="secondary-button" minWidth="-Infinity"/>
+                                        <Button id="help_handleTR31Reset" text="Reset Defaults" onAction="#handleTR31Reset" styleClass="secondary-button" minWidth="-Infinity"/>
                                     </HBox>
 
                                 </VBox>
@@ -634,24 +641,24 @@
                         <Tab text="Import (Unwrap)">
                             <ResponsiveColumns minHeight="-Infinity">
                                 <VBox minWidth="0" styleClass="module-pane-content" spacing="6">
-                                    <Label styleClass="ux-inline-ba9ea6419e" text="KBPK:"/>
+                                    <Label styleClass="ux-inline-ba9ea6419e" text="KBPK:" wrapText="true" minHeight="-Infinity"/>
                                     <TextField styleClass="ux-inline-ea21460dc9" fx:id="tr31KbpkImportField" promptText="Key Block Protection Key (hex)"/>
 
-                                    <Label styleClass="ux-inline-ba9ea6419e" text="TR-31 Key Block:"/>
+                                    <Label styleClass="ux-inline-ba9ea6419e" text="TR-31 Key Block:" wrapText="true" minHeight="-Infinity"/>
                                     <TextArea styleClass="ux-inline-ea21460dc9" fx:id="tr31KeyBlockField" prefHeight="60" wrapText="true"
                                               promptText="Paste TR-31 key block here..."/>
 
                                     <HBox spacing="4" alignment="CENTER_LEFT">
-                                        <Label styleClass="ux-inline-ba9ea6419e" text="Expected Length:"/>
+                                        <Label styleClass="ux-inline-ba9ea6419e" text="Expected Length:" minWidth="-Infinity"/>
                                         <TextField styleClass="ux-inline-ba9ea6419e" fx:id="tr31KeyLengthField" promptText="bytes (optional)"
                                                   prefWidth="120"/>
                                     </HBox>
 
                                     <HBox spacing="6">
                                         <Button id="help_handleTR31Import" text="Unwrap Key" onAction="#handleTR31Import"
-                                                styleClass="primary-button" HBox.hgrow="ALWAYS"/>
+                                                styleClass="primary-button" HBox.hgrow="ALWAYS" minWidth="-Infinity"/>
                                         <Button id="help_handleTR31ParseHeader" text="Parse Header" onAction="#handleTR31ParseHeader"
-                                                styleClass="secondary-button" HBox.hgrow="ALWAYS"/>
+                                                styleClass="secondary-button" HBox.hgrow="ALWAYS" minWidth="-Infinity"/>
                                     </HBox>
 
                                 </VBox>
@@ -702,7 +709,7 @@
                                        GridPane.rowIndex="5" GridPane.columnIndex="1" styleClass="monospace-field,form-field"/>
                         </GridPane>
 
-                        <CheckBox fx:id="thalesComponentCheck" text="This is a key component, not a whole key"/>
+                        <CheckBox fx:id="thalesComponentCheck" text="This is a key component, not a whole key" wrapText="true" minHeight="-Infinity"/>
 
                         <FlowPane hgap="10.0" vgap="8.0" alignment="CENTER_LEFT" styleClass="responsive-action-bar">
                             <Button id="help_handleThalesEncrypt" text="Encrypt Under LMK" onAction="#handleThalesEncrypt" styleClass="primary-button"/>
@@ -733,11 +740,11 @@
                                    maxWidth="Infinity" styleClass="monospace-field,form-field"/>
                         <HBox spacing="8">
                             <Button id="help_handleKeyBlockInspect" text="Inspect Key Block" onAction="#handleKeyBlockInspect"
-                                    styleClass="primary-button"/>
+                                    styleClass="primary-button" minWidth="-Infinity"/>
                             <Button id="help_handleKeyBlockUnwrap" text="Unwrap Key Block" onAction="#handleKeyBlockUnwrap"
-                                    styleClass="secondary-button"/>
+                                    styleClass="secondary-button" minWidth="-Infinity"/>
                             <Button id="help_handleKeyBlockExample" text="Load Manual Example" onAction="#handleKeyBlockExample"
-                                    styleClass="secondary-button"/>
+                                    styleClass="secondary-button" minWidth="-Infinity"/>
                         </HBox>
                     </VBox>
                     <ResultCard>
@@ -792,9 +799,9 @@
                                   promptText="1PUNE000,B17A04DC...,4FFC0BC8BCC1980E" styleClass="monospace-field"/>
                         <HBox spacing="8">
                             <Button id="help_handleAtallaGenerate" text="Generate AKB" onAction="#handleAtallaGenerate"
-                                    styleClass="primary-button"/>
-                            <Button id="help_handleAtallaUnwrap" text="Unwrap AKB" onAction="#handleAtallaUnwrap" styleClass="secondary-button"/>
-                            <Button id="help_handleAtallaExample" text="Load Example" onAction="#handleAtallaExample" styleClass="secondary-button"/>
+                                    styleClass="primary-button" minWidth="-Infinity"/>
+                            <Button id="help_handleAtallaUnwrap" text="Unwrap AKB" onAction="#handleAtallaUnwrap" styleClass="secondary-button" minWidth="-Infinity"/>
+                            <Button id="help_handleAtallaExample" text="Load Example" onAction="#handleAtallaExample" styleClass="secondary-button" minWidth="-Infinity"/>
                         </HBox>
                     </VBox>
                     <ResultCard>
@@ -811,28 +818,28 @@
                         <Tab text="Export (Wrap)">
                             <ResponsiveColumns minHeight="-Infinity">
                                 <VBox minWidth="0" styleClass="module-pane-content" spacing="6">
-                                    <Label styleClass="ux-inline-ba9ea6419e" text="Recipient Public Key or Certificate (PEM):"/>
+                                    <Label styleClass="ux-inline-ba9ea6419e" text="Recipient Public Key or Certificate (PEM):" wrapText="true" minHeight="-Infinity"/>
                                     <TextArea styleClass="ux-inline-ea21460dc9" fx:id="rsaKexRecipientPemArea" prefHeight="80" wrapText="true"
                                               promptText="-----BEGIN PUBLIC KEY----- / -----BEGIN CERTIFICATE-----"/>
-                                    <Label styleClass="ux-inline-ba9ea6419e" text="Key to Wrap (hex):"/>
+                                    <Label styleClass="ux-inline-ba9ea6419e" text="Key to Wrap (hex):" wrapText="true" minHeight="-Infinity"/>
                                     <TextField styleClass="ux-inline-ea21460dc9" fx:id="rsaKexKeyToWrapField" promptText="Symmetric key in hex"/>
                                     <GridPane hgap="8" vgap="4">
                                         <columnConstraints>
                                             <ColumnConstraints minWidth="80" prefWidth="80"/>
                                             <ColumnConstraints hgrow="ALWAYS"/>
                                         </columnConstraints>
-                                        <Label styleClass="ux-inline-ba9ea6419e" text="Profile:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                        <Label styleClass="ux-inline-ba9ea6419e" text="Profile:" GridPane.rowIndex="0" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
                                         <ComboBox styleClass="ux-inline-ba9ea6419e" fx:id="rsaKexExportProfileCombo" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="200"/>
                                     </GridPane>
-                                    <CheckBox styleClass="ux-inline-ba9ea6419e" fx:id="rsaKexIncludeEnvelopeCheck" text="Wrap result as Crypto Envelope (adds algorithm/kid/kcv/timestamp header)" onAction="#handleRsaKexEnvelopeToggle"/>
+                                    <CheckBox styleClass="ux-inline-ba9ea6419e" fx:id="rsaKexIncludeEnvelopeCheck" text="Wrap result as Crypto Envelope (adds algorithm/kid/kcv/timestamp header)" onAction="#handleRsaKexEnvelopeToggle" wrapText="true" minHeight="-Infinity"/>
                                     <HBox fx:id="rsaKexEnvelopeFieldsBox" spacing="8" managed="false" visible="false">
                                         <TextField styleClass="ux-inline-ba9ea6419e" fx:id="rsaKexKidField" promptText="Key ID (optional)"/>
                                         <TextField styleClass="ux-inline-ba9ea6419e" fx:id="rsaKexKeyVersionField" promptText="Key Version (optional)" prefWidth="140"/>
                                     </HBox>
                                     <Button id="help_handleRsaKexExport" text="Wrap Key (Export)" onAction="#handleRsaKexExport" styleClass="primary-button" maxWidth="180"/>
                                     <HBox spacing="6">
-                                        <Button id="help_handleRsaKexClear" text="Clear" onAction="#handleRsaKexClear" styleClass="secondary-button"/>
-                                        <Button id="help_handleRsaKexReset" text="Reset Defaults" onAction="#handleRsaKexReset" styleClass="secondary-button"/>
+                                        <Button id="help_handleRsaKexClear" text="Clear" onAction="#handleRsaKexClear" styleClass="secondary-button" minWidth="-Infinity"/>
+                                        <Button id="help_handleRsaKexReset" text="Reset Defaults" onAction="#handleRsaKexReset" styleClass="secondary-button" minWidth="-Infinity"/>
                                     </HBox>
                                 </VBox>
                                 <ResultCard>
@@ -845,10 +852,10 @@
                         <Tab text="Import (Unwrap)">
                             <ResponsiveColumns minHeight="-Infinity">
                                 <VBox minWidth="0" styleClass="module-pane-content" spacing="6">
-                                    <Label styleClass="ux-inline-ba9ea6419e" text="Recipient Private Key (PEM):"/>
+                                    <Label styleClass="ux-inline-ba9ea6419e" text="Recipient Private Key (PEM):" wrapText="true" minHeight="-Infinity"/>
                                     <TextArea styleClass="ux-inline-ea21460dc9" fx:id="rsaKexPrivateKeyArea" prefHeight="80" wrapText="true"
                                               promptText="-----BEGIN PRIVATE KEY-----"/>
-                                    <Label styleClass="ux-inline-ba9ea6419e" text="Wrapped Data (Crypto Envelope, or raw per selected profile):"/>
+                                    <Label styleClass="ux-inline-ba9ea6419e" text="Wrapped Data (Crypto Envelope, or raw per selected profile):" wrapText="true" minHeight="-Infinity"/>
                                     <TextArea styleClass="ux-inline-ea21460dc9" fx:id="rsaKexWrappedDataArea" prefHeight="80" wrapText="true"
                                               promptText="Paste the wrapped key or a CCE1./JSON envelope..."/>
                                     <GridPane hgap="8" vgap="4">
@@ -856,7 +863,7 @@
                                             <ColumnConstraints minWidth="80" prefWidth="80"/>
                                             <ColumnConstraints hgrow="ALWAYS"/>
                                         </columnConstraints>
-                                        <Label styleClass="ux-inline-ba9ea6419e" text="Profile:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                        <Label styleClass="ux-inline-ba9ea6419e" text="Profile:" GridPane.rowIndex="0" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
                                         <ComboBox styleClass="ux-inline-ba9ea6419e" fx:id="rsaKexImportProfileCombo" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="200"/>
                                     </GridPane>
                                     <Label text="Ignored when the pasted data is already a Crypto Envelope — its own header is used instead." wrapText="true" styleClass="helper-text,ux-inline-ab4da656fa" minHeight="-Infinity"/>
@@ -883,26 +890,26 @@
                         <Tab text="Distribute (Sender)">
                             <ResponsiveColumns minHeight="-Infinity">
                                 <VBox minWidth="0" styleClass="module-pane-content" spacing="6">
-                                    <Label styleClass="ux-inline-ba9ea6419e" text="Sender Private Key (PEM):"/>
+                                    <Label styleClass="ux-inline-ba9ea6419e" text="Sender Private Key (PEM):" wrapText="true" minHeight="-Infinity"/>
                                     <TextArea styleClass="ux-inline-ea21460dc9" fx:id="tr34SenderPrivateKeyArea" prefHeight="70" wrapText="true"
                                               promptText="-----BEGIN PRIVATE KEY-----"/>
-                                    <Label styleClass="ux-inline-ba9ea6419e" text="Sender Certificate (PEM):"/>
+                                    <Label styleClass="ux-inline-ba9ea6419e" text="Sender Certificate (PEM):" wrapText="true" minHeight="-Infinity"/>
                                     <TextArea styleClass="ux-inline-ea21460dc9" fx:id="tr34SenderCertArea" prefHeight="70" wrapText="true"
                                               promptText="-----BEGIN CERTIFICATE-----"/>
-                                    <Label styleClass="ux-inline-ba9ea6419e" text="Receiver Certificate (PEM):"/>
+                                    <Label styleClass="ux-inline-ba9ea6419e" text="Receiver Certificate (PEM):" wrapText="true" minHeight="-Infinity"/>
                                     <TextArea styleClass="ux-inline-ea21460dc9" fx:id="tr34ReceiverCertArea" prefHeight="70" wrapText="true"
                                               promptText="-----BEGIN CERTIFICATE-----"/>
-                                    <Label styleClass="ux-inline-ba9ea6419e" text="Key to Distribute (hex):"/>
+                                    <Label styleClass="ux-inline-ba9ea6419e" text="Key to Distribute (hex):" wrapText="true" minHeight="-Infinity"/>
                                     <TextField styleClass="ux-inline-ea21460dc9" fx:id="tr34KeyToDistributeField" promptText="Symmetric key in hex"/>
-                                    <Label styleClass="ux-inline-ba9ea6419e" text="Key ID (optional, authenticated):"/>
+                                    <Label styleClass="ux-inline-ba9ea6419e" text="Key ID (optional, authenticated):" wrapText="true" minHeight="-Infinity"/>
                                     <TextField styleClass="ux-inline-ea21460dc9" fx:id="tr34KeyIdField" promptText="e.g. kek-2026-01"/>
-                                    <Label styleClass="ux-inline-ba9ea6419e" text="Binding Nonce (optional, from receiver's challenge — two-pass):"/>
+                                    <Label styleClass="ux-inline-ba9ea6419e" text="Binding Nonce (optional, from receiver's challenge — two-pass):" wrapText="true" minHeight="-Infinity"/>
                                     <TextField styleClass="ux-inline-ea21460dc9" fx:id="tr34BindingNonceField" promptText="Hex nonce from the Receive tab's Generate Challenge — leave blank for one-pass"/>
-                                    <CheckBox styleClass="ux-inline-ba9ea6419e" fx:id="tr34IncludeEnvelopeCheck" text="Wrap key as Crypto Envelope before distributing"/>
+                                    <CheckBox styleClass="ux-inline-ba9ea6419e" fx:id="tr34IncludeEnvelopeCheck" text="Wrap key as Crypto Envelope before distributing" wrapText="true" minHeight="-Infinity"/>
                                     <Button id="help_handleTr34Distribute" text="Distribute Key" onAction="#handleTr34Distribute" styleClass="primary-button" maxWidth="180"/>
                                     <HBox spacing="6">
-                                        <Button id="help_handleTr34Clear" text="Clear" onAction="#handleTr34Clear" styleClass="secondary-button"/>
-                                        <Button id="help_handleTr34Reset" text="Reset Defaults" onAction="#handleTr34Reset" styleClass="secondary-button"/>
+                                        <Button id="help_handleTr34Clear" text="Clear" onAction="#handleTr34Clear" styleClass="secondary-button" minWidth="-Infinity"/>
+                                        <Button id="help_handleTr34Reset" text="Reset Defaults" onAction="#handleTr34Reset" styleClass="secondary-button" minWidth="-Infinity"/>
                                     </HBox>
                                 </VBox>
                                 <ResultCard>
@@ -915,20 +922,20 @@
                         <Tab text="Receive (Receiver)">
                             <ResponsiveColumns minHeight="-Infinity">
                                 <VBox minWidth="0" styleClass="module-pane-content" spacing="6">
-                                    <Label styleClass="ux-inline-ba9ea6419e" text="Receiver Private Key (PEM):"/>
+                                    <Label styleClass="ux-inline-ba9ea6419e" text="Receiver Private Key (PEM):" wrapText="true" minHeight="-Infinity"/>
                                     <TextArea styleClass="ux-inline-ea21460dc9" fx:id="tr34ReceiverPrivateKeyArea" prefHeight="70" wrapText="true"
                                               promptText="-----BEGIN PRIVATE KEY-----"/>
-                                    <Label styleClass="ux-inline-ba9ea6419e" text="Expected Sender Certificate (PEM, for verification):"/>
+                                    <Label styleClass="ux-inline-ba9ea6419e" text="Expected Sender Certificate (PEM, for verification):" wrapText="true" minHeight="-Infinity"/>
                                     <TextArea styleClass="ux-inline-ea21460dc9" fx:id="tr34ExpectedSenderCertArea" prefHeight="70" wrapText="true"
                                               promptText="-----BEGIN CERTIFICATE-----"/>
-                                    <Label styleClass="ux-inline-ba9ea6419e" text="Distributed Data:"/>
+                                    <Label styleClass="ux-inline-ba9ea6419e" text="Distributed Data:" wrapText="true" minHeight="-Infinity"/>
                                     <TextArea styleClass="ux-inline-ea21460dc9" fx:id="tr34DistributedDataArea" prefHeight="80" wrapText="true"
                                               promptText="Paste the distributed data (or a Crypto Envelope) here..."/>
-                                    <Label styleClass="ux-inline-ba9ea6419e" text="Challenge Nonce (optional, two-pass — generate before Distribute):"/>
+                                    <Label styleClass="ux-inline-ba9ea6419e" text="Challenge Nonce (optional, two-pass — generate before Distribute):" wrapText="true" minHeight="-Infinity"/>
                                     <HBox spacing="6">
                                         <TextField styleClass="ux-inline-ea21460dc9" fx:id="tr34ChallengeNonceField" HBox.hgrow="ALWAYS"
                                                   promptText="Hex nonce — generate here, copy into the Distribute tab's Binding Nonce, leave blank for one-pass"/>
-                                        <Button id="help_handleTr34GenerateChallenge" text="Generate Challenge" onAction="#handleTr34GenerateChallenge" styleClass="secondary-button"/>
+                                        <Button id="help_handleTr34GenerateChallenge" text="Generate Challenge" onAction="#handleTr34GenerateChallenge" styleClass="secondary-button" minWidth="-Infinity"/>
                                     </HBox>
                                     <Button id="help_handleTr34Receive" text="Receive Key" onAction="#handleTr34Receive" styleClass="primary-button" maxWidth="180"/>
                                 </VBox>
@@ -960,7 +967,7 @@
                     <ResponsiveColumns minHeight="-Infinity">
                         <VBox spacing="12" minWidth="0">
                             <VBox styleClass="form-group-box">
-                                <Label styleClass="form-group-title" text="RSA (Rivest-Shamir-Adleman) Workbench"/>
+                                <Label styleClass="form-group-title" text="RSA (Rivest-Shamir-Adleman) Workbench" wrapText="true" minHeight="-Infinity"/>
                                 <Label text="Suitable for asymmetric encryption, digital signatures, and X.509 certificates. Minimum recommended size: 2048 bits." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
                                 <FlowPane hgap="10" vgap="8" rowValignment="CENTER">
                                     <Label text="Key Size:" styleClass="form-label" minWidth="-Infinity"/>
@@ -971,7 +978,7 @@
                             </VBox>
                             <VBox fx:id="rsaSummaryCard" visible="false" managed="false" spacing="6" styleClass="form-group-box">
                                 <HBox alignment="CENTER_LEFT" spacing="10">
-                                    <Label styleClass="form-group-title" text="Generated RSA Key Pair Summary"/>
+                                    <Label styleClass="form-group-title" text="Generated RSA Key Pair Summary" minWidth="-Infinity"/>
                                     <Label styleClass="ux-inline-d7b7368de8" fx:id="rsaSummarySavedStatusLabel" text=""/>
                                 </HBox>
                                 <GridPane hgap="12" vgap="4">
@@ -995,7 +1002,7 @@
                                     <Label fx:id="rsaSummaryCreatedLabel" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
 
                                     <Label text="Origin:" GridPane.rowIndex="5" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                    <Label text="Generated locally" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                                    <Label text="Generated locally" GridPane.rowIndex="5" GridPane.columnIndex="1" wrapText="true" minHeight="-Infinity"/>
                                 </GridPane>
                             </VBox>
                         </VBox>
@@ -1039,7 +1046,7 @@
                     <ResponsiveColumns minHeight="-Infinity">
                         <VBox spacing="12" minWidth="0">
                             <VBox styleClass="form-group-box">
-                                <Label styleClass="form-group-title" text="ECDSA (Elliptic Curve Digital Signature Algorithm) Workbench"/>
+                                <Label styleClass="form-group-title" text="ECDSA (Elliptic Curve Digital Signature Algorithm) Workbench" wrapText="true" minHeight="-Infinity"/>
                                 <Label text="Suitable for high-efficiency digital signatures and X.509 certificates. (Not RSA encryption)." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
                                 <FlowPane hgap="10" vgap="8" rowValignment="CENTER">
                                     <Label text="Curve:" styleClass="form-label" minWidth="-Infinity"/>
@@ -1073,7 +1080,7 @@
                                     <Label fx:id="ecdsaSummaryCreatedLabel" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
 
                                     <Label text="Origin:" GridPane.rowIndex="5" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                    <Label text="Generated locally" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                                    <Label text="Generated locally" GridPane.rowIndex="5" GridPane.columnIndex="1" wrapText="true" minHeight="-Infinity"/>
                                 </GridPane>
                             </VBox>
                         </VBox>
@@ -1116,7 +1123,7 @@
                     <ResponsiveColumns minHeight="-Infinity">
                         <VBox spacing="12" minWidth="0">
                             <VBox styleClass="form-group-box">
-                                <Label styleClass="form-group-title" text="DSA (Digital Signature Algorithm) Workbench"/>
+                                <Label styleClass="form-group-title" text="DSA (Digital Signature Algorithm) Workbench" wrapText="true" minHeight="-Infinity"/>
                                 <Label text="⚠️ Legacy digital signature algorithm. 1024-bit keys are deprecated by NIST. Prefer ECDSA or Ed25519 for new applications." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
                                 <FlowPane hgap="10" vgap="8" rowValignment="CENTER">
                                     <Label text="Key Size:" styleClass="form-label" minWidth="-Infinity"/>
@@ -1126,7 +1133,7 @@
                             </VBox>
                             <VBox fx:id="dsaSummaryCard" visible="false" managed="false" spacing="6" styleClass="form-group-box">
                                 <HBox alignment="CENTER_LEFT" spacing="10">
-                                    <Label styleClass="form-group-title" text="Generated DSA Key Pair Summary"/>
+                                    <Label styleClass="form-group-title" text="Generated DSA Key Pair Summary" minWidth="-Infinity"/>
                                     <Label styleClass="ux-inline-d7b7368de8" fx:id="dsaSummarySavedStatusLabel" text=""/>
                                 </HBox>
                                 <GridPane hgap="12" vgap="4">
@@ -1150,7 +1157,7 @@
                                     <Label fx:id="dsaSummaryCreatedLabel" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
 
                                     <Label text="Origin:" GridPane.rowIndex="5" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                    <Label text="Generated locally" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                                    <Label text="Generated locally" GridPane.rowIndex="5" GridPane.columnIndex="1" wrapText="true" minHeight="-Infinity"/>
                                 </GridPane>
                             </VBox>
                         </VBox>
@@ -1193,7 +1200,7 @@
                     <ResponsiveColumns minHeight="-Infinity">
                         <VBox spacing="12" minWidth="0">
                             <VBox styleClass="form-group-box">
-                                <Label styleClass="form-group-title" text="Ed25519 (EdDSA) Workbench"/>
+                                <Label styleClass="form-group-title" text="Ed25519 (EdDSA) Workbench" wrapText="true" minHeight="-Infinity"/>
                                 <Label text="✨ High-performance, modern signature algorithm operating on Curve25519 (fixed 255-bit key size). (Not RSA encryption)." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
                                 <FlowPane hgap="10" vgap="8" rowValignment="CENTER">
                                     <Label text="Curve: Ed25519 (fixed 255-bit)" styleClass="form-label"/>
@@ -1226,7 +1233,7 @@
                                     <Label fx:id="eddsaSummaryCreatedLabel" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
 
                                     <Label text="Origin:" GridPane.rowIndex="5" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                    <Label text="Generated locally" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                                    <Label text="Generated locally" GridPane.rowIndex="5" GridPane.columnIndex="1" wrapText="true" minHeight="-Infinity"/>
                                 </GridPane>
                             </VBox>
                         </VBox>

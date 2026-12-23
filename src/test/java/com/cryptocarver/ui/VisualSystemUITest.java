@@ -126,15 +126,15 @@ class VisualSystemUITest {
     @Test
     void theResultBarIsBelowThePageUnlessThePageHasACardForItsResult() throws Exception {
         fx(() -> {
-            open("Random Number Generator");
-            run("genericContainerController", "handleGenerateRandom");
+            open("UUID Generator");
+            run("genericContainerController", "handleGenerateUUID");
             root.applyCss();
             root.layout();
             Node bar = root.lookup("#resultSummaryBar");
             Node page = root.lookup("#mainScrollPane");
             assertTrue(bar.isVisible());
             assertTrue(bar.localToScene(0, 0).getY() >= page.localToScene(page.getBoundsInLocal()).getMaxY() - 1);
-            assertEquals(com.cryptocarver.model.OperationTexts.name("Random Number Generator"), this.<Label>node("resultOpLabel").getText());
+            assertEquals(com.cryptocarver.model.OperationTexts.name("UUID Generator"), this.<Label>node("resultOpLabel").getText());
 
             open("Symmetric Ciphers");
             this.<ComboBox<String>>node("symmetricAlgorithmCombo").setValue("AES-128");

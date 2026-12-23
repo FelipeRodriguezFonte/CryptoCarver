@@ -21,7 +21,9 @@ final class GroupedHexArea extends TextArea {
         prefHeightProperty().bind(valueArea.prefHeightProperty());
         prefRowCountProperty().bind(valueArea.prefRowCountProperty());
         contextMenuProperty().bind(valueArea.contextMenuProperty());
-        accessibleTextProperty().bind(valueArea.accessibleTextProperty());
+        // Followed and not bound: the translation of a page also writes this text.
+        setAccessibleText(valueArea.getAccessibleText());
+        valueArea.accessibleTextProperty().addListener((observable, before, text) -> setAccessibleText(text));
         // What the menus and shortcuts of the application do with a selection, they do with that of the value.
         selectionProperty().addListener((observable, before, selection) ->
                 valueArea.selectRange(positionInValue(selection.getStart()), positionInValue(selection.getEnd())));

@@ -31,7 +31,7 @@
                     </FlowPane>
                     </TitledPane>
                     <VBox styleClass="form-group-box">
-                        <Label text="Private key, to sign" styleClass="form-group-title"/>
+                        <Label text="Private key, to sign" styleClass="form-group-title" wrapText="true" minHeight="-Infinity"/>
                         <TextArea fx:id="signaturePrivateKeyArea" promptText="Paste Private Key PEM here..." prefRowCount="3"
                                   wrapText="true" styleClass="monospace-field,role-key"/>
                         <Label fx:id="sigPrivKeyBadgeLabel" styleClass="material-field-badge" managed="true" visible="true"/>
@@ -42,7 +42,7 @@
                         </FlowPane>
                     </VBox>
                     <VBox styleClass="form-group-box">
-                        <Label text="Public key, to verify" styleClass="form-group-title"/>
+                        <Label text="Public key, to verify" styleClass="form-group-title" wrapText="true" minHeight="-Infinity"/>
                         <TextArea fx:id="signaturePublicKeyArea" promptText="Paste Public Key PEM here..." prefRowCount="3"
                                   wrapText="true" styleClass="monospace-field,role-key"/>
                         <Label fx:id="sigPubKeyBadgeLabel" styleClass="material-field-badge" managed="true" visible="true"/>
@@ -89,7 +89,7 @@
                         </FlowPane>
                         <Label fx:id="authMacKeyInfoLabel" text="Key size depends on algorithm" wrapText="true" styleClass="helper-text"/>
                         <VBox fx:id="authMacNonceGroup" spacing="6" managed="false" visible="false">
-                            <Label text="GMAC nonce / IV (hexadecimal)" styleClass="cipher-field-label"/>
+                            <Label text="GMAC nonce / IV (hexadecimal)" styleClass="cipher-field-label" wrapText="true" minHeight="-Infinity"/>
                             <TextField fx:id="authMacNonceField" promptText="12 unique bytes, e.g. 00112233445566778899AABB"
                                        styleClass="cipher-field,monospace-field,role-iv" maxWidth="Infinity"/>
                         </VBox>
@@ -119,13 +119,13 @@
                           promptText="Enter the message to authenticate..." styleClass="monospace-field"/>
             </VBox>
             <VBox fx:id="signatureVerifyBox" styleClass="form-group-box">
-                <Label text="Signature to check, only to verify" styleClass="form-group-title"/>
+                <Label text="Signature to check, only to verify" styleClass="form-group-title" wrapText="true" minHeight="-Infinity"/>
                 <TextField fx:id="signatureVerifyField" promptText="Paste the signature, in hexadecimal or Base64"
                            styleClass="cipher-field,monospace-field" maxWidth="Infinity"/>
                 <Label fx:id="sigVerifyBadgeLabel" styleClass="material-field-badge" managed="true" visible="true"/>
             </VBox>
             <VBox fx:id="macVerifyBox" styleClass="form-group-box">
-                <Label text="MAC to check, only to verify" styleClass="form-group-title"/>
+                <Label text="MAC to check, only to verify" styleClass="form-group-title" wrapText="true" minHeight="-Infinity"/>
                 <TextField fx:id="authMacVerifyField" promptText="Paste the expected MAC"
                            styleClass="cipher-field,monospace-field" maxWidth="Infinity"/>
                 <Label fx:id="macVerifyBadgeLabel" styleClass="material-field-badge" managed="true" visible="true"/>
