@@ -9,6 +9,7 @@ import com.cryptocarver.model.OperationRegistry;
 import com.cryptocarver.model.OperationTexts;
 import com.cryptocarver.service.I18nService;
 import com.cryptocarver.service.UiText;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -35,6 +36,9 @@ final class NavigationChromeCoordinator {
     private final Map<String, String> rememberedInput = new HashMap<>(), rememberedOutput = new HashMap<>();
     private String currentProfileOperation = "Dashboard";
     private boolean applyingFormatProfile;
+    /** The spacing of the path, as written in the stylesheet. */
+    private static final double BREADCRUMB_GAP = 6;
+    private boolean pathToModule, pathToOperation;
 
     NavigationChromeCoordinator(ComboBox<String> input, ComboBox<String> output, Label inputLabel,
             Label contractLabel, Label title, Label subtitle, HBox breadcrumb, Button sectionButton,
@@ -45,6 +49,7 @@ final class NavigationChromeCoordinator {
         this.title=title; this.subtitle=subtitle; this.breadcrumb=breadcrumb; this.sectionButton=sectionButton;
         this.sep1=sep1; this.moduleButton=moduleButton; this.sep2=sep2; this.operation=operation;
         this.favoriteButton=favoriteButton; this.favoriteShortcut=favoriteShortcut;
+        if (breadcrumb != null) breadcrumb.widthProperty().addListener((observable, previous, width) -> fitBreadcrumb());
         if (contractLabel != null) {
             contractLabel.setWrapText(true);
             contractLabel.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
@@ -126,6 +131,36 @@ final class NavigationChromeCoordinator {
         }
         if(sep1!=null) { boolean show=showModule||showOperation; sep1.setVisible(show); sep1.setManaged(show); }
         if(sep2!=null) { sep2.setVisible(showModule&&showOperation); sep2.setManaged(showModule&&showOperation); }
+        pathToModule = showModule;
+        pathToOperation = showOperation;
+        if (sectionButton != null) show(true, sectionButton);
+        fitBreadcrumb();
+        if (breadcrumb.getScene() != null) javafx.application.Platform.runLater(this::fitBreadcrumb);
+    }
+
+    /** In a narrow window the path gives way, section first, so that the name of the page stays in one line. */
+    private void fitBreadcrumb() {
+        double room = breadcrumb.getWidth();
+        if (!pathToOperation || room <= 0 || operation == null || sectionButton == null || sep1 == null) return;
+        double title = operation.prefWidth(-1);
+        for (Node node : breadcrumb.getChildrenUnmodifiable()) {
+            if (node.isManaged() && node != sectionButton && node != sep1 && node != moduleButton && node != sep2
+                    && node != operation) title += node.prefWidth(-1) + BREADCRUMB_GAP;
+        }
+        double module = pathToModule && moduleButton != null && sep2 != null
+                ? moduleButton.prefWidth(-1) + sep2.prefWidth(-1) + 2 * BREADCRUMB_GAP : 0;
+        double section = sectionButton.prefWidth(-1) + sep1.prefWidth(-1) + 2 * BREADCRUMB_GAP;
+        boolean showModule = module > 0 && title + module <= room;
+        boolean showSection = title + module + section <= room;
+        show(showSection, sectionButton, sep1);
+        if (module > 0) show(showModule, moduleButton, sep2);
+    }
+
+    private static void show(boolean shown, Node... nodes) {
+        for (Node node : nodes) {
+            node.setVisible(shown);
+            node.setManaged(shown);
+        }
     }
 
     Object sectionTarget() { return sectionButton == null ? null : sectionButton.getUserData(); }

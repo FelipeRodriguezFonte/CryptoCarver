@@ -15,9 +15,11 @@
 
                 <FlowPane prefWrapLength="900" hgap="8" vgap="4" styleClass="responsive-action-bar">
                     <Button text="Inspect" onAction="#handleInspect" styleClass="primary-button"/>
-                    <Button text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
-                    <Button text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
                 </FlowPane>
+                <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
+                    <Button onAction="#handleClear" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
+                    <Button onAction="#handleReset" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
+                </HBox>
 
 
                 <Separator/>

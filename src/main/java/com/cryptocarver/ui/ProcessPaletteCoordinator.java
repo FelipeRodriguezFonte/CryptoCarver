@@ -4,14 +4,22 @@ import com.cryptocarver.model.process.NodeCatalog;
 import com.cryptocarver.model.process.NodeDescriptor;
 import com.cryptocarver.model.process.ProcessDefinition;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.DataFormat;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.input.TransferMode;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -19,6 +27,14 @@ import java.util.function.Supplier;
 
 /** Builds and filters the searchable process node palette. */
 final class ProcessPaletteCoordinator {
+    private static final DataFormat BLOCK_TYPE = blockType();
+
+    private static DataFormat blockType() {
+        String name = "application/x-cryptocarver-process-block";
+        DataFormat known = DataFormat.lookupMimeType(name);
+        return known == null ? new DataFormat(name) : known;
+    }
+
     record View(Supplier<VBox> paletteItemsContainer,
                 Function<String, String> text,
                 Supplier<Integer> nodeCount,
@@ -55,7 +71,7 @@ final class ProcessPaletteCoordinator {
         Consumer<ProcessDefinition.Node> selectNode = view.selectNode();
         String query = filter == null ? "" : filter.trim().toLowerCase(Locale.ROOT);
         for (String category : NodeCatalog.categories()) {
-            List<NodeDescriptor> matching = NodeCatalog.descriptorsByCategory(category).stream()
+            List<NodeDescriptor> matching = offered(category).stream()
                     .filter(descriptor -> matchesSearch(view, descriptor, query))
                     .toList();
             if (matching.isEmpty()) continue;
@@ -80,12 +96,9 @@ final class ProcessPaletteCoordinator {
                 item.setPadding(new Insets(4, 6, 4, 6));
                 item.getStyleClass().add("process-palette-item");
 
-                Label iconLabel = new Label(descriptor.icon());
-                iconLabel.setStyle("-fx-font-size: 13px;");
-                // Bind the preferred-size sentinel so the legacy 18 px CSS minimum
-                // cannot override it after applyCss on platforms with wider glyphs.
-                iconLabel.minWidthProperty().bind(new javafx.beans.property.SimpleDoubleProperty(
-                        javafx.scene.layout.Region.USE_PREF_SIZE));
+                item.setAlignment(Pos.CENTER_LEFT);
+                Label iconLabel = new Label();
+                iconLabel.setGraphic(IconRegistry.processCategory(category));
 
                 VBox textBox = new VBox(1);
                 Label titleLabel = new Label(text.apply(descriptor.labelKey()));
@@ -93,12 +106,25 @@ final class ProcessPaletteCoordinator {
                 Label descLabel = new Label(text.apply(descriptor.descriptionKey()));
                 descLabel.getStyleClass().add("helper-text");
                 descLabel.setWrapText(true);
+                // The list shows the names, so that more blocks fit; the tip says what each one does.
+                descLabel.setVisible(false);
+                descLabel.setManaged(false);
+                Tooltip tip = new Tooltip(descLabel.getText() + "\n" + text.apply("module.process.palette.howToAdd"));
+                tip.setWrapText(true);
+                tip.setMaxWidth(320);
+                Tooltip.install(item, tip);
                 textBox.getChildren().addAll(titleLabel, descLabel);
                 item.getChildren().addAll(iconLabel, textBox);
                 view.paletteNodeCreated().accept(descriptor, textBox);
 
                 item.setOnMouseClicked(event -> addOnDoubleClick(
                         nodeCount, addNode, selectNode, text, descriptor, event));
+                item.setOnDragDetected(event -> {
+                    ClipboardContent dragged = new ClipboardContent();
+                    dragged.put(BLOCK_TYPE, descriptor.type());
+                    item.startDragAndDrop(TransferMode.COPY).setContent(dragged);
+                    event.consume();
+                });
                 paletteItemsContainer.getChildren().add(item);
             }
         }
@@ -107,13 +133,55 @@ final class ProcessPaletteCoordinator {
     private void addOnDoubleClick(Supplier<Integer> nodeCount, NodeAdder addNode,
                                   Consumer<ProcessDefinition.Node> selectNode, Function<String, String> text,
                                   NodeDescriptor descriptor, MouseEvent event) {
-        if (event.getClickCount() != 2) return;
+        if (event.getClickCount() == 2) add(nodeCount, addNode, selectNode, text, descriptor);
+    }
+
+    /** Adds the first block of the list, for whoever searches and presses Enter. */
+    void addFirst(View view, String filter) {
+        String query = filter == null ? "" : filter.trim().toLowerCase(Locale.ROOT);
+        if (query.isEmpty()) return;
+        NodeCatalog.categories().stream()
+                .flatMap(category -> offered(category).stream())
+                .filter(descriptor -> matchesSearch(view, descriptor, query)).findFirst()
+                .ifPresent(descriptor -> add(view.nodeCount(), view.addNode(), view.selectNode(), view.text(), descriptor));
+    }
+
+    /** Lets the blocks of the list be dropped where they are wanted. */
+    void acceptBlocks(Pane canvas, Supplier<View> view) {
+        canvas.setOnDragOver(event -> {
+            if (!event.getDragboard().hasContent(BLOCK_TYPE)) return;
+            event.acceptTransferModes(TransferMode.COPY);
+            event.consume();
+        });
+        canvas.setOnDragDropped(event -> {
+            if (!event.getDragboard().hasContent(BLOCK_TYPE)) return;
+            drop(view.get(), (String) event.getDragboard().getContent(BLOCK_TYPE), event.getX(), event.getY());
+            event.setDropCompleted(true);
+            event.consume();
+        });
+    }
+
+    /** Adds a block with its middle at the given point of the canvas. */
+    void drop(View view, String type, double x, double y) {
+        NodeCatalog.descriptor(type).ifPresent(descriptor -> view.selectNode().accept(view.addNode().add(type,
+                view.text().apply(descriptor.labelKey()), Math.max(0, x - 75), Math.max(0, y - 35))));
+    }
+
+    private static void add(Supplier<Integer> nodeCount, NodeAdder addNode, Consumer<ProcessDefinition.Node> selectNode,
+                            Function<String, String> text, NodeDescriptor descriptor) {
         int count = nodeCount.get();
         double placeX = 60 + (count % 5) * 40;
         double placeY = 80 + (count % 6) * 35;
         ProcessDefinition.Node added = addNode.add(
                 descriptor.type(), text.apply(descriptor.labelKey()), placeX, placeY);
         selectNode.accept(added);
+    }
+
+    /** Some types are other names of a block, kept for processes saved long ago; the list has each block once. */
+    static List<NodeDescriptor> offered(String category) {
+        Set<String> names = new HashSet<>();
+        return NodeCatalog.descriptorsByCategory(category).stream()
+                .filter(descriptor -> names.add(descriptor.labelKey())).toList();
     }
 
     private boolean matchesSearch(View view, NodeDescriptor descriptor, String query) {

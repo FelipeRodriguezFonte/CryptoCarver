@@ -310,12 +310,12 @@ public final class ModuleTextCatalog {
         map.put("Analyze token", "icsf.token.analyze");
         map.put("Save Report…", "icsf.token.save");
         map.put("Load .bin File…", "icsf.token.loadBinary");
-        map.put("Examples:", "icsf.token.examples");
-        map.put("Summary card:", "icsf.token.summary");
+        map.put("Examples", "icsf.token.examples");
+        map.put("Summary card", "icsf.token.summary");
         map.put("Field", "icsf.token.columnField");
         map.put("Value", "icsf.token.columnValue");
         map.put("Explanation", "icsf.token.columnDetail");
-        map.put("Field-by-field detail, provenance notes and warnings:", "icsf.token.detail");
+        map.put("Field by field", "icsf.token.detail");
         map.put("The full analysis will appear here.", "icsf.token.detailPrompt");
 
         // --- batch analysis ------------------------------------------------
@@ -370,7 +370,7 @@ public final class ModuleTextCatalog {
         map.put("The report, exactly as it is saved, so it can be read without leaving the "
                 + "application.", "icsf.batch.reportPrompt");
         map.put("This is the report without the per-token detail — exactly what the .txt carries "
-                + "when the detail box above is unchecked. With it checked, the saved file adds "
+                + "when the detail box below is unchecked. With it checked, the saved file adds "
                 + "the full card for every token behind this.", "icsf.batch.reportScope");
 
         map.put("Open detail", "icsf.batch.openDetail");
@@ -560,8 +560,8 @@ public final class ModuleTextCatalog {
         map.put("Execution status", "module.process.executionStatus");
         map.put("Step", "module.process.step");
         map.put("Operation", "module.process.operation");
-        map.put("Input", "module.common.input");
-        map.put("Output", "module.common.output");
+        map.put("Input", "module.process.column.input");
+        map.put("Output", "module.process.column.output");
         map.put("Status", "module.process.status");
         map.put("Duration", "module.process.duration");
         map.put("Execution results", "module.process.executionResults");
@@ -604,7 +604,6 @@ public final class ModuleTextCatalog {
         map.put("Delete Selected", "module.history.deleteSelected");
         map.put("Import Recipe", "module.history.importRecipe");
         map.put("Clear History", "module.history.clear");
-        map.put("The latest operation is selected automatically. Select a different row to export it.", "module.history.help");
         map.put("Open Selected Value", "module.history.openValue");
         map.put("Add Output to Shelf", "module.history.addShelf");
         map.put("Copy Selected Value", "module.history.copyValue");
@@ -625,7 +624,6 @@ public final class ModuleTextCatalog {
 
     public static Map<String, String> clipboardShelf() {
         Map<String, String> map = common();
-        map.put("Clipboard Shelf / Laboratory Notebook", "module.shelf.title");
         map.put("Stores, tags, annotates and compares results generated or copied during this session.", "module.shelf.help");
         map.put("Search label, operation, tag, note...", "module.shelf.searchPrompt");
         map.put("All (Pinned & Unpinned)", "module.shelf.allPinned");

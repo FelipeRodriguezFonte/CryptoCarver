@@ -73,12 +73,20 @@ public class WssSecurityController {
     @FXML private Label wssEncryptAlgorithmWarningLabel;
     @FXML private TextArea wssEncryptOutputArea;
     @FXML private TextArea wssEncryptReportArea;
+    @FXML private javafx.scene.layout.VBox wssEncryptReportBox;
+    @FXML private javafx.scene.layout.VBox wssDecryptReportBox;
     @FXML private TextArea wssDecryptInputArea;
     @FXML private TextField wssDecryptKeyStorePathField;
     @FXML private PasswordField wssDecryptKeyStorePasswordField;
     @FXML private PasswordField wssDecryptPrivateKeyPasswordField;
     @FXML private TextArea wssDecryptOutputArea;
     @FXML private TextArea wssDecryptReportArea;
+
+    /** An empty report has nothing to say. */
+    private static void showWithText(javafx.scene.layout.VBox box, TextArea report) {
+        box.visibleProperty().bind(report.textProperty().isNotEmpty());
+        box.managedProperty().bind(box.visibleProperty());
+    }
 
     @FXML
     public void initialize() {
@@ -117,6 +125,8 @@ public class WssSecurityController {
         wssEncryptDataAlgorithmCombo.valueProperty().addListener((observable, oldValue, newValue) ->
                 updateEncryptionWarning(newValue));
         updateEncryptionWarning(wssEncryptDataAlgorithmCombo.getValue());
+        showWithText(wssEncryptReportBox, wssEncryptReportArea);
+        showWithText(wssDecryptReportBox, wssDecryptReportArea);
         OperationPages.install(wssAccordion);
     }
 
@@ -333,11 +343,11 @@ public class WssSecurityController {
             wssVerifyReportArea.setText(sb.toString());
 
             if (res.getStatus() == WssSecurityOperations.WssVerificationResult.Status.VALID) {
-                wssVerifyReportArea.setStyle("-fx-control-inner-background: #e8f5e9; -fx-font-family: 'Monospaced'; -fx-font-size: 12px;");
+                markReport("passed");
             } else if (res.getStatus() == WssSecurityOperations.WssVerificationResult.Status.INVALID) {
-                wssVerifyReportArea.setStyle("-fx-control-inner-background: #ffebee; -fx-font-family: 'Monospaced'; -fx-font-size: 12px;");
+                markReport("failed");
             } else {
-                wssVerifyReportArea.setStyle("-fx-control-inner-background: #fff3e0; -fx-font-family: 'Monospaced'; -fx-font-size: 12px;");
+                markReport("unsure");
             }
 
             if (statusReporter != null) {
@@ -348,8 +358,14 @@ public class WssSecurityController {
             LOG.error("WSS Verify Error", e);
             showError(t("module.wss.error.generic", e.getMessage()));
             wssVerifyReportArea.setText(t("module.wss.errorReport", e.getMessage()));
-            wssVerifyReportArea.setStyle("-fx-control-inner-background: #fff3e0; -fx-font-family: 'Monospaced'; -fx-font-size: 12px;");
+            markReport("unsure");
         }
+    }
+
+    /** Colours the report by its verdict, with the colours of the theme. */
+    private void markReport(String verdict) {
+        wssVerifyReportArea.getStyleClass().removeAll("verdict-report", "passed", "failed", "unsure");
+        wssVerifyReportArea.getStyleClass().addAll("verdict-report", verdict);
     }
 
     @FXML

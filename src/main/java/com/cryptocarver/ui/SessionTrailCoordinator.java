@@ -75,7 +75,7 @@ public final class SessionTrailCoordinator {
         TextField title = new TextField(result.getOperation()); title.setPromptText(i18n.text("sessionTrail.titlePrompt"));
         TextField tags = new TextField(); tags.setPromptText(i18n.text("sessionTrail.tagsPrompt"));
         Label warning = new Label(i18n.text("sessionTrail.unsafeWarning"));
-        warning.setWrapText(true); warning.setStyle("-fx-text-fill: #dc2626; -fx-font-weight: bold;");
+        warning.setWrapText(true); warning.getStyleClass().add("text-danger");
         CheckBox confirmation = new CheckBox(i18n.text("sessionTrail.unsafeConfirm")); confirmation.setWrapText(true);
         GridPane form = new GridPane(); form.setHgap(10); form.setVgap(10);
         form.add(new Label(i18n.text("sessionTrail.stepTitle")), 0, 0); form.add(title, 1, 0);

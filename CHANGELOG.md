@@ -19,7 +19,7 @@
 - La ruta de la cabecera distingue claves simétricas, asimétricas y herramientas de claves. El
   Histórico nombra las operaciones en el idioma elegido. Trusted List y Trusted Entity List tienen
   cada una su pantalla. Los botones del Laboratorio de claves ya no se cortan.
-- **El resultado sale sin espacios.** «Agrupar» lo dibuja en bloques de cuatro bytes, también en
+- **El resultado sale sin espacios.** «Con espacios» lo dibuja en bloques de cuatro bytes, también en
   los pasos de «Explicar», pero copiar, seleccionar, «Usar en…» y guardar dan siempre el dato
   continuo. Viene apagado.
 - **GCM, CCM y Poly1305 dan cada valor por separado**: el cifrado, la etiqueta y los dos juntos,
@@ -27,6 +27,30 @@
 - **Avisos sobre lo que se ha usado.** ECB, CBC, CTR, GCM o MD5 dicen su riesgo concreto. Si
   falta la clave o el IV, el campo se marca y recibe el cursor.
 - Colores, tipografía de los datos y barras de desplazamiento nuevos, en claro y en oscuro.
+- **Histórico, Laboratorio de claves, UUID, inspector de tokens y analizador ICSF, también en dos
+  columnas.** En el Shelf, el detalle aparece debajo de la lista al elegir una fila.
+- **Solo se ofrece lo que se puede hacer.** Sin operaciones, resultados o inventarios no se ven
+  filtros, borrados ni exportaciones. Lo menos usado está en «Más…» y «Exportar…».
+- **Tablas más limpias**, sin rayas y con las columnas alineadas, y los mismos colores en todas.
+- **Las ventanas aparte siguen el tema.** Comparar resultados, la copia del Shelf, el inspector de
+  bytes y la ayuda salían siempre en claro. La comparación está ya en español.
+- «Limpiar Shelf» pide confirmación. Un análisis ICSF con «0 con errores» ya no sale en rojo.
+- **El Laboratorio de claves genera claves AES** (antes daba error siempre) y una 3DES de 192 bits
+  tiene de verdad tres claves: se creaba de 128.
+- **Limpiar, Restablecer y «Cargar ejemplo», siempre en la cabecera.** Todas las páginas que
+  devuelven un resultado se pueden limpiar, y los campos vuelven a su valor inicial. Las que son
+  experimentales lo dicen junto al nombre.
+- **El panel del resultado no enseña botones hasta que hay algo que copiar.**
+- **Cada campo con su etiqueta** en certificados, CRL, ASiC, PAdES, cifrado de archivos, KeyStore,
+  KDF y PKCS#11. OpenPGP y el token PKCS#11 reparten sus tareas en pestañas.
+- **El diseñador de procesos dibuja las conexiones al abrirse** (antes, solo tras tocar algo). Los
+  bloques se arrastran al lienzo desde la paleta o se añaden con Intro desde su búsqueda, y dicen
+  en el idioma elegido qué son y qué producen.
+- **Todos los diálogos siguen el tema**, con los mismos iconos y botones, y el de borrar en rojo.
+  El visor ampliado está en español, los atajos de teclado se leen enteros y el inspector de bytes
+  ya no corta sus botones. La paleta de comandos y las guías dejan de salir siempre en azul oscuro.
+- **En una ventana estrecha** la ruta de la cabecera se acorta antes de partir el nombre de la
+  página, y firmar XML o SOAP, CMS y los verbos ICSF pasan a una columna en vez de solaparse.
 - **Una operación por página.** Los módulos ya no muestran las cabeceras plegadas de las
   demás operaciones. Las tareas que el árbol no lista una a una (JWT, JWE, JWK, COSE,
   Wallet, cálculos EMV, benchmark PQC, perfiles PKCS#11) tienen pestañas.

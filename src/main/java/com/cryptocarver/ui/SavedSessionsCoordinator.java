@@ -99,22 +99,23 @@ public final class SavedSessionsCoordinator {
             list.getChildren().addAll(legacyWarning, purge);
         }
         if (sessions.isEmpty()) {
-            Label placeholder = new Label(com.cryptocarver.service.UiText.localize("No saved sessions"));
-            placeholder.setStyle("-fx-text-fill: #718096; -fx-font-size: 12px; -fx-padding: 10;");
+            Label placeholder = new Label(i18n.text("savedSessions.none"));
+            placeholder.getStyleClass().add("table-placeholder-cta");
+            placeholder.setWrapText(true);
             list.getChildren().add(placeholder);
             return;
         }
         for (SavedSession session : sessions) {
             HBox item = new HBox(10);
             item.setAlignment(Pos.CENTER_LEFT);
-            item.setStyle("-fx-padding: 10; -fx-background-color: #2d3748; -fx-background-radius: 5; -fx-border-color: #4a5568; -fx-border-radius: 5;");
+            item.getStyleClass().add("saved-session");
             VBox info = new VBox(2);
             Label name = new Label(session.getName());
-            name.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 13px;");
+            name.getStyleClass().add("saved-session-name");
             OperationSessionLog savedLog = session.getOperationLog();
             String steps = savedLog == null ? "" : " • " + i18n.text("sessionTrail.savedCount", savedLog.size());
             Label details = new Label(session.getTimestamp() + " • " + session.getOperation() + steps);
-            details.setStyle("-fx-text-fill: #a0aec0; -fx-font-size: 12px;");
+            details.getStyleClass().add("helper-text");
             info.getChildren().addAll(name, details);
             HBox.setHgrow(info, Priority.ALWAYS);
             Button load = new Button(i18n.text("savedSessions.previewAndLoad"));

@@ -40,7 +40,7 @@ public final class PadesController {
     @FXML private RadioButton padesSourceLocalRadio;
     @FXML private RadioButton padesSourcePkcs11Radio;
     @FXML private ToggleGroup padesSourceToggleGroup;
-    @FXML private javafx.scene.layout.HBox padesLocalKeyBox;
+    @FXML private javafx.scene.layout.Pane padesLocalKeyBox;
     @FXML private javafx.scene.layout.HBox padesPkcs11Box;
     @FXML private ComboBox<String> padesPkcs11AliasCombo;
     @FXML private CheckBox padesTimestampCheck;

@@ -2,6 +2,7 @@
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import com.cryptocarver.ui.PageTabs?>
 <?import com.cryptocarver.ui.ResultCard?>
 <?import com.cryptocarver.ui.ResponsiveColumns?>
 
@@ -86,22 +87,26 @@
                 <ResponsiveColumns minHeight="-Infinity">
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
                         <Label text="Validates the CSR signature before issuing. Use only a laboratory CA key." wrapText="true" styleClass="helper-text"/>
-                        <TextArea fx:id="certIssueCsrArea" prefHeight="80" wrapText="true" promptText="PKCS#10 CSR PEM"
-                                  styleClass="monospace-field"/>
-                        <TextArea fx:id="certIssueCaCertArea" prefHeight="80" wrapText="true" promptText="Issuer Root CA certificate PEM"
-                                  styleClass="monospace-field"/>
-                        <TextArea fx:id="certIssueCaKeyArea" prefHeight="80" wrapText="true" promptText="Issuer Root CA private key PEM"
-                                  styleClass="monospace-field"/>
-                        <HBox spacing="8">
-                            <TextField fx:id="certIssueValidityField" text="90" prefWidth="80" promptText="Days" styleClass="form-field"/>
-                            <TextField fx:id="certIssueSignatureField" text="Automatic" promptText="Automatic or issuer signature algorithm" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="form-field"/>
-                        </HBox>
-                        <FlowPane hgap="8" vgap="8" prefWrapLength="360" alignment="CENTER_LEFT">
-                            <Label text="Profile:" styleClass="form-label" minWidth="-Infinity"/>
-                            <ComboBox fx:id="certIssueProfileCombo" promptText="Select Profile" styleClass="form-field"/>
-                            <Label text="Path length (CA):" styleClass="form-label" minWidth="-Infinity"/>
-                            <TextField fx:id="certIssuePathLengthField" text="0" prefWidth="45" styleClass="form-field"/>
-                        </FlowPane>
+                        <Label text="CSR (PEM):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                        <TextArea fx:id="certIssueCsrArea" prefHeight="80" wrapText="true" promptText="-----BEGIN CERTIFICATE REQUEST-----" styleClass="monospace-field"/>
+                        <Label text="CA certificate (PEM):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                        <TextArea fx:id="certIssueCaCertArea" prefHeight="80" wrapText="true" promptText="-----BEGIN CERTIFICATE-----" styleClass="monospace-field"/>
+                        <Label text="CA private key (PEM):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                        <TextArea fx:id="certIssueCaKeyArea" prefHeight="80" wrapText="true" promptText="-----BEGIN PRIVATE KEY-----" styleClass="monospace-field"/>
+                        <GridPane hgap="10" vgap="9" styleClass="form-grid">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="150" prefWidth="150"/>
+                                <ColumnConstraints hgrow="ALWAYS"/>
+                            </columnConstraints>
+                            <Label text="Profile:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <ComboBox GridPane.rowIndex="0" GridPane.columnIndex="1" fx:id="certIssueProfileCombo" promptText="Select Profile" styleClass="form-field"/>
+                            <Label text="Validity (days):" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                            <TextField GridPane.rowIndex="1" GridPane.columnIndex="1" fx:id="certIssueValidityField" text="90" maxWidth="90" styleClass="form-field"/>
+                            <Label text="Path length (CA):" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                            <TextField GridPane.rowIndex="2" GridPane.columnIndex="1" fx:id="certIssuePathLengthField" text="0" maxWidth="90" styleClass="form-field"/>
+                            <Label text="Signature algorithm:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                            <TextField GridPane.rowIndex="3" GridPane.columnIndex="1" fx:id="certIssueSignatureField" text="Automatic" promptText="Automatic or issuer signature algorithm" styleClass="form-field"/>
+                        </GridPane>
                         <Button id="help_handleIssueCertificateFromCsr" text="Issue Laboratory Certificate" onAction="#handleIssueCertificateFromCsr" styleClass="primary-button" maxWidth="250"/>
                     </VBox>
                     <ResultCard>
@@ -116,9 +121,10 @@
             <TitledPane text="🔍 Parse Certificate" styleClass="page-columns">
                 <ResponsiveColumns minHeight="-Infinity">
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
-                        <FlowPane prefWrapLength="900" styleClass="template-toolbar">
+                        <TitledPane text="Templates" expanded="false" animated="false" styleClass="page-options">
+                        <FlowPane prefWrapLength="420" styleClass="template-toolbar">
                             <Label text="Apply Template:" styleClass="form-label"/>
-                            <ComboBox fx:id="certTemplateCombo" prefWidth="360" promptText="Select a template..." styleClass="form-field"/>
+                            <ComboBox fx:id="certTemplateCombo" prefWidth="210" promptText="Select a template..." styleClass="form-field"/>
                             <Button id="help_handleApplyCertTemplate" text="Apply" onAction="#handleApplyCertTemplate" styleClass="secondary-button"/>
                             <MenuButton text="Manage Template" styleClass="secondary-button">
                                 <items>
@@ -128,8 +134,11 @@
                                     <MenuItem text="Delete Selected Personal Template" onAction="#handleDeleteCertTemplate"/>
                                 </items>
                             </MenuButton>
-                            <Button id="help_handleResetCertDefaults" text="Reset Defaults" onAction="#handleResetCertDefaults" styleClass="secondary-button"/>
                         </FlowPane>
+                        </TitledPane>
+                        <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
+                            <Button id="help_handleResetCertDefaults" onAction="#handleResetCertDefaults" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
+                        </HBox>
 
                         <Label text="Paste PEM Certificate:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <HBox spacing="8" alignment="CENTER_LEFT">
@@ -159,10 +168,10 @@
             <TitledPane text="⚖ Compare Certificates" styleClass="page-columns">
                 <ResponsiveColumns minHeight="-Infinity">
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
-                        <TextArea fx:id="certCompareLeftArea" prefHeight="85" wrapText="true" promptText="Left X.509 certificate PEM"
-                                  styleClass="monospace-field"/>
-                        <TextArea fx:id="certCompareRightArea" prefHeight="85" wrapText="true" promptText="Right X.509 certificate PEM"
-                                  styleClass="monospace-field"/>
+                        <Label text="First certificate (PEM):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                        <TextArea fx:id="certCompareLeftArea" prefHeight="110" wrapText="true" promptText="-----BEGIN CERTIFICATE-----" styleClass="monospace-field"/>
+                        <Label text="Second certificate (PEM):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                        <TextArea fx:id="certCompareRightArea" prefHeight="110" wrapText="true" promptText="-----BEGIN CERTIFICATE-----" styleClass="monospace-field"/>
                         <Button id="help_handleCompareCertificates" text="Compare Certificates" onAction="#handleCompareCertificates" styleClass="primary-button" maxWidth="200"/>
                     </VBox>
                     <ResultCard>
@@ -229,16 +238,25 @@
                 <ResponsiveColumns minHeight="-Infinity">
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
                         <Label text="Generate or update an offline CRL." styleClass="helper-text" wrapText="true" minHeight="-Infinity"/>
-                        <TextArea fx:id="crlIssuerCertArea" prefHeight="70" wrapText="true" promptText="Issuer Root CA certificate PEM" styleClass="monospace-field"/>
-                        <TextArea fx:id="crlIssuerKeyArea" prefHeight="70" wrapText="true" promptText="Issuer Root CA private key PEM" styleClass="monospace-field"/>
-                        <TextArea fx:id="crlExistingCrlArea" prefHeight="70" wrapText="true" promptText="Existing CRL PEM (optional)" styleClass="monospace-field"/>
-                        <HBox spacing="8" alignment="CENTER_LEFT">
-                            <TextField fx:id="crlRevokeSerialField" promptText="Serial Number to Revoke (Hex)" styleClass="form-field" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-                            <ComboBox fx:id="crlRevokeReasonCombo" promptText="Reason" styleClass="form-field"/>
-                        </HBox>
+                        <Label text="CA certificate (PEM):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                        <TextArea fx:id="crlIssuerCertArea" prefHeight="70" wrapText="true" promptText="-----BEGIN CERTIFICATE-----" styleClass="monospace-field"/>
+                        <Label text="CA private key (PEM):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                        <TextArea fx:id="crlIssuerKeyArea" prefHeight="70" wrapText="true" promptText="-----BEGIN PRIVATE KEY-----" styleClass="monospace-field"/>
+                        <Label text="Existing CRL (PEM, optional):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                        <TextArea fx:id="crlExistingCrlArea" prefHeight="70" wrapText="true" promptText="-----BEGIN X509 CRL-----" styleClass="monospace-field"/>
+                        <GridPane hgap="10" vgap="9" styleClass="form-grid">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="150" prefWidth="150"/>
+                                <ColumnConstraints hgrow="ALWAYS"/>
+                            </columnConstraints>
+                            <Label text="Serial to revoke (hex):" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <TextField GridPane.rowIndex="0" GridPane.columnIndex="1" fx:id="crlRevokeSerialField" promptText="Serial Number to Revoke (Hex)" HBox.hgrow="ALWAYS" styleClass="form-field"/>
+                            <Label text="Reason:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                            <ComboBox GridPane.rowIndex="1" GridPane.columnIndex="1" fx:id="crlRevokeReasonCombo" promptText="Reason" styleClass="form-field"/>
+                        </GridPane>
                         <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
-                            <Button id="help_handleGenerateCrl" text="Generate Empty CRL" onAction="#handleGenerateCrl" styleClass="secondary-button"/>
                             <Button id="help_handleRevokeCrl" text="Revoke &amp; Update CRL" onAction="#handleRevokeCrl" styleClass="primary-button"/>
+                            <Button id="help_handleGenerateCrl" text="Generate Empty CRL" onAction="#handleGenerateCrl" styleClass="secondary-button"/>
                         </FlowPane>
                     </VBox>
                     <ResultCard>
@@ -265,14 +283,14 @@
 
             <!-- CMS OPERATIONS -->
             <TitledPane text="📦 CMS Operations" styleClass="page-columns">
-                <ResponsiveColumns minHeight="-Infinity">
+                <ResponsiveColumns minimumWidth="820" minHeight="-Infinity">
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
                         <Label text="PKCS#7 Cryptographic Message Syntax operations" styleClass="helper-text" wrapText="true" minHeight="-Infinity"/>
 
                         <Label text="Input Data / Content:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <TextArea fx:id="cmsInputArea" promptText="Enter raw data to Sign/Encrypt, or PKCS#7 PEM to Verify/Decrypt..." prefHeight="80" styleClass="monospace-field"/>
 
-                        <TabPane tabClosingPolicy="UNAVAILABLE">
+                        <PageTabs tabClosingPolicy="UNAVAILABLE">
                             <tabs>
                                 <Tab text="Signature (Sign/Verify)">
                                     <content>
@@ -366,7 +384,7 @@
                                     </content>
                                 </Tab>
                             </tabs>
-                        </TabPane>
+                        </PageTabs>
 
                     </VBox>
                     <ResultCard>

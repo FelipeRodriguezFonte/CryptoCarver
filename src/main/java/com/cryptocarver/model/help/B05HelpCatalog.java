@@ -48,7 +48,7 @@ public final class B05HelpCatalog {
             spec("aux_byte_inspector", "byte.inspector", "source,representation,offset,length,charset,selection", "hex_view,charsets,statistics,controls,xor,compare,copy"),
             spec("aux_epoch", "epoch.converter", "epoch_value,unit,date_time,zone,result", "convert"),
             spec("aux_json", "json.formatter", "input,formatting,output,error_position", "format"),
-            spec("aux_uuid", "uuid.generator", "identifier", "generate,copy"));
+            spec("aux_uuid", "uuid.generator", "identifier", "generate"));
 
     private static final Set<String> GENERIC_IDS = SPECS.stream().map(Spec::id).collect(java.util.stream.Collectors.toUnmodifiableSet());
     private B05HelpCatalog() { }

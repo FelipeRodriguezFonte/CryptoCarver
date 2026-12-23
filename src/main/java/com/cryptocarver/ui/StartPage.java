@@ -16,6 +16,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.DragEvent;
+import javafx.scene.input.KeyCode;
 import javafx.scene.input.TransferMode;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
@@ -68,6 +69,7 @@ final class StartPage {
         this.chosen = chosen;
         build();
         MainAction.visit(container, IconRegistry::showNamed);
+        MainAction.visit(container, StartPage::answerKeyboard);
         container.getChildren().addAll(1, List.of(box, guides));
         input.textProperty().addListener((observable, before, text) -> {
             if (!text.isEmpty()) path = null;
@@ -78,6 +80,16 @@ final class StartPage {
         clear.setOnAction(event -> clear());
         I18nService.getInstance().addLocaleChangeListener(localeListener);
         localize();
+    }
+
+    /** The cards are pressed with the keyboard as with the mouse. */
+    private static void answerKeyboard(Node node) {
+        if (!node.getStyleClass().contains("start-card") || node.getOnMouseClicked() == null) return;
+        node.setOnKeyPressed(event -> {
+            if (event.getCode() != KeyCode.ENTER && event.getCode() != KeyCode.SPACE) return;
+            node.getOnMouseClicked().handle(null);
+            event.consume();
+        });
     }
 
     private void build() {

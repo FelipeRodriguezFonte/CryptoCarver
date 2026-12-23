@@ -119,15 +119,15 @@ class ProcessDesignerSelectionCharacterizationUITest {
                     assertFalse(connect.isVisible());
                     List<String> menuLabels = connectMenu.getItems().stream().map(item -> item.getText()).toList();
                     assertTrue(menuLabels.size() > 1, "encrypt node must expose multiple compatible free ports");
-                    assertEquals("ENCRYPT · Synthetic cipher", ((Label) fixture.scene.lookup("#selectedNodeLabel")).getText());
+                    assertEquals(titleOf("ENCRYPT", "Synthetic cipher"), ((Label) fixture.scene.lookup("#selectedNodeLabel")).getText());
                     transcript.add("pair=" + menuLabels.size() + "-port-menu selected=target");
 
                     controller.selectNodeById(source.id);
                     assertEquals(2, controller.selectedNodeIds.size(), "selecting an existing member preserves the pair");
-                    assertEquals("RANDOM_BYTES · Synthetic source", ((Label) fixture.scene.lookup("#selectedNodeLabel")).getText());
+                    assertEquals(titleOf("RANDOM_BYTES", "Synthetic source"), ((Label) fixture.scene.lookup("#selectedNodeLabel")).getText());
                     controller.selectNodeById("missing-id");
                     controller.selectNodeById(null);
-                    assertEquals("RANDOM_BYTES · Synthetic source", ((Label) fixture.scene.lookup("#selectedNodeLabel")).getText());
+                    assertEquals(titleOf("RANDOM_BYTES", "Synthetic source"), ((Label) fixture.scene.lookup("#selectedNodeLabel")).getText());
                     transcript.add("id-lookup=existing-selects missing-and-null=unchanged pair=2");
 
                     controller.selectNodeById(target.id);
@@ -305,4 +305,10 @@ class ProcessDesignerSelectionCharacterizationUITest {
     }
 
     private record Fixture(ProcessDesignerController controller, Scene scene, Stage stage) { }
+
+    /** What the block does, in the language of the interface, and its own name. */
+    private static String titleOf(String type, String name) {
+        String key = com.cryptocarver.model.process.NodeCatalog.descriptor(type).orElseThrow().labelKey();
+        return I18nService.getInstance().text(key) + " · " + name;
+    }
 }

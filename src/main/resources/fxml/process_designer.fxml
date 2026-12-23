@@ -50,7 +50,7 @@
                 <Button fx:id="openWindowButton" text="Open in window" onAction="#handleOpenWindow" styleClass="quiet-button"/>
             </HBox>
         </FlowPane>
-        <SplitPane fx:id="designerVerticalSplit" orientation="VERTICAL" dividerPositions="0.72" prefHeight="640" minHeight="420" VBox.vgrow="ALWAYS">
+        <SplitPane fx:id="designerVerticalSplit" orientation="VERTICAL" dividerPositions="1.0" prefHeight="640" minHeight="420" VBox.vgrow="ALWAYS">
             <items>
                 <SplitPane fx:id="designerSplitPane" dividerPositions="0.18, 0.76" minHeight="260">
                     <items>
@@ -106,15 +106,15 @@
                         </VBox>
                     </items>
                 </SplitPane>
-                <SplitPane dividerPositions="0.5" minHeight="120">
+                <SplitPane dividerPositions="0.5" minHeight="38">
                     <items>
-                        <VBox styleClass="ux-inline-c7b1eebc45" spacing="4">
-                    <HBox styleClass="ux-inline-8a935d4e82" spacing="8" alignment="CENTER_LEFT">
+                        <VBox styleClass="ux-inline-c7b1eebc45" spacing="4" minHeight="0">
+                    <HBox styleClass="ux-inline-8a935d4e82" spacing="8" alignment="CENTER_LEFT" minHeight="32" prefHeight="32">
                         <Label styleClass="ux-inline-601a4c676b" text="Execution status"/>
                         <ProgressBar fx:id="processProgressBar" prefWidth="160" progress="0.0"/>
                         <Label styleClass="ux-inline-601a4c676b" fx:id="processStatusLabel" text="Ready"/>
                     </HBox>
-                    <TableView styleClass="ux-inline-ab4da656fa" fx:id="executionStatusTable" prefHeight="110" VBox.vgrow="ALWAYS">
+                    <TableView styleClass="ux-inline-ab4da656fa" fx:id="executionStatusTable" prefHeight="110" minHeight="0" VBox.vgrow="ALWAYS">
                         <columns>
                             <TableColumn fx:id="stepCol" text="#" prefWidth="42" sortable="false"/>
                             <TableColumn fx:id="stepNameCol" text="Step" prefWidth="150" sortable="false"/>
@@ -122,17 +122,17 @@
                             <TableColumn fx:id="inputCol" text="Input" prefWidth="115" sortable="false"/>
                             <TableColumn fx:id="outputCol" text="Output" prefWidth="115" sortable="false"/>
                             <TableColumn fx:id="statusCol" text="Status" prefWidth="90" sortable="false"/>
-                            <TableColumn fx:id="durationCol" text="Duration" prefWidth="80" sortable="false"/>
+                            <TableColumn fx:id="durationCol" text="Duration" prefWidth="95" sortable="false"/>
                         </columns>
                     </TableView>
                 </VBox>
-                        <VBox styleClass="ux-inline-db8d9d3e8f" spacing="4">
-                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <VBox styleClass="ux-inline-db8d9d3e8f" spacing="4" minHeight="0">
+                    <HBox spacing="8" alignment="CENTER_LEFT" minHeight="32" prefHeight="32">
                         <Label styleClass="ux-inline-601a4c676b" text="Execution results"/>
                         <Region HBox.hgrow="ALWAYS"/>
                         <Button fx:id="expandResultsButton" text="Expand results" onAction="#handleOpenExpandedExecutionResult" styleClass="quiet-button,compact-button"/>
                     </HBox>
-                    <TextArea styleClass="ux-inline-744623818d" fx:id="executionOutputArea" editable="false" wrapText="true" VBox.vgrow="ALWAYS" promptText="Execution results and validation messages appear here."/>
+                    <TextArea styleClass="ux-inline-744623818d" fx:id="executionOutputArea" editable="false" wrapText="true" minHeight="0" VBox.vgrow="ALWAYS" promptText="Execution results and validation messages appear here."/>
                 </VBox>
                     </items>
                 </SplitPane>

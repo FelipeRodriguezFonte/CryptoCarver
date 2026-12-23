@@ -24,7 +24,8 @@ class ResultFlowI18nTest {
         I18nService service = service();
         assertModule(service, ModuleTextCatalog.processDesigner(), "🧩 Process Designer", "🧩 Diseñador de procesos");
         assertModule(service, ModuleTextCatalog.history(), "Recent Operations", "Operaciones recientes");
-        assertModule(service, ModuleTextCatalog.clipboardShelf(), "Clipboard Shelf / Laboratory Notebook", "Clipboard Shelf / Cuaderno de laboratorio");
+        assertModule(service, ModuleTextCatalog.clipboardShelf(), "Stores, tags, annotates and compares results generated or copied during this session.",
+                "Guarda, etiqueta, anota y compara resultados generados o copiados durante esta sesión.");
         assertModule(service, ModuleTextCatalog.compareResults(), "Compare Laboratory Results", "Comparar resultados del laboratorio");
         assertModule(service, ModuleTextCatalog.generic(), "📦 Batch Runner", "📦 Ejecutor por lotes");
     }

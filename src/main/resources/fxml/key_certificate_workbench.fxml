@@ -57,7 +57,7 @@
             <columns>
                 <TableColumn fx:id="colAlias" text="Alias" prefWidth="120" />
                 <TableColumn fx:id="colType" text="Type" prefWidth="90" />
-                <TableColumn fx:id="colAlgorithm" text="Algorithm" prefWidth="80" />
+                <TableColumn fx:id="colAlgorithm" text="Algorithm" prefWidth="100" />
                 <TableColumn fx:id="colSubject" text="Subject / Info" prefWidth="250" />
                 <TableColumn fx:id="colExpiration" text="Expiration" prefWidth="150" />
             </columns>

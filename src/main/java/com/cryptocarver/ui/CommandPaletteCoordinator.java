@@ -181,7 +181,7 @@ public final class CommandPaletteCoordinator {
             text.getChildren().addAll(title, description);
             text.setMinWidth(0);
             HBox.setHgrow(text, Priority.ALWAYS);
-            row.getChildren().addAll(category, text);
+            row.getChildren().addAll(text, category);
             if (item.getShortcut() != null && !item.getShortcut().isEmpty()) {
                 Label shortcut = new Label(com.cryptocarver.model.PlatformShortcuts.display(item.getShortcut()));
                 shortcut.getStyleClass().add("command-palette-shortcut");

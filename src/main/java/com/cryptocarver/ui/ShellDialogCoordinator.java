@@ -48,24 +48,24 @@ final class ShellDialogCoordinator {
 
     void showKeyboardShortcuts() {
         VBox contentBox = new VBox(10);
-        contentBox.setPrefWidth(540);
-        contentBox.setStyle("-fx-padding: 10;");
-        Label intro = new Label(UiText.localize("System Keyboard Shortcuts:"));
-        intro.setStyle("-fx-font-weight: bold; -fx-font-size: 13px;");
-        contentBox.getChildren().add(intro);
+        contentBox.setPrefWidth(720);
         GridPane grid = new GridPane();
         grid.setHgap(15);
         grid.setVgap(8);
-        grid.getStyleClass().add("quick-start-card");
+        grid.setStyle("-fx-padding: 2 12 2 0;");
         int row = 0;
         for (KeyboardShortcutEntry shortcut : KeyboardShortcutRegistry.getShortcuts()) {
             Label comboLabel = new Label(shortcut.getDisplayCombination());
-            comboLabel.getStyleClass().add("quick-start-title");
+            comboLabel.getStyleClass().add("key-combination");
+            comboLabel.setMinWidth(Label.USE_PREF_SIZE);
             Label actionLabel = new Label(UiText.localize(shortcut.getActionName()));
             actionLabel.getStyleClass().add("heading-text");
             actionLabel.setStyle("-fx-font-size: 12px;");
+            actionLabel.setMinWidth(Label.USE_PREF_SIZE);
             Label descLabel = new Label(UiText.localize(shortcut.getDescription()));
             descLabel.getStyleClass().add("quick-start-description");
+            descLabel.setWrapText(true);
+            GridPane.setHgrow(descLabel, javafx.scene.layout.Priority.ALWAYS);
             grid.add(comboLabel, 0, row);
             grid.add(actionLabel, 1, row);
             grid.add(descLabel, 2, row);
@@ -73,7 +73,7 @@ final class ShellDialogCoordinator {
         }
         ScrollPane scrollPane = new ScrollPane(grid);
         scrollPane.setFitToWidth(true);
-        scrollPane.setPrefHeight(340);
+        scrollPane.setPrefHeight(420);
         scrollPane.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
         contentBox.getChildren().add(scrollPane);
         dialogs.show(Alert.AlertType.INFORMATION, ownerProvider.get(), "Keyboard Shortcuts",
@@ -110,7 +110,7 @@ final class ShellDialogCoordinator {
         report.setStyle("-fx-font-family: monospace; -fx-font-size: 12px;");
         ButtonType copyButton = new ButtonType(UiText.localize("Copy report"), ButtonBar.ButtonData.LEFT);
         Optional<ButtonType> selected = dialogs.show(Alert.AlertType.INFORMATION, ownerProvider.get(),
-                "CryptoCarver diagnostics", "Runtime information (safe to copy)", report, copyButton, ButtonType.OK);
+                "CryptoCarver diagnostics", "Runtime information (safe to copy)", new javafx.scene.layout.StackPane(report), copyButton, ButtonType.OK);
         if (selected.filter(copyButton::equals).isPresent()) {
             ClipboardContent clipboardContent = new ClipboardContent();
             clipboardContent.putString(diagnosticText);

@@ -82,6 +82,9 @@ class ModulePaneNavigationUITest {
             shell = loader.getController();
             stage = new Stage();
             stage.setScene(new Scene(root, 1400, 900));
+            root.applyCss();
+            // The path is shortened when it does not fit, which depends on the fonts of each system.
+            ((javafx.scene.layout.Region) root.lookup("#breadcrumbContainer")).setMinWidth(1600);
         });
     }
 
@@ -249,6 +252,7 @@ class ModulePaneNavigationUITest {
         List<String> parts = new ArrayList<>();
         for (Node child : parent.getChildrenUnmodifiable()) {
             if (child instanceof Labeled labeled && labeled.isVisible() && !labeled.getText().isBlank()
+                    && !labeled.getStyleClass().contains("page-status")
                     && !labeled.getText().trim().equals("›"))
                 parts.add(labeled.getText().trim());
         }

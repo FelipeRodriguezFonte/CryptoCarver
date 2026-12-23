@@ -6,9 +6,9 @@
 <?import javafx.scene.text.TextFlow?>
 
 <VBox fx:id="joseContainer" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cryptocarver.ui.JOSEController" managed="false" visible="false" spacing="10" styleClass="content-container-vbox,jose-module">
-    <HBox spacing="8" alignment="CENTER_RIGHT">
-        <Button id="help_handleClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
-        <Button id="help_handleReset" text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
+    <HBox fx:id="joseFormActions" styleClass="page-tools" alignment="CENTER_RIGHT">
+        <Button id="help_handleClear" onAction="#handleClear" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
+        <Button id="help_handleReset" onAction="#handleReset" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
     </HBox>
 
     <!-- JWT SECTION -->
@@ -629,7 +629,7 @@
     <VBox fx:id="jwaSection" spacing="14" managed="false" visible="false">
         <Label text="Supported Algorithms Registry" styleClass="helper-text"/>
 
-        <TableView fx:id="jwaTable" styleClass="code-area" VBox.vgrow="ALWAYS" prefHeight="400">
+        <TableView fx:id="jwaTable" styleClass="code-area" VBox.vgrow="ALWAYS" prefHeight="500">
             <columns>
                 <TableColumn fx:id="jwaNameCol" text="Algorithm" prefWidth="290"/>
                 <TableColumn fx:id="jwaTypeCol" text="Type" prefWidth="140"/>
@@ -643,25 +643,28 @@
 
     <!-- INSPECTOR SECTION -->
     <VBox fx:id="inspectorSection" spacing="14" managed="false" visible="false">
-        <Label text="Unified Token Inspector" styleClass="section-header"/>
-        <Label text="Paste any JOSE token (JWS or JWE) to see a visual breakdown of its components." styleClass="helper-text"/>
-
-        <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
-            <Button id="help_handleInspectToken" text="Analyze Token" onAction="#handleInspectToken" styleClass="primary-button"/>
-            <Button id="help_handleOpenExpandedInspectorReport" text="Expand Report" onAction="#handleOpenExpandedInspectorReport" styleClass="secondary-button"/>
-            <Button id="help_handleCopyInspectorOutput" text="Copy Report" onAction="#handleCopyInspectorOutput" styleClass="secondary-button"/>
-            <Button id="help_handleClearInspector" text="Clear" onAction="#handleClearInspector" styleClass="secondary-button"/>
-        </FlowPane>
-
-        <TextArea fx:id="inspectorInputArea" promptText="Paste JWS (eyJ...) or JWE (ey...) here..." prefRowCount="4" styleClass="monospace-field" wrapText="true"/>
-
-        <Separator/>
-        <VBox fx:id="inspectorBreakdown" spacing="14">
-            <Label text="Visual Breakdown:" styleClass="form-label"/>
-            <ScrollPane fitToWidth="true" styleClass="edge-to-edge" prefHeight="400">
-                <TextFlow fx:id="inspectorOutputFlow" styleClass="code-area,ux-inline-9250a3b4b6"/>
-            </ScrollPane>
-        </VBox>
+        <Label text="Paste any JOSE token (JWS or JWE) to see a visual breakdown of its components." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+        <ResponsiveColumns minHeight="-Infinity">
+            <VBox minWidth="0" styleClass="form-group-box">
+                <TextArea fx:id="inspectorInputArea" promptText="Paste JWS (eyJ...) or JWE (ey...) here..." prefRowCount="12" styleClass="monospace-field" wrapText="true"/>
+                <FlowPane hgap="8" vgap="6" styleClass="responsive-action-bar">
+                    <Button id="help_handleInspectToken" text="Analyze Token" onAction="#handleInspectToken" styleClass="primary-button"/>
+                </FlowPane>
+                <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
+                    <Button id="help_handleClearInspector" onAction="#handleClearInspector" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
+                </HBox>
+            </VBox>
+            <VBox fx:id="inspectorBreakdown" minWidth="0" styleClass="form-group-box">
+                <Label text="Visual Breakdown:" styleClass="form-group-title"/>
+                <ScrollPane fitToWidth="true" styleClass="edge-to-edge" prefHeight="440">
+                    <TextFlow fx:id="inspectorOutputFlow" styleClass="code-area,token-breakdown"/>
+                </ScrollPane>
+                <FlowPane hgap="6" vgap="6" styleClass="result-actions">
+                    <Button id="help_handleCopyInspectorOutput" text="Copy Report" onAction="#handleCopyInspectorOutput" styleClass="secondary-button"/>
+                    <Button id="help_handleOpenExpandedInspectorReport" text="Expand Report" onAction="#handleOpenExpandedInspectorReport" styleClass="quiet-button"/>
+                </FlowPane>
+            </VBox>
+        </ResponsiveColumns>
     </VBox>
 
 </VBox>

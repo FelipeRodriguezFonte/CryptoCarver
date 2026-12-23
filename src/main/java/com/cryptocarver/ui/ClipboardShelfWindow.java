@@ -8,7 +8,6 @@ import com.cryptocarver.model.SecretVisibilityProfile;
 import javafx.collections.FXCollections;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -68,18 +67,20 @@ public final class ClipboardShelfWindow {
         TextArea preview = new TextArea();
         preview.setEditable(false);
         preview.setWrapText(true);
+        preview.getStyleClass().add("cipher-monospace");
+        entries.setPlaceholder(new Label(UiText.localize("No saved laboratory results yet")));
         preview.setPromptText(UiText.localize("Select one or more entries to inspect or copy."));
         VBox.setVgrow(preview, Priority.ALWAYS);
 
         Label policy = new Label();
-        Button refresh = new Button("Refresh");
-        Button copySelected = new Button("Copy selected");
-        Button copyAll = new Button("Copy all allowed");
-        Button close = new Button("Close");
+        Button refresh = new Button(UiText.localize("Refresh"));
+        Button copySelected = new Button(UiText.localize("Copy selected"));
+        Button copyAll = new Button(UiText.localize("Copy all allowed"));
+        Button close = new Button(UiText.localize("Close"));
 
         Runnable refreshEntries = () -> {
             entries.setItems(FXCollections.observableArrayList(manager.getEntries()));
-            policy.setText(policyText(currentVisibility()));
+            policy.setText(UiText.localize(policyText(currentVisibility())));
             preview.clear();
         };
         Runnable liveRefresh = () -> {
@@ -99,7 +100,7 @@ public final class ClipboardShelfWindow {
         close.setOnAction(event -> stage.close());
 
         HBox actions = new HBox(8, refresh, copySelected, copyAll, close);
-        VBox right = new VBox(8, policy, new Label("Copy preview"), preview, actions);
+        VBox right = new VBox(8, policy, new Label(UiText.localize("Copy preview")), preview, actions);
         right.setPadding(new Insets(10));
         HBox.setHgrow(right, Priority.ALWAYS);
 
@@ -111,7 +112,7 @@ public final class ClipboardShelfWindow {
         entries.setPrefWidth(330);
         refreshEntries.run();
 
-        stage.setScene(new Scene(root, 920, 560));
+        stage.setScene(OwnedScene.of(root, 920, 560, stage.getOwner()));
         stage.show();
     }
 

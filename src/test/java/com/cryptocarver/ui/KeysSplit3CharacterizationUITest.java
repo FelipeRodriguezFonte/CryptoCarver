@@ -230,6 +230,25 @@ class KeysSplit3CharacterizationUITest {
         });
     }
 
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({"AES,128,16", "AES,192,24", "AES,256,32", "3DES,128 (2key),16",
+            "3DES,192 (3key),24", "DES,64,8", "ChaCha20,256,32"})
+    void keyLabGeneratesTheAlgorithmAndSizeThatWereChosen(String algorithm, String size, int bytes) throws Exception {
+        fx(() -> {
+            navigate("Key Lab");
+            text("keyLabNewNameField", "Synthetic " + algorithm);
+            combo("keyLabNewAlgoCombo").setValue(algorithm);
+            combo("keyLabNewSizeCombo").setValue(size);
+            invoke("handleKeyLabGenerate");
+            assertEquals(1, labTable().getItems().size());
+            KeyMaterial material = labTable().getItems().get(0);
+            assertEquals(algorithm, material.getAlgorithm());
+            assertEquals(bytes, SimulatedHsmProvider.getInstance()
+                    .revealExportableKeyForFullLab(material.getId()).length);
+            assertTrue(root.lookup("#keyLabDetailCard").isVisible());
+        });
+    }
+
     @Test
     void keyLabGenerationSearchAndStatusFilterRetainDetails() throws Exception {
         fx(() -> {
@@ -365,18 +384,6 @@ class KeysSplit3CharacterizationUITest {
             cert.verify(cert.getPublicKey());
             keys.handleGenerateCSR();
             assertTrue(text("certOutputArea").contains("BEGIN CERTIFICATE REQUEST"));
-        });
-    }
-
-    @Test
-    void keyLabAesGenerationReportsExistingUnsupportedType() throws Exception {
-        fx(() -> {
-            navigate("Key Lab");
-            text("keyLabNewNameField", "Synthetic AES entry");
-            combo("keyLabNewAlgoCombo").setValue("AES");
-            invoke("handleKeyLabGenerate");
-            assertTrue(labTable().getItems().isEmpty());
-            assertNotNull(((InlineErrorPresenter) field(shell, "inlineErrorPresenter")).getCurrentError());
         });
     }
 

@@ -4,6 +4,7 @@ import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.model.ClipboardEntry;
 import com.cryptocarver.model.ResultComparator;
 import com.cryptocarver.model.SecretVisibilityProfile;
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.service.I18nService;
 import com.cryptocarver.utils.ResultComparisonReportExporter;
 import javafx.fxml.FXML;
@@ -88,16 +89,12 @@ public class CompareResultsController {
 
         ResultComparator.ComparisonDetails details = ResultComparator.compare(entry1, entry2, profile);
 
-        statusBadgeLabel.setText(details.status().getLabel());
-        if (details.status() == ResultComparator.Status.EQUAL) {
-            statusBadgeLabel.setStyle("-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 4 10; -fx-background-radius: 4;");
-        } else if (details.status() == ResultComparator.Status.DIFFERENT) {
-            statusBadgeLabel.setStyle("-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 4 10; -fx-background-radius: 4;");
-        } else {
-            statusBadgeLabel.setStyle("-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 4 10; -fx-background-radius: 4;");
-        }
+        statusBadgeLabel.setText(UiText.localize(details.status().getLabel()));
+        statusBadgeLabel.getStyleClass().removeAll("passed", "failed");
+        if (details.status() == ResultComparator.Status.EQUAL) statusBadgeLabel.getStyleClass().add("passed");
+        else if (details.status() == ResultComparator.Status.DIFFERENT) statusBadgeLabel.getStyleClass().add("failed");
 
-        summaryLabel.setText(details.summary());
+        summaryLabel.setText(UiText.localize(details.summary()));
 
         item1HeaderLabel.setText(t("module.compare.itemHeader", t("module.compare.item1"), entry1.getLabel()));
         item2HeaderLabel.setText(t("module.compare.itemHeader", t("module.compare.item2"), entry2.getLabel()));
@@ -105,8 +102,8 @@ public class CompareResultsController {
         item1Label.setText(entry1.getLabel());
         item2Label.setText(entry2.getLabel());
 
-        item1Source.setText(entry1.getSourceOperation() != null ? entry1.getSourceOperation() : "—");
-        item2Source.setText(entry2.getSourceOperation() != null ? entry2.getSourceOperation() : "—");
+        item1Source.setText(entry1.getSourceOperation() != null ? com.cryptocarver.model.OperationTexts.record(entry1.getSourceOperation()) : "—");
+        item2Source.setText(entry2.getSourceOperation() != null ? com.cryptocarver.model.OperationTexts.record(entry2.getSourceOperation()) : "—");
 
         item1Algorithm.setText(entry1.getAlgorithm() != null ? entry1.getAlgorithm() : "—");
         item2Algorithm.setText(entry2.getAlgorithm() != null ? entry2.getAlgorithm() : "—");
@@ -123,7 +120,9 @@ public class CompareResultsController {
         item1Hash.setText(details.fingerprint1() != null ? details.fingerprint1() : "—");
         item2Hash.setText(details.fingerprint2() != null ? details.fingerprint2() : "—");
 
-        diffDetailsArea.setText(details.textualDiff() != null ? details.textualDiff() : t("module.compare.noDiff"));
+        String difference = details.textualDiff() != null ? details.textualDiff() : t("module.compare.noDiff");
+        diffDetailsArea.setText(difference.lines().map(UiText::localize)
+                .collect(java.util.stream.Collectors.joining("\n")));
     }
 
     public void clearComparison() {

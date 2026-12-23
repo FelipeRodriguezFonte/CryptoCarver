@@ -68,6 +68,8 @@ public class ProcessDesignerController {
     @FXML Button cancelProcessButton;
     @FXML private Button inspectorToggleButton;
     @FXML private SplitPane designerSplitPane;
+    @FXML private SplitPane designerVerticalSplit;
+    private boolean runPanelFolded = true;
     @FXML private ScrollPane designerWorkspace;
     @FXML private VBox nodeInspector;
     @FXML private VBox dynamicInspectorContainer;
@@ -149,6 +151,7 @@ public class ProcessDesignerController {
         };
         I18nService.getInstance().addLocaleChangeListener(localeChangeListener);
         configureExecutionStatusTable();
+        if (executionStatusTable != null) executionStatusTable.setPlaceholder(new Label(t("module.process.executionPlaceholder")));
         // The narrow inspector must accommodate localized captions on GTK and macOS.
         if (nodeInspector != null) {
             for (var node : nodeInspector.lookupAll(".button")) {
@@ -165,12 +168,14 @@ public class ProcessDesignerController {
             workflowCanvas.getTransforms().setAll(canvasScale);
             workflowCanvas.setFocusTraversable(true);
             initCanvasEventHandlers();
+            processPaletteCoordinator().acceptBlocks(workflowCanvas, this::paletteView);
             updateCanvasGeometry();
         }
 
         buildPalette();
         if (paletteSearchField != null) {
             paletteSearchField.textProperty().addListener((obs, oldV, newV) -> filterPalette(newV));
+            paletteSearchField.setOnAction(event -> processPaletteCoordinator().addFirst(paletteView(), paletteSearchField.getText()));
         }
 
         setZoom(1.0);
@@ -181,6 +186,27 @@ public class ProcessDesignerController {
         connections.add(new ProcessDefinition.Connection(input.id, hash.id));
         connections.add(new ProcessDefinition.Connection(hash.id, output.id));
         select(input);
+        redraw();
+        if (processNameField != null) processNameField.setText(t("module.process.untitled"));
+        unfoldRunPanelWithFirstRun();
+    }
+
+    /** Until something is run there is nothing to read below, so the canvas takes that room. */
+    private void unfoldRunPanelWithFirstRun() {
+        if (designerVerticalSplit == null || executionOutputArea == null || executionStatusTable == null) return;
+        Runnable unfold = () -> {
+            if (runPanelFolded) designerVerticalSplit.setDividerPositions(0.62);
+            runPanelFolded = false;
+        };
+        executionOutputArea.textProperty().addListener((observed, before, now) -> {
+            if (now != null && !now.isBlank()) unfold.run();
+        });
+        executionStatusTable.getItems().addListener((javafx.collections.ListChangeListener<ProcessExecutionRow>) change -> unfold.run());
+        executionStatusTable.itemsProperty().addListener(rows -> unfold.run());
+        if (cancelProcessButton != null && processProgressBar != null) {
+            processProgressBar.visibleProperty().bind(cancelProcessButton.disableProperty().not());
+            processProgressBar.managedProperty().bind(processProgressBar.visibleProperty());
+        }
     }
 
     public void configureContextualHelp(com.cryptocarver.model.help.HelpContextState state,
@@ -361,7 +387,7 @@ public class ProcessDesignerController {
 
     private ProcessPaletteCoordinator.View paletteView() {
         return new ProcessPaletteCoordinator.View(() -> paletteItemsContainer, this::t,
-                () -> nodes.size(), this::addNode, this::select, this::bindPaletteNodeHelp);
+                () -> nodes.size(), this::addNode, node -> { select(node); redraw(); }, this::bindPaletteNodeHelp);
     }
 
     private void buildPalette() {
@@ -543,7 +569,7 @@ public class ProcessDesignerController {
         ProcessDefinition before = snapshot(toDefinition());
         if (nodeNameField != null && !nodeNameField.getText().isBlank()) {
             selected.label = nodeNameField.getText().trim();
-            selectedNodeLabel.setText(selected.type + " · " + selected.label);
+            selectedNodeLabel.setText(ProcessSelectionCoordinator.titleOf(selected, this::t));
         }
         if (dynamicInspectorRenderer != null) {
             Map<String, char[]> sec = transientSecrets.computeIfAbsent(selected.id, k -> new HashMap<>());
@@ -752,9 +778,10 @@ public class ProcessDesignerController {
         } else if (node.type.endsWith("_DECODE")) {
             input = "Input: " + node.type.replace("_DECODE", "") + " or TEXT_UTF8";
         }
-        inputContractLabel.setText(UiText.localize(input));
-        outputContractLabel.setText(UiText.localize(output));
-        inputContractLabel.setVisible(true); inputContractLabel.setManaged(true);
+        inputContractLabel.setText(UiText.localize(input).replace('_', ' '));
+        outputContractLabel.setText(UiText.localize(output).replace('_', ' '));
+        boolean receives = !input.endsWith("N/A");
+        inputContractLabel.setVisible(receives); inputContractLabel.setManaged(receives);
         outputContractLabel.setVisible(true); outputContractLabel.setManaged(true);
     }
 

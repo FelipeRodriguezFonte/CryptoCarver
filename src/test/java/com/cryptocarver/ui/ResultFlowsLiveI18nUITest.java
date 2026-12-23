@@ -59,11 +59,11 @@ class ResultFlowsLiveI18nUITest {
             try {
                 FXMLLoader loader = UiTestFxml.loader(getClass().getResource("/fxml/clipboard_shelf.fxml"));
                 Parent root = loader.load();
-                Label header = (Label) root.lookupAll(".header-label").stream().findFirst().orElse(null);
+                Label header = (Label) root.lookupAll(".helper-text").stream().findFirst().orElse(null);
                 assertNotNull(header);
-                assertEquals("Clipboard Shelf / Laboratory Notebook", header.getText());
+                assertEquals("Stores, tags, annotates and compares results generated or copied during this session.", header.getText());
                 service.setPreference(LanguagePreference.ES);
-                assertEquals("Clipboard Shelf / Cuaderno de laboratorio", header.getText());
+                assertEquals("Guarda, etiqueta, anota y compara resultados generados o copiados durante esta sesión.", header.getText());
             } catch (Exception e) {
                 throw new AssertionError(e);
             } finally {

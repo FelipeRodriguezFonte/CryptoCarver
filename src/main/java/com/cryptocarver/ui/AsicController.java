@@ -37,7 +37,7 @@ public final class AsicController {
     @FXML private RadioButton asicSourceLocalRadio;
     @FXML private RadioButton asicSourcePkcs11Radio;
     @FXML private javafx.scene.control.ToggleGroup asicSourceToggleGroup;
-    @FXML private javafx.scene.layout.HBox asicLocalKeyBox;
+    @FXML private javafx.scene.layout.Pane asicLocalKeyBox;
     @FXML private javafx.scene.layout.HBox asicPkcs11Box;
     @FXML private ComboBox<String> asicPkcs11AliasCombo;
     @FXML private TextField asicEPayloadsField;

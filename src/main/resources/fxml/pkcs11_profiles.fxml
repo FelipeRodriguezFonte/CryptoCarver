@@ -16,7 +16,7 @@
                 <columns>
                     <TableColumn fx:id="pkcs11ProfileNameColumn" text="Profile name" prefWidth="180"/>
                     <TableColumn fx:id="pkcs11LibraryColumn" text="Library path" prefWidth="420"/>
-                    <TableColumn fx:id="pkcs11SlotColumn" text="slotListIndex" prefWidth="100"/>
+                    <TableColumn fx:id="pkcs11SlotColumn" text="slotListIndex" prefWidth="130"/>
                 </columns>
                 <placeholder><Label text="No PKCS#11 profiles saved."/></placeholder>
             </TableView>

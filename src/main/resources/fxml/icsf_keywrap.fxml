@@ -8,7 +8,7 @@
 <TitledPane fx:id="icsfKeyWrapPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.cryptocarver.ui.IcsfKeyWrapController"
             text="🖥 ICSF / CCA Key Export / Import" expanded="false" styleClass="page-columns,icsf-pane">
-    <ResponsiveColumns minHeight="-Infinity">
+    <ResponsiveColumns minimumWidth="820" minHeight="-Infinity">
         <VBox minWidth="0" fx:id="icsfKeyWrapRoot" spacing="10" styleClass="module-pane-content">
 
             <Label text="Reproduces in the clear what the host does with the CCA native verbs: Key Export (CSNBKEX / CSNBDKX) and Key Import (CSNBKIM / CSNBDKM). These are the native verbs, not TR-31 / X9.143. Nothing here talks to a coprocessor: it exists so that what leaves the host can be compared byte for byte against what the receiving system expects."
@@ -54,7 +54,9 @@
                         <CheckBox fx:id="icsfExportNocvCheck" text="Mark the token NOCV" wrapText="true" minHeight="-Infinity"/>
                         <HBox spacing="8">
                             <Button id="help_handleExport" text="Export" onAction="#handleExport" styleClass="primary-button" minWidth="-Infinity"/>
-                            <Button id="help_handleClearExport" text="Clear" onAction="#handleClearExport" styleClass="secondary-button" minWidth="-Infinity"/>
+                        </HBox>
+                        <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
+                            <Button id="help_handleClearExport" onAction="#handleClearExport" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
                         </HBox>
                     </VBox>
                 </Tab>
@@ -88,7 +90,9 @@
                         </GridPane>
                         <HBox spacing="8">
                             <Button id="help_handleImport" text="Import" onAction="#handleImport" styleClass="primary-button" minWidth="-Infinity"/>
-                            <Button id="help_handleClearImport" text="Clear" onAction="#handleClearImport" styleClass="secondary-button" minWidth="-Infinity"/>
+                        </HBox>
+                        <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
+                            <Button id="help_handleClearImport" onAction="#handleClearImport" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
                         </HBox>
                     </VBox>
                 </Tab>
@@ -103,7 +107,9 @@
                                   promptText="paste the 64-byte token"/>
                         <HBox spacing="8">
                             <Button id="help_handleInspect" text="Inspect" onAction="#handleInspect" styleClass="primary-button" minWidth="-Infinity"/>
-                            <Button id="help_handleClearInspect" text="Clear" onAction="#handleClearInspect" styleClass="secondary-button" minWidth="-Infinity"/>
+                        </HBox>
+                        <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
+                            <Button id="help_handleClearInspect" onAction="#handleClearInspect" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
                         </HBox>
                     </VBox>
                 </Tab>
@@ -134,7 +140,9 @@
                         </GridPane>
                         <HBox spacing="8">
                             <Button id="help_handleResolve" text="Resolve" onAction="#handleResolve" styleClass="primary-button" minWidth="-Infinity"/>
-                            <Button id="help_handleClearResolve" text="Clear" onAction="#handleClearResolve" styleClass="secondary-button" minWidth="-Infinity"/>
+                        </HBox>
+                        <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
+                            <Button id="help_handleClearResolve" onAction="#handleClearResolve" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
                         </HBox>
                     </VBox>
                 </Tab>
@@ -142,9 +150,8 @@
 
             <Label fx:id="icsfKeyWrapFeedbackLabel" text="Ready" wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
 
-
-            <HBox spacing="8">
-                <Button id="help_handleReset" text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button" minWidth="-Infinity"/>
+            <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
+                <Button id="help_handleReset" onAction="#handleReset" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
             </HBox>
         </VBox>
         <ResultCard published="false">

@@ -304,7 +304,7 @@ example: help_handleKeyBlockExample -> block
 @op_keys_icsf_token icsf_token.fxml
 analyze: help_handleAnalyze -> origin, format, label, input, summary, detail
 load_save: help_handleLoadBinary, help_handleSaveReport -> input, detail
-examples: help_handleSampleAesFixed, help_handleSampleVariableCipher, help_handleSampleDesTriple, help_handleSamplePkaRsa -> input
+examples: icsfTokenExamplesMenu -> input
 clear_reset: help_handleClear, help_handleReset -> input, origin
 .origin: icsfTokenOriginCombo
 .format: icsfTokenFormatCombo
@@ -1054,7 +1054,7 @@ compare: compareBtn -> table
 label: editLabelBtn -> table
 use_value: openHistoryDetailBtn, copyHistoryDetailBtn, addHistoryToShelfBtn -> details
 delete_selected: deleteSelectedBtn -> table
-clear: help_handleClearHistory -> table
+clear: historyMoreMenu -> table
 .visibility: visibilityCombo
 .filter: historyFilterField
 .module: historyModuleFilterCombo
@@ -1063,9 +1063,9 @@ clear: help_handleClearHistory -> table
 # module-help:op_hist_recent end
 # module-help:op_hist_export begin
 @op_hist_export history.fxml
-export_record: exportJsonRecordBtn, exportVisibleJsonBtn -> table, visibility
-report: exportReportBtn, copyReportBtn -> table
-recipe: exportRecipeBtn, help_importOperationRecipe -> table
+export_record: historyExportMenu -> table, visibility
+report:  -> table
+recipe: historyMoreMenu -> table
 .table: historyTable
 .visibility: visibilityCombo
 # module-help:op_hist_export end

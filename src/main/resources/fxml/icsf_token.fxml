@@ -1,78 +1,87 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.cryptocarver.ui.ResponsiveColumns?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
 <TitledPane fx:id="icsfTokenPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.cryptocarver.ui.IcsfTokenController"
-            text="🖥 ICSF / CCA Key Token Analyzer" expanded="false" styleClass="icsf-pane">
-    <VBox fx:id="icsfTokenRoot" spacing="10" styleClass="module-pane-content">
+            text="🖥 ICSF / CCA Key Token Analyzer" expanded="false" styleClass="icsf-pane,page-columns">
+    <ResponsiveColumns fx:id="icsfTokenRoot" minHeight="-Infinity">
+        <VBox minWidth="0" spacing="10" styleClass="module-pane-content">
+            <Label text="Analyses one IBM z/OS ICSF / CCA native key token: scope, algorithm, key type, length and effective strength, key material state, wrapping, exportability, Control Vector, TVV, MKVP and pedigree. These are CCA native tokens, not TR-31 key blocks."
+                   wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+            <Label fx:id="icsfTokenSecurityLabel"
+                   text="⚠ This analysis decrypts nothing: protected key material is only recoverable inside the cryptographic coprocessor, under its master key. Reports saved from here do carry the token in full in hexadecimal, so handle them with the same care as the dump they came from."
+                   wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
 
-        <Label text="Analyses one IBM z/OS ICSF / CCA native key token: scope, algorithm, key type, length and effective strength, key material state, wrapping, exportability, Control Vector, TVV, MKVP and pedigree. These are CCA native tokens, not TR-31 key blocks."
-               wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
-        <Label fx:id="icsfTokenSecurityLabel"
-               text="⚠ This analysis decrypts nothing: protected key material is only recoverable inside the cryptographic coprocessor, under its master key. Reports saved from here do carry the token in full in hexadecimal, so handle them with the same care as the dump they came from."
-               wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+            <GridPane hgap="8" vgap="6">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="110" prefWidth="130"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+                <Label text="Provenance:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <ComboBox fx:id="icsfTokenOriginCombo" GridPane.rowIndex="0" GridPane.columnIndex="1"
+                          maxWidth="Infinity" styleClass="form-field"/>
+                <Label text="Input format:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <ComboBox fx:id="icsfTokenFormatCombo" GridPane.rowIndex="1" GridPane.columnIndex="1"
+                          maxWidth="Infinity" styleClass="form-field"/>
+                <Label text="Label:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <TextField fx:id="icsfAnalysisLabelField" GridPane.rowIndex="2" GridPane.columnIndex="1"
+                           maxWidth="Infinity" styleClass="form-field"
+                           promptText="Optional: names this token in History, e.g. CKDS PROD · DATAENC.ZPK.001"/>
+            </GridPane>
+            <Label fx:id="icsfTokenOriginHelpLabel"
+                   text="Provenance is not derivable from the bytes, so it is declared, not detected. It changes how an absent MKVP or TVV is read: normal in a raw non-KDSR CKDS record, anomalous in one returned by Key Record Read."
+                   wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
 
-        <GridPane hgap="8" vgap="6">
-            <columnConstraints>
-                <ColumnConstraints minWidth="90" prefWidth="130"/>
-                <ColumnConstraints minWidth="120" prefWidth="260"/>
-                <ColumnConstraints minWidth="70" prefWidth="120"/>
-                <ColumnConstraints hgrow="ALWAYS"/>
-            </columnConstraints>
-            <Label text="Provenance:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-            <ComboBox fx:id="icsfTokenOriginCombo" GridPane.rowIndex="0" GridPane.columnIndex="1"
-                      maxWidth="Infinity" styleClass="form-field"/>
-            <Label text="Input format:" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
-            <ComboBox fx:id="icsfTokenFormatCombo" GridPane.rowIndex="0" GridPane.columnIndex="3"
-                      maxWidth="Infinity" styleClass="form-field"/>
-            <Label text="Label:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-            <TextField fx:id="icsfAnalysisLabelField" GridPane.rowIndex="1" GridPane.columnIndex="1"
-                       GridPane.columnSpan="3" maxWidth="Infinity" styleClass="form-field"
-                       promptText="Optional: names this token in History, e.g. CKDS PROD · DATAENC.ZPK.001"/>
-        </GridPane>
-        <Label fx:id="icsfTokenOriginHelpLabel"
-               text="Provenance is not derivable from the bytes, so it is declared, not detected. It changes how an absent MKVP or TVV is read: normal in a raw non-KDSR CKDS record, anomalous in one returned by Key Record Read."
-               wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+            <Label styleClass="ux-inline-689e8d50bc" text="Key token (hexadecimal):"/>
+            <TextArea fx:id="icsfTokenInputArea" prefHeight="110" wrapText="true"
+                      promptText="01 AF 02 ... — or paste the two host rows, high digits above and low digits below"
+                      styleClass="monospace-field"/>
 
-        <Label styleClass="ux-inline-689e8d50bc" text="Key token (hexadecimal):"/>
-        <TextArea fx:id="icsfTokenInputArea" prefHeight="90" wrapText="true"
-                  promptText="01 AF 02 ... — or paste the two host rows, high digits above and low digits below"
-                  styleClass="monospace-field"/>
-
-        <FlowPane prefWrapLength="900" hgap="8" vgap="4" styleClass="responsive-action-bar">
-            <Button id="help_handleAnalyze" text="Analyze token" onAction="#handleAnalyze" styleClass="primary-button"/>
-            <Button id="help_handleLoadBinary" text="Load .bin File…" onAction="#handleLoadBinary" styleClass="secondary-button"/>
-            <Button id="help_handleSaveReport" text="Save Report…" onAction="#handleSaveReport" styleClass="secondary-button"/>
-            <Button id="help_handleClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
-            <Button id="help_handleReset" text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
-        </FlowPane>
-        <FlowPane prefWrapLength="900" hgap="8" vgap="4" styleClass="responsive-action-bar">
-            <Label text="Examples:"/>
-            <Button id="help_handleSampleAesFixed" text="AES fixed" onAction="#handleSampleAesFixed" styleClass="secondary-button"/>
-            <Button id="help_handleSampleVariableCipher" text="AES CIPHER var-length" onAction="#handleSampleVariableCipher" styleClass="secondary-button"/>
-            <Button id="help_handleSampleDesTriple" text="3DES K1|K2|K1" onAction="#handleSampleDesTriple" styleClass="secondary-button"/>
-            <Button id="help_handleSamplePkaRsa" text="PKA RSA 2048" onAction="#handleSamplePkaRsa" styleClass="secondary-button"/>
-        </FlowPane>
-
-        <Label fx:id="icsfTokenSaveWarningLabel" visible="false" managed="false"
-               text="⚠ Saved reports carry the token in full in hexadecimal: handle them like the dump they came from."
-               wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
-        <Label fx:id="icsfTokenFeedbackLabel" text="Ready" wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
-
-        <Label styleClass="ux-inline-689e8d50bc" text="Summary card:"/>
-        <TableView fx:id="icsfTokenSummaryTable" prefHeight="230" prefWidth="400" VBox.vgrow="SOMETIMES">
-            <columns>
-                <TableColumn fx:id="icsfTokenSummaryFieldColumn" text="Field" prefWidth="190"/>
-                <TableColumn fx:id="icsfTokenSummaryValueColumn" text="Value" prefWidth="180"/>
-                <TableColumn fx:id="icsfTokenSummaryDetailColumn" text="Explanation" prefWidth="470"/>
-            </columns>
-        </TableView>
-
-        <Label styleClass="ux-inline-689e8d50bc" text="Field-by-field detail, provenance notes and warnings:"/>
-        <TextArea fx:id="icsfTokenDetailArea" editable="false" prefHeight="280" VBox.vgrow="ALWAYS"
-                  promptText="The full analysis will appear here."
-                  styleClass="result-area,monospace-field"/>
-    </VBox>
+            <FlowPane hgap="8" vgap="6" styleClass="responsive-action-bar">
+                <Button id="help_handleAnalyze" text="Analyze token" onAction="#handleAnalyze" styleClass="primary-button"/>
+                <Button id="help_handleLoadBinary" text="Load .bin File…" onAction="#handleLoadBinary" styleClass="secondary-button"/>
+                <MenuButton id="icsfTokenExamplesMenu" text="Examples" styleClass="secondary-button">
+                    <items>
+                        <MenuItem text="AES fixed" onAction="#handleSampleAesFixed"/>
+                        <MenuItem text="AES CIPHER var-length" onAction="#handleSampleVariableCipher"/>
+                        <MenuItem text="3DES K1|K2|K1" onAction="#handleSampleDesTriple"/>
+                        <MenuItem text="PKA RSA 2048" onAction="#handleSamplePkaRsa"/>
+                    </items>
+                </MenuButton>
+            </FlowPane>
+            <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
+                <Button id="help_handleClear" onAction="#handleClear" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
+                <Button id="help_handleReset" onAction="#handleReset" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
+            </HBox>
+            <Label fx:id="icsfTokenFeedbackLabel" text="Ready" wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+        </VBox>
+        <VBox minWidth="0" styleClass="form-group-box">
+            <TabPane tabClosingPolicy="UNAVAILABLE" prefHeight="460">
+                <Tab text="Summary card">
+                    <TableView fx:id="icsfTokenSummaryTable">
+                        <columns>
+                            <TableColumn fx:id="icsfTokenSummaryFieldColumn" text="Field" prefWidth="120"/>
+                            <TableColumn fx:id="icsfTokenSummaryValueColumn" text="Value" prefWidth="140"/>
+                            <TableColumn fx:id="icsfTokenSummaryDetailColumn" text="Explanation" prefWidth="210"/>
+                        </columns>
+                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                    </TableView>
+                </Tab>
+                <Tab text="Field by field">
+                    <TextArea fx:id="icsfTokenDetailArea" editable="false"
+                              promptText="The full analysis will appear here."
+                              styleClass="result-area,monospace-field"/>
+                </Tab>
+            </TabPane>
+            <FlowPane hgap="6" vgap="6" styleClass="result-actions">
+                <Button id="help_handleSaveReport" text="Save Report…" onAction="#handleSaveReport" styleClass="secondary-button"/>
+            </FlowPane>
+            <Label fx:id="icsfTokenSaveWarningLabel" visible="false" managed="false"
+                   text="⚠ Saved reports carry the token in full in hexadecimal: handle them like the dump they came from."
+                   wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+        </VBox>
+    </ResponsiveColumns>
 </TitledPane>

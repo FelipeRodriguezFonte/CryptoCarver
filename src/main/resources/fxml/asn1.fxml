@@ -50,8 +50,6 @@
                                             <FlowPane hgap="10.0" vgap="8.0" alignment="CENTER_LEFT" styleClass="responsive-action-bar">
                                                 <children>
                                                     <Button id="help_handleParseASN1" mnemonicParsing="false" onAction="#handleParseASN1" styleClass="primary-button" text="Parse ASN.1" />
-                                                    <Button styleClass="secondary-button" id="help_handleClearASN1" mnemonicParsing="false" onAction="#handleClearASN1" text="Clear" />
-                                                    <Button id="help_resetModule" mnemonicParsing="false" onAction="#resetModule" text="Reset Defaults" styleClass="secondary-button"/>
                                                     <Button styleClass="secondary-button" id="help_handleLoadASN1OidRegistry" mnemonicParsing="false" onAction="#handleLoadASN1OidRegistry" text="Load OID Registry" />
                                                     <Button styleClass="secondary-button" id="help_handleCanonicalizeASN1Der" mnemonicParsing="false" onAction="#handleCanonicalizeASN1Der" text="Canonicalize DER" />
                                                     <CheckBox fx:id="asn1StrictDerCheck" text="Strict DER Mode" />
@@ -59,6 +57,10 @@
                                                 </children>
                                             </FlowPane>
 
+                                            <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
+                                                <Button id="help_handleClearASN1" onAction="#handleClearASN1" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
+                                                <Button id="help_resetModule" onAction="#resetModule" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
+                                            </HBox>
                                             <Label styleClass="section-label" text="Structure Tree" wrapText="true" minHeight="-Infinity" />
                                             <TreeView fx:id="asn1TreeView" prefHeight="320.0" />
                                         </children>

@@ -142,7 +142,7 @@ public class GenericController {
     @FXML private ComboBox<String> fileOutputFormatCombo;
     @FXML private ComboBox<String> fileEncodingCombo;
     // UUID components
-    @FXML private TextField uuidOutputField;
+    @FXML private TextArea uuidOutputField;
     // Specific Output Areas
     @FXML private TextArea randomOutputArea;
 
@@ -191,7 +191,6 @@ public class GenericController {
     @FXML private javafx.scene.control.Button help_handleValidateCheckDigit;
     @FXML private javafx.scene.control.Button help_handleModularCalculate;
     @FXML private javafx.scene.control.Button help_handleGenerateUUID;
-    @FXML private javafx.scene.control.Button help_handleCopyUUID;
 
     /** Connects local help affordances after the shell has created its shared inspector state. */
     public void configureContextualHelp(com.cryptocarver.model.help.HelpContextState state,
@@ -296,9 +295,7 @@ public class GenericController {
         bindGenericHelp("op_gen_mod", modResultArea, "calculate", "result");
         bindGenericHelpById("op_gen_mod", "calculate", "", "help_handleModularCalculate");
         bindGenericHelp("aux_uuid", uuidOutputField, "generate", "identifier");
-        bindGenericHelp("aux_uuid", uuidOutputField, "copy", "identifier");
         bindGenericHelpById("aux_uuid", "generate", "", "help_handleGenerateUUID");
-        bindGenericHelpById("aux_uuid", "copy", "", "help_handleCopyUUID");
         if (keyCertificateWorkbenchController != null)
             keyCertificateWorkbenchController.configureContextualHelp(state, this::openGenericHelp);
         if (cryptoEnvelopeInspectorController != null)
@@ -383,7 +380,6 @@ public class GenericController {
             case "help_handleValidateCheckDigit" -> help_handleValidateCheckDigit;
             case "help_handleModularCalculate" -> help_handleModularCalculate;
             case "help_handleGenerateUUID" -> help_handleGenerateUUID;
-            case "help_handleCopyUUID" -> help_handleCopyUUID;
             default -> genericContainer.lookup("#" + targetId);
         };
         bindGenericHelp(operationId, target, action, field);
@@ -658,6 +654,11 @@ public class GenericController {
                         .toArray(javafx.scene.Node[]::new);
         moduleI18n = ModuleI18n.bind(genericContainer, ModuleTextCatalog.generic(), excluded);
         batchRunner().configure();
+        if (batchProgressBar != null && help_handleCancelBatch != null) {
+            batchProgressBar.managedProperty().bind(batchProgressBar.visibleProperty());
+            help_handleCancelBatch.visibleProperty().bind(batchProgressBar.visibleProperty());
+            help_handleCancelBatch.managedProperty().bind(batchProgressBar.visibleProperty());
+        }
         if (manualInputFormatCombo != null) {
             manualInputFormatCombo.getItems().setAll(com.cryptocarver.model.OperationFormatRegistry.getInstance()
                     .getProfile("Manual Conversion").allowedInputFormats());
@@ -1004,12 +1005,6 @@ public class GenericController {
         }
     }
 
-    @FXML public void handleCopyUUID() {
-        if (uuidOutputField == null || uuidOutputField.getText() == null || uuidOutputField.getText().isBlank()) return;
-        javafx.scene.input.ClipboardContent content = new javafx.scene.input.ClipboardContent();
-        content.putString(uuidOutputField.getText());
-        javafx.scene.input.Clipboard.getSystemClipboard().setContent(content);
-    }
     // --- Global Helper Methods ---
 
     @FXML

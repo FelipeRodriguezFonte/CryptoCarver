@@ -247,14 +247,11 @@ class B051ContextualHelpUITest {
                             TitledPane uuidPane = field(generic, "uuidPane"); uuidPane.setExpanded(true);
                             root.applyCss(); root.layout();
                             javafx.scene.Node uuidGenerateHelp = ContextualHelpTestSupport.control(root, "contextHelp_aux_uuid_generate_action");
-                            javafx.scene.Node uuidCopyHelp = ContextualHelpTestSupport.control(root, "contextHelp_aux_uuid_copy_action");
-                            assertNotNull(uuidGenerateHelp); assertNotNull(uuidCopyHelp);
+                            assertNotNull(uuidGenerateHelp);
                             Button uuidGenerate = (Button) root.lookup("#help_handleGenerateUUID"); assertNotNull(uuidGenerate); uuidGenerate.fire();
-                            String uuidText = ((TextField) field(generic, "uuidOutputField")).getText();
+                            String uuidText = ((TextArea) field(generic, "uuidOutputField")).getText();
                             UUID uuid = UUID.fromString(uuidText);
                             assertEquals(4, uuid.version()); assertEquals(2, uuid.variant()); assertEquals(36, uuidText.length());
-                            Button uuidCopy = (Button) root.lookup("#help_handleCopyUUID"); assertNotNull(uuidCopy); uuidCopy.fire();
-                            assertEquals(uuidText, javafx.scene.input.Clipboard.getSystemClipboard().getString());
                             ContextualHelpTestSupport.shiftF1(uuidGenerateHelp); assertEquals("aux_uuid", state.current().operationId()); assertEquals("generate", state.current().actionId());
                             VBox help = field(shell, "contextualHelpContent");
                             assertTrue(help.getChildren().stream().filter(Label.class::isInstance).map(Label.class::cast)

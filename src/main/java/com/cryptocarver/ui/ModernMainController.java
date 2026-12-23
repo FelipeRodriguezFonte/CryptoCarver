@@ -111,6 +111,9 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML
     private ScrollPane mainScrollPane;
     @FXML private VBox cipherActionDock;
+    @FXML private HBox pageToolsDock;
+    @FXML private Button clearPageButton;
+    @FXML private Label pageStatusLabel;
     @FXML
     private VBox contentContainer;
     @FXML private ModuleHost keysContainer;
@@ -755,6 +758,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
 
     @FXML
     public void initialize() {
+        DialogLook.install();
         startupCoordinator.initialize(startupView());
         installGlobalFormatHelpListeners();
         if (navigationRail != null) navigationRail.setOnHome(this::showQuickStart);
@@ -769,10 +773,16 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         }
         if (rootStackPane != null && quickStartContainer != null) startPage().acceptDropsOn(rootStackPane, this::showQuickStart);
         if (contentContainer != null) contentContainer.addEventHandler(OperationPages.SHOWN, event -> placeSharedParts(operationOnScreen));
-        for (ModuleHost host : moduleHosts()) if (host != null) host.setOnLoaded(this::updateNodeFonts);
+        for (ModuleHost host : moduleHosts()) if (host != null) host.setOnLoaded(this::prepareModule);
         InspectorChrome.showSessionLogWhenUsable(sessionTrailCountLabel, inspectorAddSessionStepButton,
                 inspectorExportSessionTrailButton, inspectorClearSessionTrailButton);
         InspectorChrome.showTipsHeadingWithTip(inspectorSecurityTipsTitle, securityTipBox);
+    }
+
+    private void prepareModule(javafx.scene.Parent module) {
+        updateNodeFonts(module);
+        PageTools.rememberInitialTexts(module);
+        OperationPages.announceTabs(module);
     }
 
     private void foldSearchButtonWithSidebar() {
@@ -802,6 +812,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
 
     private java.util.List<LentNode> lentNodes;
     private PageSurface pageSurface;
+    private PageTools pageTools;
     private LentNode lentActions;
     /** Pages load when they are first opened, which can be after the shell already points at them. */
     private String operationOnScreen;
@@ -824,6 +835,11 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
             formatFlowBar.setManaged(formats);
             formatFlowBar.setVisible(formats);
         }
+        if (pageToolsDock != null) {
+            if (pageTools == null) pageTools = new PageTools(pageToolsDock, clearPageButton);
+            pageTools.follow(contentContainer, surface != null);
+        }
+        showPageStatus();
         if (java.util.Objects.equals(surface, pageSurface) || resultUseInButton == null || explanationContainer == null) return;
         if (lentNodes == null) lentNodes = java.util.stream.Stream.of(inputFormatCombo, outputFormatCombo,
                 resultExplainButton, resultUseInButton, explanationContainer).map(LentNode::new).toList();
@@ -896,6 +912,12 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
             toolbarOperationHelpButton.setAccessibleText(i18n.text("help.operation.open"));
             toolbarOperationHelpButton.setAccessibleHelp(i18n.text("help.control.shortcut"));
             toolbarOperationHelpButton.setTooltip(new Tooltip(i18n.text("help.operation.open") + "\n" + i18n.text("help.control.shortcut")));
+        }
+        if (clearPageButton != null) {
+            showPageStatus();
+            clearPageButton.setText(i18n.text("module.common.clear"));
+            clearPageButton.setTooltip(new Tooltip(i18n.text("page.clear.help")));
+            clearPageButton.setAccessibleHelp(i18n.text("page.clear.help"));
         }
         if (inspectorResultTab != null) inspectorResultTab.setText(i18n.text("help.tab.result"));
         if (inspectorHelpTab != null) inspectorHelpTab.setText(i18n.text("help.tab.help"));
@@ -2171,6 +2193,25 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
             return;
         }
         shellHistoryCoordinator().clearInput();
+    }
+
+    private void showPageStatus() {
+        if (pageStatusLabel == null) return;
+        com.cryptocarver.model.OperationDescriptor.Status status = operationOnScreen == null ? null : com.cryptocarver.model.OperationRegistry.getInstance()
+                .resolveNavigation(operationOnScreen).map(com.cryptocarver.model.OperationDescriptor::getStatus).orElse(null);
+        boolean unfinished = status != null && status != com.cryptocarver.model.OperationDescriptor.Status.STABLE;
+        pageStatusLabel.setText(unfinished ? i18n.text("side.status." + status.name()) : "");
+        pageStatusLabel.setVisible(unfinished);
+        pageStatusLabel.setManaged(unfinished);
+    }
+
+    /** For the pages that have no button of their own to clear them. */
+    @FXML
+    private void handleClearPage() {
+        PageTools.clear(contentContainer);
+        clearPublishedResultSnapshot();
+        updateInspector(currentActiveOperation);
+        updateStatus(i18n.text("status.inputCleared"));
     }
 
     @FXML

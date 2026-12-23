@@ -13,7 +13,7 @@ public class ProcessDesignerAlgorithmListCell extends ListCell<String> {
         } else if (item.startsWith("---")) {
             setText(item);
             setDisable(true);
-            setStyle("-fx-font-weight: bold; -fx-text-fill: #999999;");
+            setStyle("-fx-font-weight: bold; -fx-text-fill: -cc-text-secondary;");
         } else {
             setText(item);
             setDisable(false);

@@ -50,13 +50,16 @@ public final class UtilityToolsCoordinator {
             Stage stage = new Stage();
             stage.setTitle(UiText.localize("Epoch Converter"));
             VBox root = new VBox(10);
-            root.setPadding(new Insets(20));
+            root.getStyleClass().add("secondary-window");
+            root.setPadding(new Insets(16));
             Label timestampLabel = new Label(UiText.localize("Unix Timestamp (seconds):"));
             TextField timestampField = new TextField(String.valueOf(Instant.now().getEpochSecond()));
             Label dateLabel = new Label(UiText.localize("Human Date (UTC):"));
             TextField dateField = new TextField();
             dateField.setEditable(false);
             Button convertButton = new Button(UiText.localize("Convert"));
+            convertButton.getStyleClass().add("primary-button");
+            convertButton.setDefaultButton(true);
             convertButton.setOnAction(event -> {
                 try {
                     String result = EpochTimestampConverter.toUtc(timestampField.getText());
@@ -73,7 +76,7 @@ public final class UtilityToolsCoordinator {
             convertButton.fire();
             bindDialogHelp(stage, root, "aux_epoch", "convert", "epoch_value", timestampField);
             bindDialogHelp(stage, root, "aux_epoch", "convert", "result", dateField);
-            Scene scene = new Scene(root, 300, 250);
+            Scene scene = new Scene(root, 340, 220);
             copyStylesheets(scene);
             stage.setScene(scene);
             stage.show();
@@ -87,13 +90,16 @@ public final class UtilityToolsCoordinator {
             Stage stage = new Stage();
             stage.setTitle(UiText.localize("JSON Formatter"));
             VBox root = new VBox(10);
-            root.setPadding(new Insets(10));
+            root.getStyleClass().add("secondary-window");
+            root.setPadding(new Insets(12));
             VBox.setVgrow(root, javafx.scene.layout.Priority.ALWAYS);
             TextArea input = new TextArea();
             input.setPromptText(UiText.localize("Paste JSON here..."));
             TextArea output = new TextArea();
             output.setEditable(false);
+            VBox.setVgrow(output, javafx.scene.layout.Priority.ALWAYS);
             Button formatButton = new Button(UiText.localize("Format JSON"));
+            formatButton.getStyleClass().add("primary-button");
             formatButton.setOnAction(event -> {
                 try {
                     output.setText(JsonTextFormatter.format(input.getText()));
@@ -105,7 +111,7 @@ public final class UtilityToolsCoordinator {
             root.getChildren().addAll(new Label(UiText.localize("Input:")), input, formatButton, new Label(UiText.localize("Output:")), output);
             bindDialogHelp(stage, root, "aux_json", "format", "input", input);
             bindDialogHelp(stage, root, "aux_json", "format", "output", output);
-            Scene scene = new Scene(root, 600, 400);
+            Scene scene = new Scene(root, 680, 520);
             copyStylesheets(scene);
             stage.setScene(scene);
             stage.show();

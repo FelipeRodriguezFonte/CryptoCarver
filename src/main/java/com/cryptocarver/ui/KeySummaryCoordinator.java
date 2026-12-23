@@ -102,10 +102,10 @@ final class KeySummaryCoordinator extends KeysCoordinatorSupport {
         if (view().summaryLengthLabel() != null) view().summaryLengthLabel().setText(summary.getFormattedLength());
         if (view().summaryKcvLabel() != null) view().summaryKcvLabel().setText(summary.getFormattedKcv(selectedKcvLength()));
         if (view().summaryFingerprintLabel() != null) view().summaryFingerprintLabel().setText(summary.getFingerprintTruncated());
-        if (view().summaryParityLabel() != null) view().summaryParityLabel().setText(summary.getParityStatus());
-        if (view().summaryOriginLabel() != null) view().summaryOriginLabel().setText(summary.getOrigin());
+        if (view().summaryParityLabel() != null) view().summaryParityLabel().setText(UiText.localize(summary.getParityStatus()));
+        if (view().summaryOriginLabel() != null) view().summaryOriginLabel().setText(UiText.localize(summary.getOrigin()));
         if (view().summarySavedStatusLabel() != null) {
-            view().summarySavedStatusLabel().setText(summary.getSavedStatus() != null ? "✓ " + summary.getSavedStatus() : "");
+            view().summarySavedStatusLabel().setText(summary.getSavedStatus() != null ? "✓ " + UiText.localize(summary.getSavedStatus()) : "");
         }
         view().generatedKeySummaryCard().setVisible(true);
         view().generatedKeySummaryCard().setManaged(true);
@@ -668,7 +668,15 @@ final class KeySummaryCoordinator extends KeysCoordinatorSupport {
         return sb.toString();
     }
 
+    /** Held here because the service only keeps a weak reference. */
+    private final java.util.function.Consumer<java.util.Locale> summaryInNewLanguage = this::showSummaryIn;
+
+    private void showSummaryIn(java.util.Locale locale) {
+        updateGeneratedKeySummaryCard(workspace.currentGeneratedKeySummary);
+    }
+
     void initializeSummaryListeners() {
+        com.cryptocarver.service.I18nService.getInstance().addLocaleChangeListener(summaryInNewLanguage);
         if (view().keyTypeCombo() != null) {
             view().keyTypeCombo().valueProperty().addListener((obs, oldVal, newVal) -> {
                 if (workspace.currentGeneratedKeySummary != null && (newVal == null || !newVal.equalsIgnoreCase(workspace.currentGeneratedKeySummary.getAlgorithm()))) {

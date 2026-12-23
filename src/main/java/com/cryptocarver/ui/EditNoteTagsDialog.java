@@ -29,15 +29,15 @@ public class EditNoteTagsDialog {
         dialog.setHeaderText(UiText.localize("Annotate context for: " + entry.getLabel()));
         if (owner != null) dialog.initOwner(owner);
 
-        ButtonType saveButtonType = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
+        ButtonType saveButtonType = new ButtonType(com.cryptocarver.service.I18nService.getInstance().text("dialog.save"), ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(saveButtonType, ButtonType.CANCEL);
 
         TextField tagsField = new TextField();
         tagsField.setPromptText(UiText.localize("e.g. key, prod, v1 (comma separated, max 12)"));
         tagsField.setText(String.join(", ", entry.getTags()));
 
-        Label tagsHintLabel = new Label("Max 12 tags. Separate tags with commas.");
-        tagsHintLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #7f8c8d;");
+        Label tagsHintLabel = new Label(UiText.localize("Max 12 tags. Separate tags with commas."));
+        tagsHintLabel.getStyleClass().add("helper-text");
 
         TextArea noteArea = new TextArea();
         noteArea.setPromptText(UiText.localize("Optional notes or laboratory context (max 1000 characters)..."));
@@ -46,16 +46,13 @@ public class EditNoteTagsDialog {
         noteArea.setText(entry.getNote());
 
         Label charCountLabel = new Label();
-        charCountLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #7f8c8d;");
+        charCountLabel.getStyleClass().add("helper-text");
 
         Runnable updateCharCount = () -> {
             int len = noteArea.getText() == null ? 0 : noteArea.getText().length();
             charCountLabel.setText(UiText.localize(len + " / 1000 chars"));
-            if (len > 1000) {
-                charCountLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #e74c3c;");
-            } else {
-                charCountLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #7f8c8d;");
-            }
+            charCountLabel.getStyleClass().remove("text-danger");
+            if (len > 1000) charCountLabel.getStyleClass().add("text-danger");
         };
         updateCharCount.run();
 
@@ -67,10 +64,10 @@ public class EditNoteTagsDialog {
         });
 
         VBox content = new VBox(8,
-                new Label("Tags:"),
+                new Label(UiText.localize("Tags:")),
                 tagsField,
                 tagsHintLabel,
-                new Label("Note:"),
+                new Label(UiText.localize("Note:")),
                 noteArea,
                 charCountLabel
         );

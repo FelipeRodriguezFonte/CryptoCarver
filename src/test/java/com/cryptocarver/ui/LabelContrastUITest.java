@@ -140,7 +140,7 @@ class LabelContrastUITest {
                     });
                     int expected = switch (view) {
                         case "certificates" -> 2;
-                        case "keys" -> 10;
+                        case "keys" -> 12;
                         default -> 1;
                     };
                     assertTrue(checked.size() == expected, "Expected " + expected + " tab panes in " + view
@@ -222,7 +222,7 @@ class LabelContrastUITest {
         root.setExpanded(true);
         Scene scene = new Scene(root, 1000, 900);
         TabPane tabs = (TabPane) root.getContent().lookup(".tab-pane");
-        assertTrue((tabs == null) == (pane.equals("icsf_token") || pane.equals("icsf_compare")),
+        assertTrue((tabs == null) == pane.equals("icsf_compare"),
                 "Expected tab layout for " + pane);
 
         for (String theme : List.of("theme-light.css", "theme-dark.css")) {

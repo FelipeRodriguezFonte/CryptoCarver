@@ -5,9 +5,9 @@
 <?import com.cryptocarver.ui.ResponsiveColumns?>
 
 <VBox fx:id="padesRoot" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cryptocarver.ui.PadesController" spacing="10" styleClass="content-container-vbox">
-    <HBox spacing="8" alignment="CENTER_RIGHT">
-        <Button id="help_handleClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
-        <Button id="help_handleReset" text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
+    <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
+        <Button id="help_handleClear" onAction="#handleClear" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
+        <Button id="help_handleReset" onAction="#handleReset" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
     </HBox>
     <Accordion fx:id="padesAccordion" styleClass="module-accordion">
         <panes>
@@ -15,11 +15,11 @@
                 <ResponsiveColumns minHeight="-Infinity">
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
                         <Label text="PAdES laboratory — local PKCS#12 signing key" styleClass="helper-text" wrapText="true" minHeight="-Infinity"/>
-                        <Label text="Signs PDF incrementally as Baseline-B, or Baseline-T when timestamping is explicitly enabled. It never overwrites an output file. 64 MiB limit." wrapText="true" styleClass="helper-text,ux-inline-47dcc17db5"/>
+                        <Label text="Signs PDF incrementally as Baseline-B, or Baseline-T when timestamping is explicitly enabled. It never overwrites an output file. 64 MiB limit." wrapText="true" styleClass="helper-text"/>
 
                         <GridPane hgap="10" vgap="9" styleClass="form-grid">
                             <columnConstraints>
-                                <ColumnConstraints minWidth="120" prefWidth="120"/>
+                                <ColumnConstraints minWidth="130" prefWidth="130"/>
                                 <ColumnConstraints hgrow="ALWAYS"/>
                             </columnConstraints>
 
@@ -44,12 +44,19 @@
                             <RadioButton fx:id="padesSourcePkcs11Radio" text="PKCS#11 Token" toggleGroup="$padesSourceToggleGroup" onAction="#handleSourceChanged"/>
                         </HBox>
 
-                        <HBox fx:id="padesLocalKeyBox" spacing="10">
-                            <TextField fx:id="padesPkcs12PathField" promptText="PKCS#12 (.p12 / .pfx) path" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                            <Button id="help_handleChoosePkcs12" text="Choose key…" onAction="#handleChoosePkcs12" styleClass="secondary-button" minWidth="-Infinity"/>
-                            <PasswordField fx:id="padesPasswordField" promptText="PKCS#12 password" prefWidth="130" styleClass="form-field"/>
-                        </HBox>
-
+                        <GridPane fx:id="padesLocalKeyBox" hgap="10" vgap="9" styleClass="form-grid">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="130" prefWidth="130"/>
+                                <ColumnConstraints hgrow="ALWAYS"/>
+                            </columnConstraints>
+                            <Label text="PKCS#12 file:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <HBox GridPane.rowIndex="0" GridPane.columnIndex="1" spacing="6" alignment="CENTER_LEFT">
+                                <TextField fx:id="padesPkcs12PathField" promptText="PKCS#12 (.p12 / .pfx) path" HBox.hgrow="ALWAYS" styleClass="form-field"/>
+                                <Button id="help_handleChoosePkcs12" text="Choose key…" onAction="#handleChoosePkcs12" styleClass="secondary-button" minWidth="-Infinity"/>
+                            </HBox>
+                            <Label text="PKCS#12 password:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                            <PasswordField GridPane.rowIndex="1" GridPane.columnIndex="1" fx:id="padesPasswordField" promptText="PKCS#12 password" styleClass="form-field"/>
+                        </GridPane>
                         <HBox fx:id="padesPkcs11Box" spacing="10" visible="false" managed="false">
                             <ComboBox fx:id="padesPkcs11AliasCombo" promptText="Token signing alias" HBox.hgrow="ALWAYS" styleClass="form-field"/>
                             <Button id="help_handleLoadTokenKeys" text="Load Token Keys" onAction="#handleLoadTokenKeys" styleClass="secondary-button" minWidth="-Infinity"/>
@@ -78,25 +85,25 @@
 
                         <Separator/>
 
-                        <Label text="Validation Configuration (local truststore/CRL only)" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                        <Label text="Validation Configuration (local truststore/CRL only)" styleClass="form-group-title" wrapText="true" minHeight="-Infinity"/>
 
                         <GridPane hgap="10" vgap="9" styleClass="form-grid">
                             <columnConstraints>
-                                <ColumnConstraints minWidth="120" prefWidth="120"/>
+                                <ColumnConstraints minWidth="130" prefWidth="130"/>
                                 <ColumnConstraints hgrow="ALWAYS"/>
                             </columnConstraints>
 
                             <Label text="Truststore:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                            <HBox spacing="10" GridPane.rowIndex="0" GridPane.columnIndex="1">
+                            <HBox GridPane.rowIndex="0" GridPane.columnIndex="1" spacing="6" alignment="CENTER_LEFT">
                                 <TextField fx:id="padesTrustStorePathField" promptText="Truststore (.p12 / .pfx / .jks), optional" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                                <Button id="help_handleChooseTrustStore" text="Choose..." onAction="#handleChooseTrustStore" styleClass="secondary-button" minWidth="-Infinity"/>
-                                <PasswordField fx:id="padesTrustStorePasswordField" promptText="Password" prefWidth="130" styleClass="form-field"/>
+                                <Button id="help_handleChooseTrustStore" text="Choose…" onAction="#handleChooseTrustStore" styleClass="secondary-button" minWidth="-Infinity"/>
                             </HBox>
-
-                            <Label text="CRL Evidence:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                            <HBox spacing="10" GridPane.rowIndex="1" GridPane.columnIndex="1">
+                            <Label text="Truststore password:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                            <PasswordField GridPane.rowIndex="1" GridPane.columnIndex="1" fx:id="padesTrustStorePasswordField" promptText="Truststore password" styleClass="form-field"/>
+                            <Label text="CRL Evidence:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                            <HBox spacing="10" GridPane.rowIndex="2" GridPane.columnIndex="1">
                                 <TextField fx:id="padesCrlEvidenceField" editable="false" promptText="No local CRL evidence selected" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                                <Button id="help_handleChooseCrlEvidence" text="Choose..." onAction="#handleChooseCrlEvidence" styleClass="secondary-button" minWidth="-Infinity"/>
+                                <Button id="help_handleChooseCrlEvidence" text="Choose…" onAction="#handleChooseCrlEvidence" styleClass="secondary-button" minWidth="-Infinity"/>
                             </HBox>
                         </GridPane>
 

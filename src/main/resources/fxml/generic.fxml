@@ -31,9 +31,11 @@
                             <MenuItem text="Delete Selected Personal Template" id="help_handleDeleteHashTemplate" onAction="#handleDeleteHashTemplate"/>
                         </items>
                     </MenuButton>
-                    <Button text="Reset Defaults" fx:id="help_handleResetHashDefaults" onAction="#handleResetHashDefaults" styleClass="secondary-button"/>
                 </FlowPane>
                 </TitledPane>
+                <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
+                    <Button fx:id="help_handleResetHashDefaults" onAction="#handleResetHashDefaults" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
+                </HBox>
 
                 <HBox spacing="8" alignment="CENTER_LEFT">
                     <Label text="Algorithm:" styleClass="form-label" minWidth="-Infinity"/>
@@ -125,10 +127,11 @@
                         <Button text="Run Batch" fx:id="help_handleRunBatch" onAction="#handleRunBatch" styleClass="primary-button"/>
                         <Button text="Dry Run" fx:id="help_handleDryRunBatch" onAction="#handleDryRunBatch" styleClass="secondary-button"/>
                         <Button text="Cancel" fx:id="help_handleCancelBatch" onAction="#handleCancelBatch" styleClass="secondary-button"/>
-                        <Button text="Reset" fx:id="help_handleResetBatch" onAction="#handleResetBatch" styleClass="secondary-button"/>
-                        <ComboBox fx:id="batchExportFormatCombo" prefWidth="80" styleClass="form-field"/>
                     </FlowPane>
-                    <ProgressBar fx:id="batchProgressBar" progress="0" prefWidth="420" maxWidth="1.7976931348623157E308"/>
+                    <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
+                        <Button fx:id="help_handleResetBatch" onAction="#handleResetBatch" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
+                    </HBox>
+                    <ProgressBar fx:id="batchProgressBar" visible="false" progress="0" prefWidth="420" maxWidth="1.7976931348623157E308"/>
                     <Label fx:id="batchStatusLabel" text="Ready" wrapText="true" styleClass="form-label"/>
                 </VBox>
                 <ResultCard>
@@ -137,6 +140,7 @@
                     </output>
                     <extraActions>
                         <Button text="Export Results…" fx:id="help_handleExportBatchResults" onAction="#handleExportBatchResults" styleClass="quiet-button"/>
+                        <ComboBox fx:id="batchExportFormatCombo" prefWidth="90" accessibleText="Export format" styleClass="form-field"/>
                     </extraActions>
                 </ResultCard>
             </ResponsiveColumns>
@@ -154,19 +158,19 @@
                         <Label text="Source:" GridPane.columnIndex="0" GridPane.rowIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <HBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="0" HBox.hgrow="ALWAYS">
                             <TextField fx:id="fileInputPathField" promptText="Input File Path" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                            <Button styleClass="secondary-button" text="..." accessibleText="Choose input file" fx:id="help_handleBrowseInputFile" onAction="#handleBrowseInputFile" minWidth="-Infinity"/>
+                            <Button styleClass="secondary-button" text="Choose…" accessibleText="Choose input file" fx:id="help_handleBrowseInputFile" onAction="#handleBrowseInputFile" minWidth="-Infinity"/>
                         </HBox>
 
                         <Label text="Target:" GridPane.columnIndex="0" GridPane.rowIndex="1" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <HBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="1" HBox.hgrow="ALWAYS">
                             <TextField fx:id="fileOutputPathField" promptText="Output File Path" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                            <Button styleClass="secondary-button" text="..." accessibleText="Choose output file" fx:id="help_handleBrowseOutputFile" onAction="#handleBrowseOutputFile" minWidth="-Infinity"/>
+                            <Button styleClass="secondary-button" text="Choose…" accessibleText="Choose output file" fx:id="help_handleBrowseOutputFile" onAction="#handleBrowseOutputFile" minWidth="-Infinity"/>
                         </HBox>
 
                         <Label text="Compare:" GridPane.columnIndex="0" GridPane.rowIndex="2" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <HBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="2" HBox.hgrow="ALWAYS">
                             <TextField fx:id="fileComparePathField" promptText="Second File Path" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                            <Button styleClass="secondary-button" text="..." accessibleText="Choose comparison file" fx:id="help_handleBrowseCompareFile" onAction="#handleBrowseCompareFile" minWidth="-Infinity"/>
+                            <Button styleClass="secondary-button" text="Choose…" accessibleText="Choose comparison file" fx:id="help_handleBrowseCompareFile" onAction="#handleBrowseCompareFile" minWidth="-Infinity"/>
                         </HBox>
 
                         <Label text="Format:" GridPane.columnIndex="0" GridPane.rowIndex="3" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
@@ -217,9 +221,11 @@
                              <MenuItem text="Delete Selected Personal Template" id="help_handleDeleteManualTemplate" onAction="#handleDeleteManualTemplate"/>
                          </items>
                      </MenuButton>
-                     <Button text="Reset Defaults" fx:id="help_handleResetManualDefaults" onAction="#handleResetManualDefaults" styleClass="secondary-button"/>
                  </FlowPane>
                 </TitledPane>
+                <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
+                    <Button fx:id="help_handleResetManualDefaults" onAction="#handleResetManualDefaults" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
+                </HBox>
                  <ResponsiveColumns minHeight="-Infinity">
                      <VBox spacing="12" minWidth="0">
                          <VBox spacing="7" minWidth="0" styleClass="form-group-box">
@@ -306,16 +312,19 @@
         <fx:include fx:id="compressedHexPane" source="compressed_hex.fxml"/>
 
         <!-- UUID GENERATOR -->
-        <TitledPane fx:id="uuidPane" text="🆔 UUID Generator" expanded="false">
-            <VBox spacing="12" styleClass="module-pane-content">
-                <HBox spacing="8" alignment="CENTER_LEFT">
-                    <Label text="Generate random UUID (v4):" styleClass="form-label" minWidth="-Infinity"/>
-                    <TextField fx:id="uuidOutputField" editable="false" styleClass="monospace-field,form-field" prefWidth="350"/>
+        <TitledPane fx:id="uuidPane" text="🆔 UUID Generator" expanded="false" styleClass="page-columns">
+            <ResponsiveColumns minHeight="-Infinity">
+                <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
+                    <Label text="Generate random UUID (v4):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                     <Button text="Generate UUID" minWidth="-Infinity" fx:id="help_handleGenerateUUID" onAction="#handleGenerateUUID"
                             maxWidth="180" styleClass="primary-button"/>
-                    <Button text="Copy UUID" minWidth="-Infinity" fx:id="help_handleCopyUUID" onAction="#handleCopyUUID" styleClass="secondary-button"/>
-                </HBox>
-            </VBox>
+                </VBox>
+                <ResultCard>
+                    <output>
+                        <TextArea fx:id="uuidOutputField" styleClass="cipher-io-area,cipher-monospace,result-short"/>
+                    </output>
+                </ResultCard>
+            </ResponsiveColumns>
         </TitledPane>
 
         <!-- RANDOM NUMBER GENERATOR -->

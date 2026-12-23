@@ -8,16 +8,18 @@ import com.cryptocarver.model.OperationDetail;
 import com.cryptocarver.model.ResultComparator;
 import com.cryptocarver.model.SecretVisibilityProfile;
 import com.cryptocarver.service.I18nService;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
@@ -61,6 +63,9 @@ public class ClipboardShelfController {
     @FXML private ComboBox<ClipboardEntry.Format> formatFilterCombo;
     @FXML private ComboBox<OperationDetail.Classification> classFilterCombo;
     @FXML private Label itemCountLabel;
+    @FXML private Pane shelfFilters;
+    @FXML private Button clearShelfBtn;
+    @FXML private VBox shelfDetailCard;
 
     @FXML TableView<ClipboardEntry> shelfTable;
     @FXML private TableColumn<ClipboardEntry, String> pinCol;
@@ -142,6 +147,12 @@ public class ClipboardShelfController {
         pinnedFilterCombo.getItems().setAll(t("module.shelf.allPinned"), t("module.shelf.pinnedOnly"), t("module.shelf.unpinnedOnly"));
         pinnedFilterCombo.setValue(t("module.shelf.allPinned"));
 
+        sourceFilterCombo.setConverter(new javafx.util.StringConverter<>() {
+            @Override public String toString(String operation) {
+                return operation == null ? "" : com.cryptocarver.model.OperationTexts.record(operation);
+            }
+            @Override public String fromString(String shown) { return shown; }
+        });
         formatFilterCombo.getItems().add(null);
         formatFilterCombo.getItems().addAll(ClipboardEntry.Format.values());
 
@@ -150,10 +161,20 @@ public class ClipboardShelfController {
 
         shelfTable.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
 
-        pinCol.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().isPinned() ? "📌" : ""));
+        pinCol.setGraphic(IconRegistry.icon("pin"));
+        pinCol.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().isPinned() ? t("module.shelf.yes") : ""));
+        pinCol.setCellFactory(column -> new TableCell<>() {
+            @Override
+            protected void updateItem(String pinned, boolean empty) {
+                super.updateItem(pinned, empty);
+                boolean marked = !empty && pinned != null && !pinned.isEmpty();
+                setGraphic(marked ? IconRegistry.icon("pin") : null);
+                setAccessibleText(marked ? pinned : null);
+            }
+        });
         dateCol.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getCreatedAt().format(TIME_FORMATTER)));
         labelCol.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getLabel()));
-        sourceCol.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getSourceOperation() != null ? cellData.getValue().getSourceOperation() : "—"));
+        sourceCol.setCellValueFactory(cellData -> new SimpleStringProperty(source(cellData.getValue())));
         algCol.setCellValueFactory(cellData -> {
             ClipboardEntry entry = cellData.getValue();
             if (entry.getShelfPackage() != null) {
@@ -174,6 +195,11 @@ public class ClipboardShelfController {
 
         shelfTable.setItems(tableData);
         shelfTable.getSelectionModel().getSelectedItems().addListener((javafx.collections.ListChangeListener<ClipboardEntry>) c -> updateSelectionUi());
+
+        shelfDetailCard.visibleProperty().bind(Bindings.isNotEmpty(shelfTable.getSelectionModel().getSelectedItems()));
+        for (javafx.scene.Node part : List.of(shelfDetailCard, shelfFilters, clearShelfBtn, warningLabel)) {
+            part.managedProperty().bind(part.visibleProperty());
+        }
 
         searchField.textProperty().addListener((obs, oldVal, newVal) -> refresh());
         pinnedFilterCombo.valueProperty().addListener((obs, oldVal, newVal) -> refresh());
@@ -258,6 +284,11 @@ public class ClipboardShelfController {
 
         List<ClipboardEntry> allEntries = manager.getEntries();
         refreshSourceFilterOptions(allEntries);
+        shelfFilters.setVisible(!allEntries.isEmpty());
+        clearShelfBtn.setVisible(!allEntries.isEmpty());
+        if (shelfTable.getPlaceholder() instanceof Label nothing) {
+            nothing.setText(t(allEntries.isEmpty() ? "module.shelf.empty" : "module.shelf.noMatch"));
+        }
 
         List<ClipboardEntry> filtered = manager.search(query, pinnedFilter, sourceFilter, fmt, cls);
         tableData.setAll(filtered);
@@ -326,6 +357,11 @@ public class ClipboardShelfController {
         }
     }
 
+    /** The operation a result came from, in the language of the interface. */
+    private static String source(ClipboardEntry entry) {
+        return entry.getSourceOperation() == null ? "—" : com.cryptocarver.model.OperationTexts.record(entry.getSourceOperation());
+    }
+
     private void updateSelectionUi() {
         ObservableList<ClipboardEntry> selected = shelfTable.getSelectionModel().getSelectedItems();
         int size = selected.size();
@@ -383,24 +419,25 @@ public class ClipboardShelfController {
                 : canCopy;
 
         StringBuilder sb = new StringBuilder();
-        sb.append("Label: ").append(entry.getLabel()).append("\n");
-        sb.append("Source: ").append(entry.getSourceOperation() != null ? entry.getSourceOperation() : "—").append("\n");
-        sb.append("Algorithm: ").append(entry.getAlgorithm() != null ? entry.getAlgorithm() : "—").append("\n");
-        sb.append("Format: ").append(entry.getFormat()).append(" · Size: ").append(entry.getByteLength() != null ? entry.getByteLength() + " bytes" : "—").append("\n");
-        sb.append("Shelf contract: ").append(entry.getEntryKind());
+        sb.append(t("module.shelf.detail.label", entry.getLabel())).append("\n");
+        sb.append(t("module.shelf.detail.source", source(entry))).append("\n");
+        sb.append(t("module.shelf.detail.algorithm", entry.getAlgorithm() != null ? entry.getAlgorithm() : "—")).append("\n");
+        sb.append(t("module.shelf.detail.format", entry.getFormat(),
+                entry.getByteLength() != null ? entry.getByteLength() + " bytes" : "—")).append("\n");
+        sb.append(t("module.shelf.detail.contract", entry.getEntryKind()));
         if (entry.isSessionOnlyPrivateKey()) {
             sb.append(" · SESSION_ONLY_PRIVATE_KEY · session-only in memory; disappears when the application closes");
         }
         if (entry.getShelfPackage() != null) sb.append(" · ").append(entry.getShelfPackage().displaySummary());
         if (entry.getNonReusableReason() != null) sb.append(" · ").append(entry.getNonReusableReason());
         sb.append("\n");
-        sb.append("Classification: ").append(entry.getClassification()).append("\n");
-        sb.append("Pinned: ").append(entry.isPinned() ? "Yes 📌" : "No").append("\n");
+        sb.append(t("module.shelf.detail.classification", entry.getClassification())).append("\n");
+        sb.append(t("module.shelf.detail.pinned", t(entry.isPinned() ? "module.shelf.yes" : "module.shelf.no"))).append("\n");
         if (!entry.getTags().isEmpty()) {
-            sb.append("Tags: ").append(projectAnnotation(String.join(", ", entry.getTags()), visibility, isSensitive)).append("\n");
+            sb.append(t("module.shelf.detail.tags", projectAnnotation(String.join(", ", entry.getTags()), visibility, isSensitive))).append("\n");
         }
         if (!entry.getNote().isBlank()) {
-            sb.append("Note: ").append(projectAnnotation(entry.getNote(), visibility, isSensitive)).append("\n");
+            sb.append(t("module.shelf.detail.note", projectAnnotation(entry.getNote(), visibility, isSensitive))).append("\n");
         }
         sb.append("----------------------------------------\n");
         sb.append(getMaskedValue(entry, false));
@@ -455,12 +492,12 @@ public class ClipboardShelfController {
         ResultComparator.ComparisonDetails details = ResultComparator.compare(e1, e2, profile);
 
         StringBuilder sb = new StringBuilder();
-        sb.append("Selected 2 items for Comparison:\n");
+        sb.append(t("module.shelf.detail.comparing")).append("\n");
         sb.append("1) ").append(e1.getLabel()).append(" (").append(e1.getFormat()).append(")\n");
         sb.append("2) ").append(e2.getLabel()).append(" (").append(e2.getFormat()).append(")\n");
         sb.append("----------------------------------------\n");
-        sb.append("Status: ").append(details.status().getLabel()).append("\n");
-        sb.append("Summary: ").append(details.summary()).append("\n");
+        sb.append(t("module.shelf.detail.status", com.cryptocarver.service.UiText.localize(details.status().getLabel()))).append("\n");
+        sb.append(t("module.shelf.detail.summary", com.cryptocarver.service.UiText.localize(details.summary()))).append("\n");
 
         detailsArea.setText(sb.toString());
 
@@ -560,7 +597,7 @@ public class ClipboardShelfController {
             Window owner = shelfTable.getScene() == null ? null : shelfTable.getScene().getWindow();
             if (owner != null) stage.initOwner(owner);
 
-            stage.setScene(new Scene(root, 750, 550));
+            stage.setScene(OwnedScene.of(root, 820, 600, owner));
             stage.show();
         } catch (Exception e) {
             dialogService.error(t("module.compare.openError"), t("module.compare.openError", e.getMessage()));
@@ -569,6 +606,11 @@ public class ClipboardShelfController {
 
     @FXML
     private void handleClearShelf() {
+        // The Shelf is kept between sessions: emptying it loses what was saved in the earlier ones too.
+        Window owner = shelfTable.getScene() == null ? null : shelfTable.getScene().getWindow();
+        if (!Boolean.getBoolean("test.mode") && !manager.getEntries().isEmpty()
+                && !dialogService.confirmDestructive(owner, t("module.shelf.clear"),
+                        t("module.shelf.clearConfirm", manager.getEntries().size()), t("dialog.confirm"))) return;
         manager.clear();
         refresh();
     }

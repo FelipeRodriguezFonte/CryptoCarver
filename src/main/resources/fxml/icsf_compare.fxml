@@ -38,38 +38,46 @@
 
         <FlowPane prefWrapLength="900" hgap="8" vgap="4" styleClass="responsive-action-bar">
             <Button fx:id="icsfCompareRunButton" id="help_handleCompareRun" text="Compare" onAction="#handleCompare" styleClass="primary-button"/>
-            <Button fx:id="icsfCompareSaveTextButton" id="help_handleCompareSaveText" text="Save Comparison Report (.txt)…" onAction="#handleSaveText" styleClass="secondary-button"/>
-            <Button fx:id="icsfCompareSaveCsvButton" id="help_handleCompareSaveCsv" text="Save Comparison Result (.csv)…" onAction="#handleSaveCsv" styleClass="secondary-button"/>
-            <Button fx:id="icsfCompareClearButton" id="help_handleCompareClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
             <ProgressIndicator fx:id="icsfCompareProgress" progress="-1" prefWidth="22" prefHeight="22"
                                visible="false" managed="false"/>
         </FlowPane>
-        <HBox spacing="8" alignment="CENTER_LEFT">
-            <Label text="Export profile:"/>
-            <ComboBox fx:id="icsfCompareProfileCombo" prefWidth="320" styleClass="form-field"/>
-        </HBox>
-        <Label text="The shareable summary keeps counts only: no ids, no field values. It is not an anonymisation: your classification rules still apply. The local detail adds the ids and every verdict before and after."
-               wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
 
+        <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
+            <Button fx:id="icsfCompareClearButton" id="help_handleCompareClear" onAction="#handleClear" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
+        </HBox>
         <Label fx:id="icsfCompareFeedbackLabel" text="Ready" wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
-        <Label fx:id="icsfCompareSummaryLabel" text="" wrapText="true" minHeight="-Infinity"/>
+        <!-- What the comparison gives, and what can be saved of it. -->
+        <VBox fx:id="icsfCompareResults" spacing="10">
+            <Label fx:id="icsfCompareSummaryLabel" text="" wrapText="true" minHeight="-Infinity"/>
 
-        <HBox spacing="8" alignment="CENTER_LEFT">
-            <Label text="Category:"/>
-            <ComboBox fx:id="icsfCompareKindCombo" prefWidth="320" styleClass="form-field"/>
-        </HBox>
-        <TableView fx:id="icsfCompareTable" prefHeight="260" prefWidth="400">
-            <columns>
-                <TableColumn fx:id="icsfCompareKindColumn" text="Category" prefWidth="220"/>
-                <TableColumn fx:id="icsfCompareIdColumn" text="Id" prefWidth="220"/>
-                <TableColumn fx:id="icsfCompareChangedColumn" text="Changed columns" prefWidth="320"/>
-                <TableColumn fx:id="icsfComparePriorityColumn" text="Priority" prefWidth="90"/>
-            </columns>
-        </TableView>
-        <TextArea fx:id="icsfCompareDetailArea" editable="false" prefHeight="150" wrapText="true"
-                  promptText="Select a row to see what changed."
-                  styleClass="result-area"/>
-        <Label text="Warnings:"/>
-        <ListView fx:id="icsfCompareWarningsList" prefHeight="90"/>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="Category:"/>
+                <ComboBox fx:id="icsfCompareKindCombo" prefWidth="320" styleClass="form-field"/>
+            </HBox>
+            <TableView fx:id="icsfCompareTable" prefHeight="260" prefWidth="400">
+                <columns>
+                    <TableColumn fx:id="icsfCompareKindColumn" text="Category" prefWidth="220"/>
+                    <TableColumn fx:id="icsfCompareIdColumn" text="Id" prefWidth="220"/>
+                    <TableColumn fx:id="icsfCompareChangedColumn" text="Changed columns" prefWidth="320"/>
+                    <TableColumn fx:id="icsfComparePriorityColumn" text="Priority" prefWidth="100"/>
+                </columns>
+            </TableView>
+            <TextArea fx:id="icsfCompareDetailArea" editable="false" prefHeight="150" wrapText="true"
+                      promptText="Select a row to see what changed."
+                      styleClass="result-area"/>
+            <Label text="Warnings:"/>
+            <ListView fx:id="icsfCompareWarningsList" prefHeight="90"/>
+            <Separator/>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="Export profile:"/>
+                <ComboBox fx:id="icsfCompareProfileCombo" prefWidth="320" styleClass="form-field"/>
+            </HBox>
+            <Label text="The shareable summary keeps counts only: no ids, no field values. It is not an anonymisation: your classification rules still apply. The local detail adds the ids and every verdict before and after."
+                   wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+            <FlowPane hgap="8" vgap="6" styleClass="responsive-action-bar">
+                <Button fx:id="icsfCompareSaveTextButton" id="help_handleCompareSaveText" text="Save Comparison Report (.txt)…" onAction="#handleSaveText" styleClass="secondary-button"/>
+                <Button fx:id="icsfCompareSaveCsvButton" id="help_handleCompareSaveCsv" text="Save Comparison Result (.csv)…" onAction="#handleSaveCsv" styleClass="secondary-button"/>
+            </FlowPane>
+        </VBox>
     </VBox>
 </TitledPane>

@@ -176,7 +176,7 @@ final class BatchRunnerCoordinator {
             batchProgressBar.setProgress(0);
         }
         lastBatchReport = null;
-        activeBatchTask = null;
+        follow(null);
         if (batchStatusLabel != null) batchStatusLabel.setText(t("module.batch.reset"));
     }
 
@@ -334,7 +334,7 @@ final class BatchRunnerCoordinator {
                 }
             }
         };
-        activeBatchTask = task;
+        follow(task);
         batchProgressBar.progressProperty().unbind(); batchProgressBar.progressProperty().bind(task.progressProperty());
         batchStatusLabel.setText(t("module.batch.processing", rows.size())); batchResultArea.clear();
         task.setOnSucceeded(event -> {
@@ -342,7 +342,7 @@ final class BatchRunnerCoordinator {
             if (task.getValue() != null && task.getValue().cancelled()) {
                 lastBatchReport = null;
                 batchStatusLabel.setText(t("module.batch.cancelled"));
-                activeBatchTask = null;
+                follow(null);
                 return;
             }
             lastBatchReport = task.getValue();
@@ -356,18 +356,18 @@ final class BatchRunnerCoordinator {
                 batchDetails.put("Failed", String.valueOf(lastBatchReport.failed()));
                 reporter().publish(OperationResult.forOperation("Batch Runner").details(batchDetails).build());
             }
-            activeBatchTask = null;
+            follow(null);
         });
         task.setOnCancelled(event -> {
             batchProgressBar.progressProperty().unbind();
             lastBatchReport = null;
             batchResultArea.clear();
             batchStatusLabel.setText(t("module.batch.cancelled"));
-            activeBatchTask = null;
+            follow(null);
         });
         task.setOnFailed(event -> {
             batchProgressBar.progressProperty().unbind(); Throwable error = task.getException();
-            batchStatusLabel.setText(t("module.batch.failed", error == null ? "unknown error" : error.getMessage())); activeBatchTask = null;
+            batchStatusLabel.setText(t("module.batch.failed", error == null ? "unknown error" : error.getMessage())); follow(null);
         });
         Thread worker = new Thread(task, "cryptocarver-batch-runner"); worker.setDaemon(true); worker.start();
     }
@@ -418,6 +418,12 @@ final class BatchRunnerCoordinator {
         if (batchStatusLabel != null) {
             batchStatusLabel.setText(t("module.batch.dryRunSummary", summary.readyCount(), summary.blockedCount()));
         }
+    }
+
+    /** The progress is worth its room only while something is running. */
+    private void follow(javafx.concurrent.Task<com.cryptocarver.model.batch.BatchRunner.Report> task) {
+        activeBatchTask = task;
+        if (batchProgressBar != null) batchProgressBar.setVisible(task != null);
     }
 
     void handleCancelBatch() {

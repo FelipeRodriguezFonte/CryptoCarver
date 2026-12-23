@@ -7,6 +7,7 @@ import com.cryptocarver.service.I18nService;
 import javafx.scene.control.*;
 import javafx.scene.control.skin.VirtualFlow;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
@@ -89,6 +90,7 @@ public class SidePanel extends VBox {
                 super.updateItem(item, empty);
                 setGraphic(null);
                 setTooltip(null);
+                setAccessibleText(null);
                 if (empty || item == null) {
                     setText(null);
                     return;
@@ -100,7 +102,10 @@ public class SidePanel extends VBox {
                     setTooltip(new Tooltip(item.label + "\n" + item.historyCommand.getTimestamp()));
                     return;
                 }
-                if (item.descriptor.getStatus() != OperationDescriptor.Status.STABLE) setGraphic(badge(item.descriptor.getStatus()));
+                if (item.descriptor.getStatus() != OperationDescriptor.Status.STABLE) {
+                    setGraphic(badge(item.descriptor.getStatus()));
+                    setAccessibleText(getText() + ", " + I18nService.getInstance().text("side.status." + item.descriptor.getStatus().name()));
+                }
                 setTooltip(new Tooltip(describe(item.descriptor)));
             }
         });
@@ -141,11 +146,11 @@ public class SidePanel extends VBox {
         updateContent(NavigationRail.Section.KEYS);
     }
 
-    private static Label badge(OperationDescriptor.Status status) {
-        Label badge = new Label(I18nService.getInstance().text(status == OperationDescriptor.Status.PLANNED
-                ? "side.badge.planned" : "side.badge.experimental"));
-        badge.getStyleClass().add("navigation-badge");
-        return badge;
+    /** A dot, so that the name keeps the row; the tooltip and the header of the page say what it means. */
+    private static Region badge(OperationDescriptor.Status status) {
+        Region dot = new Region();
+        dot.getStyleClass().addAll("navigation-dot", status.name().toLowerCase(java.util.Locale.ROOT));
+        return dot;
     }
 
     /** Category and aliases stay at hand without making the tree wider. */

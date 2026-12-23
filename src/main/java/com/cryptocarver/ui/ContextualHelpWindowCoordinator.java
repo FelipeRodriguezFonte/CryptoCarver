@@ -2,7 +2,6 @@ package com.cryptocarver.ui;
 
 import com.cryptocarver.service.I18nService;
 import com.cryptocarver.model.help.HelpContextSource;
-import javafx.scene.Scene;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -44,7 +43,7 @@ public final class ContextualHelpWindowCoordinator {
         scroll.setFitToWidth(true);
         Stage created = new Stage();
         if (owner != null) created.initOwner(owner);
-        created.setScene(new Scene(scroll, 420, 620));
+        created.setScene(OwnedScene.of(scroll, 420, 620, owner));
         created.setOnHidden(event -> {
             if (window == created) {
                 window = null;

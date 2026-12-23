@@ -135,6 +135,12 @@ public class JOSEController implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        if (joseFormActions != null) {
+            // The list of algorithms has nothing to clear, and the inspector has its own button for it.
+            joseFormActions.visibleProperty().bind(jwtSection.visibleProperty().or(jweSection.visibleProperty())
+                    .or(jwkSection.visibleProperty()));
+            joseFormActions.managedProperty().bind(joseFormActions.visibleProperty());
+        }
         if (inspectorBreakdown != null && inspectorOutputFlow != null) {
             // Nothing to break down yet: an empty dark box would look like a result.
             inspectorBreakdown.visibleProperty().bind(
@@ -482,6 +488,8 @@ public class JOSEController implements Initializable {
     private TextFlow inspectorOutputFlow;
     @FXML
     private javafx.scene.layout.VBox inspectorBreakdown;
+    @FXML
+    private javafx.scene.layout.HBox joseFormActions;
 @FXML
     private TextArea jweHeaderArea;
 @FXML
