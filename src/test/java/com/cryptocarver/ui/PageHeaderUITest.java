@@ -134,16 +134,21 @@ class PageHeaderUITest {
     }
 
     @Test
-    void thePathGivesWaySoThatTheNameOfThePageStaysInOneLine() throws Exception {
+    void thePathGivesWayBeforeTheNameOfThePageTakesTwoLines() throws Exception {
         open("Key Material Inspector");
         fx(() -> assertTrue(shown("breadcrumbSectionBtn")));
-        fx(() -> stage.setWidth(1024));
-        fx(() -> { });
-        fx(() -> { });
-        fx(() -> {
-            Label name = (Label) node("breadcrumbOperationLabel");
-            assertTrue(name.getHeight() < name.getFont().getSize() * 2, "In two lines: " + name.getText());
-        });
+        // With the wider fonts of some systems the name needs two lines before it does here: hence the second width.
+        for (int width : new int[] {1024, 760}) {
+            fx(() -> stage.setWidth(width));
+            fx(() -> { });
+            fx(() -> { });
+            fx(() -> {
+                Label name = (Label) node("breadcrumbOperationLabel");
+                boolean oneLine = name.getHeight() < name.getFont().getSize() * 2;
+                assertTrue(oneLine || !shown("breadcrumbSectionBtn") && !shown("breadcrumbModuleBtn"),
+                        "In two lines next to its path: " + name.getText());
+            });
+        }
     }
 
     @Test

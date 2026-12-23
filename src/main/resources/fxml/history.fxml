@@ -39,7 +39,7 @@
             <TableView fx:id="historyTable" prefHeight="470">
                 <columns>
                     <TableColumn fx:id="timeCol" text="Time" minWidth="165" maxWidth="180" />
-                    <TableColumn fx:id="opCol" text="Operation" />
+                    <TableColumn prefWidth="100" fx:id="opCol" text="Operation" />
                     <TableColumn fx:id="actionCol" text="Action" minWidth="90" maxWidth="100" />
                 </columns>
             </TableView>

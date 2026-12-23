@@ -33,9 +33,9 @@
                 <TableColumn fx:id="labelCol" text="Label" prefWidth="160"/>
                 <TableColumn fx:id="sourceCol" text="Source" prefWidth="140"/>
                 <TableColumn fx:id="algCol" text="Algorithm" minWidth="70" prefWidth="105"/>
-                <TableColumn fx:id="formatCol" text="Format" minWidth="72" prefWidth="75"/>
+                <TableColumn fx:id="formatCol" text="Format" minWidth="72" prefWidth="85"/>
                 <TableColumn fx:id="classCol" text="Class" minWidth="88" prefWidth="90"/>
-                <TableColumn fx:id="tagsCol" text="Tags" minWidth="80" prefWidth="90"/>
+                <TableColumn fx:id="tagsCol" text="Tags" minWidth="80" prefWidth="100"/>
                 <TableColumn fx:id="previewCol" text="Preview" prefWidth="250"/>
             </columns>
             <columnResizePolicy>

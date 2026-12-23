@@ -65,7 +65,7 @@
                                     <TableColumn fx:id="icsfStatDimensionColumn" text="Dimension" prefWidth="220"/>
                                     <TableColumn fx:id="icsfStatValueColumn" text="Value" prefWidth="300"/>
                                     <TableColumn fx:id="icsfStatCountColumn" text="Tokens" prefWidth="90"/>
-                                    <TableColumn fx:id="icsfStatPercentColumn" text="Share" prefWidth="90"/>
+                                    <TableColumn fx:id="icsfStatPercentColumn" text="Share" prefWidth="105"/>
                                 </columns>
                             </TableView>
                         </VBox>

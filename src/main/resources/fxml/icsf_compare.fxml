@@ -59,7 +59,7 @@
                     <TableColumn fx:id="icsfCompareKindColumn" text="Category" prefWidth="220"/>
                     <TableColumn fx:id="icsfCompareIdColumn" text="Id" prefWidth="220"/>
                     <TableColumn fx:id="icsfCompareChangedColumn" text="Changed columns" prefWidth="320"/>
-                    <TableColumn fx:id="icsfComparePriorityColumn" text="Priority" prefWidth="90"/>
+                    <TableColumn fx:id="icsfComparePriorityColumn" text="Priority" prefWidth="100"/>
                 </columns>
             </TableView>
             <TextArea fx:id="icsfCompareDetailArea" editable="false" prefHeight="150" wrapText="true"
