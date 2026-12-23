@@ -42,6 +42,30 @@ public class HistoryManager {
         return new ArrayList<>(historyItems);
     }
 
+    /**
+     * The last run of each operation, most recent first. An old history can name operations that no
+     * longer exist: those are left out.
+     */
+    public List<HistoryCommand> latestPerOperation(int limit) {
+        java.util.Map<String, HistoryCommand> latest = new java.util.LinkedHashMap<>();
+        for (HistoryCommand item : historyItems) {
+            if (latest.size() == limit) break;
+            operationOf(item).ifPresent(operation -> latest.putIfAbsent(operation.getId(), item));
+        }
+        return List.copyOf(latest.values());
+    }
+
+    /** The operations run lately, most recent first and without repeating any. */
+    public List<OperationDescriptor> recentOperations(int limit) {
+        return latestPerOperation(limit).stream().flatMap(item -> operationOf(item).stream()).toList();
+    }
+
+    private static java.util.Optional<OperationDescriptor> operationOf(HistoryCommand item) {
+        String navigation = item.getNavigationOperation();
+        return navigation == null || navigation.isBlank() ? java.util.Optional.empty()
+                : OperationRegistry.getInstance().resolveNavigation(navigation);
+    }
+
     public void addHistoryItem(HistoryCommand item) {
         historyItems.add(0, item);
         if (historyItems.size() > MAX_HISTORY_SIZE) {

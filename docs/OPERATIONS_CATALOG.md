@@ -14,7 +14,7 @@ This document is generated automatically from `OperationRegistry`. Do not edit m
 | Icon | Title | ID | Status | Risk | Navigation Path | Aliases |
 |------|-------|----|--------|------|-----------------|---------|
 | ✒ | Digital Signatures | `op_auth_sig` | STABLE | HIGH | `Digital Signatures` | RSA, ECDSA |
-| 🛡 | Message Authentication Codes | `op_auth_mac` | STABLE | HIGH | `Message Authentication Codes` | HMAC, CMAC |
+| 🛡 | Message Authentication Codes | `op_auth_mac` | STABLE | HIGH | `Message Authentication Codes` | HMAC, CMAC, MAC |
 
 ## COSE
 

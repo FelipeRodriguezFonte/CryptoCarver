@@ -1,5 +1,7 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.model.AppSettings;
+import com.cryptocarver.model.OperationDescriptor;
 import com.cryptocarver.model.OperationRegistry;
 import com.cryptocarver.model.OperationTexts;
 import com.cryptocarver.service.I18nService;
@@ -10,15 +12,20 @@ import com.cryptocarver.service.InputRecognizer.Words;
 import javafx.application.Platform;
 import javafx.css.PseudoClass;
 import javafx.geometry.Pos;
+import javafx.geometry.VPos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
+import javafx.scene.control.Tooltip;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.DragEvent;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.TransferMode;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
@@ -34,15 +41,18 @@ import java.time.format.FormatStyle;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
  * The first screen: paste something or drop a file, read what it is and choose what to do with it.
  * What is pasted stays in this box: it is not logged, stored or part of a saved session.
+ * Under it are the operations run lately and the favourites, whatever section they belong to.
  */
 final class StartPage {
     private static final PseudoClass DROPPING = PseudoClass.getPseudoClass("dropping");
     private static final int HEAD_BYTES = 512;
+    static final int RECENTS = 5;
 
     private final VBox box = new VBox(10);
     private final Label intro = new Label();
@@ -55,8 +65,11 @@ final class StartPage {
     private final Label kind = new Label();
     private final Label facts = new Label();
     private final VBox suggestions = new VBox(6);
+    private final GridPane shortcuts = new GridPane();
     private final Label guides = new Label();
     private final Consumer<Suggestion> chosen;
+    private final Supplier<List<OperationDescriptor>> recents;
+    private final Consumer<String> navigate;
     /** Held here because the service only keeps a weak reference. */
     private final Consumer<Locale> localeListener = locale -> onFxThread(this::localize);
 
@@ -65,12 +78,16 @@ final class StartPage {
     private String problem;
 
     /** Adds the page to {@code container}, between its title and the guides it already has. */
-    StartPage(VBox container, Consumer<Suggestion> chosen) {
+    StartPage(VBox container, Consumer<Suggestion> chosen, Supplier<List<OperationDescriptor>> recents,
+            Consumer<String> navigate) {
         this.chosen = chosen;
+        this.recents = recents;
+        this.navigate = navigate;
         build();
         MainAction.visit(container, IconRegistry::showNamed);
         MainAction.visit(container, StartPage::answerKeyboard);
-        container.getChildren().addAll(1, List.of(box, guides));
+        container.getChildren().addAll(1, List.of(box, shortcuts, guides));
+        container.visibleProperty().addListener((observable, before, visible) -> { if (visible) refreshShortcuts(); });
         input.textProperty().addListener((observable, before, text) -> {
             if (!text.isEmpty()) path = null;
             if (path == null) show(InputRecognizer.recognize(text), null);
@@ -117,6 +134,10 @@ final class StartPage {
         answer.getStyleClass().add("start-answer");
         answer.getChildren().addAll(kind, facts, suggestions);
         guides.getStyleClass().add("start-section");
+        shortcuts.setId("startShortcuts");
+        shortcuts.setHgap(16);
+        shortcuts.setVgap(10);
+        shortcuts.managedProperty().bind(shortcuts.visibleProperty());
         box.getChildren().addAll(intro, input, actions, answer);
         for (Node node : List.of(file, answer, facts, clear)) node.managedProperty().bind(node.visibleProperty());
     }
@@ -227,6 +248,40 @@ final class StartPage {
         return button;
     }
 
+    /** Reads again what has been run and what is a favourite; a list with nothing in it is not shown. */
+    void refreshShortcuts() {
+        shortcuts.getChildren().clear();
+        addShortcuts("side.recent", recents.get().stream()
+                .map(operation -> shortcut(OperationTexts.title(operation), operation.getNavigationPath())).toList());
+        addShortcuts("start.favorites", AppSettings.getInstance().getFavorites().stream()
+                .map(route -> shortcut(OperationRegistry.getInstance().resolveNavigation(route)
+                        .map(OperationTexts::title).orElseGet(() -> OperationTexts.name(route)), route)).toList());
+        shortcuts.setVisible(!shortcuts.getChildren().isEmpty());
+    }
+
+    private void addShortcuts(String title, List<Button> buttons) {
+        if (buttons.isEmpty()) return;
+        Label heading = new Label(text(title));
+        heading.getStyleClass().add("start-shortcuts-title");
+        heading.setMinWidth(Region.USE_PREF_SIZE);
+        FlowPane row = new FlowPane(8, 8);
+        row.getChildren().addAll(buttons);
+        GridPane.setHgrow(row, Priority.ALWAYS);
+        GridPane.setValignment(heading, VPos.TOP);
+        shortcuts.addRow(shortcuts.getRowCount(), heading, row);
+    }
+
+    private Button shortcut(String title, String route) {
+        Button button = new Button(title);
+        button.getStyleClass().add("start-shortcut");
+        UiNavigationRegistry.resolve(route).map(NavigationController::sectionFor)
+                .ifPresent(section -> button.setGraphic(IconRegistry.icon(section.getIcon())));
+        OperationRegistry.getInstance().resolveNavigation(route)
+                .ifPresent(operation -> button.setTooltip(new Tooltip(OperationTexts.summary(operation))));
+        button.setOnAction(event -> navigate.accept(route));
+        return button;
+    }
+
     static String actionText(Suggestion suggestion) {
         return text("start.action." + suggestion.action());
     }
@@ -253,6 +308,7 @@ final class StartPage {
         open.setText(text("start.open"));
         clear.setText(text("start.clear"));
         guides.setText(text("start.guides"));
+        refreshShortcuts();
         render();
     }
 

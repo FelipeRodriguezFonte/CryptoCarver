@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.crypto.hsm.SimulatedHsmProvider;
 import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.model.ClipboardEntry;
 import com.cryptocarver.model.ClipboardShelfManager;
@@ -179,6 +180,30 @@ class ListPagesUITest {
             keys.getSelectionModel().clearSelection();
             assertFalse(shown("keyLabDetailCard"));
         });
+    }
+
+    @Test
+    void theKeyLabSaysWhenTheSearchIsWhatHidesTheKeys() throws Exception {
+        open("Key Lab");
+        TableView<?> keys = (TableView<?>) node("keyLabTable");
+        fx(() -> {
+            ((TextInputControl) node("keyLabNewNameField")).setText("synthetic");
+            ((ButtonBase) node("help_handleKeyLabGenerate")).fire();
+        });
+        fx(() -> {
+            assertFalse(keys.getItems().isEmpty());
+            ((TextInputControl) node("keyLabSearchField")).setText("no-such-key");
+            assertTrue(keys.getItems().isEmpty());
+            assertEquals(I18nService.getInstance().text("module.keys.noMatch"), ((Label) keys.getPlaceholder()).getText());
+            I18nService.getInstance().setPreference(LanguagePreference.EN);
+        });
+        fx(() -> {
+            assertEquals("No key matches the search and the status chosen.", ((Label) keys.getPlaceholder()).getText());
+            ((TextInputControl) node("keyLabSearchField")).clear();
+            assertFalse(keys.getItems().isEmpty());
+        });
+        SimulatedHsmProvider lab = SimulatedHsmProvider.getInstance();
+        for (String id : lab.listKeyIds(true)) if ("synthetic".equals(lab.getKeyMetadata(id).getName())) lab.deleteKey(id);
     }
 
     @Test

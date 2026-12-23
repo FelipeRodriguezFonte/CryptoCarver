@@ -46,6 +46,17 @@ class PaletteCommandCatalogTest {
         }
     }
 
+    @Test
+    void theOperationsRunLatelyComeFirstAndSayIt() {
+        OperationDescriptor mac = OperationRegistry.getInstance().resolveNavigation("MAC").orElseThrow();
+        OperationDescriptor hashing = OperationRegistry.getInstance().resolveNavigation("Hashing").orElseThrow();
+        List<CommandItem> commands = PaletteCommandCatalog.build(new StubActions(new ArrayList<>()), List.of(mac, hashing));
+        assertEquals(List.of("nav_auth_hmac", "nav_auth_cmac", "nav_" + hashing.getId()),
+                commands.stream().limit(3).map(CommandItem::getId).toList());
+        assertTrue(commands.stream().limit(3).allMatch(command -> command.getCategory().startsWith("Recent · ")));
+        assertEquals(PaletteCommandCatalog.build(new StubActions(new ArrayList<>())).size(), commands.size());
+    }
+
     private static final class StubActions implements PaletteCommandCatalog.Actions {
         private final List<String> navigated;
 

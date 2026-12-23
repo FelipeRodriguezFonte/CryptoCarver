@@ -2,6 +2,9 @@ package com.cryptocarver.ui;
 
 import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.model.LanguagePreference;
+import com.cryptocarver.model.OperationDetail;
+import com.cryptocarver.model.OperationRegistry;
+import com.cryptocarver.model.OperationTexts;
 import com.cryptocarver.service.I18nService;
 import com.cryptocarver.service.InputRecognizer;
 import com.cryptocarver.service.InputRecognizer.Recognition;
@@ -17,6 +20,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextInputControl;
+import javafx.scene.control.ToggleButton;
 import javafx.scene.control.TreeView;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -183,6 +187,40 @@ class StartPageUITest {
         fx(() -> assertFalse(root.lookup("#quickStartContainer").isVisible()));
     }
 
+    @Test
+    void theOperationsRunLatelyAndTheFavouritesOpenFromHere() throws Exception {
+        fx(() -> {
+            controller.getHistoryManager().clearHistory();
+            controller.showQuickStart();
+            assertFalse(root.lookup("#startShortcuts").isVisible(), "Nothing to list yet");
+        });
+        for (String operation : List.of("Hashing", "Symmetric Ciphers", "Hashing")) {
+            fx(() -> {
+                controller.navigateToModule(operation);
+                controller.addToHistory(operation, List.<OperationDetail>of());
+            });
+            settle();
+        }
+        fx(() -> {
+            controller.navigateToModule("Decode ASN.1");
+            controller.handleToggleFavorite();
+        });
+        settle();
+        fx(() -> {
+            assertTrue(((NavigationRail) read("navigationRail")).lookupAll(".rail-button").stream()
+                    .anyMatch(row -> row.getUserData() == NavigationRail.Section.ASN1 && ((ToggleButton) row).isSelected()));
+            controller.showQuickStart();
+            assertEquals(List.of(title("Hashing"), title("Symmetric Ciphers"), title("Decode ASN.1")),
+                    shortcuts().stream().map(Button::getText).toList());
+            shortcuts().get(1).fire();
+        });
+        settle();
+        fx(() -> {
+            assertFalse(root.lookup("#quickStartContainer").isVisible());
+            assertEquals("Symmetric Ciphers", AppSettings.getInstance().getLastRoute());
+        });
+    }
+
     /** What is pasted may be a key: it must not reach a saved session or the last route. */
     @Test
     void whatIsPastedIsNotPartOfASavedSession() throws Exception {
@@ -203,6 +241,20 @@ class StartPageUITest {
             if (shown && node instanceof TextInputControl field && field.getHeight() > 0) return field;
         }
         return null;
+    }
+
+    private List<Button> shortcuts() {
+        return ((Parent) root.lookup("#startShortcuts")).lookupAll(".start-shortcut").stream().map(Button.class::cast).toList();
+    }
+
+    private static String title(String route) {
+        return OperationTexts.title(OperationRegistry.getInstance().resolveNavigation(route).orElseThrow());
+    }
+
+    private Object read(String field) throws ReflectiveOperationException {
+        var declared = ModernMainController.class.getDeclaredField(field);
+        declared.setAccessible(true);
+        return declared.get(controller);
     }
 
     private boolean homeIsMarked() {
