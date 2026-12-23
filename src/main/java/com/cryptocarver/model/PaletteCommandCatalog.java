@@ -5,9 +5,8 @@ import com.cryptocarver.ui.UiNavigationRegistry;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.List;
+import java.util.stream.Stream;
 
 /** Builds the command palette's model without depending on JavaFX controls. */
 public final class PaletteCommandCatalog {
@@ -33,6 +32,11 @@ public final class PaletteCommandCatalog {
     }
 
     public static List<CommandItem> build(Actions actions) {
+        return build(actions, List.of());
+    }
+
+    /** Every command, with the operations of {@code recents} first and the favourites after them. */
+    public static List<CommandItem> build(Actions actions, List<OperationDescriptor> recents) {
         List<CommandItem> commands = new ArrayList<>();
         if (actions == null) {
             return commands;
@@ -42,12 +46,16 @@ public final class PaletteCommandCatalog {
                 i18n.text("command.category.navigationRoot"), i18n.text("command.quickStart.description"),
                 List.of("quickstart", "home", "start", "dashboard", "guided"), null, () -> true,
                 actions::showQuickStart));
+        List<OperationDescriptor> favorites = AppSettings.getInstance().getFavorites().stream()
+                .flatMap(route -> OperationRegistry.getInstance().resolveNavigation(route).stream()).toList();
         for (OperationDescriptor descriptor : OperationRegistry.getInstance().getAll()) {
+            String list = recents.contains(descriptor) ? "command.category.recent"
+                    : favorites.contains(descriptor) ? "command.category.favorite" : "command.category.navigation";
             if (UiNavigationRegistry.resolve(descriptor.getNavigationPath()).isEmpty()) {
                 continue;
             }
             if ("op_auth_mac".equals(descriptor.getId())) {
-                addMacCommands(commands, i18n, actions);
+                addMacCommands(commands, i18n, actions, list);
                 continue;
             }
             List<String> keywords = new ArrayList<>(descriptor.getAliases());
@@ -56,7 +64,7 @@ public final class PaletteCommandCatalog {
             keywords.add(descriptor.getCategory());
             keywords.add(descriptor.getNavigationPath());
             commands.add(command("nav_" + descriptor.getId(), OperationTexts.title(descriptor),
-                    i18n.text("command.category.navigation", OperationTexts.category(descriptor)),
+                    i18n.text(list, OperationTexts.category(descriptor)),
                     OperationTexts.summary(descriptor),
                     keywords, null, () -> true, () -> actions.navigateToModule(descriptor.getNavigationPath())));
         }
@@ -110,15 +118,19 @@ public final class PaletteCommandCatalog {
                 i18n.text("command.category.actions"), i18n.text("command.favorite.description"),
                 List.of("favorite", "star", "bookmark", "toggle", "pin"), shortcut("Toggle Favorite"),
                 () -> true, actions::toggleFavorite));
-        Set<String> favorites = AppSettings.getInstance().getFavorites().stream().collect(Collectors.toSet());
-        commands.sort(Comparator.comparingInt(command -> favoriteRank(command, favorites)));
+        List<String> first = Stream.concat(recents.stream(), favorites.stream())
+                .flatMap(operation -> commandIds(operation).stream()).distinct().toList();
+        commands.sort(Comparator.comparingInt(command -> {
+            int place = first.indexOf(command.getId());
+            return place < 0 ? first.size() : place;
+        }));
         return commands;
     }
 
-    private static int favoriteRank(CommandItem command, Set<String> favorites) {
-        return OperationRegistry.getInstance().getAll().stream()
-                .filter(operation -> ("nav_" + operation.getId()).equals(command.getId()))
-                .anyMatch(operation -> favorites.contains(operation.getNavigationPath())) ? 0 : 1;
+    /** The page of message authentication codes has a command for each algorithm. */
+    private static List<String> commandIds(OperationDescriptor operation) {
+        return "op_auth_mac".equals(operation.getId()) ? List.of("nav_auth_hmac", "nav_auth_cmac")
+                : List.of("nav_" + operation.getId());
     }
 
     private static CommandItem command(String id, String title, String category, String description,
@@ -131,8 +143,8 @@ public final class PaletteCommandCatalog {
                 .map(KeyboardShortcutEntry::getKeyCombination).orElse(null);
     }
 
-    private static void addMacCommands(List<CommandItem> commands, I18nService i18n, Actions actions) {
-        String navigation = i18n.text("command.category.navigation", i18n.text("nav.authentication"));
+    private static void addMacCommands(List<CommandItem> commands, I18nService i18n, Actions actions, String list) {
+        String navigation = i18n.text(list, i18n.text("nav.authentication"));
         commands.add(command("nav_auth_hmac", i18n.text("command.hmac.title"), navigation,
                 i18n.text("command.hmac.description"), macKeywords("HMAC"),
                 null, () -> true, () -> actions.navigateToModule("MAC")));

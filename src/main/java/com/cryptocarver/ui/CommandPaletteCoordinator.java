@@ -2,6 +2,7 @@ package com.cryptocarver.ui;
 
 import com.cryptocarver.model.CommandItem;
 import com.cryptocarver.model.CommandSearchEngine;
+import com.cryptocarver.model.OperationDescriptor;
 import com.cryptocarver.model.PaletteCommandCatalog;
 import java.util.List;
 import java.util.function.Supplier;
@@ -25,18 +26,21 @@ public final class CommandPaletteCoordinator {
     private final ListView<CommandItem> results;
     private final Label emptyLabel;
     private final Supplier<PaletteCommandCatalog.Actions> actionsProvider;
+    private final Supplier<List<OperationDescriptor>> recents;
     private final javafx.collections.ObservableList<CommandItem> filteredCommands =
             javafx.collections.FXCollections.observableArrayList();
     private List<CommandItem> allCommands = List.of();
     private Node previousFocus;
 
     public CommandPaletteCoordinator(VBox overlay, TextField searchField, ListView<CommandItem> results,
-            Label emptyLabel, Supplier<PaletteCommandCatalog.Actions> actionsProvider) {
+            Label emptyLabel, Supplier<PaletteCommandCatalog.Actions> actionsProvider,
+            Supplier<List<OperationDescriptor>> recents) {
         this.overlay = overlay;
         this.searchField = searchField;
         this.results = results;
         this.emptyLabel = emptyLabel;
         this.actionsProvider = actionsProvider;
+        this.recents = recents;
     }
 
     public void initialize(Node sceneRoot) {
@@ -102,7 +106,7 @@ public final class CommandPaletteCoordinator {
         if (!overlay.isVisible()) {
             previousFocus = overlay.getScene() == null ? null : overlay.getScene().getFocusOwner();
         }
-        allCommands = PaletteCommandCatalog.build(actionsProvider.get());
+        allCommands = PaletteCommandCatalog.build(actionsProvider.get(), recents.get());
         overlay.setManaged(true);
         overlay.setVisible(true);
         if (searchField != null) {

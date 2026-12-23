@@ -11,8 +11,6 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
-import java.util.LinkedHashSet;
-import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -23,17 +21,16 @@ public class SidePanel extends VBox {
     private static final String EXPORT_HISTORY = "op_hist_export";
     private static final double ROW_HEIGHT = 26;
     private static final double SMALLEST_HEIGHT = 84;
+    private static final int RECENTS = 5;
     private final TreeView<OperationNode> navigationTree;
     private Consumer<String> onItemSelected;
     private TreeItem<OperationNode> rootItem;
     private NavigationRail.Section currentSection = NavigationRail.Section.KEYS;
-    /** First navigable leaf of the current section, captured before Favorites/Recents are
-     *  spliced in, so a bare section switch lands on that section's own content rather than
-     *  an unrelated global favorite. Null for sections with nothing selectable (e.g. Search). */
+    /** First navigable leaf of the current section, where a bare section switch lands.
+     *  Null for sections with nothing selectable (e.g. Search). */
     private TreeItem<OperationNode> firstPrimaryOperation;
     private boolean synchronizingSelection;
-    /** Groups that every section repeats after its own operations. */
-    private TreeItem<OperationNode> favouritesGroup;
+    /** The last runs, listed only under the history: the start page and the search have them for every section. */
     private TreeItem<OperationNode> recentsGroup;
     /** The operation on screen, marked again whenever the tree is rebuilt. */
     private String openOperation;
@@ -185,7 +182,6 @@ public class SidePanel extends VBox {
 
     public void updateContent(NavigationRail.Section section) {
         boolean sameSection = section == currentSection;
-        favouritesGroup = null;
         recentsGroup = null;
         if (section != NavigationRail.Section.SEARCH) {
             this.currentSection = section;
@@ -241,16 +237,7 @@ public class SidePanel extends VBox {
                 break;
         }
 
-        // Snapshot the first real leaf of this section's own tree before Favorites/Recents
-        // (which are global, not section-scoped) get spliced in above/below it.
         firstPrimaryOperation = section == NavigationRail.Section.SEARCH ? null : findFirstSelectableLeaf(rootItem);
-
-        if (section != NavigationRail.Section.SEARCH) {
-            attachFavoritesIfAny();
-            if (section != NavigationRail.Section.HISTORY) {
-                attachRecentsIfAny();
-            }
-        }
 
         // Replacing the tree would otherwise choose or lose rows by itself.
         synchronizingSelection = true;
@@ -326,10 +313,10 @@ public class SidePanel extends VBox {
                 || value.descriptor.getTitle().equalsIgnoreCase(navigationPath))) {
             return node;
         }
-        // Its own row comes before the ones that repeat it among the favourites and the recents.
+        // Its own row comes before the one that repeats it among the recents.
         for (boolean repeated : new boolean[] {false, true}) {
             for (TreeItem<OperationNode> child : node.getChildren()) {
-                if ((child == favouritesGroup || child == recentsGroup) != repeated) continue;
+                if ((child == recentsGroup) != repeated) continue;
                 TreeItem<OperationNode> found = findOperation(child, navigationPath);
                 if (found != null) return found;
             }
@@ -360,38 +347,9 @@ public class SidePanel extends VBox {
         return currentSection != null ? currentSection : NavigationRail.Section.KEYS;
     }
 
-    private void attachFavoritesIfAny() {
-        List<String> favs = com.cryptocarver.model.AppSettings.getInstance().getFavorites();
-        if (favs.isEmpty()) return;
-
-        TreeItem<OperationNode> favsGroup = new TreeItem<>(new OperationNode(I18nService.getInstance().text("side.favorites")));
-        for (String fav : favs.stream().limit(5).toList()) {
-            OperationDescriptor desc = OperationRegistry.getInstance().resolveNavigation(fav).orElse(null);
-            if (desc != null) {
-                favsGroup.getChildren().add(new TreeItem<>(new OperationNode(desc)));
-            } else {
-                favsGroup.getChildren().add(new TreeItem<>(new OperationNode(fav)));
-            }
-        }
-        favouritesGroup = favsGroup;
-        rootItem.getChildren().add(favsGroup);
-    }
-
     private void attachRecentsIfAny() {
-        if (historyManager == null) return;
-        List<com.cryptocarver.model.HistoryCommand> items = historyManager.getHistoryItems();
-        if (items.isEmpty()) return;
-
         recentsGroup = new TreeItem<>(new OperationNode(I18nService.getInstance().text("side.recent")));
-        Set<String> seenNavigation = new LinkedHashSet<>();
-        for (com.cryptocarver.model.HistoryCommand item : items) {
-            String navigation = item.getNavigationOperation();
-            if (navigation == null || navigation.isBlank() || seenNavigation.contains(navigation)) continue;
-            // Legacy history can contain a result label that is no longer a
-            // registered navigation target; do not expose a dead tree row.
-            if (OperationRegistry.getInstance().resolveNavigation(navigation).isEmpty()) continue;
-            seenNavigation.add(navigation);
-            if (seenNavigation.size() > 5) break;
+        for (com.cryptocarver.model.HistoryCommand item : historyManager.latestPerOperation(RECENTS)) {
             recentsGroup.getChildren().add(new TreeItem<>(new OperationNode(item)));
         }
         if (!recentsGroup.getChildren().isEmpty()) rootItem.getChildren().add(recentsGroup);

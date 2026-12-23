@@ -4,6 +4,10 @@
 
 - **Un solo menú lateral.** Las secciones y sus operaciones están en la misma columna, con la
   búsqueda arriba. El Inspector se abre cuando se pide y ya no ocupa sitio desde el principio.
+- **Recientes y Favoritos, en Inicio y al abrir la búsqueda.** Antes se repetían dentro de cada
+  sección, con operaciones que no eran suyas. Al abrir una operación ASN.1 se marca su sección y
+  no la de certificados.
+- **El Laboratorio de claves dice si es la búsqueda la que oculta las claves**, en vez de que no hay.
 - **Dos columnas: a la izquierda lo que entra, a la derecha lo que sale**, en todas las páginas que
   devuelven un resultado. En cifrado, MAC y firmas el algoritmo y los botones quedan siempre a la
   vista. Cada formato se elige junto a su dato y desaparece la barra de formatos.

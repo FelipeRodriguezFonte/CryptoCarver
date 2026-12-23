@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.I18nService;
 import com.cryptocarver.service.UiText;
 import com.cryptocarver.crypto.*;
 import com.cryptocarver.crypto.hsm.KeyMaterial;
@@ -52,6 +53,9 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
     private final KeysWorkspaceState workspace;
     private final Runnable refreshHsm;
     private final java.util.function.IntSupplier kcvLength;
+    /** Held here because the service only keeps a weak reference. */
+    private final java.util.function.Consumer<java.util.Locale> localeListener =
+            locale -> javafx.application.Platform.runLater(this::sayWhyTheListIsEmpty);
 
     KeyLabCoordinator(java.util.function.Supplier<View> view, java.util.function.Supplier<StatusReporter> reporter, KeysWorkspaceState workspace, Runnable refreshHsm, java.util.function.IntSupplier kcvLength) {
         super(reporter);
@@ -326,6 +330,7 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
 
         updateVisibilityControls();
         refreshKeyLabTable();
+        I18nService.getInstance().addLocaleChangeListener(localeListener);
     }
 
     void updateVisibilityControls() {
@@ -392,6 +397,14 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
         }
 
         view().keyLabTable().getItems().setAll(filtered);
+        sayWhyTheListIsEmpty();
+    }
+
+    /** Keys left out by the search or the status are not the same as having none. */
+    private void sayWhyTheListIsEmpty() {
+        if (view().keyLabTable() == null || !(view().keyLabTable().getPlaceholder() instanceof Label nothing)) return;
+        boolean none = com.cryptocarver.crypto.hsm.SimulatedHsmProvider.getInstance().listKeyIds(true).isEmpty();
+        nothing.setText(I18nService.getInstance().text(none ? "module.keys.empty" : "module.keys.noMatch"));
     }
 
     void showKeyLabDetails(KeyMaterial km) {

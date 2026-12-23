@@ -26,7 +26,10 @@ el paquete resultante.
 ## La ventana
 
 - **Menú lateral.** Tiene las secciones y, dentro de cada una, sus operaciones. La búsqueda de
-  arriba (`⌘K`, o `Ctrl+K`) encuentra una operación por su nombre, en español o en inglés.
+  arriba (`⌘K`, o `Ctrl+K`) encuentra una operación por su nombre, en español o en inglés. Sin
+  escribir nada, empieza por las recientes y las favoritas.
+- **Inicio.** Pegue un dato o suelte un archivo para saber qué es. Debajo están **Recientes**, con
+  las cinco últimas operaciones ejecutadas, y **Favoritos**, con las marcadas con la estrella.
 - **La página.** A la izquierda va lo que entra y a la derecha, el resultado. En una ventana
   estrecha el resultado pasa debajo.
 - **La cabecera.** Muestra la ruta de la operación y sus acciones: **Limpiar**, **Restablecer** y

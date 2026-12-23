@@ -49,7 +49,7 @@ public class OperationRegistry {
 
         // Authentication
         register(new OperationDescriptor("op_auth_sig", "Digital Signatures", "Authentication", "Sign and verify", "✒", OperationDescriptor.Status.STABLE, OperationDescriptor.SecretRisk.HIGH, "Digital Signatures", Arrays.asList("RSA", "ECDSA")));
-        register(new OperationDescriptor("op_auth_mac", "Message Authentication Codes", "Authentication", "Calculate MACs", "🛡", OperationDescriptor.Status.STABLE, OperationDescriptor.SecretRisk.HIGH, "Message Authentication Codes", Arrays.asList("HMAC", "CMAC")));
+        register(new OperationDescriptor("op_auth_mac", "Message Authentication Codes", "Authentication", "Calculate MACs", "🛡", OperationDescriptor.Status.STABLE, OperationDescriptor.SecretRisk.HIGH, "Message Authentication Codes", Arrays.asList("HMAC", "CMAC", "MAC")));
 
         // Keys -> Symmetric
         register(new OperationDescriptor("op_keys_lab", "Key Lab", "Keys", "Secure inventory of keys with CRUD and KCV", "🎛", OperationDescriptor.Status.STABLE, OperationDescriptor.SecretRisk.HIGH, "Key Lab", Collections.emptyList()));

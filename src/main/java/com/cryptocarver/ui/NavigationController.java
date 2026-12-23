@@ -21,7 +21,7 @@ final class NavigationController {
 
     void navigate(String operation) {
         Optional<UiNavigationRegistry.Route> route = UiNavigationRegistry.resolve(operation);
-        route.map(this::sectionFor).ifPresent(section -> {
+        route.map(NavigationController::sectionFor).ifPresent(section -> {
             rail.selectSectionSilently(section);
             if (sidePanel.getCurrentSection() != section) sidePanel.updateContent(section);
             sidePanel.selectOperation(operation);
@@ -35,13 +35,15 @@ final class NavigationController {
         sidePanel.selectFirstOperation();
     }
 
-    private NavigationRail.Section sectionFor(UiNavigationRegistry.Route route) {
+    static NavigationRail.Section sectionFor(UiNavigationRegistry.Route route) {
         return switch (route.module()) {
             case JOSE -> NavigationRail.Section.JOSE;
             case COSE -> NavigationRail.Section.COSE;
             case WALLET -> NavigationRail.Section.WALLET;
             case KEYS_SYMMETRIC, KEYS_ASYMMETRIC -> NavigationRail.Section.KEYS;
-            case CERTIFICATES -> NavigationRail.Section.CERTIFICATES;
+            // The ASN.1 pages share a module with the certificates and have a section of their own.
+            case CERTIFICATES -> "ASN.1 Decoder".equals(route.section())
+                    ? NavigationRail.Section.ASN1 : NavigationRail.Section.CERTIFICATES;
             case POST_QUANTUM -> NavigationRail.Section.POST_QUANTUM;
             case XML_SECURITY, WSS_SECURITY -> NavigationRail.Section.XML_SECURITY;
             case EMV, PAYMENTS -> NavigationRail.Section.PAYMENTS;

@@ -114,7 +114,7 @@ EN	Key Material Inspector	KEYS_SYMMETRIC	Key Material Inspector	🔎 Key Materia
 EN	Key Sharing (XOR Split/Combine)	KEYS_SYMMETRIC	Key Sharing	🔀 Key Sharing (XOR Split/Combine)	Symmetric Keys > Key Sharing > Key Sharing (XOR Split/Combine)
 EN	KeyStore Inspector	KEYS_SYMMETRIC	KeyStore Inspector	🗄 KeyStore Inspector	Key Tools > KeyStore Inspector
 EN	Kyber (ML-KEM)	POST_QUANTUM	Key Generation	🔑 PQC Key Generation	Post-Quantum PQC > Key Generation > Kyber (ML-KEM)
-EN	MAC	AUTHENTICATION	MAC	🔐 Message Authentication Codes (MAC)	Signatures & MAC > MAC
+EN	MAC	AUTHENTICATION	MAC	🔐 Message Authentication Codes (MAC)	Signatures & MAC > MAC > Message Authentication Codes
 EN	MAC Generated	AUTHENTICATION	MAC	🔐 Message Authentication Codes (MAC)	Signatures & MAC > MAC > MAC Generated
 EN	MAC Verified	AUTHENTICATION	MAC	🔐 Message Authentication Codes (MAC)	Signatures & MAC > MAC > MAC Verified
 EN	ML-KEM Decapsulate	POST_QUANTUM	KEM Educational Demo	🎓 KEM Educational Demo (Alice & Bob)	Post-Quantum PQC > KEM Educational Demo > ML-KEM Decapsulate
@@ -271,7 +271,7 @@ ES	Generate Certificate	CERTIFICATES	Generate Certificate	📜 Generar certifica
 ES	Generate DSA Key	KEYS_ASYMMETRIC	DSA Key Generation	🔑 Generación de claves DSA	Claves asimétricas > Generación de claves DSA > Generate DSA Key
 ES	Generate ECDSA Key	KEYS_ASYMMETRIC	ECDSA Key Generation	📈 Generación de claves ECDSA	Claves asimétricas > Generación de claves ECDSA > Generate ECDSA Key
 ES	Generate EdDSA Key	KEYS_ASYMMETRIC	EdDSA Key Generation	⚡ Generación de claves EdDSA	Claves asimétricas > Generación de claves EdDSA > Generate EdDSA Key
-ES	Generate MAC	AUTHENTICATION	MAC	🔐 Códigos de autenticación de mensaje (MAC)	Firmas y MAC > MAC > Generate MAC
+ES	Generate MAC	AUTHENTICATION	MAC	🔐 Códigos de autenticación de mensaje (MAC)	Firmas y MAC > Códigos de autenticación de mensajes > Generate MAC
 ES	Generate PIN	PAYMENTS	PIN Generation	🔑 Generación de PIN (IBM 3624)	Criptografía de pagos > Generación de PIN > Generate PIN
 ES	Generate RSA Key	KEYS_ASYMMETRIC	RSA Key Generation	🔐 Generación de claves RSA	Claves asimétricas > Generación de claves RSA > Generate RSA Key
 ES	Generate Symmetric Key	KEYS_SYMMETRIC	Key Generation	🔑 Generación de claves	Claves simétricas > Generación de claves > Generate Symmetric Key
@@ -311,13 +311,13 @@ ES	Key Material Inspector	KEYS_SYMMETRIC	Key Material Inspector	🔎 Inspector d
 ES	Key Sharing (XOR Split/Combine)	KEYS_SYMMETRIC	Key Sharing	🔀 Compartición de clave (dividir/combinar XOR)	Claves simétricas > Reparto de claves > Reparto de claves (XOR)
 ES	KeyStore Inspector	KEYS_SYMMETRIC	KeyStore Inspector	🗄 Inspector de KeyStore	Herramientas de claves > Inspector de KeyStore
 ES	Kyber (ML-KEM)	POST_QUANTUM	Key Generation	🔑 Generación de claves PQC	Post-cuántica PQC > Generación de claves > Kyber (ML-KEM)
-ES	MAC	AUTHENTICATION	MAC	🔐 Códigos de autenticación de mensaje (MAC)	Firmas y MAC > MAC
-ES	MAC Generated	AUTHENTICATION	MAC	🔐 Códigos de autenticación de mensaje (MAC)	Firmas y MAC > MAC > MAC Generated
-ES	MAC Verified	AUTHENTICATION	MAC	🔐 Códigos de autenticación de mensaje (MAC)	Firmas y MAC > MAC > MAC verificado
+ES	MAC	AUTHENTICATION	MAC	🔐 Códigos de autenticación de mensaje (MAC)	Firmas y MAC > Códigos de autenticación de mensajes
+ES	MAC Generated	AUTHENTICATION	MAC	🔐 Códigos de autenticación de mensaje (MAC)	Firmas y MAC > Códigos de autenticación de mensajes > MAC Generated
+ES	MAC Verified	AUTHENTICATION	MAC	🔐 Códigos de autenticación de mensaje (MAC)	Firmas y MAC > Códigos de autenticación de mensajes > MAC verificado
 ES	ML-KEM Decapsulate	POST_QUANTUM	KEM Educational Demo	🎓 Demostración educativa KEM (Alice y Bob)	Post-cuántica PQC > Demo educativa de KEM > ML-KEM Decapsulate
 ES	ML-KEM Encapsulate	POST_QUANTUM	KEM Educational Demo	🎓 Demostración educativa KEM (Alice y Bob)	Post-cuántica PQC > Demo educativa de KEM > ML-KEM Encapsulate
 ES	Manual Conversion	GENERIC	Manual Conversion	🔤 Conversión manual	Utilidades > Conversión manual
-ES	Message Authentication Codes	AUTHENTICATION	MAC	🔐 Códigos de autenticación de mensaje (MAC)	Firmas y MAC > MAC > Códigos de autenticación de mensajes
+ES	Message Authentication Codes	AUTHENTICATION	MAC	🔐 Códigos de autenticación de mensaje (MAC)	Firmas y MAC > Códigos de autenticación de mensajes
 ES	Modes & Padding	CIPHER	Symmetric Cipher	<none>	Cifrados > Cifrado simétrico > Modes & Padding
 ES	Modular Arithmetic	GENERIC	Modular Arithmetic	🔢 Aritmética modular	Utilidades > Aritmética modular
 ES	Offline Data Authentication	EMV	Offline Data Authentication	🧾 Autenticación de datos offline (SDA/DDA/CDA)	EMV y smartcards > Autenticación de datos offline
@@ -381,7 +381,7 @@ ES	Validate Chain	CERTIFICATES	Validate Chain	🔗 Validar cadena	Certificados y
 ES	Validate Symmetric Key	KEYS_SYMMETRIC	Validation & KCV	✓ Validación y KCV	Claves simétricas > Validación y KCV > Validate Symmetric Key
 ES	Validation & KCV	KEYS_SYMMETRIC	Validation & KCV	✓ Validación y KCV	Claves simétricas > Validación y KCV
 ES	Variant LMK	KEYS_SYMMETRIC	Variant LMK	🏛 LMK de variante	Claves simétricas >  Variant LMK > Variant LMK
-ES	Verify MAC	AUTHENTICATION	MAC	🔐 Códigos de autenticación de mensaje (MAC)	Firmas y MAC > MAC > Verify MAC
+ES	Verify MAC	AUTHENTICATION	MAC	🔐 Códigos de autenticación de mensaje (MAC)	Firmas y MAC > Códigos de autenticación de mensajes > Verify MAC
 ES	Verify PIN	PAYMENTS	PIN Generation	🔑 Generación de PIN (IBM 3624)	Criptografía de pagos > Generación de PIN > Verify PIN
 ES	Verify SOAP (WSS)	WSS_SECURITY	Verify SOAP	✅ Verificar SOAP (WSS)	Seguridad WSS > Verificar SOAP > Verificar SOAP (WSS)
 ES	Verify Signature	AUTHENTICATION	Digital Signatures	🔏 Firmas digitales	Firmas y MAC > Firmas digitales > Verify Signature

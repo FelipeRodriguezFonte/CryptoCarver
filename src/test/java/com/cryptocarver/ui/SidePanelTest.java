@@ -5,8 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.cryptocarver.model.AppSettings;
+import com.cryptocarver.model.HistoryCommand;
+import com.cryptocarver.model.HistoryManager;
+import com.cryptocarver.model.OperationTexts;
 import java.lang.reflect.Field;
+import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -17,11 +23,15 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.junit.jupiter.api.io.TempDir;
 
 @Tag("ui")
 @EnabledIfSystemProperty(named = "runUiTests", matches = "true")
 class SidePanelTest {
     private static final AtomicReference<Throwable> startupFailure = new AtomicReference<>();
+
+    @TempDir
+    Path temporaryDirectory;
 
     @BeforeAll
     static void startToolkit() throws Exception {
@@ -59,6 +69,27 @@ class SidePanelTest {
             assertNotNull(again, "Running an operation adds it to the recent ones and builds the tree again");
             assertEquals(marked.toString(), again.toString());
         });
+    }
+
+    @Test
+    void aSectionListsOnlyItsOwnOperations() throws Exception {
+        AppSettings.setInstanceForTesting(new AppSettings(temporaryDirectory.resolve("settings.json")));
+        try {
+            AppSettings.getInstance().toggleFavorite("Symmetric Ciphers");
+            HistoryManager history = new HistoryManager(temporaryDirectory.resolve("history.json"));
+            history.addHistoryItem(new HistoryCommand("Hashing", "", Map.of()));
+            runOnFxThread(() -> {
+                SidePanel panel = new SidePanel();
+                panel.setHistoryManager(history);
+                panel.updateContent(NavigationRail.Section.KEYS);
+                assertFalse(containsLabel(getTree(panel).getRoot(), "Symmetric Ciphers"));
+                assertFalse(containsLabel(getTree(panel).getRoot(), "Hashing"));
+                panel.updateContent(NavigationRail.Section.HISTORY);
+                assertTrue(containsLabel(getTree(panel).getRoot(), OperationTexts.name("Hashing")));
+            });
+        } finally {
+            AppSettings.resetInstanceForTesting();
+        }
     }
 
     @Test

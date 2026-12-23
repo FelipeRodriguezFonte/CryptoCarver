@@ -1348,6 +1348,28 @@
     -fx-font-weight: bold;
 }
 
+/* Level with the names of the first row of buttons, also when there are several rows. */
+.start-shortcuts-title {
+    -fx-text-fill: -cc-text-secondary;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 8px 0 0 0;
+}
+
+.start-shortcut {
+    -fx-background-color: -cc-bg-surface;
+    -fx-text-fill: -cc-text;
+    -fx-border-color: -cc-border;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+    -fx-padding: 6px 12px;
+    -fx-graphic-text-gap: 8px;
+    -fx-cursor: hand;
+}
+
+.start-shortcut:hover,
+.start-shortcut:focused { -fx-border-color: -cc-accent; }
+
 .start-suggestion {
     -fx-background-color: -cc-bg-sunken;
     -fx-border-color: -cc-border;

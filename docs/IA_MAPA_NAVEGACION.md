@@ -99,7 +99,9 @@ debería manejar secretos. El estado debe coincidir con `OperationRegistry`.
   cuando se añada, retire o cambie una operación.
 - Un acceso directo no crea una segunda copia del módulo: apunta al ID
   canónico, conserva su sección y respeta su nivel de sensibilidad.
-- Favoritos y Recientes muestran como máximo cinco filas y no alteran el árbol
-  canónico. Las fechas de Recientes se muestran únicamente en el tooltip.
+- Recientes (cinco como máximo) y Favoritos están en Inicio y al principio de la
+  búsqueda, no en las secciones: cada una lista solo sus operaciones. Histórico
+  conserva Recientes, que lleva a la última ejecución de cada operación; la fecha
+  se muestra únicamente en el tooltip.
 - Los módulos nuevos requieren revisión del propietario antes de modificar la
   sección o el grupo de una operación existente.

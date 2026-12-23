@@ -1460,7 +1460,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML public void handleToggleFavorite() {
         if (currentActiveOperation == null || currentActiveOperation.isBlank()) return;
         if (navigationChrome != null) navigationChrome.toggleFavorite(currentActiveOperation);
-        if (sidePanel != null) sidePanel.updateContent(sidePanel.getCurrentSection());
+        if (startPage != null) startPage.refreshShortcuts();
     }
     private void updateFavoriteToggleState(String operationName) {
         if (navigationChrome != null) navigationChrome.updateFavoriteOnly(operationName);
@@ -3193,7 +3193,8 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
 
     /** The box of the start page, created the first time the shell needs it. */
     StartPage startPage() {
-        if (startPage == null) startPage = new StartPage(quickStartContainer, this::openSuggestion);
+        if (startPage == null) startPage = new StartPage(quickStartContainer, this::openSuggestion,
+                () -> getHistoryManager().recentOperations(StartPage.RECENTS), this::navigateToModule);
         return startPage;
     }
 
@@ -3400,7 +3401,8 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     private CommandPaletteCoordinator commandPaletteCoordinator() {
         if (commandPaletteCoordinator == null) {
             commandPaletteCoordinator = new CommandPaletteCoordinator(commandPaletteOverlay, commandSearchField,
-                    commandResultsListView, commandEmptyLabel, this::paletteCommandActions);
+                    commandResultsListView, commandEmptyLabel, this::paletteCommandActions,
+                    () -> getHistoryManager().recentOperations(StartPage.RECENTS));
         }
         return commandPaletteCoordinator;
     }
