@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @Tag("ui")
 @EnabledIfSystemProperty(named = "runUiTests", matches = "true")
 class WalletMdocCharacterizationUITest extends WalletExtractionCharacterizationSupport {
-    private static final String GOLD = "94eb31450c66aaac07a4fecb1b07c8b181fa32b274b1c511ec98afe93f966ffb";
+    private static final String GOLD = "50f0056e0e31a4b3f4c61d4ec7aca769a33743b09d140e925fa176a720b9c1cb";
     @Test void mdocIssueVerifyInspectAndValidation() throws Exception {
         withWallet(() -> {
             shell.navigateTo("mdoc / mDL");
@@ -65,6 +65,9 @@ class WalletMdocCharacterizationUITest extends WalletExtractionCharacterizationS
                     valid("handleMdocVerify", "mdocVerifyOutputArea", transcript);
                     assertEquals(MdocOperations.describe(document, issuer.toECPublicKey(), Instant.now(), I18nService.getInstance().getLocale()), text("mdocVerifyOutputArea"));
                     transcript.add("verify|" + normalizedReport(text("mdocVerifyOutputArea")));
+                    put("mdocVerifyIssuerKeyArea", pem("PUBLIC KEY", device.toECPublicKey().getEncoded())); invoke("handleMdocVerify");
+                    assertEquals(I18nService.getInstance().text("module.wallet.status.problems"), recorder.result.getStatusMessage());
+                    put("mdocVerifyIssuerKeyArea", pem("PUBLIC KEY", issuer.toECPublicKey().getEncoded()));
                     put("mdocVerifyIssuerKeyArea", "");
                     valid("handleMdocInspect", "mdocVerifyOutputArea", transcript);
                     assertTrue(text("mdocVerifyOutputArea").contains("INVENTED-79"));

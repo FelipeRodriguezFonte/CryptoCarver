@@ -362,7 +362,11 @@ public final class TrustedListInspector {
             text.append("  - ").append(service.providerName())
                     .append(" / ").append(service.serviceName()).append('\n');
             text.append("      ").append(spanish ? "estado" : "status").append(": ")
-                    .append(service.statusLabel());
+                    .append(!spanish ? service.statusLabel() : switch (service.statusLabel()) {
+                        case "granted" -> "concedido";
+                        case "withdrawn" -> "retirado";
+                        default -> service.statusLabel();
+                    });
             if (service.statusStartingTime() != null) {
                 text.append(" ").append(spanish ? "desde" : "since")
                         .append(' ').append(service.statusStartingTime());

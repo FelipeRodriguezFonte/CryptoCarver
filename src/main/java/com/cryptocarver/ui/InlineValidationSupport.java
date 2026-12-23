@@ -1,8 +1,13 @@
 package com.cryptocarver.ui;
 
 import com.cryptocarver.service.I18nService;
+import com.cryptocarver.service.UiText;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextInputControl;
+import javafx.scene.layout.Region;
+
+import java.util.concurrent.Callable;
 
 /** Small adapter that keeps controller validation on the shared accessible error contract. */
 final class InlineValidationSupport {
@@ -33,6 +38,28 @@ final class InlineValidationSupport {
         I18nService texts = I18nService.getInstance();
         show(reporter, texts.text(cause == null ? "preflight.title" : "error.wrap.fallback.title"),
                 reason, reason, fieldKey, cause);
+    }
+
+    /** For a window of its own, which has no banner: the place between the buttons and the result where it says what went wrong. */
+    static Label problem() {
+        Label problem = new Label();
+        problem.getStyleClass().add("report-bad");
+        problem.setWrapText(true);
+        problem.setMinHeight(Region.USE_PREF_SIZE);
+        problem.managedProperty().bind(problem.visibleProperty());
+        problem.setVisible(false);
+        return problem;
+    }
+
+    static void attempt(TextArea result, Label problem, Callable<String> work) {
+        try {
+            result.setText(work.call());
+            problem.setVisible(false);
+        } catch (Exception error) {
+            result.clear();
+            problem.setText("✗ " + UiText.localize(sentence(error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage())));
+            problem.setVisible(true);
+        }
     }
 
     /** The banner already says that it is an error. */

@@ -25,7 +25,7 @@ public final class ReportWords {
     private static final Set<String> ABBREVIATIONS = Set.of("HKDF", "PBKDF", "HMAC", "CMAC", "DUKPT", "IPEK", "APDU", "ARQC", "ARPC",
             "ECDH", "ECDSA", "EDDSA", "JOSE", "COSE", "CBOR", "ASN", "TDES", "AES", "RSA", "KCV", "IBM", "ICSF", "PKCS", "PKIX",
             "OCSP", "XML", "SOAP", "JSON", "MAGTEK", "ANSI", "EMV", "CMS", "CSR", "CRL", "VISA", "BER", "TLV", "DSA", "KEK", "BDK",
-            "SPKI", "UDK", "IMK", "ISO", "DKPT", "PADES", "CADES", "XADES", "SCRYPT", "FPE", "CVV", "PVV", "CAVV", "HCE", "MAC", "CSA");
+            "SPKI", "UDK", "IMK", "ISO", "DKPT", "PADES", "CADES", "XADES", "SCRYPT", "FPE", "CVV", "PVV", "CAVV", "HCE", "MAC", "CSA", "ETSI", "DCQL", "MDL", "SCA");
 
     private ReportWords() { }
 
@@ -72,8 +72,14 @@ public final class ReportWords {
 
     public static String sentence(String text) {
         String found = WORDS.localize(text);
-        return found.equals(text) ? UiText.localize(text) : agreeing(found, "");
+        if (found.equals(text)) found = UiText.localize(text);
+        Matcher cited = CLAUSE.matcher(text);
+        if (found.equals(text) && cited.matches()) found = cited.group(1) + ": " + WORDS.localize(cited.group(2));
+        return agreeing(found, "");
     }
+
+    /** The clause of the standard that a finding quotes: "TS12 5.2 The Key Binding JWT…", "GEN-6.6.1-05 The…". */
+    private static final Pattern CLAUSE = Pattern.compile("((?:TS12|OpenID4VP)(?: [\\d.]+)?|\\p{Lu}{3}-[\\d.]+-\\d{2}) (.+)");
 
     public static boolean isAbbreviation(String word) { return ABBREVIATIONS.contains(word); }
 }

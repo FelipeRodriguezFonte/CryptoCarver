@@ -6,6 +6,7 @@ import javafx.scene.control.ComboBox;
 import javafx.util.StringConverter;
 
 import java.util.Set;
+import java.util.function.Function;
 
 /** Shows the options of a list in the user's language while its values stay in English for the code. */
 final class LocalizedChoices {
@@ -41,6 +42,18 @@ final class LocalizedChoices {
             public String fromString(String text) {
                 return text;
             }
+        });
+    }
+
+    /** For a list that is only chosen from and whose options are not plain text. */
+    static <T> void install(ComboBox<T> combo, Function<T, String> words) {
+        if (combo == null) return;
+        combo.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(T value) { return value == null ? "" : words.apply(value); }
+
+            @Override
+            public T fromString(String text) { return combo.getValue(); }
         });
     }
 }

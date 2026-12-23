@@ -133,8 +133,8 @@ public final class AdesValidationOperations {
                     simple.getIndication(id),
                     simple.getSubIndication(id),
                     simple.getSignedBy(id),
-                    simple.getAdESValidationErrors(id).stream().map(Object::toString).toList(),
-                    simple.getAdESValidationWarnings(id).stream().map(Object::toString).toList()));
+                    simple.getAdESValidationErrors(id).stream().map(message -> message.getValue()).toList(),
+                    simple.getAdESValidationWarnings(id).stream().map(message -> message.getValue()).toList()));
         }
         return new Result(List.copyOf(outcomes), reports.getXmlSimpleReport(),
                 reports.getXmlValidationReport(), trustSupplied);

@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @Tag("ui")
 @EnabledIfSystemProperty(named = "runUiTests", matches = "true")
 class WalletTrustCharacterizationUITest extends WalletRemainingCharacterizationSupport {
-    private static final String GOLD = "86d3912fb8813bde21d3a1d212ac7a8f5fd156c67e363457fc792294a0d145a2";
+    private static final String GOLD = "9e266872d709020c63f1771e846d665359b31a83f2bd7645e97fd59e7ceb9617";
 
     @Test void inspectsCertificatesAndLocalTrustedLists() throws Exception {
         X509Certificate service = certificate("Invented Service CA 80");

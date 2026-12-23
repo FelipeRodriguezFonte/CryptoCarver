@@ -88,7 +88,7 @@ class WalletPrivacyCharacterizationUITest extends EmvExtractionCharacterizationS
             put(wallet, "statusListIndexField", "1");
             put(wallet, "statusListVerifyKeyArea", pem("PUBLIC KEY", issuer.toECPublicKey().getEncoded()));
             run(wallet, "handleStatusListResolve", "statusListResolveOutputArea", profile, secrets, violations);
-            assertTrue(text(wallet, "statusListResolveOutputArea").startsWith("index 1 -> 1"));
+            assertTrue(text(wallet, "statusListResolveOutputArea").contains("\nindex : 1\ncode  : 1\n"));
             run(wallet, "handleStatusListDescribe", "statusListResolveOutputArea", profile, secrets, violations);
             assertTrue(violations.isEmpty(), String.join("\n", violations));
         });

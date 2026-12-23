@@ -2,6 +2,7 @@ package com.cryptocarver.ui;
 
 import com.cryptocarver.crypto.*;
 import com.cryptocarver.model.OperationResult;
+import com.cryptocarver.service.ReportWords;
 import javafx.scene.control.*;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
@@ -62,6 +63,8 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
             "S00072B0TN00E000256A37F894FD49E61DD3FA27FDE8919D07F7AA966F8BF39AB31D00034";
 
     private boolean atallaSyncing;
+    /** Held here because the service only keeps a weak reference. */
+    private java.util.function.Consumer<java.util.Locale> localeListener;
 
     private interface ThalesStep {
         String run() throws Exception;
@@ -224,6 +227,23 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
         }
         view().atallaHeaderField().textProperty().addListener((obs, old, now) -> atallaCombosFromHeader(now));
         view().atallaHeaderField().setText("1PUNE000");
+        atallaInTheLanguageOfTheReader();
+        localeListener = locale -> javafx.application.Platform.runLater(this::atallaInTheLanguageOfTheReader);
+        com.cryptocarver.service.I18nService.getInstance().addLocaleChangeListener(localeListener);
+    }
+
+    private static String capital(String text) {
+        return text.isEmpty() ? text : text.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + text.substring(1);
+    }
+
+    /** The tables of the vendor are in English, and so are the values: only what is read changes. */
+    private void atallaInTheLanguageOfTheReader() {
+        for (ComboBox<AtallaAkbHeader.Option> combo : atallaCombos()) {
+            LocalizedChoices.install(combo, option -> option.code() + " — " + capital(ReportWords.value("", option.label())));
+        }
+        LocalizedChoices.install(view().atallaTemplateCombo(),
+                template -> ReportWords.value("", template.name()) + "  (" + template.header() + ")");
+        atallaExplainHeader(view().atallaHeaderField().getText());
     }
 
     void atallaHeaderFromCombos() {
@@ -275,10 +295,10 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
             return;
         }
         if (header == null || header.length() != AtallaAkbOperations.HEADER_LENGTH) {
-            view().atallaMeaningArea().setText("The header is " + AtallaAkbOperations.HEADER_LENGTH + " characters.");
+            view().atallaMeaningArea().setText(ReportWords.sentence("The header is " + AtallaAkbOperations.HEADER_LENGTH + " characters."));
             return;
         }
-        view().atallaMeaningArea().setText(AtallaAkbHeader.decode(header));
+        view().atallaMeaningArea().setText(ReportText.readable(AtallaAkbHeader.decode(header)));
     }
 
     void handleAtallaGenerate() {

@@ -20,6 +20,8 @@ abstract class WalletCoordinatorBase {
     private static final Logger LOG = LoggerFactory.getLogger(WalletController.class);
 
     private final Supplier<StatusReporter> reporter;
+    /** What the operation under way has said of itself, which is how its result is announced too. */
+    private String status;
 
     WalletCoordinatorBase(Supplier<StatusReporter> reporter) {
         this.reporter = reporter;
@@ -46,6 +48,14 @@ abstract class WalletCoordinatorBase {
                 .generateCertificate(new ByteArrayInputStream(der));
     }
 
+    protected static int parseInt(String value, int fallback) {
+        try {
+            return Integer.parseInt(value.trim());
+        } catch (RuntimeException e) {
+            return fallback;
+        }
+    }
+
     protected static String valueOf(ComboBox<String> combo, String fallback) {
         return combo == null || combo.getValue() == null ? fallback : combo.getValue();
     }
@@ -66,6 +76,12 @@ abstract class WalletCoordinatorBase {
         return isBlank(value) ? null : value;
     }
 
+    /** What is on screen is the result of the data on screen: if this time there is none, neither is the one before. */
+    protected void start(TextArea output) {
+        status = null;
+        if (output != null) output.clear();
+    }
+
     protected void publish(String operation, String output, String... details) {
         StatusReporter statusReporter = reporter.get();
         if (statusReporter == null) {
@@ -76,7 +92,7 @@ abstract class WalletCoordinatorBase {
         for (int i = 0; i + 1 < details.length; i += 2) {
             builder.detail(details[i], details[i + 1]);
         }
-        statusReporter.publish(builder.status(t("module.wallet.status.done")).build());
+        statusReporter.publish(builder.status(status == null ? t("module.wallet.status.done") : status).build());
     }
 
     protected void fail(Exception error, String fieldKey, String operation) {
@@ -95,6 +111,7 @@ abstract class WalletCoordinatorBase {
     }
 
     protected void updateStatus(String message) {
+        status = message;
         StatusReporter statusReporter = reporter.get();
         if (statusReporter != null) statusReporter.updateStatus(message);
     }

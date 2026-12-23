@@ -149,6 +149,27 @@ class KeysSplit3CharacterizationUITest {
     }
 
     @Test
+    void thirdPaymentFormatIsExplainedInTheLanguageOfTheReader() throws Exception {
+        var i18n = com.cryptocarver.service.I18nService.getInstance();
+        var before = i18n.getPreference();
+        try {
+            fx(() -> { navigate("AKB"); i18n.setPreference(com.cryptocarver.model.LanguagePreference.ES); });
+            fx(() -> {
+                assertEquals("P — Clave de cifrado de PIN", shown(combo("atalla1Combo")));
+                combo("atallaTemplateCombo").getSelectionModel().selectFirst();
+                assertEquals("Clave maestra de ficheros (MFK)  (1KDDN0M0)", shown(combo("atallaTemplateCombo")));
+                assertTrue(text("atallaMeaningArea").contains("Uso de la clave: Clave de cifrado de claves"), text("atallaMeaningArea"));
+                i18n.setPreference(com.cryptocarver.model.LanguagePreference.EN);
+            });
+            fx(() -> assertTrue(text("atallaMeaningArea").contains("Key usage: Key Encryption Key"), text("atallaMeaningArea")));
+        } finally {
+            fx(() -> i18n.setPreference(before));
+        }
+    }
+
+    private static <T> String shown(javafx.scene.control.ComboBox<T> combo) { return combo.getConverter().toString(combo.getValue()); }
+
+    @Test
     void thirdPaymentFormatRejectsWrongMasterKey() throws Exception {
         fx(() -> {
             navigate("AKB");

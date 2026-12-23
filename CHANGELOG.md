@@ -20,6 +20,11 @@
 - **Los errores salen como errores.** Un CVV, un PIN block, un mensaje ISO 8583 o una clave EMV que no
   se podían calcular dejaban el fallo escrito en el resultado, con un ✓ abajo. Ahora sale el aviso
   rojo y se marca el campo.
+- **Wallet/eIDAS cuenta lo que ha pasado.** Una firma que no vale ya no termina en «✓ Hecho», ni un fallo
+  deja a la vista los datos de la verificación anterior. Los informes de mdoc, SD-JWT, SCA, OpenID4VP,
+  Status List y listas de confianza se leen en filas y en español. AdES vuelve a decir qué falla en cada
+  firma, donde escribía el nombre de un objeto interno, y el ejemplo de Status List funciona.
+- **Atalla Key Block, en español**: las listas de cada byte, las plantillas y la explicación de la cabecera.
 - **ASN.1, rehecha.** El árbol ocupa el ancho y tiene columnas y búsqueda; al elegir un elemento se
   ve su valor completo y su hexadecimal al lado. Editar, comparar y exportar están a la vista. Un BER
   correcto ya no sale como alarma, y los campos de los certificados llevan su nombre (iban

@@ -100,15 +100,18 @@ public final class UtilityToolsCoordinator {
             VBox.setVgrow(output, javafx.scene.layout.Priority.ALWAYS);
             Button formatButton = new Button(UiText.localize("Format JSON"));
             formatButton.getStyleClass().add("primary-button");
-            formatButton.setOnAction(event -> {
+            Label problem = InlineValidationSupport.problem();
+            formatButton.setOnAction(event -> InlineValidationSupport.attempt(output, problem, () -> {
+                String formatted;
                 try {
-                    output.setText(JsonTextFormatter.format(input.getText()));
-                    historyRecorder.accept("JSON Formatter", new HashMap<>());
+                    formatted = JsonTextFormatter.format(input.getText());
                 } catch (Exception exception) {
-                    output.setText(UiText.localize("Invalid JSON: " + exception.getMessage()));
+                    throw new IllegalArgumentException("Invalid JSON: " + exception.getMessage(), exception);
                 }
-            });
-            root.getChildren().addAll(new Label(UiText.localize("Input:")), input, formatButton, new Label(UiText.localize("Output:")), output);
+                historyRecorder.accept("JSON Formatter", new HashMap<>());
+                return formatted;
+            }));
+            root.getChildren().addAll(new Label(UiText.localize("Input:")), input, formatButton, problem, new Label(UiText.localize("Output:")), output);
             bindDialogHelp(stage, root, "aux_json", "format", "input", input);
             bindDialogHelp(stage, root, "aux_json", "format", "output", output);
             Scene scene = new Scene(root, 680, 520);

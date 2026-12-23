@@ -54,13 +54,14 @@ final class PostQuantumBenchmarkCoordinator {
         };
 
         Consumer<Throwable> onFailure = err -> {
-            if (view.result() != null) view.result().setText(t("module.pqc.benchmarkFailed", err != null ? err.getMessage() : t("error.unknown")));
             if (view.progress() != null) view.progress().setVisible(false);
-            if (statusReporter != null) statusReporter.showError("Benchmark Error", err != null ? err.getMessage() : "Unknown error");
+            InlineValidationSupport.noResult(statusReporter, view.result(),
+                    t("module.pqc.benchmarkFailed", err != null ? err.getMessage() : t("error.unknown")), null, err);
         };
 
         Runnable onCancelled = () -> {
-            if (view.result() != null) view.result().setText(t("module.pqc.benchmarkCancelled"));
+            if (view.result() != null) view.result().clear();
+            if (statusReporter != null) statusReporter.updateStatus(t("module.pqc.benchmarkCancelled"));
             if (view.progress() != null) view.progress().setVisible(false);
         };
 

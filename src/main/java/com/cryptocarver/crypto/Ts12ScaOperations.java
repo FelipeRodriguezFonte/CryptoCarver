@@ -348,7 +348,11 @@ public final class Ts12ScaOperations {
         text.append("  ").append(spanish ? "factores" : "factors").append(": ");
         text.append(report.factors().isEmpty()
                 ? (spanish ? "ninguno reconocido" : "none recognised")
-                : String.join(", ", report.factors().stream().map(Enum::name).toList()));
+                : String.join(", ", report.factors().stream().map(factor -> !spanish ? factor.name() : switch (factor) {
+                    case KNOWLEDGE -> "conocimiento";
+                    case POSSESSION -> "posesión";
+                    case INHERENCE -> "inherencia";
+                }).toList()));
         text.append('\n');
 
         if (report.keyBindingClaims() != null) {

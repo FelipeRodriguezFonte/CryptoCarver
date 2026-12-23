@@ -81,7 +81,7 @@ final class ReportView extends VBox {
     private static Node row(ReportText.Row row) {
         Label name = text(row.name(), "report-name");
         Label value = value(row.value(), "report-value");
-        boolean material = isMaterial(row.value());
+        boolean material = isMaterial(row.value()) || row.value().matches("(?s)[{\\[]\n.*");
         if (material) value.getStyleClass().add("monospace-field");
         paint(value, row.tone());
         Node shown = material ? withCopy(value, row.value()) : value;

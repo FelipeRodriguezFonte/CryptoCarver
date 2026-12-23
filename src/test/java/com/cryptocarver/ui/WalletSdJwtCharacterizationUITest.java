@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @Tag("ui")
 @EnabledIfSystemProperty(named = "runUiTests", matches = "true")
 class WalletSdJwtCharacterizationUITest extends WalletExtractionCharacterizationSupport {
-    private static final String GOLD = "cd8e794ef9704f2df560bb791abea00388101a2843f21237b51303fc6ca1634e";
+    private static final String GOLD = "d6af52a7f5309bb4b723fd2231104e8cc3ca54c94c441dfad9aa1516cba2fa2b";
     @Test void sdJwtControlsReportsValidationAndReporterReplacement() throws Exception {
         withWallet(() -> {
             List<String> transcript = new ArrayList<>();
@@ -62,6 +62,12 @@ class WalletSdJwtCharacterizationUITest extends WalletExtractionCharacterization
                     put("sdJwtVerifyInputArea", presented); put("sdJwtVerifyIssuerKeyArea", issuerPublic);
                     put("sdJwtVerifyHolderKeyArea", holderPublic); put("sdJwtVerifyAudienceField", "urn:invented:verifier79"); put("sdJwtVerifyNonceField", "invented-nonce-79");
                     valid("handleSdJwtVerify", "sdJwtVerifyOutputArea", transcript);
+                    String claims = text("sdJwtVerifyOutputArea");
+                    put("sdJwtVerifyIssuerKeyArea", holderPublic); invoke("handleSdJwtVerify");
+                    assertNotNull(recorder.error);
+                    assertEquals("", text("sdJwtVerifyOutputArea"), "the claims of the last good one do not stay");
+                    put("sdJwtVerifyIssuerKeyArea", issuerPublic); invoke("handleSdJwtVerify");
+                    assertEquals(claims, text("sdJwtVerifyOutputArea"));
                     assertEquals(independent.claimsJson(), text("sdJwtVerifyOutputArea"));
                     transcript.add("verify|" + stableJson(text("sdJwtVerifyOutputArea")));
                     put("sdJwtInspectInputArea", presented);

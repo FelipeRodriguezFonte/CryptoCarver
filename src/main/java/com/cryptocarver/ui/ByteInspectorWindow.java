@@ -58,39 +58,34 @@ public final class ByteInspectorWindow {
         selectionLength.setPromptText("—");
         selectionLength.setPrefWidth(80);
 
+        Label problem = InlineValidationSupport.problem();
         Button hex = new Button(UiText.localize("Hex view"));
-        hex.setOnAction(event -> {
-            try {
-                byte[] bytes = GenericController.parseInput(input.getText(), format.getValue());
-                int offset = parse(viewOffset, 0), length = parse(viewLength, bytes.length);
-                int selectedOffset = selectionOffset.getText().isBlank() ? -1 : parse(selectionOffset, -1);
-                int selectedLength = parse(selectionLength, 0);
-                output.setText(HexInspector.render(bytes, offset, length, selectedOffset, selectedLength));
-            } catch (Exception e) { output.setText(UiText.localize("Error: " + e.getMessage())); }
-        });
-        Button charsets = action(UiText.localize("Charsets"), input, format, output,
+        hex.setOnAction(event -> InlineValidationSupport.attempt(output, problem, () -> {
+            byte[] bytes = GenericController.parseInput(input.getText(), format.getValue());
+            int offset = parse(viewOffset, 0), length = parse(viewLength, bytes.length);
+            int selectedOffset = selectionOffset.getText().isBlank() ? -1 : parse(selectionOffset, -1);
+            int selectedLength = parse(selectionLength, 0);
+            return HexInspector.render(bytes, offset, length, selectedOffset, selectedLength);
+        }));
+        Button charsets = action(UiText.localize("Charsets"), input, format, output, problem,
                 bytes -> CharsetInspector.compare(bytes, codePage.getValue()));
-        Button stats = action(UiText.localize("Statistics"), input, format, output, ByteStatistics::analyze);
-        Button controls = action(UiText.localize("Controls"), input, format, output, DataConverter::visualizeBytes);
+        Button stats = action(UiText.localize("Statistics"), input, format, output, problem, ByteStatistics::analyze);
+        Button controls = action(UiText.localize("Controls"), input, format, output, problem, DataConverter::visualizeBytes);
         Button xor = new Button("XOR");
-        xor.setOnAction(event -> {
-            try {
-                byte[] left = GenericController.parseInput(input.getText(), format.getValue());
-                byte[] right = GenericController.parseInput(secondInput.getText(), format.getValue());
-                output.setText(HexInspector.render(DataConverter.xor(left, right), 0, left.length));
-            } catch (Exception e) { output.setText(UiText.localize("Error: " + e.getMessage())); }
-        });
+        xor.setOnAction(event -> InlineValidationSupport.attempt(output, problem, () -> {
+            byte[] left = GenericController.parseInput(input.getText(), format.getValue());
+            byte[] right = GenericController.parseInput(secondInput.getText(), format.getValue());
+            return HexInspector.render(DataConverter.xor(left, right), 0, left.length);
+        }));
         Button compare = new Button(UiText.localize("Compare"));
-        compare.setOnAction(event -> {
-            try {
-                byte[] left = GenericController.parseInput(input.getText(), format.getValue());
-                byte[] right = GenericController.parseInput(secondInput.getText(), format.getValue());
-                int limit = Math.min(left.length, right.length), first = -1;
-                for (int i = 0; i < limit; i++) if (left[i] != right[i]) { first = i; break; }
-                output.setText(UiText.localize(first >= 0 ? "First difference: offset " + first + " (0x" + Integer.toHexString(first).toUpperCase() + ")"
-                        : left.length == right.length ? "Buffers are identical." : "Buffers match for " + limit + " bytes; lengths differ."));
-            } catch (Exception e) { output.setText(UiText.localize("Error: " + e.getMessage())); }
-        });
+        compare.setOnAction(event -> InlineValidationSupport.attempt(output, problem, () -> {
+            byte[] left = GenericController.parseInput(input.getText(), format.getValue());
+            byte[] right = GenericController.parseInput(secondInput.getText(), format.getValue());
+            int limit = Math.min(left.length, right.length), first = -1;
+            for (int i = 0; i < limit; i++) if (left[i] != right[i]) { first = i; break; }
+            return UiText.localize(first >= 0 ? "First difference: offset " + first + " (0x" + Integer.toHexString(first).toUpperCase() + ")"
+                    : left.length == right.length ? "Buffers are identical." : "Buffers match for " + limit + " bytes; lengths differ.");
+        }));
         Button copy = new Button(UiText.localize("Copy result"));
         copy.setOnAction(event -> {
             javafx.scene.input.ClipboardContent content = new javafx.scene.input.ClipboardContent();
@@ -106,7 +101,7 @@ public final class ByteInspectorWindow {
         FlowPane range = flow(pair("View from offset:", viewOffset), pair("Length:", viewLength),
                 pair("Highlight from offset:", selectionOffset), pair("Length:", selectionLength));
         VBox root = new VBox(8, settings, label("Input:"), input, range, flow(hex, charsets, stats, controls),
-                label("Second buffer (optional):"), secondInput, flow(xor, compare),
+                label("Second buffer (optional):"), secondInput, flow(xor, compare), problem,
                 ExpandedTextViewer.row(label("Inspection result:"), ExpandedTextViewer.gap(), copy), output);
         VBox.setVgrow(output, javafx.scene.layout.Priority.ALWAYS);
         root.setPadding(new Insets(12));
@@ -160,13 +155,11 @@ public final class ByteInspectorWindow {
         return field.getText().isBlank() ? fallback : Integer.parseInt(field.getText().trim());
     }
 
-    private static Button action(String label, TextArea input, ComboBox<String> format, TextArea output,
+    private static Button action(String label, TextArea input, ComboBox<String> format, TextArea output, Label problem,
                                  java.util.function.Function<byte[], String> operation) {
         Button button = new Button(label);
-        button.setOnAction(event -> {
-            try { output.setText(operation.apply(GenericController.parseInput(input.getText(), format.getValue()))); }
-            catch (Exception e) { output.setText(UiText.localize("Error: " + e.getMessage())); }
-        });
+        button.setOnAction(event -> InlineValidationSupport.attempt(output, problem,
+                () -> operation.apply(GenericController.parseInput(input.getText(), format.getValue()))));
         return button;
     }
 }
