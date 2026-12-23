@@ -20,6 +20,10 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.Pane;
 import javafx.event.ActionEvent;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.TextArea;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -210,6 +214,43 @@ class PageHeaderUITest {
             if (!node.isVisible()) return false;
         }
         return true;
+    }
+
+    @Test
+    void spacesAreOnlyDrawnWhenAskedAndWithTheSameTextSize() throws Exception {
+        open("Key Generation");
+        fx(() -> {
+            ((Button) node("help_handleGenerateKey")).fire();
+            ResultCard card = ResultCard.findShown(node("contentContainer"));
+            TextArea value = card.getOutput();
+            CheckBox spaces = (CheckBox) card.lookup(".check-box");
+            Node spaced = card.lookupAll(".text-area").stream().filter(GroupedHexArea.class::isInstance).findFirst().orElseThrow();
+            assertEquals("Con espacios", spaces.getText());
+            assertFalse(spaces.isSelected());
+            assertFalse(spaced.isVisible());
+            assertFalse(value.getText().contains(" "));
+            spaces.fire();
+            root.applyCss();
+            assertTrue(spaced.isVisible());
+            assertTrue(((TextArea) spaced).getText().contains(" "));
+            assertFalse(value.getText().contains(" "), "the value itself never changes");
+            assertEquals(value.getFont().getSize(), ((TextArea) spaced).getFont().getSize());
+        });
+    }
+
+    @Test
+    void theSummaryOfAGeneratedKeyIsInTheLanguageOfTheInterface() throws Exception {
+        open("Key Generation");
+        fx(() -> {
+            ComboBox<?> type = (ComboBox<?>) node("keyTypeCombo");
+            type.getSelectionModel().select(type.getItems().stream().map(String::valueOf).toList().indexOf("3DES-2KEY"));
+            ((Button) node("help_handleGenerateKey")).fire();
+            assertEquals("Aplicada", ((Label) node("summaryParityLabel")).getText());
+            assertEquals("Generada en local", ((Label) node("summaryOriginLabel")).getText());
+            I18nService.getInstance().setPreference(LanguagePreference.EN);
+            assertEquals("Applied", ((Label) node("summaryParityLabel")).getText());
+            assertEquals("Generated locally", ((Label) node("summaryOriginLabel")).getText());
+        });
     }
 
     private interface Action { void run() throws Exception; }

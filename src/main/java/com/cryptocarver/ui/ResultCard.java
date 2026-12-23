@@ -154,6 +154,8 @@ public final class ResultCard extends VBox {
         area.setEditable(false);
         GroupedHexArea grouped = new GroupedHexArea(area);
         grouped.getStyleClass().add("result-value");
+        // The size of the text goes by these, and it is the same value with blanks.
+        if (area.getStyleClass().contains("result-report")) grouped.getStyleClass().add("result-report");
         areas.put(area, grouped);
         value.getChildren().addAll(area, grouped);
         if (area.getAccessibleText() != null) addTab(area);

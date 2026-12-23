@@ -19,7 +19,7 @@
 - La ruta de la cabecera distingue claves simétricas, asimétricas y herramientas de claves. El
   Histórico nombra las operaciones en el idioma elegido. Trusted List y Trusted Entity List tienen
   cada una su pantalla. Los botones del Laboratorio de claves ya no se cortan.
-- **El resultado sale sin espacios.** «Agrupar» lo dibuja en bloques de cuatro bytes, también en
+- **El resultado sale sin espacios.** «Con espacios» lo dibuja en bloques de cuatro bytes, también en
   los pasos de «Explicar», pero copiar, seleccionar, «Usar en…» y guardar dan siempre el dato
   continuo. Viene apagado.
 - **GCM, CCM y Poly1305 dan cada valor por separado**: el cifrado, la etiqueta y los dos juntos,
