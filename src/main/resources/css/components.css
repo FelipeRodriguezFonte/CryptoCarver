@@ -1766,10 +1766,6 @@
     -fx-background-color: transparent;
 }
 
-.ux-inline-47dcc17db5 {
-    -fx-text-fill: -cc-inline-9a3412;
-}
-
 .ux-inline-496ad89056 {
     -fx-font-size: 15px;
 }
@@ -2174,6 +2170,11 @@
     -fx-background-color: transparent;
     -fx-border-width: 0;
     -fx-padding: 4 0 8 0;
+}
+
+/* A form inside tabs that already sit in the card: the card gives the side padding. */
+.page-tab-form {
+    -fx-padding: 12 0 0 0;
 }
 
 /* Folding sections inside a form. */

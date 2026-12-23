@@ -41,6 +41,9 @@
   devuelven un resultado se pueden limpiar, y los campos vuelven a su valor inicial. Las que son
   experimentales lo dicen junto al nombre.
 - **El panel del resultado no enseña botones hasta que hay algo que copiar.**
+- **Formularios de claves más claros.** Reparto XOR, KDF, TR-31, intercambio RSA y TR-34 usan todo el
+  ancho, con cada formato junto a su dato y el aviso de TR-34 en su recuadro. Las páginas con
+  pestañas miden lo que ocupa la que está abierta: ya no se baja por un hueco en blanco.
 - **Cada campo con su etiqueta** en certificados, CRL, ASiC, PAdES, cifrado de archivos, KeyStore,
   KDF y PKCS#11. OpenPGP y el token PKCS#11 reparten sus tareas en pestañas.
 - **El diseñador de procesos dibuja las conexiones al abrirse** (antes, solo tras tocar algo). Los
