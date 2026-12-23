@@ -95,8 +95,31 @@ public final class ResponsiveColumns extends GridPane {
         arrange();
     }
 
+    private boolean fits(double width) {
+        return width >= minimumWidth && getChildren().stream().filter(Node::isManaged).count() > 1;
+    }
+
+    /** The height at the width asked for, also before the columns have it: a tab nobody has opened yet has none. */
+    @Override
+    protected double computePrefHeight(double width) {
+        boolean fits = fits(width);
+        if (width < 0 || Boolean.valueOf(fits).equals(wide)) return super.computePrefHeight(width);
+        double room = width - snappedLeftInset() - snappedRightInset();
+        double height = 0;
+        int counted = 0;
+        for (int i = 0; i < getChildren().size(); i++) {
+            Node part = getChildren().get(i);
+            if (!part.isManaged()) continue;
+            double share = i == 0 ? FIRST_COLUMN : 100 - FIRST_COLUMN;
+            double tall = part.prefHeight(fits ? (room - getHgap()) * share / 100 : room);
+            height = fits ? Math.max(height, tall) : height + tall + (counted > 0 ? getVgap() : 0);
+            counted++;
+        }
+        return snappedTopInset() + height + snappedBottomInset();
+    }
+
     private void arrange() {
-        boolean fits = getWidth() >= minimumWidth && getChildren().stream().filter(Node::isManaged).count() > 1;
+        boolean fits = fits(getWidth());
         if (wide != null && wide == fits) return;
         wide = fits;
         getColumnConstraints().setAll(fits
