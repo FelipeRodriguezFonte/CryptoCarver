@@ -654,6 +654,11 @@ public class GenericController {
                         .toArray(javafx.scene.Node[]::new);
         moduleI18n = ModuleI18n.bind(genericContainer, ModuleTextCatalog.generic(), excluded);
         batchRunner().configure();
+        if (batchProgressBar != null && help_handleCancelBatch != null) {
+            batchProgressBar.managedProperty().bind(batchProgressBar.visibleProperty());
+            help_handleCancelBatch.visibleProperty().bind(batchProgressBar.visibleProperty());
+            help_handleCancelBatch.managedProperty().bind(batchProgressBar.visibleProperty());
+        }
         if (manualInputFormatCombo != null) {
             manualInputFormatCombo.getItems().setAll(com.cryptocarver.model.OperationFormatRegistry.getInstance()
                     .getProfile("Manual Conversion").allowedInputFormats());

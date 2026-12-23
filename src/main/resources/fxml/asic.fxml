@@ -5,9 +5,9 @@
 <?import com.cryptocarver.ui.ResponsiveColumns?>
 
 <VBox fx:id="asicRoot" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cryptocarver.ui.AsicController" spacing="10" styleClass="content-container-vbox">
-    <HBox spacing="8" alignment="CENTER_RIGHT">
-        <Button id="help_handleClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
-        <Button id="help_handleReset" text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
+    <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
+        <Button id="help_handleClear" onAction="#handleClear" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
+        <Button id="help_handleReset" onAction="#handleReset" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
     </HBox>
     <Accordion fx:id="asicAccordion" styleClass="module-accordion">
         <panes>
@@ -15,11 +15,11 @@
                 <ResponsiveColumns minHeight="-Infinity">
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
                         <Label text="ASiC-S and ASiC-E containers with CAdES or XAdES baseline profiles" styleClass="helper-text" wrapText="true" minHeight="-Infinity"/>
-                        <Label text="Select a signature format and baseline level. T/LT/LTA require a TSA; LT/LTA also require local CRL/OCSP evidence or explicit online revocation." wrapText="true" styleClass="helper-text,ux-inline-47dcc17db5"/>
+                        <Label text="Select a signature format and baseline level. T/LT/LTA require a TSA; LT/LTA also require local CRL/OCSP evidence or explicit online revocation." wrapText="true" styleClass="helper-text"/>
 
                         <GridPane hgap="10" vgap="9" styleClass="form-grid">
                             <columnConstraints>
-                                <ColumnConstraints minWidth="120" prefWidth="120"/>
+                                <ColumnConstraints minWidth="130" prefWidth="130"/>
                                 <ColumnConstraints hgrow="ALWAYS"/>
                             </columnConstraints>
 
@@ -44,30 +44,49 @@
                             <RadioButton fx:id="asicSourcePkcs11Radio" text="PKCS#11 Token" toggleGroup="$asicSourceToggleGroup" onAction="#handleSourceChanged"/>
                         </HBox>
 
-                        <HBox fx:id="asicLocalKeyBox" spacing="10">
-                            <TextField fx:id="asicPkcs12PathField" promptText="PKCS#12 signing key (for create)" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                            <Button id="help_handleChoosePkcs12" text="Choose key…" onAction="#handleChoosePkcs12" styleClass="secondary-button" minWidth="-Infinity"/>
-                            <PasswordField fx:id="asicPasswordField" promptText="PKCS#12 password" prefWidth="130" styleClass="form-field"/>
-                        </HBox>
-
+                        <GridPane fx:id="asicLocalKeyBox" hgap="10" vgap="9" styleClass="form-grid">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="130" prefWidth="130"/>
+                                <ColumnConstraints hgrow="ALWAYS"/>
+                            </columnConstraints>
+                            <Label text="PKCS#12 file:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <HBox GridPane.rowIndex="0" GridPane.columnIndex="1" spacing="6" alignment="CENTER_LEFT">
+                                <TextField fx:id="asicPkcs12PathField" promptText="PKCS#12 (.p12 / .pfx) path" HBox.hgrow="ALWAYS" styleClass="form-field"/>
+                                <Button id="help_handleChoosePkcs12" text="Choose key…" onAction="#handleChoosePkcs12" styleClass="secondary-button" minWidth="-Infinity"/>
+                            </HBox>
+                            <Label text="PKCS#12 password:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                            <PasswordField GridPane.rowIndex="1" GridPane.columnIndex="1" fx:id="asicPasswordField" promptText="PKCS#12 password" styleClass="form-field"/>
+                        </GridPane>
                         <HBox fx:id="asicPkcs11Box" spacing="10" visible="false" managed="false">
                             <ComboBox fx:id="asicPkcs11AliasCombo" promptText="Token signing alias" HBox.hgrow="ALWAYS" styleClass="form-field"/>
                             <Button id="help_handleLoadTokenKeys" text="Load Token Keys" onAction="#handleLoadTokenKeys" styleClass="secondary-button" minWidth="-Infinity"/>
                         </HBox>
 
-                        <FlowPane hgap="8" vgap="8" prefWrapLength="360" alignment="CENTER_LEFT">
-                            <Label text="Signature format:" styleClass="form-label" minWidth="-Infinity"/>
-                            <ComboBox fx:id="asicFormatCombo" prefWidth="120" styleClass="form-field"/>
-                            <Label text="Baseline level:" styleClass="form-label" minWidth="-Infinity"/>
-                            <ComboBox fx:id="asicLevelCombo" prefWidth="150" onAction="#handleProfileChanged" styleClass="form-field"/>
-                        </FlowPane>
+                        <GridPane hgap="10" vgap="9" styleClass="form-grid">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="130" prefWidth="130"/>
+                                <ColumnConstraints hgrow="ALWAYS"/>
+                            </columnConstraints>
+                            <Label text="Signature format:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <ComboBox GridPane.rowIndex="0" GridPane.columnIndex="1" fx:id="asicFormatCombo" prefWidth="150" styleClass="form-field"/>
+                            <Label text="Baseline level:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                            <ComboBox GridPane.rowIndex="1" GridPane.columnIndex="1" fx:id="asicLevelCombo" prefWidth="150" onAction="#handleProfileChanged" styleClass="form-field"/>
+                            <Label text="CRL/OCSP evidence:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                            <HBox GridPane.rowIndex="2" GridPane.columnIndex="1" spacing="6" alignment="CENTER_LEFT">
+                                <TextField fx:id="asicRevocationFilesField" editable="false" promptText="No local CRL/OCSP evidence selected" HBox.hgrow="ALWAYS" styleClass="form-field"/>
+                                <Button id="help_handleChooseRevocationFiles" accessibleText="Choose CRL/OCSP…" text="Choose…" onAction="#handleChooseRevocationFiles" styleClass="secondary-button" minWidth="-Infinity"/>
+                            </HBox>
+                            <Label text="Truststore:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                            <HBox GridPane.rowIndex="3" GridPane.columnIndex="1" spacing="6" alignment="CENTER_LEFT">
+                                <TextField fx:id="asicTrustStorePathField" promptText="Optional local truststore (.p12/.pfx or .jks)" HBox.hgrow="ALWAYS" styleClass="form-field"/>
+                                <Button id="help_handleChooseTrustStore" accessibleText="Choose truststore…" text="Choose…" onAction="#handleChooseTrustStore" styleClass="secondary-button" minWidth="-Infinity"/>
+                            </HBox>
+                            <Label text="Truststore password:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                            <PasswordField GridPane.rowIndex="4" GridPane.columnIndex="1" fx:id="asicTrustStorePasswordField" promptText="Truststore password" styleClass="form-field"/>
+                        </GridPane>
                         <HBox fx:id="asicTsaBox" spacing="10" visible="false" managed="false" alignment="CENTER_LEFT">
-                            <Label text="TSA URL:" styleClass="form-label" minWidth="-Infinity"/>
+                            <Label text="TSA URL:" styleClass="form-label" minWidth="130"/>
                             <TextField fx:id="asicTsaUrlField" promptText="https://tsa.example.test" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                        </HBox>
-                        <HBox spacing="10" alignment="CENTER_LEFT">
-                            <TextField fx:id="asicRevocationFilesField" editable="false" promptText="No local CRL/OCSP evidence selected" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                            <Button id="help_handleChooseRevocationFiles" text="Choose CRL/OCSP…" onAction="#handleChooseRevocationFiles" styleClass="secondary-button" minWidth="-Infinity"/>
                         </HBox>
                         <CheckBox fx:id="asicOnlineRevocationCheck" text="Validate revocation online (OCSP/CRL) — disabled by default" selected="false" wrapText="true" minHeight="-Infinity"/>
 
@@ -78,20 +97,21 @@
 
                         <Separator/>
 
-                        <Label text="ASiC-E — multiple payloads plus a SHA-256 manifest" wrapText="true" styleClass="form-label,ux-inline-47dcc17db5"/>
-
-                        <HBox spacing="10">
-                            <TextField fx:id="asicEPayloadsField" editable="false" promptText="No ASiC-E payload files selected" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                            <Button id="help_handleChooseAsicEPayloads" text="Choose payloads…" onAction="#handleChooseAsicEPayloads" styleClass="secondary-button" minWidth="-Infinity"/>
+                        <Label text="ASiC-E — multiple payloads plus a SHA-256 manifest" wrapText="true" minHeight="-Infinity" styleClass="form-group-title"/>
+                        <GridPane hgap="10" vgap="9" styleClass="form-grid">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="130" prefWidth="130"/>
+                                <ColumnConstraints hgrow="ALWAYS"/>
+                            </columnConstraints>
+                            <Label text="Payload files:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <HBox GridPane.rowIndex="0" GridPane.columnIndex="1" spacing="6" alignment="CENTER_LEFT">
+                                <TextField fx:id="asicEPayloadsField" editable="false" promptText="No ASiC-E payload files selected" HBox.hgrow="ALWAYS" styleClass="form-field"/>
+                                <Button id="help_handleChooseAsicEPayloads" accessibleText="Choose payloads…" text="Choose…" onAction="#handleChooseAsicEPayloads" styleClass="secondary-button" minWidth="-Infinity"/>
+                            </HBox>
+                        </GridPane>
+                        <FlowPane hgap="8" vgap="8" styleClass="responsive-action-bar">
                             <Button id="help_handleCreateE" text="Create ASiC-E" onAction="#handleCreateE" styleClass="secondary-button" minWidth="-Infinity"/>
-                        </HBox>
-
-                        <HBox spacing="10">
-                            <TextField fx:id="asicTrustStorePathField" promptText="Optional local truststore (.p12/.pfx or .jks)" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                            <Button id="help_handleChooseTrustStore" text="Choose truststore…" onAction="#handleChooseTrustStore" styleClass="secondary-button" minWidth="-Infinity"/>
-                            <PasswordField fx:id="asicTrustStorePasswordField" promptText="Truststore password" prefWidth="130" styleClass="form-field"/>
-                        </HBox>
-
+                        </FlowPane>
                     </VBox>
                     <ResultCard>
                         <output>

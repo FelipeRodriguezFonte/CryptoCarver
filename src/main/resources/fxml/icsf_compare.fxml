@@ -38,11 +38,13 @@
 
         <FlowPane prefWrapLength="900" hgap="8" vgap="4" styleClass="responsive-action-bar">
             <Button fx:id="icsfCompareRunButton" id="help_handleCompareRun" text="Compare" onAction="#handleCompare" styleClass="primary-button"/>
-            <Button fx:id="icsfCompareClearButton" id="help_handleCompareClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
             <ProgressIndicator fx:id="icsfCompareProgress" progress="-1" prefWidth="22" prefHeight="22"
                                visible="false" managed="false"/>
         </FlowPane>
 
+        <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
+            <Button fx:id="icsfCompareClearButton" id="help_handleCompareClear" onAction="#handleClear" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
+        </HBox>
         <Label fx:id="icsfCompareFeedbackLabel" text="Ready" wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
         <!-- What the comparison gives, and what can be saved of it. -->
         <VBox fx:id="icsfCompareResults" spacing="10">

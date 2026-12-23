@@ -274,12 +274,22 @@
 
 .navigation-tree:focused .tree-cell:filled:selected { -fx-border-color: -cc-focus-ring; -fx-border-radius: 5; }
 
-.navigation-badge {
+.navigation-dot {
+    -fx-background-color: -cc-warning;
+    -fx-background-radius: 4;
+    -fx-min-width: 7; -fx-pref-width: 7; -fx-max-width: 7;
+    -fx-min-height: 7; -fx-pref-height: 7; -fx-max-height: 7;
+}
+
+.navigation-tree .tree-cell:filled:selected .navigation-dot { -fx-background-color: -cc-on-accent; }
+
+/* Beside the name of a page that is not finished */
+.page-status {
     -fx-background-color: -cc-warning-bg;
     -fx-background-radius: 3;
     -fx-text-fill: -cc-warning-text;
     -fx-font-size: 12px;
-    -fx-padding: 0 4 0 4;
+    -fx-padding: 1 6 1 6;
 }
 
 /* --- Inspector Panel --- */
@@ -893,12 +903,32 @@
 }
 
 .dialog-pane .header-panel {
-    -fx-background-color: -cc-accent;
+    -fx-background-color: -cc-bg-surface;
+    -fx-border-color: transparent transparent -cc-border transparent;
+    -fx-padding: 14 16 12 16;
 }
 
 .dialog-pane .header-panel .label {
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
 }
+
+.dialog-pane > .content { -fx-padding: 14 16 10 16; }
+.dialog-pane > .button-bar > .container { -fx-padding: 8 16 14 16; }
+.dialog-pane > .graphic-container { -fx-padding: 14 0 0 16; }
+
+.dialog-icon-info, .dialog-icon-question { -fx-icon-color: -cc-accent; }
+.dialog-icon-warning { -fx-icon-color: -cc-warning; }
+.dialog-icon-error { -fx-icon-color: -cc-danger; }
+
+/* What Enter does is the green button; one that deletes keeps its red. */
+.dialog-pane .button:default {
+    -fx-background-color: -cc-accent;
+    -fx-text-fill: -cc-on-accent;
+    -fx-border-color: -cc-accent;
+    -fx-font-weight: bold;
+}
+.dialog-pane .button:default:hover { -fx-background-color: -cc-accent-hover; -fx-border-color: -cc-accent-hover; }
 
 /* Tooltips */
 .tooltip {
@@ -1245,6 +1275,20 @@
     -fx-border-radius: 6px;
 }
 
+/* The whole card is the button. */
+.start-card {
+    -fx-background-color: -cc-bg-surface;
+    -fx-background-radius: 6px;
+    -fx-background-insets: 0;
+    -fx-border-color: -cc-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-padding: 14px;
+    -fx-cursor: hand;
+}
+.start-card:hover, .start-card:focused { -fx-border-color: -cc-accent; }
+.start-card:hover { -fx-background-color: -cc-selection; }
+
 .quick-start-title {
     -fx-font-weight: bold;
     -fx-text-fill: -cc-accent-hover;
@@ -1405,13 +1449,65 @@
 }
 
 /* Command palette: keep palette rows independent from dark history cards. */
-.command-palette-list {
+.command-palette-overlay {
+    -fx-background-color: -cc-inline-alpha-slate-65;
+    -fx-padding: 60 20 20 20;
+}
+
+.command-palette-card {
     -fx-background-color: -cc-bg-surface;
-    -fx-control-inner-background: -cc-bg-surface;
+    -fx-background-radius: 10;
     -fx-border-color: -cc-border;
-    -fx-border-radius: 6px;
-    -fx-background-radius: 6px;
-    -fx-padding: 4px;
+    -fx-border-radius: 10;
+    -fx-padding: 14;
+    -fx-effect: dropshadow(three-pass-box, -cc-shadow-overlay, 24, 0, 0, 10);
+}
+
+.command-palette-search {
+    -fx-background-color: -cc-bg-surface-raised;
+    -fx-background-radius: 6;
+    -fx-border-color: -cc-border-strong;
+    -fx-border-radius: 6;
+    -fx-padding: 4 10;
+}
+
+.command-palette-search .text-field {
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
+    -fx-font-size: 15px;
+}
+
+.command-palette-hints { -fx-padding: 0 4; }
+.command-palette-hints .label { -fx-font-size: 12px; -fx-text-fill: -cc-text-secondary; }
+.command-palette-empty { -fx-font-size: 13px; -fx-text-fill: -cc-text-secondary; -fx-padding: 12; -fx-alignment: center; }
+
+/* A keyboard shortcut, as it is written on the keys. */
+.key-combination {
+    -fx-background-color: -cc-bg-sunken;
+    -fx-background-radius: 4;
+    -fx-border-color: -cc-border;
+    -fx-border-radius: 4;
+    -fx-font-size: 12px;
+    -fx-padding: 1 7;
+}
+
+.guided-flow-panel, .readiness-panel {
+    -fx-background-color: -cc-bg-surface;
+    -fx-background-radius: 6;
+    -fx-border-color: -cc-border;
+    -fx-border-radius: 6;
+    -fx-padding: 10 14;
+}
+
+.guided-flow-panel { -fx-border-color: -cc-accent; }
+.guided-flow-title { -fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: -cc-accent; }
+.readiness-title { -fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: -cc-text; }
+
+.command-palette-list {
+    -fx-background-color: transparent;
+    -fx-control-inner-background: -cc-bg-surface;
+    -fx-border-width: 0;
+    -fx-padding: 0;
 }
 
 .command-palette-list .list-cell {
@@ -1448,11 +1544,7 @@
 
 .command-palette-category {
     -fx-font-size: 12px;
-    -fx-font-weight: bold;
-    -fx-padding: 2px 6px;
-    -fx-background-radius: 4px;
-    -fx-text-fill: -cc-text;
-    -fx-background-color: -cc-border;
+    -fx-text-fill: -cc-text-secondary;
 }
 
 .command-palette-shortcut {
@@ -1566,10 +1658,6 @@
 
 /* UXP-15: migrated FXML inline declarations. */
 
-.ux-inline-03666b7226 {
-    -fx-background-color: -cc-palette-53; -fx-padding: 16; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, -cc-inline-alpha-black-60, 20, 0, 0, 10);
-}
-
 .ux-inline-04a9b71194 {
     -fx-padding: 0 0 0 16;
 }
@@ -1614,20 +1702,12 @@
     -fx-padding: 0 0 0 10;
 }
 
-.ux-inline-1cfaaa7b58 {
-    -fx-text-fill: -cc-palette-29; -fx-font-size: 13px; -fx-padding: 20; -fx-alignment: center;
-}
-
 .ux-inline-1e140b70f7 {
     -fx-text-fill: -cc-inline-7f8c8d;
 }
 
 .ux-inline-1f32407d12 {
     -fx-padding: 6 10; -fx-background-color: -cc-inline-alpha-success-08; -fx-background-radius: 4;
-}
-
-.ux-inline-1f94a8378e {
-    -fx-background-color: transparent; -fx-text-fill: -cc-palette-40; -fx-font-size: 13px; -fx-border-width: 0;
 }
 
 .ux-inline-25e6beb3a5 {
@@ -1648,10 +1728,6 @@
 
 .ux-inline-2b55dc6342 {
     -fx-padding: 4 0 0 142;
-}
-
-.ux-inline-2deae339e2 {
-    -fx-padding: 4 6;
 }
 
 .ux-inline-2ed34ee4bc {
@@ -1690,20 +1766,12 @@
     -fx-background-color: transparent;
 }
 
-.ux-inline-47484768be {
-    -fx-font-weight: bold; -fx-text-fill: -cc-inline-60a5fa; -fx-font-size: 13px;
-}
-
 .ux-inline-47dcc17db5 {
     -fx-text-fill: -cc-inline-9a3412;
 }
 
 .ux-inline-496ad89056 {
     -fx-font-size: 15px;
-}
-
-.ux-inline-4ca8ef014b {
-    -fx-padding: 8 14; -fx-background-radius: 6; -fx-margin: 4 0; -fx-background-color: -cc-palette-53;
 }
 
 .ux-inline-5a7a75ee34 {
@@ -1738,20 +1806,12 @@
     -fx-padding: 2 0 2 0;
 }
 
-.ux-inline-8b220494b6 {
-    -fx-font-size: 12px; -fx-text-fill: -cc-palette-28; -fx-font-style: italic;
-}
-
 .ux-inline-8d20c1fddd {
     -fx-padding: 20;
 }
 
 .ux-inline-8eb1b6eca4 {
     -fx-text-fill: -cc-on-chrome; -fx-font-weight: bold;
-}
-
-.ux-inline-9250a3b4b6 {
-    -fx-padding: 10; -fx-background-color: -cc-palette-53; -fx-border-color: -cc-palette-27; -fx-border-radius: 4; -fx-background-radius: 4;
 }
 
 .ux-inline-98d654c0fb {
@@ -1782,20 +1842,8 @@
     -fx-font-weight: bold; -fx-font-size: 13px;
 }
 
-.ux-inline-afb686f346 {
-    -fx-font-size: 12px; -fx-text-fill: -cc-palette-30;
-}
-
 .ux-inline-afb8c30032 {
     -fx-padding: 8; -fx-border-color: -cc-inline-444; -fx-border-radius: 4;
-}
-
-.ux-inline-b2d7ff5bea {
-    -fx-text-fill: -cc-palette-29; -fx-font-size: 12px;
-}
-
-.ux-inline-b5126e5afc {
-    -fx-font-size: 12px; -fx-text-fill: -cc-palette-29; -fx-padding: 2 6; -fx-background-color: -cc-palette-27; -fx-background-radius: 4;
 }
 
 .ux-inline-ba9ea6419e {
@@ -1834,24 +1882,12 @@
     -fx-text-fill: -cc-palette-29; -fx-font-size: 12px;
 }
 
-.ux-inline-d10a1c8686 {
-    -fx-background-color: -cc-palette-81; -fx-padding: 8 12; -fx-background-radius: 6; -fx-border-color: -cc-palette-27; -fx-border-radius: 6;
-}
-
 .ux-inline-d7b7368de8 {
     -fx-font-size: 12px; -fx-text-fill: -cc-inline-10b981; -fx-font-weight: bold;
 }
 
-.ux-inline-d8a3fb5a2c {
-    -fx-background-color: -cc-palette-53; -fx-padding: 10 15; -fx-background-radius: 8; -fx-margin: 5 0;
-}
-
 .ux-inline-d8d7ab2893 {
     -fx-text-fill: -cc-inline-c0392b; -fx-font-size: 12px;
-}
-
-.ux-inline-d9f657c0dd {
-    -fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: -cc-palette-40;
 }
 
 .ux-inline-da9c4cada5 {
@@ -1898,10 +1934,6 @@
     -fx-font-size: 18px;
 }
 
-.ux-inline-fe40b18811 {
-    -fx-background-color: -cc-inline-alpha-slate-65; -fx-padding: 60 20 20 20;
-}
-
 /* Symmetric workbench: persistent actions outside the application's scroll area. */
 .symmetric-fixed-actions {
     -fx-padding: 8 20;
@@ -1945,7 +1977,7 @@
 }
 
 .dialog-pane .header-panel .label {
-    -fx-text-fill: -cc-on-accent;
+    -fx-text-fill: -cc-text;
 }
 
 .cc-info-dialog-pane > .button-bar > .container > .button {
@@ -2317,7 +2349,13 @@
 }
 .process-palette-item:hover { -fx-background-color: -cc-selection; }
 .process-canvas { -fx-background: -cc-bg-sunken; -fx-border-color: -cc-border; }
-.process-canvas-area { -fx-background-color: -cc-bg-sunken; -fx-background-insets: 0; }
+/* The sheet shows the grid the blocks snap to, every second line. */
+.process-canvas-area {
+    -fx-background-color: -cc-bg-sunken,
+        linear-gradient(from 0px 0px to 20px 0px, repeat, -cc-border 0%, -cc-border 5%, transparent 5%, transparent 100%),
+        linear-gradient(from 0px 0px to 0px 20px, repeat, -cc-border 0%, -cc-border 5%, transparent 5%, transparent 100%);
+    -fx-background-insets: 0;
+}
 .process-block {
     -fx-background-color: -cc-bg-surface-raised;
     -fx-background-radius: 6;
@@ -2326,7 +2364,8 @@
 }
 .process-block.active { -fx-border-color: -cc-accent; -fx-border-width: 2; }
 .process-block.source { -fx-background-color: -cc-warning-bg; -fx-border-color: -cc-warning; -fx-border-width: 2; }
-.process-block-name { -fx-font-size: 12px; -fx-text-fill: -cc-text; -fx-padding: 0 12 0 12; }
+.process-block-name { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -cc-text; -fx-padding: 0 12 0 12; }
+.process-block-output { -fx-font-size: 12px; -fx-text-fill: -cc-text-secondary; -fx-graphic-text-gap: 5; }
 .process-port { -fx-fill: -cc-accent; -fx-cursor: crosshair; }
 .process-port-name { -fx-font-size: 12px; -fx-text-fill: -cc-text-secondary; }
 .process-connection { -fx-stroke: -cc-accent; }

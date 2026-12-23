@@ -521,7 +521,7 @@ public final class ReadinessPanelCoordinator {
     guidedStep = 1;
     String route =
         switch (operation) {
-          case ENCRYPT -> "Symmetric Encryption";
+          case ENCRYPT -> "Symmetric Ciphers";
           case HASH -> "Hashing";
           case SIGN -> "Digital Signatures";
           case CERT -> "Parse Certificate";

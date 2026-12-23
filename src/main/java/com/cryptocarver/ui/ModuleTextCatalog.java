@@ -560,8 +560,8 @@ public final class ModuleTextCatalog {
         map.put("Execution status", "module.process.executionStatus");
         map.put("Step", "module.process.step");
         map.put("Operation", "module.process.operation");
-        map.put("Input", "module.common.input");
-        map.put("Output", "module.common.output");
+        map.put("Input", "module.process.column.input");
+        map.put("Output", "module.process.column.output");
         map.put("Status", "module.process.status");
         map.put("Duration", "module.process.duration");
         map.put("Execution results", "module.process.executionResults");

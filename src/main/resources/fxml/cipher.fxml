@@ -26,9 +26,11 @@
                         <MenuItem fx:id="deleteCipherTemplateItem" text="Delete Selected Personal Template" onAction="#handleDeleteCipherTemplate"/>
                     </items>
                 </MenuButton>
-                <Button fx:id="resetCipherDefaultsBtn" text="Reset Defaults" onAction="#handleResetCipherDefaults" styleClass="secondary-button"/>
             </FlowPane>
             </TitledPane>
+            <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
+                <Button fx:id="resetCipherDefaultsBtn" onAction="#handleResetCipherDefaults" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
+            </HBox>
 
             <!-- Group 2: Key Source -->
             <VBox styleClass="form-group-box">
@@ -127,26 +129,38 @@
                 <ResponsiveColumns minHeight="-Infinity">
                     <VBox minWidth="0" styleClass="module-pane-content" spacing="6">
                         <Label styleClass="ux-inline-39414733db" text="Processes the file in chunks. GCM and ChaCha20-Poly1305 use a detached 16-byte tag." wrapText="true"/>
-                        <ComboBox styleClass="ux-inline-ba9ea6419e" fx:id="fileCipherAlgorithmCombo" prefWidth="250"/>
-                        <HBox spacing="5">
-                            <TextField styleClass="ux-inline-ba9ea6419e" fx:id="fileCipherSourceField" promptText="Source file path" HBox.hgrow="ALWAYS"/>
-                            <Button fx:id="fileCipherChooseSourceBtn" text="…" accessibleText="Choose source file" onAction="#chooseFileCipherSource" styleClass="secondary-button" minWidth="-Infinity"/>
-                        </HBox>
-                        <HBox spacing="5">
-                            <TextField styleClass="ux-inline-ba9ea6419e" fx:id="fileCipherDestinationField" promptText="Output file path" HBox.hgrow="ALWAYS"/>
-                            <Button fx:id="fileCipherChooseDestinationBtn" text="…" accessibleText="Choose destination file" onAction="#chooseFileCipherDestination" styleClass="secondary-button" minWidth="-Infinity"/>
-                        </HBox>
-                        <HBox spacing="5">
-                            <TextField styleClass="ux-inline-ba9ea6419e" fx:id="fileCipherTagField" promptText="Detached AEAD tag path (.tag; required for GCM / ChaCha)" HBox.hgrow="ALWAYS"/>
-                            <Button fx:id="fileCipherChooseTagBtn" text="…" accessibleText="Choose authentication tag file" onAction="#chooseFileCipherTag" styleClass="secondary-button" minWidth="-Infinity"/>
-                        </HBox>
-                        <TextField styleClass="ux-inline-74263851ef" fx:id="fileCipherKeyField" promptText="Key in hexadecimal"/>
-                        <HBox spacing="5">
-                            <TextField styleClass="ux-inline-74263851ef" fx:id="fileCipherNonceField" promptText="IV / nonce in hexadecimal (fresh value for AEAD encryption)"
-                                       HBox.hgrow="ALWAYS"/>
-                            <Button fx:id="fileCipherGenerateNonceBtn" text="Generate" onAction="#generateFileCipherNonce" styleClass="secondary-button,compact-button" minWidth="-Infinity"/>
-                        </HBox>
-                        <TextField styleClass="ux-inline-74263851ef" fx:id="fileCipherAadField" promptText="AAD in hexadecimal (optional, AEAD only)"/>
+                        <GridPane hgap="10" vgap="9" styleClass="form-grid">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="130" prefWidth="130"/>
+                                <ColumnConstraints hgrow="ALWAYS"/>
+                            </columnConstraints>
+                            <Label text="Algorithm:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <ComboBox GridPane.rowIndex="0" GridPane.columnIndex="1" fx:id="fileCipherAlgorithmCombo" prefWidth="250" styleClass="form-field"/>
+                            <Label text="Source file:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                            <HBox GridPane.rowIndex="1" GridPane.columnIndex="1" spacing="6" alignment="CENTER_LEFT">
+                                <TextField fx:id="fileCipherSourceField" promptText="Source file path" HBox.hgrow="ALWAYS" styleClass="form-field"/>
+                                <Button fx:id="fileCipherChooseSourceBtn" accessibleText="Choose source file" text="Choose…" onAction="#chooseFileCipherSource" styleClass="secondary-button" minWidth="-Infinity"/>
+                            </HBox>
+                            <Label text="Output file:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                            <HBox GridPane.rowIndex="2" GridPane.columnIndex="1" spacing="6" alignment="CENTER_LEFT">
+                                <TextField fx:id="fileCipherDestinationField" promptText="Output file path" HBox.hgrow="ALWAYS" styleClass="form-field"/>
+                                <Button fx:id="fileCipherChooseDestinationBtn" accessibleText="Choose destination file" text="Choose…" onAction="#chooseFileCipherDestination" styleClass="secondary-button" minWidth="-Infinity"/>
+                            </HBox>
+                            <Label text="Tag file:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                            <HBox GridPane.rowIndex="3" GridPane.columnIndex="1" spacing="6" alignment="CENTER_LEFT">
+                                <TextField fx:id="fileCipherTagField" promptText="Detached AEAD tag path (.tag; required for GCM / ChaCha)" HBox.hgrow="ALWAYS" styleClass="form-field"/>
+                                <Button fx:id="fileCipherChooseTagBtn" accessibleText="Choose authentication tag file" text="Choose…" onAction="#chooseFileCipherTag" styleClass="secondary-button" minWidth="-Infinity"/>
+                            </HBox>
+                            <Label text="Key (hex):" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                            <TextField GridPane.rowIndex="4" GridPane.columnIndex="1" fx:id="fileCipherKeyField" promptText="Key in hexadecimal" HBox.hgrow="ALWAYS" styleClass="monospace-field"/>
+                            <Label text="IV / nonce (hex):" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                            <HBox GridPane.rowIndex="5" GridPane.columnIndex="1" spacing="6" alignment="CENTER_LEFT">
+                                <TextField fx:id="fileCipherNonceField" promptText="IV / nonce in hexadecimal (fresh value for AEAD encryption)" HBox.hgrow="ALWAYS" styleClass="monospace-field"/>
+                                <Button fx:id="fileCipherGenerateNonceBtn" text="Generate" onAction="#generateFileCipherNonce" styleClass="secondary-button" minWidth="-Infinity"/>
+                            </HBox>
+                            <Label text="AAD (hex):" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                            <TextField GridPane.rowIndex="6" GridPane.columnIndex="1" fx:id="fileCipherAadField" promptText="AAD in hexadecimal (optional, AEAD only)" HBox.hgrow="ALWAYS" styleClass="monospace-field"/>
+                        </GridPane>
                         <CheckBox styleClass="ux-inline-ab4da656fa" fx:id="fileCipherLinesCheck"
                                   text="Process each UTF-8 line independently (GCM/ChaCha: fresh nonce per line; CBC: supplied IV for all lines)"
                                   wrapText="true"/>
@@ -161,8 +175,8 @@
                             <Button fx:id="fileCipherEncryptBtn" text="Encrypt File" onAction="#handleFileCipherEncrypt" styleClass="primary-button"/>
                             <Button fx:id="fileCipherDecryptBtn" text="Decrypt File" onAction="#handleFileCipherDecrypt" styleClass="secondary-button"/>
                             <Button fx:id="fileCipherAnalyzeBtn" text="Analyze Encrypted File" onAction="#handleAnalyzeFileCipher" styleClass="secondary-button"/>
-                            <Button fx:id="fileCipherExportRecipeBtn" text="Export Recipe..." onAction="#handleExportFileCipherRecipe" styleClass="secondary-button"/>
-                            <Button fx:id="fileCipherImportRecipeBtn" text="Import Recipe..." onAction="#handleImportFileCipherRecipe" styleClass="secondary-button"/>
+                            <Button fx:id="fileCipherExportRecipeBtn" text="Export Recipe..." onAction="#handleExportFileCipherRecipe" styleClass="quiet-button"/>
+                            <Button fx:id="fileCipherImportRecipeBtn" text="Import Recipe..." onAction="#handleImportFileCipherRecipe" styleClass="quiet-button"/>
                         </FlowPane>
                     </VBox>
                     <ResultCard>

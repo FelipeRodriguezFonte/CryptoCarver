@@ -88,7 +88,7 @@ class ProcessDesignerPaletteCharacterizationUITest {
             TextField search = (TextField) scene.lookup("#paletteSearchField");
             List<String> lines = new ArrayList<>();
             List<String> all = cards(palette);
-            assertEquals(NodeCatalog.descriptors().size(), all.size());
+            assertEquals(NodeCatalog.categories().stream().mapToInt(category -> ProcessPaletteCoordinator.offered(category).size()).sum(), all.size());
             lines.add("all=" + snapshot(palette));
             search.setText("  hAsH  ");
             List<String> hash = cards(palette);
@@ -133,7 +133,7 @@ class ProcessDesignerPaletteCharacterizationUITest {
         String joined = String.join("\n", transcript);
         String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                 .digest(joined.getBytes(StandardCharsets.UTF_8)));
-        assertEquals("171a60bbc0fe56192fcf1876eb1d47fb68e93f9b3232fb63ace11be057e12b84", digest, joined);
+        assertEquals("3cbf21c7e16145374bbe5ec96e42cf886dbf2e7aa47b90f86208281bab39ab66", digest, joined);
     }
 
     private static List<String> cards(VBox palette) {

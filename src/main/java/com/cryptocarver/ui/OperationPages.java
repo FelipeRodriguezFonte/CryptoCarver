@@ -59,6 +59,16 @@ final class OperationPages {
         show(module, module.getExpandedPane());
     }
 
+    /** A module without pages can have tabs too: changing them also changes what is on screen. */
+    static void announceTabs(Node module) {
+        Accordion pages = AccordionDefaults.find(module);
+        if (pages != null && isInstalled(pages)) return;
+        MainAction.visit(module, node -> {
+            if (node instanceof TabPane tabs) tabs.getSelectionModel().selectedItemProperty()
+                    .addListener(tab -> tabs.fireEvent(new Event(SHOWN)));
+        });
+    }
+
     /** Pages for a screen that one entry of the tree opens as a whole: every task gets a tab. */
     static void installWithTabs(Node screen) {
         Accordion module = AccordionDefaults.find(screen);

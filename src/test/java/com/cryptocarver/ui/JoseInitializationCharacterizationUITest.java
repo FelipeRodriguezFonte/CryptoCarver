@@ -62,7 +62,7 @@ class JoseInitializationCharacterizationUITest {
                         lines.add(profile + "/detachedCapture=" + statuses);
                     });
                 }
-                digest("0e4084dd1263a13988e18e9b5d9159f8b12634207494252e3436bf06e7438139", lines);
+                digest("c30e2848060a256398ea6bfdeedc518a709a388434ba8205e185c2e4ec578917", lines);
             } catch (Exception failure) { throw new RuntimeException(failure); }
             finally { I18nService.getInstance().setPreference(previous); }
         });

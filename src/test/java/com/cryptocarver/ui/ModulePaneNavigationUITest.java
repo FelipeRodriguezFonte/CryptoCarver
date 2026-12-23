@@ -249,6 +249,7 @@ class ModulePaneNavigationUITest {
         List<String> parts = new ArrayList<>();
         for (Node child : parent.getChildrenUnmodifiable()) {
             if (child instanceof Labeled labeled && labeled.isVisible() && !labeled.getText().isBlank()
+                    && !labeled.getStyleClass().contains("page-status")
                     && !labeled.getText().trim().equals("›"))
                 parts.add(labeled.getText().trim());
         }

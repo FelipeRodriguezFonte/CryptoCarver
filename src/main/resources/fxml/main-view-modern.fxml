@@ -143,15 +143,20 @@
                         <Button fx:id="navigateBackBtn" text="←" onAction="#handleNavigateBack" styleClass="quiet-button,on-chrome" accessibleText="Go back" minWidth="-Infinity"/>
                         <Button fx:id="navigateForwardBtn" text="→" onAction="#handleNavigateForward" styleClass="quiet-button,on-chrome" accessibleText="Go forward" minWidth="-Infinity"/>
                     </HBox>
-                    <HBox fx:id="breadcrumbContainer" alignment="CENTER_LEFT" spacing="4" styleClass="breadcrumb-container" HBox.hgrow="ALWAYS">
+                    <HBox fx:id="breadcrumbContainer" alignment="CENTER_LEFT" spacing="4" styleClass="breadcrumb-container" minWidth="140" HBox.hgrow="ALWAYS">
                         <Button fx:id="breadcrumbSectionBtn" text="Keys" styleClass="breadcrumb-button" onAction="#handleBreadcrumbSectionClick" accessibleText="Navigate to Section" minWidth="-Infinity"/>
                         <Label text="›" styleClass="breadcrumb-separator" fx:id="breadcrumbSep1"/>
                         <Button fx:id="breadcrumbModuleBtn" text="Symmetric" styleClass="breadcrumb-button" onAction="#handleBreadcrumbModuleClick" accessibleText="Navigate to Module" minWidth="-Infinity"/>
                         <Label text="›" styleClass="breadcrumb-separator" fx:id="breadcrumbSep2"/>
                         <Label fx:id="breadcrumbOperationLabel" text="Symmetric Ciphers" styleClass="breadcrumb-current" wrapText="true" minHeight="-Infinity"/>
+                        <Label fx:id="pageStatusLabel" styleClass="page-status" minWidth="-Infinity" managed="false" visible="false"/>
                     </HBox>
                     <Label fx:id="contentTitleLabel" text="Symmetric Keys" styleClass="content-title-label" managed="false" visible="false"/>
                     <Label fx:id="contentSubtitleLabel" text="Key Derivation (KDF)" styleClass="content-subtitle-label" managed="false" visible="false" wrapText="true" minHeight="-Infinity"/>
+                    <!-- What acts on the whole page: its own tools come here while it is open -->
+                    <HBox fx:id="pageToolsDock" alignment="CENTER_LEFT" minWidth="-Infinity" managed="false" visible="false" styleClass="page-tools-dock">
+                        <Button fx:id="clearPageButton" text="Clear" onAction="#handleClearPage" styleClass="quiet-button,on-chrome" minWidth="-Infinity"/>
+                    </HBox>
                     <Button fx:id="favoriteToggleBtn" text="☆" onAction="#handleToggleFavorite" styleClass="favorite-toggle-button" accessibleText="Toggle Favorite for current operation" minWidth="-Infinity"/>
                     <Button fx:id="toolbarOperationHelpButton" text="?" minWidth="-Infinity" onAction="#handleShowOperationHelp" styleClass="quiet-button,on-chrome" accessibleText="Open local help for the current operation"/>
                     <Button fx:id="toolbarSaveSessionButton" minWidth="-Infinity" text="Save Session" onAction="#handleSaveSession" styleClass="quiet-button,on-chrome"/>
@@ -206,24 +211,24 @@
                 </HBox>
 
                 <!-- Guided Flow Panel (reusable) -->
-                <HBox fx:id="guidedFlowPanel" spacing="15" alignment="CENTER_LEFT" managed="false" visible="false" styleClass="guided-flow-panel,ux-inline-d8a3fb5a2c">
+                <HBox fx:id="guidedFlowPanel" spacing="15" alignment="CENTER_LEFT" managed="false" visible="false" styleClass="guided-flow-panel">
                     <VBox spacing="2" HBox.hgrow="ALWAYS">
-                        <Label styleClass="ux-inline-47484768be" fx:id="guideStepTitleLabel" text="Step 1: Choose data/input format"/>
-                        <Label styleClass="ux-inline-b2d7ff5bea" fx:id="guideStepDescLabel" minHeight="-Infinity" text="Configure the input source type and encoding on the format flow bar." wrapText="true"/>
+                        <Label styleClass="guided-flow-title" fx:id="guideStepTitleLabel" text="Step 1: Choose data/input format"/>
+                        <Label styleClass="helper-text" fx:id="guideStepDescLabel" minHeight="-Infinity" text="Configure the input source type and encoding on the format flow bar." wrapText="true"/>
                     </VBox>
                     <HBox spacing="8" alignment="CENTER_RIGHT">
                         <Button fx:id="guideBackBtn" minWidth="-Infinity" text="Back" onAction="#handleGuideBack" styleClass="secondary-button"/>
-                        <Button fx:id="guideNextBtn" minWidth="-Infinity" text="Next" onAction="#handleGuideNext" styleClass="secondary-button"/>
-                        <Button fx:id="guideSkipBtn" minWidth="-Infinity" text="Skip Guidance" onAction="#handleGuideSkip" styleClass="secondary-button"/>
-                        <Button fx:id="guideExitBtn" minWidth="-Infinity" text="Exit" onAction="#handleGuideExit" styleClass="secondary-button"/>
+                        <Button fx:id="guideNextBtn" minWidth="-Infinity" text="Next" onAction="#handleGuideNext" styleClass="primary-button"/>
+                        <Button fx:id="guideSkipBtn" minWidth="-Infinity" text="Skip Guidance" onAction="#handleGuideSkip" styleClass="quiet-button"/>
+                        <Button fx:id="guideExitBtn" minWidth="-Infinity" text="Exit" onAction="#handleGuideExit" styleClass="quiet-button"/>
                     </HBox>
                 </HBox>
 
                 <!-- Execution Readiness Panel (reusable compact card) -->
-                <HBox fx:id="readinessPanel" spacing="12" alignment="CENTER_LEFT" managed="false" visible="false" styleClass="readiness-panel,ux-inline-4ca8ef014b">
+                <HBox fx:id="readinessPanel" spacing="12" alignment="CENTER_LEFT" managed="false" visible="false" styleClass="readiness-panel">
                     <Label fx:id="readinessStatusBadge" minWidth="-Infinity" text="✔ READY" styleClass="readiness-status-ready"/>
                     <VBox spacing="2" HBox.hgrow="ALWAYS">
-                        <Label styleClass="ux-inline-d9f657c0dd" fx:id="readinessSummaryLabel" text="Execution Readiness Checklist"/>
+                        <Label styleClass="readiness-title" fx:id="readinessSummaryLabel" text="Execution Readiness Checklist"/>
                         <FlowPane fx:id="readinessChecksContainer" hgap="10" vgap="4"/>
                     </VBox>
                     <Button fx:id="readinessHelpBtn" minWidth="-Infinity" text="Help for checks" onAction="#handleShowReadinessHelp" styleClass="secondary-button" accessibleText="Help for readiness checks" accessibleHelp="Review the state and meaning of the current checks"/>
@@ -244,35 +249,25 @@
                                     <ColumnConstraints percentWidth="33.3"/>
                                     <ColumnConstraints percentWidth="33.3"/>
                                 </columnConstraints>
-                                <VBox styleClass="quick-start-card" spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                <VBox GridPane.columnIndex="0" GridPane.rowIndex="0" onMouseClicked="#handleStartGuidedEncrypt" styleClass="start-card" spacing="6" focusTraversable="true" accessibleRole="BUTTON" accessibleText="Encrypt a message">
                                     <Label text="Encrypt a message" styleClass="form-group-title" graphicTextGap="8" userData="cipher"/>
                                     <Label text="Secure data using symmetric keys (e.g. AES-256)." styleClass="helper-text" wrapText="true"/>
-                                    <Region VBox.vgrow="ALWAYS"/>
-                                    <Button text="Start guided flow" onAction="#handleStartGuidedEncrypt" styleClass="secondary-button"/>
                                 </VBox>
-                                <VBox styleClass="quick-start-card" spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                <VBox GridPane.columnIndex="1" GridPane.rowIndex="0" onMouseClicked="#handleStartGuidedHash" styleClass="start-card" spacing="6" focusTraversable="true" accessibleRole="BUTTON" accessibleText="Calculate a hash">
                                     <Label text="Calculate a hash" styleClass="form-group-title" graphicTextGap="8" userData="generic"/>
                                     <Label text="Generate a secure one-way hash (e.g. SHA-256)." styleClass="helper-text" wrapText="true"/>
-                                    <Region VBox.vgrow="ALWAYS"/>
-                                    <Button text="Start guided flow" onAction="#handleStartGuidedHash" styleClass="secondary-button"/>
                                 </VBox>
-                                <VBox styleClass="quick-start-card" spacing="6" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                                <VBox GridPane.columnIndex="2" GridPane.rowIndex="0" onMouseClicked="#handleStartGuidedSign" styleClass="start-card" spacing="6" focusTraversable="true" accessibleRole="BUTTON" accessibleText="Sign or verify data">
                                     <Label text="Sign or verify data" styleClass="form-group-title" graphicTextGap="8" userData="authentication"/>
                                     <Label text="Generate asymmetric signatures or verify authenticity." styleClass="helper-text" wrapText="true"/>
-                                    <Region VBox.vgrow="ALWAYS"/>
-                                    <Button text="Start guided flow" onAction="#handleStartGuidedSign" styleClass="secondary-button"/>
                                 </VBox>
-                                <VBox styleClass="quick-start-card" spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                <VBox GridPane.columnIndex="0" GridPane.rowIndex="1" onMouseClicked="#handleStartGuidedCert" styleClass="start-card" spacing="6" focusTraversable="true" accessibleRole="BUTTON" accessibleText="Inspect a certificate">
                                     <Label text="Inspect a certificate" styleClass="form-group-title" graphicTextGap="8" userData="certificates"/>
                                     <Label text="Parse and validate public X.509 certificates." styleClass="helper-text" wrapText="true"/>
-                                    <Region VBox.vgrow="ALWAYS"/>
-                                    <Button text="Start guided flow" onAction="#handleStartGuidedCert" styleClass="secondary-button"/>
                                 </VBox>
-                                <VBox styleClass="quick-start-card" spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                <VBox GridPane.columnIndex="1" GridPane.rowIndex="1" onMouseClicked="#handleStartGuidedConvert" styleClass="start-card" spacing="6" focusTraversable="true" accessibleRole="BUTTON" accessibleText="Convert encodings">
                                     <Label text="Convert encodings" styleClass="form-group-title" graphicTextGap="8" userData="convert"/>
                                     <Label text="Transform data formats (Base64, Hex, EBCDIC, etc.)." styleClass="helper-text" wrapText="true"/>
-                                    <Region VBox.vgrow="ALWAYS"/>
-                                    <Button text="Start guided flow" onAction="#handleStartGuidedConvert" styleClass="secondary-button"/>
                                 </VBox>
                             </GridPane>
                         </VBox>
@@ -465,21 +460,21 @@
 </BorderPane>
 
     <!-- Command Palette Overlay -->
-    <VBox styleClass="ux-inline-fe40b18811" fx:id="commandPaletteOverlay" managed="false" visible="false" alignment="TOP_CENTER">
-        <VBox spacing="10" maxWidth="660" styleClass="command-palette-card,ux-inline-03666b7226">
-            <HBox styleClass="ux-inline-d10a1c8686" spacing="10" alignment="CENTER_LEFT">
+    <VBox styleClass="command-palette-overlay" fx:id="commandPaletteOverlay" managed="false" visible="false" alignment="TOP_CENTER">
+        <VBox spacing="10" maxWidth="660" styleClass="command-palette-card">
+            <HBox styleClass="command-palette-search" spacing="10" alignment="CENTER_LEFT">
                 <Label id="commandSearchIcon" userData="search"/>
-                <TextField styleClass="ux-inline-1f94a8378e" fx:id="commandSearchField" promptText="Type a command or search (e.g. aes, hash, jwt, shelf, cert)..." HBox.hgrow="ALWAYS"/>
-                <Label styleClass="ux-inline-b5126e5afc" fx:id="commandEscapeLabel" text="ESC to close"/>
+                <TextField fx:id="commandSearchField" promptText="Type a command or search (e.g. aes, hash, jwt, shelf, cert)..." HBox.hgrow="ALWAYS"/>
+                <Label styleClass="command-palette-shortcut" minWidth="-Infinity" fx:id="commandEscapeLabel" text="ESC to close"/>
             </HBox>
             <ListView fx:id="commandResultsListView" prefHeight="320" styleClass="command-palette-list"/>
-                <Label styleClass="ux-inline-1cfaaa7b58" fx:id="commandEmptyLabel" text="No commands found" managed="false" visible="false"/>
-            <HBox styleClass="ux-inline-2deae339e2" spacing="15" alignment="CENTER_LEFT">
-                <Label styleClass="ux-inline-afb686f346" fx:id="commandNavigateLabel" text="↑↓ Navigate"/>
-                <Label styleClass="ux-inline-afb686f346" fx:id="commandSelectLabel" text="↵ Select"/>
-                <Label styleClass="ux-inline-afb686f346" fx:id="commandCancelLabel" text="ESC Cancel"/>
+            <Label styleClass="command-palette-empty" maxWidth="Infinity" fx:id="commandEmptyLabel" text="No commands found" managed="false" visible="false"/>
+            <HBox styleClass="command-palette-hints" spacing="15" alignment="CENTER_LEFT">
+                <Label fx:id="commandNavigateLabel" text="↑↓ Navigate"/>
+                <Label fx:id="commandSelectLabel" text="↵ Select"/>
+                <Label fx:id="commandCancelLabel" text="ESC Cancel"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Label styleClass="ux-inline-8b220494b6" fx:id="commandTitleLabel" text="CryptoCarver Command Palette"/>
+                <Label fx:id="commandTitleLabel" text="CryptoCarver Command Palette"/>
             </HBox>
         </VBox>
     </VBox>

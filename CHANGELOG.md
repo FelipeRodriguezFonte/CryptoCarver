@@ -37,6 +37,20 @@
 - «Limpiar Shelf» pide confirmación. Un análisis ICSF con «0 con errores» ya no sale en rojo.
 - **El Laboratorio de claves genera claves AES** (antes daba error siempre) y una 3DES de 192 bits
   tiene de verdad tres claves: se creaba de 128.
+- **Limpiar, Restablecer y «Cargar ejemplo», siempre en la cabecera.** Todas las páginas que
+  devuelven un resultado se pueden limpiar, y los campos vuelven a su valor inicial. Las que son
+  experimentales lo dicen junto al nombre.
+- **El panel del resultado no enseña botones hasta que hay algo que copiar.**
+- **Cada campo con su etiqueta** en certificados, CRL, ASiC, PAdES, cifrado de archivos, KeyStore,
+  KDF y PKCS#11. OpenPGP y el token PKCS#11 reparten sus tareas en pestañas.
+- **El diseñador de procesos dibuja las conexiones al abrirse** (antes, solo tras tocar algo). Los
+  bloques se arrastran al lienzo desde la paleta o se añaden con Intro desde su búsqueda, y dicen
+  en el idioma elegido qué son y qué producen.
+- **Todos los diálogos siguen el tema**, con los mismos iconos y botones, y el de borrar en rojo.
+  El visor ampliado está en español, los atajos de teclado se leen enteros y el inspector de bytes
+  ya no corta sus botones. La paleta de comandos y las guías dejan de salir siempre en azul oscuro.
+- **En una ventana estrecha** la ruta de la cabecera se acorta antes de partir el nombre de la
+  página, y firmar XML o SOAP, CMS y los verbos ICSF pasan a una columna en vez de solaparse.
 - **Una operación por página.** Los módulos ya no muestran las cabeceras plegadas de las
   demás operaciones. Las tareas que el árbol no lista una a una (JWT, JWE, JWK, COSE,
   Wallet, cálculos EMV, benchmark PQC, perfiles PKCS#11) tienen pestañas.

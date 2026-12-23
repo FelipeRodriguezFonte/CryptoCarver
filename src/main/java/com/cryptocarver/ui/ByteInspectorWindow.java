@@ -12,6 +12,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -48,14 +49,14 @@ public final class ByteInspectorWindow {
         TextField viewOffset = new TextField("0");
         viewOffset.setPrefWidth(70);
         TextField viewLength = new TextField();
-        viewLength.setPromptText(UiText.localize("View length"));
-        viewLength.setPrefWidth(90);
+        viewLength.setPromptText(UiText.localize("All"));
+        viewLength.setPrefWidth(80);
         TextField selectionOffset = new TextField();
-        selectionOffset.setPromptText(UiText.localize("Select offset"));
-        selectionOffset.setPrefWidth(90);
+        selectionOffset.setPromptText("—");
+        selectionOffset.setPrefWidth(80);
         TextField selectionLength = new TextField();
-        selectionLength.setPromptText(UiText.localize("Select length"));
-        selectionLength.setPrefWidth(90);
+        selectionLength.setPromptText("—");
+        selectionLength.setPrefWidth(80);
 
         Button hex = new Button(UiText.localize("Hex view"));
         hex.setOnAction(event -> {
@@ -96,16 +97,23 @@ public final class ByteInspectorWindow {
             content.putString(output.getText());
             javafx.scene.input.Clipboard.getSystemClipboard().setContent(content);
         });
-        HBox actions = new HBox(8, hex, charsets, stats, controls, xor, compare, copy);
-        HBox range = new HBox(6, new Label(UiText.localize("View:")), viewOffset, viewLength, new Label(UiText.localize("Selection:")), selectionOffset, selectionLength);
-        HBox settings = new HBox(8, new Label(UiText.localize("Input format:")), format, new Label("EBCDIC:"), codePage);
-        VBox root = new VBox(8, settings, new Label(UiText.localize("Input:")), input, range,
-                new Label(UiText.localize("Second buffer (optional):")), secondInput, actions, new Label(UiText.localize("Inspection result:")), output);
+        hex.getStyleClass().add("primary-button");
+        copy.getStyleClass().add("quiet-button");
+        for (Button button : new Button[] {hex, charsets, stats, controls, xor, compare, copy}) {
+            button.setMinWidth(Button.USE_PREF_SIZE);
+        }
+        FlowPane settings = flow(pair("Input format:", format), pair("EBCDIC:", codePage));
+        FlowPane range = flow(pair("View from offset:", viewOffset), pair("Length:", viewLength),
+                pair("Highlight from offset:", selectionOffset), pair("Length:", selectionLength));
+        VBox root = new VBox(8, settings, label("Input:"), input, range, flow(hex, charsets, stats, controls),
+                label("Second buffer (optional):"), secondInput, flow(xor, compare),
+                ExpandedTextViewer.row(label("Inspection result:"), ExpandedTextViewer.gap(), copy), output);
+        VBox.setVgrow(output, javafx.scene.layout.Priority.ALWAYS);
         root.setPadding(new Insets(12));
         Stage stage = new Stage();
         stage.initOwner(owner);
         stage.setTitle(UiText.localize("CryptoCarver — Byte Inspector"));
-        stage.setScene(OwnedScene.of(root, 780, 650, owner));
+        stage.setScene(OwnedScene.of(root, 820, 760, owner));
         if (helpState != null) {
             ContextualHelpButtonBinder help = new ContextualHelpButtonBinder(helpState, context -> {
                 helpState.replace(context);
@@ -128,6 +136,24 @@ public final class ByteInspectorWindow {
             stage.setOnHidden(event -> help.close());
         }
         stage.show();
+    }
+
+    private static Label label(String text) {
+        return new Label(UiText.localize(text));
+    }
+
+    private static HBox pair(String text, javafx.scene.Node field) {
+        Label label = label(text);
+        label.setMinWidth(Label.USE_PREF_SIZE);
+        label.setLabelFor(field);
+        return ExpandedTextViewer.row(label, field);
+    }
+
+    /** Goes on in the next line when the window is narrow, so no button is cut. */
+    private static FlowPane flow(javafx.scene.Node... nodes) {
+        FlowPane flow = new FlowPane(12, 8, nodes);
+        flow.setRowValignment(javafx.geometry.VPos.CENTER);
+        return flow;
     }
 
     private static int parse(TextField field, int fallback) {

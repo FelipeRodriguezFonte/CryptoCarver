@@ -1,7 +1,5 @@
 package com.cryptocarver.ui;
 
-import com.cryptocarver.model.AppSettings;
-import com.cryptocarver.model.ThemePreference;
 import com.cryptocarver.service.I18nService;
 import com.cryptocarver.service.UiText;
 import javafx.application.Platform;
@@ -15,7 +13,6 @@ import javafx.stage.FileChooser;
 import javafx.stage.Window;
 
 import java.io.File;
-import java.net.URL;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -31,9 +28,6 @@ import java.util.Optional;
  * file type for the lifetime of the application.</p>
  */
 public final class DialogService {
-    private static final String BASE_STYLESHEET = "/css/styles.css";
-    private static final String LIGHT_STYLESHEET = "/css/theme-light.css";
-    private static final String DARK_STYLESHEET = "/css/theme-dark.css";
 
     private final I18nService i18n;
     private final Map<String, File> lastDirectories = new LinkedHashMap<>();
@@ -62,7 +56,9 @@ public final class DialogService {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION, nonBlank(consequence, ""), cancel, confirm);
         configure(alert, owner, title, null);
         ((Button) alert.getDialogPane().lookupButton(cancel)).setDefaultButton(true);
-        ((Button) alert.getDialogPane().lookupButton(confirm)).setDefaultButton(false);
+        Button confirmButton = (Button) alert.getDialogPane().lookupButton(confirm);
+        confirmButton.setDefaultButton(false);
+        confirmButton.getStyleClass().add("danger-button");
         focusButtonWhenShown(alert, cancel);
         return alert.showAndWait().filter(confirm::equals).isPresent();
     }
@@ -182,8 +178,7 @@ public final class DialogService {
         alert.setTitle(UiText.localize(nonBlank(title, i18n.text("dialog.confirm"))));
         alert.setHeaderText(UiText.localize(header));
         alert.setContentText(UiText.localize(alert.getContentText()));
-        alert.getDialogPane().getStyleClass().add("cc-dialog-pane");
-        addThemeStylesheets(alert.getDialogPane());
+        DialogLook.dress(alert.getDialogPane());
     }
 
     /** Applies the application's theme to custom JavaFX dialogs as well as alerts. */
@@ -191,22 +186,7 @@ public final class DialogService {
         if (owner != null) dialog.initOwner(owner);
         dialog.setTitle(UiText.localize(nonBlank(title, i18n.text("dialog.confirm"))));
         dialog.setHeaderText(UiText.localize(header));
-        dialog.getDialogPane().getStyleClass().add("cc-dialog-pane");
-        addThemeStylesheets(dialog.getDialogPane());
-    }
-
-    private void addThemeStylesheets(javafx.scene.control.DialogPane pane) {
-        URL base = DialogService.class.getResource(BASE_STYLESHEET);
-        URL theme = DialogService.class.getResource(themeStylesheet());
-        if (base != null) pane.getStylesheets().add(base.toExternalForm());
-        Monospace.install(pane.getStylesheets());
-        if (theme != null) pane.getStylesheets().add(theme.toExternalForm());
-    }
-
-    private String themeStylesheet() {
-        ThemePreference preference = AppSettings.getInstance().getThemePreference();
-        return SystemAppearance.resolve(preference) == ThemePreference.DARK
-                ? DARK_STYLESHEET : LIGHT_STYLESHEET;
+        DialogLook.dress(dialog.getDialogPane());
     }
 
     private static void focusButtonWhenShown(Alert alert, ButtonType buttonType) {

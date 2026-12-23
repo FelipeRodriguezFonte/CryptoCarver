@@ -188,7 +188,8 @@ class B05ContextualHelpUITest {
                             Button target = (Button) root.lookup("#" + action[1]);
                             javafx.scene.Node helpButton = ContextualHelpTestSupport.control(root, "contextHelp_op_gen_batch_" + action[0] + "_" + action[2]);
                             assertNotNull(target, action[1]); assertNotNull(helpButton, action[0] + " contextual button");
-                            assertTrue(helpButton.isVisible() && helpButton.isManaged(), action[0]);
+                            // Cancelling is explained next to the progress, on screen only while something runs.
+                            assertEquals(!action[0].equals("cancel"), helpButton.isVisible() && helpButton.isManaged(), action[0]);
                             ContextualHelpTestSupport.shiftF1(helpButton);
                             assertEquals(action[0], state.current().actionId(), action[0]);
                             assertFalse(containsAny(helpContent(shell, width), "B052A_PRIVATE_INPUT", "B052A_RESULT_SENTINEL"));

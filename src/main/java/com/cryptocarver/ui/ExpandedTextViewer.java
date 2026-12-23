@@ -99,45 +99,38 @@ final class ExpandedTextViewer {
         searchField.setMinWidth(160);
         searchField.setOnAction(event -> findNext());
         searchField.textProperty().addListener((observable, previous, current) -> resetSearch());
-        Button findButton = new Button("Find next");
+        Button findButton = button("Find next");
         findButton.setOnAction(event -> findNext());
-        Button findPreviousButton = new Button("Find previous");
+        Button findPreviousButton = button("Find previous");
         findPreviousButton.setOnAction(event -> findPrevious());
         findStatusLabel = new Label();
         findStatusLabel.setMinWidth(48);
 
-        CheckBox wrapCheck = new CheckBox("Wrap lines");
+        CheckBox wrapCheck = new CheckBox(UiText.localize("Wrap lines"));
         wrapCheck.selectedProperty().addListener((obs, oldValue, wrap) -> contentArea.setWrapText(wrap));
 
-        Button copyButton = new Button("Copy");
+        Button copyButton = button("Copy");
         copyButton.setOnAction(event -> copyContent());
-        Button copySelectionButton = new Button("Copy selection");
+        Button copySelectionButton = button("Copy selection");
         copySelectionButton.setOnAction(event -> copySelection());
-        Button saveButton = new Button("Save As…");
+        Button saveButton = button("Save As…");
         saveButton.setOnAction(event -> saveContent());
-        maximizeButton = new Button("Maximize");
+        maximizeButton = button("Maximize");
         maximizeButton.setOnAction(event -> toggleMaximized());
-        Button closeButton = new Button("Close");
+        Button closeButton = button("Close");
         closeButton.setOnAction(event -> stage.hide());
 
+        copyButton.getStyleClass().add("primary-button");
         metricsLabel = new Label();
-        HBox searchToolbar = new HBox(8, searchField, findButton, findPreviousButton, findStatusLabel, wrapCheck,
-                metricsLabel);
-        searchToolbar.setAlignment(Pos.CENTER_LEFT);
-        HBox actionToolbar = new HBox(8, copyButton, copySelectionButton, saveButton, maximizeButton, closeButton);
-        actionToolbar.setAlignment(Pos.CENTER_LEFT);
-        VBox toolbar = new VBox(8, searchToolbar, actionToolbar);
-        toolbar.getStyleClass().add("responsive-action-bar");
+        metricsLabel.getStyleClass().add("helper-text");
+        HBox searchToolbar = row(searchField, findPreviousButton, findButton, findStatusLabel, gap(), wrapCheck, metricsLabel);
+        HBox actionToolbar = row(copyButton, copySelectionButton, saveButton, gap(), maximizeButton, closeButton);
 
-        VBox root = new VBox(10, toolbar, contentArea);
+        VBox root = new VBox(10, searchToolbar, contentArea, actionToolbar);
         root.setPadding(new Insets(12));
-        Scene scene = new Scene(root, 980, 680);
+        Scene scene = OwnedScene.of(root, 980, 680, owner);
         stage = new Stage();
-        if (owner != null) {
-            stage.initOwner(owner);
-            scene.getStylesheets().addAll(owner.getScene() == null
-                    ? java.util.List.of() : owner.getScene().getStylesheets());
-        }
+        if (owner != null) stage.initOwner(owner);
         stage.setScene(scene);
         stage.setOnHidden(event -> dispose());
         stage.setMinWidth(640);
@@ -145,6 +138,25 @@ final class ExpandedTextViewer {
         stage.maximizedProperty().addListener((observable, wasMaximized, isMaximized) ->
                 maximizeButton.setText(UiText.localize(isMaximized ? "Restore" : "Maximize")));
         scene.addEventFilter(KeyEvent.KEY_PRESSED, this::handleShortcut);
+    }
+
+    static Button button(String text) {
+        Button button = new Button(UiText.localize(text));
+        button.setMinWidth(Button.USE_PREF_SIZE);
+        return button;
+    }
+
+    static HBox row(javafx.scene.Node... nodes) {
+        HBox row = new HBox(8, nodes);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    /** Takes the room that is left, so what follows ends at the right edge. */
+    static javafx.scene.layout.Region gap() {
+        javafx.scene.layout.Region gap = new javafx.scene.layout.Region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        return gap;
     }
 
     /** Common shortcuts keep long-result inspection practical without mouse travel. */
@@ -272,6 +284,6 @@ final class ExpandedTextViewer {
         String content = contentArea.getText();
         long lines = content.isEmpty() ? 0 : content.lines().count();
         metricsLabel.setText(UiText.localize(content.length() + " chars · " + content.getBytes(StandardCharsets.UTF_8).length
-                + " UTF-8 bytes · " + lines + " lines"));
+                + " UTF-8 bytes · " + lines + (lines == 1 ? " line" : " lines")));
     }
 }

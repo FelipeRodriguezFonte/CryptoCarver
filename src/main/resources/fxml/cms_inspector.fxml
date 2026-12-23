@@ -35,9 +35,11 @@
                 <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
                     <Button id="help_handleInspectCms" text="Inspect CMS" onAction="#handleInspectCms" styleClass="primary-button"/>
                     <Button id="help_handleValidateSignedData" text="Validate SignedData" onAction="#handleValidateSignedData" styleClass="secondary-button"/>
-                    <Button id="help_handleClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
-                    <Button id="help_handleReset" text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
                 </FlowPane>
+                <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
+                    <Button id="help_handleClear" onAction="#handleClear" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
+                    <Button id="help_handleReset" onAction="#handleReset" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
+                </HBox>
 
             </VBox>
             <ResultCard>

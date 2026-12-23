@@ -27,9 +27,11 @@
                                 <MenuItem text="Delete Selected Personal Template" onAction="#handleDeleteSignatureTemplate"/>
                             </items>
                         </MenuButton>
-                        <Button id="help_handleResetSignatureDefaults" text="Reset Defaults" onAction="#handleResetSignatureDefaults" styleClass="secondary-button"/>
                     </FlowPane>
                     </TitledPane>
+                    <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
+                        <Button id="help_handleResetSignatureDefaults" onAction="#handleResetSignatureDefaults" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
+                    </HBox>
                     <VBox styleClass="form-group-box">
                         <Label text="Private key, to sign" styleClass="form-group-title" wrapText="true" minHeight="-Infinity"/>
                         <TextArea fx:id="signaturePrivateKeyArea" promptText="Paste Private Key PEM here..." prefRowCount="3"

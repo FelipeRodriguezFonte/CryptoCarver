@@ -1,10 +1,15 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.model.process.NodeCatalog;
+import com.cryptocarver.model.process.NodeDescriptor;
 import com.cryptocarver.model.process.ProcessDefinition;
 import com.cryptocarver.model.process.ProcessEngine;
 import com.cryptocarver.model.process.ProcessNodeHandler;
 import com.cryptocarver.model.process.Representation;
+import com.cryptocarver.service.UiText;
+import javafx.geometry.Insets;
 import javafx.geometry.Point2D;
+import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.MouseEvent;
@@ -12,6 +17,7 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.CubicCurve;
+import javafx.scene.text.TextAlignment;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -152,13 +158,23 @@ final class ProcessCanvasRenderer {
     }
 
     private StackPane createNodeView(View view, ProcessDefinition.Node node, Representation rep) {
-        String badge = rep != null ? " [" + rep.name() + "]" : "";
-        Label label = new Label(node.label + badge);
+        Label label = new Label(node.label);
         label.setWrapText(true);
-        label.setMaxWidth(135);
+        label.setTextAlignment(TextAlignment.CENTER);
+        label.setMaxSize(135, 40);
         label.getStyleClass().add("process-block-name");
+        StackPane.setAlignment(label, Pos.TOP_CENTER);
+        StackPane.setMargin(label, new Insets(6, 0, 0, 0));
 
-        StackPane nodeView = new StackPane(label);
+        // What kind of block it is and, once it is connected, what comes out of it.
+        Label produces = new Label(rep == null ? "" : rep.name().replace('_', ' '));
+        produces.setGraphic(IconRegistry.processCategory(NodeCatalog.descriptor(node.type)
+                .map(NodeDescriptor::category).orElse("")));
+        produces.getStyleClass().add("process-block-output");
+        StackPane.setAlignment(produces, Pos.BOTTOM_CENTER);
+        StackPane.setMargin(produces, new Insets(0, 0, 6, 0));
+
+        StackPane nodeView = new StackPane(label, produces);
         nodeView.setLayoutX(node.x);
         nodeView.setLayoutY(node.y);
         nodeView.setPrefSize(150, 70);
@@ -261,7 +277,7 @@ final class ProcessCanvasRenderer {
             nodeView.getStyleClass().add("active");
         } else if (pending) {
             nodeView.getStyleClass().add("source");
-            Label sourceMarker = new Label("SOURCE");
+            Label sourceMarker = new Label(UiText.localize("SOURCE"));
             sourceMarker.getStyleClass().add("process-marker");
             sourceMarker.setTranslateX(46);
             sourceMarker.setTranslateY(-25);
@@ -362,11 +378,14 @@ final class ProcessCanvasRenderer {
             }
             if (portIndex >= 0) endY += (portIndex - (targetPorts.size() - 1) / 2.0) * 13;
 
-            Label portLabel = new Label(connection.targetPort);
-            portLabel.getStyleClass().add("process-marker");
-            portLabel.setLayoutX(endX - 35);
-            portLabel.setLayoutY(endY - 15);
-            view.workflowCanvas().get().getChildren().add(portLabel);
+            // A block with one input needs no name for it.
+            if (targetPorts.size() > 1) {
+                Label portLabel = new Label(view.portLabel().apply(connection.targetPort));
+                portLabel.getStyleClass().add("process-marker");
+                portLabel.setLayoutX(endX - 35);
+                portLabel.setLayoutY(endY - 15);
+                view.workflowCanvas().get().getChildren().add(portLabel);
+            }
         }
 
         CubicCurve curve = new CubicCurve();

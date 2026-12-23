@@ -146,6 +146,13 @@ public final class EvidenceReviewWindow {
         SplitPane content = new SplitPane(entries, timeline);
         content.setOrientation(Orientation.VERTICAL);
         content.setDividerPositions(0.4);
+        // Nothing to show under the list until one of its files is open.
+        content.getItems().remove(timeline);
+        entries.getSelectionModel().selectedItemProperty().addListener((observable, previous, entry) -> {
+            if (entry == null || content.getItems().contains(timeline)) return;
+            content.getItems().add(timeline);
+            content.setDividerPositions(0.4);
+        });
         VBox.setVgrow(content, Priority.ALWAYS);
 
         Button open = new Button(i18n.text("evidence.openFolder"));
@@ -164,12 +171,9 @@ public final class EvidenceReviewWindow {
 
         VBox root = new VBox(10, toolbar, rubricNotice, activity, content);
         root.setPadding(new Insets(12));
-        Scene scene = new Scene(root, 1120, 760);
+        Scene scene = OwnedScene.of(root, 1120, 760, owner);
         Stage created = new Stage();
-        if (owner != null) {
-            created.initOwner(owner);
-            if (owner.getScene() != null) scene.getStylesheets().addAll(owner.getScene().getStylesheets());
-        }
+        if (owner != null) created.initOwner(owner);
         created.setTitle(i18n.text("evidence.reviewTitle"));
         created.setScene(scene);
         created.setMinWidth(760); created.setMinHeight(480);

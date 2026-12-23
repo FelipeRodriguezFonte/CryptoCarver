@@ -94,8 +94,8 @@ public class ProcessDesignerPaletteUITest {
                         .filter(n -> n instanceof javafx.scene.layout.HBox)
                         .toList();
 
-                assertEquals(NodeCatalog.descriptors().size(), itemNodes.size(),
-                        "Total palette item cards must equal NodeCatalog descriptor count");
+                assertEquals(NodeCatalog.categories().stream().mapToInt(category -> ProcessPaletteCoordinator.offered(category).size()).sum(),
+                        itemNodes.size(), "the palette has a card for each block of the catalogue");
 
                 // Test palette filtering
                 TextField searchField = (TextField) scene.lookup("#paletteSearchField");

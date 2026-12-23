@@ -6,14 +6,14 @@
 <?import com.cryptocarver.ui.ResponsiveColumns?>
 
 <VBox fx:id="wssSecurityContainer" managed="false" visible="false" spacing="10" styleClass="content-container-vbox,wss-module" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cryptocarver.ui.WssSecurityController">
-    <HBox spacing="8" alignment="CENTER_RIGHT">
-        <Button id="help_handleClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
-        <Button id="help_handleReset" text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
+    <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
+        <Button id="help_handleClear" onAction="#handleClear" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
+        <Button id="help_handleReset" onAction="#handleReset" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
     </HBox>
     <Accordion fx:id="wssAccordion" styleClass="module-accordion">
         <panes>
             <TitledPane text="🔐 Sign SOAP (WSS)" expanded="true" styleClass="page-columns">
-                <ResponsiveColumns minHeight="-Infinity">
+                <ResponsiveColumns minimumWidth="900" minHeight="-Infinity">
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
                         <Label text="SOAP 1.1/1.2 · X.509 BinarySecurityToken + SecurityTokenReference" wrapText="true" styleClass="helper-text"/>
 
@@ -51,7 +51,7 @@
                                 </VBox>
                                 <HBox spacing="10" GridPane.rowIndex="0" GridPane.columnIndex="1">
                                     <TextField fx:id="wssSignKeyPathField" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                                    <Button id="help_handleBrowseWssKey" text="..." accessibleText="Choose signing key" onAction="#handleBrowseWssKey" styleClass="secondary-button" minWidth="-Infinity"/>
+                                    <Button id="help_handleBrowseWssKey" text="Choose…" accessibleText="Choose signing key" onAction="#handleBrowseWssKey" styleClass="secondary-button" minWidth="-Infinity"/>
                                 </HBox>
 
                                 <Label text="KeyStore Password:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
@@ -103,7 +103,7 @@
                             </VBox>
                             <HBox spacing="10" GridPane.rowIndex="0" GridPane.columnIndex="1">
                                 <TextField fx:id="wssVerifyTrustStorePathField" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                                <Button id="help_handleBrowseWssTrustStore" text="..." accessibleText="Choose trust store" onAction="#handleBrowseWssTrustStore" styleClass="secondary-button" minWidth="-Infinity"/>
+                                <Button id="help_handleBrowseWssTrustStore" text="Choose…" accessibleText="Choose trust store" onAction="#handleBrowseWssTrustStore" styleClass="secondary-button" minWidth="-Infinity"/>
                             </HBox>
                         </GridPane>
 
@@ -215,7 +215,7 @@
                             </VBox>
                             <HBox spacing="10" GridPane.rowIndex="0" GridPane.columnIndex="1">
                                 <TextField fx:id="wssEncryptCertificatePathField" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                                <Button id="help_handleBrowseWssEncryptCertificate" text="..." accessibleText="Choose encryption certificate" onAction="#handleBrowseWssEncryptCertificate" styleClass="secondary-button" minWidth="-Infinity"/>
+                                <Button id="help_handleBrowseWssEncryptCertificate" text="Choose…" accessibleText="Choose encryption certificate" onAction="#handleBrowseWssEncryptCertificate" styleClass="secondary-button" minWidth="-Infinity"/>
                             </HBox>
 
                             <Label text="Data encryption:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
@@ -239,7 +239,7 @@
                                 <Button id="help_handleSaveEncryptedSoap" text="Save Encrypted XML..." onAction="#handleSaveEncryptedSoap" styleClass="quiet-button"/>
                             </extraActions>
                         </ResultCard>
-                        <VBox spacing="8" styleClass="form-group-box">
+                        <VBox fx:id="wssEncryptReportBox" spacing="8" styleClass="form-group-box">
                             <Label text="Encryption Report:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextArea fx:id="wssEncryptReportArea" prefRowCount="6" editable="false" styleClass="cipher-monospace"/>
                         </VBox>
@@ -268,7 +268,7 @@
                             </VBox>
                             <HBox spacing="10" GridPane.rowIndex="0" GridPane.columnIndex="1">
                                 <TextField fx:id="wssDecryptKeyStorePathField" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                                <Button id="help_handleBrowseWssDecryptKeyStore" text="..." accessibleText="Choose decryption key store" onAction="#handleBrowseWssDecryptKeyStore" styleClass="secondary-button" minWidth="-Infinity"/>
+                                <Button id="help_handleBrowseWssDecryptKeyStore" text="Choose…" accessibleText="Choose decryption key store" onAction="#handleBrowseWssDecryptKeyStore" styleClass="secondary-button" minWidth="-Infinity"/>
                             </HBox>
 
                             <Label text="KeyStore password:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
@@ -291,7 +291,7 @@
                                 <Button id="help_handleSaveDecryptedSoap" text="Save Decrypted XML..." onAction="#handleSaveDecryptedSoap" styleClass="quiet-button"/>
                             </extraActions>
                         </ResultCard>
-                        <VBox spacing="8" styleClass="form-group-box">
+                        <VBox fx:id="wssDecryptReportBox" spacing="8" styleClass="form-group-box">
                             <Label text="Decryption Report:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextArea fx:id="wssDecryptReportArea" prefRowCount="6" editable="false" styleClass="cipher-monospace"/>
                         </VBox>

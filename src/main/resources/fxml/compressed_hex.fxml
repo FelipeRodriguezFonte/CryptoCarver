@@ -18,8 +18,10 @@
                 <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
                     <Button fx:id="expandButton" text="Two rows → Hex" onAction="#handleExpandCompressedHex" styleClass="primary-button"/>
                     <Button fx:id="compressButton" text="Hex → Two rows" onAction="#handleCompressHex" styleClass="secondary-button"/>
-                    <Button fx:id="clearButton" text="Clear" onAction="#handleClearCompressedHex" styleClass="secondary-button"/>
                 </FlowPane>
+                <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
+                    <Button fx:id="clearButton" onAction="#handleClearCompressedHex" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
+                </HBox>
             </VBox>
             <ResultCard>
                 <output>

@@ -118,7 +118,8 @@ class ProcessDesignerExecutionCharacterizationUITest {
                 search.setText("Hash");
                 int hashCards = paletteCards(palette);
                 search.setText("");
-                assertEquals(NodeCatalog.descriptors().size(), totalCards);
+                assertEquals(NodeCatalog.categories().stream()
+                        .mapToInt(category -> ProcessPaletteCoordinator.offered(category).size()).sum(), totalCards);
                 assertTrue(hashCards > 0 && hashCards < totalCards);
                 transcript.add("palette cards=" + totalCards + " hash-filter=" + hashCards + " restored=" + paletteCards(palette));
 
@@ -153,7 +154,7 @@ class ProcessDesignerExecutionCharacterizationUITest {
         } finally {
             closeFixture(fixture);
         }
-        assertTranscript("b925165010bd8ff31c1645f094b3a8073ad12bfa834347cb91212425f987afd3", transcript);
+        assertTranscript("0219f3c7253f77e77c442e0ed90eac07fc011f590295ad57096739ae31cb35c7", transcript);
     }
 
     @Test

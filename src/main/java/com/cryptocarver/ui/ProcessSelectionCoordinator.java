@@ -103,7 +103,7 @@ final class ProcessSelectionCoordinator {
         if (!selectedNodeIds.contains(node.id) && selectedNodeIds.size() == 2) selectedNodeIds.clear();
         selectedNodeIds.add(node.id);
         view.setSelectedNode().accept(node);
-        view.selectedNodeLabel().get().setText(node.type + " · " + node.label);
+        view.selectedNodeLabel().get().setText(titleOf(node, view.text()));
         VBox nodeNameFieldGroup = view.nodeNameFieldGroup().get();
         if (nodeNameFieldGroup != null) {
             nodeNameFieldGroup.setVisible(true);
@@ -132,6 +132,12 @@ final class ProcessSelectionCoordinator {
 
         view.updateRepresentationContract().accept(node);
         updateSelectionUi(view);
+    }
+
+    /** What the block does and, when it has a name of its own, that name. */
+    static String titleOf(ProcessDefinition.Node node, Function<String, String> text) {
+        String does = NodeCatalog.descriptor(node.type).map(found -> text.apply(found.labelKey())).orElse(node.type);
+        return node.label == null || node.label.isBlank() || node.label.equals(does) ? does : does + " · " + node.label;
     }
 
     void updateSelectionUi(View view) {

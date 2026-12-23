@@ -115,16 +115,16 @@ class ProcessDesignerCanvasCharacterizationUITest {
                 assertEquals(1, controller.validationCounter - validationsBefore);
                 sourceView = nodeView(views, "Canvas source");
                 targetView = nodeView(views, "Canvas target");
-                assertTrue(labelTexts(sourceView).stream().anyMatch(text -> text.contains("[TEXT_UTF8]")));
-                assertTrue(labelTexts(targetView).stream().anyMatch(text -> text.contains("[HEX]")));
+                assertTrue(labelTexts(sourceView).stream().anyMatch(text -> text.contains("TEXT UTF8")));
+                assertTrue(labelTexts(targetView).stream().anyMatch(text -> text.contains("HEX")));
                 assertTrue(canvas.getChildren().stream().filter(Label.class::isInstance).map(Label.class::cast)
-                        .anyMatch(label -> "input".equals(label.getText())), "connection must label its target port");
+                        .noneMatch(label -> "input".equals(label.getText())), "the only input of a block needs no name");
                 assertEquals(1, inputHandles(targetView));
                 assertEquals(210, curves.get(0).getStartX(), 0.001);
                 assertEquals(115, curves.get(0).getStartY(), 0.001);
                 assertEquals(320, curves.get(0).getEndX(), 0.001);
                 assertEquals(115, curves.get(0).getEndY(), 0.001);
-                transcript.add("redraw nodes=2 curve=1 reps=TEXT_UTF8/HEX port=input input-handles=1 validation=+1");
+                transcript.add("redraw nodes=2 curve=1 reps=TEXT_UTF8/HEX port=unnamed input-handles=1 validation=+1");
 
                 ProcessDefinition.Connection connection = controller.connections.get(0);
                 controller.selectConnection(connection);
@@ -156,7 +156,7 @@ class ProcessDesignerCanvasCharacterizationUITest {
                 fixture.stage.close();
             }
         });
-        assertTranscript("62c3af95619b83963761b409752083ecdd9984c17fc84b7478142ed6385da98b", transcript);
+        assertTranscript("564f384f556b8df0033f0811bd0d6bb09e5beb6dabcd62306bdb444d607b99f5", transcript);
     }
 
     private static ProcessDefinition.Node addNode(ProcessDesignerController controller, String type, String label,

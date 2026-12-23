@@ -48,7 +48,7 @@ final class ExpandedTableViewer {
             createStage(owner);
         }
         populate(source);
-        stage.setTitle(title);
+        stage.setTitle(UiText.localize(title));
         if (stage.isIconified()) {
             stage.setIconified(false);
         }
@@ -83,41 +83,33 @@ final class ExpandedTableViewer {
         metricsLabel = new Label();
         filterField = new TextField();
         filterField.setPromptText(UiText.localize("Filter visible values"));
-        filterField.setPrefWidth(190);
         filterField.textProperty().addListener((observable, oldValue, newValue) -> applyFilter());
-        Button clearFilterButton = new Button("Clear filter");
+        Button clearFilterButton = ExpandedTextViewer.button("Clear filter");
         clearFilterButton.setOnAction(event -> filterField.clear());
-        Button copyButton = new Button("Copy TSV");
+        Button copyButton = ExpandedTextViewer.button("Copy TSV");
         copyButton.setOnAction(event -> copyTsv());
-        Button copySelectedButton = new Button("Copy selected");
+        Button copySelectedButton = ExpandedTextViewer.button("Copy selected");
         copySelectedButton.setOnAction(event -> copySelectedTsv());
-        Button saveButton = new Button("Save CSV…");
+        Button saveButton = ExpandedTextViewer.button("Save CSV…");
         saveButton.setOnAction(event -> saveCsv());
-        Button saveJsonButton = new Button("Save JSON…");
+        Button saveJsonButton = ExpandedTextViewer.button("Save JSON…");
         saveJsonButton.setOnAction(event -> saveJson());
-        maximizeButton = new Button("Maximize");
+        maximizeButton = ExpandedTextViewer.button("Maximize");
         maximizeButton.setOnAction(event -> stage.setMaximized(!stage.isMaximized()));
-        Button closeButton = new Button("Close");
+        Button closeButton = ExpandedTextViewer.button("Close");
         closeButton.setOnAction(event -> stage.hide());
-        HBox filterToolbar = new HBox(8, filterField, clearFilterButton, metricsLabel);
-        filterToolbar.setAlignment(Pos.CENTER_LEFT);
-        HBox primaryActions = new HBox(8, copyButton, copySelectedButton, saveButton);
-        primaryActions.setAlignment(Pos.CENTER_LEFT);
-        HBox windowActions = new HBox(8, saveJsonButton, maximizeButton, closeButton);
-        windowActions.setAlignment(Pos.CENTER_LEFT);
-        VBox toolbar = new VBox(8, filterToolbar, primaryActions, windowActions);
-        toolbar.getStyleClass().add("responsive-action-bar");
+        copyButton.getStyleClass().add("primary-button");
+        metricsLabel.getStyleClass().add("helper-text");
+        filterField.setPrefWidth(260);
+        HBox filterToolbar = ExpandedTextViewer.row(filterField, clearFilterButton, ExpandedTextViewer.gap(), metricsLabel);
+        HBox actionToolbar = ExpandedTextViewer.row(copyButton, copySelectedButton, saveButton, saveJsonButton,
+                ExpandedTextViewer.gap(), maximizeButton, closeButton);
 
-        VBox root = new VBox(10, toolbar, expandedTable);
+        VBox root = new VBox(10, filterToolbar, expandedTable, actionToolbar);
         root.setPadding(new Insets(12));
-        Scene scene = new Scene(root, 1120, 700);
+        Scene scene = OwnedScene.of(root, 1120, 700, owner);
         stage = new Stage();
-        if (owner != null) {
-            stage.initOwner(owner);
-            if (owner.getScene() != null) {
-                scene.getStylesheets().addAll(owner.getScene().getStylesheets());
-            }
-        }
+        if (owner != null) stage.initOwner(owner);
         stage.setScene(scene);
         stage.setOnHidden(event -> dispose());
         stage.setMinWidth(720);

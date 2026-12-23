@@ -6,14 +6,14 @@
 <?import com.cryptocarver.ui.ResponsiveColumns?>
 
 <VBox fx:id="xmlSecurityContainer" managed="false" visible="false" spacing="14" styleClass="content-container-vbox,xml-module" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cryptocarver.ui.XMLSignatureController">
-    <HBox spacing="8" alignment="CENTER_RIGHT">
-        <Button id="help_handleClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
-        <Button id="help_handleReset" text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
+    <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
+        <Button id="help_handleClear" onAction="#handleClear" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
+        <Button id="help_handleReset" onAction="#handleReset" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
     </HBox>
     <Accordion fx:id="xmlAccordion" styleClass="module-accordion">
         <panes>
             <TitledPane text="📝 Sign XML (XAdES)" expanded="true" styleClass="page-columns">
-                <ResponsiveColumns minHeight="-Infinity">
+                <ResponsiveColumns minimumWidth="900" minHeight="-Infinity">
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
                         <GridPane hgap="10" vgap="9" styleClass="form-grid">
                             <columnConstraints>
@@ -24,7 +24,7 @@
                             <Label text="XML File to Sign:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <HBox spacing="8" GridPane.rowIndex="0" GridPane.columnIndex="1">
                                 <TextField fx:id="xmlSignInputPathField" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                                <Button id="help_handleBrowseXMLSignInput" styleClass="secondary-button" text="..." accessibleText="Choose XML to sign" onAction="#handleBrowseXMLSignInput" minWidth="-Infinity"/>
+                                <Button id="help_handleBrowseXMLSignInput" styleClass="secondary-button" text="Choose…" accessibleText="Choose XML to sign" onAction="#handleBrowseXMLSignInput" minWidth="-Infinity"/>
                             </HBox>
 
                             <Label text="Signature Source:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
@@ -46,7 +46,7 @@
                                 <Label fx:id="xmlSignKeyPathLabel" text="PKCS#12 / JKS / PEM KeyStore:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                 <HBox spacing="8" GridPane.rowIndex="0" GridPane.columnIndex="1">
                                     <TextField fx:id="xmlSignKeyPathField" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                                    <Button id="help_handleBrowseXMLKey" styleClass="secondary-button" text="..." accessibleText="Choose XML signing key" onAction="#handleBrowseXMLKey" minWidth="-Infinity"/>
+                                    <Button id="help_handleBrowseXMLKey" styleClass="secondary-button" text="Choose…" accessibleText="Choose XML signing key" onAction="#handleBrowseXMLKey" minWidth="-Infinity"/>
                                 </HBox>
 
                                 <Label fx:id="xmlSignKeyPasswordLabel" text="KeyStore Password:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
@@ -181,7 +181,7 @@
                             <Label text="TrustStore (optional):" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <HBox spacing="8" GridPane.rowIndex="1" GridPane.columnIndex="1">
                                 <TextField fx:id="xmlTimestampTrustStoreField" promptText="Truststore path" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                                <Button id="help_handleBrowseTimestampTrustStore" styleClass="secondary-button" text="..." accessibleText="Choose timestamp trust store" onAction="#handleBrowseTimestampTrustStore" minWidth="-Infinity"/>
+                                <Button id="help_handleBrowseTimestampTrustStore" styleClass="secondary-button" text="Choose…" accessibleText="Choose timestamp trust store" onAction="#handleBrowseTimestampTrustStore" minWidth="-Infinity"/>
                                 <PasswordField fx:id="xmlTimestampTrustStorePasswordField" promptText="Password" styleClass="form-field"/>
                             </HBox>
                         </GridPane>
@@ -223,7 +223,7 @@
                             <Label text="TrustStore Path:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <HBox spacing="8" GridPane.rowIndex="1" GridPane.columnIndex="1">
                                 <TextField fx:id="xmlVerifyTrustStorePathField" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                                <Button id="help_handleBrowseXMLTrustStore" styleClass="secondary-button" text="..." accessibleText="Choose XML trust store" onAction="#handleBrowseXMLTrustStore" minWidth="-Infinity"/>
+                                <Button id="help_handleBrowseXMLTrustStore" styleClass="secondary-button" text="Choose…" accessibleText="Choose XML trust store" onAction="#handleBrowseXMLTrustStore" minWidth="-Infinity"/>
                             </HBox>
 
                             <Label text="TrustStore Password:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>

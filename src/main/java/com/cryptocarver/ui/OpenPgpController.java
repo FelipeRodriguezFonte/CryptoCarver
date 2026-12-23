@@ -27,7 +27,9 @@ import com.cryptocarver.model.help.HelpContextState;
 
 /** OpenPGP laboratory UI, interoperable with ASCII-armored GnuPG material. */
 public final class OpenPgpController {
+    @FXML private javafx.scene.layout.VBox openPgpRoot;
     @FXML private Accordion openPgpAccordion;
+    @FXML private Label openPgpNoKeysLabel;
     private ModuleI18n.Binding moduleI18n;
 
     private String t(String key, Object... args) {
@@ -64,11 +66,14 @@ public final class OpenPgpController {
     @FXML
     public void initialize() {
         AccordionDefaults.openFirst(openPgpAccordion);
-        moduleI18n = ModuleI18n.bind(openPgpAccordion, ModuleTextCatalog.openPgp());
+        moduleI18n = ModuleI18n.bind(openPgpRoot, ModuleTextCatalog.openPgp());
         IngestionUIHelper.bindField(openPgpPublicKeyArea, null, com.cryptocarver.model.MaterialDetectionResult.MaterialType.OPENPGP_PUBLIC_KEY);
         IngestionUIHelper.bindField(openPgpSecretKeyArea, null, com.cryptocarver.model.MaterialDetectionResult.MaterialType.OPENPGP_PRIVATE_KEY);
         IngestionUIHelper.bindField(openPgpInputArea, null, com.cryptocarver.model.MaterialDetectionResult.MaterialType.OPENPGP_MESSAGE, com.cryptocarver.model.MaterialDetectionResult.MaterialType.TEXT_UNKNOWN);
         IngestionUIHelper.bindField(openPgpSignatureArea, null, com.cryptocarver.model.MaterialDetectionResult.MaterialType.OPENPGP_SIGNATURE);
+        openPgpNoKeysLabel.visibleProperty().bind(openPgpPublicKeyArea.textProperty().isEmpty()
+                .and(openPgpSecretKeyArea.textProperty().isEmpty()));
+        openPgpNoKeysLabel.managedProperty().bind(openPgpNoKeysLabel.visibleProperty());
         OperationPages.install(openPgpAccordion);
     }
 

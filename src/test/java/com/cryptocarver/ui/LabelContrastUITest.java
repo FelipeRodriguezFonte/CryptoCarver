@@ -140,7 +140,7 @@ class LabelContrastUITest {
                     });
                     int expected = switch (view) {
                         case "certificates" -> 2;
-                        case "keys" -> 11;
+                        case "keys" -> 12;
                         default -> 1;
                     };
                     assertTrue(checked.size() == expected, "Expected " + expected + " tab panes in " + view

@@ -71,7 +71,8 @@ class B052B1ProcessDesignerHelpUITest {
                                 "open_window_canvas", "save_node_settings_parameters", "search_palette_palette")) {
                             javafx.scene.Node helpButton = ContextualHelpTestSupport.control(root, "contextHelp_op_gen_process_designer_" + actionField);
                             assertNotNull(helpButton, actionField + " help button at width=" + width);
-                            assertTrue(helpButton.isManaged() && helpButton.isVisible(), actionField);
+                            // The progress of a run is only on screen while something runs.
+                            assertEquals(!actionField.equals("run_progress"), helpButton.isManaged() && helpButton.isVisible(), actionField);
                             assertNotNull(helpButton.getAccessibleHelp());
                             assertFalse(helpButton.getAccessibleHelp().contains("help.action."), actionField);
                         }

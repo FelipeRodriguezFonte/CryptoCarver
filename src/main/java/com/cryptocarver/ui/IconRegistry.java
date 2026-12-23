@@ -4,7 +4,9 @@ import org.kordamp.ikonli.Ikon;
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignA;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignC;
+import org.kordamp.ikonli.materialdesign2.MaterialDesignD;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignH;
+import org.kordamp.ikonli.materialdesign2.MaterialDesignI;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignK;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignL;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignM;
@@ -41,12 +43,36 @@ public final class IconRegistry {
             Map.entry("asn1", MaterialDesignC.CODE_JSON),
             Map.entry("history", MaterialDesignH.HISTORY),
             Map.entry("warning", MaterialDesignA.ALERT_OUTLINE),
+            Map.entry("error", MaterialDesignA.ALERT_CIRCLE_OUTLINE),
+            Map.entry("question", MaterialDesignH.HELP_CIRCLE_OUTLINE),
+            Map.entry("info", MaterialDesignI.INFORMATION_OUTLINE),
             Map.entry("clipboard", MaterialDesignC.CLIPBOARD_TEXT_OUTLINE),
             Map.entry("close", MaterialDesignC.CLOSE),
             Map.entry("convert", MaterialDesignS.SWAP_HORIZONTAL),
             Map.entry("favorite", MaterialDesignS.STAR_OUTLINE),
+            Map.entry("input", MaterialDesignL.LOGIN),
+            Map.entry("output", MaterialDesignL.LOGOUT),
+            Map.entry("random", MaterialDesignD.DICE_5_OUTLINE),
+            Map.entry("envelope", MaterialDesignP.PACKAGE_VARIANT_CLOSED),
             Map.entry("default", MaterialDesignC.CUBE_OUTLINE)
     );
+
+    /** The icon of a group of blocks of the process designer. */
+    static FontIcon processCategory(String category) {
+        return icon(switch (category == null ? "" : category) {
+            case "Inputs" -> "input";
+            case "Outputs" -> "output";
+            case "Conversions" -> "convert";
+            case "Crypto" -> "cipher";
+            case "Generators" -> "random";
+            case "Key Material", "Key Operations", "Key Derivation" -> "keys";
+            case "WS-Security" -> "xmlSecurity";
+            case "Payments" -> "payments";
+            case "Wallet / eIDAS" -> "wallet";
+            case "Envelopes / JOSE-COSE", "Envelopes / Signatures" -> "envelope";
+            default -> "generic";
+        });
+    }
 
     public static FontIcon icon(String semanticName) {
         Ikon ikon = ICONS.getOrDefault(normalize(semanticName), ICONS.get("default"));

@@ -9,17 +9,10 @@ import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.Parent;
-import javafx.scene.control.Accordion;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.SplitPane;
-import javafx.scene.control.Tab;
-import javafx.scene.control.TabPane;
 import javafx.scene.control.TextArea;
-import javafx.scene.control.TitledPane;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.Clipboard;
@@ -108,8 +101,7 @@ public final class ResultCard extends VBox {
         actions.getStyleClass().add("result-actions");
         extraActions.getStyleClass().add("result-actions");
         extraActions.getChildren().addListener((ListChangeListener<Node>) change ->
-                show(extraActions, !extraActions.getChildren().isEmpty()));
-        show(extraActions, false);
+                drawActions());
         show(outputTabs, false);
         others.addListener((ListChangeListener<TextArea>) change -> {
             while (change.next()) change.getAddedSubList().forEach(this::add);
@@ -129,29 +121,7 @@ public final class ResultCard extends VBox {
 
     /** The card of the page on screen, also when nothing has been drawn yet; null when it has none. */
     static ResultCard findShown(Node place) {
-        return place == null || !place.isVisible() ? null : findInside(place);
-    }
-
-    private static ResultCard findInside(Node place) {
-        if (place instanceof ResultCard card) return card;
-        // The content of a page that is just being opened becomes visible a moment later.
-        if (place instanceof TitledPane page) return page.getContent() == null ? null : findInside(page.getContent());
-        List<? extends Node> inside = place instanceof Accordion pages
-                ? pages.getExpandedPane() == null ? List.of() : List.of(pages.getExpandedPane())
-                : place instanceof ScrollPane scroll ? scroll.getContent() == null ? List.of() : List.of(scroll.getContent())
-                : place instanceof SplitPane split ? split.getItems()
-                : place instanceof TabPane tabs ? selected(tabs)
-                : place instanceof Parent parent ? parent.getChildrenUnmodifiable() : List.of();
-        for (Node node : inside) {
-            ResultCard found = findShown(node);
-            if (found != null) return found;
-        }
-        return null;
-    }
-
-    private static List<Node> selected(TabPane tabs) {
-        Tab open = tabs.getSelectionModel().getSelectedItem();
-        return open == null || open.getContent() == null ? List.of() : List.of(open.getContent());
+        return (ResultCard) ShownNodes.first(place, node -> node instanceof ResultCard);
     }
 
     // ---- What the page puts in ---------------------------------------------------------------
@@ -335,6 +305,7 @@ public final class ResultCard extends VBox {
         verdict.setText(valid == null ? "" : text(valid ? "resultCard.valid" : "resultCard.invalid"));
         verdict.getStyleClass().setAll("label", "result-verdict", Boolean.FALSE.equals(valid) ? "failed" : "passed");
         show(verdict, valid != null);
+        drawActions();
         show(value, valid == null || output != null && !output.getText().isEmpty());
         String fact = factKey == null ? "" : text(factKey);
         facts.setText(size + (size.isEmpty() || fact.isEmpty() ? "" : " · ") + fact);
@@ -359,6 +330,14 @@ public final class ResultCard extends VBox {
             tab.setSelected(area == output);
         });
         show(outputTabs, tabs.keySet().stream().filter(area -> !area.getText().isBlank()).count() > 1);
+        drawActions();
+    }
+
+    /** Nothing can be done with a result until there is one. */
+    private void drawActions() {
+        boolean something = valid != null || areas.keySet().stream().anyMatch(area -> !area.getText().isBlank());
+        show(actions, something);
+        show(extraActions, something && !extraActions.getChildren().isEmpty());
     }
 
     private Node row(Part part) {

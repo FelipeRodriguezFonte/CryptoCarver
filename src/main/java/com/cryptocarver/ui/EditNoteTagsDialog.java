@@ -29,14 +29,14 @@ public class EditNoteTagsDialog {
         dialog.setHeaderText(UiText.localize("Annotate context for: " + entry.getLabel()));
         if (owner != null) dialog.initOwner(owner);
 
-        ButtonType saveButtonType = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
+        ButtonType saveButtonType = new ButtonType(com.cryptocarver.service.I18nService.getInstance().text("dialog.save"), ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(saveButtonType, ButtonType.CANCEL);
 
         TextField tagsField = new TextField();
         tagsField.setPromptText(UiText.localize("e.g. key, prod, v1 (comma separated, max 12)"));
         tagsField.setText(String.join(", ", entry.getTags()));
 
-        Label tagsHintLabel = new Label("Max 12 tags. Separate tags with commas.");
+        Label tagsHintLabel = new Label(UiText.localize("Max 12 tags. Separate tags with commas."));
         tagsHintLabel.getStyleClass().add("helper-text");
 
         TextArea noteArea = new TextArea();
@@ -64,10 +64,10 @@ public class EditNoteTagsDialog {
         });
 
         VBox content = new VBox(8,
-                new Label("Tags:"),
+                new Label(UiText.localize("Tags:")),
                 tagsField,
                 tagsHintLabel,
-                new Label("Note:"),
+                new Label(UiText.localize("Note:")),
                 noteArea,
                 charCountLabel
         );

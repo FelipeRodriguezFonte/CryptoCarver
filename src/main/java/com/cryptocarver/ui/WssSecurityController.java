@@ -73,12 +73,20 @@ public class WssSecurityController {
     @FXML private Label wssEncryptAlgorithmWarningLabel;
     @FXML private TextArea wssEncryptOutputArea;
     @FXML private TextArea wssEncryptReportArea;
+    @FXML private javafx.scene.layout.VBox wssEncryptReportBox;
+    @FXML private javafx.scene.layout.VBox wssDecryptReportBox;
     @FXML private TextArea wssDecryptInputArea;
     @FXML private TextField wssDecryptKeyStorePathField;
     @FXML private PasswordField wssDecryptKeyStorePasswordField;
     @FXML private PasswordField wssDecryptPrivateKeyPasswordField;
     @FXML private TextArea wssDecryptOutputArea;
     @FXML private TextArea wssDecryptReportArea;
+
+    /** An empty report has nothing to say. */
+    private static void showWithText(javafx.scene.layout.VBox box, TextArea report) {
+        box.visibleProperty().bind(report.textProperty().isNotEmpty());
+        box.managedProperty().bind(box.visibleProperty());
+    }
 
     @FXML
     public void initialize() {
@@ -117,6 +125,8 @@ public class WssSecurityController {
         wssEncryptDataAlgorithmCombo.valueProperty().addListener((observable, oldValue, newValue) ->
                 updateEncryptionWarning(newValue));
         updateEncryptionWarning(wssEncryptDataAlgorithmCombo.getValue());
+        showWithText(wssEncryptReportBox, wssEncryptReportArea);
+        showWithText(wssDecryptReportBox, wssDecryptReportArea);
         OperationPages.install(wssAccordion);
     }
 
