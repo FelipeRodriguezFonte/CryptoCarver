@@ -84,8 +84,10 @@ class JoseOkpCharacterizationUITest {
                         }
                     }
                     TextArea invalid = new TextArea();
+                    p.reporter.error = null;
                     p.controller.convertJwkToPem("{invented-bad-key}", invalid);
-                    assertTrue(invalid.getText().startsWith("Error converting JWK to PEM:"));
+                    assertEquals("", invalid.getText());
+                    assertEquals(com.cryptocarver.service.I18nService.getInstance().text("module.jose.jwkInvalidMaterial"), p.reporter.error);
                     p.line(language + "_error", "readable;provider-text-not-recorded");
                 }
                 p.digest("3794f33085d21f997300f67535bdd7e731e7729e0573e82141fc16af1adc76b1");

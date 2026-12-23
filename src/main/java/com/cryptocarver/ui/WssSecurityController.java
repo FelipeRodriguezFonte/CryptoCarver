@@ -18,6 +18,7 @@ import java.security.KeyStore;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 import java.util.Enumeration;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
 public class WssSecurityController {
@@ -333,39 +334,31 @@ public class WssSecurityController {
 
             WssSecurityOperations.WssVerificationResult res = WssSecurityOperations.verifySoapSignature(xml, cert);
 
-            StringBuilder sb = new StringBuilder();
-            sb.append("STATUS: ").append(res.getStatus().name()).append("\n");
-            sb.append("Message: ").append(res.getMessage()).append("\n\n");
-            if (res.getTechnicalDetails() != null && !res.getTechnicalDetails().isEmpty()) {
-                sb.append("Technical Details:\n").append(res.getTechnicalDetails());
-            }
-
-            wssVerifyReportArea.setText(sb.toString());
-
-            if (res.getStatus() == WssSecurityOperations.WssVerificationResult.Status.VALID) {
-                markReport("passed");
-            } else if (res.getStatus() == WssSecurityOperations.WssVerificationResult.Status.INVALID) {
-                markReport("failed");
-            } else {
-                markReport("unsure");
-            }
-
-            if (statusReporter != null) {
-                statusReporter.updateStatus(t("module.wss.status.success"));
-            }
+            showVerdict(wssVerifyReportArea, "wssVerifyInputArea", xml, switch (res.getStatus()) {
+                case VALID -> Boolean.TRUE;
+                case INVALID -> Boolean.FALSE;
+                default -> null;
+            }, res.getMessage(), res.getTechnicalDetails());
 
         } catch (Exception e) {
             LOG.error("WSS Verify Error", e);
-            showError(t("module.wss.error.generic", e.getMessage()));
-            wssVerifyReportArea.setText(t("module.wss.errorReport", e.getMessage()));
-            markReport("unsure");
+            noReport(wssVerifyReportArea, e.getMessage(), null, e);
         }
     }
 
-    /** Colours the report by its verdict, with the colours of the theme. */
-    private void markReport(String verdict) {
-        wssVerifyReportArea.getStyleClass().removeAll("verdict-report", "passed", "failed", "unsure");
-        wssVerifyReportArea.getStyleClass().addAll("verdict-report", verdict);
+    /** Yes, no, or null when it could not be checked at all, which is an error and not an answer. */
+    private void showVerdict(TextArea report, String inputField, String input, Boolean valid, String message, String details) {
+        if (valid == null) {
+            noReport(report, message, inputField, null);
+            return;
+        }
+        report.setText(message + (details == null || details.isBlank() ? "" : "\n\n" + details));
+        ResultCard.verdict(report, input == null ? 0 : input.getBytes(StandardCharsets.UTF_8).length, valid);
+        if (statusReporter != null) statusReporter.updateStatus(t(valid ? "module.wss.status.valid" : "module.wss.status.invalid"));
+    }
+
+    private void noReport(TextArea report, String reason, String fieldKey, Exception cause) {
+        InlineValidationSupport.noResult(statusReporter, report, reason, fieldKey, cause);
     }
 
     @FXML
@@ -420,17 +413,12 @@ public class WssSecurityController {
                     WssUsernameTokenOperations.verifyUsernameToken(
                             wssUsernameVerifyInputArea.getText(), wssUsernameExpectedNameField.getText(),
                             password, wssUsernameMaxAgeSpinner.getValue());
-            String report = "STATUS: " + result.status() + "\nMessage: " + result.message() + "\n\n"
-                    + (result.technicalDetails() == null ? "" : result.technicalDetails());
-            wssUsernameVerifyReportArea.setText(report);
-            String background = switch (result.status()) {
-                case VALID -> "#e8f5e9";
-                case INVALID -> "#ffebee";
-                case ERROR -> "#fff3e0";
-            };
-            wssUsernameVerifyReportArea.setStyle("-fx-control-inner-background: " + background
-                    + "; -fx-font-family: 'Monospaced'; -fx-font-size: 12px;");
-            if (statusReporter != null) statusReporter.updateStatus(t("module.wss.status.success"));
+            showVerdict(wssUsernameVerifyReportArea, "wssUsernameVerifyInputArea", wssUsernameVerifyInputArea.getText(),
+                    switch (result.status()) {
+                        case VALID -> Boolean.TRUE;
+                        case INVALID -> Boolean.FALSE;
+                        case ERROR -> null;
+                    }, result.message(), result.technicalDetails());
         } finally {
             Arrays.fill(password, '\0');
         }
@@ -470,13 +458,11 @@ public class WssSecurityController {
                             wssEncryptDataAlgorithmCombo.getValue()),
                     WssEncryptionOperations.KeyTransportAlgorithm.fromDisplayName(
                             wssEncryptKeyTransportCombo.getValue()));
-            renderEncryptionResult(result, wssEncryptOutputArea, wssEncryptReportArea);
-            if (result.status() == WssEncryptionOperations.OperationResult.Status.SUCCESS && statusReporter != null) {
-                statusReporter.updateStatus(t("module.wss.status.success"));
-            }
+            renderEncryptionResult(result, wssEncryptOutputArea, wssEncryptReportArea, "wssEncryptInputArea");
         } catch (Exception e) {
             LOG.error("WSS encryption error", e);
-            wssEncryptReportArea.setText(t("module.wss.errorReport", e.getMessage()));
+            wssEncryptOutputArea.clear();
+            noReport(wssEncryptReportArea, e.getMessage(), null, e);
         }
     }
 
@@ -506,13 +492,11 @@ public class WssSecurityController {
             KeyStore keyStore = loadKeyStore(wssDecryptKeyStorePathField.getText(), storePassword);
             WssEncryptionOperations.OperationResult result = WssEncryptionOperations.decryptSoapBody(
                     wssDecryptInputArea.getText(), keyStore, keyPassword);
-            renderEncryptionResult(result, wssDecryptOutputArea, wssDecryptReportArea);
-            if (result.status() == WssEncryptionOperations.OperationResult.Status.SUCCESS && statusReporter != null) {
-                statusReporter.updateStatus(t("module.wss.status.success"));
-            }
+            renderEncryptionResult(result, wssDecryptOutputArea, wssDecryptReportArea, "wssDecryptInputArea");
         } catch (Exception e) {
             LOG.error("WSS decryption error", e);
-            wssDecryptReportArea.setText(t("module.wss.errorReport", e.getMessage()));
+            wssDecryptOutputArea.clear();
+            noReport(wssDecryptReportArea, e.getMessage(), null, e);
         } finally {
             Arrays.fill(storePassword, '\0');
             Arrays.fill(keyPassword, '\0');
@@ -535,10 +519,15 @@ public class WssSecurityController {
     }
 
     private void renderEncryptionResult(WssEncryptionOperations.OperationResult result,
-                                        TextArea output, TextArea report) {
+                                        TextArea output, TextArea report, String inputField) {
         output.setText(result.xml() == null ? "" : result.xml());
-        report.setText("STATUS: " + result.status() + "\nMessage: " + result.message() + "\n\n"
-                + (result.technicalDetails() == null ? "" : result.technicalDetails()));
+        if (result.status() != WssEncryptionOperations.OperationResult.Status.SUCCESS) {
+            noReport(report, result.message(), inputField, null);
+            return;
+        }
+        report.setText(result.message() + (result.technicalDetails() == null || result.technicalDetails().isBlank()
+                ? "" : "\n\n" + result.technicalDetails()));
+        if (statusReporter != null) statusReporter.updateStatus(t("module.wss.status.success"));
     }
 
     private void saveXmlFrom(TextArea source, String title) {

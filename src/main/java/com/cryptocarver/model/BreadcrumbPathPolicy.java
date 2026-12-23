@@ -13,7 +13,7 @@ public final class BreadcrumbPathPolicy {
             case "KEYS_ASYMMETRIC" -> "bread.asymmetricKeys";
             case "CIPHER" -> "bread.ciphers";
             case "AUTHENTICATION" -> "bread.signaturesMac";
-            case "CERTIFICATES" -> "bread.certificatesCms";
+            case "CERTIFICATES" -> isAsn1(section) ? "nav.asn1" : "bread.certificatesCms";
             case "JOSE" -> "bread.joseJwt";
             case "COSE" -> "bread.coseSign1";
             case "WALLET" -> "bread.wallet";
@@ -30,9 +30,14 @@ public final class BreadcrumbPathPolicy {
             default -> "bread.section";
         };
         boolean hasSection = section != null && !section.isBlank();
+        // Both of its pages hang from the section itself in the menu.
+        if (isAsn1(section)) return new Path(sectionKey, "ASN.1", section, operation, true);
         return new Path(sectionKey, hasSection ? section : module,
                 hasSection ? section : operation, operation, true);
     }
+
+    /** It shares the screen of the certificates, and has a section of its own in the menu. */
+    public static boolean isAsn1(String section) { return section != null && section.startsWith("ASN.1"); }
 
     /** One screen holds every key page; the path names the group each one has in the menu. */
     private static String keysSection(String section) {

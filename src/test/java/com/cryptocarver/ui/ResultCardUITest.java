@@ -226,6 +226,69 @@ class ResultCardUITest {
     }
 
     @Test
+    void aReportIsDrawnWithItsValueAboveAndItsTextIsOneClickAway() throws Exception {
+        page("Clear PIN Blocks", Map.of("pinField", "1234", "panFieldEncode", "4123456789012345"));
+        run("paymentsContainerController", "handleEncodePinBlock");
+        fx(() -> {
+            assertEquals("041200A9876FEDCB", ((Label) card().lookup(".result-main")).getText());
+            assertTrue(reportNames().contains("PAN"), reportNames().toString());
+            assertFalse(reportNames().contains("PIN block"), "it is above, with its name");
+            assertEquals(0, card().getOutput().getParent().isManaged() ? 1 : 0, "the text leaves its place to the drawing");
+            this.<CheckBox>style(".result-as-text").setSelected(true);
+            assertTrue(card().getOutput().getParent().isManaged());
+            assertFalse(shown(card().lookup(".result-main")));
+            assertFalse(shown(card().lookup(".report-view")));
+            this.<CheckBox>style(".result-as-text").setSelected(false);
+            assertTrue(shown(card().lookup(".report-view")));
+        });
+    }
+
+    @Test
+    void whatAReportConcludesIsSaidAboveIt() throws Exception {
+        page("Check Digits", Map.of("checkDigitInput", "79927398713"));
+        run("genericContainerController", "handleValidateCheckDigit");
+        fx(() -> assertTrue(card().getOutput().getText().contains("VALID")));
+        fx(() -> {
+            javafx.scene.control.TextArea area = card().getOutput();
+            area.setText("CHAIN VALIDATION: ❌ INVALID\n\nMessage: Chain is empty\nPath Length: 0");
+            assertEquals("✗ Validación de la cadena: no válida", verdict());
+            assertTrue(card().lookup(".result-verdict").getStyleClass().contains("failed"));
+            assertEquals(List.of("Mensaje", "Longitud de la ruta"), reportNames());
+            I18nService.getInstance().setPreference(LanguagePreference.EN);
+        });
+        settle();
+        fx(() -> assertEquals("✗ Chain validation: INVALID", verdict()));
+    }
+
+    @Test
+    void aValueWithoutRoomBesideItsNameGoesUnderIt() throws Exception {
+        fx(() -> {
+            ReportView view = new ReportView();
+            view.show(List.of(new ReportText.Row("BDK", "0123456789ABCDEFFEDCBA9876543210", ReportText.Tone.PLAIN)));
+            new Scene(new javafx.scene.layout.Pane(view));
+            view.applyCss();
+            Parent row = (Parent) view.getChildren().get(0);
+            for (double width : new double[] {700, 330}) {
+                view.resize(width, view.prefHeight(width));
+                view.layout();
+                Node name = row.lookup(".report-name");
+                Node value = row.lookup(".report-value").getParent();
+                boolean beside = value.getLayoutX() > name.getLayoutX();
+                assertEquals(width == 700, beside, "at " + width);
+                if (!beside) assertTrue(value.getLayoutY() >= name.getLayoutY() + name.getLayoutBounds().getHeight());
+                assertTrue(value.getBoundsInParent().getMaxY() <= row.getLayoutBounds().getHeight() + 1, "nothing is cut at " + width);
+            }
+        });
+    }
+
+    private List<String> reportNames() {
+        return card().lookupAll(".report-view .report-name").stream().map(node -> ((Label) node).getText()).toList();
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T extends Node> T style(String selector) { return (T) card().lookup(selector); }
+
+    @Test
     void whatIsReusedIsOnScreenWhenTheOperationReturnsNoValueOfItsOwn() throws Exception {
         page("Check Digits", Map.of("checkDigitInput", "7992739871"));
         run("genericContainerController", "handleCalculateCheckDigit");
@@ -242,8 +305,7 @@ class ResultCardUITest {
         settle();
         fx(() -> {
             assertEquals(card().getOutput().getText(), controller.shownResultText());
-            assertTrue(controller.shownResultText().contains("SEQUENCE"), controller.shownResultText());
-            assertFalse(((Label) card().lookup(".input-info")).isVisible(), "There are no bytes to count");
+            assertEquals("3006020101020102", controller.shownResultText(), "The element chosen, which is the whole structure");
         });
     }
 
@@ -277,7 +339,7 @@ class ResultCardUITest {
         });
         fx(() -> {
             assertEquals("genOffsetResultArea", card().getOutput().getId());
-            assertEquals(card().getOutput().getText(), controller.shownResultText(), "The PVV is not the value of what is on screen now");
+            assertEquals(ReportText.readable(card().getOutput().getText()), controller.shownResultText(), "The PVV is not the value of what is on screen now");
             assertFalse(((Label) card().lookup(".input-info")).isVisible(), "The size is that of the PVV");
         });
     }
@@ -322,7 +384,7 @@ class ResultCardUITest {
         // Checking the same thing again leaves the same on screen.
         run("paymentsContainerController", "handleVerifyIbm3624Pin");
         fx(() -> {
-            assertEquals(I18nService.getInstance().text("resultCard.invalid"), verdict());
+            assertEquals(I18nService.getInstance().text("resultCard.report.invalid"), verdict());
             assertTrue(card().getOutput().getText().lines().count() > 3, card().getOutput().getText());
             assertTrue(card().getOutput().getParent().isVisible());
         });
@@ -368,7 +430,7 @@ class ResultCardUITest {
                 .map(javafx.scene.control.ToggleButton.class::cast).toList();
     }
 
-    private CheckBox grouping() { return (CheckBox) card().lookup(".check-box"); }
+    private CheckBox grouping() { return (CheckBox) card().lookup(".result-grouping"); }
 
     private GroupedHexArea grouped() {
         return card().lookupAll(".text-area").stream().filter(GroupedHexArea.class::isInstance)

@@ -6,8 +6,12 @@
 .result-panel-output,
 .cipher-monospace,
 .monospace-field,
+.report-layout,
 .explanation-value,
 .token-breakdown > .text,
+.tree-table-view .asn1-position,
+.tree-table-view .asn1-length,
+.tree-table-view .asn1-value,
 .ux-inline-00bdf36a65,
 .ux-inline-24c41c84cd,
 .ux-inline-74263851ef,
@@ -19,3 +23,6 @@
 .ux-inline-f94e00865e {
     -fx-font-family: "Monospaced";
 }
+
+/* What is looked for is words as often as digits. */
+.main-content-vbox .text-field.search-words { -fx-font-family: "System"; }

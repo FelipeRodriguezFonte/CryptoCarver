@@ -53,6 +53,8 @@ class ByteFieldsUITest {
             "signatureVerifyField",
             // Two rows of a host dump, a serial number, one to four digits of a counter.
             "compressedHexInputArea", "crlRevokeSerialField", "atcField",
+            // Words to look for, which may also be bytes.
+            "asn1SearchField",
             // Several formats told apart by their own screen.
             "workbenchInputArea", "cmsInputArea", "icsfInspectInputArea",
             // The start page says what the content is in its own answer.

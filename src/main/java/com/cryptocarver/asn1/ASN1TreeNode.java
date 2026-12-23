@@ -17,6 +17,9 @@ public class ASN1TreeNode {
     private int length;             // Length in bytes
     private List<ASN1TreeNode> children;
     private int offset;             // Absolute byte offset in the parsed structure
+    private String name;            // What the standard calls it, when known
+    private byte[] content;         // What a primitive holds, without tag, length or unused-bits byte
+    private String text;            // The same as text, when it reads as such
 
     public ASN1TreeNode(String label, String tag, int tagNumber, boolean constructed,
                        byte[] rawValue, String decodedValue, int depth, int length, int offset) {
@@ -48,8 +51,36 @@ public class ASN1TreeNode {
     public int getOffset() { return offset; }
     public List<ASN1TreeNode> getChildren() { return children; }
 
+    /** What the standard calls it, such as "version CMSVersion"; null when only its type is known. */
+    public String getName() { return name; }
+
+    /** Puts the name before the type in the label. The first name given stays. */
+    void nameIt(String called) {
+        if (name != null) return;
+        name = called;
+        label = called + " " + label;
+    }
+
+    /** Whether it is the element with this context tag, such as the version of a certificate, in [0]. */
+    boolean hasContextTag(int number) { return tag.equals("TAGGED") && tagNumber == number; }
+
+    /** What a primitive holds, whole and without its header; null for the ones that only group others. */
+    public byte[] getContent() { return content == null ? null : content.clone(); }
+
+    /** The content as text when that is what it is; null otherwise. */
+    public String getText() { return text; }
+
+    ASN1TreeNode holding(byte[] content, String text) {
+        this.content = content;
+        this.text = text;
+        return this;
+    }
+
     // Setter for label (for contextual labeling)
-    public void setLabel(String label) { this.label = label; }
+    public void setLabel(String label) {
+        this.label = label;
+        this.name = label;
+    }
 
     /**
      * Get string representation with indentation

@@ -62,10 +62,10 @@ final class CvvCoordinator {
         return com.cryptocarver.service.I18nService.getInstance().text(key, args);
     }
 
-    private void updateStatus(String message) {
-        if (reporter() != null) reporter().updateStatus(message);
-    }
 
+    private void rejected(String reason, String fieldKey) {
+        InlineValidationSupport.noResult(reporter(), cvvResultArea, reason, fieldKey, null);
+    }
 
     void configure() {
         if (cvvTypeCombo == null) {
@@ -106,32 +106,33 @@ final class CvvCoordinator {
 
             // Validate inputs
             if (cvkA.isEmpty() || cvkB.isEmpty() || pan.isEmpty() || expiry.isEmpty() || serviceCode.isEmpty()) {
-                cvvResultArea.setText(t("module.payments.error.cvvRequired"));
+                rejected(t("module.payments.error.cvvRequired"), InlineValidationSupport.firstEmpty(
+                        cvkAField, cvkBField, panFieldCvv, expiryDateField, serviceCodeField));
                 return;
             }
 
             if (!cvkA.matches("[0-9A-Fa-f]{16}")) {
-                cvvResultArea.setText(t("module.payments.error.cvkAInvalid"));
+                rejected(t("module.payments.error.cvkAInvalid"), cvkAField.getId());
                 return;
             }
 
             if (!cvkB.matches("[0-9A-Fa-f]{16}")) {
-                cvvResultArea.setText(t("module.payments.error.cvkBInvalid"));
+                rejected(t("module.payments.error.cvkBInvalid"), cvkBField.getId());
                 return;
             }
 
             if (!pan.matches("\\d{13,19}")) {
-                cvvResultArea.setText(t("module.payments.error.panInvalid"));
+                rejected(t("module.payments.error.panInvalid"), panFieldCvv.getId());
                 return;
             }
 
             if (!expiry.matches("\\d{4}")) {
-                cvvResultArea.setText(t("module.payments.error.expiryInvalid"));
+                rejected(t("module.payments.error.expiryInvalid"), expiryDateField.getId());
                 return;
             }
 
             if (!serviceCode.matches("\\d{3}")) {
-                cvvResultArea.setText(t("module.payments.error.serviceCodeInvalid"));
+                rejected(t("module.payments.error.serviceCodeInvalid"), serviceCodeField.getId());
                 return;
             }
 
@@ -140,11 +141,11 @@ final class CvvCoordinator {
             String serviceCodeForCalc = serviceCode;
             if (cvvType != null && cvvType.contains("dCVV")) {
                 if (atc.isEmpty()) {
-                    cvvResultArea.setText(t("module.payments.error.atcRequired"));
+                    rejected(t("module.payments.error.atcRequired"), atcField.getId());
                     return;
                 }
                 if (!atc.matches("[0-9A-Fa-f]{1,4}")) {
-                    cvvResultArea.setText(t("module.payments.error.atcInvalid"));
+                    rejected(t("module.payments.error.atcInvalid"), atcField.getId());
                     return;
                 }
                 // CVK A || CVK B is the issuer MDK; the card key is derived with PSN 00.
@@ -202,8 +203,7 @@ final class CvvCoordinator {
                     .status(t("module.payments.status.success")).build());
 
         } catch (Exception e) {
-            cvvResultArea.setText(t("module.payments.error.operation", t("module.payments.result.cvvGenerationTitle"), e.getMessage()));
-            updateStatus(t("module.payments.error.operation", t("module.payments.result.cvvGenerationTitle"), e.getMessage()));
+            InlineValidationSupport.noResult(reporter(), cvvResultArea, e.getMessage(), null, e);
         }
     }
 
@@ -224,27 +224,28 @@ final class CvvCoordinator {
             // We can add a TextInputDialog.
 
             if (cvkA.isEmpty() || cvkB.isEmpty() || pan.isEmpty() || expiry.isEmpty() || serviceCode.isEmpty()) {
-                cvvResultArea.setText(t("module.payments.error.cvvRequired"));
+                rejected(t("module.payments.error.cvvRequired"), InlineValidationSupport.firstEmpty(
+                        cvkAField, cvkBField, panFieldCvv, expiryDateField, serviceCodeField));
                 return;
             }
             if (!cvkA.matches("[0-9A-Fa-f]{16}")) {
-                cvvResultArea.setText(t("module.payments.error.cvkAInvalid"));
+                rejected(t("module.payments.error.cvkAInvalid"), cvkAField.getId());
                 return;
             }
             if (!cvkB.matches("[0-9A-Fa-f]{16}")) {
-                cvvResultArea.setText(t("module.payments.error.cvkBInvalid"));
+                rejected(t("module.payments.error.cvkBInvalid"), cvkBField.getId());
                 return;
             }
             if (!pan.matches("\\d{13,19}")) {
-                cvvResultArea.setText(t("module.payments.error.panInvalid"));
+                rejected(t("module.payments.error.panInvalid"), panFieldCvv.getId());
                 return;
             }
             if (!expiry.matches("\\d{4}")) {
-                cvvResultArea.setText(t("module.payments.error.expiryInvalid"));
+                rejected(t("module.payments.error.expiryInvalid"), expiryDateField.getId());
                 return;
             }
             if (!serviceCode.matches("\\d{3}")) {
-                cvvResultArea.setText(t("module.payments.error.serviceCodeInvalid"));
+                rejected(t("module.payments.error.serviceCodeInvalid"), serviceCodeField.getId());
                 return;
             }
 
@@ -260,11 +261,11 @@ final class CvvCoordinator {
                         cvvTypeCombo.getSelectionModel().getSelectedItem().contains("dCVV")) {
 
                     if (atc.isEmpty()) {
-                        cvvResultArea.setText(t("module.payments.error.atcRequired"));
+                        rejected(t("module.payments.error.atcRequired"), atcField.getId());
                         return;
                     }
                     if (!atc.matches("[0-9A-Fa-f]{1,4}")) {
-                        cvvResultArea.setText(t("module.payments.error.atcInvalid"));
+                        rejected(t("module.payments.error.atcInvalid"), atcField.getId());
                         return;
                     }
                     isValid = PaymentOperations.verifyDCVV(cvkA, cvkB, pan, "00", expiry, serviceCode, atc, inputCvv);
@@ -301,8 +302,7 @@ final class CvvCoordinator {
             }
 
         } catch (Exception e) {
-            cvvResultArea.setText(t("module.payments.error.operation", t("module.payments.result.cvvVerificationTitle"), e.getMessage()));
-            updateStatus(t("module.payments.error.operation", t("module.payments.result.cvvVerificationTitle"), e.getMessage()));
+            InlineValidationSupport.noResult(reporter(), cvvResultArea, e.getMessage(), null, e);
         }
     }
 }

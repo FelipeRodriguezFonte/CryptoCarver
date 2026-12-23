@@ -57,8 +57,11 @@ final class ResultPublicationCoordinator {
         if (shown != null) {
             if (failed || !inspectable) shown.cleared();
             else if (verdict(result) != null) shown.checked(length(result.getInput()), verdict(result));
-            else shown.published(length(result.getInput()), length(result.getOutput()),
-                    SecurityAdvice.of(result.getOperation(), result.getDetails()));
+            else {
+                shown.published(length(result.getInput()), length(result.getOutput()),
+                        SecurityAdvice.of(result.getOperation(), result.getDetails()));
+                shown.highlight(result.getOutput());
+            }
         }
         if (summary == null) return;
         if (shown != null || failed || !inspectable) { summary.setManaged(false); summary.setVisible(false); return; }

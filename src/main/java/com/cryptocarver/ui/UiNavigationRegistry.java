@@ -182,7 +182,7 @@ public final class UiNavigationRegistry {
                 "CMS Sign", "CMS Verify", "CMS Encrypt", "CMS Decrypt");
         add(routes, new Route(Module.CERTIFICATES, "Inspect / Validate CMS"), "CMS Inspector");
         add(routes, new Route(Module.CERTIFICATES, "ASN.1 Decoder", Variant.ASN1_DECODE),
-                "ASN.1 Decoder", "Decode ASN.1", "ASN.1 Parse");
+                "ASN.1 Decoder", "Decode ASN.1", "ASN.1 Parse", "ASN.1 Canonical DER");
         add(routes, new Route(Module.CERTIFICATES, "ASN.1 Decoder", Variant.ASN1_ENCODE),
                 "Encode ASN.1", "ASN.1 Encode");
         add(routes, new Route(Module.CERTIFICATES, "ASN.1 Decoder"), "ASN.1");

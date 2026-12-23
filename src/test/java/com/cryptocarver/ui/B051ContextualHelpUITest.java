@@ -242,7 +242,9 @@ class B051ContextualHelpUITest {
                             assertTrue(((TextArea) field(generic, "modResultArea")).getText().contains("\n7\n"));
                             modOperation.setValue("Reciprocal (1/a) mod m");
                             ((TextField) field(generic, "modOperandAField")).setText("6"); ((TextField) field(generic, "modModulusField")).setText("9");
-                            generic.handleModularCalculate(); assertTrue(((TextArea) field(generic, "modResultArea")).getText().contains("gcd(a, m) = 1"));
+                            generic.handleModularCalculate();
+                            assertTrue(((TextArea) field(generic, "modResultArea")).getText().isEmpty(), "there is no reciprocal to show");
+                            assertTrue(ShownError.in(shell).contains("mcd(a, m)") || ShownError.in(shell).contains("gcd(a, m)"), ShownError.in(shell));
 
                             TitledPane uuidPane = field(generic, "uuidPane"); uuidPane.setExpanded(true);
                             root.applyCss(); root.layout();

@@ -1391,7 +1391,9 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                 case KEYS_SYMMETRIC, KEYS_ASYMMETRIC -> navigationRail.selectSection(NavigationRail.Section.KEYS);
                 case CIPHER -> navigationRail.selectSection(NavigationRail.Section.CIPHER);
                 case AUTHENTICATION -> navigationRail.selectSection(NavigationRail.Section.AUTHENTICATION);
-                case CERTIFICATES -> navigationRail.selectSection(NavigationRail.Section.CERTIFICATES);
+                case CERTIFICATES -> navigationRail.selectSection(UiNavigationRegistry.resolve(currentActiveOperation)
+                        .filter(route -> com.cryptocarver.model.BreadcrumbPathPolicy.isAsn1(route.section())).isPresent()
+                        ? NavigationRail.Section.ASN1 : NavigationRail.Section.CERTIFICATES);
                 case JOSE -> navigationRail.selectSection(NavigationRail.Section.JOSE);
                 case COSE -> navigationRail.selectSection(NavigationRail.Section.COSE);
                 case WALLET -> navigationRail.selectSection(NavigationRail.Section.WALLET);
@@ -2269,13 +2271,15 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     String shownResultText() {
         ResultCard card = resultCard();
         if (card == null) return resolveCurrentOutputText();
-        String shown = renderResultArea(card.getOutput());
-        if (!card.showsReport() || !card.returnedValue()) return shown;
-        String value = resolveCurrentOutputText();
+        String shown = card.readable(renderResultArea(card.getOutput()));
+        if (!card.showsReport() || shown.isBlank() || shown.equals("***MASKED***")) return shown;
+        String value = card.returnedValue() ? resolveCurrentOutputText() : null;
         // What the visibility hides stays hidden, whatever the report around it says.
-        if (value.isBlank() || value.equals("***MASKED***")) return value;
+        if (value != null && (value.isBlank() || value.equals("***MASKED***"))) return value;
+        if (card.mainValue() != null) return card.mainValue();
+        if (value == null) return shown;
         // Only when it is one of the things the report says: what is copied is always something on screen.
-        return shown.replaceAll("\\s", "").contains(value.replaceAll("\\s", "")) ? value : shown;
+        return card.getOutput().getText().replaceAll("\\s", "").contains(value.replaceAll("\\s", "")) ? value : shown;
     }
 
     /** Adds the active rendered result to the in-session Clipboard Shelf. */

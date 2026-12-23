@@ -235,7 +235,7 @@ final class ManualConversionCoordinator {
             manualOutputArea.setText(result.hex());
             if (reporter() != null) reporter().updateStatus("Extracted " + result.byteCount() + " trace bytes");
         } catch (IllegalArgumentException e) {
-            manualOutputArea.setText("Error: " + e.getMessage());
+            InlineValidationSupport.noResult(reporter(), manualOutputArea, e.getMessage(), manualInputArea.getId(), e);
         }
     }
     private void shiftManualBits(boolean left) {
@@ -246,7 +246,7 @@ final class ManualConversionCoordinator {
             byte[] input = DataConverter.hexToBytes(manualInputArea.getText().replaceAll("\\s+", ""));
             manualOutputArea.setText(DataConverter.bytesToHex(left ? BitShifter.left(input, bits) : BitShifter.right(input, bits)));
         } catch (IllegalArgumentException e) {
-            manualOutputArea.setText("Error: " + e.getMessage());
+            InlineValidationSupport.noResult(reporter(), manualOutputArea, e.getMessage(), manualInputArea.getId(), e);
         }
     }
 

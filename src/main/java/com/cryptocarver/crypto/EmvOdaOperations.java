@@ -992,8 +992,8 @@ public final class EmvOdaOperations {
             report.append("  recovered key     : could not be reassembled\n");
             return;
         }
-        report.append("  recovered modulus : ").append(key.modulusLength()).append(" bytes\n");
-        report.append("    ").append(key.modulusHex()).append('\n');
+        report.append("  recovered modulus : ").append(key.modulusHex())
+                .append(" (").append(key.modulusLength()).append(" bytes)\n");
         report.append("  recovered exponent: ").append(key.exponentHex()).append('\n');
     }
 

@@ -224,15 +224,15 @@ class EmvArqcCharacterizationUITest {
         setTransaction(controller, sessionKey, un);
         result.clear();
         controller.handleGenerateARQC();
-        String message = concise(result.getText());
-        assertFalse(message.isBlank(), name + " must show readable feedback in " + language);
-        assertTrue(message.startsWith("Error:") || message.startsWith("Error de"), message);
         String messageKey = switch (name) {
             case "invalid-session-key-length" -> "module.emv.error.arqcSessionKeyLength";
             case "invalid-un" -> "module.emv.error.arqcUnFormat";
             default -> throw new IllegalArgumentException("Unexpected ARQC validation case: " + name);
         };
         String localized = I18nService.getInstance().text(messageKey);
+        assertEquals("", result.getText(), name + " must not look like a result in " + language);
+        String message = concise(ShownError.in(shell, localized));
+        assertFalse(message.isBlank(), name + " must show readable feedback in " + language);
         if (!localized.equals(message)) localizationFailures.add(language + " " + name + " is not localized");
         invalidTranscript.add(language + " " + name + "=" + stableDiagnostic(message, localized));
     }

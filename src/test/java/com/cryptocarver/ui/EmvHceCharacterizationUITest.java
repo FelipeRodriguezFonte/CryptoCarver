@@ -77,7 +77,7 @@ class EmvHceCharacterizationUITest extends EmvExtractionCharacterizationSupport 
                     String key=field.equals("hceYearField")?"module.emv.hce.yearInvalid":
                             field.equals("hceHoursField")?"module.emv.hce.hoursInvalid":"module.emv.hce.counterInvalid";
                     String expected=I18nService.getInstance().text("module.emv.hce.error",I18nService.getInstance().text(key));
-                    assertEquals(expected,text(c,"hceResultArea")); assertSame(before,published());
+                    assertEquals("",text(c,"hceResultArea")); assertEquals(expected,ShownError.in(shell,expected)); assertSame(before,published());
                     assertEquals("",text(c,"hceMsdLukField")); assertEquals("",text(c,"hceQvsdcLukField"));
                     lines.add(language+" "+field+" invalid="+expected+" published=false");
                 }
@@ -87,7 +87,7 @@ class EmvHceCharacterizationUITest extends EmvExtractionCharacterizationSupport 
                 String expected=I18nService.getInstance().text("module.emv.hce.error",
                         I18nService.getInstance().text("module.emv.hce.hexLength",
                                 I18nService.getInstance().text("module.emv.hce.country"),2));
-                assertEquals(expected,text(c,"hceResultArea"));assertSame(before,published());
+                assertEquals("",text(c,"hceResultArea"));assertEquals(expected,ShownError.in(shell,expected));assertSame(before,published());
                 lines.add(language+" country invalid="+expected+" published=false");
             }
             assertTrue(violations.isEmpty(),String.join("\n",violations));

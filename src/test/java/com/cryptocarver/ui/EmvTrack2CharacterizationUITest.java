@@ -151,8 +151,9 @@ class EmvTrack2CharacterizationUITest {
                     pan.clear(); expiry.clear(); service.clear(); discretionary.clear();
                     resultArea.clear();
                     controller.handleEncodeTrack2();
-                    String required = concise(resultArea.getText());
+                    assertEquals("", resultArea.getText());
                     String expectedRequired = I18nService.getInstance().text("module.emv.feedback.trackRequired");
+                    String required = concise(ShownError.in(shell, expectedRequired));
                     boolean requiredLocalized = required.equals(expectedRequired);
                     if (!requiredLocalized) localizationFailures.add(language + " encode-required is not localized");
                     transcript.add(language + " encode-required localized=" + requiredLocalized);
@@ -160,9 +161,10 @@ class EmvTrack2CharacterizationUITest {
                     trackInput.setText("NOT A TRACK 2 VALUE");
                     resultArea.clear();
                     controller.handleDecodeTrack2();
-                    String invalid = concise(resultArea.getText());
-                    boolean readable = !invalid.isBlank() && (invalid.startsWith("Error:") || invalid.startsWith("Error de"));
+                    assertEquals("", resultArea.getText());
                     String expectedInvalid = I18nService.getInstance().text("module.emv.track2.invalid");
+                    String invalid = concise(ShownError.in(shell, expectedInvalid));
+                    boolean readable = !invalid.isBlank();
                     boolean invalidLocalized = invalid.equals(expectedInvalid);
                     if (!readable) violations.add(language + " malformed track data has no readable message");
                     if (!invalidLocalized) localizationFailures.add(language + " decode-invalid is not localized");

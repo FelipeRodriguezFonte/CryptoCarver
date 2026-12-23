@@ -76,7 +76,7 @@ final class EmvSecureMessagingCoordinator {
                     com.cryptocarver.model.OperationDetail.publicDetail("Scheme", view.smSchemeCombo().get().getValue()),
                     com.cryptocarver.model.OperationDetail.publicDetail("Enciphered PIN", encrypted)));
         } catch (Exception e) {
-            smShow(t("module.emv.sm.error", e.getMessage()));
+            InlineValidationSupport.noResult(reporter.get(), view.smResultArea().get(), t("module.emv.sm.error", e.getMessage()), null, e);
         }
     }
 
@@ -91,7 +91,7 @@ final class EmvSecureMessagingCoordinator {
                     com.cryptocarver.model.OperationDetail.publicDetail("Scheme", view.smSchemeCombo().get().getValue()),
                     com.cryptocarver.model.OperationDetail.publicDetail("MAC", mac)));
         } catch (Exception e) {
-            smShow(t("module.emv.sm.error", e.getMessage()));
+            InlineValidationSupport.noResult(reporter.get(), view.smResultArea().get(), t("module.emv.sm.error", e.getMessage()), null, e);
         }
     }
 

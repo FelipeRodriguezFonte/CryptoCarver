@@ -14,6 +14,17 @@
 - **El resultado no se pierde de vista.** Al bajar por un formulario largo, su panel baja también.
   Si la página hace varias cosas, como las utilidades de PIN o el token PKCS#11, muestra lo último
   calculado y guarda lo anterior en pestañas.
+- **Los informes se leen de un vistazo.** Arriba y en grande, el valor que se busca, con su botón de
+  copiar; si se comprobaba algo, «Válido» o «No válido». Debajo, el detalle en filas de nombre y
+  valor, sin recuadros de consola y en el idioma elegido. «Ver como texto» enseña el original.
+- **Los errores salen como errores.** Un CVV, un PIN block, un mensaje ISO 8583 o una clave EMV que no
+  se podían calcular dejaban el fallo escrito en el resultado, con un ✓ abajo. Ahora sale el aviso
+  rojo y se marca el campo.
+- **ASN.1, rehecha.** El árbol ocupa el ancho y tiene columnas y búsqueda; al elegir un elemento se
+  ve su valor completo y su hexadecimal al lado. Editar, comparar y exportar están a la vista. Un BER
+  correcto ya no sale como alarma, y los campos de los certificados llevan su nombre (iban
+  corridos una posición).
+- **El inspector de tokens JOSE** muestra cabecera y contenido en filas, con las fechas legibles.
 - **Todos los resultados llevan los mismos botones**: Copiar, «Usar en…», Explicar, Shelf, Ampliar
   y Guardar. Comprobar un MAC, una firma, un CVV o un PIN responde «Correcto» o «No coincide».
 - **Generar claves con menos botones.** Quedan a la vista Generar, copiar la pública y copiar la

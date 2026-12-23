@@ -195,7 +195,7 @@ public class CmsInspectorController {
 
         } catch (Exception e) {
             if (statusReporter != null) statusReporter.showError("Inspection Error", t("module.cms.inspectFailed", e.getMessage()));
-            cmsReportArea.setText(t("module.cms.errorGeneric", e.getMessage()));
+            cmsReportArea.clear();
         }
     }
 
@@ -217,7 +217,7 @@ public class CmsInspectorController {
     private void presentInspectionError(Throwable error) {
         String message = error == null || error.getMessage() == null ? "CMS validation failed" : error.getMessage();
         if (statusReporter != null) statusReporter.showError("Inspection Error", t("module.cms.inspectFailed", message));
-        if (cmsReportArea != null) cmsReportArea.setText(t("module.cms.errorGeneric", message));
+        if (cmsReportArea != null) cmsReportArea.clear();
     }
 
     @FXML
@@ -356,7 +356,7 @@ public class CmsInspectorController {
                 sb.append("Serial:  ").append(c.getSerial()).append("\n");
                 sb.append("Valid:   ").append(c.getNotBefore()).append(" to ").append(c.getNotAfter()).append("\n");
                 sb.append("Alg:     ").append(c.getKeyAlgorithm()).append("\n");
-                sb.append("Fingerpt:").append(c.getSha256Fingerprint()).append("\n");
+                sb.append("Fingerprint: ").append(c.getSha256Fingerprint()).append("\n");
                 if (!c.getKeyUsages().isEmpty()) {
                     sb.append("Usages:  ").append(String.join(", ", c.getKeyUsages())).append("\n");
                 }

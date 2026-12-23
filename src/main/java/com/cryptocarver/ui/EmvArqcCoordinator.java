@@ -181,10 +181,7 @@ final class EmvArqcCoordinator {
                     .status(text("module.emv.status.arqc")).build());
 
         } catch (Exception e) {
-            TextArea resultArea = view.resultArea().get();
-            resultArea.setText(arqcGenerationErrorMessage(e));
-            resultArea.setVisible(true);
-            resultArea.setManaged(true);
+            InlineValidationSupport.noResult(reporter.get(), view.resultArea().get(), arqcGenerationErrorMessage(e), null, e);
         }
     }
 
@@ -215,7 +212,7 @@ final class EmvArqcCoordinator {
             }
 
             if (sk.isEmpty() || arqcToVerify.isEmpty() || arqcToVerify.length() != 16) {
-                arqcResultArea.setText(text("module.emv.error.generateFirst"));
+                InlineValidationSupport.noResult(reporter.get(), arqcResultArea, text("module.emv.error.generateFirst"), null, null);
                 return;
             }
 
@@ -283,7 +280,7 @@ final class EmvArqcCoordinator {
             }
 
         } catch (Exception e) {
-            view.resultArea().get().setText(text("module.emv.error.verification", e.getMessage()));
+            InlineValidationSupport.noResult(reporter.get(), view.resultArea().get(), text("module.emv.error.verification", e.getMessage()), null, e);
         }
     }
 

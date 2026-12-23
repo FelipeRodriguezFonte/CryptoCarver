@@ -19,7 +19,7 @@ public final class CertificateComparator {
         diff(differences, "Signature Algorithm", left.getSigAlgName(), right.getSigAlgName());
         diff(differences, "Public Key SHA-256", KeyMaterialInspector.fingerprint(left.getPublicKey().getEncoded()),
                 KeyMaterialInspector.fingerprint(right.getPublicKey().getEncoded()));
-        diff(differences, "Basic Constraints", Integer.toString(left.getBasicConstraints()), Integer.toString(right.getBasicConstraints()));
+        diff(differences, "Basic Constraints", authority(left), authority(right));
         diff(differences, "KeyUsage", java.util.Arrays.toString(left.getKeyUsage()), java.util.Arrays.toString(right.getKeyUsage()));
         try {
             diff(differences, "Subject Alternative Names", String.valueOf(left.getSubjectAlternativeNames()), String.valueOf(right.getSubjectAlternativeNames()));
@@ -41,5 +41,10 @@ public final class CertificateComparator {
     private static byte[] encoded(X509Certificate certificate) {
         try { return certificate.getEncoded(); }
         catch (Exception e) { throw new IllegalArgumentException("Cannot encode certificate", e); }
+    }
+
+    private static String authority(X509Certificate certificate) {
+        int path = certificate.getBasicConstraints();
+        return path < 0 ? "not a CA" : path == Integer.MAX_VALUE ? "CA, no path limit" : "CA, path length " + path;
     }
 }

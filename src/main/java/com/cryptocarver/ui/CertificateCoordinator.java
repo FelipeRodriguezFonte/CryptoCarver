@@ -479,10 +479,7 @@ final class CertificateCoordinator extends KeysCoordinatorSupport {
             }
 
         } catch (Exception e) {
-            view().certParseResultArea().setText("Error parsing certificate: " + e.getMessage());
-            view().certParseResultArea().setVisible(true);
-            view().certParseResultArea().setManaged(true);
-            updateStatus("Certificate parse failed");
+            view().certParseResultArea().clear();
             showError(e, "Certificate Parse Error", "certInputArea");
         }
     }
@@ -509,14 +506,13 @@ final class CertificateCoordinator extends KeysCoordinatorSupport {
             try {
                 chain = CertificateGenerator.parseCertificateChain(certPem);
             } catch (Exception e) {
-                view().valResultArea().setText("Error parsing certificate chain: " + e.getMessage());
-                updateStatus("Validation failed: Parse error");
+                view().valResultArea().clear();
                 showError(e, "Certificate Chain Parse Error", "valCertInput");
                 return;
             }
 
             if (chain == null || chain.isEmpty()) {
-                view().valResultArea().setText("No certificates found in input.");
+                InlineValidationSupport.noResult(reporter(), view().valResultArea(), "No certificates found in input.", "valCertInput", null);
                 return;
             }
 
@@ -543,8 +539,8 @@ final class CertificateCoordinator extends KeysCoordinatorSupport {
                 try {
                     issuer = CertificateGenerator.parseCertificate(issuerPem);
                 } catch (Exception e) {
-                    view().valResultArea().setText("Error parsing issuer certificate: " + e.getMessage());
-                    updateStatus("Validation failed: Issuer parse error");
+                    view().valResultArea().clear();
+                    showError(e, "Certificate Parse Error", "valIssuerInput");
                     return;
                 }
 
@@ -577,8 +573,7 @@ final class CertificateCoordinator extends KeysCoordinatorSupport {
             }
 
         } catch (Exception e) {
-            view().valResultArea().setText("Error during validation: " + e.getMessage());
-            updateStatus("Validation error");
+            InlineValidationSupport.noResult(reporter(), view().valResultArea(), e.getMessage(), null, e);
             LOG.warn("Certificate validation failed", e);
         }
     }

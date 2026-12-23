@@ -23,14 +23,13 @@ public final class UiText {
     public static final String KEY_PREFIX = "ui.text.";
 
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{(\\d)}");
-    private static final Map<String, String> KEYS = loadKeys();
-    private static final List<Template> TEMPLATES = loadTemplates();
+    private static final Dictionary SHARED = new Dictionary(KEY_PREFIX);
 
     private UiText() { }
 
     /** English text to bundle key, for {@code ModuleI18n} bindings. */
     public static Map<String, String> keysByEnglishText() {
-        return KEYS;
+        return SHARED.keys;
     }
 
     public static String localize(String text) {
@@ -38,20 +37,7 @@ public final class UiText {
     }
 
     static String localize(String text, I18nService i18n) {
-        if (text == null || text.isBlank() || isEnglish(i18n)) return text;
-        String key = KEYS.get(text);
-        if (key != null) return i18n.text(key);
-        for (Template template : TEMPLATES) {
-            Matcher matcher = template.pattern.matcher(text);
-            if (!matcher.matches()) continue;
-            String[] values = new String[template.slots.length];
-            for (int index = 0; index < values.length; index++) {
-                values[template.slots[index]] = localize(matcher.group(index + 1), i18n);
-            }
-            return PLACEHOLDER.matcher(i18n.text(template.key))
-                    .replaceAll(slot -> Matcher.quoteReplacement(values[Integer.parseInt(slot.group(1))]));
-        }
-        return text;
+        return SHARED.localize(text, i18n);
     }
 
     /** English is the language the texts are written in, so nothing has to be looked up. */
@@ -59,25 +45,55 @@ public final class UiText {
         return Locale.ENGLISH.getLanguage().equals(i18n.getLocale().getLanguage());
     }
 
-    private static Map<String, String> loadKeys() {
-        ResourceBundle english = ResourceBundle.getBundle(I18nService.BUNDLE_BASE_NAME, Locale.ENGLISH,
-                UiText.class.getClassLoader());
-        Map<String, String> keys = new LinkedHashMap<>();
-        for (String key : english.keySet()) {
-            if (key.startsWith(KEY_PREFIX)) keys.put(english.getString(key), key);
-        }
-        return Collections.unmodifiableMap(keys);
-    }
+    /** The entries of the bundle under one prefix, looked up by their English value. */
+    static final class Dictionary {
+        private final Map<String, String> keys;
+        private final List<Template> templates;
 
-    /** Longest fixed text first, so the most specific message wins. */
-    private static List<Template> loadTemplates() {
-        List<Template> templates = new ArrayList<>();
-        KEYS.forEach((english, key) -> {
-            if (PLACEHOLDER.matcher(english).find()) templates.add(Template.of(english, key));
-        });
-        templates.sort(Comparator.comparingInt((Template template) -> template.fixedLength).reversed()
-                .thenComparing(template -> template.key));
-        return List.copyOf(templates);
+        Dictionary(String prefix) {
+            keys = loadKeys(prefix);
+            templates = loadTemplates();
+        }
+
+        String localize(String text) { return localize(text, I18nService.getInstance()); }
+
+        String localize(String text, I18nService i18n) {
+            if (text == null || text.isBlank() || isEnglish(i18n)) return text;
+            String key = keys.get(text);
+            if (key != null) return i18n.text(key);
+            for (Template template : templates) {
+                Matcher matcher = template.pattern.matcher(text);
+                if (!matcher.matches()) continue;
+                String[] values = new String[template.slots.length];
+                for (int index = 0; index < values.length; index++) {
+                    values[template.slots[index]] = localize(matcher.group(index + 1), i18n);
+                }
+                return PLACEHOLDER.matcher(i18n.text(template.key))
+                        .replaceAll(slot -> Matcher.quoteReplacement(values[Integer.parseInt(slot.group(1))]));
+            }
+            return text;
+        }
+
+        private static Map<String, String> loadKeys(String prefix) {
+            ResourceBundle english = ResourceBundle.getBundle(I18nService.BUNDLE_BASE_NAME, Locale.ENGLISH,
+                    UiText.class.getClassLoader());
+            Map<String, String> keys = new LinkedHashMap<>();
+            for (String key : english.keySet()) {
+                if (key.startsWith(prefix)) keys.put(english.getString(key), key);
+            }
+            return Collections.unmodifiableMap(keys);
+        }
+
+        /** Longest fixed text first, so the most specific message wins. */
+        private List<Template> loadTemplates() {
+            List<Template> found = new ArrayList<>();
+            keys.forEach((english, key) -> {
+                if (PLACEHOLDER.matcher(english).find()) found.add(Template.of(english, key));
+            });
+            found.sort(Comparator.comparingInt((Template template) -> template.fixedLength).reversed()
+                    .thenComparing(template -> template.key));
+            return List.copyOf(found);
+        }
     }
 
     private record Template(String key, Pattern pattern, int[] slots, int fixedLength) {

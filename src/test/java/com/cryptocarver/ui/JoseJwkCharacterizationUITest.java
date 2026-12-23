@@ -90,7 +90,8 @@ class JoseJwkCharacterizationUITest {
                 p.combo("jwkSecretFormatCombo").setValue("Hex");
                 p.area("jwkInputArea").setText("not-hex");
                 p.invoke("handlePemToJwk");
-                assertTrue(p.area("jwkOutputArea").getText().startsWith("Error converting to JWK:"));
+                assertEquals("", p.area("jwkOutputArea").getText());
+                assertEquals(com.cryptocarver.service.I18nService.getInstance().text("module.jose.jwkInvalidMaterial"), p.reporter.error);
                 p.combo("jwkSecretFormatCombo").setValue("Base64 / Base64URL");
                 p.combo("jwkKeyTypeCombo").setValue("RSA");
                 p.area("jwkInputArea").clear();
@@ -110,12 +111,15 @@ class JoseJwkCharacterizationUITest {
                 for (LanguagePreference language : List.of(LanguagePreference.EN, LanguagePreference.ES)) {
                     p.language(language);
                     TextArea invalid = new TextArea();
+                    p.reporter.error = null;
                     p.controller.convertPemToJwk("invented-invalid-pem", "RSA", null, invalid);
-                    assertTrue(invalid.getText().startsWith("Error converting to JWK:"));
+                    assertEquals("", invalid.getText());
+                    assertEquals(com.cryptocarver.service.I18nService.getInstance().text("module.jose.jwkInvalidMaterial"), p.reporter.error);
                     p.line(language + "_invalid_pem", "readable-error");
-                    invalid.clear();
+                    p.reporter.error = null;
                     p.controller.convertJwkToPem("{invalid-json", invalid);
-                    assertTrue(invalid.getText().startsWith("Error converting JWK to PEM:"));
+                    assertEquals("", invalid.getText());
+                    assertEquals(com.cryptocarver.service.I18nService.getInstance().text("module.jose.jwkInvalidMaterial"), p.reporter.error);
                     p.line(language + "_invalid_jwk", "readable-error");
                 }
                 p.digest("315e6810e2bc477b3f4de37ff4bc6c1b81acc057f1b4a5bbebb5f3e8a88c9d1a");

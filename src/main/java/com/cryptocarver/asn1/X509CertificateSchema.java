@@ -38,7 +38,7 @@ public class X509CertificateSchema {
 
             // Version (optional, TAGGED [0])
             ASN1TreeNode firstChild = tbsCert.getChildren().get(idx);
-            if (firstChild.getTag().startsWith("[0]")) {
+            if (firstChild.hasContextTag(0)) {
                 addContextLabel(firstChild, "version");
                 if (!firstChild.getChildren().isEmpty()) {
                     addContextLabel(firstChild.getChildren().get(0), "Version");
@@ -138,7 +138,7 @@ public class X509CertificateSchema {
             // Extensions (optional, TAGGED [3])
             if (idx < tbsCert.getChildren().size()) {
                 ASN1TreeNode extensions = tbsCert.getChildren().get(idx);
-                if (extensions.getTag().startsWith("[3]")) {
+                if (extensions.hasContextTag(3)) {
                     addContextLabel(extensions, "extensions");
                     if (!extensions.getChildren().isEmpty()) {
                         ASN1TreeNode extensionsSeq = extensions.getChildren().get(0);
@@ -202,23 +202,6 @@ public class X509CertificateSchema {
      * Add contextual label to node (prepend to existing label)
      */
     private static void addContextLabel(ASN1TreeNode node, String contextLabel) {
-        if (node == null) return;
-
-        String currentLabel = node.getLabel();
-
-        // Don't add if already has context
-        if (currentLabel.contains(" ")) {
-            String[] parts = currentLabel.split(" ", 2);
-            if (parts.length > 1 && !parts[0].equals("OID") && !parts[0].equals("OBJECT")) {
-                return; // Already has context
-            }
-        }
-
-        // Prepend context label
-        String newLabel = contextLabel + " " + currentLabel;
-
-        // Update label through reflection or create new node
-        // For simplicity, we'll create a wrapper method
-        node.setLabel(newLabel);
+        if (node != null) node.nameIt(contextLabel);
     }
 }

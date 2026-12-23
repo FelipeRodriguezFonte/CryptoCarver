@@ -83,7 +83,7 @@ final class Iso8583Coordinator {
         if (iso8583MessageArea == null || iso8583ReportArea == null) return;
         String input = iso8583MessageArea.getText() == null ? "" : iso8583MessageArea.getText().trim();
         if (input.isEmpty()) {
-            iso8583ReportArea.setText(t("module.payments.iso8583.emptyMessage"));
+            InlineValidationSupport.noResult(reporter(), iso8583ReportArea, t("module.payments.iso8583.emptyMessage"), iso8583MessageArea.getId(), null);
             return;
         }
         try {
@@ -102,7 +102,7 @@ final class Iso8583Coordinator {
             updateStatus(t("module.payments.iso8583.completed", operation));
         } catch (Exception e) {
             LOG.debug("ISO 8583 {} failed", operation, e);
-            iso8583ReportArea.setText(t("module.payments.iso8583.error", e.getMessage()));
+            InlineValidationSupport.noResult(reporter(), iso8583ReportArea, t("module.payments.iso8583.error", e.getMessage()), iso8583MessageArea.getId(), e);
         }
     }
 

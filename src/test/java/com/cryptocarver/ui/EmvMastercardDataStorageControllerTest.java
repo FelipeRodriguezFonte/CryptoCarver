@@ -27,7 +27,8 @@ class EmvMastercardDataStorageControllerTest {
     @Test void exampleCalculatesPartialKeyAndDigest() throws Exception {
         EMVController controller = wire();
         List<OperationResult> published = new ArrayList<>();
-        controller.init(new Reporter(published));
+        List<String> errors = new ArrayList<>();
+        controller.init(new Reporter(published, errors));
         controller.handleDsLoadExample();
         assertEquals("5168624300900697", field(controller, "dsIdField").getText());
         assertEquals("8199829983998499", field(controller, "dsOperatorIdField").getText());
@@ -46,12 +47,15 @@ class EmvMastercardDataStorageControllerTest {
     @Test void invalidOperatorIdIsTranslatedAndNotPublished() throws Exception {
         EMVController controller = wire();
         List<OperationResult> published = new ArrayList<>();
-        controller.init(new Reporter(published));
+        List<String> errors = new ArrayList<>();
+        controller.init(new Reporter(published, errors));
         controller.handleDsLoadExample();
         field(controller, "dsOperatorIdField").setText("123");
         controller.handleDsDigest();
-        assertTrue(result(controller).contains(I18nService.getInstance().text("module.emv.hce.hexLength",
-                I18nService.getInstance().text("module.emv.ds.operatorId"), 8)), result(controller));
+        assertEquals("", result(controller));
+        assertEquals(1, errors.size());
+        assertTrue(errors.get(0).contains(I18nService.getInstance().text("module.emv.hce.hexLength",
+                I18nService.getInstance().text("module.emv.ds.operatorId"), 8)), errors.get(0));
         assertTrue(published.isEmpty());
     }
 
@@ -84,10 +88,10 @@ class EmvMastercardDataStorageControllerTest {
     private static void set(EMVController c, String name, Object value) throws Exception {
         Field f = EMVController.class.getDeclaredField(name); f.setAccessible(true); f.set(c, value);
     }
-    private record Reporter(List<OperationResult> results) implements StatusReporter {
+    private record Reporter(List<OperationResult> results, List<String> errors) implements StatusReporter {
         @Override public void publish(OperationResult result) { results.add(result); }
         @Override public void updateStatus(String message) { }
         @Override public void updateInspector(String operation, byte[] input, byte[] output, List<OperationDetail> details) { }
-        @Override public void showError(String title, String message) { }
+        @Override public void showError(String title, String message) { errors.add(message); }
     }
 }

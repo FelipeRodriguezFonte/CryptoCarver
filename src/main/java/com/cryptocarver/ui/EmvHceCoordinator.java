@@ -64,7 +64,7 @@ final class EmvHceCoordinator {
             emvShow(view.hceResultArea().get(), t("module.emv.hce.lukResult", luk));
             emvPublish("module.emv.hce.lukAction", "module.emv.hce.status", luk, true,
                     java.util.List.of(OperationDetail.secretDetail("UDK", udk), OperationDetail.secretDetail("LUK", luk)));
-        } catch (Exception e) { emvShow(view.hceResultArea().get(), t("module.emv.hce.error", e.getMessage())); }
+        } catch (Exception e) { InlineValidationSupport.noResult(reporter.get(), view.hceResultArea().get(), t("module.emv.hce.error", e.getMessage()), null, e); }
     }
 
     void handleHceMsd() {
@@ -76,7 +76,7 @@ final class EmvHceCoordinator {
             emvShow(view.hceResultArea().get(), t("module.emv.hce.msdResult", value));
             emvPublish("module.emv.hce.msdAction", "module.emv.hce.status", value, false,
                     java.util.List.of(OperationDetail.secretDetail("LUK", luk), OperationDetail.publicDetail("MSD", value)));
-        } catch (Exception e) { emvShow(view.hceResultArea().get(), t("module.emv.hce.error", e.getMessage())); }
+        } catch (Exception e) { InlineValidationSupport.noResult(reporter.get(), view.hceResultArea().get(), t("module.emv.hce.error", e.getMessage()), null, e); }
     }
 
     void handleHceQvsdc() {
@@ -97,7 +97,7 @@ final class EmvHceCoordinator {
             emvShow(view.hceResultArea().get(), t("module.emv.hce.qvsdcResult", value));
             emvPublish("module.emv.hce.qvsdcAction", "module.emv.hce.status", value, false,
                     java.util.List.of(OperationDetail.secretDetail("LUK", luk), OperationDetail.publicDetail("qVSDC", value)));
-        } catch (Exception e) { emvShow(view.hceResultArea().get(), t("module.emv.hce.error", e.getMessage())); }
+        } catch (Exception e) { InlineValidationSupport.noResult(reporter.get(), view.hceResultArea().get(), t("module.emv.hce.error", e.getMessage()), null, e); }
     }
 
     private static String smText(TextInputControl field) {

@@ -656,7 +656,8 @@
             </VBox>
             <VBox fx:id="inspectorBreakdown" minWidth="0" styleClass="form-group-box">
                 <Label text="Visual Breakdown:" styleClass="form-group-title"/>
-                <ScrollPane fitToWidth="true" styleClass="edge-to-edge" prefHeight="440">
+                <!-- What was read, as text; it is drawn above the buttons as names and values. -->
+                <ScrollPane fitToWidth="true" styleClass="edge-to-edge" prefHeight="440" visible="false" managed="false">
                     <TextFlow fx:id="inspectorOutputFlow" styleClass="code-area,token-breakdown"/>
                 </ScrollPane>
                 <FlowPane hgap="6" vgap="6" styleClass="result-actions">

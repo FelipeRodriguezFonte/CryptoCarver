@@ -87,8 +87,7 @@ final class FpeCoordinator {
             fpeOutputArea.setText(result);
             if (reporter() != null) reporter().updateStatus("FPE " + (encrypt ? "encryption" : "decryption") + " completed");
         } catch (Exception e) {
-            if (reporter() != null) reporter().showError("FPE Error", e.getMessage());
-            else if (fpeOutputArea != null) fpeOutputArea.setText("Error: " + e.getMessage());
+            InlineValidationSupport.noResult(reporter(), fpeOutputArea, e.getMessage(), null, e);
             LOG.warn("FPE operation failed", e);
         }
     }

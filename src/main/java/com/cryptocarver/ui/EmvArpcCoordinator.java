@@ -44,14 +44,14 @@ final class EmvArpcCoordinator {
             String csu = csuField.getText().trim().replaceAll("\\s+", "");
 
             if (sk.isEmpty() || arqc.isEmpty() || arc.isEmpty()) {
-                resultArea.setText(text("module.emv.feedback.arpcRequired"));
+                InlineValidationSupport.noResult(reporter.get(), resultArea, text("module.emv.feedback.arpcRequired"),
+                        InlineValidationSupport.firstEmpty(sessionKeyField, arqcField, arcField), null);
                 return;
             }
 
             if (sk.length() != 32 && sk.length() != 48) {
-                resultArea.setText(text("module.emv.error.arpcSessionKeyLength"));
-                resultArea.setVisible(true);
-                resultArea.setManaged(true);
+                InlineValidationSupport.noResult(reporter.get(), resultArea, text("module.emv.error.arpcSessionKeyLength"),
+                        sessionKeyField.getId(), null);
                 return;
             }
 
@@ -99,10 +99,7 @@ final class EmvArpcCoordinator {
                     .status(text("module.emv.status.arpc")).build());
 
         } catch (Exception e) {
-            TextArea resultArea = view.resultArea().get();
-            resultArea.setText(text("module.emv.error.generate", e.getMessage()));
-            resultArea.setVisible(true);
-            resultArea.setManaged(true);
+            InlineValidationSupport.noResult(reporter.get(), view.resultArea().get(), text("module.emv.error.generate", e.getMessage()), null, e);
         }
     }
 

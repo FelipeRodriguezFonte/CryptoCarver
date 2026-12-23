@@ -2251,6 +2251,26 @@
 .result-verdict.failed { -fx-text-fill: -cc-danger-text; }
 
 .result-part { -fx-text-fill: -cc-role-output; -fx-font-size: 13px; }
+.result-main { -fx-text-fill: -cc-role-output; -fx-font-size: 18px; }
+
+/* A report as names and values. */
+.report-view { -fx-spacing: 0; }
+.label.report-heading {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cc-text;
+    -fx-padding: 14 0 4 0;
+}
+/* No height of its own: with one, its text falls below the line of the value. */
+.report-view .compact-button { -fx-padding: 2 4; -fx-min-height: 0; }
+.report-row { -fx-padding: 5 0; -fx-border-color: transparent transparent -cc-border transparent; -fx-border-width: 1; }
+.label.report-name { -fx-text-fill: -cc-text-secondary; -fx-font-size: 12px; }
+.label.report-value { -fx-text-fill: -cc-text; -fx-font-size: 13px; }
+.label.report-note { -fx-text-fill: -cc-text; -fx-font-size: 13px; -fx-padding: 5 0; }
+.label.report-layout { -fx-text-fill: -cc-text; -fx-font-size: 12px; -fx-padding: 6 0; }
+.label.report-good { -fx-text-fill: -cc-success-text; }
+.label.report-bad { -fx-text-fill: -cc-danger-text; -fx-font-weight: bold; }
+.label.report-warning { -fx-text-fill: -cc-warning-text; }
 
 .result-advice {
     -fx-background-color: -cc-warning-bg;
@@ -2310,6 +2330,52 @@
 }
 .table-view .table-row-cell.row-different { -fx-background-color: -cc-border, -cc-danger-bg; }
 .table-view .table-row-cell > .table-cell { -fx-alignment: center-left; -fx-padding: 4 10; }
+/* The structure of some data: the same flat look, with one line per element. */
+.tree-table-view {
+    -fx-background-color: -cc-border, -cc-bg-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-padding: 1;
+    -fx-table-cell-border-color: transparent;
+}
+.tree-table-view:focused { -fx-background-color: -cc-focus-ring, -cc-bg-surface; }
+.tree-table-view .column-header-background,
+.tree-table-view .column-header-background > .filler,
+.tree-table-view .column-header {
+    -fx-background-color: -cc-border, -cc-bg-sunken;
+    -fx-background-insets: 0, 0 0 1 0;
+    -fx-size: 30px;
+}
+.tree-table-view .column-header-background { -fx-background-radius: 5 5 0 0, 5 5 0 0; }
+.tree-table-view .column-header > .label {
+    -fx-alignment: center-left;
+    -fx-font-size: 12px;
+    -fx-padding: 0 10;
+    -fx-text-fill: -cc-text-secondary;
+}
+.tree-table-view .tree-table-row-cell,
+.tree-table-view .tree-table-row-cell:odd {
+    -fx-background-color: -cc-border, -cc-bg-surface;
+    -fx-background-insets: 0, 0 0 1 0;
+    -fx-indent: 14;
+}
+.tree-table-view .tree-table-row-cell:empty { -fx-background-color: transparent; }
+.tree-table-view .tree-table-row-cell:filled:hover { -fx-background-color: -cc-border, -cc-bg-sunken; }
+.tree-table-view .tree-table-row-cell:filled:selected {
+    -fx-background: -cc-selection;
+    -fx-background-color: -cc-border, -cc-selection;
+    -fx-table-cell-border-color: transparent;
+}
+.tree-table-view .tree-table-cell { -fx-alignment: center-left; -fx-padding: 0 10; -fx-text-fill: -cc-text; }
+.tree-table-view .tree-table-row-cell > .tree-disclosure-node { -fx-padding: 9 6 7 8; }
+.tree-table-view .tree-table-row-cell > .tree-disclosure-node > .arrow { -fx-background-color: -cc-text-secondary; }
+.tree-table-view .asn1-position, .tree-table-view .asn1-length, .tree-table-view .asn1-value { -fx-font-size: 12px; }
+.tree-table-view .asn1-position, .tree-table-view .asn1-length { -fx-text-fill: -cc-text-secondary; }
+.label.asn1-name { -fx-text-fill: -cc-text; }
+.label.asn1-type { -fx-text-fill: -cc-text-secondary; -fx-font-size: 12px; }
+.asn1-input { -fx-min-height: 60; -fx-pref-height: 130; }
+.asn1-input.asn1-read { -fx-pref-height: 60; }
+
 .cell-text { -fx-fill: -cc-text; }
 
 /* A window opened from the main one. */
@@ -2326,9 +2392,6 @@
 }
 .status-badge.passed { -fx-background-color: -cc-success-bg; -fx-text-fill: -cc-success-text; }
 .status-badge.failed { -fx-background-color: -cc-danger-bg; -fx-text-fill: -cc-danger-text; }
-.text-area.verdict-report.passed { -fx-control-inner-background: -cc-success-bg; -fx-text-fill: -cc-success-text; }
-.text-area.verdict-report.failed { -fx-control-inner-background: -cc-danger-bg; -fx-text-fill: -cc-danger-text; }
-.text-area.verdict-report.unsure { -fx-control-inner-background: -cc-warning-bg; -fx-text-fill: -cc-warning-text; }
 
 .saved-session {
     -fx-background-color: -cc-bg-surface;

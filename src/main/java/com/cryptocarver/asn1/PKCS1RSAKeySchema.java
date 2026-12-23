@@ -115,18 +115,6 @@ public class PKCS1RSAKeySchema {
      * Add contextual label to node
      */
     private static void addContextLabel(ASN1TreeNode node, String contextLabel) {
-        if (node == null) return;
-
-        String currentLabel = node.getLabel();
-        String[] parts = currentLabel.split(" ", 2);
-        if (parts.length > 1 && !isASN1Type(parts[0])) {
-            return;
-        }
-
-        node.setLabel(contextLabel + " " + currentLabel);
-    }
-
-    private static boolean isASN1Type(String word) {
-        return word.matches("INTEGER|SEQUENCE|SET|OCTET|BIT|OID|UTF8String|UTCTime|GeneralizedTime|BOOLEAN|NULL|\\[\\d+\\]");
+        if (node != null) node.nameIt(contextLabel);
     }
 }
