@@ -135,6 +135,33 @@ class ModulePagesUITest {
         });
     }
 
+    /** A tab nobody had opened was measured as in a narrow window, and the page scrolled through the blank. */
+    @Test
+    void pageWithTabsIsAsTallAsTheOpenOne() throws Exception {
+        for (String title : List.of("TR-31 Key Blocks", "RSA Key Exchange", "TR-34 Key Distribution",
+                "Key Sharing (XOR Split/Combine)")) {
+            open(title);
+            AtomicReference<PageTabs> tabs = new AtomicReference<>();
+            fx(() -> walk(root, node -> {
+                if (node instanceof PageTabs found && tabs.get() == null) tabs.set(found);
+            }));
+            assertNotNull(tabs.get(), title);
+            for (int tab = 0; tab < 2; tab++) {
+                int chosen = tab;
+                fx(() -> tabs.get().getSelectionModel().select(chosen));
+                for (int pass = 0; pass < 3; pass++) fx(() -> { root.applyCss(); root.layout(); });
+                fx(() -> {
+                    Parent content = (Parent) tabs.get().getTabs().get(chosen).getContent();
+                    double end = content.getChildrenUnmodifiable().stream().filter(Node::isManaged)
+                            .mapToDouble(part -> part.getBoundsInParent().getMaxY()).max().orElseThrow();
+                    double bottom = tabs.get().sceneToLocal(content.localToScene(0, end)).getY();
+                    double blank = tabs.get().getHeight() - bottom;
+                    assertTrue(blank > -1 && blank < 4, title + " " + chosen + ": blank of " + blank);
+                });
+            }
+        }
+    }
+
     @Test
     void tabsAreNamedInTheLanguageAndWithoutPictograms() throws Exception {
         open("JWT (Signed)");
