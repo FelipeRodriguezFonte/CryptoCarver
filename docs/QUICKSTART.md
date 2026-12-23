@@ -1,7 +1,8 @@
 # Inicio rápido de CryptoCarver
 
 CryptoCarver es un laboratorio de criptografía de escritorio. Esta guía propone
-recorridos cortos y repetibles; trabaja siempre con datos de prueba.
+recorridos cortos y repetibles; trabaja siempre con datos de prueba. Los nombres
+son los de la interfaz en español; el idioma se cambia en **Ver → Idioma**.
 
 ## 1. Arranque
 
@@ -13,85 +14,97 @@ Desde el árbol de fuentes:
 
 También se puede abrir el JAR generado con `java -jar target/cryptocarver-<version>.jar`.
 Para consultar la versión sin iniciar la interfaz: `java -jar target/cryptocarver-<version>.jar --version`.
-El diálogo **Help → About** y **Help → Diagnostics** indican además si el build es
+**Ayuda → Acerca de** y **Ayuda → Diagnóstico** indican además si el build es
 de canal `laboratory`, `stable` o `experimental`.
+
+Las secciones y sus operaciones están en el menú lateral. Con `⌘/Ctrl+K` se busca
+cualquiera por su nombre.
 
 ## 2. Convertir y comprobar bytes
 
-1. Abre **Generic → Manual Conversion**.
-2. Indica el formato de entrada y de salida antes de convertir. Por ejemplo,
-   convierte `486F6C61` desde Hexadecimal a UTF-8 para obtener `Hola`.
-3. Para Base64URL usa `SG9sYQ` como representación sin padding: la herramienta
+1. Abre **Genérico → Conversión manual**.
+2. Elige el formato de la entrada, junto a **Datos de entrada**, y el del resultado,
+   junto a **Resultado de salida**. Por ejemplo, `486F6C61` de Hexadecimal a texto
+   UTF-8 da `Hola`. El resultado cambia mientras escribes; **Convertir datos**
+   además lo guarda en el histórico.
+3. Para Base64URL usa `SG9sYQ`, la representación sin padding. La herramienta
    valida el formato de forma estricta.
-4. Si sospechas que el contenido procede de un host, usa **Byte Inspector** para
-   ver hexadecimal, ASCII y candidatos de charset antes de convertir.
+4. Si sospechas que el contenido procede de un host, usa **Herramientas → Inspector
+   de bytes** para ver hexadecimal, ASCII y candidatos de charset antes de convertir.
 
 ### Hexadecimal comprimido de host
 
-En **Generic → Compressed Hex (2-row)**, pega las dos filas que muestra el host:
+En **Genérico → Hex comprimido**, pega las dos filas que muestra el host:
 
 ```text
 AFD12
 CA123
 ```
 
-Pulsa **Two rows → Hex**: el resultado será `ACFAD11223`. La operación inversa
+Pulsa **Dos filas → Hex**: el resultado será `ACFAD11223`. La operación inversa
 divide un hexadecimal de longitud par en las dos filas intercaladas. Se rechazan
 filas de longitudes distintas o caracteres no hexadecimales.
 
 ## 3. Generar y revisar claves
 
-1. En **Keys → Symmetric → Key Generation**, selecciona DES, TDES o AES para
+1. En **Claves → Simétricas → Generación de claves**, selecciona DES, 3DES o AES para
    generar material de laboratorio y, si procede, su KCV.
-2. En **Keys → Asymmetric**, genera RSA, ECDSA, DSA o EdDSA. Los pares aparecen
-   en pestañas pública/privada.
-3. Para analizar una clave ya existente usa **Tools → Key Material Inspector**.
-4. El menú **Simulated HSM** sirve para experimentar con claves de sesión no
-   exportables; no representa un HSM certificado ni persistente.
+2. En **Claves → Asimétricas**, genera RSA, ECDSA, DSA o EdDSA. Los pares aparecen
+   en pestañas pública y privada.
+3. Para analizar una clave ya existente usa **Claves → Herramientas → Inspector de
+   material de clave**.
+4. **Guardar en el HSM simulado / laboratorio…**, en la generación de claves simétricas,
+   registra la clave para usarla en cifrados y MAC. El HSM simulado no representa un
+   HSM certificado, y el material de las claves no se conserva al cerrar la aplicación.
 
-El botón **Expand Result** abre el resultado de la operación actual en una ventana
-independiente. Desde ella puedes buscar, copiar, ajustar el ajuste de línea o
-guardar una instantánea. **Maximize** aprovecha toda la pantalla; `⌘/Ctrl+F` abre
-la búsqueda, `⌘/Ctrl+S` guarda y `Esc` cierra el visor. Para un par asimétrico
-muestra conjuntamente ambas partes.
+**Ampliar**, junto al resultado, o **Ver → Ampliar resultado** lo abren en una ventana
+independiente. Desde ella puedes buscar, copiar, ajustar las líneas o guardar el
+contenido. **Maximizar** aprovecha toda la pantalla; `⌘/Ctrl+F` abre la búsqueda,
+`⌘/Ctrl+S` guarda y `Esc` cierra el visor. Para un par asimétrico muestra juntas
+ambas partes.
 
 ## 4. Firmar XML y usar TSA
 
-1. Ve a **XML Security → Sign XML (XAdES)** y selecciona el XML, la clave y el
+1. Ve a **Seguridad XML → Firmar XML (XAdES)** y selecciona el XML, la clave y el
    certificado de laboratorio.
-2. En la sección TSA elige uno de los perfiles de prueba o escribe una URL propia.
-   Las credenciales Basic/Bearer sólo viven en memoria durante la sesión.
-3. Usa **Test TSA** antes de firmar y **Validate Token** para revisar CMS, imprint,
-   EKU `timeStamping` y, opcionalmente, la cadena contra un truststore.
-4. Tras validar XAdES, guarda los informes sólo si puedes custodiar los datos de
+2. En **TSA** elige una de la lista o escribe una URL propia. Las credenciales
+   Basic/Bearer solo viven en memoria durante la sesión.
+3. Usa **Probar TSA** antes de firmar.
+4. En **Seguridad XML → Sello de tiempo RFC 3161**, **Validar token** revisa CMS,
+   imprint, EKU `timeStamping` y, opcionalmente, la cadena contra un truststore.
+5. Tras validar XAdES, guarda los informes solo si puedes custodiar los datos de
    certificados que contienen.
 
 ## 5. Post-cuántica
 
-La sección **Post-Quantum** presenta los nombres normalizados del NIST:
-ML-KEM, ML-DSA y SLH-DSA. Prueba primero la demostración KEM Alice/Bob; el secreto
-de Alice sólo se muestra después de desencapsular el ciphertext de Bob. El benchmark
-es cancelable y sus resultados son comparativos de laboratorio, no mediciones de
-capacidad de producción.
+La sección **Post-cuántica** presenta los nombres normalizados del NIST:
+ML-KEM, ML-DSA y SLH-DSA. Para probar la demostración KEM, genera primero un par
+ML-KEM en **Generación de claves PQC** y pasa después a la pestaña **Demostración
+educativa KEM (Alice y Bob)**: el secreto de Alice solo se muestra después de
+desencapsular el texto cifrado de Bob. El benchmark es cancelable y sus resultados son
+comparativos de laboratorio, no mediciones de capacidad de producción.
 
 ## 6. Pagos y perfiles de laboratorio
 
-El menú **Laboratory** carga datos de ejemplo para DUKPT, PIN, EMV, TR-31 y Secure
-Messaging. **Load Data** sólo rellena campos; **Run and Verify** debe pulsarse
-explícitamente y contrasta el resultado con el vector esperado. Estos vectores no
+El menú **Laboratorio** carga datos de ejemplo para DUKPT, PIN, EMV, TR-31 y Secure
+Messaging. **Cargar datos** solo rellena campos; **Ejecutar y verificar** calcula y
+contrasta el resultado con el vector esperado. Estos vectores no
 sustituyen pruebas de certificación de redes de pago.
 
 ## 7. Histórico, recetas y exportación
 
-- **Recent Operations** conserva detalles de operaciones y permite compararlas.
-- Selecciona la política de secretos antes de exportar una receta: `REDACTED`
-  elimina detalles secretos, `MASKED` los oculta parcialmente y `FULL_LAB` los
-  conserva para reproducción local.
-- **Export Report** genera un Markdown legible de la operación seleccionada y
-  aplica la misma política de secretos. Úsalo para documentación o soporte;
-  revisa siempre el contenido antes de compartirlo.
-- Las recetas con varios pasos se validan antes de importarse y se ejecutan como
-  una cadena; una receta no debe contener secretos de producción.
+- **Histórico → Operaciones recientes** conserva los detalles de cada operación y
+  permite comparar dos.
+- Elige en **Valores** qué se ve de los secretos antes de exportar una receta. Con
+  `REDACTED` los secretos no se incluyen; con `MASKED` se sustituyen por una marca, y
+  `FULL_LAB` los conserva para reproducción local.
+- **Exportar… → Exportar informe Markdown** genera un informe legible de la operación
+  seleccionada con esa misma visibilidad. Úsalo para documentación o soporte; revisa
+  siempre el contenido antes de compartirlo.
+- **Más… → Importar receta** comprueba el fichero y rellena la página de la operación,
+  sin ejecutarla. Si la receta tiene varios pasos, carga solo el primero; para encadenar
+  operaciones usa el **Diseñador de procesos**. Una receta no debe contener secretos de
+  producción.
 
 ## Siguiente lectura
 

@@ -2,6 +2,9 @@
 
 CryptoCarver es una aplicación de laboratorio para desarrollar, probar y diagnosticar operaciones criptográficas. No está diseñada para custodiar secretos de producción.
 
+Los nombres de menús y botones son los de la interfaz en español. El idioma se cambia en
+**Ver → Idioma**.
+
 ## Arranque
 
 En macOS y Linux, desde la raíz del proyecto:
@@ -14,75 +17,114 @@ También se puede ejecutar con Maven (`mvn javafx:run`) o empaquetar con `mvn pa
 
 Para una entrega verificable (JAR, SBOM CycloneDX, SHA-256 y manifiesto), ejecutar
 `bash scripts/build-release.sh`. El checklist completo se encuentra en
-`docs/RELEASE_CHECKLIST.md`.
+[RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
 Los paquetes nativos se crean con `./package_macos.sh`, `package_windows.bat` y
 `bash package_linux.sh`; los tres usan `jpackage`, que incluye un runtime Java en
 el paquete resultante.
 
+## La ventana
+
+- **Menú lateral.** Tiene las secciones y, dentro de cada una, sus operaciones. La búsqueda de
+  arriba (`⌘K`, o `Ctrl+K`) encuentra una operación por su nombre, en español o en inglés.
+- **La página.** A la izquierda va lo que entra y a la derecha, el resultado. En una ventana
+  estrecha el resultado pasa debajo.
+- **La cabecera.** Muestra la ruta de la operación y sus acciones: **Limpiar**, **Restablecer** y
+  **Cargar ejemplo**, cuando la página las tiene; la estrella de favoritas; la ayuda (`?`),
+  **Guardar sesión** e **Inspector**.
+- **El resultado.** Cuando lo hay, aparecen sus botones: **Copiar**, **Usar en…**, para llevarlo a
+  otra operación, **Shelf**, para tenerlo a mano, **Ampliar** y **Guardar**. Algunas operaciones
+  añaden **Explicar**. En los valores hexadecimales, **Con espacios** solo cambia cómo se ven: al
+  copiar, guardar o usar en otra página el dato va siempre seguido.
+
 ## Formatos y conversor
 
-Los selectores globales `Input Format` y `Output Format` determinan la conversión manual normal. No se aplican conversiones implícitas.
+Cada dato lleva su formato al lado: el de entrada, junto a la entrada, y el de salida, junto al
+resultado. No hay un formato común a toda la aplicación ni conversiones implícitas.
 
-Para datos procedentes de mainframe, active `Enable EBCDIC conversion` en **Generic → Manual Conversion** y seleccione el code page. Hay dos sentidos explícitos:
+En **Genérico → Conversión manual** el resultado cambia mientras se escribe. **Convertir datos**
+hace lo mismo y además lo guarda en el histórico.
 
-- `Decode EBCDIC → UTF-8`: interpreta los bytes de entrada con el code page EBCDIC y representa los bytes UTF-8 resultantes en el formato global de salida.
-- `Encode UTF-8 → EBCDIC`: acepta texto UTF-8 o sus bytes en Hexadecimal, Base64, Binario o Decimal; codifica el texto con el code page seleccionado y representa los bytes EBCDIC en Hexadecimal, Base64, Binario o Decimal.
+### EBCDIC
 
-Por ejemplo, con entrada Hexadecimal `48656C6C6F` (UTF-8 para `Hello`) y `IBM037 — US/Canada`, el modo de codificación produce `C885939396`. El modo de codificación rechaza secuencias UTF-8 malformadas y no permite salida de tipo texto, ya que los bytes EBCDIC no son texto UTF-8.
+Para datos procedentes de mainframe, marque **Activar conversión EBCDIC** en esa misma página y elija el sentido y la página de códigos:
 
-El modo EBCDIC no se activa automáticamente aunque los bytes parezcan EBCDIC. Así se evita transformar accidentalmente datos UTF-8, binarios o cifrados.
-El último code page y sentido seleccionados se recuperan al reiniciar la aplicación.
+- **Decodificar EBCDIC → UTF-8** interpreta los bytes de entrada con la página de códigos elegida y muestra los bytes UTF-8 en el formato del resultado.
+- **Codificar UTF-8 → EBCDIC** acepta texto UTF-8, o sus bytes en otro de los formatos de entrada, y muestra los bytes EBCDIC en el formato del resultado.
+
+Por ejemplo, con entrada hexadecimal `48656C6C6F` (`Hello` en UTF-8) e `IBM037 — US/Canada`, al codificar sale `C885939396`. Codificar rechaza las secuencias UTF-8 mal formadas y no permite un resultado de tipo texto, porque los bytes EBCDIC no son texto UTF-8.
+
+La conversión EBCDIC no se activa sola aunque los bytes lo parezcan. Así no se transforman por accidente datos UTF-8, binarios o cifrados. La aplicación recuerda el último sentido y la última página de códigos.
 
 ### Base64URL
 
-En el mismo conversor manual están disponibles `UTF-8 → Base64URL` y `Base64URL → UTF-8`. Usan RFC 4648 sin padding (`=`), el formato esperado por JOSE/JWT/JWE. La decodificación acepta tanto valores con padding como sin él; si el resultado no es UTF-8 válido, informa el error en lugar de sustituir bytes silenciosamente.
+En la misma página, **Otras conversiones** tiene **UTF-8 → Base64URL** y **Base64URL → UTF-8**. Usan RFC 4648 sin padding (`=`), el formato esperado por JOSE/JWT/JWE. La decodificación acepta tanto valores con padding como sin él; si el resultado no es UTF-8 válido, informa el error en lugar de sustituir bytes silenciosamente.
 
 ## XAdES y TSA
 
-En **XML Security → Sign XML (XAdES)**:
+En **Seguridad XML → Firmar XML (XAdES)**:
 
-1. Seleccione el XML y el PKCS#12.
-2. Cargue y seleccione el alias de firma.
-3. Elija el nivel XAdES.
-4. Para niveles T, LT y LTA, elija una TSA predefinida o escriba una URL corporativa `http(s)`.
+1. Elija el archivo XML.
+2. Elija el origen de la firma. Con **KeyStore local / PEM**, indique el fichero y su contraseña y pulse **Cargar claves**. **Token PKCS#11 conectado** usa la sesión abierta en la página del token.
+3. Seleccione el alias de la clave, el nivel de firma y el empaquetado.
+4. Para los niveles T, LT y LTA, elija una TSA de la lista o escriba una URL `http(s)`. **Probar TSA** comprueba que responde.
+5. Pulse **Firmar XML**.
 
-Las opciones predefinidas son DigiCert y FreeTSA. Para validación de confianza en la pestaña de verificación, configure un truststore PKCS#12 o JKS.
+Las TSA de la lista son DigiCert y FreeTSA. Si la suya pide usuario o token, indíquelo en **Autenticación TSA**: no se guarda, tampoco en los perfiles de TSA, que solo tienen nombre y URL.
 
-## Histórico y secretos
+En **Seguridad XML → Verificar XML (XAdES)** pegue el XML firmado y pulse **Verificar XML**. Para comprobar también la confianza de la cadena, indique un truststore PKCS#12 o JKS. **Sello de tiempo RFC 3161**, en la misma sección, pide y valida sellos sueltos.
 
-El histórico y las sesiones se guardan en `~/.cryptocarver`. En la primera ejecución se migran automáticamente desde `~/.crypto-calculator` si existe.
+## Histórico, sesiones y secretos
 
-El modo laboratorio puede conservar material de clave PQC en los detalles del histórico para repetir y estudiar pruebas. No copie esos ficheros a entornos de producción ni los trate como almacenamiento seguro.
+**Histórico → Operaciones recientes** lista lo ejecutado. Al elegir una operación se ven sus detalles, y con dos elegidas, **Comparar 2** las pone una al lado de otra. **Exportar…** guarda un informe Markdown, el registro JSON o una receta. **Más…** importa recetas, exporta lo visible y limpia el histórico.
+
+Los valores sensibles se muestran y se exportan según la visibilidad elegida en **Valores**, en esa página, o en el menú **Seguridad**. La barra inferior dice siempre cuál está activa:
+
+- **Laboratorio inseguro** (`FULL_LAB`) muestra todos los valores. Es la opción inicial.
+- **Enmascarado** (`MASKED`) sustituye los valores secretos y los sensibles por `***MASKED***`.
+- **Censurado** (`REDACTED`; la barra inferior dice «Redactada») marca además los secretos como `***REDACTED***`, y en las recetas exportadas ni siquiera aparecen.
+
+Los datos se guardan en `~/.cryptocarver`: histórico, sesiones guardadas, plantillas, ajustes y la lista del Laboratorio de claves, esta última sin el material de las claves. Si falta el histórico o faltan las sesiones y existe la carpeta antigua `~/.crypto-calculator`, se copian de ella. Con `-Dcryptocarver.profile=nombre` se usa `~/.cryptocarver-nombre`, para probar otra versión sin tocar los datos de la instalada.
+
+El histórico puede contener claves, también las post-cuánticas, para repetir y estudiar pruebas. No copie esos ficheros a entornos de producción ni los trate como almacenamiento seguro.
 
 ## PKCS#11 y SoftHSM
 
-**SoftHSM** es una implementación de token PKCS#11 por software. Sirve para practicar la integración con un HSM sin disponer de un dispositivo físico; sus claves viven en un almacén local protegido por un PIN, no en un módulo hardware certificado.
+**SoftHSM** es una implementación de token PKCS#11 por software. Sirve para practicar la integración con un HSM sin disponer de un dispositivo físico; sus claves viven en un almacén local protegido por un PIN, no en un módulo hardware certificado. La [prueba rápida con SoftHSM](PKCS11_SOFTHSM_QUICKSTART.md) crea uno desde cero.
 
-Para usar un token real o SoftHSM, abra **Keys → Tools → PKCS#11 Token** y complete la ruta de su biblioteca nativa (`.dylib`, `.so` o `.dll`), el índice del slot y el PIN de usuario. El PIN se entrega al proveedor `SunPKCS11` para abrir la sesión, se borra del campo inmediatamente y no se guarda en perfiles, ajustes ni histórico.
+Abra **Claves → Herramientas → Token PKCS#11**, complete la ruta de la biblioteca nativa (`.dylib`, `.so` o `.dll`), el índice del slot y el PIN de usuario, y pulse **Conectar e inspeccionar**. El PIN se entrega al proveedor `SunPKCS11` para abrir la sesión, se borra del campo inmediatamente y no se guarda en perfiles, ajustes ni histórico. **Guardar perfil** conserva el resto de los datos de conexión.
 
-Tras conectar, CryptoCarver muestra únicamente metadatos de objetos. Las claves privadas y secretas siguen siendo manejadores opacos dentro del token. Puede seleccionar una clave secreta en **Symmetric Ciphers** o **Message Authentication Codes** como origen `PKCS#11 Token`; para claves privadas puede firmar y verificar datos hexadecimales en el propio panel PKCS#11.
+Tras conectar, CryptoCarver muestra únicamente metadatos de objetos. Las claves privadas y secretas siguen siendo manejadores opacos dentro del token. En **Qué hacer con el token** hay una pestaña para cada tarea:
 
-El mismo panel permite crear un JWS/JWT compacto y un CMS/PKCS#7 SignedData con una clave privada del token y su certificado X.509 asociado. CMS se muestra en Base64 y puede ser encapsulado o detached. Ninguna de estas operaciones convierte la clave privada en PEM ni la escribe en el histórico.
+- **Firmar**: firma y verifica datos hexadecimales con la clave privada elegida.
+- **JWT**: crea un JWS/JWT compacto a partir de los claims en JSON.
+- **CMS**: crea un CMS/PKCS#7 SignedData en Base64 con la clave y su certificado X.509, con el contenido incluido o separado.
+- **Certificados**: muestra o actualiza la cadena PEM de un certificado.
+- **Envolver claves**: envuelve y desenvuelve claves dentro del token, si la clave lo permite.
 
-La compatibilidad concreta depende del módulo PKCS#11: el laboratorio cubre AES/DES/3DES, MAC y firmas JCA habituales cuando el token anuncia esos mecanismos. Algoritmos o rellenos no disponibles fallan de forma explícita; nunca se sustituye la operación por una clave exportada.
+Con el token conectado, sus claves también sirven en otras páginas: una clave secreta, en **Autenticación → Códigos de autenticación de mensajes**, eligiendo **Token PKCS#11** como origen de la clave; una clave privada, al firmar XML, PDF (PAdES), contenedores ASiC y CMS. **Cifrados simétricos** no admite claves del token: solo claves escritas o del Laboratorio de claves.
+
+Ninguna de estas operaciones convierte la clave privada en PEM ni la escribe en el histórico.
+
+La compatibilidad concreta depende del módulo PKCS#11. Los algoritmos o rellenos que el token no ofrece fallan de forma explícita; nunca se sustituye la operación por una clave exportada.
 
 ## Diagnóstico y logs
 
-Abra **Help → Diagnostics** para obtener un informe copiable de runtime. El informe omite deliberadamente claves, contraseñas, entradas y rutas de usuario.
+Abra **Ayuda → Diagnóstico** para obtener un informe copiable de la versión, el sistema y las bibliotecas. El informe omite deliberadamente claves, contraseñas, entradas y rutas de usuario.
 
-Los componentes que utilizan SLF4J registran advertencias y errores mediante `simplelogger.properties`. El nivel por defecto es `warn`; para una sesión de depuración, edite temporalmente `org.slf4j.simpleLogger.defaultLogLevel=info` y vuelva a compilar.
+Los componentes que utilizan SLF4J registran advertencias y errores mediante `src/main/resources/simplelogger.properties`. El nivel por defecto es `warn`; para una sesión de depuración, edite temporalmente `org.slf4j.simpleLogger.defaultLogLevel=info` y vuelva a compilar.
 
 ## Verificación antes de compartir un resultado
 
-- Confirme algoritmo, parámetros, tamaños y formatos en el inspector.
+- Confirme algoritmo, parámetros, tamaños y formatos en el **Inspector**, que se abre desde la cabecera.
 - Revise los detalles de la operación en el histórico.
+- Compruebe en la barra inferior la visibilidad de los secretos antes de exportar o hacer una captura.
 - Para XAdES, distinga entre integridad válida y confianza de cadena válida.
 - Para PQC, pruebe generación, firma/verificación o encapsulación/decapsulación en la misma familia de parámetros.
 
 ## Procesos desde la línea de comandos
 
-Ejecute un proceso guardado del Process Designer con:
+Ejecute un proceso guardado del **Diseñador de procesos** con:
 
 ```bash
 java -jar target/cryptocarver-<version>.jar --cli run-process docs/examples/processes/visa-hce.json \
@@ -122,6 +164,7 @@ Hay tres procesos de ejemplo en `docs/examples/processes/`, verificados con vect
 - `mc-data-storage.json`: `MC_DS_PARTIAL_KEY`, `MC_DS_DIGEST` y `MC_DS_SUMMARY`; requiere `--set summary.un=11223344`.
 - `visa-hce.json`: `VISA_HCE_LUK`, `VISA_HCE_MSD` y `VISA_HCE_QVSDC`; requiere `--set luk.smUdk=94E3194C02105E3B153438D562D5A49D --set msd.atc=0001`.
 - `emv-secure-messaging.json`: `EMV_SM_CARD_KEY`, `EMV_SM_SESSION_KEY` y `EMV_SM_MAC`; requiere `--set card.smMk=862F13DF807A13B9D9AEAEC885FE7CA4 --set session.smAc=51DB71A5DCC47F8A --set mac.smAc=51DB71A5DCC47F8A --set mac.atc=0010`.
+
 ## API REST local
 
 El servidor local solo enlaza `127.0.0.1`. Inícielo desde la CLI con `serve [--port 8787]`; `GET /health` comprueba disponibilidad y `GET /openapi.json` publica la especificación actualizada desde el catálogo batch.
@@ -130,14 +173,14 @@ El servidor local solo enlaza `127.0.0.1`. Inícielo desde la CLI con `serve [--
 
 ```bash
 curl http://127.0.0.1:8787/v1/operations
-curl -X POST http://127.0.0.1:8787/v1/transform/sha-256 \\
+curl -X POST http://127.0.0.1:8787/v1/transform/sha-256 \
   -H 'Content-Type: application/json' -d '{"input":"abc"}'
 ```
 
-El slug se obtiene de los nombres del catálogo: por ejemplo, `SHA-256 (UTF-8 → Hex)` es `sha-256`, `SHA3-256 (UTF-8 → Hex)` es `sha3-256`, CRC32C es `crc32c` y `UTF-8 → Hexadecimal` es `utf8-to-hex`. Los endpoints anteriores `/v1/sha256`, `/v1/base64url/encode` y `/v1/base64url/decode` siguen disponibles. El límite de petición es 1 MiB. Una operación desconocida responde 404; JSON o entradas no válidas responden 400 con un mensaje claro. El servicio no ofrece operaciones con claves ni PIN.
+El slug se obtiene de los nombres del catálogo: por ejemplo, `SHA-256 (UTF-8 → Hex)` es `sha-256`, `SHA3-256 (UTF-8 → Hex)` es `sha3-256`, CRC32C es `crc32c` y `UTF-8 → Hexadecimal` es `utf8-to-hex`. Los endpoints anteriores `/v1/sha256`, `/v1/base64url/encode` y `/v1/base64url/decode` siguen disponibles. El límite de petición es 1 MiB, y cada ruta admite unas 20 peticiones por segundo: si se supera, responde 429. Una operación desconocida responde 404; JSON o entradas no válidas responden 400 con un mensaje claro. El servicio no ofrece operaciones con claves ni PIN.
 
-El catálogo incluye SHA-1, SHA-224, SHA-512/256, SHA3-256, SHA3-384, SHA3-512, SHAKE128 (32 bytes), SHAKE256 (64 bytes), BLAKE2b-256/512, BLAKE2s-256 y MD5 (marcado como legacy), CRC32/CRC32C, conversiones Base32/Base58/Base94 y BCD empaquetado, AMEX SE, validación PAN, Track 2, EMV TLV, estado APDU e inspección ASN.1/TLV, además de las transformaciones previas. BCD rellena con un cero inicial las entradas decimales de longitud impar. BLAKE2b-256 no está disponible en `HashOperations`.
+El catálogo incluye SHA-1, SHA-224, SHA-512/256, SHA3-256, SHA3-384, SHA3-512, SHAKE128 (32 bytes), SHAKE256 (64 bytes), BLAKE2b-256/512, BLAKE2s-256 y MD5 (marcado como legacy), CRC32/CRC32C, conversiones Base32/Base58/Base94 y BCD empaquetado, AMEX SE, validación PAN, Track 2, EMV TLV, estado APDU e inspección ASN.1/TLV, además de las transformaciones previas. BCD rellena con un cero inicial las entradas decimales de longitud impar.
 
-# Informe de cadena PKI por línea de comandos
+## Informe de cadena PKI por línea de comandos
 
 `chain-report <cadena.pem>` escribe un diagnóstico Markdown en la salida estándar. Opcionalmente, `--truststore fichero.p12 --password-env VAR` carga un truststore PKCS#12; el secreto se lee solo de la variable de entorno indicada. Se pueden añadir CRL u OCSP locales con `--crl fichero.crl` y `--ocsp fichero.der` (repetibles). El informe no realiza consultas de red por defecto.
