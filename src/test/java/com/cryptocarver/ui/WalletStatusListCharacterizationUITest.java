@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @Tag("ui")
 @EnabledIfSystemProperty(named = "runUiTests", matches = "true")
 class WalletStatusListCharacterizationUITest extends WalletExtractionCharacterizationSupport {
-    private static final String GOLD = "3b6e931309fc81d8842d56448e61738288209a39cef8d668636d31587e46c50d";
+    private static final String GOLD = "a12b6f657bba05ba74128e3c398ff0df709ca7e2c07257a99e420d4c34236acf";
     @Test void localIssueResolveDescribeAndValidation() throws Exception {
         withWallet(() -> {
             shell.navigateTo("Status List");
@@ -49,11 +49,11 @@ class WalletStatusListCharacterizationUITest extends WalletExtractionCharacteriz
                     var independent = StatusListOperations.resolve(StatusListOperations.statusClaim(uri, 2), token,
                             JOSEService.createVerifier(JWSAlgorithm.ES256, publicKey));
                     assertEquals(2, independent.status());
-                    assertEquals("index 2 -> 2 (" + independent.description() + ")\n", text("statusListResolveOutputArea"));
+                    assertEquals("status: " + independent.description() + "\nindex : 2\ncode  : 2\n", text("statusListResolveOutputArea"));
                     transcript.add("resolve|" + text("statusListResolveOutputArea"));
                     put("statusListIndexField", "not-a-number"); put("statusListVerifyKeyArea", "");
                     valid("handleStatusListResolve", "statusListResolveOutputArea", transcript);
-                    assertTrue(text("statusListResolveOutputArea").startsWith("index 0 -> 0"));
+                    assertTrue(text("statusListResolveOutputArea").startsWith("status: valid\nindex : 0\ncode  : 0\n[WARN] "));
                     transcript.add("resolve-fallback-unverified|" + text("statusListResolveOutputArea"));
                     valid("handleStatusListDescribe", "statusListResolveOutputArea", transcript);
                     assertEquals(StatusListOperations.describe(token), text("statusListResolveOutputArea"));

@@ -367,7 +367,9 @@ final class BatchRunnerCoordinator {
         });
         task.setOnFailed(event -> {
             batchProgressBar.progressProperty().unbind(); Throwable error = task.getException();
-            batchStatusLabel.setText(t("module.batch.failed", error == null ? "unknown error" : error.getMessage())); follow(null);
+            String reason = t("module.batch.failed", error == null ? t("error.unknown") : error.getMessage());
+            batchStatusLabel.setText(reason); follow(null);
+            InlineValidationSupport.noResult(reporter(), batchResultArea, reason, null, error);
         });
         Thread worker = new Thread(task, "cryptocarver-batch-runner"); worker.setDaemon(true); worker.start();
     }
@@ -382,7 +384,8 @@ final class BatchRunnerCoordinator {
                     ? com.cryptocarver.model.batch.BatchInputCodec.parseCsv(rawText)
                     : com.cryptocarver.model.batch.BatchInputCodec.parseJsonLines(rawText);
         } catch (Exception e) {
-            batchResultArea.setText(t("module.batch.dryRunInvalid", e.getMessage()));
+            InlineValidationSupport.noResult(reporter(), batchResultArea, t("module.batch.dryRunInvalid", e.getMessage()),
+                    batchInputArea == null ? null : batchInputArea.getId(), e);
             if (batchStatusLabel != null) batchStatusLabel.setText(t("module.batch.dryRunBlocked"));
             return;
         }

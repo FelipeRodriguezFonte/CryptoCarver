@@ -838,7 +838,7 @@
                         <Label text="Header (8 characters):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <TextField fx:id="atallaHeaderField" promptText="1PUNE000" maxWidth="Infinity"
                                    styleClass="monospace-field,form-field"/>
-                        <TextArea fx:id="atallaMeaningArea" prefHeight="150" editable="false"
+                        <TextArea fx:id="atallaMeaningArea" prefHeight="205" minHeight="205" wrapText="true" editable="false"
                                   styleClass="result-area,monospace-field"/>
                         <Label text="MFK (2key = 32 hex, 3key = 48 hex):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <TextField fx:id="atallaMfkField" promptText="0123456789ABCDEF8080808080808080FEDCBA9876543210"

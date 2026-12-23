@@ -36,6 +36,7 @@ public class ProcessDesignerController {
     private java.util.function.Consumer<java.util.Locale> localeChangeListener;
 
     private final DialogService dialogService = new DialogService();
+    private StatusReporter reporter;
 
     private ModuleI18n.Binding moduleI18n;
 
@@ -1061,9 +1062,17 @@ public class ProcessDesignerController {
             Files.writeString(file.toPath(), ProcessDefinitionCodec.serialize(toDefinition()), StandardCharsets.UTF_8);
             if (processStatusLabel != null) processStatusLabel.setText(t("module.process.saveSuccess", file.getName(), file.getParent()));
         } catch (Exception e) {
-            executionOutputArea.setText(t("module.process.saveFailed", e.getMessage()));
+            fileFailed(t("module.process.saveFailed", e.getMessage()), e);
         }
     }
+
+    /** The process on the canvas and its last run have nothing to do with a file that fails: they stay. */
+    private void fileFailed(String reason, Exception cause) {
+        if (reporter == null) executionOutputArea.setText(reason);
+        else InlineValidationSupport.noResult(reporter, null, reason, null, cause);
+    }
+
+    public void setStatusReporter(StatusReporter reporter) { this.reporter = reporter; }
 
     @FXML public void handleLoadProcess() {
         FileChooser chooser = new FileChooser();
@@ -1074,7 +1083,7 @@ public class ProcessDesignerController {
         try {
             load(ProcessDefinitionCodec.deserialize(Files.readString(file.toPath(), StandardCharsets.UTF_8)));
         } catch (Exception e) {
-            executionOutputArea.setText(t("module.process.openFailed", e.getMessage()));
+            fileFailed(t("module.process.openFailed", e.getMessage()), e);
         }
     }
 

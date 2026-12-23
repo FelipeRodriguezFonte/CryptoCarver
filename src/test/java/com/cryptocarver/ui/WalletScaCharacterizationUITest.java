@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @Tag("ui")
 @EnabledIfSystemProperty(named = "runUiTests", matches = "true")
 class WalletScaCharacterizationUITest extends WalletRemainingCharacterizationSupport {
-    private static final String GOLD = "6922b34954cd3c9a884f92653ddd413ef4f60d5abaa4d0739e690ca626403caf";
+    private static final String GOLD = "9df98aae464170d825662e406f06e5ea3a6073f6bd56863b6f5b01f380a77581";
     private static final String PAYMENT = "{\"amount\": \"123.45\", \"currency\": \"EUR\", \"payee\": \"Comercio de Pruebas\"}";
     private static final String OTHER_PAYMENT = "{\"amount\": \"999.99\", \"currency\": \"EUR\", \"payee\": \"Otro Comercio\"}";
     private static final String AUDIENCE = "https://psp.lab.invalid";

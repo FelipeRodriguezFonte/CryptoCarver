@@ -42,6 +42,7 @@ final class WalletScaCoordinator extends WalletCoordinatorBase {
     }
 
     void handleScaBuild() {
+        start(view.scaEntryArea().get());
         try {
             String payload = textOf(view.scaPayloadArea().get());
             if (isBlank(payload)) { showValidation(t("module.wallet.claimsRequired"), "scaPayloadArea"); return; }
@@ -66,6 +67,7 @@ final class WalletScaCoordinator extends WalletCoordinatorBase {
     }
 
     void handleScaVerify() {
+        start(view.scaOutputArea().get());
         try {
             String presentation = textOf(view.scaPresentationArea().get());
             String issuerKey = textOf(view.scaIssuerKeyArea().get());
@@ -87,7 +89,7 @@ final class WalletScaCoordinator extends WalletCoordinatorBase {
                     Ts12ScaOperations.describe(report, I18nService.getInstance().getLocale()),
                     WalletPrivateMaterialPolicy.sdJwtAsJson(presentation), textOf(view.scaTransactionDataArea().get()));
             view.scaOutputArea().get().setText(text);
-            updateStatus(t("module.wallet.status.verified"));
+            updateStatus(t(report.acceptable() ? "module.wallet.status.verified" : "module.wallet.status.problems"));
             publish("SCA Verify", text, "Dynamic link", report.acceptable() ? "holds" : "does not hold");
         } catch (Exception e) {
             fail(e, "scaPresentationArea", "sca verify");
@@ -95,6 +97,7 @@ final class WalletScaCoordinator extends WalletCoordinatorBase {
     }
 
     void handleOid4vpInspect() {
+        start(view.oid4vpOutputArea().get());
         try {
             String request = textOf(view.oid4vpRequestArea().get());
             if (isBlank(request)) { showValidation(t("module.wallet.requestRequired"), "oid4vpRequestArea"); return; }
@@ -120,6 +123,7 @@ final class WalletScaCoordinator extends WalletCoordinatorBase {
     }
 
     private void runAdes(boolean etsiReport) {
+        start(view.adesOutputArea().get());
         try {
             String document = textOf(view.adesDocumentArea().get());
             if (isBlank(document)) { showValidation(t("module.wallet.documentRequired"), "adesDocumentArea"); return; }
@@ -129,7 +133,9 @@ final class WalletScaCoordinator extends WalletCoordinatorBase {
                     ? result.etsiValidationReportXml()
                     : AdesValidationOperations.describe(result, I18nService.getInstance().getLocale()));
             view.adesOutputArea().get().setText(text);
-            updateStatus(t("module.wallet.status.verified"));
+            boolean passed = !result.signatures().isEmpty() && result.signatures().stream()
+                    .allMatch(signature -> String.valueOf(signature.indication()).endsWith("PASSED"));
+            updateStatus(t(passed ? "module.wallet.status.verified" : "module.wallet.status.problems"));
             publish(etsiReport ? "AdES ETSI Report" : "AdES Validate", text,
                     "Signatures", String.valueOf(result.signatures().size()));
         } catch (Exception e) {

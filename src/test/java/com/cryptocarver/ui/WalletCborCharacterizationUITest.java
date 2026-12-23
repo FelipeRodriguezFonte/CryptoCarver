@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @Tag("ui")
 @EnabledIfSystemProperty(named = "runUiTests", matches = "true")
 class WalletCborCharacterizationUITest extends WalletRemainingCharacterizationSupport {
-    private static final String GOLD = "a2e1669cb0691e6038045a4e1792c422f8c6cb49312fe269bb9cea0b16e9a95a";
+    private static final String GOLD = "caf7e13b1366f8c97b3b42c16f93ae377d2f8b44277f879ca8fee556259c0c78";
     private static final String SAMPLE = "a26161016162820203";
 
     @Test void inspectsAndConvertsLocalCbor() throws Exception {

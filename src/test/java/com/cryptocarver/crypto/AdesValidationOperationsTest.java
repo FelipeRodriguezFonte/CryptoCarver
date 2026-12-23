@@ -92,6 +92,18 @@ class AdesValidationOperationsTest {
                 result.signatures().get(0).level());
     }
 
+    /** Each finding is a message to read, not the object that carries it. */
+    @Test
+    void saysWhatIsWrongInWords() throws Exception {
+        byte[] signed = signCades(keystore(), "report".getBytes(StandardCharsets.UTF_8));
+        AdesValidationOperations.Result result =
+                AdesValidationOperations.validate(signed, "signature.p7m", null, null);
+
+        assertFalse(result.signatures().get(0).errors().isEmpty());
+        String report = AdesValidationOperations.describe(result, java.util.Locale.ENGLISH);
+        assertFalse(report.contains("Message@"), report);
+    }
+
     /** The artefact a conformance exercise asks for. */
     @Test
     void emitsTheEtsiValidationReport() throws Exception {

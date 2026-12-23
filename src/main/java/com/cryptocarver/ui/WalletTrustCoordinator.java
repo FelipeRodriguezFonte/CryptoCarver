@@ -28,6 +28,7 @@ final class WalletTrustCoordinator extends WalletCoordinatorBase {
     }
 
     void handleEidasCertInspect() {
+        start(view.eidasCertOutputArea().get());
         try {
             String pem = textOf(view.eidasCertArea().get());
             if (isBlank(pem)) { showValidation(t("module.wallet.certificateRequired"), "eidasCertArea"); return; }
@@ -42,6 +43,7 @@ final class WalletTrustCoordinator extends WalletCoordinatorBase {
     }
 
     void handleTrustedListInspect() {
+        start(view.trustedListOutputArea().get());
         try {
             byte[] xml = trustedListXml();
             if (xml == null) return;
@@ -56,6 +58,7 @@ final class WalletTrustCoordinator extends WalletCoordinatorBase {
     }
 
     void handleTrustedEntityListJsonInspect() {
+        start(view.trustedListOutputArea().get());
         try {
             String json = textOf(view.trustedEntityListJsonArea().get());
             if (isBlank(json)) { showValidation(t("module.wallet.trustedEntityListRequired"), "trustedEntityListJsonArea"); return; }
@@ -71,6 +74,7 @@ final class WalletTrustCoordinator extends WalletCoordinatorBase {
     }
 
     void handleTrustedListVerify() {
+        start(view.trustedListOutputArea().get());
         try {
             byte[] xml = trustedListXml();
             if (xml == null) return;
@@ -93,6 +97,7 @@ final class WalletTrustCoordinator extends WalletCoordinatorBase {
     }
 
     void handleTrustedListFind() {
+        start(view.trustedListOutputArea().get());
         try {
             byte[] xml = trustedListXml();
             if (xml == null) return;
@@ -104,7 +109,7 @@ final class WalletTrustCoordinator extends WalletCoordinatorBase {
 
             StringBuilder report = new StringBuilder();
             if (matches.isEmpty()) {
-                report.append(t("module.wallet.notInTrustedList")).append('\n');
+                report.append("matched: none\n\n").append(t("module.wallet.notInTrustedList")).append('\n');
             }
             for (TrustedListInspector.Match match : matches) {
                 report.append(match.service().providerName())

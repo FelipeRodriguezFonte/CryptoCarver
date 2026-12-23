@@ -147,6 +147,8 @@ final class ShellStartupCoordinator {
             history.setHistoryManager(services.history().get()); history.setOperationNavigator(services.navigator().get());
         } else if (controller instanceof ClipboardShelfController shelf) {
             services.shelfNavigation().accept(shelf);
+        } else if (controller instanceof ProcessDesignerController designer) {
+            designer.setStatusReporter(services.reporter().get());
         } else if (controller instanceof GenericController generic) {
             generic.setStatusReporter(services.reporter().get()); generic.setFormatControls(services.input().get(), services.output().get());
             if (generic.getKeyCertificateWorkbenchController() != null) {

@@ -497,9 +497,13 @@ public class WalletController implements Initializable {
                   "issuing_country": "ES"
                 }}""");
         setText(statusListStatusesArea, "0,0,1,0,2,0,0,0");
+        // One of them is a 2, which takes two bits.
+        if (statusListBitsCombo != null) statusListBitsCombo.setValue("2");
         setText(statusListUriField, "https://issuer.lab.invalid/statuslists/1");
         setText(statusListIndexField, "2");
         setText(cborInputArea, "a26161016162820203");
+        setText(scaPayloadArea, "{\"amount\": \"123.45\", \"currency\": \"EUR\", \"payee\": \"Example Shop\"}");
+        setText(scaCredentialIdsField, "sca");
         setText(cborJsonArea, "{\"a\": 1, \"b\": [2, 3]}");
         updateStatus(t("module.wallet.status.exampleLoaded"));
     }

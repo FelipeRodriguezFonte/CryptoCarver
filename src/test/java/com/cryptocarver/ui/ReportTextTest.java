@@ -180,6 +180,40 @@ class ReportTextTest {
     }
 
     @Test
+    void theReportsOfTheWalletAreReadWholeToo() {
+        assertEquals(List.of(new Heading("Disclosed elements"), new Note("org.iso.18013.5.1", Tone.PLAIN),
+                        new Claim("family_name", "Doe"), new Claim("issuing_country", "ES"),
+                        new Heading("Findings"), new Note("The issuerAuth signature does not verify.", Tone.BAD)),
+                ReportText.parse("Disclosed elements\n  org.iso.18013.5.1\n    [0] family_name = Doe\n    [3] issuing_country = ES\n\n"
+                        + "Findings\n  [ERROR] The issuerAuth signature does not verify.\n"));
+        assertEquals(List.of(new Heading("OpenID4VP request"), row("scheme", "x509_san_dns"),
+                        new Note("authenticated by a certificate whose SAN carries the DNS name", Tone.PLAIN),
+                        new Row("signature", "not verified", Tone.WARNING),
+                        new Note("The request signature was not verified: no key was supplied.", Tone.WARNING)),
+                ReportText.parse("OpenID4VP request\n  scheme      : x509_san_dns\n"
+                        + "                authenticated by a certificate whose SAN carries the DNS name\n  signature   : not verified\n\n"
+                        + "[WARN] The request signature was not verified: no key was supplied.\n"));
+        assertEquals("El enlace dinámico se sostiene.", verdict("factores: posesión\n\nEl enlace dinámico se sostiene.\n", true));
+        assertEquals("El enlace dinámico NO se sostiene.", verdict("factores: posesión\n\nEl enlace dinámico NO se sostiene.\n", false));
+    }
+
+    @Test
+    void whatIsOnlyPartOfTheAnswerIsNotShownAsTheAnswer() {
+        List<Block> blocks = ReportText.parse("firmas: 1\nresultado : INDETERMINATE / NO_CERTIFICATE_CHAIN_FOUND\n");
+        assertNull(ReportText.main(blocks, List.of()));
+        assertNull(ReportText.outcome(blocks));
+        assertEquals("Firmas: 1\nResultado: Indeterminado (NO_CERTIFICATE_CHAIN_FOUND)", ReportText.write(ReportText.localize(blocks)));
+    }
+
+    @Test
+    void anObjectThatDoesNotFitInALineIsWrittenByMembers() {
+        String token = "header : {\"alg\":\"ES256\"}\npayload: {\"iss\":\"https://issuer.lab.invalid\",\"nationalities\":[\"ES\"],\"vct\":\"urn:eudi:pid:1\"}";
+        assertEquals(List.of(row("header", "{\"alg\":\"ES256\"}"),
+                        row("payload", "{\n  \"iss\": \"https://issuer.lab.invalid\",\n  \"nationalities\": [\n    \"ES\"\n  ],\n  \"vct\": \"urn:eudi:pid:1\"\n}")),
+                ReportText.parse(token));
+    }
+
+    @Test
     void onlyAReportWithOneConclusionGivesAVerdict() {
         assertEquals("Validación de la cadena: válida", verdict("CHAIN VALIDATION: ✅ VALID\nMessage: Chain is valid", true));
         assertEquals("No válido", verdict("Status: INVALID ❌\nMessage: Certificate expired", false));

@@ -22,6 +22,7 @@ final class WalletCborCoordinator extends WalletCoordinatorBase {
     }
 
     void handleCborInspect() {
+        start(view.cborOutputArea().get());
         try {
             String hex = textOf(view.cborInputArea().get());
             if (isBlank(hex)) { showValidation(t("module.wallet.cborRequired"), "cborInputArea"); return; }
@@ -40,6 +41,7 @@ final class WalletCborCoordinator extends WalletCoordinatorBase {
     }
 
     void handleCborToJson() {
+        start(view.cborOutputArea().get());
         try {
             String hex = textOf(view.cborInputArea().get());
             if (isBlank(hex)) { showValidation(t("module.wallet.cborRequired"), "cborInputArea"); return; }
@@ -54,6 +56,7 @@ final class WalletCborCoordinator extends WalletCoordinatorBase {
     }
 
     void handleCborFromJson() {
+        start(view.cborFromJsonOutputArea().get());
         try {
             String json = textOf(view.cborJsonArea().get());
             if (isBlank(json)) { showValidation(t("module.wallet.jsonRequired"), "cborJsonArea"); return; }

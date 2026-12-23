@@ -2,6 +2,8 @@ package com.cryptocarver.ui;
 
 import com.cryptocarver.service.ReportWords;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 
@@ -43,6 +45,7 @@ final class ReportText {
     /** From here on it is not a summary to read, and drawing it piece by piece would be slow. */
     private static final int LONGEST = 500;
 
+    private static final Gson JSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static final Pattern RULE = Pattern.compile("\\s*[=\\-─═_*~]{3,}\\s*");
     private static final Pattern MARKED = Pattern.compile("\\s*(?:={2,}|-{2,}|─{2,}|═{2,}|\\*{2,}|#{1,3})\\s+(\\S.*?)\\s*(?:={2,}|-{2,}|─{2,}|═{2,}|\\*{2,}|#{1,3})?\\s*");
     private static final Pattern ROW = Pattern.compile("\\s*([^\\s:(\\[{\"<][^:]{0,79}?)\\s*:\\s+(\\S.*)");
@@ -54,6 +57,8 @@ final class ReportText {
     private static final Pattern BOXED_NAME = Pattern.compile("\\s*\\[([^\\]]{2,80})]\\s*");
     private static final Pattern MATERIAL = Pattern.compile("(?:[0-9A-Fa-f]{2}\\s?){4,}|[A-Za-z0-9+/_\\-]{24,}={0,2}");
     private static final Pattern COUNTED = Pattern.compile("([0-9A-Fa-f]{8,}) \\((\\d+) bytes\\)");
+    /** "[0] family_name = Doe": an element of a credential, which is data like a claim. */
+    private static final Pattern ELEMENT = Pattern.compile("\\s*\\[\\d+]\\s+(\\S+) = (.*)");
     /** "(hex: 0123…)", said of the line before. */
     private static final Pattern IN_HEX = Pattern.compile("\\(hex: ([0-9A-Fa-f]+)\\)");
     /** A value and whether it is the one expected. */
@@ -131,15 +136,23 @@ final class ReportText {
             boolean named = true;
             int end = at;
             for (; end < lines.length && !lines[end].isBlank() && !RULE.matcher(lines[end]).matches(); end++) {
+                if (end > at && goesOn(lines[end - 1], lines[end])) continue;
                 depths.add(lines[end].length() - lines[end].stripLeading().length());
                 drawn |= lines[end].matches("\\s*[├│].*");
-                named &= end == at && opens(lines[at]) || ROW.matcher(lines[end]).matches() || NAME_ALONE.matcher(lines[end]).matches() || BULLET.matcher(lines[end]).matches();
+                named &= end == at && opens(lines[at]) || ROW.matcher(lines[end]).matches() || NAME_ALONE.matcher(lines[end]).matches() || BULLET.matcher(lines[end]).matches()
+                        || ELEMENT.matcher(lines[end]).matches() || end + 1 < lines.length && ELEMENT.matcher(lines[end + 1]).matches();
             }
             if (end - at < 2 || !drawn && (named || depths.size() < 3)) return false;
             String block = String.join("\n", List.of(lines).subList(at, end));
             blocks.add(new Layout(block.stripIndent().stripTrailing()));
             at = end - 1;
             return true;
+        }
+
+        /** What starts right under a value says more of it. */
+        private static boolean goesOn(String before, String line) {
+            Matcher row = ROW.matcher(before);
+            return row.matches() && row.start(2) >= 8 && line.length() - line.stripLeading().length() == row.start(2);
         }
 
         private static boolean endsAHeading(String line) { return MARKED.matcher(line).matches() || shouts(line); }
@@ -187,6 +200,11 @@ final class ReportText {
         private void line(String line) {
             if (NAME_ALONE.matcher(line).matches()) {
                 if (!nameWithValueBelow()) blocks.add(new Heading(line.strip().replaceFirst("\\s*:$", "")));
+                return;
+            }
+            Matcher element = ELEMENT.matcher(line);
+            if (element.matches()) {
+                blocks.add(new Claim(element.group(1), element.group(2)));
                 return;
             }
             Matcher tag = TAG.matcher(line);
@@ -238,7 +256,8 @@ final class ReportText {
                 return;
             }
             Matcher row = ROW.matcher(clean);
-            if (row.matches() && row.group(1).split("\\s+").length <= 9) {
+            boolean sentence = tag != null && clean.endsWith(".") && clean.split("\\s*:\\s")[0].split("\\s+").length > 3;
+            if (!sentence && row.matches() && row.group(1).split("\\s+").length <= 9) {
                 String value = ("NOT_EVALUATED".equals(tag) ? "Not evaluated: " : "") + row.group(2).strip();
                 Matcher compared = COMPARED.matcher(value);
                 if (compared.matches()) {
@@ -252,7 +271,7 @@ final class ReportText {
                     blocks.add(new Row(row.group(1) + " (" + counted.group(2) + " bytes)", counted.group(1), own));
                     return;
                 }
-                blocks.add(new Row(row.group(1), joined(List.of(bare(value))), own, line.matches("\\s*[➜→].*")));
+                blocks.add(new Row(row.group(1), indented(joined(List.of(bare(value)))), own, line.matches("\\s*[➜→].*")));
             } else if (MATERIAL.matcher(clean).matches()) {
                 blocks.add(new Layout(joined(List.of(clean))));
             } else {
@@ -276,11 +295,21 @@ final class ReportText {
             List<Block> claims = new ArrayList<>();
             JsonParser.parseString(json).getAsJsonObject().entrySet().forEach(member -> {
                 String value = member.getValue().isJsonPrimitive() ? member.getValue().getAsString() : member.getValue().toString();
-                claims.add(new Claim(member.getKey(), value + moment(member.getKey(), value)));
+                claims.add(new Claim(member.getKey(), indented(value) + moment(member.getKey(), value)));
             });
             return claims;
         } catch (JsonParseException | IllegalStateException notAnObject) {
             return List.of();
+        }
+    }
+
+    /** An object that does not fit in a line is read by its members. */
+    private static String indented(String value) {
+        if (value.length() <= 60 || !value.matches("(?s)[{\\[].*[}\\]]")) return value;
+        try {
+            return JSON.toJson(JsonParser.parseString(value));
+        } catch (JsonParseException notJson) {
+            return value;
         }
     }
 
@@ -304,9 +333,15 @@ final class ReportText {
                 && (text.contains(" ") || text.matches("\\p{Lu}{6,}:?"));
     }
 
+    private static final Pattern HOLDS = Pattern.compile("The dynamic link holds\\.|El enlace dinámico se sostiene\\.");
+    private static final Pattern DOES_NOT_HOLD = Pattern.compile("The dynamic link does NOT hold\\.|El enlace dinámico NO se sostiene\\.");
+
     private static Tone tone(String text) {
         if (text.matches("(?:VALID|PASSED|VERIFIED|SUCCESS|MATCHES|WELL FORMED)(?: \\(.*)?")) return Tone.GOOD;
         if (text.matches("(?:INVALID|FAILED|REVOKED|EXPIRED|MALFORMED|DOES NOT MATCH|NOT YET VALID)\\b.*")) return Tone.BAD;
+        if (text.matches("(?:valid|verified|válida|verificada)(?: \\(.*)?|TOTAL_PASSED\\b.*") || HOLDS.matcher(text.strip()).matches()) return Tone.GOOD;
+        if (text.matches("(?:invalid|no válida)(?: \\(.*)?|TOTAL_FAILED\\b.*") || DOES_NOT_HOLD.matcher(text.strip()).matches()) return Tone.BAD;
+        if (text.matches("(?:not verified|no verificada)(?: \\(.*)?|suspended|INDETERMINATE\\b.*")) return Tone.WARNING;
         if (text.matches("(?s).*[❌✗✘✖].*")) return Tone.BAD;
         if (text.matches("(?s).*⚠.*")) return Tone.WARNING;
         if (text.matches("(?s).*[✅✓✔].*")) return Tone.GOOD;
@@ -337,14 +372,15 @@ final class ReportText {
     static Block outcome(List<Block> blocks) {
         List<Block> found = blocks.stream().filter(block -> block instanceof Row row
                 ? OUTCOME.matcher(row.name()).matches() && (row.tone() == Tone.GOOD || row.tone() == Tone.BAD)
-                : block instanceof Note note && SAID.matcher(note.text()).matches()).toList();
+                : block instanceof Note note && (SAID.matcher(note.text()).matches() || HOLDS.matcher(note.text()).matches()
+                        || DOES_NOT_HOLD.matcher(note.text()).matches())).toList();
         return found.size() == 1 ? found.get(0) : null;
     }
 
     static boolean passed(Block outcome) {
         if (outcome instanceof Row row) return row.tone() == Tone.GOOD;
         String text = ((Note) outcome).text();
-        return !text.matches("NO MATCH.*|INVALID.*|.* (?:is invalid|IS INVALID)\\b.*");
+        return !DOES_NOT_HOLD.matcher(text).matches() && !text.matches("NO MATCH.*|INVALID.*|.* (?:is invalid|IS INVALID)\\b.*");
     }
 
     // ---- What came out -----------------------------------------------------------------------
@@ -364,7 +400,7 @@ final class ReportText {
         Row last = null;
         for (Block block : blocks) if (block instanceof Row row && row.marked()) last = row;
         for (Block block : blocks) {
-            if (last == null && block instanceof Row row && RESULT.matcher(row.name()).matches()) last = row;
+            if (last == null && block instanceof Row row && row.tone() != Tone.WARNING && RESULT.matcher(row.name()).matches()) last = row;
         }
         return last;
     }
@@ -394,11 +430,17 @@ final class ReportText {
     private static Block localize(Block block) {
         if (block instanceof Heading heading) return new Heading(calm(ReportWords.name(heading.text())));
         if (block instanceof Row row) {
-            return new Row(calm(ReportWords.name(row.name())), dates(ReportWords.value(row.name(), row.value())), row.tone(), row.marked());
+            return new Row(capital(calm(ReportWords.name(row.name()))), dates(ReportWords.value(row.name(), row.value())), row.tone(), row.marked());
         }
         if (block instanceof Claim) return block;
         if (block instanceof Note note) return new Note(dates(ReportWords.sentence(note.text())), note.tone());
         return new Layout(((Layout) block).text().lines().map(ReportText::localizeLine).collect(Collectors.joining("\n")));
+    }
+
+    /** Some reports write their names in small letters; what is written so because it is a parameter stays. */
+    private static String capital(String name) {
+        return name.matches("\\p{Ll}{4,}|\\p{Ll}+ [^_=]*") && !name.matches("nonce|state")
+                ? name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1) : name;
     }
 
     /** A line of a tree keeps its place; what it says goes like the rest. */
@@ -410,7 +452,7 @@ final class ReportText {
         return before + (text.contains(" ") ? ReportWords.sentence(text) : text);
     }
 
-    static String name(Row row) { return ((Heading) localize(new Heading(row.name()))).text(); }
+    static String name(Row row) { return ((Row) localize((Block) row)).name(); }
 
     /** A conclusion in one line; "Status" adds nothing to what it says. */
     static String said(Block outcome) {
