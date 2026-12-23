@@ -67,6 +67,7 @@ final class StartPage {
     StartPage(VBox container, Consumer<Suggestion> chosen) {
         this.chosen = chosen;
         build();
+        MainAction.visit(container, IconRegistry::showNamed);
         container.getChildren().addAll(1, List.of(box, guides));
         input.textProperty().addListener((observable, before, text) -> {
             if (!text.isEmpty()) path = null;

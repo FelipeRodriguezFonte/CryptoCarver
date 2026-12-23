@@ -116,6 +116,10 @@ public final class AppSettings {
     public synchronized void setTextScale(double value) { data.textScale = Double.isFinite(value) ? Math.max(0.8, Math.min(1.5, value)) : 1.0; save(); }
     public synchronized boolean isCompactDensity() { return data.compactDensity; }
     public synchronized void setCompactDensity(boolean value) { data.compactDensity = value; save(); }
+    /** Whether hexadecimal results are drawn in blocks. The value never changes. */
+    public synchronized boolean isGroupResultBytes() { return data.groupResultBytes; }
+    public synchronized void setGroupResultBytes(boolean value) { data.groupResultBytes = value; save(); }
+
     public synchronized boolean isContextualHelpEnabled() { return data.contextualHelpEnabled; }
     public synchronized void setContextualHelpEnabled(boolean value) { data.contextualHelpEnabled = value; save(); }
     public synchronized int getHistoryRetentionDays() { return Math.max(0, Math.min(3650, data.historyRetentionDays)); }
@@ -133,11 +137,11 @@ public final class AppSettings {
 
     /** Last user-selected workspace divider positions, expressed as normalized fractions. */
     public synchronized double getWorkspaceTreeDividerPosition() {
-        return clampDivider(data.workspaceTreeDividerPosition, 0.0, 1.0, 0.22);
+        return clampDivider(data.workspaceTreeDividerPosition, 0.0, 1.0, 0.17);
     }
 
     public synchronized void setWorkspaceTreeDividerPosition(double position) {
-        data.workspaceTreeDividerPosition = clampDivider(position, 0.0, 1.0, 0.22);
+        data.workspaceTreeDividerPosition = clampDivider(position, 0.0, 1.0, 0.17);
         save();
     }
 
@@ -370,13 +374,14 @@ public final class AppSettings {
         private double textScale = 1.0;
         private boolean compactDensity = false;
         private boolean contextualHelpEnabled = false;
+        private boolean groupResultBytes = false;
         private int historyRetentionDays = 90;
         private boolean persistHistorySecrets = false;
         private int clipboardClearSeconds = 30;
         private boolean clearKeyCacheOnExit = true;
         private int networkTimeoutSeconds = 30;
         private String proxy = "";
-        private double workspaceTreeDividerPosition = 0.22;
+        private double workspaceTreeDividerPosition = 0.17;
         private double workspaceInspectorDividerPosition = 0.78;
         private List<String> favorites = new ArrayList<>();
         private String lastRoute = "";

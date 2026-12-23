@@ -41,7 +41,14 @@ public class AuthenticationController {
     // Shared UI components
     @FXML private TextArea authInputArea;
     @FXML private TextArea authOutputArea;
-    @FXML private ResultPanel authResultPanel;
+    @FXML private ResultCard authResultCard;
+    @FXML private javafx.scene.layout.HBox authInputFormatSlot;
+    @FXML private TitledPane signaturePane;
+    @FXML private TitledPane macPane;
+    @FXML private javafx.scene.layout.HBox signatureActions;
+    @FXML private javafx.scene.layout.HBox macActions;
+    @FXML private VBox signatureVerifyBox;
+    @FXML private VBox macVerifyBox;
     private ComboBox<String> inputFormatCombo;
     private ComboBox<String> outputFormatCombo;
 
@@ -104,15 +111,29 @@ public class AuthenticationController {
 
         initBadges();
         updateMacKeyBadgeState();
-        if (authOutputArea != null && authResultPanel != null) {
-            authOutputArea.textProperty().addListener((obs, oldValue, value) ->
-                    authResultPanel.showText("Authentication", value));
-            authResultPanel.connectTo(() -> mainController);
-            if (authInputArea != null) {
-                authResultPanel.setChainHandler(authInputArea::setText);
-            }
-        }
+        authResultCard.connectTo(() -> mainController, this::useResultAsInput);
         OperationPages.install(authenticationRoot);
+        showWith(signaturePane, signatureVerifyBox);
+        showWith(macPane, macVerifyBox);
+    }
+
+    PageSurface signatureSurface() { return new PageSurface(authInputFormatSlot, authResultCard, signatureActions); }
+
+    PageSurface macSurface() { return new PageSurface(authInputFormatSlot, authResultCard, macActions); }
+
+    /** The value to check comes after the message, which both pages share, but belongs to one of them. */
+    private static void showWith(TitledPane page, VBox part) {
+        part.visibleProperty().bind(page.visibleProperty());
+        part.managedProperty().bind(part.visibleProperty());
+        UiStateSnapshot.keepInScreen(part, (javafx.scene.Parent) page.getContent());
+    }
+
+    private void useResultAsInput() {
+        String shown = authOutputArea.getText();
+        if (shown == null || shown.isEmpty()) return;
+        String format = outputFormatCombo == null ? null : outputFormatCombo.getValue();
+        authInputArea.setText(shown);
+        if (format != null && mainController != null) mainController.setInputFormat(format);
     }
 
     TextArea getInputArea() { return authInputArea; }

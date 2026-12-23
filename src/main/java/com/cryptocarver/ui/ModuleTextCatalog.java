@@ -79,6 +79,12 @@ public final class ModuleTextCatalog {
         map.put("File Cipher (Streaming)", "module.cipher.fileStreaming");
         map.put("OpenPGP (GPG compatible)", "module.cipher.openPgp");
         map.put("Asymmetric Cipher (RSA)", "module.cipher.asymmetric");
+        map.putAll(resultCard());
+        return map;
+    }
+
+    private static Map<String, String> resultCard() {
+        Map<String, String> map = new LinkedHashMap<>();
         map.put("Input data", "module.common.inputData");
         map.put("Output result", "module.common.outputResult");
         map.put("Copy", "resultPanel.action.copy");
@@ -120,6 +126,9 @@ public final class ModuleTextCatalog {
         map.put("Verify an existing MAC", "module.auth.verifyMac");
         map.put("Verify", "module.auth.verify");
         map.put("3. Result", "module.auth.result");
+        map.put("Templates", "module.cipher.templatesCompact");
+        map.put("Key Source", "module.cipher.keySource");
+        map.putAll(resultCard());
         return map;
     }
 
@@ -449,6 +458,7 @@ public final class ModuleTextCatalog {
 
     public static Map<String, String> generic() {
         Map<String, String> map = common();
+        map.putAll(resultCard());
         map.put("🛠 Key & Certificate Format Workbench", "module.generic.workbench");
         map.put("🔐 Hashing", "module.generic.hashing");
         map.put("Calculate Hash", "module.generic.calculateHash");

@@ -93,7 +93,8 @@ class KeyboardAndPresentationUITest {
             message.requestFocus();
             press(message, KeyCode.ENTER, false, false);
             assertEquals("hola", message.getText(), "The keys are not typed in the field");
-            assertTrue(root.lookup("#resultSummaryBar").isVisible());
+            assertEquals(64, this.<TextInputControl>node("hashOutputArea").getText().length());
+            assertTrue(status().contains("Hash calculado"), status());
         });
         // Symmetric encryption keeps its buttons in a bar of their own, out of the page.
         open("Symmetric Ciphers");
@@ -186,7 +187,7 @@ class KeyboardAndPresentationUITest {
             assertTrue(keys().getText().endsWith("Ejecutar"), keys().getText());
             // The panels can be asked for while presenting.
             press(root, KeyCode.B, false, false);
-            assertTrue(root.lookup("#navigationRail").getParent().isVisible());
+            assertTrue(root.lookup("#sidebar").isVisible());
             assertTrue(root.lookup("#sidePanel").isVisible());
             press(root, KeyCode.P, true, false);
         });
@@ -196,7 +197,7 @@ class KeyboardAndPresentationUITest {
             assertEquals(root.getScene().getWidth(), main.getWidth(), 1);
             assertEquals(List.of(), main.getTransforms());
             assertTrue(root.lookup("#sidePanel").isVisible());
-            assertTrue(root.lookup("#navigationRail").getParent().isVisible());
+            assertTrue(root.lookup("#sidebar").isVisible());
             assertEquals(root.getUserData(), root.lookup("#inspectorPanel").isVisible());
             assertEquals(null, root.lookup(".presentation-keys"));
             assertEquals(inspectorDivider, AppSettings.getInstance().getWorkspaceInspectorDividerPosition(), "Its width too");

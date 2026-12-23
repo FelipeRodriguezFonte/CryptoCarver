@@ -36,6 +36,8 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Every module shows one operation at a time and none of them is left out of reach. */
@@ -178,7 +180,7 @@ class ModulePagesUITest {
             fx(() -> {
                 if (category.equals("Cipher")) {
                     boolean shared = Set.of("op_sym_ciphers", "op_asym_ciphers").contains(operation.getId());
-                    assertEquals(shared, root.lookup("#cipherWorkbench").isVisible(), operation.getId());
+                    assertEquals(shared, root.lookup("#cipherInputCard").isVisible(), operation.getId());
                 } else {
                     boolean usesKcv = Set.of("op_keys_lab", "op_keys_gen", "op_keys_val").contains(operation.getId());
                     Node row = root.lookup("#kcvLengthRow");
@@ -189,18 +191,39 @@ class ModulePagesUITest {
     }
 
     @Test
-    void paymentResultActionsStayWithTheirResult() throws Exception {
-        open("CVV Operations");
-        fx(() -> {
-            assertFalse(root.lookup("#paymentsResultPanel").isVisible(), "nothing to act on yet");
-            ((TextArea) root.lookup("#cvvResultArea")).setText("CVV: 123");
-            assertTrue(root.lookup("#paymentsResultPanel").isVisible());
-        });
-        open("PIN Generation");
-        fx(() -> assertFalse(root.lookup("#paymentsResultPanel").isVisible()));
-        open("CVV Operations");
-        fx(() -> assertTrue(root.lookup("#paymentsResultPanel").isVisible()));
+    void everyPageWithAResultHasItsOwnCardWithTheSameActions() throws Exception {
+        for (String operation : List.of("CVV Operations", "Clear PIN Blocks", "DUKPT", "EMV Operations", "JWT (Signed)",
+                "COSE_Sign1", "Key Generation", "TR-31 Key Blocks", "RSA Key Exchange")) {
+            open(operation);
+            fx(() -> {
+                ResultCard card = ResultCard.findShown(root.lookup("#contentContainer"));
+                assertNotNull(card, operation);
+                List<String> actions = card.actionRow().getChildren().stream().map(Node::getId).toList();
+                assertEquals(List.of("copyResultAction", "resultUseInButton", "resultExplainButton", "shelfResultAction",
+                        "expandResultAction", "saveStepResultAction"), actions.subList(0, 6), operation);
+                TextArea output = card.getOutput();
+                assertFalse(output.isEditable(), operation);
+                assertTrue(output.isVisible() && output.isManaged(), operation);
+            });
+        }
     }
+
+    @Test
+    void theCardOnScreenFollowsTheTabsInsideAPage() throws Exception {
+        open("TR-31 Key Blocks");
+        fx(() -> {
+            assertEquals("tr31ExportResultArea", shownCard().getOutput().getId());
+            Node node = root.lookup("#tr31KbpkImportField");
+            while (!(node instanceof javafx.scene.control.TabPane)) node = node.getParent();
+            ((javafx.scene.control.TabPane) node).getSelectionModel().select(1);
+        });
+        fx(() -> {
+            assertEquals("tr31ImportResultArea", shownCard().getOutput().getId());
+            assertSame(shownCard().actionRow(), root.lookup("#resultUseInButton").getParent(), "the shared actions follow the card");
+        });
+    }
+
+    private ResultCard shownCard() { return ResultCard.findShown(root.lookup("#contentContainer")); }
 
     private List<String> tabs() {
         List<String> names = new ArrayList<>();

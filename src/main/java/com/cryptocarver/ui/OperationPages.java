@@ -2,8 +2,11 @@ package com.cryptocarver.ui;
 
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
+import javafx.event.Event;
+import javafx.event.EventType;
 import javafx.scene.Node;
 import javafx.scene.control.Accordion;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.TitledPane;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
@@ -21,6 +24,8 @@ import java.util.Map;
  * configurations and translations still find every pane in it.
  */
 final class OperationPages {
+    /** Another page, or another tab of it, is on screen. */
+    static final EventType<Event> SHOWN = new EventType<>(Event.ANY, "CC_PAGE_SHOWN");
     static final String STYLE_CLASS = "operation-pages";
     static final String TABS_STYLE_CLASS = "operation-tabs";
 
@@ -39,6 +44,10 @@ final class OperationPages {
         for (TitledPane page : module.getPanes()) {
             page.setAnimated(false);
             page.setFocusTraversable(false);
+            MainAction.visit(page.getContent(), node -> {
+                if (node instanceof TabPane tabs) tabs.getSelectionModel().selectedItemProperty()
+                        .addListener(tab -> module.fireEvent(new Event(SHOWN)));
+            });
         }
         module.expandedPaneProperty().addListener((observable, previous, open) -> {
             show(module, open == null ? previous : open);
@@ -112,5 +121,6 @@ final class OperationPages {
 
     private static void show(Accordion module, TitledPane open) {
         for (TitledPane page : module.getPanes()) page.setVisible(page == open);
+        module.fireEvent(new Event(SHOWN));
     }
 }

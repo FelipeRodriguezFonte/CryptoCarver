@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.service.I18nService;
 import com.cryptocarver.service.ResultExplainer.Explanation;
 import com.cryptocarver.service.ResultExplainer.Row;
@@ -49,6 +50,9 @@ final class ExplanationPanel {
         int number = 0;
         for (Step step : shown.steps()) steps.getChildren().add(step(++number, step));
     }
+
+    /** After choosing whether bytes are drawn in groups. */
+    void redraw() { if (explanation != null) show(explanation); }
 
     /** Leaves nothing behind: the steps may show a key. */
     void clear() {
@@ -103,18 +107,24 @@ final class ExplanationPanel {
     }
 
     private Node value(String content) {
-        Label value = new Label(content);
+        Label value = new Label(AppSettings.getInstance().isGroupResultBytes() ? content : withoutGrouping(content));
         value.getStyleClass().addAll("explanation-value", "explanation-copyable");
         value.setWrapText(true);
         value.setMinHeight(Region.USE_PREF_SIZE);
         value.setTooltip(new javafx.scene.control.Tooltip(text("explain.copy")));
         value.setOnMouseClicked(event -> {
             ClipboardContent copied = new ClipboardContent();
-            copied.putString(content);
+            copied.putString(withoutGrouping(content));
             Clipboard.getSystemClipboard().setContent(copied);
             status.accept(text("explain.copied"));
         });
         return value;
+    }
+
+    /** Bytes are explained in groups; without them they are ready to be used. */
+    static String withoutGrouping(String content) {
+        String joined = content.replaceAll("\\s+", "");
+        return joined.matches("[0-9A-Fa-f]+") ? joined : content;
     }
 
     private static String text(String key) {

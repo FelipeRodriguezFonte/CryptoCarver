@@ -33,7 +33,13 @@ class ProcessDesignerWorkspaceLayoutUITest {
                 SplitPane split = (SplitPane) root.lookup("#workspaceSplitPane");
                 assertEquals(1400.0, split.getWidth(), 1.0, "the workspace never grows past the window");
                 assertTrue(((Region) split.getItems().get(0)).getWidth() > 250, "the section tree keeps its column");
-                assertTrue(((Region) split.getItems().get(2)).getWidth() > 250, "the inspector keeps its column");
+                Region inspector = (Region) split.getItems().get(2);
+                assertFalse(inspector.isVisible(), "the inspector waits to be asked for");
+                ((javafx.scene.control.Button) root.lookup("#inspectorPanel").lookup("#inspectorToggleButton")).fire();
+                ClippedTextAuditTool.settle();
+                root.applyCss();
+                root.layout();
+                assertTrue(inspector.isVisible() && inspector.getWidth() > 250, "the inspector gets its column: " + inspector.getWidth());
             });
             return null;
         });

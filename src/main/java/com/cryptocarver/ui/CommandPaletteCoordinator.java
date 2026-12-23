@@ -49,6 +49,7 @@ public final class CommandPaletteCoordinator {
             });
         }
         if (overlay != null) {
+            MainAction.visit(overlay, IconRegistry::showNamed);
             // A click on the dimmed backdrop (not on the card) closes the palette.
             overlay.setOnMouseClicked(event -> {
                 if (event.getTarget() == overlay) {

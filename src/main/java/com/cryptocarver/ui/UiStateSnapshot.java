@@ -301,6 +301,17 @@ public final class UiStateSnapshot {
         return false;
     }
 
+    private static final Object SCREEN = new Object();
+
+    /** For a control shown out of the screen it belongs to: saving that screen still counts it, and no other does. */
+    static void keepInScreen(Node shown, Parent screen) { shown.getProperties().put(SCREEN, screen); }
+
+    static void followsItsParent(Node shown) { shown.getProperties().remove(SCREEN); }
+
+    private static Parent screenParent(Node node) {
+        return node.hasProperties() && node.getProperties().get(SCREEN) instanceof Parent screen ? screen : node.getParent();
+    }
+
     private static Node findSectionRoot(Parent root, String section) {
         return findSectionRoot(root, acceptedSectionTexts(section));
     }
@@ -374,7 +385,7 @@ public final class UiStateSnapshot {
     }
 
     private static boolean isDescendantOf(Node node, Node ancestor) {
-        for (Node current = node; current != null; current = current.getParent()) {
+        for (Node current = node; current != null; current = screenParent(current)) {
             if (current == ancestor) return true;
         }
         return false;

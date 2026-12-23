@@ -82,8 +82,6 @@ final class Tr31Coordinator {
         if (view.tr31ExportResultArea() != null) view.tr31ExportResultArea().clear();
         if (view.tr31ImportResultArea() != null) {
             view.tr31ImportResultArea().clear();
-            view.tr31ImportResultArea().setManaged(false);
-            view.tr31ImportResultArea().setVisible(false);
         }
     }
 

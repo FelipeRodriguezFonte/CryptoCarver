@@ -29,8 +29,16 @@ class ClippedTextRegressionUITest {
             try {
                 I18nService.getInstance().setPreference(LanguagePreference.ES);
                 for (String route : List.of("Process Designer", "Key & Certificate Format Workbench")) {
-                    ClippedTextAuditTool.withScreen(route, "light", root ->
-                            ClippedTextAuditTool.auditStates(route, root, counts, findings, exclusions));
+                    ClippedTextAuditTool.withScreen(route, "light", root -> {
+                        // The designer hides the panels of the shell; elsewhere the Inspector is audited too.
+                        if (!route.equals("Process Designer")) {
+                            ((javafx.scene.control.Button) root.lookup("#inspectorPanel").lookup("#inspectorToggleButton")).fire();
+                            ClippedTextAuditTool.settle();
+                            root.applyCss();
+                            root.layout();
+                        }
+                        ClippedTextAuditTool.auditStates(route, root, counts, findings, exclusions);
+                    });
                     assertEquals(tree, settings.getWorkspaceTreeDividerPosition(), "Tree divider leaked across screens");
                     assertEquals(inspector, settings.getWorkspaceInspectorDividerPosition(), "Inspector divider leaked across screens");
                     assertEquals(visibility, settings.getSecretVisibilityProfile(), "Visibility preference leaked");

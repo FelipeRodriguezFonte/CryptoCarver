@@ -138,13 +138,13 @@ class ResultFollowUpUITest {
         run("genericContainerController", "handleCalculateHash");
         fx(() -> {
             assertTrue(panel().isVisible());
-            assertTrue(texts().contains("61 62 63 64"), texts().toString());
+            assertTrue(texts().contains("61626364"), texts().toString());
             controller.navigateToModule("Check Digits");
         });
         settle();
         fx(() -> {
             assertFalse(panel().isVisible());
-            assertTrue(texts().stream().noneMatch(text -> text.contains("61 62 63 64")));
+            assertTrue(texts().stream().noneMatch(text -> text.contains("61626364")));
         });
     }
 

@@ -99,8 +99,8 @@ class ProcessDesignerCanvasCharacterizationUITest {
                 StackPane sourceView = nodeView(views, "Canvas source");
                 StackPane targetView = nodeView(views, "Canvas target");
                 assertTrue(labelTexts(sourceView).contains("SOURCE"));
-                assertTrue(sourceView.getStyle().contains("#5a4a20"));
-                assertTrue(targetView.getStyle().contains("#287bb5"));
+                assertTrue(sourceView.getStyleClass().contains("source"));
+                assertTrue(targetView.getStyleClass().contains("active"));
                 transcript.add("selection source=pending marker=SOURCE target=active");
 
                 controller.completeConnectionDragToPort(source, target, "input");
@@ -130,8 +130,8 @@ class ProcessDesignerCanvasCharacterizationUITest {
                 controller.selectConnection(connection);
                 CubicCurve selectedCurve = curves(canvas).get(0);
                 assertEquals(4.0, selectedCurve.getStrokeWidth(), 0.001);
-                assertEquals("0xf6c344ff", selectedCurve.getStroke().toString());
-                transcript.add("selected-connection stroke=0xf6c344ff width=4.0");
+                assertTrue(selectedCurve.getStyleClass().contains("active"));
+                transcript.add("selected-connection style=active width=4.0");
 
                 sourceView = nodeView(canvas.getChildren().stream().filter(StackPane.class::isInstance)
                         .map(StackPane.class::cast).toList(), "Canvas source");
@@ -156,7 +156,7 @@ class ProcessDesignerCanvasCharacterizationUITest {
                 fixture.stage.close();
             }
         });
-        assertTranscript("e8d1bafcbc0a35484c18428979328002eb7658976c380b61f40c2a63118ff014", transcript);
+        assertTranscript("62c3af95619b83963761b409752083ecdd9984c17fc84b7478142ed6385da98b", transcript);
     }
 
     private static ProcessDefinition.Node addNode(ProcessDesignerController controller, String type, String label,
@@ -202,6 +202,9 @@ class ProcessDesignerCanvasCharacterizationUITest {
                     .getResource("/fxml/process_designer.fxml"));
             TitledPane root = loader.load();
             Scene scene = new Scene(root, 1200, 800);
+            for (String sheet : List.of("/css/theme-light.css", "/css/styles.css")) {
+                scene.getStylesheets().add(ProcessDesignerCanvasCharacterizationUITest.class.getResource(sheet).toExternalForm());
+            }
             Stage stage = new Stage();
             stage.setScene(scene);
             stage.show();

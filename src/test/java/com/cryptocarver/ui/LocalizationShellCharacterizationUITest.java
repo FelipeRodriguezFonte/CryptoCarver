@@ -83,8 +83,6 @@ class LocalizationShellCharacterizationUITest {
                     if (name.equals("toolbarSearchButton")) text = text.replaceAll("\\([^)]*\\)$", "(SHORTCUT)");
                     rows.add(name + "=" + text);
                 }
-                SidePanel side = field(shell, "sidePanel");
-                rows.add("sideSearch=" + ((TextField) field(side, "searchField")).getPromptText());
                 rows.add("commandPrompt=" + ((TextField) field(shell, "commandSearchField")).getPromptText());
                 rows.add("statusLanguage=" + ((Label) field(shell, "statusLanguageLabel")).getText());
                 rows.add("resultCopyAccessible=" + ((Button) field(shell, "resultCopyButton")).getAccessibleText());
@@ -109,7 +107,7 @@ class LocalizationShellCharacterizationUITest {
         String transcript = String.join("\n", rows) + "\n";
         Files.writeString(Path.of("target/localization-shell-transcript.txt"), transcript);
         String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(transcript.getBytes(StandardCharsets.UTF_8)));
-        assertEquals("3343f3af5ee4856796ef3b1d91cb6f138965d846a3a481e7545d635c7e8aca46", digest, transcript);
+        assertEquals("7148262a5e91afd8ec059109aaa900d244c41ba97d3f37f5068c3da1b74556c3", digest, transcript);
     }
 
     @Test void fontTraversalPreservesContainerOrderAndNullHandling() throws Exception {
@@ -121,7 +119,7 @@ class LocalizationShellCharacterizationUITest {
             var split = new SplitPane(accordion);
             var method = ModernMainController.class.getDeclaredMethod("updateNodeFonts", Node.class);
             method.setAccessible(true); method.invoke(shell, split); method.invoke(shell, new Object[]{null});
-            assertEquals("-fx-font-family: 'Monospaced'; -fx-font-size: 14px;", area.getStyle());
+            assertEquals("-fx-font-size: 14px;", area.getStyle());
             assertEquals(area.getStyle(), field.getStyle()); assertEquals("original", untouched.getStyle());
         });
     }

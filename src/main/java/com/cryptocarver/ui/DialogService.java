@@ -199,6 +199,7 @@ public final class DialogService {
         URL base = DialogService.class.getResource(BASE_STYLESHEET);
         URL theme = DialogService.class.getResource(themeStylesheet());
         if (base != null) pane.getStylesheets().add(base.toExternalForm());
+        Monospace.install(pane.getStylesheets());
         if (theme != null) pane.getStylesheets().add(theme.toExternalForm());
     }
 

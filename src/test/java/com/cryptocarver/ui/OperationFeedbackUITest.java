@@ -103,14 +103,15 @@ class OperationFeedbackUITest {
     void failedDecryptionLeavesNoTraceOfTheEarlierSuccess() throws Exception {
         runFx(() -> {
             encrypt("GCM", "hola");
-            assertTrue(visible("resultSummaryBar"));
+            ResultCard card = field(cipher, "cipherResultCard");
+            assertTrue(card.hasResult());
             useResultAsInput();
             String ciphertext = input().getText();
             ((TextField) field(cipher, "symmetricKeyField")).setText(WRONG_KEY);
             cipher.handleSymmetricDecrypt();
 
             assertTrue(visible("errorBanner"));
-            assertFalse(visible("resultSummaryBar"), "The success strip must go");
+            assertFalse(card.hasResult(), "What was said of the success must go");
             assertEquals("", output().getText());
             assertTrue(this.<Label>shell("statusLabel").getText().startsWith("×"),
                     this.<Label>shell("statusLabel").getText());

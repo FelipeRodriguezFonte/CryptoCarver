@@ -35,6 +35,9 @@ final class OperationInspectorPresenter {
         present(operation, byteCount(input), byteCount(output), details);
     }
 
+    /** The start page has no operation to describe. */
+    void clear() { present("", "-", "-", List.of()); if (securityTipLabel != null) securityTipLabel.setText(""); }
+
     void presentSavedStep(SessionOperationStep step, List<OperationDetail> details) {
         present(step.getOperation(), step.isInputPresent() ? String.valueOf(step.getInputLength()) : "-",
                 step.isOutputPresent() ? String.valueOf(step.getOutputLength()) : "-", details);
@@ -56,7 +59,8 @@ final class OperationInspectorPresenter {
             if (details == null) {
                 securityTipLabel.setText("");
             } else {
-                securityTipLabel.setText(UiText.localize(securityTip(operationName)));
+                SecurityAdvice advice = SecurityAdvice.of(operationName, details);
+                securityTipLabel.setText(advice == null ? UiText.localize(securityTip(operationName)) : advice.text());
             }
         }
     }

@@ -56,25 +56,29 @@
 .button:pressed { -fx-background-color: -cc-border; }
 
 .primary-button {
-    -fx-background-color: -cc-accent-hover;
-    -fx-text-fill: -cc-bg-surface;
-    -fx-border-color: -cc-accent-hover;
+    -fx-background-color: -cc-accent;
+    -fx-text-fill: -cc-on-accent;
+    -fx-border-color: -cc-accent;
     -fx-font-weight: bold;
 }
 
 .primary-button:hover {
-    -fx-background-color: -cc-info-text;
-    -fx-border-color: -cc-info-text;
+    -fx-background-color: -cc-accent-hover;
+    -fx-border-color: -cc-accent-hover;
 }
 
-.primary-button:pressed { -fx-background-color: -cc-info-text; }
+.primary-button:pressed { -fx-background-color: -cc-accent-hover; }
 
 .quiet-button {
     -fx-background-color: transparent;
     -fx-border-color: transparent;
-    -fx-text-fill: -cc-info-text;
+    -fx-text-fill: -cc-accent;
     -fx-padding: 5 8 5 8;
 }
+
+.quiet-button > .label { -fx-text-fill: -cc-accent; -fx-padding: 0; }
+.quiet-button.on-chrome > .label { -fx-text-fill: -cc-on-chrome; }
+.quiet-button > .arrow-button { -fx-padding: 0 0 0 6; }
 
 .quiet-button:hover {
     -fx-background-color: -cc-alpha-02;
@@ -115,7 +119,6 @@
 .result-panel-output-label { -fx-text-fill: -cc-text-secondary; -fx-font-weight: 600; }
 .result-panel-output {
     -fx-control-inner-background: -cc-bg-sunken;
-    -fx-font-family: monospace;
     -fx-font-size: 13px;
     -fx-border-color: -cc-border;
 }
@@ -133,12 +136,9 @@
 
 .format-flow-bar {
     -fx-background-color: -cc-bg-surface;
-    -fx-background-radius: 8px;
     -fx-border-color: -cc-border;
-    -fx-border-width: 1px;
-    -fx-border-radius: 8px;
-    -fx-padding: 4px 10px;
-    -fx-alignment: center;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 6 20;
     -fx-spacing: 8px;
 }
 
@@ -190,125 +190,96 @@
     -fx-background-color: -cc-bg-sunken;
 }
 
-/* Navigation Rail */
-.navigation-rail {
-    -fx-background-color: -color-bg-sidebar;
-    -fx-padding: 8 2;
-    -fx-spacing: 4;
+/* Sidebar: search, sections and, under the open one, its operations. */
+.workspace-tree-pane {
+    -fx-background-color: -cc-chrome-bg;
+    -fx-border-color: -cc-border;
+    -fx-border-width: 0 1 0 0;
+    -fx-padding: 10 8 8 8;
 }
 
-/* Rail Buttons */
+.workspace-tree-pane > .secondary-button {
+    -fx-alignment: center-left;
+    -fx-padding: 5 10 5 10;
+    -fx-text-fill: -cc-text-secondary;
+    -fx-border-color: -cc-border;
+    -fx-graphic-text-gap: 8;
+}
+
+/* Icons are black unless told otherwise, which the dark theme hides. */
+.cc-icon { -fx-icon-color: -cc-text-secondary; }
+
+.navigation-rail {
+    -fx-background-color: transparent;
+    -fx-spacing: 1;
+}
+
 .rail-button {
     -fx-background-color: transparent;
-    -fx-text-fill: -color-text-subtle; /* -cc-border */
-    -fx-font-size: 12px;
-    -fx-font-weight: 600;
     -fx-background-radius: 5;
-    -fx-cursor: hand;
-    -fx-padding: 4 2 3 2;
-    -fx-alignment: center;
-    -fx-content-display: top;
-    -fx-graphic-text-gap: 3;
     -fx-border-color: transparent;
-    -fx-border-width: 0 0 0 3;
-    -fx-border-insets: 0 0 0 -2;
-}
-
-.rail-button:hover {
-    -fx-background-color: -cc-alpha-01;
-    -fx-text-fill: -cc-on-chrome;
-}
-
-.rail-button:selected {
-    -fx-background-color: -cc-alpha-02;
-    -fx-border-color: -cc-accent;
-    -fx-text-fill: -cc-on-chrome;
-}
-
-.rail-button:focused {
-    -fx-border-color: -cc-focus-ring;
-    -fx-border-width: 1;
-    -fx-border-insets: 0;
-}
-
-/* A rail click focuses the button, so without this the focus ring would replace the
-   accent bar and the active section would lose its indicator while focused. */
-.rail-button:selected:focused {
-    -fx-border-color: -cc-focus-ring -cc-focus-ring -cc-focus-ring -cc-accent;
-    -fx-border-width: 1 1 1 3;
-    -fx-border-insets: 0;
-}
-
-.rail-button .cc-icon {
-    -fx-icon-color: -color-text-subtle;
-}
-
-.rail-button:hover .cc-icon,
-.rail-button:selected .cc-icon {
-    -fx-icon-color: -cc-on-chrome;
-}
-
-/* Group boundary: a centred hairline of its own, not a border on the button.
-   -cc-border (#bdc3c7) at full opacity reads as a bright rule on the dark rail,
-   so the divider is tinted against the sidebar instead. */
-.rail-separator {
-    -fx-background-color: -cc-alpha-02;
-}
-
-/* --- Module Explorer (Side Panel) --- */
-.side-panel {
-    -fx-background-color: -cc-bg-surface; /* Light grey like Mac Finder/File Explorer */
-    -fx-border-color: -color-border;
-    -fx-border-width: 0 1 0 0;
-}
-
-.search-field {
-    -fx-background-color: -cc-bg-surface;
-    -fx-text-fill: -color-text-primary;
-    -fx-prompt-text-fill: -color-text-muted;
-    -fx-background-radius: 5;
-    -fx-border-color: -color-border;
     -fx-border-radius: 5;
-    -fx-padding: 6 10;
-}
-
-.search-field:focused {
-    -fx-border-color: -color-primary;
-}
-
-/* Tree View in Side Panel */
-.navigation-tree {
-    -fx-background-color: transparent;
-    -fx-background-insets: 0;
-    -fx-padding: 5;
-}
-
-.navigation-tree .tree-cell {
-    -fx-background-color: transparent;
-    -fx-text-fill: -color-text-primary;
-    -fx-padding: 4 0 4 0;
+    -fx-border-width: 1;
+    -fx-text-fill: -cc-on-chrome;
     -fx-font-size: 13px;
+    -fx-min-height: 28;
+    -fx-padding: 0 8 0 8;
+    -fx-graphic-text-gap: 10;
+    -fx-cursor: hand;
 }
 
-.navigation-tree .tree-cell:filled:selected {
-    -fx-background-color: -cc-bg-sunken; /* Subtle selection */
-    -fx-text-fill: -color-primary-dark;
+.rail-button:hover { -fx-background-color: -cc-alpha-01; -fx-border-color: transparent; }
+
+/* Weight as well as colour, so that the open section does not depend on telling two greys apart. */
+.rail-button:selected {
+    -fx-background-color: -cc-chrome-hover;
     -fx-font-weight: bold;
 }
 
-.navigation-tree .tree-cell:filled:hover {
-    -fx-background-color: -cc-bg-sunken;
+.rail-button:focused { -fx-border-color: -cc-focus-ring; -fx-border-width: 1; -fx-border-radius: 5; }
+
+.rail-button .cc-icon { -fx-icon-color: -cc-on-chrome-muted; }
+
+.rail-button:hover .cc-icon,
+.rail-button:selected .cc-icon { -fx-icon-color: -cc-accent; }
+
+.rail-separator { -fx-background-color: -cc-border; }
+
+.side-panel { -fx-background-color: transparent; }
+
+.navigation-tree {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-width: 0;
+    -fx-padding: 2 0 4 0;
 }
 
-.side-panel-search-icon {
-    -fx-icon-color: -color-text-muted;
+.navigation-tree:focused { -fx-border-width: 0; }
+
+.navigation-tree .tree-cell {
+    -fx-background-color: transparent;
+    -fx-background-radius: 5;
+    -fx-text-fill: -cc-on-chrome;
+    -fx-padding: 0 6 0 14;
+    -fx-indent: 10;
+    -fx-font-size: 13px;
 }
 
-.side-panel-header {
-    -fx-padding: 8;
-    -fx-border-color: -color-border;
-    -fx-border-width: 0 0 1 0;
-    -fx-border-style: solid;
+.navigation-tree .tree-cell:filled:hover { -fx-background-color: -cc-alpha-01; }
+
+.navigation-tree .tree-cell:filled:selected {
+    -fx-background-color: -cc-accent;
+    -fx-text-fill: -cc-on-accent;
+}
+
+.navigation-tree:focused .tree-cell:filled:selected { -fx-border-color: -cc-focus-ring; -fx-border-radius: 5; }
+
+.navigation-badge {
+    -fx-background-color: -cc-warning-bg;
+    -fx-background-radius: 3;
+    -fx-text-fill: -cc-warning-text;
+    -fx-font-size: 12px;
+    -fx-padding: 0 4 0 4;
 }
 
 /* --- Inspector Panel --- */
@@ -319,12 +290,12 @@
 }
 
 .inspector-header-bar {
-    -fx-background-color: -color-bg-sidebar; /* Dark header like screenshot */
+    -fx-background-color: -cc-chrome-bg;
     -fx-padding: 8 12;
 }
 
 .inspector-section-header {
-    -fx-background-color: -color-bg-sidebar; /* Dark header bars */
+    -fx-background-color: -cc-chrome-bg;
     -fx-padding: 6 12;
 }
 
@@ -409,10 +380,9 @@
 }
 
 #contentTitleLabel {
-    -fx-text-fill: -cc-on-chrome; /* Pure white for max contrast */
-    -fx-font-size: 18px; /* Slightly larger */
+    -fx-text-fill: -cc-on-chrome;
+    -fx-font-size: 18px;
     -fx-font-weight: bold;
-    -fx-effect: dropshadow(gaussian, -cc-alpha-04, 2, 0, 0, 1); /* Subtle shadow for legibility */
 }
 
 #contentSubtitleLabel {
@@ -430,8 +400,8 @@
     -fx-background-color: transparent;
     -fx-text-fill: -cc-on-chrome-muted;
     -fx-font-size: 13px;
-    -fx-font-weight: bold;
     -fx-padding: 2 6;
+    -fx-min-height: 0;
     -fx-cursor: hand;
     -fx-border-radius: 4;
     -fx-border-color: transparent;
@@ -450,7 +420,7 @@
 
 .breadcrumb-current {
     -fx-text-fill: -cc-on-chrome;
-    -fx-font-size: 15px;
+    -fx-font-size: 18px;
     -fx-font-weight: bold;
 }
 
@@ -473,14 +443,6 @@
     -fx-text-fill: -cc-warning;
 }
 
-.main-toolbar {
-    -fx-background-color: -cc-bg-surface;
-    -fx-padding: 8px;
-    -fx-hgap: 12px;
-    -fx-vgap: 8px;
-    -fx-alignment: center-left;
-}
-
 /* Status Bar */
 .status-bar {
     -fx-background-color: -color-bg-sidebar;
@@ -498,9 +460,11 @@
 }
 
 .content-header {
-    -fx-background-color: -color-bg-header;
-    -fx-padding: 12 20;
-    -fx-spacing: 10;
+    -fx-background-color: -cc-chrome-header;
+    -fx-border-color: -cc-border;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 8 16;
+    -fx-spacing: 6;
 }
 
 .content-title-label {
@@ -709,35 +673,36 @@
 
 /* Text Areas */
 .text-area {
-    -fx-background-color: -cc-bg-surface;
-    -fx-border-color: -cc-border;
+    -fx-background-color: -cc-bg-surface-raised;
+    -fx-border-color: -cc-border-strong;
     -fx-border-width: 1;
-    -fx-border-radius: 3;
-    -fx-background-radius: 3;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
 }
 
 .text-area .content {
-    -fx-background-color: -cc-bg-surface;
-    -fx-padding: 5;
+    -fx-background-color: -cc-bg-surface-raised;
+    -fx-background-radius: 5;
+    -fx-padding: 6 8;
 }
 
 /* Text Fields */
 .text-field {
-    -fx-background-color: -cc-bg-surface;
-    -fx-border-color: -cc-border;
+    -fx-background-color: -cc-bg-surface-raised;
+    -fx-border-color: -cc-border-strong;
     -fx-border-width: 1;
-    -fx-border-radius: 3;
-    -fx-background-radius: 3;
-    -fx-padding: 5;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-padding: 5 8;
 }
 
 /* Combo Boxes */
 .combo-box {
-    -fx-background-color: -cc-bg-surface;
-    -fx-border-color: -cc-border;
+    -fx-background-color: -cc-bg-surface-raised;
+    -fx-border-color: -cc-border-strong;
     -fx-border-width: 1;
-    -fx-border-radius: 3;
-    -fx-background-radius: 3;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
 }
 
 .combo-box .list-cell {
@@ -780,7 +745,7 @@
 }
 
 .split-pane .split-pane-divider {
-    -fx-background-color: -cc-border-strong;
+    -fx-background-color: transparent;
     -fx-padding: 0 1 0 1;
 }
 
@@ -835,23 +800,8 @@
     -fx-pref-height: 32;
 }
 
-.cipher-monospace {
-    -fx-font-family: "Menlo", "SF Mono", "Monospaced";
-}
-
 .cipher-action-row {
     -fx-padding: 2 0 0 130;
-}
-
-.cipher-io-card {
-    -fx-padding: 12;
-    -fx-spacing: 10;
-    -fx-background-color: linear-gradient(to bottom, -cc-bg-surface, -cc-bg-sunken);
-    -fx-border-color: -cc-border;
-    -fx-border-width: 1;
-    -fx-background-radius: 8;
-    -fx-border-radius: 8;
-    -fx-effect: dropshadow(gaussian, -cc-alpha-05, 8, 0.12, 0, 2);
 }
 
 .cipher-io-column {
@@ -933,10 +883,6 @@
     -fx-text-fill: -cc-text-secondary;
 }
 
-.monospace-field {
-    -fx-font-family: "Menlo", "SF Mono", "Courier New", monospace;
-}
-
 .keys-module .titled-pane > .title {
     -fx-font-weight: 600;
 }
@@ -965,22 +911,18 @@
 
 /* Font Size Classes - Apply directly to TextArea */
 .text-area.font-small .content {
-    -fx-font-family: 'Courier New', monospace;
     -fx-font-size: 12px;
 }
 
 .text-area.font-medium .content {
-    -fx-font-family: 'Courier New', monospace;
     -fx-font-size: 13px;
 }
 
 .text-area.font-large .content {
-    -fx-font-family: 'Courier New', monospace;
     -fx-font-size: 15px;
 }
 
 .text-area.font-extra-large .content {
-    -fx-font-family: 'Courier New', monospace;
     -fx-font-size: 18px;
 }
 
@@ -992,18 +934,17 @@
 .form-group-box {
     -fx-padding: 14px;
     -fx-spacing: 10px;
-    -fx-background-color: -color-bg-surface;
-    -fx-border-color: -color-border;
+    -fx-background-color: -cc-bg-surface;
+    -fx-border-color: -cc-border;
     -fx-border-width: 1px;
-    -fx-border-radius: 6px;
-    -fx-background-radius: 6px;
-    -fx-effect: dropshadow(gaussian, -cc-alpha-08, 4, 0, 0, 1);
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
 }
 
 .form-group-title {
     -fx-font-weight: bold;
     -fx-font-size: 13px;
-    -fx-text-fill: -color-primary-dark;
+    -fx-text-fill: -cc-text;
     -fx-padding: 0 0 6px 0;
 }
 
@@ -1305,7 +1246,6 @@
 }
 
 .quick-start-title {
-    -fx-font-family: "Segoe UI", sans-serif;
     -fx-font-weight: bold;
     -fx-text-fill: -cc-accent-hover;
     -fx-font-size: 13px;
@@ -1393,7 +1333,7 @@
 .explanation-step-title { -fx-text-fill: -cc-text; -fx-font-size: 15px; -fx-font-weight: bold; }
 .explanation-text { -fx-text-fill: -cc-text-secondary; -fx-font-size: 13px; }
 .explanation-label { -fx-text-fill: -cc-text-secondary; -fx-font-size: 12px; }
-.explanation-value { -fx-text-fill: -cc-text; -fx-font-family: "Monospaced"; -fx-font-size: 12px; }
+.explanation-value { -fx-text-fill: -cc-text; -fx-font-size: 12px; }
 .explanation-copyable { -fx-cursor: hand; }
 
 .explanation-values {
@@ -1626,10 +1566,6 @@
 
 /* UXP-15: migrated FXML inline declarations. */
 
-.ux-inline-00bdf36a65 {
-    -fx-font-family: 'Courier New', monospace;
-}
-
 .ux-inline-03666b7226 {
     -fx-background-color: -cc-palette-53; -fx-padding: 16; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, -cc-inline-alpha-black-60, 20, 0, 0, 10);
 }
@@ -1696,10 +1632,6 @@
 
 .ux-inline-1f94a8378e {
     -fx-background-color: transparent; -fx-text-fill: -cc-palette-40; -fx-font-size: 13px; -fx-border-width: 0;
-}
-
-.ux-inline-24c41c84cd {
-    -fx-font-family: monospace;
 }
 
 .ux-inline-25e6beb3a5 {
@@ -1795,23 +1727,15 @@
 }
 
 .ux-inline-74263851ef {
-    -fx-font-family: 'Monospaced'; -fx-font-size: 12px;
+    -fx-font-size: 12px;
 }
 
 .ux-inline-744623818d {
-    -fx-font-family: monospace; -fx-font-size: 12px;
-}
-
-.ux-inline-74b94b8ef1 {
-    -fx-background: -cc-inline-202a33;
+    -fx-font-size: 12px;
 }
 
 .ux-inline-74c2908b8c {
-    -fx-font-family: 'Monospaced'; -fx-font-size: 12px;
-}
-
-.ux-inline-7f1f518806 {
-    -fx-font-size: 12px; -fx-text-fill: -cc-inline-aaa; -fx-min-width: 40;
+    -fx-font-size: 12px;
 }
 
 .ux-inline-8a935d4e82 {
@@ -1824,10 +1748,6 @@
 
 .ux-inline-8d20c1fddd {
     -fx-padding: 20;
-}
-
-.ux-inline-8e6d20ca1b {
-    -fx-font-family: 'Monospaced';
 }
 
 .ux-inline-8eb1b6eca4 {
@@ -1854,20 +1774,12 @@
     -fx-text-fill: -cc-warning; -fx-font-weight: bold;
 }
 
-.ux-inline-a15413a06d {
-    -fx-padding: 6; -fx-background-color: -cc-inline-1a222d;
-}
-
 .ux-inline-aaca1a5100 {
     -fx-text-fill: -cc-inline-607d8b; -fx-font-size: 12px;
 }
 
 .ux-inline-ab4da656fa {
     -fx-font-size: 12px;
-}
-
-.ux-inline-ad770fad50 {
-    -fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: -cc-inline-ccc;
 }
 
 .ux-inline-ad77a4257f {
@@ -1963,7 +1875,7 @@
 }
 
 .ux-inline-e258d05449 {
-    -fx-font-family: 'Courier New', monospace; -fx-font-size: 12px;
+    -fx-font-size: 12px;
 }
 
 .ux-inline-e3394729d2 {
@@ -1975,11 +1887,7 @@
 }
 
 .ux-inline-ea21460dc9 {
-    -fx-font-family: 'Courier New', monospace; -fx-font-size: 12px;
-}
-
-.ux-inline-ec0ebd6c4b {
-    -fx-background-color: -cc-inline-202a33; -fx-background-insets: 0;
+    -fx-font-size: 12px;
 }
 
 .ux-inline-f875af32c4 {
@@ -1987,7 +1895,7 @@
 }
 
 .ux-inline-f94e00865e {
-    -fx-font-family: monospace; -fx-font-size: 12px;
+    -fx-font-size: 12px;
 }
 
 .ux-inline-fb7f3b0802 {
@@ -2000,13 +1908,10 @@
 
 /* Symmetric workbench: persistent actions outside the application's scroll area. */
 .symmetric-fixed-actions {
-    -fx-padding: 12 20;
-    -fx-hgap: 10;
-    -fx-vgap: 6;
-    -fx-alignment: center-right;
+    -fx-padding: 8 20;
     -fx-background-color: -cc-bg-surface;
     -fx-border-color: -cc-border;
-    -fx-border-width: 1 0 0 0;
+    -fx-border-width: 0 0 1 0;
 }
 .symmetric-config .form-group-box { -fx-padding: 10; -fx-spacing: 8; }
 .symmetric-config .form-group-title { -fx-padding: 0 0 4 0; }
@@ -2085,6 +1990,10 @@
 .navigation-tree .tree-cell > .tree-disclosure-node > .arrow {
     -fx-background-color: -cc-navigation-text-background;
 }
+.navigation-tree .tree-cell:filled:selected > .tree-disclosure-node > .arrow,
+.navigation-tree:focused .tree-cell:filled:selected > .tree-disclosure-node > .arrow {
+    -fx-background-color: -cc-on-accent;
+}
 
 /* Match JavaFX's built-in pane, table and form backgrounds to the ICSF theme. */
 .icsf-pane {
@@ -2112,16 +2021,19 @@
 }
 
 /* Modules shown as pages: one operation at a time, named by the breadcrumb instead of a header. */
+.titled-pane.page-pane,
 .operation-pages > .titled-pane {
     -fx-padding: 0;
     -fx-border-width: 0;
     -fx-background-color: transparent;
 }
 
+.titled-pane.page-pane:focused,
 .operation-pages > .titled-pane:focused {
     -fx-border-width: 0;
 }
 
+.titled-pane.page-pane > .title,
 .operation-pages > .titled-pane > .title {
     -fx-min-height: 0;
     -fx-pref-height: 0;
@@ -2130,6 +2042,7 @@
     -fx-opacity: 0;
 }
 
+.titled-pane.page-pane > .content,
 .operation-pages > .titled-pane > .content {
     -fx-border-width: 0;
     -fx-background-color: -cc-bg-surface;
@@ -2242,4 +2155,97 @@
     -fx-background-radius: 4;
     -fx-border-color: -cc-border;
     -fx-border-radius: 4;
+}
+
+/* Pages in two columns: each one is a card of its own, on the background of the window. */
+.operation-pages > .titled-pane.page-columns > .content { -fx-background-color: transparent; }
+/* The default style sheet gives a margin of its own to a box inside a titled pane. */
+.operation-pages > .titled-pane.page-columns > .content > VBox { -fx-padding: 0; }
+
+/* What an operation returns. */
+.result-card {
+    -fx-background-color: -cc-bg-surface;
+    -fx-background-radius: 8;
+    -fx-border-color: -cc-border;
+    -fx-border-radius: 8;
+    -fx-padding: 14;
+    -fx-spacing: 10;
+}
+
+.result-card .form-group-title { -fx-padding: 0; }
+.result-actions > .quiet-button { -fx-padding: 5 6; }
+
+.text-area.result-value { -fx-text-fill: -cc-role-output; }
+
+/* A result that is a whole report, not one value. */
+.cipher-io-area.result-report { -fx-pref-height: 320; }
+
+.result-verdict { -fx-font-size: 15px; -fx-font-weight: bold; }
+.result-verdict.passed { -fx-text-fill: -cc-success-text; }
+.result-verdict.failed { -fx-text-fill: -cc-danger-text; }
+
+.result-part { -fx-text-fill: -cc-role-output; -fx-font-size: 13px; }
+
+.result-advice {
+    -fx-background-color: -cc-warning-bg;
+    -fx-background-radius: 5;
+    -fx-text-fill: -cc-warning-text;
+    -fx-font-size: 12px;
+    -fx-padding: 8 10;
+}
+
+/* The colour a value has in its field is the one it has wherever else it is shown. */
+.text-field.role-key { -fx-text-fill: -cc-role-key; }
+.text-field.role-iv { -fx-text-fill: -cc-role-iv; }
+
+/* Thin scroll bars without arrows. */
+.scroll-bar { -fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; }
+.scroll-bar > .track, .scroll-bar > .track-background { -fx-background-color: transparent; -fx-background-insets: 0; }
+.scroll-bar > .thumb { -fx-background-color: -cc-border-strong; -fx-background-insets: 2; -fx-background-radius: 5; }
+.scroll-bar > .thumb:hover { -fx-background-color: -cc-text-secondary; }
+.scroll-bar > .increment-button, .scroll-bar > .decrement-button { -fx-background-color: transparent; -fx-padding: 0; }
+.scroll-bar:vertical > .increment-button > .increment-arrow, .scroll-bar:vertical > .decrement-button > .decrement-arrow { -fx-shape: ""; -fx-padding: 0 5; }
+.scroll-bar:horizontal > .increment-button > .increment-arrow, .scroll-bar:horizontal > .decrement-button > .decrement-arrow { -fx-shape: ""; -fx-padding: 5 0; }
+
+/* ---- Process Designer ---- */
+.process-palette {
+    -fx-padding: 10;
+    -fx-background-color: -cc-bg-sunken;
+    -fx-background-radius: 6;
+}
+.process-palette-category {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cc-text-secondary;
+    -fx-padding: 6 0 2 0;
+}
+.process-palette-name { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -cc-text; }
+.process-palette-item {
+    -fx-background-color: -cc-bg-surface;
+    -fx-background-radius: 4;
+    -fx-cursor: hand;
+}
+.process-palette-item:hover { -fx-background-color: -cc-selection; }
+.process-canvas { -fx-background: -cc-bg-sunken; -fx-border-color: -cc-border; }
+.process-canvas-area { -fx-background-color: -cc-bg-sunken; -fx-background-insets: 0; }
+.process-block {
+    -fx-background-color: -cc-bg-surface-raised;
+    -fx-background-radius: 6;
+    -fx-border-color: -cc-border-strong;
+    -fx-border-radius: 6;
+}
+.process-block.active { -fx-border-color: -cc-accent; -fx-border-width: 2; }
+.process-block.source { -fx-background-color: -cc-warning-bg; -fx-border-color: -cc-warning; -fx-border-width: 2; }
+.process-block-name { -fx-font-size: 12px; -fx-text-fill: -cc-text; -fx-padding: 0 12 0 12; }
+.process-port { -fx-fill: -cc-accent; -fx-cursor: crosshair; }
+.process-port-name { -fx-font-size: 12px; -fx-text-fill: -cc-text-secondary; }
+.process-connection { -fx-stroke: -cc-accent; }
+.process-connection.active { -fx-stroke: -cc-warning; }
+.process-marker {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cc-warning-text;
+    -fx-background-color: -cc-warning-bg;
+    -fx-background-radius: 3;
+    -fx-padding: 0 4 0 4;
 }

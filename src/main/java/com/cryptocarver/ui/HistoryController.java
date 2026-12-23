@@ -92,7 +92,7 @@ public class HistoryController {
 
         // Table columns
         timeCol.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getTimestamp()));
-        opCol.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getDisplayName()));
+        opCol.setCellValueFactory(data -> new SimpleStringProperty(shownName(data.getValue())));
 
         actionCol.setCellFactory(col -> new TableCell<>() {
             private final Button btn = new Button(t("module.history.reopen"));
@@ -297,6 +297,11 @@ public class HistoryController {
         }
     }
 
+    private static String shownName(HistoryCommand item) {
+        String name = com.cryptocarver.model.OperationTexts.record(item.getOperation());
+        return item.getLabel() == null ? name : name + " — " + item.getLabel();
+    }
+
     /**
      * Search metadata only. Detail values are intentionally excluded so that
      * filtering cannot become an accidental side channel for masked secrets.
@@ -306,7 +311,7 @@ public class HistoryController {
             return true;
         }
         String needle = query.trim().toLowerCase(java.util.Locale.ROOT);
-        if (containsIgnoreCase(item.getOperation(), needle) || containsIgnoreCase(item.getLabel(), needle)
+        if (containsIgnoreCase(item.getOperation(), needle) || containsIgnoreCase(shownName(item), needle)
                 || containsIgnoreCase(item.getTimestamp(), needle)) {
             return true;
         }
@@ -535,7 +540,7 @@ public class HistoryController {
             navigator.refreshHistoryNavigation();
             navigator.updateStatus(item.getLabel() == null
                     ? t("module.history.labelCleared", item.getOperation())
-                    : t("module.history.labelSet", item.getDisplayName()));
+                    : t("module.history.labelSet", shownName(item)));
         }
     }
 

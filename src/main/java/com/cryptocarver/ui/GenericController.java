@@ -66,7 +66,8 @@ public class GenericController {
     }
     @FXML private TextArea hashInputArea;
     @FXML private TextArea hashOutputArea;
-    @FXML private ResultPanel genericResultPanel;
+    @FXML private ResultCard hashResultCard;
+    @FXML private javafx.scene.layout.HBox hashInputFormatSlot;
 
     @FXML private ComboBox<String> batchInputFormatCombo;
     @FXML private ComboBox<String> batchOperationCombo;
@@ -89,6 +90,7 @@ public class GenericController {
     @FXML private TextArea batchResultArea;
 
     @FXML private CheckBox ebcdicConversionCheck;
+    @FXML private ResultCard manualResultCard;
     @FXML private ComboBox<String> ebcdicDirectionCombo;
     @FXML private ComboBox<String> ebcdicCodePageCombo;
     @FXML private ComboBox<String> endianWordSizeCombo;
@@ -523,7 +525,7 @@ public class GenericController {
     private HashingCoordinator hashing() {
         if (hashing == null) {
             hashing = new HashingCoordinator(new HashingCoordinator.View(hashTemplateCombo, hashAlgorithmCombo,
-                    hashOutputLengthLabel, hashOutputLengthField, hashInputInfoLabel, hashInputArea, hashOutputArea), () -> statusReporter, () -> inputFormatCombo,
+                    hashOutputLengthLabel, hashOutputLengthField, hashInputInfoLabel, hashInputArea, hashOutputArea, hashResultCard), () -> statusReporter, () -> inputFormatCombo,
                     () -> outputFormatCombo, this::setSharedInputFormat, this::setSharedOutputFormat);
         }
         return hashing;
@@ -534,7 +536,7 @@ public class GenericController {
             manualConversion = new ManualConversionCoordinator(new ManualConversionCoordinator.View(manualTemplateCombo,
                     manualInputArea, manualOutputArea, manualInputFormatCombo, manualOutputFormatCombo,
                     ebcdicConversionCheck, ebcdicDirectionCombo, ebcdicCodePageCombo, endianWordSizeCombo,
-                    compressionFormatCombo, bitShiftBitsField, manualInputInfoLabel), () -> statusReporter, () -> inputFormatCombo,
+                    compressionFormatCombo, bitShiftBitsField, manualInputInfoLabel, manualResultCard), () -> statusReporter, () -> inputFormatCombo,
                     () -> outputFormatCombo, this::setSharedInputFormat, this::setSharedOutputFormat);
         }
         return manualConversion;
@@ -655,12 +657,6 @@ public class GenericController {
                         .filter(pane -> pane.getText() != null && pane.getText().contains("Process Designer"))
                         .toArray(javafx.scene.Node[]::new);
         moduleI18n = ModuleI18n.bind(genericContainer, ModuleTextCatalog.generic(), excluded);
-        if (genericResultPanel != null) {
-            genericResultPanel.connectTo(() -> statusReporter);
-            // Each operation is a page of its own, and this panel is on the one of the hash.
-            bindResult(genericResultPanel, hashOutputArea, "Generic operation",
-                    hashInputArea == null ? null : hashInputArea::setText);
-        }
         batchRunner().configure();
         if (manualInputFormatCombo != null) {
             manualInputFormatCombo.getItems().setAll(com.cryptocarver.model.OperationFormatRegistry.getInstance()
@@ -690,19 +686,29 @@ public class GenericController {
         OperationPages.install(genericContainer, hashingPane);
     }
 
-    /**
-     * Routes one operation's result area into the shared result surface.
-     *
-     * <p>{@code chainTarget} is where "use as input" should put the value while this operation's
-     * result is the one shown; a null one hides the action rather than leaving it inert.
-     */
-    private static void bindResult(ResultPanel panel, TextArea area, String operation,
-                                   java.util.function.Consumer<String> chainTarget) {
-        if (panel == null || area == null) return;
-        area.textProperty().addListener((obs, oldValue, value) -> {
-            panel.showText(operation, value);
-            panel.setChainHandler(chainTarget);
-        });
+    PageSurface manualSurface() { return new PageSurface(null, manualResultCard, null); }
+
+    PageSurface hashSurface() { return new PageSurface(hashInputFormatSlot, hashResultCard, null); }
+
+    @FXML
+    private void handleCopyHashResult() { if (statusReporter != null) statusReporter.copyCurrentResult(); }
+
+    @FXML
+    private void handleShelfHashResult() { if (statusReporter != null) statusReporter.addCurrentResultToShelf(); }
+
+    @FXML
+    private void handleExpandHashResult() { if (statusReporter != null) statusReporter.expandCurrentResult(); }
+
+    @FXML
+    private void handleSaveHashResult() { if (statusReporter != null) statusReporter.saveCurrentResultAsSessionStep(); }
+
+    @FXML
+    private void handleUseHashResultAsInput() {
+        String shown = hashOutputArea.getText();
+        if (shown == null || shown.isEmpty()) return;
+        String format = outputFormatCombo == null ? null : outputFormatCombo.getValue();
+        hashInputArea.setText(shown);
+        if (format != null) setSharedInputFormat(format);
     }
 
     @FXML

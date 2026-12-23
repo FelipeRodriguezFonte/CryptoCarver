@@ -38,23 +38,20 @@ public class CipherController implements AutoCloseable {
 
     @FXML private VBox cipherRoot;
     private ModuleI18n.Binding moduleI18n;
-    @FXML private javafx.scene.layout.GridPane cipherWorkbench;
+    @FXML private ResponsiveColumns cipherWorkbench;
     @FXML private javafx.scene.control.TitledPane asymmetricCipherPane;
     @FXML private VBox symmetricConfig;
-    @FXML private VBox cipherIoCard;
-    @FXML private javafx.scene.layout.GridPane cipherIoGrid;
+    @FXML private ResultCard cipherResultCard;
+    @FXML private javafx.scene.layout.HBox cipherInputFormatSlot;
     @FXML private javafx.scene.control.Accordion cipherAccordion;
-    @FXML private javafx.scene.layout.FlowPane symmetricActions;
+    @FXML private javafx.scene.layout.HBox symmetricActions;
+    @FXML private javafx.scene.layout.HBox asymmetricActions;
+    @FXML private VBox cipherInputCard;
     private final javafx.beans.property.BooleanProperty symmetricWorkspace =
             new javafx.beans.property.SimpleBooleanProperty(true);
 
     public javafx.beans.property.ReadOnlyBooleanProperty symmetricWorkspaceProperty() {
         return symmetricWorkspace;
-    }
-
-    public javafx.scene.layout.FlowPane detachSymmetricActions() {
-        cipherRoot.getChildren().remove(symmetricActions);
-        return symmetricActions;
     }
 
     public void showSymmetricWorkspace(boolean active) {
@@ -63,36 +60,17 @@ public class CipherController implements AutoCloseable {
         symmetricConfig.setManaged(active);
         cipherAccordion.setVisible(!active);
         cipherAccordion.setManaged(!active);
-        javafx.scene.layout.ColumnConstraints inputColumn = new javafx.scene.layout.ColumnConstraints();
-        inputColumn.setPercentWidth(active ? 100 : 50);
-        cipherIoGrid.getColumnConstraints().setAll(inputColumn);
-        if (!active) {
-            javafx.scene.layout.ColumnConstraints outputColumn = new javafx.scene.layout.ColumnConstraints();
-            outputColumn.setPercentWidth(50);
-            cipherIoGrid.getColumnConstraints().add(outputColumn);
-        }
-        javafx.scene.layout.GridPane.setConstraints(cipherIoGrid.getChildren().get(1), active ? 0 : 1, active ? 1 : 0);
-        layoutCipherWorkbench();
     }
 
-    private void layoutCipherWorkbench() {
-        boolean wide = symmetricWorkspace.get() && cipherWorkbench.getWidth() >= 740;
-        javafx.scene.layout.ColumnConstraints first = new javafx.scene.layout.ColumnConstraints();
-        first.setPercentWidth(wide ? 48 : 100);
-        first.setMinWidth(0);
-        cipherWorkbench.getColumnConstraints().setAll(first);
-        if (wide) {
-            javafx.scene.layout.ColumnConstraints second = new javafx.scene.layout.ColumnConstraints();
-            second.setPercentWidth(52);
-            second.setMinWidth(0);
-            cipherWorkbench.getColumnConstraints().add(second);
-        }
-        javafx.scene.layout.GridPane.setConstraints(symmetricConfig, 0, 0);
-        javafx.scene.layout.GridPane.setConstraints(cipherIoCard, wide ? 1 : 0,
-                wide || !symmetricWorkspace.get() ? 0 : 1);
-        javafx.scene.layout.GridPane.setValignment(cipherIoCard, javafx.geometry.VPos.TOP);
+    /** A label and its field leave no gap when the mode does not use them. */
+    private static void collapseWith(VBox group, Label label) {
+        group.managedProperty().bind(label.managedProperty());
+        group.visibleProperty().bind(label.visibleProperty());
     }
 
+    PageSurface symmetricSurface() { return new PageSurface(cipherInputFormatSlot, cipherResultCard, symmetricActions); }
+
+    PageSurface asymmetricSurface() { return new PageSurface(cipherInputFormatSlot, cipherResultCard, asymmetricActions); }
 
     @FXML private TextArea cipherInputArea;
     @FXML private TextArea cipherOutputArea;
@@ -136,6 +114,8 @@ public class CipherController implements AutoCloseable {
     @FXML private Label ivLabel;
     @FXML private HBox ivContainer;
     @FXML private Label gcmTagLabel;
+    @FXML private VBox gcmTagGroup;
+    @FXML private VBox aadGroup;
     @FXML private Label aadLabel;
     @FXML private VBox ecbWarningBox;
     @FXML private Label aeadNoteLabel;
@@ -222,6 +202,8 @@ public class CipherController implements AutoCloseable {
 
     @FXML
     public void initialize() {
+        collapseWith(gcmTagGroup, gcmTagLabel);
+        collapseWith(aadGroup, aadLabel);
         moduleI18n = ModuleI18n.bind(cipherRoot, ModuleTextCatalog.cipher());
         setSymmetricAlgorithmCombo(symmetricAlgorithmCombo);
         setCipherModeCombo(cipherModeCombo);
@@ -245,7 +227,6 @@ public class CipherController implements AutoCloseable {
 
         symmetricActions.visibleProperty().bind(symmetricWorkspace);
         symmetricActions.managedProperty().bind(symmetricActions.visibleProperty());
-        cipherWorkbench.widthProperty().addListener((obs, before, after) -> layoutCipherWorkbench());
         // Hide the whole row, including badges and spacing, when a mode does not use it.
         for (javafx.scene.Node field : java.util.List.of(ivContainer, gcmTagField, aadField)) {
             field.getParent().visibleProperty().bind(field.visibleProperty());
@@ -256,8 +237,10 @@ public class CipherController implements AutoCloseable {
         fields().updateModeAndAlgorithmVisibility();
         OperationPages.install(cipherAccordion);
         // The other pages bring their own input and output.
-        cipherWorkbench.visibleProperty().bind(symmetricWorkspace.or(asymmetricCipherPane.visibleProperty()));
-        cipherWorkbench.managedProperty().bind(cipherWorkbench.visibleProperty());
+        for (javafx.scene.Node part : java.util.List.of(cipherInputCard, cipherResultCard)) {
+            part.visibleProperty().bind(symmetricWorkspace.or(asymmetricCipherPane.visibleProperty()));
+            part.managedProperty().bind(part.visibleProperty());
+        }
         // It talks about the fixed action bar, which only the symmetric page has.
     }
 
@@ -884,7 +867,7 @@ public class CipherController implements AutoCloseable {
         if (symmetric == null) {
             symmetric = new SymmetricCipherCoordinator(new SymmetricCipherCoordinator.View(
                     symmetricAlgorithmCombo, cipherModeCombo, paddingCombo, symKeySourceCombo, symHsmKeyCombo,
-                    symmetricKeyField, ivField, gcmTagField, aadField, cipherInputArea, cipherOutputArea),
+                    symmetricKeyField, ivField, gcmTagField, aadField, cipherInputArea, cipherOutputArea, cipherResultCard),
                     () -> statusReporter, () -> cipherInputFormatCombo, () -> outputFormatCombo);
         }
         return symmetric;

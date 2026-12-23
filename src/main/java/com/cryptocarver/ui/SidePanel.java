@@ -4,12 +4,8 @@ import com.cryptocarver.model.OperationDescriptor;
 import com.cryptocarver.model.OperationRegistry;
 import com.cryptocarver.model.OperationTexts;
 import com.cryptocarver.service.I18nService;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.control.*;
-import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyEvent;
-import javafx.scene.layout.HBox;
+import javafx.scene.control.skin.VirtualFlow;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
@@ -19,15 +15,14 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
-/**
- * Side Panel - Hierarchical navigation with search
- * Matches "Module Explorer" visual target
- */
+/** The operations of the open section, listed under its row in the {@link NavigationRail}. */
 public class SidePanel extends VBox {
 
-    private final TextField searchField;
+    /** The export buttons are on the page of recent operations: two rows for one page would be one too many. */
+    private static final String EXPORT_HISTORY = "op_hist_export";
+    private static final double ROW_HEIGHT = 26;
+    private static final double SMALLEST_HEIGHT = 84;
     private final TreeView<OperationNode> navigationTree;
-    private final Button collapseButton;
     private Consumer<String> onItemSelected;
     private TreeItem<OperationNode> rootItem;
     private NavigationRail.Section currentSection = NavigationRail.Section.KEYS;
@@ -36,6 +31,11 @@ public class SidePanel extends VBox {
      *  an unrelated global favorite. Null for sections with nothing selectable (e.g. Search). */
     private TreeItem<OperationNode> firstPrimaryOperation;
     private boolean synchronizingSelection;
+    /** Groups that every section repeats after its own operations. */
+    private TreeItem<OperationNode> favouritesGroup;
+    private TreeItem<OperationNode> recentsGroup;
+    /** The operation on screen, marked again whenever the tree is rebuilt. */
+    private String openOperation;
 
     private Consumer<com.cryptocarver.model.HistoryCommand> onHistoryItemSelected;
 
@@ -61,116 +61,47 @@ public class SidePanel extends VBox {
     }
 
     public SidePanel() {
-        // Panel styling via CSS.
-        // 280 is the preferred width, not a ceiling, and the floor matches the column in
-        // main-view-modern.fxml: a higher one is clipped on both sides. This panel
-        // sits in the split pane's tree column, and a fixed maximum meant the
-        // column could be wider than the panel would ever draw: the divider is
-        // persisted and defaults to 0.22 of the window, so on any reasonably
-        // wide screen there was a band of dead grey between the list and the
-        // content, and dragging the divider only made it wider. Growing into
-        // the column is what makes the divider mean something.
-        setMinWidth(200);
+        setMinWidth(0);
+        setMinHeight(SMALLEST_HEIGHT);
         setMaxWidth(Double.MAX_VALUE);
-        setPrefWidth(280);
         getStyleClass().add("side-panel");
-
-        // Header with search and collapse button
-        HBox header = new HBox(8);
-        header.setAlignment(Pos.CENTER_LEFT);
-        header.setPadding(new Insets(8));
-        header.getStyleClass().add("side-panel-header");
-
-        javafx.scene.Node searchIcon = IconRegistry.icon("search");
-        searchIcon.getStyleClass().add("side-panel-search-icon");
-
-        searchField = new TextField();
-        searchField.setPromptText(I18nService.getInstance().text("side.search"));
-        searchField.setAccessibleText(I18nService.getInstance().text("side.search"));
-        searchField.getStyleClass().add("search-field");
-        HBox.setHgrow(searchField, Priority.ALWAYS);
-
-        searchField.textProperty().addListener((obs, old, newVal) -> filterTree(newVal));
-        searchField.setOnAction(event -> selectFirstSearchResult());
-
-        collapseButton = new Button("«");
-        collapseButton.setTooltip(new Tooltip(I18nService.getInstance().text("side.collapse")));
-        collapseButton.setAccessibleText(I18nService.getInstance().text("side.collapse"));
-        collapseButton.setFocusTraversable(true);
-        collapseButton.getStyleClass().add("button");
-        collapseButton.setStyle("-fx-background-color: transparent; -fx-text-fill: #7f8c8d; -fx-font-weight: bold;");
-        collapseButton.setOnAction(e -> collapse());
-
-        header.getChildren().addAll(searchIcon, searchField, collapseButton);
 
         // Navigation TreeView
         navigationTree = new TreeView<>();
         navigationTree.setShowRoot(false);
         navigationTree.setAccessibleText(I18nService.getInstance().text("side.navigation"));
         navigationTree.getStyleClass().add("navigation-tree");
-        searchField.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
-            if (event.getCode() == KeyCode.ESCAPE && !searchField.getText().isBlank()) {
-                searchField.clear();
-                navigationTree.requestFocus();
-                event.consume();
-            }
-        });
+        navigationTree.setFixedCellSize(ROW_HEIGHT);
+        navigationTree.setMinHeight(0);
+        navigationTree.expandedItemCountProperty().addListener((observable, before, rows) -> fitToRows());
+        navigationTree.heightProperty().addListener((observable, before, height) -> revealSelected());
 
         // Custom Cell Factory for visual states
         navigationTree.setCellFactory(tv -> new TreeCell<>() {
+            {
+                // A long name is cut with an ellipsis (the tooltip has it whole) instead of scrolling sideways.
+                setPrefWidth(0);
+                setContentDisplay(ContentDisplay.RIGHT);
+            }
+
             @Override
             protected void updateItem(OperationNode item, boolean empty) {
                 super.updateItem(item, empty);
+                setGraphic(null);
+                setTooltip(null);
                 if (empty || item == null) {
                     setText(null);
-                    setGraphic(null);
-                    setTooltip(null);
-                } else {
-                    if (item.descriptor != null) {
-                        HBox content = new HBox(5);
-                        content.setAlignment(Pos.CENTER_LEFT);
-                        Label textLabel = new Label(item.historyCommand != null ? item.label : OperationTexts.title(item.descriptor));
-                        // Group icons provide hierarchy; leaf rows stay quiet and scannable.
-                        if (!newValIsLeaf(item)) {
-                            content.getChildren().add(IconRegistry.operation(item.descriptor.getId(), item.descriptor.getIcon()));
-                        }
-                        content.getChildren().add(textLabel);
-
-                        if (item.descriptor.getStatus() == OperationDescriptor.Status.EXPERIMENTAL) {
-                            Label expBadge = new Label(I18nService.getInstance().text("side.badge.experimental"));
-                            expBadge.setStyle("-fx-background-color: #f39c12; -fx-text-fill: #1e293b; -fx-font-size: 12px; -fx-padding: 1 3; -fx-background-radius: 3;");
-                            content.getChildren().add(expBadge);
-                        } else if (item.descriptor.getStatus() == OperationDescriptor.Status.PLANNED) {
-                            Label planBadge = new Label(I18nService.getInstance().text("side.badge.planned"));
-                            planBadge.setStyle("-fx-background-color: #7f8c8d; -fx-text-fill: white; -fx-font-size: 12px; -fx-padding: 1 3; -fx-background-radius: 3;");
-                            content.getChildren().add(planBadge);
-                            textLabel.setStyle("-fx-text-fill: #7f8c8d;");
-                        }
-
-                        setGraphic(content);
-                        setText(null);
-
-                        // Keep category and aliases discoverable without making the narrow navigation tree wider.
-                        String tooltipText = OperationTexts.summary(item.descriptor)
-                                + "\n" + I18nService.getInstance().text("side.category", OperationTexts.category(item.descriptor));
-                        if (!item.descriptor.getAliases().isEmpty()) {
-                            tooltipText += "\n" + I18nService.getInstance().text("side.aliases", String.join(", ", item.descriptor.getAliases()));
-                        }
-                        if (item.descriptor.getStatus() != OperationDescriptor.Status.STABLE) {
-                            tooltipText += " (" + I18nService.getInstance().text("side.status." + item.descriptor.getStatus().name()) + ")";
-                        }
-                        setTooltip(new Tooltip(tooltipText));
-
-                        if (item.historyCommand != null) {
-                            setTooltip(new Tooltip(item.label + "\n" + item.historyCommand.getTimestamp()));
-                        }
-
-                    } else {
-                        setText(item.label);
-                        setGraphic(null);
-                        setTooltip(null);
-                    }
+                    return;
                 }
+                boolean recent = item.historyCommand != null;
+                setText(item.descriptor == null || recent ? item.label : OperationTexts.title(item.descriptor));
+                if (item.descriptor == null) return;
+                if (recent) {
+                    setTooltip(new Tooltip(item.label + "\n" + item.historyCommand.getTimestamp()));
+                    return;
+                }
+                if (item.descriptor.getStatus() != OperationDescriptor.Status.STABLE) setGraphic(badge(item.descriptor.getStatus()));
+                setTooltip(new Tooltip(describe(item.descriptor)));
             }
         });
 
@@ -204,16 +135,37 @@ public class SidePanel extends VBox {
             }
         });
 
-        getChildren().addAll(header, navigationTree);
+        getChildren().add(navigationTree);
 
         // Initialize with default content (Keys)
         updateContent(NavigationRail.Section.KEYS);
     }
 
-    private boolean newValIsLeaf(OperationNode item) {
-        // OperationNode descriptors represent leaves in the registry.  Group
-        // rows have no descriptor and therefore never enter this branch.
-        return item.descriptor != null;
+    private static Label badge(OperationDescriptor.Status status) {
+        Label badge = new Label(I18nService.getInstance().text(status == OperationDescriptor.Status.PLANNED
+                ? "side.badge.planned" : "side.badge.experimental"));
+        badge.getStyleClass().add("navigation-badge");
+        return badge;
+    }
+
+    /** Category and aliases stay at hand without making the tree wider. */
+    private static String describe(OperationDescriptor operation) {
+        I18nService i18n = I18nService.getInstance();
+        String text = OperationTexts.title(operation) + "\n" + OperationTexts.summary(operation)
+                + "\n" + i18n.text("side.category", OperationTexts.category(operation));
+        if (!operation.getAliases().isEmpty()) text += "\n" + i18n.text("side.aliases", String.join(", ", operation.getAliases()));
+        if (operation.getStatus() != OperationDescriptor.Status.STABLE) {
+            text += " (" + i18n.text("side.status." + operation.getStatus().name()) + ")";
+        }
+        return text;
+    }
+
+    /** As tall as its rows, so the next section follows them; when they do not fit, the tree scrolls. */
+    private void fitToRows() {
+        double height = navigationTree.getExpandedItemCount() * ROW_HEIGHT + 6;
+        navigationTree.setPrefHeight(height);
+        setMaxHeight(height);
+        setMinHeight(Math.min(height, SMALLEST_HEIGHT));
     }
 
     private com.cryptocarver.model.HistoryManager historyManager;
@@ -227,6 +179,9 @@ public class SidePanel extends VBox {
     }
 
     public void updateContent(NavigationRail.Section section) {
+        boolean sameSection = section == currentSection;
+        favouritesGroup = null;
+        recentsGroup = null;
         if (section != NavigationRail.Section.SEARCH) {
             this.currentSection = section;
         }
@@ -292,8 +247,16 @@ public class SidePanel extends VBox {
             }
         }
 
-        navigationTree.setRoot(rootItem);
-        expandAll(rootItem);
+        // Replacing the tree would otherwise choose or lose rows by itself.
+        synchronizingSelection = true;
+        try {
+            navigationTree.setRoot(rootItem);
+            expandAll(rootItem);
+        } finally {
+            synchronizingSelection = false;
+        }
+        fitToRows();
+        if (sameSection && openOperation != null) selectOperation(openOperation);
     }
 
     /**
@@ -305,12 +268,27 @@ public class SidePanel extends VBox {
     public void selectFirstOperation() {
         if (firstPrimaryOperation != null) {
             navigationTree.getSelectionModel().select(firstPrimaryOperation);
-            navigationTree.scrollTo(navigationTree.getRow(firstPrimaryOperation));
+            revealSelected();
+        }
+    }
+
+    /** Moves the rows only when the marked one is out of sight, and never when all of them fit. */
+    private void revealSelected() {
+        int row = navigationTree.getSelectionModel().getSelectedIndex();
+        int fitting = (int) (navigationTree.getHeight() / ROW_HEIGHT);
+        if (row < 0 || fitting == 0) return;
+        if (navigationTree.getExpandedItemCount() <= fitting) {
+            navigationTree.scrollTo(0);
+        } else if (navigationTree.lookup(".virtual-flow") instanceof VirtualFlow<?> rows
+                && (rows.getFirstVisibleCell() == null || row <= rows.getFirstVisibleCell().getIndex()
+                || row >= rows.getLastVisibleCell().getIndex())) {
+            navigationTree.scrollTo(Math.max(0, row - fitting / 2));
         }
     }
 
     /** Leaves no operation marked, for a page that belongs to none. */
     void clearSelection() {
+        openOperation = null;
         synchronizingSelection = true;
         try {
             navigationTree.getSelectionModel().clearSelection();
@@ -321,12 +299,14 @@ public class SidePanel extends VBox {
 
     /** Selects and reveals the leaf for an externally initiated operation without re-entering navigation. */
     public boolean selectOperation(String navigationPath) {
+        openOperation = navigationPath;
         TreeItem<OperationNode> item = findOperation(rootItem, navigationPath);
+        if (item == null && currentSection == NavigationRail.Section.HISTORY) item = firstPrimaryOperation;
         if (item == null) return false;
         synchronizingSelection = true;
         try {
             navigationTree.getSelectionModel().select(item);
-            navigationTree.scrollTo(navigationTree.getRow(item));
+            revealSelected();
             return true;
         } finally {
             synchronizingSelection = false;
@@ -341,9 +321,13 @@ public class SidePanel extends VBox {
                 || value.descriptor.getTitle().equalsIgnoreCase(navigationPath))) {
             return node;
         }
-        for (TreeItem<OperationNode> child : node.getChildren()) {
-            TreeItem<OperationNode> found = findOperation(child, navigationPath);
-            if (found != null) return found;
+        // Its own row comes before the ones that repeat it among the favourites and the recents.
+        for (boolean repeated : new boolean[] {false, true}) {
+            for (TreeItem<OperationNode> child : node.getChildren()) {
+                if ((child == favouritesGroup || child == recentsGroup) != repeated) continue;
+                TreeItem<OperationNode> found = findOperation(child, navigationPath);
+                if (found != null) return found;
+            }
         }
         return null;
     }
@@ -384,7 +368,8 @@ public class SidePanel extends VBox {
                 favsGroup.getChildren().add(new TreeItem<>(new OperationNode(fav)));
             }
         }
-        rootItem.getChildren().add(0, favsGroup);
+        favouritesGroup = favsGroup;
+        rootItem.getChildren().add(favsGroup);
     }
 
     private void attachRecentsIfAny() {
@@ -392,7 +377,7 @@ public class SidePanel extends VBox {
         List<com.cryptocarver.model.HistoryCommand> items = historyManager.getHistoryItems();
         if (items.isEmpty()) return;
 
-        TreeItem<OperationNode> recentsGroup = new TreeItem<>(new OperationNode(I18nService.getInstance().text("side.recent")));
+        recentsGroup = new TreeItem<>(new OperationNode(I18nService.getInstance().text("side.recent")));
         Set<String> seenNavigation = new LinkedHashSet<>();
         for (com.cryptocarver.model.HistoryCommand item : items) {
             String navigation = item.getNavigationOperation();
@@ -427,7 +412,7 @@ public class SidePanel extends VBox {
 
     private void buildCategoryTree(String category) {
         List<OperationDescriptor> ops = OperationRegistry.getInstance().getAll().stream()
-                .filter(o -> category.equals(o.getCategory()))
+                .filter(o -> category.equals(o.getCategory()) && !EXPORT_HISTORY.equals(o.getId()))
                 .collect(Collectors.toList());
         for (OperationDescriptor op : ops) {
             rootItem.getChildren().add(new TreeItem<>(new OperationNode(op)));
@@ -481,46 +466,6 @@ public class SidePanel extends VBox {
         }
     }
 
-    private void filterTree(String filter) {
-        if (filter == null || filter.trim().isEmpty()) {
-            updateContent(this.currentSection);
-        } else {
-            List<OperationDescriptor> results = OperationRegistry.getInstance().search(filter);
-            TreeItem<OperationNode> filteredRoot = new TreeItem<>(
-                    new OperationNode(I18nService.getInstance().text("side.searchResults", results.size())));
-
-            for (OperationDescriptor res : results) {
-                filteredRoot.getChildren().add(new TreeItem<>(new OperationNode(res)));
-            }
-
-            if (results.isEmpty()) {
-                filteredRoot.getChildren().add(new TreeItem<>(new OperationNode(I18nService.getInstance().text("side.noOperations"))));
-            }
-
-            navigationTree.setRoot(filteredRoot);
-            expandAll(filteredRoot);
-        }
-    }
-
-    private void selectFirstSearchResult() {
-        TreeItem<OperationNode> searchRoot = navigationTree.getRoot();
-        if (searchRoot == null || searchField.getText().isBlank()) {
-            return;
-        }
-        for (TreeItem<OperationNode> item : searchRoot.getChildren()) {
-            if (item.isLeaf() && item.getValue() != null && item.getValue().descriptor != null) {
-                navigationTree.getSelectionModel().select(item);
-                navigationTree.scrollTo(navigationTree.getRow(item));
-                return;
-            }
-        }
-    }
-
-    private void collapse() {
-        setVisible(false);
-        setManaged(false);
-    }
-
     public void setOnItemSelected(Consumer<String> handler) {
         this.onItemSelected = handler;
     }
@@ -535,24 +480,9 @@ public class SidePanel extends VBox {
         return I18nService.getInstance().text("nav." + key);
     }
 
-    /** Refreshes labels/tooltips while preserving the current section and search text. */
+    /** Refreshes labels and tooltips; the section and the marked operation stay. */
     public void refreshLocalizedText() {
-        javafx.scene.Node focusOwner = getScene() == null ? null : getScene().getFocusOwner();
-        searchField.setPromptText(I18nService.getInstance().text("side.search"));
-        searchField.setAccessibleText(I18nService.getInstance().text("side.search"));
-        collapseButton.setTooltip(new Tooltip(I18nService.getInstance().text("side.collapse")));
-        collapseButton.setAccessibleText(I18nService.getInstance().text("side.collapse"));
         navigationTree.setAccessibleText(I18nService.getInstance().text("side.navigation"));
-        String query = searchField.getText();
-        if (query == null || query.isBlank()) updateContent(currentSection);
-        else filterTree(query);
-        if (focusOwner != null) {
-            javafx.application.Platform.runLater(() -> {
-                if (focusOwner.getScene() != null && focusOwner.isVisible()
-                        && !focusOwner.isDisabled() && focusOwner.isFocusTraversable()) {
-                    focusOwner.requestFocus();
-                }
-            });
-        }
+        updateContent(currentSection);
     }
 }

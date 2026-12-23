@@ -11,7 +11,6 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javafx.application.Platform;
 import javafx.scene.Node;
-import javafx.scene.control.Accordion;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.ComboBox;
@@ -20,11 +19,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.RadioMenuItem;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.SplitPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.scene.control.TitledPane;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 
@@ -476,36 +472,15 @@ final class ShellLocalizationCoordinator {
 
   private record PromptBinding(TextField control, String key, Object[] arguments) {}
 
-  void updateNodeFonts(javafx.scene.Node node, int fontSize) {
-      if (node == null)
-          return;
-
-      if (node instanceof TextArea) {
-          ((TextArea) node).setStyle("-fx-font-family: 'Monospaced'; -fx-font-size: " + fontSize + "px;");
-      } else if (node instanceof TextField) {
-          ((TextField) node).setStyle("-fx-font-family: 'Monospaced'; -fx-font-size: " + fontSize + "px;");
-      }
-
-      // Recursive traversal
-      if (node instanceof ScrollPane) {
-          updateNodeFonts(((ScrollPane) node).getContent(), fontSize);
-      } else if (node instanceof TitledPane) {
-          updateNodeFonts(((TitledPane) node).getContent(), fontSize);
-      } else if (node instanceof Accordion) {
-          for (TitledPane pane : ((Accordion) node).getPanes()) {
-              updateNodeFonts(pane, fontSize);
-          }
-      } else if (node instanceof SplitPane) {
-          for (javafx.scene.Node child : ((SplitPane) node).getItems()) {
-              updateNodeFonts(child, fontSize);
-          }
-      } else if (node instanceof javafx.scene.Parent) {
-          for (javafx.scene.Node child : ((javafx.scene.Parent) node).getChildrenUnmodifiable()) {
-              updateNodeFonts(child, fontSize);
-          }
-      }
+  /** The size of text chosen in the View menu, for every field of a module, drawn already or not. */
+  static void updateNodeFonts(Node module, int fontSize) {
+    MainAction.visit(module, node -> {
+      if (!(node instanceof TextArea) && !(node instanceof TextField)) return;
+      var classes = node.getStyleClass();
+      boolean value = classes.contains("result-value") && !classes.contains("result-report");
+      node.setStyle("-fx-font-size: " + (value ? fontSize + 2 : fontSize) + "px;");
+    });
   }
-
 
   static final class View {
     private final Node root;

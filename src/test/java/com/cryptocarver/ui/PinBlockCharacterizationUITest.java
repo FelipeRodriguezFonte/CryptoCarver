@@ -209,7 +209,7 @@ class PinBlockCharacterizationUITest {
             panel.field("panFieldEncode").setText(PAN);
             panel.controller().handleEncodePinBlock();
             String block = panel.reporter().lastOutput();
-            panel.chainResult();
+            panel.chainResult("pinBlockResultCard");
             assertEquals(block, panel.field("pinBlockField").getText());
 
             panel.combo("encPinBlockFormatCombo").setValue("Format 0 (ISO-0)");
@@ -218,7 +218,7 @@ class PinBlockCharacterizationUITest {
             panel.field("encPinBlockKeyField").setText(TDES_KEY);
             panel.controller().handleEncodeEncryptedPinBlock();
             String encrypted = panel.reporter().lastOutput();
-            panel.chainResult();
+            panel.chainResult("encResultCard");
             assertEquals(encrypted, panel.field("encPinBlockFieldDecode").getText());
         });
     }
@@ -260,15 +260,10 @@ class PinBlockCharacterizationUITest {
         TextField field(String id) { return (TextField) loader.getNamespace().get(id); }
         TextArea area(String id) { return (TextArea) loader.getNamespace().get(id); }
 
-        /** Presses the result panel's "use as input" action. */
-        void chainResult() {
-            try {
-                java.lang.reflect.Method chain = ResultPanel.class.getDeclaredMethod("chainCurrent");
-                chain.setAccessible(true);
-                chain.invoke(loader.getNamespace().get("paymentsResultPanel"));
-            } catch (ReflectiveOperationException error) {
-                throw new IllegalStateException(error);
-            }
+        /** Presses the result card's "use as input" action. */
+        void chainResult(String card) {
+            ((javafx.scene.control.Button) ((ResultCard) loader.getNamespace().get(card)).actionRow().getChildren().stream()
+                    .filter(node -> "chainResultAction".equals(node.getId())).findFirst().orElseThrow()).fire();
         }
     }
 

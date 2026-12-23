@@ -41,7 +41,8 @@ final class ManualConversionCoordinator {
             ComboBox<String> endianWordSize,
             ComboBox<String> compressionFormat,
             TextField bitShiftBits,
-            Label inputInfo) {
+            Label inputInfo,
+            ResultCard result) {
     }
 
     private final ComboBox<String> manualTemplateCombo;
@@ -56,6 +57,7 @@ final class ManualConversionCoordinator {
     private final ComboBox<String> compressionFormatCombo;
     private final TextField bitShiftBitsField;
     private final Label manualInputInfoLabel;
+    private final ResultCard resultCard;
     private final LivePreview preview = new LivePreview(this::showPreview);
     private final Supplier<StatusReporter> reporter;
     /** The shell toolbar's format selectors, handed to the controller after the panes load. */
@@ -80,6 +82,7 @@ final class ManualConversionCoordinator {
         this.compressionFormatCombo = view.compressionFormat();
         this.bitShiftBitsField = view.bitShiftBits();
         this.manualInputInfoLabel = view.inputInfo();
+        this.resultCard = view.result();
         this.reporter = reporter;
         this.toolbarInput = toolbarInput;
         this.toolbarOutput = toolbarOutput;
@@ -89,6 +92,7 @@ final class ManualConversionCoordinator {
 
     /** Fills the pane's choices and its template list. */
     void configure() {
+        if (resultCard != null) resultCard.connectTo(reporter, this::useResultAsInput);
         if (ebcdicCodePageCombo != null) {
             ebcdicCodePageCombo.getItems().setAll(EBCDICConverter.supportedCodePages().keySet());
             AppSettings settings = AppSettings.getInstance();
@@ -149,12 +153,22 @@ final class ManualConversionCoordinator {
         }
         LiveInputInfo.bytes(manualInputInfoLabel, data.length);
         try {
-            manualOutputArea.setText(ebcdicConversionCheck.isSelected()
-                    ? ebcdic(data, outputFormat, ebcdicDirectionCombo.getValue(), ebcdicCodePageCombo.getValue()).text()
-                    : encode(data, outputFormat));
+            Converted converted = ebcdicConversionCheck.isSelected()
+                    ? ebcdic(data, outputFormat, ebcdicDirectionCombo.getValue(), ebcdicCodePageCombo.getValue())
+                    : new Converted("Manual Conversion", data, encode(data, outputFormat));
+            manualOutputArea.setText(converted.text());
+            if (resultCard != null) resultCard.published(data.length, converted.bytes().length, null);
         } catch (Exception unavailable) {
             manualOutputArea.clear();
         }
+    }
+
+    private void useResultAsInput() {
+        String shown = manualOutputArea.getText();
+        if (shown == null || shown.isEmpty()) return;
+        String format = manualOutputFormatCombo.getValue();
+        manualInputArea.setText(shown);
+        if (manualInputFormatCombo.getItems().contains(format)) manualInputFormatCombo.setValue(format);
     }
 
     private StatusReporter reporter() {

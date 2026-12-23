@@ -55,6 +55,7 @@ public class CryptoCalculatorModern extends Application {
 
             // Load CSS
             scene.getStylesheets().add(getClass().getResource("/css/styles.css").toExternalForm());
+            com.cryptocarver.ui.Monospace.install(scene.getStylesheets());
             scene.getStylesheets().add(themeUrl(com.cryptocarver.ui.SystemAppearance.resolve(
                     com.cryptocarver.model.AppSettings.getInstance().getThemePreference())));
 

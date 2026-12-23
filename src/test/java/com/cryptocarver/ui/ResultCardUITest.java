@@ -1,0 +1,392 @@
+package com.cryptocarver.ui;
+
+import com.cryptocarver.model.AppSettings;
+import com.cryptocarver.model.LanguagePreference;
+import com.cryptocarver.service.I18nService;
+import javafx.application.Platform;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.TextInputControl;
+import javafx.stage.Stage;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** The panel with what a page returns: the value is always ready to be reused, however it is drawn. */
+@Tag("ui")
+@EnabledIfSystemProperty(named = "runUiTests", matches = "true")
+class ResultCardUITest {
+    @TempDir
+    Path temporaryDirectory;
+
+    private ModernMainController controller;
+    private Parent root;
+
+    @BeforeAll
+    static void startFx() throws Exception {
+        CountDownLatch latch = new CountDownLatch(1);
+        try {
+            Platform.startup(() -> { Platform.setImplicitExit(false); latch.countDown(); });
+        } catch (IllegalStateException alreadyStarted) {
+            latch.countDown();
+        }
+        assertTrue(latch.await(15, TimeUnit.SECONDS));
+    }
+
+    @BeforeEach
+    void openShellInSpanish() throws Exception {
+        AppSettings.setInstanceForTesting(new AppSettings(temporaryDirectory.resolve("settings.json")));
+        fx(() -> {
+            I18nService.getInstance().setPreference(LanguagePreference.ES);
+            FXMLLoader loader = UiTestFxml.productionLoader("/fxml/main-view-modern.fxml");
+            root = loader.load();
+            controller = loader.getController();
+            Stage stage = new Stage();
+            stage.setScene(new Scene(root, 1500, 900));
+            stage.show();
+        });
+        settle();
+    }
+
+    @AfterEach
+    void closeShell() throws Exception {
+        fx(() -> {
+            I18nService.getInstance().setPreference(LanguagePreference.EN);
+            if (root != null) ((Stage) root.getScene().getWindow()).close();
+        });
+    }
+
+    @Test
+    void theCiphertextIsContinuousUnlessGroupingIsAskedFor() throws Exception {
+        encrypt("Transferencia de prueba para cifrar", "CBC");
+        fx(() -> {
+            assertFalse(AppSettings.getInstance().isGroupResultBytes());
+            assertFalse(grouping().isSelected());
+            assertTrue(visible("cipherOutputArea").getText().matches("[0-9A-F]{96}"), visible("cipherOutputArea").getText());
+            assertFalse(grouped().isVisible());
+            explain().fire();
+            assertEquals(List.of(), spacedSteps(), "Nothing on the card has blanks inside a value");
+        });
+    }
+
+    @Test
+    void groupingOnlyChangesHowTheValueIsDrawn() throws Exception {
+        encrypt("Transferencia de prueba para cifrar", "CBC");
+        fx(() -> {
+            TextInputControl output = visible("cipherOutputArea");
+            String value = output.getText();
+            explain().fire();
+            grouping().fire();
+
+            assertTrue(grouped().isVisible());
+            assertTrue(grouped().getText().startsWith(value.substring(0, 8) + " " + value.substring(8, 16) + " "), grouped().getText());
+            assertFalse(spacedSteps().isEmpty(), "The steps follow the same choice");
+            assertTrue(AppSettings.getInstance().isGroupResultBytes());
+
+            assertEquals(value, output.getText());
+            assertEquals(value, controller.shownResultText(), "What Copy, Use in and Explain take");
+            grouped().selectRange(0, 17);
+            assertEquals(value.substring(0, 16), grouped().selectedValue());
+            assertEquals(value.substring(0, 16), output.getSelectedText());
+            grouped().selectAll();
+            assertEquals(value, grouped().selectedValue());
+            this.<Button>node("cipherUseResultButton").fire();
+            assertEquals(value, visible("cipherInputArea").getText());
+
+            grouping().fire();
+            assertFalse(grouped().isVisible());
+            assertEquals(List.of(), spacedSteps());
+        });
+    }
+
+    @Test
+    void groupingIsNotOfferedForWhatIsNotHexadecimal() throws Exception {
+        encrypt("Transferencia de prueba para cifrar", "CBC");
+        fx(() -> assertTrue(grouping().isVisible()));
+        choose("outputFormatCombo", "Base64");
+        run("cipherContainerController", "handleSymmetricEncrypt");
+        fx(() -> assertFalse(grouping().isVisible()));
+    }
+
+    @Test
+    void anAuthenticatedEncryptionGivesEachValueByItself() throws Exception {
+        encrypt("hola", "GCM");
+        fx(() -> {
+            String ciphertext = visible("cipherOutputArea").getText();
+            assertTrue(ciphertext.matches("[0-9A-F]{8}"), ciphertext);
+            List<String> parts = card().lookupAll(".result-part").stream().map(node -> ((Label) node).getText()).toList();
+            assertEquals(2, parts.size());
+            assertTrue(parts.get(0).matches("[0-9A-F]{32}"), parts.toString());
+            assertEquals(ciphertext + parts.get(0), parts.get(1));
+        });
+    }
+
+    @Test
+    void eachFormatIsBesideItsFieldAndGoesBackToTheBarElsewhere() throws Exception {
+        for (String operation : List.of("Symmetric Ciphers", "Hashing", "Asymmetric Ciphers", "Digital Signatures", "Message Authentication Codes")) {
+            page(operation, Map.of());
+            fx(() -> {
+                assertFalse(root.lookup("#formatFlowBar").isVisible(), operation);
+                assertSame(card().formatSlot(), root.lookup("#outputFormatCombo").getParent(), operation);
+                assertTrue(inside(root.lookup("#inputFormatCombo"), root.lookup("#contentContainer")), operation);
+            });
+        }
+        page("Key Generation", Map.of());
+        fx(() -> {
+            javafx.scene.layout.Pane bar = node("formatFlowBar");
+            assertFalse(bar.isVisible());
+            List<String> ids = bar.getChildren().stream().map(Node::getId).filter(java.util.Objects::nonNull).toList();
+            assertTrue(ids.indexOf("inputFormatCombo") >= 0 && ids.indexOf("inputFormatCombo") < ids.indexOf("outputFormatCombo"), ids.toString());
+        });
+    }
+
+    @Test
+    void theWarningIsAboutWhatWasUsed() throws Exception {
+        encrypt("hola", "CBC");
+        fx(() -> assertTrue(advice().contains("CBC") && advice().contains("GCM"), advice()));
+        encrypt("hola", "GCM");
+        fx(() -> assertTrue(advice().contains("nonce"), advice()));
+        hash("hola");
+        fx(() -> assertEquals("", advice()));
+        choose("hashAlgorithmCombo", "MD5");
+        run("genericContainerController", "handleCalculateHash");
+        fx(() -> assertTrue(advice().contains("MD5"), advice()));
+    }
+
+    @Test
+    void aMissingKeyOrIvIsMarkedAndFocused() throws Exception {
+        page("Symmetric Ciphers", Map.of("cipherInputArea", "hola"));
+        choose("symmetricAlgorithmCombo", "AES-128");
+        choose("cipherModeCombo", "CBC");
+        run("cipherContainerController", "handleSymmetricEncrypt");
+        fx(() -> assertMarked("symmetricKeyField"));
+        fx(() -> visible("symmetricKeyField").setText("00112233445566778899AABBCCDDEEFF"));
+        run("cipherContainerController", "handleSymmetricEncrypt");
+        fx(() -> assertMarked("ivField"));
+    }
+
+    @Test
+    void aCheckAnswersYesOrNoInsteadOfLeavingTheOldValue() throws Exception {
+        page("Message Authentication Codes", Map.of("authInputArea", "hola", "authMacKeyField", "00112233445566778899AABBCCDDEEFF"));
+        run("authenticationContainerController", "handleGenerateMAC");
+        fx(() -> {
+            String mac = card().getOutput().getText();
+            assertTrue(mac.matches("[0-9A-F]+"), mac);
+            assertEquals("", verdict());
+            macToVerify().setText(mac);
+        });
+        run("authenticationContainerController", "handleVerifyMAC");
+        fx(() -> {
+            assertEquals(I18nService.getInstance().text("resultCard.valid"), verdict());
+            assertTrue(card().lookup(".result-verdict").getStyleClass().contains("passed"));
+            assertEquals("", card().getOutput().getText());
+            macToVerify().setText("00".repeat(macToVerify().getText().length() / 2));
+        });
+        run("authenticationContainerController", "handleVerifyMAC");
+        fx(() -> {
+            assertEquals(I18nService.getInstance().text("resultCard.invalid"), verdict());
+            assertTrue(card().lookup(".result-verdict").getStyleClass().contains("failed"));
+        });
+    }
+
+    @Test
+    void whatIsReusedFromAReportIsTheValueInside() throws Exception {
+        page("Clear PIN Blocks", Map.of("pinField", "1234", "panFieldEncode", "4123456789012345"));
+        run("paymentsContainerController", "handleEncodePinBlock");
+        fx(() -> {
+            assertTrue(card().getOutput().getText().contains("041200A9876FEDCB"), card().getOutput().getText());
+            assertEquals("041200A9876FEDCB", controller.shownResultText());
+        });
+        page("CVV Operations", Map.of("cvkAField", "0123456789ABCDEF", "cvkBField", "FEDCBA9876543210",
+                "panFieldCvv", "4123456789012345", "expiryDateField", "2512", "serviceCodeField", "101"));
+        run("paymentsContainerController", "handleGenerateCvv");
+        fx(() -> assertEquals("351", controller.shownResultText()));
+    }
+
+    @Test
+    void aReportOfTheCheckStaysUnderItsVerdict() throws Exception {
+        page("PIN Generation", Map.of("ibm3624PvkField", "0123456789ABCDEFFEDCBA9876543210", "ibm3624PanField", "4123456789012345",
+                "ibm3624OffsetField", "0000", "ibm3624PinVerifyField", "0000"));
+        run("paymentsContainerController", "handleVerifyIbm3624Pin");
+        // Checking the same thing again leaves the same on screen.
+        run("paymentsContainerController", "handleVerifyIbm3624Pin");
+        fx(() -> {
+            assertEquals(I18nService.getInstance().text("resultCard.invalid"), verdict());
+            assertTrue(card().getOutput().getText().lines().count() > 3, card().getOutput().getText());
+            assertTrue(card().getOutput().getParent().isVisible());
+        });
+    }
+
+    @Test
+    void whatIsSaidOfAResultLeavesWithIt() throws Exception {
+        encrypt("hola", "CBC");
+        fx(() -> assertTrue(card().hasResult()));
+        fx(() -> visible("symmetricKeyField").setText("00"));
+        run("cipherContainerController", "handleSymmetricEncrypt");
+        fx(() -> {
+            assertFalse(card().hasResult());
+            assertEquals("", advice());
+        });
+    }
+
+    // ---- Helpers -----------------------------------------------------------------------------
+
+    private void assertMarked(String id) {
+        TextInputControl field = visible(id);
+        assertTrue(field.getStyleClass().contains("field-error"), id + " " + field.getStyleClass());
+        assertSame(field, root.getScene().getFocusOwner());
+    }
+
+    private ResultCard card() {
+        return root.lookupAll(".result-card").stream().map(ResultCard.class::cast).filter(ResultCardUITest::shown)
+                .findFirst().orElseThrow();
+    }
+
+    private CheckBox grouping() { return (CheckBox) card().lookup(".check-box"); }
+
+    private GroupedHexArea grouped() {
+        return card().lookupAll(".text-area").stream().filter(GroupedHexArea.class::isInstance)
+                .map(GroupedHexArea.class::cast).findFirst().orElseThrow();
+    }
+
+    private String verdict() {
+        Label verdict = (Label) card().lookup(".result-verdict");
+        return verdict.isVisible() ? verdict.getText() : "";
+    }
+
+    private TextInputControl macToVerify() { return visible("authMacVerifyField"); }
+
+    private String advice() {
+        Label advice = (Label) card().lookup(".result-advice");
+        return advice.isVisible() ? advice.getText() : "";
+    }
+
+    /** Hexadecimal values of the explanation that are drawn with blanks. */
+    private List<String> spacedSteps() {
+        return panel().lookupAll(".explanation-copyable").stream().map(node -> ((Label) node).getText())
+                .filter(text -> text.matches("[0-9A-F]{2,8}(\\s[0-9A-F]{2,8})+")).toList();
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T extends Node> T node(String id) { return (T) root.lookup("#" + id); }
+
+    private static boolean shown(Node node) {
+        for (Node up = node; up != null; up = up.getParent()) if (!up.isVisible()) return false;
+        return true;
+    }
+
+    private static boolean inside(Node node, Node container) {
+        for (Node up = node; up != null; up = up.getParent()) if (up == container) return true;
+        return false;
+    }
+
+    private void hash(String text) throws Exception {
+        page("Hashing", Map.of("hashInputArea", text));
+        choose("hashAlgorithmCombo", "SHA-256");
+        run("genericContainerController", "handleCalculateHash");
+    }
+
+    private void encrypt(String text, String mode) throws Exception {
+        page("Symmetric Ciphers", Map.of());
+        choose("symmetricAlgorithmCombo", "AES-128");
+        choose("cipherModeCombo", mode);
+        page("Symmetric Ciphers", Map.of("symmetricKeyField", "00112233445566778899AABBCCDDEEFF", "cipherInputArea", text));
+        if (!mode.equals("ECB")) {
+            fx(() -> visible("ivField").setText("000102030405060708090A0B" + (mode.equals("GCM") ? "" : "0C0D0E0F")));
+        }
+        run("cipherContainerController", "handleSymmetricEncrypt");
+    }
+
+    private void page(String operation, Map<String, String> values) throws Exception {
+        fx(() -> controller.navigateToModule(operation));
+        settle();
+        fx(() -> values.forEach((id, value) -> {
+            TextInputControl field = visible(id);
+            if (field == null) throw new AssertionError(operation + " has no " + id);
+            field.setText(value);
+        }));
+    }
+
+    @SuppressWarnings("unchecked")
+    private void choose(String id, String value) throws Exception {
+        fx(() -> {
+            ComboBox<String> combo = (ComboBox<String>) ModuleHelpInstaller.nodesById(root).get(id).get(0);
+            assertTrue(combo.getItems().contains(value), id + " " + combo.getItems());
+            combo.setValue(value);
+        });
+        settle();
+    }
+
+    private void run(String module, String handler) throws Exception {
+        fx(() -> {
+            java.lang.reflect.Field field = ModernMainController.class.getDeclaredField(module);
+            field.setAccessible(true);
+            Object target = field.get(controller);
+            java.lang.reflect.Method method = target.getClass().getDeclaredMethod(handler);
+            method.setAccessible(true);
+            method.invoke(target);
+        });
+        settle();
+    }
+
+    private Button explain() {
+        return (Button) root.lookup("#resultExplainButton");
+    }
+
+    private Node panel() {
+        return root.lookup("#explanationContainer");
+    }
+
+    private TextInputControl visible(String id) {
+        for (Node node : ModuleHelpInstaller.nodesById(root).getOrDefault(id, List.of())) {
+            boolean shown = node.getScene() != null;
+            for (Node up = node; up != null && shown; up = up.getParent()) shown = up.isVisible();
+            if (shown && node instanceof TextInputControl field && field.getHeight() > 0) return field;
+        }
+        return null;
+    }
+
+    private static void settle() throws Exception {
+        for (int turn = 0; turn < 4; turn++) fx(() -> { });
+    }
+
+    private interface Action { void run() throws Exception; }
+
+    private static void fx(Action action) throws Exception {
+        AtomicReference<Throwable> failure = new AtomicReference<>();
+        CountDownLatch done = new CountDownLatch(1);
+        Platform.runLater(() -> {
+            try {
+                action.run();
+            } catch (Throwable thrown) {
+                failure.set(thrown);
+            } finally {
+                done.countDown();
+            }
+        });
+        assertTrue(done.await(60, TimeUnit.SECONDS));
+        if (failure.get() != null) throw new AssertionError(failure.get());
+    }
+}

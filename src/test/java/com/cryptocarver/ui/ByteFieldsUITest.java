@@ -50,6 +50,7 @@ class ByteFieldsUITest {
     private static final Set<String> WITHOUT_LINE = Set.of(
             // Their screens keep a badge, because the size depends on the algorithm or the format chosen.
             "symmetricKeyField", "ivField", "gcmTagField", "aadField", "authMacKeyField", "kdfSaltField",
+            "signatureVerifyField",
             // Two rows of a host dump, a serial number, one to four digits of a counter.
             "compressedHexInputArea", "crlRevokeSerialField", "atcField",
             // Several formats told apart by their own screen.

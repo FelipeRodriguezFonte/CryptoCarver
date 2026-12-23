@@ -94,7 +94,7 @@ class ModuleI18nLiveUITest {
         if (node instanceof Labeled labeled && expected.equals(labeled.getText())) return labeled.getText();
         if (node instanceof Accordion accordion) {
             for (TitledPane pane : accordion.getPanes()) {
-                String found = findText(pane, expected);
+                String found = findText((Node) pane, expected);
                 if (found != null) return found;
             }
         }

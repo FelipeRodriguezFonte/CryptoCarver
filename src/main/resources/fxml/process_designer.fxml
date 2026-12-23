@@ -3,7 +3,7 @@
 <?import javafx.scene.layout.*?>
 
 <TitledPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-             fx:id="processDesignerRoot" text="🧩 Process Designer" expanded="true" collapsible="false" maxHeight="Infinity" fx:controller="com.cryptocarver.ui.ProcessDesignerController">
+             fx:id="processDesignerRoot" text="🧩 Process Designer" expanded="true" collapsible="false" maxHeight="Infinity" styleClass="page-pane" fx:controller="com.cryptocarver.ui.ProcessDesignerController">
     <VBox styleClass="module-pane-content" spacing="6">
         <Label styleClass="ux-inline-39414733db" text="Compose safe workflows by dragging blocks and connecting them. Process files store configuration, never secret keys." wrapText="true"/>
         <FlowPane prefWrapLength="1400" styleClass="responsive-action-bar" hgap="10" vgap="6" alignment="CENTER_LEFT">
@@ -44,11 +44,10 @@
                 </MenuButton>
             </HBox>
             <Separator orientation="VERTICAL"/>
-            <HBox spacing="6" alignment="CENTER_LEFT">
-                <Button fx:id="inspectorToggleButton" text="Hide inspector" onAction="#handleToggleInspector" styleClass="secondary-button"/>
-                <Button fx:id="focusModeButton" text="Focus mode" onAction="#handleToggleFocusMode" styleClass="secondary-button"/>
-                <Button fx:id="expandResultsButton" text="Expand results" onAction="#handleOpenExpandedExecutionResult" styleClass="secondary-button"/>
-                <Button fx:id="openWindowButton" text="Open in window" onAction="#handleOpenWindow" styleClass="secondary-button"/>
+            <HBox spacing="2" alignment="CENTER_LEFT">
+                <Button fx:id="inspectorToggleButton" text="Hide inspector" onAction="#handleToggleInspector" styleClass="quiet-button"/>
+                <Button fx:id="focusModeButton" text="Focus mode" onAction="#handleToggleFocusMode" styleClass="quiet-button"/>
+                <Button fx:id="openWindowButton" text="Open in window" onAction="#handleOpenWindow" styleClass="quiet-button"/>
             </HBox>
         </FlowPane>
         <SplitPane fx:id="designerVerticalSplit" orientation="VERTICAL" dividerPositions="0.72" prefHeight="640" minHeight="420" VBox.vgrow="ALWAYS">
@@ -56,8 +55,8 @@
                 <SplitPane fx:id="designerSplitPane" dividerPositions="0.18, 0.76" minHeight="260">
                     <items>
                         <!-- Searchable Palette -->
-                        <VBox styleClass="ux-inline-a15413a06d" fx:id="palettePanel" minWidth="200" prefWidth="250" maxWidth="340" SplitPane.resizableWithParent="false" spacing="6">
-                    <Label styleClass="ux-inline-ad770fad50" text="Palette"/>
+                        <VBox styleClass="process-palette" fx:id="palettePanel" minWidth="200" prefWidth="250" maxWidth="340" SplitPane.resizableWithParent="false" spacing="6">
+                    <Label styleClass="form-group-title" text="Palette"/>
                     <TextField styleClass="ux-inline-ab4da656fa" fx:id="paletteSearchField" promptText="Search palette…"/>
                     <ScrollPane styleClass="ux-inline-062b25176d" fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS">
                         <content>
@@ -71,20 +70,20 @@
                             <FlowPane styleClass="responsive-action-bar" hgap="6" vgap="4" alignment="CENTER_LEFT">
                                 <Button fx:id="connectSelectedButton" text="Select 2 blocks to connect" onAction="#handleConnectSelected" styleClass="secondary-button,compact-button"/>
                                 <MenuButton fx:id="connectMenuButton" text="Connect to..." styleClass="secondary-button,compact-button" managed="false" visible="false"/>
-                                <Button fx:id="reverseConnectionToolbarButton" text="Reverse connection" onAction="#handleReverseSelectedConnection" styleClass="secondary-button,compact-button" disable="true"/>
+                                <Button fx:id="reverseConnectionToolbarButton" text="Reverse connection" onAction="#handleReverseSelectedConnection" styleClass="quiet-button,compact-button" disable="true"/>
                                 <Button fx:id="deleteSelectedButton" text="Delete selected" onAction="#handleDeleteSelected" styleClass="danger-button,compact-button"/>
-                                <Button fx:id="clearCanvasToolbarButton" text="Clear canvas" onAction="#handleClearCanvas" styleClass="secondary-button,compact-button"/>
                                 <Separator orientation="VERTICAL"/>
-                                <Button fx:id="zoomOutButton" text="Zoom out" onAction="#handleZoomOut" styleClass="secondary-button,compact-button"/>
-                                <Button fx:id="zoomInButton" text="Zoom in" onAction="#handleZoomIn" styleClass="secondary-button,compact-button"/>
-                                <Button fx:id="resetZoomButton" text="Reset zoom" onAction="#handleResetZoom" styleClass="secondary-button,compact-button"/>
-                                <Button fx:id="zoomFitButton" text="Fit to content" onAction="#handleZoomFit" styleClass="secondary-button,compact-button"/>
-                                <Label styleClass="ux-inline-7f1f518806" fx:id="zoomLevelLabel" text="100%"/>
+                                <HBox alignment="CENTER_LEFT">
+                                    <Button fx:id="zoomOutButton" text="−" accessibleText="Zoom out" onAction="#handleZoomOut" styleClass="quiet-button,compact-button"><tooltip><Tooltip text="Zoom out"/></tooltip></Button>
+                                    <Button fx:id="resetZoomButton" text="100%" minWidth="52" accessibleText="Reset zoom" onAction="#handleResetZoom" styleClass="quiet-button,compact-button"><tooltip><Tooltip text="Reset zoom"/></tooltip></Button>
+                                    <Button fx:id="zoomInButton" text="+" accessibleText="Zoom in" onAction="#handleZoomIn" styleClass="quiet-button,compact-button"><tooltip><Tooltip text="Zoom in"/></tooltip></Button>
+                                </HBox>
+                                <Button fx:id="zoomFitButton" text="Fit to content" onAction="#handleZoomFit" styleClass="quiet-button,compact-button"/>
                                 <CheckBox styleClass="ux-inline-ab4da656fa" fx:id="snapToGridCheck" text="Snap to grid" onAction="#handleSnapToGridToggled" selected="true"/>
                             </FlowPane>
-                            <ScrollPane styleClass="ux-inline-74b94b8ef1" fx:id="designerWorkspace" fitToWidth="false" fitToHeight="false" pannable="true" VBox.vgrow="ALWAYS">
+                            <ScrollPane styleClass="process-canvas" fx:id="designerWorkspace" fitToWidth="false" fitToHeight="false" pannable="true" VBox.vgrow="ALWAYS">
                                 <content>
-                                    <Pane styleClass="ux-inline-ec0ebd6c4b" fx:id="workflowCanvas" minWidth="1200" prefWidth="1200" minHeight="800" prefHeight="800"/>
+                                    <Pane styleClass="process-canvas-area" fx:id="workflowCanvas" minWidth="1200" prefWidth="1200" minHeight="800" prefHeight="800"/>
                                 </content>
                             </ScrollPane>
                         </VBox>
@@ -128,7 +127,11 @@
                     </TableView>
                 </VBox>
                         <VBox styleClass="ux-inline-db8d9d3e8f" spacing="4">
-                    <Label styleClass="ux-inline-601a4c676b" text="Execution results"/>
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <Label styleClass="ux-inline-601a4c676b" text="Execution results"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="expandResultsButton" text="Expand results" onAction="#handleOpenExpandedExecutionResult" styleClass="quiet-button,compact-button"/>
+                    </HBox>
                     <TextArea styleClass="ux-inline-744623818d" fx:id="executionOutputArea" editable="false" wrapText="true" VBox.vgrow="ALWAYS" promptText="Execution results and validation messages appear here."/>
                 </VBox>
                     </items>

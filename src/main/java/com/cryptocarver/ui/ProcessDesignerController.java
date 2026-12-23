@@ -57,7 +57,6 @@ public class ProcessDesignerController {
     @FXML private Button saveProcessButton;
     @FXML private MenuButton editMenuButton;
     @FXML private MenuButton presetsMenuButton;
-    @FXML private Button clearCanvasToolbarButton;
     @FXML private Button expandResultsButton;
     @FXML private Button openWindowButton;
     @FXML private Button zoomInButton;
@@ -75,7 +74,6 @@ public class ProcessDesignerController {
     @FXML private VBox palettePanel;
     @FXML private TextField paletteSearchField;
     @FXML private VBox paletteItemsContainer;
-    @FXML private Label zoomLevelLabel;
     @FXML private CheckBox snapToGridCheck;
     @FXML private Button focusModeButton;
     @FXML TableView<ProcessExecutionRow> executionStatusTable;
@@ -200,7 +198,7 @@ public class ProcessDesignerController {
         bindProcessHelp("edit_menu", "canvas", editMenuButton);
         bindProcessHelp("presets", "canvas", presetsMenuButton);
         bindProcessHelp("reverse_connection", "ports", reverseConnectionToolbarButton);
-        bindProcessHelp("clear", "canvas", clearCanvasToolbarButton);
+        bindProcessHelp("clear", "canvas", editMenuButton);
         bindProcessHelp("toggle_inspector", "inspector", inspectorToggleButton);
         bindProcessHelp("focus_mode", "focus_mode", focusModeButton);
         bindProcessHelp("expand_results", "result", expandResultsButton);
@@ -410,8 +408,8 @@ public class ProcessDesignerController {
         currentZoom = Math.max(0.25, Math.min(4.0, zoom));
         canvasScale.setX(currentZoom);
         canvasScale.setY(currentZoom);
-        if (zoomLevelLabel != null) {
-            zoomLevelLabel.setText(Math.round(currentZoom * 100) + "%");
+        if (resetZoomButton != null) {
+            resetZoomButton.setText(Math.round(currentZoom * 100) + "%");
         }
     }
 
@@ -483,7 +481,8 @@ public class ProcessDesignerController {
         if (content == null) return;
 
         Label placeholder = new Label(t("module.process.windowPlaceholder"));
-        placeholder.setStyle("-fx-font-size: 13px; -fx-padding: 30; -fx-text-fill: #aaa;");
+        placeholder.getStyleClass().add("helper-text");
+        placeholder.setPadding(new javafx.geometry.Insets(30));
         processDesignerRoot.setContent(placeholder);
 
         Stage owner = (processDesignerRoot.getScene() != null && processDesignerRoot.getScene().getWindow() instanceof Stage s) ? s : null;

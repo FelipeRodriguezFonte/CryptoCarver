@@ -28,7 +28,8 @@ final class HashingCoordinator {
             TextField outputLength,
             Label inputInfo,
             TextArea input,
-            TextArea output) {
+            TextArea output,
+            ResultCard result) {
     }
 
     private final ComboBox<String> hashTemplateCombo;
@@ -39,6 +40,7 @@ final class HashingCoordinator {
     private final LivePreview preview = new LivePreview(this::showPreview);
     private final TextArea hashInputArea;
     private final TextArea hashOutputArea;
+    private final ResultCard resultCard;
     private final Supplier<StatusReporter> reporter;
     /** The shell toolbar's format selectors, handed to the controller after the panes load. */
     private final Supplier<ComboBox<String>> toolbarInput;
@@ -57,6 +59,7 @@ final class HashingCoordinator {
         this.hashInputInfoLabel = view.inputInfo();
         this.hashInputArea = view.input();
         this.hashOutputArea = view.output();
+        this.resultCard = view.result();
         this.reporter = reporter;
         this.toolbarInput = toolbarInput;
         this.toolbarOutput = toolbarOutput;
@@ -117,6 +120,8 @@ final class HashingCoordinator {
             byte[] hash = HashOperations.calculateHash(data, algorithm, outputLength(algorithm));
             hashOutputArea.setText(GenericController.formatBytes(hash, GenericController.normalizeFormatName(
                     selectedFormatOrDefault(toolbarOutput(), "Hexadecimal"))));
+            resultCard.published(data.length, hash.length, SecurityAdvice.of("Hashing",
+                    java.util.List.of(com.cryptocarver.model.OperationDetail.publicDetail("Algorithm", algorithm))));
         } catch (NoSuchAlgorithmException | RuntimeException unavailable) {
             hashOutputArea.clear();
         }

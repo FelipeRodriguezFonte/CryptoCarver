@@ -34,7 +34,7 @@ EN	Check Digits: Validate	GENERIC	Check Digits	✅ Check Digits	Utilities > Chec
 EN	Clear PIN Blocks	PAYMENTS	Clear PIN Blocks	🔢 Clear PIN Blocks	Payment Cryptography > Clear PIN Blocks
 EN	Combine Components	KEYS_SYMMETRIC	Key Sharing	🔀 Key Sharing (XOR Split/Combine)	Symmetric Keys > Key Sharing > Combine Components
 EN	Compare Certificates	CERTIFICATES	Compare Certificates	⚖ Compare Certificates	Certificates & CMS > Compare Certificates
-EN	Compare Public / Private Key	KEYS_SYMMETRIC	Compare Public / Private Key	🔗 Compare Public / Private Key	Symmetric Keys > Compare Public / Private Key
+EN	Compare Public / Private Key	KEYS_SYMMETRIC	Compare Public / Private Key	🔗 Compare Public / Private Key	Asymmetric Keys > Compare Public / Private Key
 EN	Compressed Hex (2-row)	GENERIC	Compressed Hex	↔️ Compressed Hex (2-row)	Utilities > Compressed Hex > Compressed Hex (2-row)
 EN	Crypto Envelope Inspector	GENERIC	Crypto Envelope Inspector	🔎 Crypto Envelope Inspector	Utilities > Crypto Envelope Inspector
 EN	DES/3DES Encryption	CIPHER	Symmetric Cipher	<none>	Ciphers > Symmetric Cipher > DES/3DES Encryption
@@ -82,20 +82,20 @@ EN	Generate UUID	GENERIC	UUID Generator	🆔 UUID Generator	Utilities > UUID Gen
 EN	Hashing	GENERIC	Hashing	🔐 Hashing	Utilities > Hashing
 EN	Host Command Bank	PAYMENTS	Host Command Bank	🖥  Host Command Bank	Payment Cryptography >  Host Command Bank > Host Command Bank
 EN	IBM 3624	PAYMENTS	PIN Generation	🔑 PIN Generation (IBM 3624)	Payment Cryptography > PIN Generation > IBM 3624
-EN	ICSF / CCA Batch Analysis	KEYS_SYMMETRIC	ICSF / CCA Batch Analysis	🖥 ICSF / CCA Batch Analysis	Symmetric Keys > ICSF / CCA Batch Analysis
-EN	ICSF / CCA Inventory Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	⇄ ICSF / CCA Inventory Comparison	Symmetric Keys > ICSF / CCA Inventory Comparison
-EN	ICSF / CCA Key Export / Import	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 ICSF / CCA Key Export / Import	Symmetric Keys > ICSF / CCA Key Export / Import
-EN	ICSF / CCA Key Token Analyzer	KEYS_SYMMETRIC	ICSF / CCA Key Token Analyzer	🖥 ICSF / CCA Key Token Analyzer	Symmetric Keys > ICSF / CCA Key Token Analyzer
-EN	ICSF Batch	KEYS_SYMMETRIC	ICSF / CCA Batch Analysis	🖥 ICSF / CCA Batch Analysis	Symmetric Keys > ICSF / CCA Batch Analysis > ICSF Batch
-EN	ICSF Batch Analysis	KEYS_SYMMETRIC	ICSF / CCA Batch Analysis	🖥 ICSF / CCA Batch Analysis	Symmetric Keys > ICSF / CCA Batch Analysis > ICSF Batch Analysis
-EN	ICSF Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	⇄ ICSF / CCA Inventory Comparison	Symmetric Keys > ICSF / CCA Inventory Comparison > ICSF Comparison
-EN	ICSF Export	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 ICSF / CCA Key Export / Import	Symmetric Keys > ICSF / CCA Key Export / Import > ICSF Export
-EN	ICSF Import	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 ICSF / CCA Key Export / Import	Symmetric Keys > ICSF / CCA Key Export / Import > ICSF Import
-EN	ICSF Inventory Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	⇄ ICSF / CCA Inventory Comparison	Symmetric Keys > ICSF / CCA Inventory Comparison > ICSF Inventory Comparison
-EN	ICSF Key Export	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 ICSF / CCA Key Export / Import	Symmetric Keys > ICSF / CCA Key Export / Import > ICSF Key Export
-EN	ICSF Key Import	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 ICSF / CCA Key Export / Import	Symmetric Keys > ICSF / CCA Key Export / Import > ICSF Key Import
-EN	ICSF Key Token	KEYS_SYMMETRIC	ICSF / CCA Key Token Analyzer	🖥 ICSF / CCA Key Token Analyzer	Symmetric Keys > ICSF / CCA Key Token Analyzer > ICSF Key Token
-EN	ICSF Key Token Analyzer	KEYS_SYMMETRIC	ICSF / CCA Key Token Analyzer	🖥 ICSF / CCA Key Token Analyzer	Symmetric Keys > ICSF / CCA Key Token Analyzer > ICSF Key Token Analyzer
+EN	ICSF / CCA Batch Analysis	KEYS_SYMMETRIC	ICSF / CCA Batch Analysis	🖥 ICSF / CCA Batch Analysis	Key Tools > ICSF / CCA Batch Analysis
+EN	ICSF / CCA Inventory Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	⇄ ICSF / CCA Inventory Comparison	Key Tools > ICSF / CCA Inventory Comparison
+EN	ICSF / CCA Key Export / Import	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 ICSF / CCA Key Export / Import	Key Tools > ICSF / CCA Key Export / Import
+EN	ICSF / CCA Key Token Analyzer	KEYS_SYMMETRIC	ICSF / CCA Key Token Analyzer	🖥 ICSF / CCA Key Token Analyzer	Key Tools > ICSF / CCA Key Token Analyzer
+EN	ICSF Batch	KEYS_SYMMETRIC	ICSF / CCA Batch Analysis	🖥 ICSF / CCA Batch Analysis	Key Tools > ICSF / CCA Batch Analysis > ICSF Batch
+EN	ICSF Batch Analysis	KEYS_SYMMETRIC	ICSF / CCA Batch Analysis	🖥 ICSF / CCA Batch Analysis	Key Tools > ICSF / CCA Batch Analysis > ICSF Batch Analysis
+EN	ICSF Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	⇄ ICSF / CCA Inventory Comparison	Key Tools > ICSF / CCA Inventory Comparison > ICSF Comparison
+EN	ICSF Export	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 ICSF / CCA Key Export / Import	Key Tools > ICSF / CCA Key Export / Import > ICSF Export
+EN	ICSF Import	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 ICSF / CCA Key Export / Import	Key Tools > ICSF / CCA Key Export / Import > ICSF Import
+EN	ICSF Inventory Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	⇄ ICSF / CCA Inventory Comparison	Key Tools > ICSF / CCA Inventory Comparison > ICSF Inventory Comparison
+EN	ICSF Key Export	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 ICSF / CCA Key Export / Import	Key Tools > ICSF / CCA Key Export / Import > ICSF Key Export
+EN	ICSF Key Import	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 ICSF / CCA Key Export / Import	Key Tools > ICSF / CCA Key Export / Import > ICSF Key Import
+EN	ICSF Key Token	KEYS_SYMMETRIC	ICSF / CCA Key Token Analyzer	🖥 ICSF / CCA Key Token Analyzer	Key Tools > ICSF / CCA Key Token Analyzer > ICSF Key Token
+EN	ICSF Key Token Analyzer	KEYS_SYMMETRIC	ICSF / CCA Key Token Analyzer	🖥 ICSF / CCA Key Token Analyzer	Key Tools > ICSF / CCA Key Token Analyzer > ICSF Key Token Analyzer
 EN	ISO 0	PAYMENTS	Encrypted PIN Blocks	🔐 Encrypted PIN Blocks (ISO)	Payment Cryptography > Encrypted PIN Blocks > ISO 0
 EN	ISO 2	PAYMENTS	Encrypted PIN Blocks	🔐 Encrypted PIN Blocks (ISO)	Payment Cryptography > Encrypted PIN Blocks > ISO 2
 EN	ISO 8583	PAYMENTS	ISO 8583 Message Inspector	ISO 8583 Message Inspector	Payment Cryptography > ISO 8583 Message Inspector
@@ -110,9 +110,9 @@ EN	Key & Certificate Format Workbench	GENERIC	Key & Certificate Format Workbench
 EN	Key Derivation (KDF)	KEYS_SYMMETRIC	Key Derivation	🔐 Key Derivation (KDF)	Symmetric Keys > Key Derivation > Key Derivation (KDF)
 EN	Key Generation	KEYS_SYMMETRIC	Key Generation	🔑 Key Generation	Symmetric Keys > Key Generation
 EN	Key Lab	KEYS_SYMMETRIC	Key Lab	🎛 Key Lab	Symmetric Keys > Key Lab
-EN	Key Material Inspector	KEYS_SYMMETRIC	Key Material Inspector	🔎 Key Material Inspector	Symmetric Keys > Key Material Inspector
+EN	Key Material Inspector	KEYS_SYMMETRIC	Key Material Inspector	🔎 Key Material Inspector	Key Tools > Key Material Inspector
 EN	Key Sharing (XOR Split/Combine)	KEYS_SYMMETRIC	Key Sharing	🔀 Key Sharing (XOR Split/Combine)	Symmetric Keys > Key Sharing > Key Sharing (XOR Split/Combine)
-EN	KeyStore Inspector	KEYS_SYMMETRIC	KeyStore Inspector	🗄 KeyStore Inspector	Symmetric Keys > KeyStore Inspector
+EN	KeyStore Inspector	KEYS_SYMMETRIC	KeyStore Inspector	🗄 KeyStore Inspector	Key Tools > KeyStore Inspector
 EN	Kyber (ML-KEM)	POST_QUANTUM	Key Generation	🔑 PQC Key Generation	Post-Quantum PQC > Key Generation > Kyber (ML-KEM)
 EN	MAC	AUTHENTICATION	MAC	🔐 Message Authentication Codes (MAC)	Signatures & MAC > MAC
 EN	MAC Generated	AUTHENTICATION	MAC	🔐 Message Authentication Codes (MAC)	Signatures & MAC > MAC > MAC Generated
@@ -138,8 +138,8 @@ EN	PIN Generation	PAYMENTS	PIN Generation	🔑 PIN Generation (IBM 3624)	Payment
 EN	PIN Utilities	PAYMENTS	PIN Utilities	🔑 PIN Utilities (Offset & PVV)	Payment Cryptography > PIN Utilities
 EN	PIN Utilities (Offset & PVV)	PAYMENTS	PIN Utilities	🔑 PIN Utilities (Offset & PVV)	Payment Cryptography > PIN Utilities > PIN Utilities (Offset & PVV)
 EN	PIN Verification	PAYMENTS	PIN Generation	🔑 PIN Generation (IBM 3624)	Payment Cryptography > PIN Generation > PIN Verification
-EN	PKCS#11 Profiles	KEYS_SYMMETRIC	PKCS#11 Profiles	🔐 PKCS#11 Profiles & Public Inventory	Symmetric Keys > PKCS#11 Profiles
-EN	PKCS#11 Token	KEYS_SYMMETRIC	PKCS#11 Token	🔐 PKCS#11 Token	Symmetric Keys > PKCS#11 Token
+EN	PKCS#11 Profiles	KEYS_SYMMETRIC	PKCS#11 Profiles	🔐 PKCS#11 Profiles & Public Inventory	Key Tools > PKCS#11 Profiles
+EN	PKCS#11 Token	KEYS_SYMMETRIC	PKCS#11 Token	🔐 PKCS#11 Token	Key Tools > PKCS#11 Token
 EN	PQC Key Export	POST_QUANTUM	Key Generation	🔑 PQC Key Generation	Post-Quantum PQC > Key Generation > PQC Key Export
 EN	PQC Key Generation	POST_QUANTUM	Key Generation	🔑 PQC Key Generation	Post-Quantum PQC > Key Generation > PQC Key Generation
 EN	PQC Key Import	POST_QUANTUM	Key Generation	🔑 PQC Key Generation	Post-Quantum PQC > Key Generation > PQC Key Import
@@ -231,7 +231,7 @@ ES	Check Digits: Validate	GENERIC	Check Digits	✅ Dígitos de control	Utilidade
 ES	Clear PIN Blocks	PAYMENTS	Clear PIN Blocks	🔢 Bloques PIN en claro	Criptografía de pagos > Bloques PIN en claro
 ES	Combine Components	KEYS_SYMMETRIC	Key Sharing	🔀 Compartición de clave (dividir/combinar XOR)	Claves simétricas > Reparto de claves > Combine Components
 ES	Compare Certificates	CERTIFICATES	Compare Certificates	⚖ Comparar certificados	Certificados y CMS > Comparar certificados
-ES	Compare Public / Private Key	KEYS_SYMMETRIC	Compare Public / Private Key	🔗 Comparar clave pública/privada	Claves simétricas > Comparar clave pública y privada
+ES	Compare Public / Private Key	KEYS_SYMMETRIC	Compare Public / Private Key	🔗 Comparar clave pública/privada	Claves asimétricas > Comparar clave pública y privada
 ES	Compressed Hex (2-row)	GENERIC	Compressed Hex	↔️ Hex comprimido (2 filas)	Utilidades > Hex comprimido
 ES	Crypto Envelope Inspector	GENERIC	Crypto Envelope Inspector	🔎 Inspector de Crypto Envelope	Utilidades > Inspector de Crypto Envelope
 ES	DES/3DES Encryption	CIPHER	Symmetric Cipher	<none>	Cifrados > Cifrado simétrico > DES/3DES Encryption
@@ -279,20 +279,20 @@ ES	Generate UUID	GENERIC	UUID Generator	🆔 Generador de UUID	Utilidades > Gene
 ES	Hashing	GENERIC	Hashing	🔐 Hashing	Utilidades > Hash y CRC32
 ES	Host Command Bank	PAYMENTS	Host Command Bank	🖥 Banco de comandos host	Criptografía de pagos > Banco de comandos host de  > Host Command Bank
 ES	IBM 3624	PAYMENTS	PIN Generation	🔑 Generación de PIN (IBM 3624)	Criptografía de pagos > Generación de PIN > IBM 3624
-ES	ICSF / CCA Batch Analysis	KEYS_SYMMETRIC	ICSF / CCA Batch Analysis	🖥 Análisis en lote ICSF / CCA	Claves simétricas > Análisis por lotes ICSF / CCA
-ES	ICSF / CCA Inventory Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	⇄ Comparación de inventarios ICSF / CCA	Claves simétricas > Comparación de inventarios ICSF / CCA
-ES	ICSF / CCA Key Export / Import	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 Exportación e importación de claves ICSF / CCA	Claves simétricas > Exportación e importación de claves ICSF / CCA
-ES	ICSF / CCA Key Token Analyzer	KEYS_SYMMETRIC	ICSF / CCA Key Token Analyzer	🖥 Analizador de key tokens ICSF / CCA	Claves simétricas > Analizador de key tokens ICSF / CCA
-ES	ICSF Batch	KEYS_SYMMETRIC	ICSF / CCA Batch Analysis	🖥 Análisis en lote ICSF / CCA	Claves simétricas > Análisis por lotes ICSF / CCA > ICSF Batch
-ES	ICSF Batch Analysis	KEYS_SYMMETRIC	ICSF / CCA Batch Analysis	🖥 Análisis en lote ICSF / CCA	Claves simétricas > Análisis por lotes ICSF / CCA > ICSF Batch Analysis
-ES	ICSF Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	⇄ Comparación de inventarios ICSF / CCA	Claves simétricas > Comparación de inventarios ICSF / CCA > ICSF Comparison
-ES	ICSF Export	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 Exportación e importación de claves ICSF / CCA	Claves simétricas > Exportación e importación de claves ICSF / CCA > ICSF Export
-ES	ICSF Import	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 Exportación e importación de claves ICSF / CCA	Claves simétricas > Exportación e importación de claves ICSF / CCA > ICSF Import
-ES	ICSF Inventory Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	⇄ Comparación de inventarios ICSF / CCA	Claves simétricas > Comparación de inventarios ICSF / CCA > ICSF Inventory Comparison
-ES	ICSF Key Export	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 Exportación e importación de claves ICSF / CCA	Claves simétricas > Exportación e importación de claves ICSF / CCA > ICSF Key Export
-ES	ICSF Key Import	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 Exportación e importación de claves ICSF / CCA	Claves simétricas > Exportación e importación de claves ICSF / CCA > ICSF Key Import
-ES	ICSF Key Token	KEYS_SYMMETRIC	ICSF / CCA Key Token Analyzer	🖥 Analizador de key tokens ICSF / CCA	Claves simétricas > Analizador de key tokens ICSF / CCA > ICSF Key Token
-ES	ICSF Key Token Analyzer	KEYS_SYMMETRIC	ICSF / CCA Key Token Analyzer	🖥 Analizador de key tokens ICSF / CCA	Claves simétricas > Analizador de key tokens ICSF / CCA > ICSF Key Token Analyzer
+ES	ICSF / CCA Batch Analysis	KEYS_SYMMETRIC	ICSF / CCA Batch Analysis	🖥 Análisis en lote ICSF / CCA	Herramientas de claves > Análisis por lotes ICSF / CCA
+ES	ICSF / CCA Inventory Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	⇄ Comparación de inventarios ICSF / CCA	Herramientas de claves > Comparación de inventarios ICSF / CCA
+ES	ICSF / CCA Key Export / Import	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 Exportación e importación de claves ICSF / CCA	Herramientas de claves > Exportación e importación de claves ICSF / CCA
+ES	ICSF / CCA Key Token Analyzer	KEYS_SYMMETRIC	ICSF / CCA Key Token Analyzer	🖥 Analizador de key tokens ICSF / CCA	Herramientas de claves > Analizador de key tokens ICSF / CCA
+ES	ICSF Batch	KEYS_SYMMETRIC	ICSF / CCA Batch Analysis	🖥 Análisis en lote ICSF / CCA	Herramientas de claves > Análisis por lotes ICSF / CCA > ICSF Batch
+ES	ICSF Batch Analysis	KEYS_SYMMETRIC	ICSF / CCA Batch Analysis	🖥 Análisis en lote ICSF / CCA	Herramientas de claves > Análisis por lotes ICSF / CCA > ICSF Batch Analysis
+ES	ICSF Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	⇄ Comparación de inventarios ICSF / CCA	Herramientas de claves > Comparación de inventarios ICSF / CCA > ICSF Comparison
+ES	ICSF Export	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 Exportación e importación de claves ICSF / CCA	Herramientas de claves > Exportación e importación de claves ICSF / CCA > ICSF Export
+ES	ICSF Import	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 Exportación e importación de claves ICSF / CCA	Herramientas de claves > Exportación e importación de claves ICSF / CCA > ICSF Import
+ES	ICSF Inventory Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	⇄ Comparación de inventarios ICSF / CCA	Herramientas de claves > Comparación de inventarios ICSF / CCA > ICSF Inventory Comparison
+ES	ICSF Key Export	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 Exportación e importación de claves ICSF / CCA	Herramientas de claves > Exportación e importación de claves ICSF / CCA > ICSF Key Export
+ES	ICSF Key Import	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 Exportación e importación de claves ICSF / CCA	Herramientas de claves > Exportación e importación de claves ICSF / CCA > ICSF Key Import
+ES	ICSF Key Token	KEYS_SYMMETRIC	ICSF / CCA Key Token Analyzer	🖥 Analizador de key tokens ICSF / CCA	Herramientas de claves > Analizador de key tokens ICSF / CCA > ICSF Key Token
+ES	ICSF Key Token Analyzer	KEYS_SYMMETRIC	ICSF / CCA Key Token Analyzer	🖥 Analizador de key tokens ICSF / CCA	Herramientas de claves > Analizador de key tokens ICSF / CCA > ICSF Key Token Analyzer
 ES	ISO 0	PAYMENTS	Encrypted PIN Blocks	🔐 Bloques PIN cifrados (ISO)	Criptografía de pagos > Bloques PIN protegidos > ISO 0
 ES	ISO 2	PAYMENTS	Encrypted PIN Blocks	🔐 Bloques PIN cifrados (ISO)	Criptografía de pagos > Bloques PIN protegidos > ISO 2
 ES	ISO 8583	PAYMENTS	ISO 8583 Message Inspector	Inspector de mensajes ISO 8583	Criptografía de pagos > Inspector de mensajes ISO 8583
@@ -307,9 +307,9 @@ ES	Key & Certificate Format Workbench	GENERIC	Key & Certificate Format Workbench
 ES	Key Derivation (KDF)	KEYS_SYMMETRIC	Key Derivation	🔐 Derivación de clave (KDF)	Claves simétricas > Derivación de claves > Derivación de claves (KDF)
 ES	Key Generation	KEYS_SYMMETRIC	Key Generation	🔑 Generación de claves	Claves simétricas > Generación de claves
 ES	Key Lab	KEYS_SYMMETRIC	Key Lab	🎛 Laboratorio de claves	Claves simétricas > Laboratorio de claves
-ES	Key Material Inspector	KEYS_SYMMETRIC	Key Material Inspector	🔎 Inspector de material de clave	Claves simétricas > Inspector de material de clave
+ES	Key Material Inspector	KEYS_SYMMETRIC	Key Material Inspector	🔎 Inspector de material de clave	Herramientas de claves > Inspector de material de clave
 ES	Key Sharing (XOR Split/Combine)	KEYS_SYMMETRIC	Key Sharing	🔀 Compartición de clave (dividir/combinar XOR)	Claves simétricas > Reparto de claves > Reparto de claves (XOR)
-ES	KeyStore Inspector	KEYS_SYMMETRIC	KeyStore Inspector	🗄 Inspector de KeyStore	Claves simétricas > Inspector de KeyStore
+ES	KeyStore Inspector	KEYS_SYMMETRIC	KeyStore Inspector	🗄 Inspector de KeyStore	Herramientas de claves > Inspector de KeyStore
 ES	Kyber (ML-KEM)	POST_QUANTUM	Key Generation	🔑 Generación de claves PQC	Post-cuántica PQC > Generación de claves > Kyber (ML-KEM)
 ES	MAC	AUTHENTICATION	MAC	🔐 Códigos de autenticación de mensaje (MAC)	Firmas y MAC > MAC
 ES	MAC Generated	AUTHENTICATION	MAC	🔐 Códigos de autenticación de mensaje (MAC)	Firmas y MAC > MAC > MAC Generated
@@ -335,8 +335,8 @@ ES	PIN Generation	PAYMENTS	PIN Generation	🔑 Generación de PIN (IBM 3624)	Cri
 ES	PIN Utilities	PAYMENTS	PIN Utilities	🔑 Utilidades PIN (Offset y PVV)	Criptografía de pagos > Utilidades de PIN
 ES	PIN Utilities (Offset & PVV)	PAYMENTS	PIN Utilities	🔑 Utilidades PIN (Offset y PVV)	Criptografía de pagos > Utilidades de PIN > Utilidades de PIN (Offset y PVV)
 ES	PIN Verification	PAYMENTS	PIN Generation	🔑 Generación de PIN (IBM 3624)	Criptografía de pagos > Generación de PIN > PIN Verification
-ES	PKCS#11 Profiles	KEYS_SYMMETRIC	PKCS#11 Profiles	🔐 Perfiles PKCS#11 e inventario público	Claves simétricas > Perfiles PKCS#11
-ES	PKCS#11 Token	KEYS_SYMMETRIC	PKCS#11 Token	🔐 Token PKCS#11	Claves simétricas > Token PKCS#11
+ES	PKCS#11 Profiles	KEYS_SYMMETRIC	PKCS#11 Profiles	🔐 Perfiles PKCS#11 e inventario público	Herramientas de claves > Perfiles PKCS#11
+ES	PKCS#11 Token	KEYS_SYMMETRIC	PKCS#11 Token	🔐 Token PKCS#11	Herramientas de claves > Token PKCS#11
 ES	PQC Key Export	POST_QUANTUM	Key Generation	🔑 Generación de claves PQC	Post-cuántica PQC > Generación de claves > PQC Key Export
 ES	PQC Key Generation	POST_QUANTUM	Key Generation	🔑 Generación de claves PQC	Post-cuántica PQC > Generación de claves > Generación de claves PQC
 ES	PQC Key Import	POST_QUANTUM	Key Generation	🔑 Generación de claves PQC	Post-cuántica PQC > Generación de claves > PQC Key Import
@@ -360,8 +360,8 @@ ES	Sign SOAP (WSS)	WSS_SECURITY	Sign SOAP	🔐 Firmar SOAP (WSS)	Seguridad WSS >
 ES	Sign XML (XAdES)	XML_SECURITY	Sign XML	📝 Firmar XML (XAdES)	Seguridad XML > Firmar XML > Firmar XML (XAdES)
 ES	Split Key	KEYS_SYMMETRIC	Key Sharing	🔀 Compartición de clave (dividir/combinar XOR)	Claves simétricas > Reparto de claves > Split Key
 ES	Symmetric Ciphers	CIPHER	Symmetric Cipher	<none>	Cifrados > Cifrado simétrico > Cifrados simétricos
-ES	Symmetric Decrypt	CIPHER	Symmetric Cipher	<none>	Cifrados > Cifrado simétrico > Symmetric Decrypt
-ES	Symmetric Encrypt	CIPHER	Symmetric Cipher	<none>	Cifrados > Cifrado simétrico > Symmetric Encrypt
+ES	Symmetric Decrypt	CIPHER	Symmetric Cipher	<none>	Cifrados > Cifrado simétrico > Descifrado simétrico
+ES	Symmetric Encrypt	CIPHER	Symmetric Cipher	<none>	Cifrados > Cifrado simétrico
 ES	Symmetric Encryption	CIPHER	Symmetric Cipher	<none>	Cifrados > Cifrado simétrico > Symmetric Encryption
 ES	Symmetric Keys	KEYS_SYMMETRIC	Key Generation	🔑 Generación de claves	Claves simétricas > Generación de claves > Symmetric Keys
 ES	TR-31 Export	KEYS_SYMMETRIC	TR-31 Key Blocks	🔒 Bloques de clave TR-31	Claves simétricas > Bloques de claves TR-31 > TR-31 Export

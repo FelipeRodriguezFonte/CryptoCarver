@@ -12,9 +12,9 @@ import javafx.scene.layout.Priority;
 import java.util.function.Consumer;
 
 /**
- * Navigation Rail - compact icon-and-label navigation.
- * Search intentionally lives in the side panel/command palette, not in this
- * primary section rail.  The SEARCH enum value remains for route compatibility.
+ * The sections, one per row, with the operations of the open one listed right under it.
+ * Hiding the operations leaves only the icons.
+ * Search lives in the command palette. The SEARCH enum value remains for route compatibility.
  */
 public class NavigationRail extends VBox {
 
@@ -26,6 +26,10 @@ public class NavigationRail extends VBox {
     private final Button homeButton;
     private static final javafx.css.PseudoClass SELECTED = javafx.css.PseudoClass.getPseudoClass("selected");
     private Runnable onHome;
+    private static final double ROW_HEIGHT = 28;
+    private static final double COMPACT_WIDTH = 34;
+    /** Only the icons are shown, because the operations are hidden. */
+    private final javafx.beans.property.ReadOnlyBooleanWrapper compact = new javafx.beans.property.ReadOnlyBooleanWrapper(false);
 
     // Navigation sections
     public enum Section {
@@ -71,16 +75,13 @@ public class NavigationRail extends VBox {
 
         // Rail styling via CSS
         getStyleClass().add("navigation-rail");
-        setAlignment(Pos.TOP_CENTER);
-        setSpacing(4);
-        setMinWidth(64);
-        setMaxWidth(64);
-        setPrefWidth(64);
+        setFillWidth(true);
 
         homeButton = homeButton();
         getChildren().add(homeButton);
         toggleGroup.selectedToggleProperty().addListener((observable, before, section) -> {
             if (section != null) homeButton.pseudoClassStateChanged(SELECTED, false);
+            placeSidePanel();
         });
 
         // Create buttons for main sections
@@ -100,20 +101,27 @@ public class NavigationRail extends VBox {
     }
 
     private Button homeButton() {
-        Button button = new Button(I18nService.getInstance().text("nav.home"));
-        var icon = IconRegistry.icon("home");
-        icon.setIconSize(18);
-        button.setGraphic(icon);
+        Button button = new Button();
         button.setId("railHomeButton");
         button.getStyleClass().setAll("rail-button");
-        button.setMinSize(60, 46);
-        button.setPrefSize(60, 46);
-        button.setMaxSize(60, 46);
-        button.setContentDisplay(javafx.scene.control.ContentDisplay.TOP);
-        button.setGraphicTextGap(3);
+        asRow(button, "home");
         describeHome(button);
         button.setOnAction(event -> { if (onHome != null) onHome.run(); });
         return button;
+    }
+
+    private void asRow(javafx.scene.control.ButtonBase button, String iconName) {
+        var icon = IconRegistry.icon(iconName);
+        icon.setIconSize(16);
+        button.setGraphic(icon);
+        button.setMinHeight(ROW_HEIGHT);
+        button.setPrefHeight(ROW_HEIGHT);
+        button.setMaxHeight(ROW_HEIGHT);
+        button.setMinWidth(COMPACT_WIDTH);
+        button.setMaxWidth(Double.MAX_VALUE);
+        button.contentDisplayProperty().bind(javafx.beans.binding.Bindings.when(compact)
+                .then(javafx.scene.control.ContentDisplay.GRAPHIC_ONLY).otherwise(javafx.scene.control.ContentDisplay.LEFT));
+        button.alignmentProperty().bind(javafx.beans.binding.Bindings.when(compact).then(Pos.CENTER).otherwise(Pos.CENTER_LEFT));
     }
 
     private static void describeHome(Button button) {
@@ -140,19 +148,13 @@ public class NavigationRail extends VBox {
     }
 
     private void addButton(Section section) {
-        ToggleButton button = new ToggleButton(compactLabel(section));
-        var icon = IconRegistry.icon(section.getIcon());
-        icon.setIconSize(18);
-        button.setGraphic(icon);
+        ToggleButton button = new ToggleButton(localizedLabel(section)) {
+            /** The open section stays marked when it is pressed again. */
+            @Override public void fire() { if (!isSelected()) super.fire(); }
+        };
         button.setToggleGroup(toggleGroup);
         button.getStyleClass().add("rail-button");
-        button.setMinWidth(60);
-        button.setMaxWidth(60);
-        button.setMinHeight(46);
-        button.setPrefHeight(46);
-        button.setMaxHeight(46);
-        button.setContentDisplay(javafx.scene.control.ContentDisplay.TOP);
-        button.setGraphicTextGap(3);
+        asRow(button, section.getIcon());
         button.setTooltip(new Tooltip(localizedLabel(section)));
         button.setAccessibleText(localizedLabel(section));
         button.setAccessibleHelp(localizedLabel(section));
@@ -175,40 +177,11 @@ public class NavigationRail extends VBox {
         separator.setMinHeight(1);
         separator.setPrefHeight(1);
         separator.setMaxHeight(1);
-        separator.setMinWidth(28);
-        separator.setPrefWidth(28);
-        separator.setMaxWidth(28);
+        separator.setMaxWidth(Double.MAX_VALUE);
         separator.setMouseTransparent(true);
         separator.setFocusTraversable(false);
-        VBox.setMargin(separator, new javafx.geometry.Insets(3, 0, 3, 0));
+        VBox.setMargin(separator, new javafx.geometry.Insets(4, 8, 4, 8));
         getChildren().add(separator);
-    }
-
-    private String compactLabel(Section section) {
-        String label = localizedLabel(section).trim();
-        if (label.length() <= 10) return label;
-        int separator = label.indexOf(' ');
-        if (separator > 0 && separator <= 9) return label.substring(0, separator);
-        return label.substring(0, 9) + "…";
-    }
-
-    @Override
-    protected void layoutChildren() {
-        // Compact captions follow the actual platform font metrics, not character counts.
-        for (var node : getChildren()) {
-            if (node instanceof ToggleButton button && button.getUserData() instanceof Section section) {
-                String caption = compactLabel(section);
-                javafx.scene.text.Text measure = new javafx.scene.text.Text(caption);
-                measure.setFont(button.getFont());
-                double available = 60 - button.getInsets().getLeft() - button.getInsets().getRight() - 2;
-                while (measure.getLayoutBounds().getWidth() > available && caption.length() > 2) {
-                    caption = caption.substring(0, caption.endsWith("…") ? caption.length() - 2 : caption.length() - 1) + "…";
-                    measure.setText(caption);
-                }
-                if (!caption.equals(button.getText())) button.setText(caption);
-            }
-        }
-        super.layoutChildren();
     }
 
     private boolean isGroupStart(Section section) {
@@ -234,7 +207,7 @@ public class NavigationRail extends VBox {
         for (var node : getChildren()) {
             if (node instanceof ToggleButton button && button.getUserData() instanceof Section section) {
                 String label = localizedLabel(section);
-                button.setText(compactLabel(section));
+                button.setText(label);
                 button.setTooltip(new Tooltip(label));
                 button.setAccessibleText(label);
                 button.setAccessibleHelp(label);
@@ -262,9 +235,35 @@ public class NavigationRail extends VBox {
         }
     }
 
+    /** Lists the operations inside the rail, under the section they belong to. */
     public void setSidePanel(SidePanel panel) {
         this.sidePanel = panel;
+        if (panel == null) return;
+        VBox.setVgrow(panel, Priority.ALWAYS);
+        panel.visibleProperty().addListener((observable, before, visible) -> compact.set(!visible));
+        compact.set(!panel.isVisible());
+        placeSidePanel();
     }
+
+    /** The start page belongs to no section, so it lists none. */
+    private void placeSidePanel() {
+        if (sidePanel == null) return;
+        int row = getChildren().indexOf(toggleGroup.getSelectedToggle());
+        if (row >= 0 && getChildren().indexOf(sidePanel) == row + 1) return;
+        getChildren().remove(sidePanel);
+        row = getChildren().indexOf(toggleGroup.getSelectedToggle());
+        if (row >= 0) getChildren().add(row + 1, sidePanel);
+    }
+
+    void showSidePanel(boolean show) {
+        if (sidePanel == null) return;
+        sidePanel.setVisible(show);
+        sidePanel.setManaged(show);
+    }
+
+    javafx.beans.property.ReadOnlyBooleanProperty compactProperty() { return compact.getReadOnlyProperty(); }
+
+    boolean isCompact() { return compact.get(); }
 
     public void setOnSectionSelected(Consumer<Section> handler) {
         this.onSectionSelected = handler;
@@ -287,13 +286,9 @@ public class NavigationRail extends VBox {
 
     public void selectSection(Section section) {
         for (var node : getChildren()) {
-            if (node instanceof ToggleButton) {
-                ToggleButton btn = (ToggleButton) node;
-                if (btn.getUserData() == section) {
-                    btn.setSelected(true);
-                    btn.fire(); // Trigger action
-                    break;
-                }
+            if (node instanceof ToggleButton button && button.getUserData() == section) {
+                button.setSelected(true);
+                break;
             }
         }
     }

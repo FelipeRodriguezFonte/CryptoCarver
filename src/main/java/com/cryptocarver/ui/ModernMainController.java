@@ -377,6 +377,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML private MenuItem aboutMenuItem;
     @FXML private MenuItem laboratoryQuickStartMenuItem;
     @FXML private Button toolbarSearchButton;
+    @FXML private VBox sidebar;
     @FXML private Button toolbarSaveSessionButton;
     @FXML private Button toolbarClearButton;
     @FXML private Button toolbarExpandButton;
@@ -483,6 +484,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                             com.cryptocarver.model.FormatProfilePolicy.operation(currentActiveOperation));
                     genericContainerController.configureContextualHelp(contextualHelpState, this::showGenericHelpContext);
                     genericContainerController.setActiveContextualHelpOperation(genericHelpOperationId(currentActiveOperation));
+                    placeSharedParts(operationOnScreen);
                 }
                 yield genericContainerController;
             }
@@ -756,18 +758,28 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         startupCoordinator.initialize(startupView());
         installGlobalFormatHelpListeners();
         if (navigationRail != null) navigationRail.setOnHome(this::showQuickStart);
+        foldSearchButtonWithSidebar();
         installBracketNavigation();
         teachRunShortcut();
         refreshNavigationTrail();
         if (resultUseInButton != null && resultExplainButton != null && explanationContainer != null) {
             resultFollowUp = new ResultFollowUp(new ResultFollowUp.View(resultUseInButton, resultExplainButton,
-                    explanationContainer, mainScrollPane, rootStackPane), this::resolveCurrentOutputText,
+                    explanationContainer, mainScrollPane, rootStackPane), this::shownResultText,
                     this::openSuggestion, this::updateStatus);
         }
         if (rootStackPane != null && quickStartContainer != null) startPage().acceptDropsOn(rootStackPane, this::showQuickStart);
+        if (contentContainer != null) contentContainer.addEventHandler(OperationPages.SHOWN, event -> placeSharedParts(operationOnScreen));
+        for (ModuleHost host : moduleHosts()) if (host != null) host.setOnLoaded(this::updateNodeFonts);
         InspectorChrome.showSessionLogWhenUsable(sessionTrailCountLabel, inspectorAddSessionStepButton,
                 inspectorExportSessionTrailButton, inspectorClearSessionTrailButton);
         InspectorChrome.showTipsHeadingWithTip(inspectorSecurityTipsTitle, securityTipBox);
+    }
+
+    private void foldSearchButtonWithSidebar() {
+        if (navigationRail == null || toolbarSearchButton == null) return;
+        toolbarSearchButton.setGraphic(IconRegistry.icon("search"));
+        toolbarSearchButton.contentDisplayProperty().bind(javafx.beans.binding.Bindings.when(navigationRail.compactProperty())
+                .then(javafx.scene.control.ContentDisplay.GRAPHIC_ONLY).otherwise(javafx.scene.control.ContentDisplay.LEFT));
     }
 
     private void installGlobalFormatHelpListeners() {
@@ -786,13 +798,72 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         formatHelpListenersInstalled = false;
     }
 
+    // ---- What the pages with a result card borrow from the shell --------------------------------
+
+    private java.util.List<LentNode> lentNodes;
+    private PageSurface pageSurface;
+    private LentNode lentActions;
+    /** Pages load when they are first opened, which can be after the shell already points at them. */
+    private String operationOnScreen;
+
+    /** The formats and what follows a result go inside the page when it has a place for them. */
+    private void placeSharedParts(String operation) {
+        operationOnScreen = operation;
+        PageSurface surface = switch (operation == null ? "" : operation) {
+            case "Symmetric Ciphers" -> cipherContainerController == null ? null : cipherContainerController.symmetricSurface();
+            case "Asymmetric Ciphers" -> cipherContainerController == null ? null : cipherContainerController.asymmetricSurface();
+            case "Digital Signatures" -> authenticationContainerController == null ? null : authenticationContainerController.signatureSurface();
+            case "Message Authentication Codes" -> authenticationContainerController == null ? null : authenticationContainerController.macSurface();
+            case "Manual Conversion" -> genericContainerController == null ? null : genericContainerController.manualSurface();
+            case "Hashing" -> genericContainerController == null ? null : genericContainerController.hashSurface();
+            default -> cardOnScreen();
+        };
+        if (formatFlowBar != null) {
+            boolean formats = (surface == null || surface.inputFormat() == null)
+                    && com.cryptocarver.model.OperationFormatRegistry.getInstance().choosesFormatsInToolbar(operation);
+            formatFlowBar.setManaged(formats);
+            formatFlowBar.setVisible(formats);
+        }
+        if (java.util.Objects.equals(surface, pageSurface) || resultUseInButton == null || explanationContainer == null) return;
+        if (lentNodes == null) lentNodes = java.util.stream.Stream.of(inputFormatCombo, outputFormatCombo,
+                resultExplainButton, resultUseInButton, explanationContainer).map(LentNode::new).toList();
+        // In the order they have at home, so that each one finds its position again.
+        lentNodes.forEach(LentNode::back);
+        if (lentActions != null) lentActions.back();
+        lentActions = surface == null || surface.actions() == null || cipherActionDock == null ? null : new LentNode(surface.actions());
+        if (lentActions != null) lentActions.to(cipherActionDock, 0);
+        if (cipherActionDock != null) {
+            cipherActionDock.setVisible(lentActions != null);
+            cipherActionDock.setManaged(lentActions != null);
+        }
+        pageSurface = surface;
+        if (surface == null) return;
+        surface.result().followGrouping(() -> { if (resultFollowUp != null) resultFollowUp.redraw(); });
+        if (surface.inputFormat() != null) {
+            lentNodes.get(0).to(surface.inputFormat(), 0);
+            lentNodes.get(1).to(surface.result().formatSlot(), 0);
+        }
+        lentNodes.get(3).to(surface.result().actionRow(), 1);
+        lentNodes.get(2).to(surface.result().actionRow(), 2);
+        lentNodes.get(4).to(surface.result().explanationSlot(), 0);
+    }
+
+    /** The card of the page on screen, for the pages that share nothing else with the shell. */
+    private PageSurface cardOnScreen() {
+        ResultCard card = ResultCard.findShown(contentContainer);
+        if (card == null) return null;
+        card.connectTo(() -> this, null);
+        return new PageSurface(null, card, null);
+    }
+
+    private ResultCard resultCard() { return pageSurface == null ? null : pageSurface.result(); }
+
     private ShellStartupCoordinator.View startupView() {
         var chrome = new ShellStartupCoordinator.ChromeView(inputFormatCombo, outputFormatCombo, inputFormatLabel,
                 contractOperationLabel, contentTitleLabel, contentSubtitleLabel, breadcrumbContainer,
                 breadcrumbSectionBtn, breadcrumbSep1, breadcrumbModuleBtn, breadcrumbSep2, breadcrumbOperationLabel,
                 favoriteToggleBtn, FAVORITE_SHORTCUT, key -> {
-                    boolean formats = com.cryptocarver.model.OperationFormatRegistry.getInstance().choosesFormatsInToolbar(key);
-                    if (formatFlowBar != null) { formatFlowBar.setManaged(formats); formatFlowBar.setVisible(formats); }
+                    placeSharedParts(key);
                     if (genericContainerController != null) genericContainerController.setActiveFormatContractOperation(key);
                 }, this::selectBreadcrumbSection, this::navigateToModule);
         var presenters = new ShellStartupCoordinator.PresenterView(errorBanner, errorBannerTitle, errorBannerRemedy,
@@ -1014,22 +1085,22 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         }
     }
 
+    private boolean cipherOutputFollowed;
+
     private void loadCipherContent() {
         if (cipherContainerController == null) cipherContainerController = ensureModule(cipherContainer, CipherController.class);
         if (cipherContainerController != null) {
             cipherController = cipherContainerController;
-            if (cipherActionDock != null && cipherActionDock.getChildren().isEmpty()) {
-                cipherActionDock.getChildren().setAll(cipherController.detachSymmetricActions());
+            if (!cipherOutputFollowed) {
+                cipherOutputFollowed = true;
                 cipherController.getOutputArea().textProperty().addListener((obs, oldText, newText) -> {
                     if (newText != null && !newText.isBlank()) revealCipherEditor(cipherController.getOutputArea());
                 });
-                cipherActionDock.visibleProperty().bind(cipherContainer.visibleProperty()
-                        .and(cipherController.symmetricWorkspaceProperty()));
-                cipherActionDock.managedProperty().bind(cipherActionDock.visibleProperty());
             }
             cipherController.initModern(this, inputFormatCombo, outputFormatCombo,
                     () -> keysController == null ? null : keysController.getLastGeneratedKeyPair());
             ByteFields.follow(cipherController.getInputArea(), inputFormatCombo);
+            placeSharedParts(operationOnScreen);
         }
     }
 
@@ -1038,6 +1109,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         if (authenticationContainerController != null) {
             authenticationContainerController.init(this, inputFormatCombo, outputFormatCombo);
             ByteFields.follow(authenticationContainerController.getInputArea(), inputFormatCombo);
+            placeSharedParts(operationOnScreen);
         }
     }
 
@@ -1251,6 +1323,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         if (!activateNavigationRoute(itemName)) {
             showPlaceholderContent(itemName);
         }
+        placeSharedParts(itemName);
         updateHelpContextAdapters(itemName);
         installModuleHelp(itemName);
 
@@ -1365,7 +1438,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML public void handleToggleFavorite() {
         if (currentActiveOperation == null || currentActiveOperation.isBlank()) return;
         if (navigationChrome != null) navigationChrome.toggleFavorite(currentActiveOperation);
-        if (sidePanel != null && sidePanel.isVisible()) sidePanel.updateContent(sidePanel.getCurrentSection());
+        if (sidePanel != null) sidePanel.updateContent(sidePanel.getCurrentSection());
     }
     private void updateFavoriteToggleState(String operationName) {
         if (navigationChrome != null) navigationChrome.updateFavoriteOnly(operationName);
@@ -2138,7 +2211,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
 
     @FXML
     public void handleCopyOutput() {
-        String content = resolveCurrentOutputText();
+        String content = shownResultText();
         if (content == null || content.isBlank()) {
             updateStatus(i18n.text("status.noOutput"));
             return;
@@ -2149,6 +2222,11 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         }
         copyToClipboard(content);
         updateStatus(i18n.text("status.outputCopied"));
+    }
+
+    /** The value to reuse: what the page shows, or the published result when the page shows a report around it. */
+    String shownResultText() {
+        return resultCard() == null || resultCard().showsReport() ? resolveCurrentOutputText() : renderResultArea(resultCard().getOutput());
     }
 
     /** Adds the active rendered result to the in-session Clipboard Shelf. */
@@ -2238,7 +2316,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                 () -> { evidenceSessionCoordinator().recordPublishedResult(); refreshSessionTrailNavigation(); },
                 (result, details) -> addToHistory(result.getOperation(), details, currentActiveOperation),
                 this::updateStatus, inspectorAddSessionStepButton, resultSummaryBar, resultOpLabel, resultAlgoLabel,
-                resultSizeLabel, resultFormatLabel, resultStatusBadge, this::resultTitle, this::resultFormat, i18n, sessionTrailState);
+                resultSizeLabel, resultFormatLabel, resultStatusBadge, this::resultTitle, this::resultFormat, i18n, sessionTrailState, this::resultCard);
         return resultPublicationCoordinator;
     }
 
@@ -2275,6 +2353,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     /** The strip announces a success, so it cannot stay next to a later error. */
     private void hideResultSummary() {
         if (resultFollowUp != null) resultFollowUp.cleared();
+        if (resultCard() != null) resultCard().cleared();
         if (resultSummaryBar != null) {
             resultSummaryBar.setManaged(false);
             resultSummaryBar.setVisible(false);
@@ -2408,9 +2487,9 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
 
     @FXML
     public void handleToggleSidePanel() {
-        // A narrow window folds the rail together with the panel; asking for the panel brings both.
-        boolean visible = sidePanel.isVisible() && navigationTree().isVisible();
-        if (!visible) showNavigationTree(true);
+        // Presenting hides the whole sidebar; asking for the operations brings it back.
+        boolean visible = sidePanel.isVisible() && sidebar.isVisible();
+        if (!visible) showSidebar(true);
         sidePanel.setVisible(!visible);
         sidePanel.setManaged(!visible);
         updateStatus(visible ? "Side panel hidden" : "Side panel shown");
@@ -2445,7 +2524,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML
     public void handleRunMainAction() {
         if (commandPaletteOverlay != null && commandPaletteOverlay.isVisible()) return;
-        java.util.Optional<Button> action = MainAction.find(contentContainer, cipherActionDock);
+        java.util.Optional<Button> action = MainAction.find(cipherActionDock, contentContainer);
         if (action.isEmpty()) updateStatus(i18n.text("run.none"));
         else if (action.get().isDisabled()) updateStatus(i18n.text("run.notReady", action.get().getText()));
         else action.get().fire();
@@ -2509,15 +2588,15 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         if (presentationMode == null) presentationMode = new PresentationMode(rootStackPane, mainPane, commandPaletteOverlay);
         if (presentationMode.isOn()) {
             presentationMode.leave();
-            showNavigationTree(navigationVisibleBeforePresentation);
+            showSidebar(navigationVisibleBeforePresentation);
             showPanels(sidePanelVisibleBeforePresentation, inspectorVisibleBeforePresentation);
             updateStatus(i18n.text("presentation.off"));
         } else {
-            navigationVisibleBeforePresentation = navigationTree().isVisible();
+            navigationVisibleBeforePresentation = sidebar.isVisible();
             sidePanelVisibleBeforePresentation = sidePanel.isVisible();
             inspectorVisibleBeforePresentation = inspectorPanel.isVisible();
             presentationMode.enter();
-            showNavigationTree(false);
+            showSidebar(false);
             showPanels(false, false);
             updateStatus(i18n.text("presentation.on",
                     com.cryptocarver.model.PlatformShortcuts.display("Shortcut+Shift+P")));
@@ -2525,12 +2604,9 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         if (presentationModeMenuItem != null) presentationModeMenuItem.setSelected(presentationMode.isOn());
     }
 
-    /** The rail and the side panel together. */
-    private Node navigationTree() { return sidePanel.getParent() == null ? sidePanel : sidePanel.getParent(); }
-
-    private void showNavigationTree(boolean show) {
-        navigationTree().setVisible(show);
-        navigationTree().setManaged(show);
+    private void showSidebar(boolean show) {
+        sidebar.setVisible(show);
+        sidebar.setManaged(show);
     }
 
     private void showPanels(boolean side, boolean inspector) {
@@ -2592,7 +2668,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         }
     }
 
-    private void updateNodeFonts(javafx.scene.Node node) { shellLocalizationCoordinator.updateNodeFonts(node, currentFontSize); }
+    private void updateNodeFonts(javafx.scene.Node node) { ShellLocalizationCoordinator.updateNodeFonts(node, currentFontSize); }
 
     @FXML
     public void handleShowKeyboardShortcuts() {
@@ -2635,6 +2711,11 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         }
         UserFacingError error = UserFacingErrorMapper.map(title, message, null);
         showError(error);
+    }
+
+    @Override
+    public void showError(String title, String message, String fieldKey) {
+        showError(UserFacingErrorMapper.map(title, message, fieldKey));
     }
 
     @Override
@@ -3058,6 +3139,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         if (sidePanel != null) sidePanel.clearSelection();
         updateContentHeader("Quick Start");
         updateStatus(i18n.text("quickStart.status"));
+        inspectorPresenter().clear();
     }
 
     /** The box of the start page, created the first time the shell needs it. */

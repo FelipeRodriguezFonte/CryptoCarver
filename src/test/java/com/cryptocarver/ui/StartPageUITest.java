@@ -176,8 +176,11 @@ class StartPageUITest {
             ((Button) root.lookup("#railHomeButton")).fire();
             assertTrue(root.lookup("#quickStartContainer").isVisible());
             assertTrue(homeIsMarked());
-            assertNull(((TreeView<?>) root.lookup(".navigation-tree")).getSelectionModel().getSelectedItem());
+            assertNull(root.lookup(".navigation-tree"), "The start page has no operations of its own");
+            controller.navigateToModule("Hashing");
         });
+        settle();
+        fx(() -> assertFalse(root.lookup("#quickStartContainer").isVisible()));
     }
 
     /** What is pasted may be a key: it must not reach a saved session or the last route. */

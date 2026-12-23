@@ -1,27 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import com.cryptocarver.ui.ResultPanel?>
+<?import com.cryptocarver.ui.ResponsiveColumns?>
+<?import com.cryptocarver.ui.ResultCard?>
 
 <VBox fx:id="authenticationRoot" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.cryptocarver.ui.AuthenticationController"
       managed="false" visible="false" spacing="14" styleClass="content-container-vbox,authentication-module">
-    <VBox spacing="12" styleClass="module-pane-content">
-        <Label text="1. Data to authenticate" styleClass="form-label,ux-inline-5a7a75ee34"/>
-        <Label text="Enter the message used to generate or verify the signature/MAC. Format is selected in the global 'Payload format' bar above."
-               styleClass="helper-text"/>
-        <TextArea fx:id="authInputArea" prefHeight="120" wrapText="true"
-                  promptText="Enter the message to authenticate..."
-                  styleClass="monospace-field" VBox.vgrow="ALWAYS"/>
-    </VBox>
-
+    <ResponsiveColumns minHeight="-Infinity">
+        <!-- What goes in: the key of each operation, the message both share and the value to check. -->
+        <VBox spacing="12" minWidth="0">
     <Accordion styleClass="module-accordion">
         <panes>
-            <TitledPane text="🔏 Digital Signatures" expanded="true">
-                <VBox spacing="12" styleClass="module-pane-content">
-                    <FlowPane prefWrapLength="900" styleClass="template-toolbar">
+            <TitledPane fx:id="signaturePane" text="🔏 Digital Signatures" expanded="true" styleClass="page-columns">
+                <VBox spacing="12">
+                    <TitledPane text="Templates" expanded="false" animated="false" styleClass="page-options">
+                    <FlowPane prefWrapLength="420" styleClass="template-toolbar">
                         <Label text="Apply Template:" styleClass="form-label"/>
-                        <ComboBox fx:id="signatureTemplateCombo" prefWidth="360" promptText="Select a template..." styleClass="form-field"/>
+                        <ComboBox fx:id="signatureTemplateCombo" prefWidth="210" promptText="Select a template..." styleClass="form-field"/>
                         <Button id="help_handleApplySignatureTemplate" text="Apply" onAction="#handleApplySignatureTemplate" styleClass="secondary-button"/>
                         <MenuButton text="Manage Template" styleClass="secondary-button">
                             <items>
@@ -33,148 +29,114 @@
                         </MenuButton>
                         <Button id="help_handleResetSignatureDefaults" text="Reset Defaults" onAction="#handleResetSignatureDefaults" styleClass="secondary-button"/>
                     </FlowPane>
-
-                    <HBox spacing="8" alignment="CENTER_LEFT">
-                        <Label text="Algorithm:" styleClass="form-label"/>
-                        <ComboBox fx:id="signatureAlgorithmCombo" prefWidth="250" styleClass="form-field"/>
-                    </HBox>
-                    <Separator/>
-                    <Label text="Keys (PEM format):" styleClass="form-label"/>
-                    <TabPane tabClosingPolicy="UNAVAILABLE" prefHeight="220">
-                        <Tab text="Private Key">
-                            <VBox spacing="8" styleClass="module-pane-content">
-                                <TextArea fx:id="signaturePrivateKeyArea" promptText="Paste Private Key PEM here..."
-                                          wrapText="true" styleClass="monospace-field" VBox.vgrow="ALWAYS"/>
-                                <Label fx:id="sigPrivKeyBadgeLabel" styleClass="material-field-badge" managed="true" visible="true"/>
-                                <FlowPane styleClass="responsive-action-bar">
-                                    <Button id="help_handlePasteSignPrivateKey" text="Paste Private Key from Clipboard" onAction="#handlePasteSignPrivateKey"
-                                            styleClass="secondary-button"/>
-                                    <Button id="help_handleLoadSignPrivateKey" text="Load Private Key…" onAction="#handleLoadSignPrivateKey"
-                                            styleClass="secondary-button"/>
-                                    <MenuButton fx:id="sigPrivKeyShelfMenu" text="Use from Shelf" styleClass="secondary-button" onShowing="#handlePopulateSigPrivKeyShelf"/>
-                                </FlowPane>
-                            </VBox>
-                        </Tab>
-                        <Tab text="Public Key">
-                            <VBox spacing="8" styleClass="module-pane-content">
-                                <TextArea fx:id="signaturePublicKeyArea" promptText="Paste Public Key PEM here..."
-                                          wrapText="true" styleClass="monospace-field" VBox.vgrow="ALWAYS"/>
-                                <Label fx:id="sigPubKeyBadgeLabel" styleClass="material-field-badge" managed="true" visible="true"/>
-                                <FlowPane styleClass="responsive-action-bar">
-                                    <Button id="help_handlePasteSignPublicKey" text="Paste Public Key from Clipboard" onAction="#handlePasteSignPublicKey"
-                                            styleClass="secondary-button"/>
-                                    <Button id="help_handleLoadSignPublicKey" text="Load Public Key…" onAction="#handleLoadSignPublicKey"
-                                            styleClass="secondary-button"/>
-                                    <MenuButton fx:id="sigPubKeyShelfMenu" text="Use from Shelf" styleClass="secondary-button" onShowing="#handlePopulateSigPubKeyShelf"/>
-                                </FlowPane>
-                            </VBox>
-                        </Tab>
-                    </TabPane>
-                    <Label fx:id="signatureKeyStatusLabel" text="Ready to sign/verify"
-                           styleClass="helper-text"/>
-                    <Separator/>
-                    <Label text="Sign Operation (Requires Private Key PEM):" styleClass="form-label"/>
-                    <Button id="help_handleSign" text="Sign" onAction="#handleSign"
-                            styleClass="primary-button" maxWidth="200"/>
-                    <Label text="ℹ️ Sign: Input data in section 1 → generated signature in Result below."
-                           styleClass="helper-text"/>
-                    <Separator/>
-                    <Label text="Verify Signature (Requires Public Key PEM &amp; Existing Signature):" styleClass="form-label"/>
-                    <VBox spacing="2">
-                        <TextField fx:id="signatureVerifyField"
-                                   promptText="Paste existing signature to verify (Format must match 'Output Format' selection)"
-                                   styleClass="form-field" maxWidth="Infinity"/>
-                        <Label fx:id="sigVerifyBadgeLabel" styleClass="material-field-badge" managed="true" visible="true"/>
+                    </TitledPane>
+                    <VBox styleClass="form-group-box">
+                        <Label text="Private key, to sign" styleClass="form-group-title"/>
+                        <TextArea fx:id="signaturePrivateKeyArea" promptText="Paste Private Key PEM here..." prefRowCount="3"
+                                  wrapText="true" styleClass="monospace-field,role-key"/>
+                        <Label fx:id="sigPrivKeyBadgeLabel" styleClass="material-field-badge" managed="true" visible="true"/>
+                        <FlowPane hgap="4" vgap="4">
+                            <Button id="help_handlePasteSignPrivateKey" text="Paste Key" onAction="#handlePasteSignPrivateKey" styleClass="quiet-button"/>
+                            <Button id="help_handleLoadSignPrivateKey" text="Load Key…" onAction="#handleLoadSignPrivateKey" styleClass="quiet-button"/>
+                            <MenuButton fx:id="sigPrivKeyShelfMenu" text="Use from Shelf" styleClass="quiet-button" onShowing="#handlePopulateSigPrivKeyShelf"/>
+                        </FlowPane>
                     </VBox>
-                    <Button id="help_handleVerify" text="Verify Signature" onAction="#handleVerify"
-                            styleClass="secondary-button" maxWidth="200"/>
-                    <Label text="ℹ️ Verify: Compares input data, public key, and existing signature."
-                           styleClass="helper-text"/>
+                    <VBox styleClass="form-group-box">
+                        <Label text="Public key, to verify" styleClass="form-group-title"/>
+                        <TextArea fx:id="signaturePublicKeyArea" promptText="Paste Public Key PEM here..." prefRowCount="3"
+                                  wrapText="true" styleClass="monospace-field,role-key"/>
+                        <Label fx:id="sigPubKeyBadgeLabel" styleClass="material-field-badge" managed="true" visible="true"/>
+                        <FlowPane hgap="4" vgap="4">
+                            <Button id="help_handlePasteSignPublicKey" text="Paste Key" onAction="#handlePasteSignPublicKey" styleClass="quiet-button"/>
+                            <Button id="help_handleLoadSignPublicKey" text="Load Key…" onAction="#handleLoadSignPublicKey" styleClass="quiet-button"/>
+                            <MenuButton fx:id="sigPubKeyShelfMenu" text="Use from Shelf" styleClass="quiet-button" onShowing="#handlePopulateSigPubKeyShelf"/>
+                        </FlowPane>
+                    </VBox>
+                    <Label fx:id="signatureKeyStatusLabel" text="Ready to sign/verify" wrapText="true" styleClass="helper-text"/>
+                    <!-- The recipe and the two directions. The shell keeps them above the page while it scrolls. -->
+                    <HBox fx:id="signatureActions" spacing="12" alignment="CENTER_LEFT" styleClass="symmetric-fixed-actions">
+                        <FlowPane hgap="8" vgap="6" alignment="CENTER_LEFT" minWidth="0" HBox.hgrow="ALWAYS">
+                            <ComboBox fx:id="signatureAlgorithmCombo" prefWidth="250" accessibleText="Algorithm:" styleClass="cipher-field"/>
+                        </FlowPane>
+                        <Button id="help_handleSign" text="Sign" minWidth="-Infinity" onAction="#handleSign" styleClass="primary-button"/>
+                        <Button id="help_handleVerify" text="Verify" minWidth="-Infinity" onAction="#handleVerify" styleClass="secondary-button"/>
+                    </HBox>
                 </VBox>
             </TitledPane>
 
-            <TitledPane text="🔐 Message Authentication Codes (MAC)">
-                <VBox spacing="12" styleClass="module-pane-content">
-                    <Label text="2. MAC configuration" styleClass="form-label,ux-inline-5a7a75ee34"/>
-                    <HBox spacing="12" alignment="BOTTOM_LEFT">
-                        <VBox spacing="4" HBox.hgrow="ALWAYS">
-                            <Label text="Algorithm" styleClass="form-label"/>
-                            <ComboBox fx:id="authMacAlgorithmCombo" maxWidth="Infinity" styleClass="form-field"/>
-                        </VBox>
-                        <VBox spacing="4" prefWidth="190">
-                            <Label text="Output length" styleClass="form-label"/>
-                            <ComboBox fx:id="authMacTruncationCombo" maxWidth="Infinity" styleClass="form-field"/>
-                        </VBox>
-                    </HBox>
-                    <Label fx:id="authMacAlgorithmInfoLabel" wrapText="true" styleClass="helper-text"/>
-                    <Label fx:id="authMacWarningLabel" wrapText="true" managed="false" visible="false"
-                           styleClass="helper-text,ux-inline-3f0c348f84"/>
-                    <VBox spacing="10" styleClass="module-pane-content,ux-inline-e232d3c381">
-                        <HBox spacing="10" alignment="CENTER_LEFT">
-                            <Label text="Key material" styleClass="form-label"/>
+            <TitledPane fx:id="macPane" text="🔐 Message Authentication Codes (MAC)" styleClass="page-columns">
+                <VBox spacing="12">
+                    <VBox styleClass="form-group-box">
+                        <HBox spacing="8" alignment="CENTER_LEFT">
+                            <Label text="Key Source" styleClass="form-group-title" minWidth="-Infinity"/>
                             <Region HBox.hgrow="ALWAYS"/>
-                            <ComboBox fx:id="macKeySourceCombo" prefWidth="180" styleClass="form-field"/>
-                            <Button fx:id="macSaveToLabBtn" text="Save key to Lab" onAction="#handleSaveMacKeyToHsm"
-                                    styleClass="secondary-button"/>
+                            <ComboBox fx:id="macKeySourceCombo" prefWidth="210" styleClass="cipher-field"/>
                         </HBox>
                         <StackPane>
                             <TextField fx:id="authMacKeyField" promptText="Enter MAC key in hexadecimal"
-                                       styleClass="monospace-field,form-field" maxWidth="Infinity"/>
+                                       styleClass="cipher-field,monospace-field,role-key" maxWidth="Infinity"/>
                             <ComboBox fx:id="macHsmKeyCombo" maxWidth="Infinity" visible="false"
-                                      managed="false" styleClass="form-field"/>
+                                      managed="false" styleClass="cipher-field"/>
                         </StackPane>
                         <Label fx:id="macKeyBadgeLabel" styleClass="material-field-badge" managed="true" visible="true"/>
-                        <FlowPane styleClass="responsive-action-bar">
-                            <Button id="help_handlePasteMacKey" text="Paste MAC Key" onAction="#handlePasteMacKey" styleClass="secondary-button"/>
-                            <Button id="help_handleLoadMacKey" text="Load MAC Key…" onAction="#handleLoadMacKey" styleClass="secondary-button"/>
+                        <FlowPane hgap="4" vgap="4">
+                            <Button fx:id="macSaveToLabBtn" text="Save to Lab" onAction="#handleSaveMacKeyToHsm" styleClass="quiet-button"/>
+                            <Button id="help_handlePasteMacKey" text="Paste Key" onAction="#handlePasteMacKey" styleClass="quiet-button"/>
+                            <Button id="help_handleLoadMacKey" text="Load Key…" onAction="#handleLoadMacKey" styleClass="quiet-button"/>
                             <Button fx:id="macInspectKeyBtn" text="Inspect in Key Lab" onAction="#handleInspectMacKey"
-                                    visible="false" managed="false" styleClass="secondary-button"/>
-                            <MenuButton fx:id="macKeyShelfMenu" text="Use from Shelf" styleClass="secondary-button" onShowing="#handlePopulateMacKeyShelf"/>
+                                    visible="false" managed="false" styleClass="quiet-button"/>
+                            <MenuButton fx:id="macKeyShelfMenu" text="Use from Shelf" styleClass="quiet-button" onShowing="#handlePopulateMacKeyShelf"/>
                         </FlowPane>
-                        <Label fx:id="authMacKeyInfoLabel" text="Key size depends on algorithm"
-                               styleClass="helper-text"/>
+                        <Label fx:id="authMacKeyInfoLabel" text="Key size depends on algorithm" wrapText="true" styleClass="helper-text"/>
                         <VBox fx:id="authMacNonceGroup" spacing="6" managed="false" visible="false">
-                            <Label text="GMAC nonce / IV (hexadecimal)" styleClass="form-label"/>
+                            <Label text="GMAC nonce / IV (hexadecimal)" styleClass="cipher-field-label"/>
                             <TextField fx:id="authMacNonceField" promptText="12 unique bytes, e.g. 00112233445566778899AABB"
-                                       styleClass="monospace-field,form-field" maxWidth="Infinity"/>
+                                       styleClass="cipher-field,monospace-field,role-iv" maxWidth="Infinity"/>
                         </VBox>
                     </VBox>
-                    <GridPane hgap="12" vgap="10">
-                        <columnConstraints>
-                            <ColumnConstraints percentWidth="50"/>
-                            <ColumnConstraints percentWidth="50"/>
-                        </columnConstraints>
-                        <VBox spacing="8" GridPane.columnIndex="0" GridPane.rowIndex="0">
-                            <Label text="Generate" styleClass="form-label"/>
-                            <Button id="help_handleGenerateMAC" text="Generate MAC" onAction="#handleGenerateMAC"
-                                    styleClass="primary-button" maxWidth="Infinity"/>
-                            <Label text="Writes the MAC to Result below." styleClass="helper-text"/>
-                        </VBox>
-                        <VBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                            <Label text="Verify an existing MAC" styleClass="form-label"/>
-                            <HBox spacing="6">
-                                <VBox spacing="2" HBox.hgrow="ALWAYS">
-                                    <TextField fx:id="authMacVerifyField" promptText="Paste the expected MAC"
-                                               styleClass="monospace-field,form-field" maxWidth="Infinity"/>
-                                    <Label fx:id="macVerifyBadgeLabel" styleClass="material-field-badge" managed="true" visible="true"/>
-                                </VBox>
-                                <Button id="help_handleVerifyMAC" text="Verify" onAction="#handleVerifyMAC"
-                                        styleClass="secondary-button" minWidth="90"/>
-                            </HBox>
-                            <Label text="Uses the same message, algorithm, key and output length."
-                                   styleClass="helper-text"/>
-                        </VBox>
-                    </GridPane>
+                    <Label fx:id="authMacAlgorithmInfoLabel" wrapText="true" styleClass="helper-text"/>
+                    <Label fx:id="authMacWarningLabel" wrapText="true" managed="false" visible="false"
+                           styleClass="helper-text,ux-inline-3f0c348f84"/>
+                    <HBox fx:id="macActions" spacing="12" alignment="CENTER_LEFT" styleClass="symmetric-fixed-actions">
+                        <FlowPane hgap="8" vgap="6" alignment="CENTER_LEFT" minWidth="0" HBox.hgrow="ALWAYS">
+                            <ComboBox fx:id="authMacAlgorithmCombo" prefWidth="210" accessibleText="Algorithm" styleClass="cipher-field"/>
+                            <ComboBox fx:id="authMacTruncationCombo" prefWidth="190" accessibleText="Output length" styleClass="cipher-field"/>
+                        </FlowPane>
+                        <Button id="help_handleGenerateMAC" text="Generate MAC" minWidth="-Infinity" onAction="#handleGenerateMAC" styleClass="primary-button"/>
+                        <Button id="help_handleVerifyMAC" text="Verify" minWidth="-Infinity" onAction="#handleVerifyMAC" styleClass="secondary-button"/>
+                    </HBox>
                 </VBox>
             </TitledPane>
         </panes>
     </Accordion>
+            <VBox spacing="7" minWidth="0" styleClass="form-group-box">
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Label text="Input data" styleClass="form-group-title" minWidth="-Infinity"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <HBox fx:id="authInputFormatSlot"/>
+                </HBox>
+                <TextArea fx:id="authInputArea" prefHeight="110" wrapText="true"
+                          promptText="Enter the message to authenticate..." styleClass="monospace-field"/>
+            </VBox>
+            <VBox fx:id="signatureVerifyBox" styleClass="form-group-box">
+                <Label text="Signature to check, only to verify" styleClass="form-group-title"/>
+                <TextField fx:id="signatureVerifyField" promptText="Paste the signature, in hexadecimal or Base64"
+                           styleClass="cipher-field,monospace-field" maxWidth="Infinity"/>
+                <Label fx:id="sigVerifyBadgeLabel" styleClass="material-field-badge" managed="true" visible="true"/>
+            </VBox>
+            <VBox fx:id="macVerifyBox" styleClass="form-group-box">
+                <Label text="MAC to check, only to verify" styleClass="form-group-title"/>
+                <TextField fx:id="authMacVerifyField" promptText="Paste the expected MAC"
+                           styleClass="cipher-field,monospace-field" maxWidth="Infinity"/>
+                <Label fx:id="macVerifyBadgeLabel" styleClass="material-field-badge" managed="true" visible="true"/>
+            </VBox>
+        </VBox>
 
-    <VBox spacing="8" styleClass="module-pane-content">
-        <Label text="3. Result" styleClass="form-label,ux-inline-5a7a75ee34"/>
-        <TextArea fx:id="authOutputArea" prefHeight="130" editable="false" wrapText="true"
-                  promptText="The generated value or verification result will appear here."
-                  styleClass="result-area,monospace-field"/>
-        <ResultPanel fx:id="authResultPanel"/>
-    </VBox>
+        <!-- What comes out. -->
+        <ResultCard fx:id="authResultCard">
+            <output>
+                <TextArea fx:id="authOutputArea" prefHeight="160" styleClass="cipher-io-area,cipher-monospace"/>
+            </output>
+        </ResultCard>
+    </ResponsiveColumns>
 </VBox>

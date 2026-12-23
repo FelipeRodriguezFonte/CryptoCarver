@@ -11,7 +11,6 @@ import javafx.scene.control.TextArea;
 import javafx.scene.layout.Pane;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.CubicCurve;
-import javafx.scene.paint.Color;
 
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -82,7 +81,7 @@ final class ProcessConnectionCoordinator {
         interactiveConnectionCurve.setEndY(sourceNode.y + 35);
         view.updateCurveControls().accept(interactiveConnectionCurve);
         interactiveConnectionCurve.setFill(null);
-        interactiveConnectionCurve.setStroke(Color.web("#f6c344"));
+        interactiveConnectionCurve.getStyleClass().addAll("process-connection", "active");
         interactiveConnectionCurve.setStrokeWidth(2.0);
         interactiveConnectionCurve.getStrokeDashArray().addAll(6.0, 4.0);
         view.workflowCanvas().get().getChildren().add(interactiveConnectionCurve);

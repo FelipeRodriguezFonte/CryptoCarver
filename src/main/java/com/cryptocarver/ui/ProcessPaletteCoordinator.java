@@ -72,13 +72,13 @@ final class ProcessPaletteCoordinator {
                 default -> category.toLowerCase(Locale.ROOT);
             };
             Label categoryHeader = new Label(text.apply(categoryKey).toUpperCase(Locale.ROOT));
-            categoryHeader.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #8899aa; -fx-padding: 4 0 2 0;");
+            categoryHeader.getStyleClass().add("process-palette-category");
             paletteItemsContainer.getChildren().add(categoryHeader);
 
             for (NodeDescriptor descriptor : matching) {
                 HBox item = new HBox(6);
                 item.setPadding(new Insets(4, 6, 4, 6));
-                item.setStyle("-fx-background-color: #242d38; -fx-background-radius: 4; -fx-cursor: hand;");
+                item.getStyleClass().add("process-palette-item");
 
                 Label iconLabel = new Label(descriptor.icon());
                 iconLabel.setStyle("-fx-font-size: 13px;");
@@ -89,16 +89,14 @@ final class ProcessPaletteCoordinator {
 
                 VBox textBox = new VBox(1);
                 Label titleLabel = new Label(text.apply(descriptor.labelKey()));
-                titleLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #ffffff; -fx-font-weight: bold;");
+                titleLabel.getStyleClass().add("process-palette-name");
                 Label descLabel = new Label(text.apply(descriptor.descriptionKey()));
-                descLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #8899aa;");
+                descLabel.getStyleClass().add("helper-text");
                 descLabel.setWrapText(true);
                 textBox.getChildren().addAll(titleLabel, descLabel);
                 item.getChildren().addAll(iconLabel, textBox);
                 view.paletteNodeCreated().accept(descriptor, textBox);
 
-                item.setOnMouseEntered(event -> item.setStyle("-fx-background-color: #334455; -fx-background-radius: 4; -fx-cursor: hand;"));
-                item.setOnMouseExited(event -> item.setStyle("-fx-background-color: #242d38; -fx-background-radius: 4; -fx-cursor: hand;"));
                 item.setOnMouseClicked(event -> addOnDoubleClick(
                         nodeCount, addNode, selectNode, text, descriptor, event));
                 paletteItemsContainer.getChildren().add(item);

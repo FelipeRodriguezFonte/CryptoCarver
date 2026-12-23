@@ -122,7 +122,7 @@ class LabelContrastUITest {
     @Test void moduleTabCaptionsHaveContrastInBothThemes() throws Exception {
         List<Finding> findings = new ArrayList<>();
         fx(() -> {
-            for (String view : List.of("asn1", "authentication", "certificates", "emv", "keys",
+            for (String view : List.of("asn1", "certificates", "emv", "keys",
                     "pqc", "main-view-modern")) {
                 Parent root = loadPane(view);
                 Scene scene = new Scene(root, 1400, 900);

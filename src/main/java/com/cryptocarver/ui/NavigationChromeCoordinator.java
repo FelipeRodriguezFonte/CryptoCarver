@@ -120,6 +120,10 @@ final class NavigationChromeCoordinator {
         boolean showOperation=!operationLabel.equalsIgnoreCase(sectionLabel);
         if(moduleButton!=null) { moduleButton.setText(localized); moduleButton.setUserData(path.modulePath()); moduleButton.setAccessibleText(i18n.text("bread.navigateModule",localized)); moduleButton.setTooltip(new Tooltip(i18n.text("bread.navigateModule",localized))); moduleButton.setVisible(showModule); moduleButton.setManaged(showModule); }
         if(operation!=null) { operation.setText(operationLabel); operation.setVisible(showOperation); operation.setManaged(showOperation); }
+        if (sectionButton != null) {
+            sectionButton.getStyleClass().remove("breadcrumb-current");
+            if (!showModule && !showOperation) sectionButton.getStyleClass().add("breadcrumb-current");
+        }
         if(sep1!=null) { boolean show=showModule||showOperation; sep1.setVisible(show); sep1.setManaged(show); }
         if(sep2!=null) { sep2.setVisible(showModule&&showOperation); sep2.setManaged(showModule&&showOperation); }
     }

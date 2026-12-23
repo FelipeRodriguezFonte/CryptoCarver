@@ -37,6 +37,29 @@ public final class OperationTexts {
                 .map(OperationTexts::title).orElseGet(() -> UiText.localize(operation));
     }
 
+    /** What a history entry says was done. Records keep the English name, often with a detail behind it. */
+    public static String record(String operation) {
+        if (operation == null || UiText.isEnglish(I18nService.getInstance())) return operation;
+        String whole = recorded(operation);
+        if (whole != null) return whole;
+        for (String separator : new String[] {" - ", ": "}) {
+            int end = operation.indexOf(separator);
+            String kind = end < 0 ? null : recorded(operation.substring(0, end));
+            if (kind == null) continue;
+            String detail = operation.substring(end + separator.length());
+            String known = recorded(detail);
+            return kind + separator + (known == null ? UiText.localize(detail) : known);
+        }
+        return UiText.localize(operation);
+    }
+
+    private static String recorded(String name) {
+        String key = "operation.record." + name.toLowerCase(java.util.Locale.ROOT)
+                .replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", "");
+        I18nService i18n = I18nService.getInstance();
+        return i18n.getBundle().containsKey(key) ? i18n.text(key) : null;
+    }
+
     private static String fromHelp(String id, String field, String english) {
         I18nService i18n = I18nService.getInstance();
         String key = "help.operation." + id + "." + field;

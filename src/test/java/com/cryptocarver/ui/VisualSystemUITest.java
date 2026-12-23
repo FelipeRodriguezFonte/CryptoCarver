@@ -107,7 +107,7 @@ class VisualSystemUITest {
     }
 
     @Test
-    void theFormatsAreShownOnlyWhereTheToolbarDecidesThem() throws Exception {
+    void theFormatsHaveNoBarOfTheirOwnOnAnyPage() throws Exception {
         Set<String> shown = new TreeSet<>();
         for (OperationDescriptor operation : OperationRegistry.getInstance().getAll()) {
             fx(() -> {
@@ -115,30 +115,26 @@ class VisualSystemUITest {
                 if (root.lookup("#formatFlowBar").isVisible()) shown.add(operation.getNavigationPath());
             });
         }
-        assertEquals(new TreeSet<>(Set.of("Hashing", "Symmetric Ciphers", "Digital Signatures", "Message Authentication Codes")), shown);
+        assertEquals(Set.of(), shown, "They are chosen beside the field they are about");
         fx(() -> {
-            controller.navigateTo("Hashing");
-            assertTrue(root.lookup("#formatFlowBar").isVisible());
+            controller.navigateTo("Digital Signatures");
             controller.showQuickStart();
             assertFalse(root.lookup("#formatFlowBar").isVisible(), "Nothing to choose on the start page");
         });
     }
 
     @Test
-    void theResultBarIsBelowThePageAndDoesNotRepeatItsButtons() throws Exception {
+    void theResultBarIsBelowThePageUnlessThePageHasACardForItsResult() throws Exception {
         fx(() -> {
-            open("Hashing");
-            text("hashInputArea").setText("hola");
-            run("genericContainerController", "handleCalculateHash");
+            open("Random Number Generator");
+            run("genericContainerController", "handleGenerateRandom");
             root.applyCss();
             root.layout();
             Node bar = root.lookup("#resultSummaryBar");
             Node page = root.lookup("#mainScrollPane");
             assertTrue(bar.isVisible());
             assertTrue(bar.localToScene(0, 0).getY() >= page.localToScene(page.getBoundsInLocal()).getMaxY() - 1);
-            assertFalse(root.lookup("#resultCopyButton").isVisible(), "The page has its own Copy");
-            assertEquals("Hash y CRC32", this.<Label>node("resultOpLabel").getText());
-            assertEquals("Hexadecimal", this.<Label>node("resultFormatLabel").getText());
+            assertEquals(com.cryptocarver.model.OperationTexts.name("Random Number Generator"), this.<Label>node("resultOpLabel").getText());
 
             open("Symmetric Ciphers");
             this.<ComboBox<String>>node("symmetricAlgorithmCombo").setValue("AES-128");
@@ -146,8 +142,8 @@ class VisualSystemUITest {
             text("symmetricKeyField").setText("00112233445566778899AABBCCDDEEFF");
             text("cipherInputArea").setText("hola");
             run("cipherContainerController", "handleSymmetricEncrypt");
-            assertTrue(bar.isVisible());
-            assertEquals("Cifrados simétricos", this.<Label>node("resultOpLabel").getText());
+            assertFalse(bar.isVisible());
+            assertTrue(this.<ResultCard>node("cipherResultCard").hasResult());
         });
     }
 

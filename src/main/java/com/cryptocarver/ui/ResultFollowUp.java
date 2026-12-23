@@ -63,6 +63,8 @@ final class ResultFollowUp {
         else close();
     }
 
+    void redraw() { panel.redraw(); }
+
     void cleared() {
         result = null;
         close();
@@ -146,7 +148,8 @@ final class ResultFollowUp {
         view.scroll().layout();
         double content = view.scroll().getContent().getLayoutBounds().getHeight();
         double window = view.scroll().getViewportBounds().getHeight();
-        double top = view.panel().getBoundsInParent().getMinY();
+        Node page = view.scroll().getContent();
+        double top = page.sceneToLocal(view.panel().localToScene(view.panel().getBoundsInLocal())).getMinY();
         if (content > window) view.scroll().setVvalue(Math.min(1, Math.max(0, top - 12) / (content - window)));
     }
 

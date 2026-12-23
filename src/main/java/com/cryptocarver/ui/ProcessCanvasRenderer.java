@@ -10,7 +10,6 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
-import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.CubicCurve;
 
@@ -157,7 +156,7 @@ final class ProcessCanvasRenderer {
         Label label = new Label(node.label + badge);
         label.setWrapText(true);
         label.setMaxWidth(135);
-        label.setStyle("-fx-text-fill: white; -fx-font-size: 12px;");
+        label.getStyleClass().add("process-block-name");
 
         StackPane nodeView = new StackPane(label);
         nodeView.setLayoutX(node.x);
@@ -169,8 +168,8 @@ final class ProcessCanvasRenderer {
             ProcessNodeHandler.PortDefinition port = ports.get(index);
             double yOffset = ports.size() == 1 ? 0 : (index - (ports.size() - 1) / 2.0) * 16;
 
-            Circle inHandle = new Circle(5, Color.web("#58a6ff"));
-            inHandle.setStyle("-fx-cursor: crosshair;");
+            Circle inHandle = new Circle(5);
+            inHandle.getStyleClass().add("process-port");
             inHandle.setTranslateX(-70);
             inHandle.setTranslateY(yOffset);
             inHandle.setUserData(new PortHandleData(node, port));
@@ -197,16 +196,16 @@ final class ProcessCanvasRenderer {
 
             if (ports.size() > 1) {
                 Label inputLabel = new Label("• " + view.portLabel().apply(port.name()));
-                inputLabel.setStyle("-fx-text-fill: #aaa; -fx-font-size: 12px;");
+                inputLabel.getStyleClass().add("process-port-name");
                 inputLabel.setTranslateX(-44);
                 inputLabel.setTranslateY(yOffset);
                 nodeView.getChildren().add(inputLabel);
             }
         }
 
-        Circle outHandle = new Circle(5, Color.web("#58a6ff"));
+        Circle outHandle = new Circle(5);
         outHandle.setTranslateX(70);
-        outHandle.setStyle("-fx-cursor: crosshair;");
+        outHandle.getStyleClass().add("process-port");
         outHandle.setOnMousePressed(event -> {
             view.startConnectionDrag().accept(node);
             event.consume();
@@ -257,17 +256,16 @@ final class ProcessCanvasRenderer {
 
         boolean active = view.selectedNode().get() != null && view.selectedNode().get().id.equals(node.id);
         boolean pending = !active && view.selectedNodeIds().get().contains(node.id);
+        nodeView.getStyleClass().add("process-block");
         if (active) {
-            nodeView.setStyle("-fx-background-color: #287bb5; -fx-border-color: white; -fx-border-width: 3; -fx-background-radius: 5;");
+            nodeView.getStyleClass().add("active");
         } else if (pending) {
-            nodeView.setStyle("-fx-background-color: #5a4a20; -fx-border-color: #f6c344; -fx-border-width: 2; -fx-border-radius: 5; -fx-background-radius: 5;");
+            nodeView.getStyleClass().add("source");
             Label sourceMarker = new Label("SOURCE");
-            sourceMarker.setStyle("-fx-text-fill: #f6c344; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-color: #202a33;");
+            sourceMarker.getStyleClass().add("process-marker");
             sourceMarker.setTranslateX(46);
             sourceMarker.setTranslateY(-25);
             nodeView.getChildren().add(sourceMarker);
-        } else {
-            nodeView.setStyle("-fx-background-color: #33495e; -fx-border-color: #6f97bb; -fx-border-width: 1; -fx-background-radius: 5;");
         }
 
         final double[] dragStartPos = new double[4];
@@ -365,7 +363,7 @@ final class ProcessCanvasRenderer {
             if (portIndex >= 0) endY += (portIndex - (targetPorts.size() - 1) / 2.0) * 13;
 
             Label portLabel = new Label(connection.targetPort);
-            portLabel.setStyle("-fx-text-fill: #f6c344; -fx-font-size: 12px; -fx-background-color: #202a33;");
+            portLabel.getStyleClass().add("process-marker");
             portLabel.setLayoutX(endX - 35);
             portLabel.setLayoutY(endY - 15);
             view.workflowCanvas().get().getChildren().add(portLabel);
@@ -380,7 +378,8 @@ final class ProcessCanvasRenderer {
         curve.setFill(null);
 
         boolean selected = connection == view.selectedConnection().get();
-        curve.setStroke(selected ? Color.web("#f6c344") : Color.web("#58a6ff"));
+        curve.getStyleClass().add("process-connection");
+        if (selected) curve.getStyleClass().add("active");
         curve.setStrokeWidth(selected ? 4.0 : 2.5);
         curve.setUserData(connection);
         curve.setOnMouseClicked(event -> view.selectConnection().accept(connection));

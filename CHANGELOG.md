@@ -2,6 +2,30 @@
 
 ### Interfaz
 
+- **Un solo menú lateral.** Las secciones y sus operaciones están en la misma columna, con la
+  búsqueda arriba. El Inspector se abre cuando se pide y ya no ocupa sitio desde el principio.
+- **Dos columnas: a la izquierda lo que entra, a la derecha lo que sale.** En cifrado simétrico y
+  RSA, Hash, MAC, firmas digitales, conversión manual, generación de claves, claves simétricas y
+  bloques de claves, pagos, EMV, JWT, JWE, JWK y COSE. En cifrado, MAC y firmas el algoritmo y los
+  botones quedan siempre a la vista. Cada formato se elige junto a su dato y desaparece la barra
+  de formatos.
+- **Todos los resultados llevan los mismos botones**: Copiar, «Usar en…», Explicar, Shelf, Ampliar
+  y Guardar. Comprobar un MAC, una firma, un CVV o un PIN responde «Correcto» o «No coincide».
+- **Generar claves con menos botones.** Quedan a la vista Generar, copiar la pública y copiar la
+  privada; el resto está en «Usar en…» y «Más…».
+- **Diseñador de procesos más limpio.** El lienzo sigue el tema claro u oscuro, la barra tiene
+  menos botones y el zoom muestra su nivel. «Limpiar lienzo» está en el menú Editar.
+- La ruta de la cabecera distingue claves simétricas, asimétricas y herramientas de claves. El
+  Histórico nombra las operaciones en el idioma elegido. Trusted List y Trusted Entity List tienen
+  cada una su pantalla. Los botones del Laboratorio de claves ya no se cortan.
+- **El resultado sale sin espacios.** «Agrupar» lo dibuja en bloques de cuatro bytes, también en
+  los pasos de «Explicar», pero copiar, seleccionar, «Usar en…» y guardar dan siempre el dato
+  continuo. Viene apagado.
+- **GCM, CCM y Poly1305 dan cada valor por separado**: el cifrado, la etiqueta y los dos juntos,
+  cada uno con su botón de copiar, en lugar de un informe del que recortarlos.
+- **Avisos sobre lo que se ha usado.** ECB, CBC, CTR, GCM o MD5 dicen su riesgo concreto. Si
+  falta la clave o el IV, el campo se marca y recibe el cursor.
+- Colores, tipografía de los datos y barras de desplazamiento nuevos, en claro y en oscuro.
 - **Una operación por página.** Los módulos ya no muestran las cabeceras plegadas de las
   demás operaciones. Las tareas que el árbol no lista una a una (JWT, JWE, JWK, COSE,
   Wallet, cálculos EMV, benchmark PQC, perfiles PKCS#11) tienen pestañas.
@@ -26,12 +50,10 @@
   con claves solo se ven con la visibilidad completa.
 - Los botones de la barra del último resultado ya siguen el idioma elegido.
 - **Una acción principal por página.** Los botones son de tres tipos (principal, secundario y
-  discreto), más el rojo para borrar, y todos miden lo mismo. El azul solo marca lo que hace
+  discreto), más el rojo para borrar, y todos miden lo mismo. El verde solo marca lo que hace
   la página.
 - **Cuatro tamaños de letra** (12, 13, 15 y 18) en toda la aplicación; nada baja de 12. El
   tamaño de los datos se sigue eligiendo en el menú Ver.
-- **El formato se elige una sola vez.** Los selectores de la barra superior aparecen solo en
-  las operaciones que los usan.
 - **El último resultado va debajo de la página**, no encima: ya no empuja el formulario ni
   repite Copiar, Shelf y Ampliar cuando la página los tiene.
 - **Sin títulos repetidos.** Lo que ya dice la ruta no se vuelve a decir dentro de la página.

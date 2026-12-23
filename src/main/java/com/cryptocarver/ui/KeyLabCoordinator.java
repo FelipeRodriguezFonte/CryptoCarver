@@ -43,10 +43,10 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
             Button keyLabUseCipherBtn,
             Button keyLabUseMacBtn,
             Label summarySavedStatusLabel,
-            Button rsaSendPrivateShelfBtn,
-            Button ecdsaSendPrivateShelfBtn,
-            Button dsaSendPrivateShelfBtn,
-            Button eddsaSendPrivateShelfBtn) { }
+            javafx.scene.control.MenuItem rsaSendPrivateShelfBtn,
+            javafx.scene.control.MenuItem ecdsaSendPrivateShelfBtn,
+            javafx.scene.control.MenuItem dsaSendPrivateShelfBtn,
+            javafx.scene.control.MenuItem eddsaSendPrivateShelfBtn) { }
 
     private final java.util.function.Supplier<View> view;
     private final KeysWorkspaceState workspace;

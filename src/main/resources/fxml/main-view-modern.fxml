@@ -9,7 +9,6 @@
 <?import com.cryptocarver.ui.ResponsiveWorkspaceSplitPane?>
 <?import com.cryptocarver.ui.ModuleHost?>
 <?import com.cryptocarver.ui.NativeTextEditMenuItem?>
-<?import com.cryptocarver.ui.NativeTextEditMenuItem?>
 
 <StackPane fx:id="rootStackPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="com.cryptocarver.ui.ModernMainController">
@@ -119,17 +118,51 @@
                     <MenuItem fx:id="aboutMenuItem" text="About" onAction="#handleAbout"/>
                 </Menu>
             </MenuBar>
+        </VBox>
+    </top>
 
-            <!-- Toolbar -->
-            <HBox alignment="CENTER_LEFT" spacing="10" minHeight="44" prefHeight="44" maxHeight="44" styleClass="main-toolbar">
-                <HBox minWidth="-Infinity" alignment="CENTER_LEFT" spacing="10">
-                    <Button text="☰" minWidth="-Infinity" onAction="#handleToggleSidePanel" styleClass="quiet-button" accessibleText="Toggle side panel"/>
-                    <Button fx:id="toolbarSearchButton" minWidth="-Infinity" text="Search operations" onAction="#handleOpenCommandPalette" styleClass="secondary-button"/>
-                    <Button fx:id="toolbarSaveSessionButton" minWidth="-Infinity" text="Save Session" onAction="#handleSaveSession" styleClass="quiet-button"/>
+    <!-- Sidebar, page and, when asked for, Inspector -->
+    <center>
+        <ResponsiveWorkspaceSplitPane fx:id="workspaceSplitPane" dividerPositions="0.17, 1.0">
+            <items>
+                <!-- One sidebar: search, sections and, under the open one, its operations. -->
+                <VBox fx:id="sidebar" minWidth="200" spacing="8" styleClass="workspace-tree-pane">
+                    <Button fx:id="toolbarSearchButton" maxWidth="Infinity" text="Search operations" onAction="#handleOpenCommandPalette" styleClass="secondary-button"/>
+                    <NavigationRail fx:id="navigationRail" VBox.vgrow="ALWAYS">
+                        <SidePanel fx:id="sidePanel"/>
+                    </NavigationRail>
+                </VBox>
+
+                <!-- Main Content Area -->
+                <VBox fx:id="mainContentArea" minWidth="560" styleClass="main-content-vbox">
+
+                <!-- Content Header with Breadcrumbs & Favorite Star Toggle -->
+                <HBox styleClass="content-header" alignment="CENTER_LEFT" spacing="10">
+                    <HBox alignment="CENTER_LEFT" minWidth="-Infinity">
+                        <Button text="☰" minWidth="-Infinity" onAction="#handleToggleSidePanel" styleClass="quiet-button,on-chrome" accessibleText="Toggle side panel"/>
+                        <Button fx:id="navigateBackBtn" text="←" onAction="#handleNavigateBack" styleClass="quiet-button,on-chrome" accessibleText="Go back" minWidth="-Infinity"/>
+                        <Button fx:id="navigateForwardBtn" text="→" onAction="#handleNavigateForward" styleClass="quiet-button,on-chrome" accessibleText="Go forward" minWidth="-Infinity"/>
+                    </HBox>
+                    <HBox fx:id="breadcrumbContainer" alignment="CENTER_LEFT" spacing="4" styleClass="breadcrumb-container" HBox.hgrow="ALWAYS">
+                        <Button fx:id="breadcrumbSectionBtn" text="Keys" styleClass="breadcrumb-button" onAction="#handleBreadcrumbSectionClick" accessibleText="Navigate to Section" minWidth="-Infinity"/>
+                        <Label text="›" styleClass="breadcrumb-separator" fx:id="breadcrumbSep1"/>
+                        <Button fx:id="breadcrumbModuleBtn" text="Symmetric" styleClass="breadcrumb-button" onAction="#handleBreadcrumbModuleClick" accessibleText="Navigate to Module" minWidth="-Infinity"/>
+                        <Label text="›" styleClass="breadcrumb-separator" fx:id="breadcrumbSep2"/>
+                        <Label fx:id="breadcrumbOperationLabel" text="Symmetric Ciphers" styleClass="breadcrumb-current" wrapText="true" minHeight="-Infinity"/>
+                    </HBox>
+                    <Label fx:id="contentTitleLabel" text="Symmetric Keys" styleClass="content-title-label" managed="false" visible="false"/>
+                    <Label fx:id="contentSubtitleLabel" text="Key Derivation (KDF)" styleClass="content-subtitle-label" managed="false" visible="false" wrapText="true" minHeight="-Infinity"/>
+                    <Button fx:id="favoriteToggleBtn" text="☆" onAction="#handleToggleFavorite" styleClass="favorite-toggle-button" accessibleText="Toggle Favorite for current operation" minWidth="-Infinity"/>
+                    <Button fx:id="toolbarOperationHelpButton" text="?" minWidth="-Infinity" onAction="#handleShowOperationHelp" styleClass="quiet-button,on-chrome" accessibleText="Open local help for the current operation"/>
+                    <Button fx:id="toolbarSaveSessionButton" minWidth="-Infinity" text="Save Session" onAction="#handleSaveSession" styleClass="quiet-button,on-chrome"/>
+                    <Button text="Inspector" minWidth="-Infinity" onAction="#handleToggleInspector" styleClass="quiet-button,on-chrome" accessibleText="Toggle inspector"/>
                 </HBox>
 
-                <!-- Format Flow Bar -->
-                <HBox fx:id="formatFlowBar" managed="false" visible="false" alignment="CENTER" spacing="8" styleClass="format-flow-bar">
+                <!-- What the open page keeps above its form: the recipe and its buttons -->
+                <VBox fx:id="cipherActionDock" managed="false" visible="false"/>
+
+                <!-- Formats of the operations whose fields do not choose them -->
+                <HBox fx:id="formatFlowBar" managed="false" visible="false" alignment="CENTER_LEFT" spacing="8" styleClass="format-flow-bar">
                     <Label fx:id="inputFormatLabel" minWidth="-Infinity" text="Payload format:" styleClass="format-flow-label">
                         <tooltip>
                             <Tooltip text="Applies to the operation payload. Keys, IVs, salts, signatures and certificates have their own formats."/>
@@ -153,44 +186,6 @@
                     <ComboBox fx:id="outputFormatCombo" minWidth="100" prefWidth="160" styleClass="format-combo"
                               accessibleText="Output format selector"
                               accessibleHelp="Select the format used to display the operation output."/>
-                </HBox>
-
-                <Region HBox.hgrow="ALWAYS"/>
-                <Button text="Inspector" minWidth="-Infinity" onAction="#handleToggleInspector" styleClass="quiet-button" accessibleText="Toggle inspector"/>
-            </HBox>
-        </VBox>
-    </top>
-
-    <!-- Main Content Area with Rail + SidePanel + Content + Inspector -->
-    <center>
-        <ResponsiveWorkspaceSplitPane fx:id="workspaceSplitPane" dividerPositions="0.22, 0.78">
-            <items>
-                <!-- Navigation tree: rail plus section tree. -->
-                <HBox minWidth="200" styleClass="workspace-tree-pane">
-                    <NavigationRail fx:id="navigationRail"/>
-                    <SidePanel fx:id="sidePanel" HBox.hgrow="ALWAYS"/>
-                </HBox>
-
-                <!-- Main Content Area -->
-                <VBox fx:id="mainContentArea" minWidth="560" styleClass="main-content-vbox">
-
-                <!-- Content Header with Breadcrumbs & Favorite Star Toggle -->
-                <HBox styleClass="content-header" alignment="CENTER_LEFT" spacing="10">
-                    <HBox alignment="CENTER_LEFT" minWidth="-Infinity">
-                        <Button fx:id="navigateBackBtn" text="←" onAction="#handleNavigateBack" styleClass="quiet-button,on-chrome" accessibleText="Go back" minWidth="-Infinity"/>
-                        <Button fx:id="navigateForwardBtn" text="→" onAction="#handleNavigateForward" styleClass="quiet-button,on-chrome" accessibleText="Go forward" minWidth="-Infinity"/>
-                    </HBox>
-                    <HBox fx:id="breadcrumbContainer" alignment="CENTER_LEFT" spacing="4" styleClass="breadcrumb-container" HBox.hgrow="ALWAYS">
-                        <Button fx:id="breadcrumbSectionBtn" text="Keys" styleClass="breadcrumb-button" onAction="#handleBreadcrumbSectionClick" accessibleText="Navigate to Section" minWidth="-Infinity"/>
-                        <Label text="›" styleClass="breadcrumb-separator" fx:id="breadcrumbSep1"/>
-                        <Button fx:id="breadcrumbModuleBtn" text="Symmetric" styleClass="breadcrumb-button" onAction="#handleBreadcrumbModuleClick" accessibleText="Navigate to Module" minWidth="-Infinity"/>
-                        <Label text="›" styleClass="breadcrumb-separator" fx:id="breadcrumbSep2"/>
-                        <Label fx:id="breadcrumbOperationLabel" text="Symmetric Ciphers" styleClass="breadcrumb-current" wrapText="true" minHeight="-Infinity"/>
-                    </HBox>
-                    <Label fx:id="contentTitleLabel" text="Symmetric Keys" styleClass="content-title-label" managed="false" visible="false"/>
-                    <Label fx:id="contentSubtitleLabel" text="Key Derivation (KDF)" styleClass="content-subtitle-label" managed="false" visible="false" wrapText="true" minHeight="-Infinity"/>
-                    <Button fx:id="favoriteToggleBtn" text="☆" onAction="#handleToggleFavorite" styleClass="favorite-toggle-button" accessibleText="Toggle Favorite for current operation" minWidth="-Infinity"/>
-                    <Button fx:id="toolbarOperationHelpButton" text="?" minWidth="-Infinity" onAction="#handleShowOperationHelp" styleClass="quiet-button,on-chrome" accessibleText="Open local help for the current operation"/>
                 </HBox>
 
                 <!-- Inline Actionable Error Banner -->
@@ -250,31 +245,31 @@
                                     <ColumnConstraints percentWidth="33.3"/>
                                 </columnConstraints>
                                 <VBox styleClass="quick-start-card" spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="0">
-                                    <Label text="🔒 Encrypt a message" styleClass="form-group-title"/>
+                                    <Label text="Encrypt a message" styleClass="form-group-title" graphicTextGap="8" userData="cipher"/>
                                     <Label text="Secure data using symmetric keys (e.g. AES-256)." styleClass="helper-text" wrapText="true"/>
                                     <Region VBox.vgrow="ALWAYS"/>
                                     <Button text="Start guided flow" onAction="#handleStartGuidedEncrypt" styleClass="secondary-button"/>
                                 </VBox>
                                 <VBox styleClass="quick-start-card" spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                                    <Label text="🔐 Calculate a hash" styleClass="form-group-title"/>
+                                    <Label text="Calculate a hash" styleClass="form-group-title" graphicTextGap="8" userData="generic"/>
                                     <Label text="Generate a secure one-way hash (e.g. SHA-256)." styleClass="helper-text" wrapText="true"/>
                                     <Region VBox.vgrow="ALWAYS"/>
                                     <Button text="Start guided flow" onAction="#handleStartGuidedHash" styleClass="secondary-button"/>
                                 </VBox>
                                 <VBox styleClass="quick-start-card" spacing="6" GridPane.columnIndex="2" GridPane.rowIndex="0">
-                                    <Label text="🖋 Sign or verify data" styleClass="form-group-title"/>
+                                    <Label text="Sign or verify data" styleClass="form-group-title" graphicTextGap="8" userData="authentication"/>
                                     <Label text="Generate asymmetric signatures or verify authenticity." styleClass="helper-text" wrapText="true"/>
                                     <Region VBox.vgrow="ALWAYS"/>
                                     <Button text="Start guided flow" onAction="#handleStartGuidedSign" styleClass="secondary-button"/>
                                 </VBox>
                                 <VBox styleClass="quick-start-card" spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="1">
-                                    <Label text="🔍 Inspect a certificate" styleClass="form-group-title"/>
+                                    <Label text="Inspect a certificate" styleClass="form-group-title" graphicTextGap="8" userData="certificates"/>
                                     <Label text="Parse and validate public X.509 certificates." styleClass="helper-text" wrapText="true"/>
                                     <Region VBox.vgrow="ALWAYS"/>
                                     <Button text="Start guided flow" onAction="#handleStartGuidedCert" styleClass="secondary-button"/>
                                 </VBox>
                                 <VBox styleClass="quick-start-card" spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                                    <Label text="🔄 Convert encodings" styleClass="form-group-title"/>
+                                    <Label text="Convert encodings" styleClass="form-group-title" graphicTextGap="8" userData="convert"/>
                                     <Label text="Transform data formats (Base64, Hex, EBCDIC, etc.)." styleClass="helper-text" wrapText="true"/>
                                     <Region VBox.vgrow="ALWAYS"/>
                                     <Button text="Start guided flow" onAction="#handleStartGuidedConvert" styleClass="secondary-button"/>
@@ -366,11 +361,10 @@
                         <Button fx:id="resultCopyButton" text="Copy Output" onAction="#handleCopyOutput" styleClass="secondary-button" accessibleText="Copy output to clipboard"/>
                     </FlowPane>
                 </HBox>
-                <VBox fx:id="cipherActionDock" managed="false" visible="false"/>
             </VBox>
 
                 <!-- Inspector Panel (right, collapsible) -->
-                <VBox fx:id="inspectorPanel" minWidth="260" styleClass="inspector-panel">
+                <VBox fx:id="inspectorPanel" minWidth="260" managed="false" visible="false" styleClass="inspector-panel">
 
                 <!-- Inspector Header -->
                 <HBox alignment="CENTER_LEFT" spacing="8" styleClass="inspector-header-bar">
@@ -417,7 +411,7 @@
                             <Separator styleClass="separator-horizontal"/>
 
                             <VBox spacing="4">
-                                <Label fx:id="inspectorAlgorithmTitle" text="Algorithm:" styleClass="inspector-label-small"/>
+                                <Label fx:id="inspectorAlgorithmTitle" text="Operation:" styleClass="inspector-label-small"/>
                                 <Label styleClass="ux-inline-689e8d50bc" fx:id="operationLabel" text="No result yet"/>
                             </VBox>
 
@@ -480,7 +474,7 @@
     <VBox styleClass="ux-inline-fe40b18811" fx:id="commandPaletteOverlay" managed="false" visible="false" alignment="TOP_CENTER">
         <VBox spacing="10" maxWidth="660" styleClass="command-palette-card,ux-inline-03666b7226">
             <HBox styleClass="ux-inline-d10a1c8686" spacing="10" alignment="CENTER_LEFT">
-                <Label styleClass="ux-inline-bfa169e50b" text="🔍"/>
+                <Label id="commandSearchIcon" userData="search"/>
                 <TextField styleClass="ux-inline-1f94a8378e" fx:id="commandSearchField" promptText="Type a command or search (e.g. aes, hash, jwt, shelf, cert)..." HBox.hgrow="ALWAYS"/>
                 <Label styleClass="ux-inline-b5126e5afc" fx:id="commandEscapeLabel" text="ESC to close"/>
             </HBox>

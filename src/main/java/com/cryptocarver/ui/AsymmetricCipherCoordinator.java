@@ -317,7 +317,7 @@ final class AsymmetricCipherCoordinator {
             }
             if (currentPublicKey == null) {
                 reporter().showError("Key Error",
-                        "Please load a public key first");
+                        "Please load a public key first", "publicKeyArea");
                 return;
             }
 
@@ -334,7 +334,7 @@ final class AsymmetricCipherCoordinator {
             // Get input data based on forma
             String inputText = cipherInputArea.getText().trim();
             if (inputText.isEmpty()) {
-                reporter().showError("Input Error", "Please enter data to encrypt");
+                reporter().showError("Input Error", "Please enter data to encrypt", "cipherInputArea");
                 return;
             }
 
@@ -443,7 +443,7 @@ final class AsymmetricCipherCoordinator {
             }
             if (currentPrivateKey == null) {
                 reporter().showError("Key Error",
-                        "Please load a private key first");
+                        "Please load a private key first", "privateKeyArea");
                 return;
             }
 
@@ -460,7 +460,7 @@ final class AsymmetricCipherCoordinator {
             // Get input data based on format
             String inputText = cipherInputArea.getText().trim();
             if (inputText.isEmpty()) {
-                reporter().showError("Input Error", "Please enter data to decrypt");
+                reporter().showError("Input Error", "Please enter data to decrypt", "cipherInputArea");
                 return;
             }
 
