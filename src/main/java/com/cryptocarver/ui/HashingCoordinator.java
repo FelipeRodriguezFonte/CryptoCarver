@@ -26,16 +26,21 @@ final class HashingCoordinator {
             ComboBox<String> algorithm,
             Label outputLengthLabel,
             TextField outputLength,
+            Label inputInfo,
             TextArea input,
-            TextArea output) {
+            TextArea output,
+            ResultCard result) {
     }
 
     private final ComboBox<String> hashTemplateCombo;
     private final ComboBox<String> hashAlgorithmCombo;
     private final Label hashOutputLengthLabel;
     private final TextField hashOutputLengthField;
+    private final Label hashInputInfoLabel;
+    private final LivePreview preview = new LivePreview(this::showPreview);
     private final TextArea hashInputArea;
     private final TextArea hashOutputArea;
+    private final ResultCard resultCard;
     private final Supplier<StatusReporter> reporter;
     /** The shell toolbar's format selectors, handed to the controller after the panes load. */
     private final Supplier<ComboBox<String>> toolbarInput;
@@ -51,8 +56,10 @@ final class HashingCoordinator {
         this.hashAlgorithmCombo = view.algorithm();
         this.hashOutputLengthLabel = view.outputLengthLabel();
         this.hashOutputLengthField = view.outputLength();
+        this.hashInputInfoLabel = view.inputInfo();
         this.hashInputArea = view.input();
         this.hashOutputArea = view.output();
+        this.resultCard = view.result();
         this.reporter = reporter;
         this.toolbarInput = toolbarInput;
         this.toolbarOutput = toolbarOutput;
@@ -71,6 +78,69 @@ final class HashingCoordinator {
             hashAlgorithmCombo.setValue("SHA-256");
         }
         refreshHashTemplateCombo();
+        if (hashInputArea != null && hashAlgorithmCombo != null && hashOutputLengthField != null) {
+            preview.follow(hashInputArea.textProperty(), hashAlgorithmCombo.valueProperty(),
+                    hashOutputLengthField.textProperty());
+        }
+    }
+
+    /** The shell's format selectors changed while this operation was the open one. */
+    void formatsChanged() {
+        preview.restart();
+    }
+
+    /**
+     * Shows the hash of what is typed. It only fills the output: the history, the Inspector and the
+     * error banner belong to the Calculate button.
+     */
+    private void showPreview() {
+        String input = hashInputArea.getText();
+        if (input == null || input.isEmpty()) {
+            LiveInputInfo.clear(hashInputInfoLabel);
+            hashOutputArea.clear();
+            return;
+        }
+        if (input.length() > LivePreview.MAX_CHARACTERS) {
+            LiveInputInfo.tooLong(hashInputInfoLabel);
+            hashOutputArea.clear();
+            return;
+        }
+        String format = GenericController.normalizeFormatName(selectedFormatOrDefault(toolbarInput(), "Text (UTF-8)"));
+        byte[] data;
+        try {
+            data = inputBytes(input, format);
+        } catch (RuntimeException incomplete) {
+            LiveInputInfo.invalid(hashInputInfoLabel, format);
+            hashOutputArea.clear();
+            return;
+        }
+        LiveInputInfo.bytes(hashInputInfoLabel, data.length);
+        try {
+            String algorithm = hashAlgorithmCombo.getValue();
+            byte[] hash = HashOperations.calculateHash(data, algorithm, outputLength(algorithm));
+            hashOutputArea.setText(GenericController.formatBytes(hash, GenericController.normalizeFormatName(
+                    selectedFormatOrDefault(toolbarOutput(), "Hexadecimal"))));
+            resultCard.published(data.length, hash.length, SecurityAdvice.of("Hashing",
+                    java.util.List.of(com.cryptocarver.model.OperationDetail.publicDetail("Algorithm", algorithm))));
+        } catch (NoSuchAlgorithmException | RuntimeException unavailable) {
+            hashOutputArea.clear();
+        }
+    }
+
+    private static byte[] inputBytes(String input, String inputFormat) {
+        // The digest of zero bytes is well defined, and a common reference value.
+        if (input == null || input.isEmpty()) return new byte[0];
+        byte[] data = GenericController.parseInput(input, inputFormat);
+        if (data != null) return data;
+        // Only blanks: they are data in a text, and nothing in an encoded value.
+        return "Text (UTF-8)".equals(inputFormat)
+                ? input.getBytes(java.nio.charset.StandardCharsets.UTF_8) : new byte[0];
+    }
+
+    private int outputLength(String algorithm) {
+        return HashOperations.hasSelectableOutputLength(algorithm) && hashOutputLengthField != null
+                ? HashOperations.parseOutputLength(hashOutputLengthField.getText())
+                : HashOperations.defaultOutputLength(algorithm);
     }
 
     /** Only the SHAKE functions ask for a length; it starts at the recommended one. */
@@ -241,26 +311,19 @@ final class HashingCoordinator {
             // Parse input based on format
             byte[] inputData;
             try {
-                // The digest of zero bytes is well defined, and a common reference value.
-                inputData = input == null || input.isEmpty()
-                        ? new byte[0] : GenericController.parseInput(input, inputFormat);
-                // Only blanks: they are data in a text, and nothing in an encoded value.
-                if (inputData == null) inputData = "Text (UTF-8)".equals(inputFormat)
-                        ? input.getBytes(java.nio.charset.StandardCharsets.UTF_8) : new byte[0];
+                inputData = inputBytes(input, inputFormat);
             } catch (IllegalArgumentException e) {
                 reporter().showError("Input Error", e.getMessage());
                 return;
             }
 
             boolean selectableLength = HashOperations.hasSelectableOutputLength(algorithm);
-            int outputLength = HashOperations.defaultOutputLength(algorithm);
-            if (selectableLength && hashOutputLengthField != null) {
-                try {
-                    outputLength = HashOperations.parseOutputLength(hashOutputLengthField.getText());
-                } catch (IllegalArgumentException e) {
-                    reporter().showError("Output Length Error", e.getMessage());
-                    return;
-                }
+            int outputLength;
+            try {
+                outputLength = outputLength(algorithm);
+            } catch (IllegalArgumentException e) {
+                reporter().showError("Output Length Error", e.getMessage());
+                return;
             }
 
             // Calculate hash
@@ -286,6 +349,7 @@ final class HashingCoordinator {
     }
 
     void handleCalculateHash() {
+        preview.cancel();
         if (reporter() != null && !reporter().checkPreflightReadiness("Hashing", true)) {
             return;
         }

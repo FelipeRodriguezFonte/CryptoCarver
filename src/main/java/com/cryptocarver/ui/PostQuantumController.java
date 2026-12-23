@@ -159,6 +159,8 @@ public class PostQuantumController {
             pqcBenchmarkAlgoCombo.getItems().addAll(PostQuantumOperations.SLH_DSA_ALGORITHMS);
             pqcBenchmarkAlgoCombo.setValue("ML-KEM-512");
         }
+        OperationPages.install(pqcAccordion);
+        if (pqcAccordion != null) OperationPages.addTabs(pqcAccordion, pqcAccordion.getPanes());
     }
 
     public void expandAccordionPane(String itemName) {

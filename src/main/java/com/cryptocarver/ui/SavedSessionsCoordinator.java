@@ -99,8 +99,8 @@ public final class SavedSessionsCoordinator {
             list.getChildren().addAll(legacyWarning, purge);
         }
         if (sessions.isEmpty()) {
-            Label placeholder = new Label("No saved sessions");
-            placeholder.setStyle("-fx-text-fill: #718096; -fx-font-size: 11px; -fx-padding: 10;");
+            Label placeholder = new Label(com.cryptocarver.service.UiText.localize("No saved sessions"));
+            placeholder.setStyle("-fx-text-fill: #718096; -fx-font-size: 12px; -fx-padding: 10;");
             list.getChildren().add(placeholder);
             return;
         }
@@ -114,17 +114,15 @@ public final class SavedSessionsCoordinator {
             OperationSessionLog savedLog = session.getOperationLog();
             String steps = savedLog == null ? "" : " • " + i18n.text("sessionTrail.savedCount", savedLog.size());
             Label details = new Label(session.getTimestamp() + " • " + session.getOperation() + steps);
-            details.setStyle("-fx-text-fill: #a0aec0; -fx-font-size: 11px;");
+            details.setStyle("-fx-text-fill: #a0aec0; -fx-font-size: 12px;");
             info.getChildren().addAll(name, details);
             HBox.setHgrow(info, Priority.ALWAYS);
             Button load = new Button(i18n.text("savedSessions.previewAndLoad"));
-            load.getStyleClass().add("action-button");
-            load.setStyle("-fx-font-size: 11px; -fx-padding: 5 10;");
+            load.getStyleClass().addAll("secondary-button", "compact-button");
             load.setOnAction(event -> previewAndLoad(session));
             Button delete = new Button(i18n.text("savedSessions.delete"));
             delete.setAccessibleText(i18n.text("savedSessions.delete"));
-            delete.getStyleClass().add("secondary-button");
-            delete.setStyle("-fx-font-size: 11px; -fx-padding: 5 10; -fx-text-fill: #fc8181;");
+            delete.getStyleClass().addAll("danger-button", "compact-button");
             delete.setOnAction(event -> {
                 Node ownerNode = ownerNodeSupplier.get();
                 javafx.stage.Window owner = ownerNode == null || ownerNode.getScene() == null

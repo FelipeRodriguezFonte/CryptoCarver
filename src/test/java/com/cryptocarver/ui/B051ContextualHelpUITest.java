@@ -201,7 +201,7 @@ class B051ContextualHelpUITest {
                             bytes.setText("1025"); randomOutput.setText("old"); generic.handleGenerateRandom(); assertEquals("old", randomOutput.getText());
 
                             shell.navigateTo("Check Digits");
-                            TextField checkInput = field(generic, "checkDigitInput"); TextField checkOutput = field(generic, "checkDigitOutput");
+                            TextField checkInput = field(generic, "checkDigitInput"); TextArea checkOutput = field(generic, "checkDigitOutput");
                             checkInput.setText("7992739871"); generic.handleCalculateCheckDigit();
                             assertTrue(checkOutput.getText().contains("Check Digit: 3"));
                             assertTrue(checkOutput.getText().contains("79927398713"));

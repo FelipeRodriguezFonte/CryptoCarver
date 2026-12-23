@@ -30,7 +30,8 @@ final class SymmetricCipherCoordinator {
             TextField tag,
             TextField aad,
             TextArea input,
-            TextArea output) {
+            TextArea output,
+            ResultCard result) {
     }
 
     private final ComboBox<String> symmetricAlgorithmCombo;
@@ -62,6 +63,7 @@ final class SymmetricCipherCoordinator {
         this.aadField = view.aad();
         this.cipherInputArea = view.input();
         this.cipherOutputArea = view.output();
+        this.resultCard = view.result();
         this.reporter = reporter;
         this.inputFormat = inputFormat;
         this.outputFormat = outputFormat;
@@ -80,6 +82,7 @@ final class SymmetricCipherCoordinator {
     }
 
     // Last AEAD encryption components, kept separately from the rendered result.
+    private final ResultCard resultCard;
     private String lastAeadCiphertext;
     private String lastAeadTag;
     private CipherResult lastResult;
@@ -99,7 +102,7 @@ final class SymmetricCipherCoordinator {
         if (symKeySourceCombo != null && "Simulated HSM".equals(symKeySourceCombo.getValue())) {
             String keyId = symHsmKeyCombo.getValue();
             if (keyId == null || keyId.isEmpty()) {
-                throw new IllegalArgumentException("Please select a key from the Lab Cache");
+                throw new FieldValidationException("Please select a key from the Lab Cache", "symHsmKeyCombo");
             }
             var km = com.cryptocarver.crypto.hsm.SimulatedHsmProvider.getInstance().getKeyMetadata(keyId);
             if (km != null && !km.hasKeyMaterial()) {
@@ -113,9 +116,14 @@ final class SymmetricCipherCoordinator {
     private byte[] getManualSymmetricKey() {
         String keyHex = symmetricKeyField.getText().trim();
         if (keyHex.isEmpty()) {
-            throw new IllegalArgumentException("Enter the symmetric key or select a Key Lab entry");
+            throw new FieldValidationException("Enter the symmetric key or select a Key Lab entry", "symmetricKeyField");
         }
         return DataConverter.hexToBytes(keyHex);
+    }
+
+    private void showInvalid(IllegalArgumentException problem) {
+        reporter().showError("Validation Error", problem.getMessage(),
+                problem instanceof FieldValidationException invalid ? invalid.fieldKey() : null);
     }
 
     /**
@@ -132,7 +140,7 @@ final class SymmetricCipherCoordinator {
             // Get inputs
             byte[] plaintext = getInputDataAsBytes();
             if (plaintext == null || plaintext.length == 0) {
-                reporter().showError("Input Error", "Please enter data to encrypt");
+                reporter().showError("Input Error", "Please enter data to encrypt", "cipherInputArea");
                 return;
             }
 
@@ -165,7 +173,7 @@ final class SymmetricCipherCoordinator {
                 String ivHex = ivField.getText().trim();
                 if (ivHex.isEmpty()) {
                     reporter().showError("IV Error",
-                            mode + " mode requires an Initialization Vector (IV)");
+                            mode + " mode requires an Initialization Vector (IV)", "ivField");
                     return;
                 }
                 iv = DataConverter.hexToBytes(ivHex);
@@ -202,7 +210,7 @@ final class SymmetricCipherCoordinator {
                 setOutputData(ciphertext);
             }
 
-            java.util.Map<String, String> details = new java.util.HashMap<>();
+            java.util.Map<String, String> details = new java.util.LinkedHashMap<>();
             details.put("Algorithm", algorithm);
             details.put("Mode", mode);
             details.put("Padding", padding);
@@ -214,7 +222,7 @@ final class SymmetricCipherCoordinator {
                     .status(String.format("Encrypted using %s/%s/%s", algorithm, mode, padding)).build());
 
         } catch (IllegalArgumentException e) {
-            reporter().showError("Validation Error", e.getMessage());
+            showInvalid(e);
         } catch (Exception e) {
             reporter().showError("Encryption Error",
                     "Error encrypting data: " + e.getMessage());
@@ -254,7 +262,7 @@ final class SymmetricCipherCoordinator {
             // Get inputs
             byte[] ciphertext = getInputDataAsBytes();
             if (ciphertext == null || ciphertext.length == 0) {
-                reporter().showError("Input Error", "Please enter data to decrypt");
+                reporter().showError("Input Error", "Please enter data to decrypt", "cipherInputArea");
                 return;
             }
 
@@ -271,7 +279,7 @@ final class SymmetricCipherCoordinator {
                 hsmKeyId = getHsmKeyId();
                 manualKey = hsmKeyId == null ? getManualSymmetricKey() : null;
             } catch (IllegalArgumentException e) {
-                reporter().showError("Validation Error", e.getMessage());
+                showInvalid(e);
                 return;
             }
 
@@ -296,7 +304,7 @@ final class SymmetricCipherCoordinator {
                 String ivHex = ivField.getText().trim();
                 if (ivHex.isEmpty()) {
                     reporter().showError("IV Error",
-                            mode + " mode requires an Initialization Vector (IV)");
+                            mode + " mode requires an Initialization Vector (IV)", "ivField");
                     return;
                 }
                 iv = DataConverter.hexToBytes(ivHex);
@@ -359,7 +367,7 @@ final class SymmetricCipherCoordinator {
                 setOutputData(plaintext);
             }
 
-            java.util.Map<String, String> details = new java.util.HashMap<>();
+            java.util.Map<String, String> details = new java.util.LinkedHashMap<>();
             details.put("Algorithm", algorithm);
             details.put("Mode", mode);
             details.put("Padding", padding);
@@ -522,7 +530,10 @@ final class SymmetricCipherCoordinator {
             output.append("ℹ️  Note: For decryption, enter the Ciphertext and TAG separately.\n");
             output.append("ℹ️  The TAG provides authentication - it must match exactly.");
 
-            cipherOutputArea.setText(output.toString());
+            // The report is for the expanded viewer; here each value stands alone, ready to be reused.
+            cipherOutputArea.setText(ciphertextStr);
+            resultCard.showParts(java.util.List.of(new ResultCard.Part("resultCard.part.tag", tagStr),
+                    new ResultCard.Part("resultCard.part.withTag", fullDataStr)));
             lastResult = new CipherResult(ciphertext, tag, format, cipherOutputArea.getText());
             return output.toString();
 
@@ -560,7 +571,8 @@ final class SymmetricCipherCoordinator {
             output.append(plaintextStr).append("\n\n");
             output.append("✅ TAG VERIFIED - Integrity Confirmed\n");
 
-            cipherOutputArea.setText(output.toString());
+            cipherOutputArea.setText(plaintextStr);
+            resultCard.addFact("resultCard.tagVerified");
             lastResult = new CipherResult(data, null, format, cipherOutputArea.getText());
             return output.toString();
         }

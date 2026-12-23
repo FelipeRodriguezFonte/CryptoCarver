@@ -25,6 +25,9 @@ public interface StatusReporter {
 
     void showError(String title, String message);
 
+    /** The same, pointing at the field to correct. */
+    default void showError(String title, String message, String fieldKey) { showError(title, message); }
+
     default void showError(UserFacingError error) {
         if (error != null) {
             showError(error.title(), error.remedy() != null && !error.remedy().isBlank() ? error.remedy() : error.detail());

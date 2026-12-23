@@ -39,8 +39,4 @@ Negative checks: `12A4` is not a decimal PIN; an empty PAN is rejected for ISO-0
 
 ## Sources
 
-- `PinBlockFormat.displayNames()`, `usesPan()`, `paddingOptions()`, and `defaultPadding()`.
-- `PinBlockCoordinator`: input handling, selector independence, and current UI validation.
-- `PaymentOperations`: actual format encoders/decoders and PAN field construction.
-- `PinBlockCharacterizationUITest`, `PaymentOperationsLegacyPinBlockTest`, and `LegacyPinBlockFormatTest`.
-- ISO profiles recorded in `PinBlockFormat`; legacy formats 02–04 reference payShield Host Programmer's Manual 1270A542-038 v3.5, pp. 171–172, and captured variants are identified in `docs/CAPTURAS_PIN_BLOCKS_HEREDADOS.md`.
+- Legacy formats 02–04 reference payShield Host Programmer's Manual 1270A542-038 v3.5, pp. 171–172.

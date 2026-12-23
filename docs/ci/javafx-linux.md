@@ -253,6 +253,10 @@ mvn -o -q test
 bash scripts/run-ui-tests.sh
 ```
 
+En el CI la batería se reparte en dos trabajos a la vez con `UI_TEST_PART=1/2` y `UI_TEST_PART=2/2`,
+porque entera rozaba el límite de 30 minutos. Cada parte toma una de cada dos clases de prueba; sin
+esa variable se ejecuta completa.
+
 ### Cinco pasadas finales de ModernMainControllerUITest, render software
 
 | Pasada | Tests | Fallos / errores / omitidos | Tiempo suite (s) | Tiempo total (s) |

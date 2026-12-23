@@ -145,7 +145,7 @@ public class ASN1Controller {
                         t("module.asn1.feedback.strictDer", derReport.message()),
                         t("preflight.remedy.input"), "asn1InputArea", null);
                 asn1StatusLabel.setText(UiText.localize("✗ Invalid DER"));
-                asn1StatusLabel.setStyle("-fx-text-fill: #e74c3c;");
+                asn1StatusLabel.setStyle("-fx-text-fill: -cc-danger;");
                 return;
             }
 
@@ -168,7 +168,7 @@ public class ASN1Controller {
             asn1DetailsArea.setText(details.toString());
 
             asn1StatusLabel.setText(t("module.asn1.feedback.statusParsed", detectedType));
-            asn1StatusLabel.setStyle("-fx-text-fill: #27ae60;");
+            asn1StatusLabel.setStyle("-fx-text-fill: -cc-success;");
 
             List<OperationDetail> histDetails = new ArrayList<>();
             histDetails.add(OperationDetail.publicDetail("Detected Type", detectedType));
@@ -319,18 +319,6 @@ public class ASN1Controller {
                     t("module.asn1.feedback.encodeFailed", e.getMessage()),
                     t("preflight.remedy.input"), "asn1EncodeInputArea", e);
             LOG.error("ASN.1 encode failed", e);
-        }
-    }
-
-    @FXML
-    private void handleCopyASN1Output() {
-        String content = asn1EncodeOutputArea.getText();
-        if (content != null && !content.isEmpty()) {
-            javafx.scene.input.Clipboard clipboard = javafx.scene.input.Clipboard.getSystemClipboard();
-            javafx.scene.input.ClipboardContent cc = new javafx.scene.input.ClipboardContent();
-            cc.putString(content);
-            clipboard.setContent(cc);
-            if (reporter != null) reporter.updateStatus(t("module.asn1.feedback.statusCopied"));
         }
     }
 

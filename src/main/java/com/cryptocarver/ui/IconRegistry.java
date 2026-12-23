@@ -23,6 +23,7 @@ public final class IconRegistry {
     private IconRegistry() { }
 
     private static final Map<String, Ikon> ICONS = Map.ofEntries(
+            Map.entry("home", MaterialDesignH.HOME_OUTLINE),
             Map.entry("search", MaterialDesignM.MAGNIFY),
             Map.entry("processDesigner", MaterialDesignS.SITEMAP),
             Map.entry("generic", MaterialDesignW.WRENCH),
@@ -41,6 +42,7 @@ public final class IconRegistry {
             Map.entry("warning", MaterialDesignA.ALERT_OUTLINE),
             Map.entry("clipboard", MaterialDesignC.CLIPBOARD_TEXT_OUTLINE),
             Map.entry("close", MaterialDesignC.CLOSE),
+            Map.entry("convert", MaterialDesignS.SWAP_HORIZONTAL),
             Map.entry("favorite", MaterialDesignS.STAR_OUTLINE),
             Map.entry("default", MaterialDesignC.CUBE_OUTLINE)
     );
@@ -51,6 +53,12 @@ public final class IconRegistry {
         icon.getStyleClass().add("cc-icon");
         icon.setIconSize(16);
         return icon;
+    }
+
+    /** Draws the icon a label asks for by its name in {@code userData}. */
+    static void showNamed(javafx.scene.Node node) {
+        if (node instanceof javafx.scene.control.Label label && label.getUserData() instanceof String name
+                && ICONS.containsKey(name)) label.setGraphic(icon(name));
     }
 
     /** Maps legacy operation icon values to a stable semantic icon. */

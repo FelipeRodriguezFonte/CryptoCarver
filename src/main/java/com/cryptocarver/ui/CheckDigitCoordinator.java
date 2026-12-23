@@ -14,12 +14,12 @@ final class CheckDigitCoordinator {
     /** The pane's controls, injected into GenericController from generic.fxml. */
     record View(TextField input,
             ComboBox<String> algorithm,
-            TextField output) {
+            TextInputControl output) {
     }
 
     private final TextField checkDigitInput;
     private final ComboBox<String> checkDigitAlgorithmCombo;
-    private final TextField checkDigitOutput;
+    private final TextInputControl checkDigitOutput;
     private final Supplier<StatusReporter> reporter;
 
     CheckDigitCoordinator(View view, Supplier<StatusReporter> reporter) {

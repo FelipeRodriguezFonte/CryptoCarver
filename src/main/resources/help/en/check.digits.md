@@ -9,4 +9,4 @@ Rules exposed by the selector:
 - **Verhoeff:** uses multiplication, position-dependent permutation and inverse tables; the implementation detects every single-digit error and most transpositions. Base `572` produces `5727`.
 - **Damm:** folds digits left-to-right through a non-commutative quasigroup table; the implementation detects every single-digit error and every adjacent transposition. Base `572` produces `5724`.
 
-The digit helps detect some transcription errors. It does not establish identity, issuer or authenticity. Code references: `CheckDigitCoordinator`, `CheckDigitCalculator` and `generic.fxml`; no external numbering-system rule is validated.
+The digit helps detect some transcription errors. It does not establish identity, issuer or authenticity. No external numbering-system rule is validated.

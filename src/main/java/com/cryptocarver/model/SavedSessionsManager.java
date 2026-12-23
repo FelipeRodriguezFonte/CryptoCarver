@@ -20,16 +20,10 @@ public class SavedSessionsManager {
 
     private SavedSessionsManager() {
         try {
-            // Get user home directory safely - aligning with OperationHistory location
-            String userHome = System.getProperty("user.home");
-            if (userHome == null || userHome.isEmpty()) {
-                userHome = System.getProperty("java.io.tmpdir");
-            }
-
-            Path configDir = Paths.get(userHome, ".cryptocarver");
+            Path configDir = com.cryptocarver.utils.AppPaths.dataDirectory();
             sessionsFilePath = configDir.resolve("saved_sessions.json");
-            Path legacyFile = Paths.get(userHome, ".crypto-calculator", "saved_sessions.json");
-            if (!Files.exists(sessionsFilePath) && Files.exists(legacyFile)) {
+            Path legacyFile = com.cryptocarver.utils.AppPaths.home().resolve(".crypto-calculator").resolve("saved_sessions.json");
+            if (com.cryptocarver.utils.AppPaths.profile().isEmpty() && !Files.exists(sessionsFilePath) && Files.exists(legacyFile)) {
                 Files.createDirectories(configDir);
                 applyPermissions(configDir, "rwx------");
                 writeOwnerOnly(sessionsFilePath, Files.readString(legacyFile));

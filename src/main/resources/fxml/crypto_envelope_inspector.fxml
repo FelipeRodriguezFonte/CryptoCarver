@@ -3,37 +3,45 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.geometry.Insets?>
+<?import com.cryptocarver.ui.ResultCard?>
+<?import com.cryptocarver.ui.ResponsiveColumns?>
 
-<TitledPane fx:id="cryptoEnvelopeInspectorRoot" text="🔎 Crypto Envelope Inspector" expanded="false" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cryptocarver.ui.CryptoEnvelopeInspectorController">
+<TitledPane fx:id="cryptoEnvelopeInspectorRoot" text="🔎 Crypto Envelope Inspector" expanded="false" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cryptocarver.ui.CryptoEnvelopeInspectorController" styleClass="page-columns">
     <content>
-        <VBox styleClass="ux-inline-31b3bfce5a" spacing="10">
-            <Label styleClass="ux-inline-689e8d50bc" text="Envelope (compact CCE1.… or JSON):"/>
-            <TextArea styleClass="ux-inline-8e6d20ca1b" fx:id="envelopeInputArea" promptText="Paste a Crypto Envelope here..." prefHeight="100" wrapText="true"/>
+        <ResponsiveColumns minHeight="-Infinity">
+            <VBox minWidth="0" styleClass="module-pane-content" spacing="10">
+                <Label styleClass="ux-inline-689e8d50bc" text="Envelope (compact CCE1.… or JSON):" wrapText="true" minHeight="-Infinity"/>
+                <TextArea styleClass="ux-inline-8e6d20ca1b" fx:id="envelopeInputArea" promptText="Paste a Crypto Envelope here..." prefHeight="100" wrapText="true"/>
 
-            <FlowPane prefWrapLength="900" hgap="8" vgap="4" styleClass="responsive-action-bar">
-                <Button text="Inspect" onAction="#handleInspect" styleClass="action-button-primary"/>
-                <Button text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
-                <Button text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
-            </FlowPane>
+                <FlowPane prefWrapLength="900" hgap="8" vgap="4" styleClass="responsive-action-bar">
+                    <Button text="Inspect" onAction="#handleInspect" styleClass="primary-button"/>
+                    <Button text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
+                    <Button text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
+                </FlowPane>
 
-            <Label styleClass="ux-inline-689e8d50bc" text="Header:"/>
-            <TextArea styleClass="ux-inline-8e6d20ca1b" fx:id="envelopeReportArea" editable="false" prefHeight="180"/>
 
-            <Separator/>
+                <Separator/>
 
-            <Label styleClass="ux-inline-689e8d50bc" text="Unwrap (needs the recipient's private key):"/>
-            <GridPane hgap="8" vgap="4">
-                <columnConstraints>
-                    <ColumnConstraints minWidth="90" prefWidth="90"/>
-                    <ColumnConstraints hgrow="ALWAYS"/>
-                </columnConstraints>
-                <Label text="Profile:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                <ComboBox fx:id="envelopeUnwrapProfileCombo" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="200"/>
-            </GridPane>
-            <TextArea styleClass="ux-inline-8e6d20ca1b" fx:id="envelopePrivateKeyArea" promptText="-----BEGIN PRIVATE KEY----- ..." prefHeight="80" wrapText="true"/>
-            <Button text="Unwrap" onAction="#handleUnwrap" styleClass="action-button" maxWidth="150"/>
-            <Label styleClass="ux-inline-689e8d50bc" text="Recovered key (hex):"/>
-            <TextArea styleClass="ux-inline-00bdf36a65" fx:id="envelopeUnwrappedKeyArea" editable="false" prefHeight="60" wrapText="true"/>
-        </VBox>
+                <Label styleClass="ux-inline-689e8d50bc" text="Unwrap (needs the recipient's private key):" wrapText="true" minHeight="-Infinity"/>
+                <GridPane hgap="8" vgap="4">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="90" prefWidth="90"/>
+                        <ColumnConstraints hgrow="ALWAYS"/>
+                    </columnConstraints>
+                    <Label text="Profile:" GridPane.rowIndex="0" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
+                    <ComboBox fx:id="envelopeUnwrapProfileCombo" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="200"/>
+                </GridPane>
+                <TextArea styleClass="ux-inline-8e6d20ca1b" fx:id="envelopePrivateKeyArea" promptText="-----BEGIN PRIVATE KEY----- ..." prefHeight="80" wrapText="true"/>
+                <Button text="Unwrap" onAction="#handleUnwrap" styleClass="secondary-button" maxWidth="150"/>
+            </VBox>
+            <ResultCard>
+                <output>
+                    <TextArea fx:id="envelopeReportArea" accessibleText="Header:" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                </output>
+                <others>
+                    <TextArea fx:id="envelopeUnwrappedKeyArea" accessibleText="Recovered key (hex):" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                </others>
+            </ResultCard>
+        </ResponsiveColumns>
     </content>
 </TitledPane>

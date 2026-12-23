@@ -105,6 +105,9 @@ public class COSEController implements Initializable {
             encrypt0AlgoCombo.getItems().addAll("A128GCM", "A192GCM", "A256GCM");
             encrypt0AlgoCombo.getSelectionModel().selectFirst();
         }
+        for (VBox section : new VBox[]{sign1Section, mac0Section, encrypt0Section}) {
+            OperationPages.installWithTabs(section);
+        }
     }
 
     /** Shows the section matching {@code sectionName}'s prefix, hiding the others — same pattern as {@link JOSEController#showSection}. */

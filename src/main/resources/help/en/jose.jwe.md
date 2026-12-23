@@ -39,4 +39,3 @@ Expected negative cases: non-empty AAD with Compact is rejected; a `dir` secret 
 - [RFC 7516: JSON Web Encryption (JWE)](https://www.rfc-editor.org/rfc/rfc7516.html)
 - [RFC 7518: JSON Web Algorithms (JWA)](https://www.rfc-editor.org/rfc/rfc7518.html)
 - [RFC 7519: JSON Web Token (JWT)](https://www.rfc-editor.org/rfc/rfc7519.html)
-- Implementation: `com.cryptocarver.crypto.JweComposer`, `com.cryptocarver.ui.JoseJweCoordinator`, and `src/main/resources/fxml/jose.fxml`.

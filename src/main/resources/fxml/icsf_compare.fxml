@@ -37,7 +37,7 @@
         </FlowPane>
 
         <FlowPane prefWrapLength="900" hgap="8" vgap="4" styleClass="responsive-action-bar">
-            <Button fx:id="icsfCompareRunButton" id="help_handleCompareRun" text="Compare" onAction="#handleCompare" styleClass="action-button-primary"/>
+            <Button fx:id="icsfCompareRunButton" id="help_handleCompareRun" text="Compare" onAction="#handleCompare" styleClass="primary-button"/>
             <Button fx:id="icsfCompareSaveTextButton" id="help_handleCompareSaveText" text="Save Comparison Report (.txt)…" onAction="#handleSaveText" styleClass="secondary-button"/>
             <Button fx:id="icsfCompareSaveCsvButton" id="help_handleCompareSaveCsv" text="Save Comparison Result (.csv)…" onAction="#handleSaveCsv" styleClass="secondary-button"/>
             <Button fx:id="icsfCompareClearButton" id="help_handleCompareClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>

@@ -117,8 +117,8 @@ class Ux28bAsymmetricShelfLiveUITest {
 
         GeneratedAsymmetricKeySummary rsa = readField(readField(keysController, "workspace"), "currentRsaSummary");
         TabPane rsaTabs = readField(keysController, "rsaKeyMaterialTabs");
-        Button rsaPublicSend = readField(keysController, "rsaSendShelfBtn");
-        Button rsaPrivateSend = readField(keysController, "rsaSendPrivateShelfBtn");
+        MenuItem rsaPublicSend = readField(keysController, "rsaSendShelfBtn");
+        MenuItem rsaPrivateSend = readField(keysController, "rsaSendPrivateShelfBtn");
         // "Add to Shelf" moved out of the global toolbar into the result area.
         Button globalShelf = readField(mainController, "resultShelfButton");
         MenuItem shelfShortcut = readField(mainController, "clipboardShelfMenuItem");

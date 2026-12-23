@@ -5,7 +5,7 @@ import com.cryptocarver.crypto.SignatureOperations;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-import javafx.scene.control.Button;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextArea;
 import org.junit.jupiter.api.AfterEach;
@@ -93,8 +93,8 @@ class EcdsaUseInSignaturesUITest {
                 curve.setValue("secp256r1");
                 keys.handleGenerateECDSA();
 
-                Button useInSignatures = field(keys, "ecdsaUseSignaturesBtn");
-                assertNotNull(useInSignatures, "Use in Digital Signatures button");
+                MenuItem useInSignatures = field(keys, "ecdsaUseSignaturesBtn");
+                assertNotNull(useInSignatures, "Use in Digital Signatures");
                 useInSignatures.fire();
 
                 AuthenticationController auth = field(main, "authenticationContainerController");

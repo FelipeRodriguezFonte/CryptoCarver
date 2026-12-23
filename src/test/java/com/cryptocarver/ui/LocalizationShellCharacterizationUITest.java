@@ -76,15 +76,13 @@ class LocalizationShellCharacterizationUITest {
                         "languageMenu", "appearanceMenu", "languageSystemMenuItem", "languageEsMenuItem", "languageEnMenuItem",
                         "toolbarSearchButton", "toolbarSaveSessionButton", "toolbarClearButton", "toolbarExpandButton",
                         "toolbarShelfButton", "toolbarCopyButton", "inspectorTitleLabel", "inspectorHistoryTitle",
-                        "inspectorInputBytesTitle", "commandTitleLabel", "errorBannerTitle", "resultLastLabel")) {
+                        "inspectorInputBytesTitle", "commandTitleLabel", "errorBannerTitle")) {
                     Object control = field(shell, name);
                     String text = control == null ? "<absent>" : control instanceof MenuItem item ? item.getText() : ((Labeled) control).getText();
                     // Platform shortcut glyphs vary; pin the semantic text and token rather than the OS glyph.
                     if (name.equals("toolbarSearchButton")) text = text.replaceAll("\\([^)]*\\)$", "(SHORTCUT)");
                     rows.add(name + "=" + text);
                 }
-                SidePanel side = field(shell, "sidePanel");
-                rows.add("sideSearch=" + ((TextField) field(side, "searchField")).getPromptText());
                 rows.add("commandPrompt=" + ((TextField) field(shell, "commandSearchField")).getPromptText());
                 rows.add("statusLanguage=" + ((Label) field(shell, "statusLanguageLabel")).getText());
                 rows.add("resultCopyAccessible=" + ((Button) field(shell, "resultCopyButton")).getAccessibleText());
@@ -109,7 +107,7 @@ class LocalizationShellCharacterizationUITest {
         String transcript = String.join("\n", rows) + "\n";
         Files.writeString(Path.of("target/localization-shell-transcript.txt"), transcript);
         String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(transcript.getBytes(StandardCharsets.UTF_8)));
-        assertEquals("a57ad3eaf8e958a7768a7ecee4bbd22f16b43fee7d4e0985a1b5895df82fdbfb", digest, transcript);
+        assertEquals("7148262a5e91afd8ec059109aaa900d244c41ba97d3f37f5068c3da1b74556c3", digest, transcript);
     }
 
     @Test void fontTraversalPreservesContainerOrderAndNullHandling() throws Exception {
@@ -121,7 +119,7 @@ class LocalizationShellCharacterizationUITest {
             var split = new SplitPane(accordion);
             var method = ModernMainController.class.getDeclaredMethod("updateNodeFonts", Node.class);
             method.setAccessible(true); method.invoke(shell, split); method.invoke(shell, new Object[]{null});
-            assertEquals("-fx-font-family: 'Monospaced'; -fx-font-size: 14px;", area.getStyle());
+            assertEquals("-fx-font-size: 14px;", area.getStyle());
             assertEquals(area.getStyle(), field.getStyle()); assertEquals("original", untouched.getStyle());
         });
     }

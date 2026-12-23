@@ -173,6 +173,7 @@ public class XMLSignatureController {
         String saved = AppSettings.getInstance().getCustomTsaUrl();
         if (!saved.isBlank()) xmlTimestampUrlField.setText(saved);
         handleXMLSignSourceChanged();
+        OperationPages.install(xmlAccordion);
     }
 
     public void expandAccordionPane(String itemName) {

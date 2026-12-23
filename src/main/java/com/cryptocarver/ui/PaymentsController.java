@@ -52,7 +52,8 @@ public class PaymentsController {
     @FXML private ComboBox<String> pinBlockPaddingCombo;
     @FXML private javafx.scene.control.Label pinBlockPaddingLabel;
     @FXML private TextArea pinBlockResultArea;
-    @FXML private ResultPanel paymentsResultPanel;
+    @FXML private ResultCard pinBlockResultCard;
+    @FXML private ResultCard encResultCard;
     @FXML private Accordion paymentsAccordion;
     @FXML private TitledPane clearPinBlockPane;
     @FXML private TitledPane encryptedPinBlockPane;
@@ -171,20 +172,13 @@ public class PaymentsController {
         }
         pinGeneration().configure();
         dukpt().configure();
-        if (paymentsResultPanel != null) {
-            paymentsResultPanel.connectTo(() -> mainController);
-            // An encoded PIN block is the input to decoding it, so those two chain. A CVV and a
-            // generated IBM 3624 PIN are not the input to anything here, so they pass no target
-            // and the action is hidden while their result is on screen.
-            // The result areas hold a whole report; chaining passes on just the block it produced.
-            bindResult(paymentsResultPanel, pinBlockResultArea, "PIN block",
-                    pinBlockField == null ? null : report -> chain(pinBlocks().encodedBlock(), pinBlockField));
-            bindResult(paymentsResultPanel, cvvResultArea, "CVV", null);
-            bindResult(paymentsResultPanel, encResultArea, "Encrypted PIN block",
-                    encPinBlockFieldDecode == null ? null
-                            : report -> chain(pinBlocks().encryptedBlock(), encPinBlockFieldDecode));
-            bindResult(paymentsResultPanel, ibm3624ResultArea, "IBM 3624 PIN", null);
-        }
+        // An encoded PIN block is the input to decoding it, so those two chain. The area holds a whole
+        // report; chaining passes on just the block it produced.
+        if (pinBlockResultCard != null) pinBlockResultCard.connectTo(() -> mainController,
+                () -> chain(pinBlocks().encodedBlock(), pinBlockField));
+        if (encResultCard != null) encResultCard.connectTo(() -> mainController,
+                () -> chain(pinBlocks().encryptedBlock(), encPinBlockFieldDecode));
+        OperationPages.install(paymentsAccordion);
     }
 
     void setPinBlockHelpActionTracker(java.util.function.Consumer<String> tracker) {
@@ -269,21 +263,6 @@ public class PaymentsController {
     /** Puts the block an encoding produced into the field that decodes it, when there is one. */
     private static void chain(String block, TextField target) {
         if (block != null) target.setText(block);
-    }
-
-    /**
-     * Routes one operation's result area into the shared result surface.
-     *
-     * <p>{@code chainTarget} is where "use as input" should put the value while this operation's
-     * result is the one shown; a null one hides the action rather than leaving it inert.
-     */
-    private static void bindResult(ResultPanel panel, TextArea area, String operation,
-                                   java.util.function.Consumer<String> chainTarget) {
-        if (panel == null || area == null) return;
-        area.textProperty().addListener((obs, oldValue, value) -> {
-            panel.showText(operation, value);
-            panel.setChainHandler(chainTarget);
-        });
     }
 
     private PinBlockCoordinator pinBlocks;

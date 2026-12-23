@@ -91,6 +91,17 @@ public final class UiTestLifecycleExtension implements BeforeAllCallback, Before
         }
     }
 
+    /**
+     * Runs what is waiting for the FX thread, from a test that is itself on it. A test that opens one
+     * shell after another in a single turn has to call this after closing each: the waiting tasks hold
+     * the closed windows, about 100 MB each, and eight of them do not fit next to the rest of the suite.
+     */
+    static void runPending() {
+        Object turn = new Object();
+        Platform.runLater(() -> Platform.exitNestedEventLoop(turn, null));
+        Platform.enterNestedEventLoop(turn);
+    }
+
     static void onFx(Runnable action) throws Exception {
         onFx(action, 30);
     }

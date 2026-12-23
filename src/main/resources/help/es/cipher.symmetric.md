@@ -1,7 +1,5 @@
 # Espacio de cifrado simétrico
 
-Esta referencia sigue `SymmetricCipher`, `SymmetricCipherCoordinator`, `SymmetricFieldsPresenter` y el perfil Symmetric Ciphers registrado para formatos.
-
 ## Parámetros y aplicabilidad
 
 La clave manual se introduce en hexadecimal. AES-128/192/256 usa claves de 16/24/32 bytes; DES usa 8; 3DES acepta 16 o 24 bytes. El origen HSM simulado selecciona una referencia local de Key Lab. El contexto de ayuda registra solo códigos públicos de selectores y si hay material; nunca lee clave, payload, tag, AAD, portapapeles ni rutas.

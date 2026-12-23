@@ -1,25 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import com.cryptocarver.ui.ResponsiveColumns?>
+<?import com.cryptocarver.ui.ResultCard?>
 
 <VBox fx:id="cipherRoot" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.cryptocarver.ui.CipherController"
       managed="false" visible="false" spacing="14" styleClass="content-container-vbox,cipher-module">
-    <VBox spacing="4" styleClass="page-header">
-        <Label text="Data Encryption &amp; Decryption" styleClass="content-title-label,page-title"/>
-        <Label text="Configure the key and parameters, then encrypt or decrypt using the fixed action bar." styleClass="helper-text,page-description" wrapText="true"/>
-    </VBox>
-
-    <GridPane fx:id="cipherWorkbench" minHeight="-Infinity" hgap="16" vgap="14">
-        <VBox fx:id="symmetricConfig" spacing="10" minWidth="0" styleClass="symmetric-config">
+    <ResponsiveColumns fx:id="cipherWorkbench" minHeight="-Infinity">
+        <!-- What goes in. -->
+        <VBox spacing="12" minWidth="0">
+        <VBox fx:id="symmetricConfig" spacing="12" minWidth="0" styleClass="symmetric-config">
 
             <!-- Template Selection Bar -->
-            <TitledPane text="Templates" expanded="false" animated="false">
+            <TitledPane text="Templates" expanded="false" animated="false" styleClass="page-options">
             <FlowPane prefWrapLength="420" styleClass="template-toolbar">
                 <Label text="Apply Template:" styleClass="form-label"/>
                 <ComboBox fx:id="cipherTemplateCombo" prefWidth="210" promptText="Select a template..." styleClass="form-field"/>
-                <Button fx:id="applyCipherTemplateBtn" text="Apply" onAction="#handleApplyCipherTemplate" styleClass="action-button-primary,ux-inline-401c00305b"/>
-                <MenuButton fx:id="cipherTemplateMenu" text="Manage Template" styleClass="secondary-button,ux-inline-401c00305b">
+                <Button fx:id="applyCipherTemplateBtn" text="Apply" onAction="#handleApplyCipherTemplate" styleClass="secondary-button"/>
+                <MenuButton fx:id="cipherTemplateMenu" text="Manage Template" styleClass="secondary-button">
                     <items>
                         <MenuItem fx:id="saveCipherTemplateItem" text="Save Current as Personal Template..." onAction="#handleSaveCipherTemplate"/>
                         <MenuItem fx:id="exportCipherTemplateItem" text="Export Selected Template..." onAction="#handleExportCipherTemplate"/>
@@ -27,189 +26,151 @@
                         <MenuItem fx:id="deleteCipherTemplateItem" text="Delete Selected Personal Template" onAction="#handleDeleteCipherTemplate"/>
                     </items>
                 </MenuButton>
-                <Button fx:id="resetCipherDefaultsBtn" text="Reset Defaults" onAction="#handleResetCipherDefaults" styleClass="secondary-button,ux-inline-401c00305b"/>
+                <Button fx:id="resetCipherDefaultsBtn" text="Reset Defaults" onAction="#handleResetCipherDefaults" styleClass="secondary-button"/>
             </FlowPane>
             </TitledPane>
 
-            <!-- Group 1: Algorithm & Mode -->
-            <VBox styleClass="form-group-box">
-                <Label text="Algorithm &amp; Mode" styleClass="form-group-title"/>
-                <FlowPane hgap="10" vgap="8">
-                    <VBox spacing="4"><Label text="Algorithm:" styleClass="cipher-field-label"/>
-                        <HBox spacing="4"><ComboBox fx:id="symmetricAlgorithmCombo" prefWidth="175" styleClass="cipher-field" HBox.hgrow="ALWAYS"/></HBox></VBox>
-                    <VBox spacing="4"><Label text="Mode:" styleClass="cipher-field-label"/>
-                        <HBox spacing="4"><ComboBox fx:id="cipherModeCombo" prefWidth="100" styleClass="cipher-field" HBox.hgrow="ALWAYS"/></HBox></VBox>
-                    <VBox spacing="4"><Label text="Padding:" styleClass="cipher-field-label"/>
-                        <HBox spacing="4"><ComboBox fx:id="paddingCombo" prefWidth="155" styleClass="cipher-field" HBox.hgrow="ALWAYS"/></HBox></VBox>
-                </FlowPane>
-            </VBox>
-
             <!-- Group 2: Key Source -->
             <VBox styleClass="form-group-box">
-                <Label text="Key Source" styleClass="form-group-title"/>
-                <HBox spacing="4"><ComboBox fx:id="symKeySourceCombo" maxWidth="Infinity" styleClass="cipher-field" HBox.hgrow="ALWAYS"/></HBox>
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Label text="Key Source" styleClass="form-group-title" minWidth="-Infinity"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <ComboBox fx:id="symKeySourceCombo" prefWidth="210" styleClass="cipher-field"/>
+                </HBox>
                 <HBox spacing="4">
                 <StackPane HBox.hgrow="ALWAYS">
-                    <TextField fx:id="symmetricKeyField" promptText="Enter key in hex (required)..." styleClass="cipher-field,cipher-monospace"/>
+                    <TextField fx:id="symmetricKeyField" promptText="Enter key in hex (required)..." styleClass="cipher-field,cipher-monospace,role-key"/>
                     <ComboBox fx:id="symHsmKeyCombo" maxWidth="Infinity" visible="false" managed="false" styleClass="cipher-field"/>
                 </StackPane>
                 </HBox>
                 <Label fx:id="symKeyBadgeLabel" styleClass="material-field-badge" managed="false" visible="false"/>
-                <FlowPane styleClass="responsive-action-bar,ux-inline-2b55dc6342">
-                    <Button fx:id="inspectKeyBtn" text="Inspect" onAction="#handleInspectKey" styleClass="secondary-button" visible="false" managed="false"/>
-                    <Button fx:id="saveToLabBtn" text="Save to Lab" onAction="#saveCurrentKeyToHsm" styleClass="secondary-button"/>
-                    <Button fx:id="pasteSymKeyBtn" text="Paste Key" onAction="#handlePasteSymKey" styleClass="secondary-button,ux-inline-ba9ea6419e"/>
-                    <Button fx:id="loadSymKeyBtn" text="Load Key…" onAction="#handleLoadSymKey" styleClass="secondary-button,ux-inline-ba9ea6419e"/>
-                    <MenuButton fx:id="symKeyShelfMenu" text="Use from Shelf" styleClass="secondary-button,ux-inline-ba9ea6419e" onShowing="#handlePopulateSymKeyShelf"/>
+                <FlowPane hgap="4" vgap="4">
+                    <Button fx:id="inspectKeyBtn" text="Inspect" onAction="#handleInspectKey" styleClass="quiet-button" visible="false" managed="false"/>
+                    <Button fx:id="saveToLabBtn" text="Save to Lab" onAction="#saveCurrentKeyToHsm" styleClass="quiet-button"/>
+                    <Button fx:id="pasteSymKeyBtn" text="Paste Key" onAction="#handlePasteSymKey" styleClass="quiet-button"/>
+                    <Button fx:id="loadSymKeyBtn" text="Load Key…" onAction="#handleLoadSymKey" styleClass="quiet-button"/>
+                    <MenuButton fx:id="symKeyShelfMenu" text="Use from Shelf" styleClass="quiet-button" onShowing="#handlePopulateSymKeyShelf"/>
                 </FlowPane>
-                <Label text="Note: Select 'Simulated HSM' to load keys securely from Key Lab, or enter raw hex key." styleClass="helper-text,ux-inline-2b55dc6342" wrapText="true"/>
+                <Label text="Note: Select 'Simulated HSM' to load keys securely from Key Lab, or enter raw hex key." styleClass="helper-text" wrapText="true"/>
             </VBox>
 
             <!-- Group 3: IV / Nonce & AEAD Parameters -->
             <VBox styleClass="form-group-box">
-                <Label text="IV / Nonce &amp; AEAD parameters" styleClass="form-group-title"/>
-                <GridPane hgap="12" vgap="8">
-                    <columnConstraints>
-                        <ColumnConstraints hgrow="ALWAYS"/>
-                    </columnConstraints>
-                    <Label fx:id="ivLabel" text="IV / Nonce:" styleClass="cipher-field-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
-                    <VBox spacing="2" GridPane.columnIndex="0" GridPane.rowIndex="1">
-                        <HBox fx:id="ivContainer" spacing="8" alignment="CENTER_LEFT">
-                            <TextField fx:id="ivField" promptText="Hex IV (required for CBC/CTR/GCM modes)..." HBox.hgrow="ALWAYS" styleClass="cipher-field,cipher-monospace"/>
-                            <Button fx:id="generateIvBtn" text="Generate" onAction="#generateIV" styleClass="secondary-button,ux-inline-ba9ea6419e"/>
-                        </HBox>
-                        <Label fx:id="ivBadgeLabel" styleClass="material-field-badge" managed="false" visible="false"/>
-                    </VBox>
-                    <Label fx:id="gcmTagLabel" text="AEAD Auth Tag:" styleClass="cipher-field-label" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
-                    <VBox spacing="2" GridPane.columnIndex="0" GridPane.rowIndex="3">
-                        <HBox spacing="4"><TextField fx:id="gcmTagField" promptText="Hex Tag (16 bytes; required for AEAD Decryption)"
-                                   maxWidth="Infinity" styleClass="cipher-field,cipher-monospace" HBox.hgrow="ALWAYS"/></HBox>
-                        <Label fx:id="gcmTagBadgeLabel" styleClass="material-field-badge" managed="false" visible="false"/>
-                    </VBox>
-                    <Label fx:id="aadLabel" text="AAD (Optional):" styleClass="cipher-field-label" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
-                    <VBox spacing="2" GridPane.columnIndex="0" GridPane.rowIndex="5">
-                        <HBox spacing="4"><TextField fx:id="aadField" promptText="Hex Additional Authenticated Data (optional)"
-                                   maxWidth="Infinity" styleClass="cipher-field,cipher-monospace" HBox.hgrow="ALWAYS"/></HBox>
-                        <Label fx:id="aadBadgeLabel" styleClass="material-field-badge" managed="false" visible="false"/>
-                    </VBox>
-                </GridPane>
+                <Label text="IV / Nonce &amp; AEAD parameters" styleClass="form-group-title" wrapText="true" minHeight="-Infinity"/>
+                <VBox spacing="4">
+                    <Label fx:id="ivLabel" text="IV / Nonce:" styleClass="cipher-field-label" wrapText="true" minHeight="-Infinity"/>
+                    <HBox fx:id="ivContainer" spacing="8" alignment="CENTER_LEFT">
+                        <TextField fx:id="ivField" promptText="Hex IV (required for CBC/CTR/GCM modes)..." HBox.hgrow="ALWAYS" styleClass="cipher-field,cipher-monospace,role-iv"/>
+                        <Button fx:id="generateIvBtn" text="Generate" onAction="#generateIV" styleClass="secondary-button" minWidth="-Infinity"/>
+                    </HBox>
+                    <Label fx:id="ivBadgeLabel" styleClass="material-field-badge" managed="false" visible="false"/>
+                </VBox>
+                <VBox fx:id="gcmTagGroup" spacing="4">
+                    <Label fx:id="gcmTagLabel" text="AEAD Auth Tag:" styleClass="cipher-field-label" wrapText="true" minHeight="-Infinity"/>
+                    <HBox spacing="4"><TextField fx:id="gcmTagField" promptText="Hex Tag (16 bytes; required for AEAD Decryption)"
+                               maxWidth="Infinity" styleClass="cipher-field,cipher-monospace" HBox.hgrow="ALWAYS"/></HBox>
+                    <Label fx:id="gcmTagBadgeLabel" styleClass="material-field-badge" managed="false" visible="false"/>
+                </VBox>
+                <VBox fx:id="aadGroup" spacing="4">
+                    <Label fx:id="aadLabel" text="AAD (Optional):" styleClass="cipher-field-label" wrapText="true" minHeight="-Infinity"/>
+                    <HBox spacing="4"><TextField fx:id="aadField" promptText="Hex Additional Authenticated Data (optional)"
+                               maxWidth="Infinity" styleClass="cipher-field,cipher-monospace" HBox.hgrow="ALWAYS"/></HBox>
+                    <Label fx:id="aadBadgeLabel" styleClass="material-field-badge" managed="false" visible="false"/>
+                </VBox>
                 <VBox styleClass="ux-inline-3b04901141" fx:id="ecbWarningBox" visible="false" managed="false">
                     <Label text="⚠️ ECB (Electronic Codebook) mode is insecure: identical plaintext blocks yield identical ciphertext blocks. Use CBC, CTR, or GCM instead."
                            styleClass="helper-text,ux-inline-3f0c348f84" wrapText="true"/>
                 </VBox>
-                <Label fx:id="aeadNoteLabel" text="Note: AEAD modes (GCM, CCM, ChaCha20-Poly1305, XChaCha20-Poly1305) require a nonce and produce/verify a detached auth tag." styleClass="helper-text,ux-inline-2b55dc6342" wrapText="true"/>
+                <Label fx:id="aeadNoteLabel" text="Note: AEAD modes (GCM, CCM, ChaCha20-Poly1305, XChaCha20-Poly1305) require a nonce and produce/verify a detached auth tag." styleClass="helper-text" wrapText="true"/>
             </VBox>
 
         </VBox>
-        <!-- Payload editors share the workbench with the active configuration. -->
-        <VBox fx:id="cipherIoCard" minHeight="-Infinity" spacing="10" minWidth="0" styleClass="cipher-io-card">
-            <GridPane fx:id="cipherIoGrid" minHeight="-Infinity" hgap="12" vgap="12" styleClass="cipher-io-grid">
-                <columnConstraints>
-                    <ColumnConstraints percentWidth="100" hgrow="ALWAYS"/>
-                </columnConstraints>
-                <VBox spacing="7" styleClass="cipher-io-column" GridPane.columnIndex="0">
-                    <HBox spacing="5" alignment="CENTER_LEFT"><Label text="Input data" styleClass="cipher-io-label" HBox.hgrow="ALWAYS"/></HBox>
-                    <TextArea fx:id="cipherInputArea" prefHeight="160" wrapText="true"
-                              VBox.vgrow="ALWAYS" styleClass="cipher-io-area,cipher-monospace"/>
-                </VBox>
-                <VBox spacing="7" styleClass="cipher-io-column" GridPane.columnIndex="0" GridPane.rowIndex="1">
-                    <HBox spacing="5" alignment="CENTER_LEFT"><Label text="Output result" styleClass="cipher-io-label" HBox.hgrow="ALWAYS"/></HBox>
-                    <TextArea fx:id="cipherOutputArea" prefHeight="160" editable="false" wrapText="true"
-                              VBox.vgrow="ALWAYS" styleClass="cipher-io-area,cipher-output-area,cipher-monospace"/>
-                    <FlowPane hgap="6" vgap="6" alignment="CENTER_RIGHT" styleClass="cipher-output-actions">
-                        <Button fx:id="cipherCopyResultButton" text="Copy" accessibleText="Copy result" onAction="#handleCopyCipherResult" styleClass="secondary-button"/>
-                        <Button fx:id="cipherShelfResultButton" text="Shelf" accessibleText="Add result to Shelf" onAction="#handleShelfCipherResult" styleClass="secondary-button"/>
-                        <Button fx:id="cipherExpandResultButton" text="Expand" accessibleText="Expand result" onAction="#handleExpandCipherResult" styleClass="secondary-button"/>
-                        <Button fx:id="cipherSaveResultButton" text="Save" accessibleText="Save step" onAction="#handleSaveCipherResult" styleClass="secondary-button"/>
-                        <Button fx:id="cipherUseResultButton" text="Use as input" accessibleText="Use result as input" onAction="#handleUseCipherResultAsInput" styleClass="secondary-button"/>
-                    </FlowPane>
-                </VBox>
-            </GridPane>
-        </VBox>
-
-    </GridPane>
-    <!-- Primary actions -->
-    <FlowPane fx:id="symmetricActions" styleClass="responsive-action-bar,symmetric-fixed-actions">
-        <Button id="symmetricEncryptButton" text="Encrypt" onAction="#handleSymmetricEncrypt" styleClass="action-button-primary,ux-inline-7917b49a95"/>
-        <Button id="symmetricDecryptButton" text="Decrypt" onAction="#handleSymmetricDecrypt" styleClass="secondary-button,ux-inline-7917b49a95"/>
-    </FlowPane>
-
     <Accordion fx:id="cipherAccordion" styleClass="cipher-accordion">
         <panes>
 
-            <TitledPane text="🔢 Format-Preserving Encryption (FF1 / FF3-1)" expanded="false">
-                <VBox spacing="10" styleClass="cipher-pane-content" maxWidth="720">
-                    <Label text="Encrypt text while preserving its alphabet and length. FF3-1 is legacy compatibility only; FPE does not authenticate data." styleClass="helper-text" wrapText="true" />
-                    <GridPane hgap="12" vgap="8">
-                        <columnConstraints>
-                            <ColumnConstraints minWidth="130" prefWidth="130" halignment="RIGHT" />
-                            <ColumnConstraints hgrow="ALWAYS" />
-                        </columnConstraints>
-                        <Label text="Operation:" styleClass="cipher-field-label" GridPane.columnIndex="0" GridPane.rowIndex="0" />
-                        <ComboBox fx:id="fpeOperationCombo" maxWidth="Infinity" styleClass="cipher-field" GridPane.columnIndex="1" GridPane.rowIndex="0" />
-                        <Label text="Algorithm:" styleClass="cipher-field-label" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-                        <ComboBox fx:id="fpeAlgorithmCombo" maxWidth="Infinity" styleClass="cipher-field" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                        <Label text="AES key (hex):" styleClass="cipher-field-label" GridPane.columnIndex="0" GridPane.rowIndex="2" />
-                        <TextField fx:id="fpeKeyField" promptText="16, 24, or 32-byte AES key" styleClass="cipher-field,cipher-monospace" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                        <Label text="Tweak (hex):" styleClass="cipher-field-label" GridPane.columnIndex="0" GridPane.rowIndex="3" />
-                        <TextField fx:id="fpeTweakField" promptText="Optional for FF1; exactly 7 bytes for FF3-1" styleClass="cipher-field,cipher-monospace" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-                        <Label text="Alphabet:" styleClass="cipher-field-label" GridPane.columnIndex="0" GridPane.rowIndex="4" />
-                        <HBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="4">
-                            <ComboBox fx:id="fpeAlphabetPresetCombo" prefWidth="190" />
-                            <TextField fx:id="fpeAlphabetField" promptText="Custom alphabet" HBox.hgrow="ALWAYS" styleClass="cipher-field,cipher-monospace" />
-                        </HBox>
-                    </GridPane>
-                    <GridPane hgap="12">
-                        <columnConstraints><ColumnConstraints percentWidth="50" hgrow="ALWAYS" /><ColumnConstraints percentWidth="50" hgrow="ALWAYS" /></columnConstraints>
-                        <VBox spacing="5" GridPane.columnIndex="0"><Label text="Input" styleClass="cipher-io-label" /><TextArea fx:id="fpeInputArea" prefHeight="90" wrapText="true" styleClass="cipher-io-area,cipher-monospace" /></VBox>
-                        <VBox spacing="5" GridPane.columnIndex="1"><Label text="Output" styleClass="cipher-io-label" /><TextArea fx:id="fpeOutputArea" prefHeight="90" editable="false" wrapText="true" styleClass="cipher-io-area,cipher-output-area,cipher-monospace" /></VBox>
-                    </GridPane>
-                    <FlowPane styleClass="responsive-action-bar"><Button fx:id="fpeRunButton" text="Run FPE" onAction="#handleFpe" styleClass="action-button-primary" /></FlowPane>
-                </VBox>
+            <TitledPane text="🔢 Format-Preserving Encryption (FF1 / FF3-1)" expanded="false" styleClass="page-columns">
+                <ResponsiveColumns minHeight="-Infinity">
+                    <VBox minWidth="0" spacing="10" styleClass="module-pane-content">
+                        <Label text="Encrypt text while preserving its alphabet and length. FF3-1 is legacy compatibility only; FPE does not authenticate data." styleClass="helper-text" wrapText="true" />
+                        <GridPane hgap="12" vgap="8">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="130" prefWidth="130" halignment="RIGHT" />
+                                <ColumnConstraints hgrow="ALWAYS" />
+                            </columnConstraints>
+                            <Label text="Operation:" styleClass="cipher-field-label" GridPane.columnIndex="0" GridPane.rowIndex="0" wrapText="true" minHeight="-Infinity" />
+                            <ComboBox fx:id="fpeOperationCombo" maxWidth="Infinity" styleClass="cipher-field" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                            <Label text="Algorithm:" styleClass="cipher-field-label" GridPane.columnIndex="0" GridPane.rowIndex="1" wrapText="true" minHeight="-Infinity" />
+                            <ComboBox fx:id="fpeAlgorithmCombo" maxWidth="Infinity" styleClass="cipher-field" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                            <Label text="AES key (hex):" styleClass="cipher-field-label" GridPane.columnIndex="0" GridPane.rowIndex="2" wrapText="true" minHeight="-Infinity" />
+                            <TextField fx:id="fpeKeyField" promptText="16, 24, or 32-byte AES key" styleClass="cipher-field,cipher-monospace" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                            <Label text="Tweak (hex):" styleClass="cipher-field-label" GridPane.columnIndex="0" GridPane.rowIndex="3" wrapText="true" minHeight="-Infinity" />
+                            <TextField fx:id="fpeTweakField" promptText="Optional for FF1; exactly 7 bytes for FF3-1" styleClass="cipher-field,cipher-monospace" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                            <Label text="Alphabet:" styleClass="cipher-field-label" GridPane.columnIndex="0" GridPane.rowIndex="4" wrapText="true" minHeight="-Infinity" />
+                            <HBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="4">
+                                <ComboBox fx:id="fpeAlphabetPresetCombo" prefWidth="190" />
+                                <TextField fx:id="fpeAlphabetField" promptText="Custom alphabet" HBox.hgrow="ALWAYS" styleClass="cipher-field,cipher-monospace" />
+                            </HBox>
+                        </GridPane>
+                        <Label text="Input" styleClass="cipher-io-label" wrapText="true" minHeight="-Infinity" />
+                        <TextArea fx:id="fpeInputArea" wrapText="true" styleClass="cipher-io-area,cipher-monospace" />
+                        <FlowPane styleClass="responsive-action-bar"><Button fx:id="fpeRunButton" text="Run FPE" onAction="#handleFpe" styleClass="primary-button" /></FlowPane>
+                    </VBox>
+                    <ResultCard published="false">
+                        <output>
+                            <TextArea fx:id="fpeOutputArea" styleClass="cipher-io-area,cipher-monospace"/>
+                        </output>
+                    </ResultCard>
+                </ResponsiveColumns>
             </TitledPane>
 
-            <TitledPane text="📁 File Cipher (Streaming)" expanded="false">
-                <VBox styleClass="ux-inline-1684f00703" spacing="6">
-                    <Label styleClass="ux-inline-39414733db" text="Processes the file in chunks. GCM and ChaCha20-Poly1305 use a detached 16-byte tag." wrapText="true"/>
-                    <ComboBox styleClass="ux-inline-ba9ea6419e" fx:id="fileCipherAlgorithmCombo" prefWidth="250"/>
-                    <HBox spacing="5">
-                        <TextField styleClass="ux-inline-ba9ea6419e" fx:id="fileCipherSourceField" promptText="Source file path" HBox.hgrow="ALWAYS"/>
-                        <Button fx:id="fileCipherChooseSourceBtn" text="…" accessibleText="Choose source file" onAction="#chooseFileCipherSource" styleClass="secondary-button"/>
-                    </HBox>
-                    <HBox spacing="5">
-                        <TextField styleClass="ux-inline-ba9ea6419e" fx:id="fileCipherDestinationField" promptText="Output file path" HBox.hgrow="ALWAYS"/>
-                        <Button fx:id="fileCipherChooseDestinationBtn" text="…" accessibleText="Choose destination file" onAction="#chooseFileCipherDestination" styleClass="secondary-button"/>
-                    </HBox>
-                    <HBox spacing="5">
-                        <TextField styleClass="ux-inline-ba9ea6419e" fx:id="fileCipherTagField" promptText="Detached AEAD tag path (.tag; required for GCM / ChaCha)" HBox.hgrow="ALWAYS"/>
-                        <Button fx:id="fileCipherChooseTagBtn" text="…" accessibleText="Choose authentication tag file" onAction="#chooseFileCipherTag" styleClass="secondary-button"/>
-                    </HBox>
-                    <TextField styleClass="ux-inline-74263851ef" fx:id="fileCipherKeyField" promptText="Key in hexadecimal"/>
-                    <HBox spacing="5">
-                        <TextField styleClass="ux-inline-74263851ef" fx:id="fileCipherNonceField" promptText="IV / nonce in hexadecimal (fresh value for AEAD encryption)"
-                                   HBox.hgrow="ALWAYS"/>
-                        <Button fx:id="fileCipherGenerateNonceBtn" text="Generate" onAction="#generateFileCipherNonce" styleClass="secondary-button,ux-inline-ab4da656fa"/>
-                    </HBox>
-                    <TextField styleClass="ux-inline-74263851ef" fx:id="fileCipherAadField" promptText="AAD in hexadecimal (optional, AEAD only)"/>
-                    <CheckBox styleClass="ux-inline-ab4da656fa" fx:id="fileCipherLinesCheck"
-                              text="Process each UTF-8 line independently (GCM/ChaCha: fresh nonce per line; CBC: supplied IV for all lines)"
-                              wrapText="true"/>
-                    <HBox spacing="6" alignment="CENTER_LEFT">
-                        <Label styleClass="ux-inline-ab4da656fa" text="Line output:"/>
-                        <ComboBox styleClass="ux-inline-ab4da656fa" fx:id="fileCipherLineEncodingCombo" prefWidth="120"/>
-                        <Label styleClass="ux-inline-ab4da656fa" text="Text:"/>
-                        <ComboBox styleClass="ux-inline-ab4da656fa" fx:id="fileCipherLineCharsetCombo" prefWidth="180"/>
-                    </HBox>
-                    <CheckBox styleClass="ux-inline-ab4da656fa" fx:id="fileCipherCompactCbcCheck" text="Write line records without header (compact format)"/>
-                    <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
-                        <Button fx:id="fileCipherEncryptBtn" text="Encrypt File" onAction="#handleFileCipherEncrypt" styleClass="action-button"/>
-                        <Button fx:id="fileCipherDecryptBtn" text="Decrypt File" onAction="#handleFileCipherDecrypt" styleClass="action-button"/>
-                        <Button fx:id="fileCipherAnalyzeBtn" text="Analyze Encrypted File" onAction="#handleAnalyzeFileCipher" styleClass="secondary-button"/>
-                        <Button fx:id="fileCipherExportRecipeBtn" text="Export Recipe..." onAction="#handleExportFileCipherRecipe" styleClass="secondary-button"/>
-                        <Button fx:id="fileCipherImportRecipeBtn" text="Import Recipe..." onAction="#handleImportFileCipherRecipe" styleClass="secondary-button"/>
-                    </FlowPane>
-                    <TextArea styleClass="ux-inline-74c2908b8c" fx:id="fileCipherResultArea" editable="false" prefHeight="100" wrapText="true"/>
-                </VBox>
+            <TitledPane text="📁 File Cipher (Streaming)" expanded="false" styleClass="page-columns">
+                <ResponsiveColumns minHeight="-Infinity">
+                    <VBox minWidth="0" styleClass="module-pane-content" spacing="6">
+                        <Label styleClass="ux-inline-39414733db" text="Processes the file in chunks. GCM and ChaCha20-Poly1305 use a detached 16-byte tag." wrapText="true"/>
+                        <ComboBox styleClass="ux-inline-ba9ea6419e" fx:id="fileCipherAlgorithmCombo" prefWidth="250"/>
+                        <HBox spacing="5">
+                            <TextField styleClass="ux-inline-ba9ea6419e" fx:id="fileCipherSourceField" promptText="Source file path" HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="fileCipherChooseSourceBtn" text="…" accessibleText="Choose source file" onAction="#chooseFileCipherSource" styleClass="secondary-button" minWidth="-Infinity"/>
+                        </HBox>
+                        <HBox spacing="5">
+                            <TextField styleClass="ux-inline-ba9ea6419e" fx:id="fileCipherDestinationField" promptText="Output file path" HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="fileCipherChooseDestinationBtn" text="…" accessibleText="Choose destination file" onAction="#chooseFileCipherDestination" styleClass="secondary-button" minWidth="-Infinity"/>
+                        </HBox>
+                        <HBox spacing="5">
+                            <TextField styleClass="ux-inline-ba9ea6419e" fx:id="fileCipherTagField" promptText="Detached AEAD tag path (.tag; required for GCM / ChaCha)" HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="fileCipherChooseTagBtn" text="…" accessibleText="Choose authentication tag file" onAction="#chooseFileCipherTag" styleClass="secondary-button" minWidth="-Infinity"/>
+                        </HBox>
+                        <TextField styleClass="ux-inline-74263851ef" fx:id="fileCipherKeyField" promptText="Key in hexadecimal"/>
+                        <HBox spacing="5">
+                            <TextField styleClass="ux-inline-74263851ef" fx:id="fileCipherNonceField" promptText="IV / nonce in hexadecimal (fresh value for AEAD encryption)"
+                                       HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="fileCipherGenerateNonceBtn" text="Generate" onAction="#generateFileCipherNonce" styleClass="secondary-button,compact-button" minWidth="-Infinity"/>
+                        </HBox>
+                        <TextField styleClass="ux-inline-74263851ef" fx:id="fileCipherAadField" promptText="AAD in hexadecimal (optional, AEAD only)"/>
+                        <CheckBox styleClass="ux-inline-ab4da656fa" fx:id="fileCipherLinesCheck"
+                                  text="Process each UTF-8 line independently (GCM/ChaCha: fresh nonce per line; CBC: supplied IV for all lines)"
+                                  wrapText="true"/>
+                        <FlowPane hgap="8" vgap="8" prefWrapLength="360" alignment="CENTER_LEFT">
+                            <Label styleClass="ux-inline-ab4da656fa" text="Line output:" minWidth="-Infinity"/>
+                            <ComboBox styleClass="ux-inline-ab4da656fa" fx:id="fileCipherLineEncodingCombo" prefWidth="120"/>
+                            <Label styleClass="ux-inline-ab4da656fa" text="Text:" minWidth="-Infinity"/>
+                            <ComboBox styleClass="ux-inline-ab4da656fa" fx:id="fileCipherLineCharsetCombo" prefWidth="180"/>
+                        </FlowPane>
+                        <CheckBox styleClass="ux-inline-ab4da656fa" fx:id="fileCipherCompactCbcCheck" text="Write line records without header (compact format)" wrapText="true" minHeight="-Infinity"/>
+                        <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
+                            <Button fx:id="fileCipherEncryptBtn" text="Encrypt File" onAction="#handleFileCipherEncrypt" styleClass="primary-button"/>
+                            <Button fx:id="fileCipherDecryptBtn" text="Decrypt File" onAction="#handleFileCipherDecrypt" styleClass="secondary-button"/>
+                            <Button fx:id="fileCipherAnalyzeBtn" text="Analyze Encrypted File" onAction="#handleAnalyzeFileCipher" styleClass="secondary-button"/>
+                            <Button fx:id="fileCipherExportRecipeBtn" text="Export Recipe..." onAction="#handleExportFileCipherRecipe" styleClass="secondary-button"/>
+                            <Button fx:id="fileCipherImportRecipeBtn" text="Import Recipe..." onAction="#handleImportFileCipherRecipe" styleClass="secondary-button"/>
+                        </FlowPane>
+                    </VBox>
+                    <ResultCard>
+                        <output>
+                            <TextArea fx:id="fileCipherResultArea" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                        </output>
+                    </ResultCard>
+                </ResponsiveColumns>
             </TitledPane>
 
             <TitledPane text="🔐 OpenPGP (GPG compatible)" expanded="false">
@@ -218,45 +179,78 @@
                 </content>
             </TitledPane>
 
-            <TitledPane text="🔑 Asymmetric Cipher (RSA)" expanded="false">
-                <VBox styleClass="ux-inline-31b3bfce5a" spacing="10">
-                    <Label styleClass="ux-inline-3c07365239" text="RSA Operation using loaded keys (load keys from Keys tab OR enter manually below)"/>
-                    <GridPane hgap="10" vgap="10">
-                        <Label text="Padding:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
-                        <ComboBox fx:id="rsaPaddingCombo" prefWidth="300" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
-                        <Label text="Input Format:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
-                        <ComboBox fx:id="asymmetricInputFormatCombo" prefWidth="300" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
-                        <Label text="Output Format:" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
-                        <ComboBox fx:id="asymmetricOutputFormatCombo" prefWidth="300" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
-                    </GridPane>
+            <TitledPane fx:id="asymmetricCipherPane" text="🔑 Asymmetric Cipher (RSA)" styleClass="page-columns" expanded="false">
+                <VBox spacing="12">
                     <Label fx:id="rsaPaddingHelpLabel" text="OAEP uses MGF1 masks and digest hashing to prevent chosen-ciphertext attacks." styleClass="helper-text" wrapText="true"/>
                     <Label fx:id="rsaPaddingWarningLabel" text="⚠️ PKCS#1 v1.5 padding and NoPadding are vulnerable to padding oracle attacks. OAEP is recommended for RSA encryption." visible="false" managed="false" styleClass="helper-text,ux-inline-a0d56c7d79" wrapText="true"/>
-                    <Separator orientation="HORIZONTAL"/>
-                    <VBox spacing="5">
-                        <Label styleClass="ux-inline-ba9ea6419e" text="Public Key (PEM or Hex):"/>
-                        <TextArea styleClass="ux-inline-74263851ef" fx:id="publicKeyArea" prefHeight="60" wrapText="true"/>
-                        <FlowPane styleClass="responsive-action-bar">
-                            <Button fx:id="asymPastePublicKeyBtn" text="Paste Public Key" onAction="#handlePastePublicKey" styleClass="secondary-button,ux-inline-ba9ea6419e"/>
-                            <Button fx:id="asymLoadPublicKeyBtn" text="Load from File..." onAction="#handleReadPublicKeyFile" styleClass="secondary-button,ux-inline-ba9ea6419e"/>
-                            <MenuButton fx:id="cipherPubKeyShelfMenu" text="Use from Shelf" styleClass="secondary-button,ux-inline-ba9ea6419e" onShowing="#handlePopulateCipherPubKeyShelf"/>
+                    <VBox styleClass="form-group-box">
+                        <Label text="Public key, to encrypt" styleClass="form-group-title" wrapText="true" minHeight="-Infinity"/>
+                        <TextArea fx:id="publicKeyArea" promptText="PEM, or DER in hexadecimal or Base64" prefRowCount="3" wrapText="true" styleClass="cipher-monospace,role-key"/>
+                        <FlowPane hgap="4" vgap="4">
+                            <Button fx:id="asymPastePublicKeyBtn" text="Paste Key" onAction="#handlePastePublicKey" styleClass="quiet-button"/>
+                            <Button fx:id="asymLoadPublicKeyBtn" text="Load Key…" onAction="#handleReadPublicKeyFile" styleClass="quiet-button"/>
+                            <MenuButton fx:id="cipherPubKeyShelfMenu" text="Use from Shelf" styleClass="quiet-button" onShowing="#handlePopulateCipherPubKeyShelf"/>
                         </FlowPane>
                     </VBox>
-                    <VBox spacing="5">
-                        <Label styleClass="ux-inline-ba9ea6419e" text="Private Key (PEM or Hex):"/>
-                        <TextArea styleClass="ux-inline-74263851ef" fx:id="privateKeyArea" prefHeight="60" wrapText="true"/>
-                        <FlowPane styleClass="responsive-action-bar">
-                            <Button fx:id="asymPastePrivateKeyBtn" text="Paste Private Key" onAction="#handlePastePrivateKey" styleClass="secondary-button,ux-inline-ba9ea6419e"/>
-                            <Button fx:id="asymLoadPrivateKeyBtn" text="Load from File..." onAction="#handleReadPrivateKeyFile" styleClass="secondary-button,ux-inline-ba9ea6419e"/>
-                            <MenuButton fx:id="cipherPrivKeyShelfMenu" text="Use from Shelf" styleClass="secondary-button,ux-inline-ba9ea6419e" onShowing="#handlePopulateCipherPrivKeyShelf"/>
+                    <VBox styleClass="form-group-box">
+                        <Label text="Private key, to decrypt" styleClass="form-group-title" wrapText="true" minHeight="-Infinity"/>
+                        <TextArea fx:id="privateKeyArea" promptText="PEM, or DER in hexadecimal or Base64" prefRowCount="3" wrapText="true" styleClass="cipher-monospace,role-key"/>
+                        <FlowPane hgap="4" vgap="4">
+                            <Button fx:id="asymPastePrivateKeyBtn" text="Paste Key" onAction="#handlePastePrivateKey" styleClass="quiet-button"/>
+                            <Button fx:id="asymLoadPrivateKeyBtn" text="Load Key…" onAction="#handleReadPrivateKeyFile" styleClass="quiet-button"/>
+                            <MenuButton fx:id="cipherPrivKeyShelfMenu" text="Use from Shelf" styleClass="quiet-button" onShowing="#handlePopulateCipherPrivKeyShelf"/>
                         </FlowPane>
                     </VBox>
-                    <Separator orientation="HORIZONTAL"/>
-                    <FlowPane styleClass="responsive-action-bar">
-                        <Button fx:id="asymEncryptBtn" text="Encrypt (Public Key)" onAction="#handleAsymmetricEncrypt" styleClass="action-button-primary"/>
-                        <Button fx:id="asymDecryptBtn" text="Decrypt (Private Key)" onAction="#handleAsymmetricDecrypt" styleClass="secondary-button"/>
-                    </FlowPane>
+                    <Label text="Without a key here, it uses the pair generated in Keys." wrapText="true" styleClass="helper-text"/>
+                    <!-- Follow the shared formats, which the page shows next to its data. Templates and saved screens name them. -->
+                    <HBox managed="false" visible="false">
+                        <ComboBox fx:id="asymmetricInputFormatCombo"/>
+                        <ComboBox fx:id="asymmetricOutputFormatCombo"/>
+                    </HBox>
+                    <HBox fx:id="asymmetricActions" spacing="12" alignment="CENTER_LEFT" styleClass="symmetric-fixed-actions">
+                        <FlowPane hgap="8" vgap="6" alignment="CENTER_LEFT" minWidth="0" HBox.hgrow="ALWAYS">
+                            <ComboBox fx:id="rsaPaddingCombo" prefWidth="330" accessibleText="Padding:" styleClass="cipher-field"/>
+                        </FlowPane>
+                        <Button fx:id="asymEncryptBtn" text="Encrypt" minWidth="-Infinity" onAction="#handleAsymmetricEncrypt" styleClass="primary-button"/>
+                        <Button fx:id="asymDecryptBtn" text="Decrypt" minWidth="-Infinity" onAction="#handleAsymmetricDecrypt" styleClass="secondary-button"/>
+                    </HBox>
                 </VBox>
             </TitledPane>
         </panes>
     </Accordion>
+        <VBox fx:id="cipherInputCard" spacing="7" minWidth="0" styleClass="form-group-box">
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="Input data" styleClass="form-group-title" minWidth="-Infinity"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <HBox fx:id="cipherInputFormatSlot"/>
+            </HBox>
+            <TextArea fx:id="cipherInputArea" prefHeight="110" wrapText="true" styleClass="cipher-io-area,cipher-monospace"/>
+        </VBox>
+        </VBox>
+
+        <!-- What comes out. -->
+        <ResultCard fx:id="cipherResultCard">
+            <output>
+                <TextArea fx:id="cipherOutputArea" prefHeight="160" styleClass="cipher-io-area,cipher-monospace"/>
+            </output>
+            <actions>
+                <Button fx:id="cipherCopyResultButton" text="Copy" accessibleText="Copy result" onAction="#handleCopyCipherResult" styleClass="secondary-button"/>
+                <Button fx:id="cipherShelfResultButton" text="Shelf" accessibleText="Add result to Shelf" onAction="#handleShelfCipherResult" styleClass="quiet-button"/>
+                <Button fx:id="cipherExpandResultButton" text="Expand" accessibleText="Expand result" onAction="#handleExpandCipherResult" styleClass="quiet-button"/>
+                <Button fx:id="cipherSaveResultButton" text="Save" accessibleText="Save step" onAction="#handleSaveCipherResult" styleClass="quiet-button"/>
+                <Button fx:id="cipherUseResultButton" text="Use as input" accessibleText="Use result as input" onAction="#handleUseCipherResultAsInput" styleClass="quiet-button"/>
+            </actions>
+        </ResultCard>
+    </ResponsiveColumns>
+
+    <!-- The recipe and the two directions. The shell keeps them above the page while it scrolls. -->
+    <HBox fx:id="symmetricActions" spacing="12" alignment="CENTER_LEFT" styleClass="symmetric-fixed-actions">
+        <FlowPane hgap="8" vgap="6" alignment="CENTER_LEFT" minWidth="0" HBox.hgrow="ALWAYS">
+            <ComboBox fx:id="symmetricAlgorithmCombo" prefWidth="180" accessibleText="Algorithm:" styleClass="cipher-field"/>
+            <ComboBox fx:id="cipherModeCombo" prefWidth="100" accessibleText="Mode:" styleClass="cipher-field"/>
+            <ComboBox fx:id="paddingCombo" prefWidth="155" accessibleText="Padding:" styleClass="cipher-field"/>
+        </FlowPane>
+        <Button id="symmetricEncryptButton" text="Encrypt" minWidth="-Infinity" onAction="#handleSymmetricEncrypt" styleClass="primary-button"/>
+        <Button id="symmetricDecryptButton" text="Decrypt" minWidth="-Infinity" onAction="#handleSymmetricDecrypt" styleClass="secondary-button"/>
+    </HBox>
 </VBox>

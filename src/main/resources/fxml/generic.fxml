@@ -1,35 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import com.cryptocarver.ui.ResultPanel?>
+<?import com.cryptocarver.ui.ResponsiveColumns?>
+<?import com.cryptocarver.ui.ResultCard?>
 
 <Accordion xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cryptocarver.ui.GenericController" fx:id="genericContainer" managed="false" visible="false" styleClass="module-accordion">
     <panes>
-        <!-- PROCESS DESIGNER LAUNCHER -->
-        <TitledPane text="🧩 Process Designer" expanded="false">
-            <VBox spacing="12" styleClass="module-pane-content">
-                <Label text="Compose and execute safe data workflows visually by connecting processing nodes." wrapText="true" styleClass="helper-text"/>
-                <HBox spacing="10" alignment="CENTER_LEFT">
-                    <Button text="Open Process Designer" id="help_handleLaunchProcessDesigner" onAction="#handleLaunchProcessDesigner" styleClass="action-button-primary"/>
-                </HBox>
-            </VBox>
-        </TitledPane>
         <!-- KEY & CERTIFICATE FORMAT WORKBENCH -->
-        <TitledPane text="🛠 Key &amp; Certificate Format Workbench">
-            <VBox spacing="12" styleClass="module-pane-content">
+        <TitledPane text="🛠 Key &amp; Certificate Format Workbench" styleClass="page-columns">
+            <VBox spacing="12">
                 <Label text="Inspect, convert and validate keys and certificates. Fully supports JWK, PEM, DER, OpenSSH and PKCS#12." wrapText="true" styleClass="helper-text"/>
                 <fx:include fx:id="keyCertificateWorkbench" source="key_certificate_workbench.fxml" />
             </VBox>
         </TitledPane>
 
         <!-- HASHING: the operation remains a single card so its result and primary action stay together. -->
-        <TitledPane text="🔐 Hashing" expanded="true">
-            <VBox spacing="12" styleClass="module-pane-content">
+        <TitledPane fx:id="hashingPane" text="🔐 Hashing" styleClass="page-columns">
+            <ResponsiveColumns>
+                <VBox spacing="12" styleClass="form-group-box">
+                <TitledPane text="Templates" expanded="false" animated="false" styleClass="page-options">
                 <FlowPane prefWrapLength="900" styleClass="template-toolbar">
                     <Label text="Apply Template:" styleClass="form-label"/>
                     <ComboBox fx:id="hashTemplateCombo" prefWidth="360" promptText="Select a template..." styleClass="form-field"/>
-                    <Button text="Apply" fx:id="help_handleApplyHashTemplate" onAction="#handleApplyHashTemplate" styleClass="action-button-primary,ux-inline-401c00305b"/>
-                    <MenuButton fx:id="hashManageTemplateButton" text="Manage Template" styleClass="secondary-button,ux-inline-401c00305b">
+                    <Button text="Apply" fx:id="help_handleApplyHashTemplate" onAction="#handleApplyHashTemplate" styleClass="secondary-button"/>
+                    <MenuButton fx:id="hashManageTemplateButton" text="Manage Template" styleClass="secondary-button">
                         <items>
                             <MenuItem text="Save Current as Personal Template..." id="help_handleSaveHashTemplate" onAction="#handleSaveHashTemplate"/>
                             <MenuItem text="Export Selected Template..." id="help_handleExportHashTemplate" onAction="#handleExportHashTemplate"/>
@@ -37,152 +31,185 @@
                             <MenuItem text="Delete Selected Personal Template" id="help_handleDeleteHashTemplate" onAction="#handleDeleteHashTemplate"/>
                         </items>
                     </MenuButton>
-                    <Button text="Reset Defaults" fx:id="help_handleResetHashDefaults" onAction="#handleResetHashDefaults" styleClass="secondary-button,ux-inline-401c00305b"/>
+                    <Button text="Reset Defaults" fx:id="help_handleResetHashDefaults" onAction="#handleResetHashDefaults" styleClass="secondary-button"/>
                 </FlowPane>
+                </TitledPane>
 
                 <HBox spacing="8" alignment="CENTER_LEFT">
-                    <Label text="Algorithm:" styleClass="form-label"/>
+                    <Label text="Algorithm:" styleClass="form-label" minWidth="-Infinity"/>
                     <ComboBox fx:id="hashAlgorithmCombo" prefWidth="200" styleClass="form-field"/>
                     <Label fx:id="hashOutputLengthLabel" text="Output length (bytes):" styleClass="form-label" minWidth="-Infinity" visible="false" managed="false"/>
                     <TextField fx:id="hashOutputLengthField" prefWidth="90" styleClass="form-field" visible="false" managed="false"/>
                 </HBox>
 
-                <Label text="Input:" styleClass="form-label" minWidth="-Infinity"/>
-                <TextArea fx:id="hashInputArea" prefRowCount="3" wrapText="true" styleClass="monospace-field"/>
-
-                <Button text="Calculate Hash" fx:id="help_handleCalculateHash" onAction="#handleCalculateHash"
-                        styleClass="action-button,primary-action" maxWidth="180"/>
-
-                <Label text="Output:" styleClass="form-label"/>
-                <TextArea fx:id="hashOutputArea" prefRowCount="2" editable="false" wrapText="true" styleClass="result-area,monospace-field"/>
-                <ResultPanel fx:id="genericResultPanel"/>
-            </VBox>
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Label text="Input data" styleClass="form-group-title" minWidth="-Infinity"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <HBox fx:id="hashInputFormatSlot"/>
+                </HBox>
+                <TextArea fx:id="hashInputArea" prefRowCount="7" wrapText="true" styleClass="monospace-field"/>
+                <Label fx:id="hashInputInfoLabel" styleClass="input-info"/>
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Button text="Calculate Hash" fx:id="help_handleCalculateHash" onAction="#handleCalculateHash"
+                            styleClass="primary-button" maxWidth="180" minWidth="-Infinity"/>
+                    <Label text="The result follows what you type. Calculate also saves it in the history." wrapText="true" styleClass="helper-text"/>
+                </HBox>
+                </VBox>
+                <ResultCard fx:id="hashResultCard">
+                    <output>
+                        <TextArea fx:id="hashOutputArea" prefRowCount="4" styleClass="cipher-io-area,cipher-monospace"/>
+                    </output>
+                    <actions>
+                        <Button id="hashCopyResultButton" text="Copy" accessibleText="Copy result" onAction="#handleCopyHashResult" styleClass="secondary-button"/>
+                        <Button id="hashShelfResultButton" text="Shelf" accessibleText="Add result to Shelf" onAction="#handleShelfHashResult" styleClass="quiet-button"/>
+                        <Button id="hashExpandResultButton" text="Expand" accessibleText="Expand result" onAction="#handleExpandHashResult" styleClass="quiet-button"/>
+                        <Button id="hashSaveResultButton" text="Save" accessibleText="Save step" onAction="#handleSaveHashResult" styleClass="quiet-button"/>
+                        <Button id="hashUseResultButton" text="Use as input" accessibleText="Use result as input" onAction="#handleUseHashResultAsInput" styleClass="quiet-button"/>
+                    </actions>
+                </ResultCard>
+            </ResponsiveColumns>
         </TitledPane>
 
         <!-- BATCH RUNNER -->
-        <TitledPane text="📦 Batch Runner" expanded="false">
-            <VBox spacing="12" styleClass="module-pane-content">
-                <Label text="Runs safe, deterministic transformations. Input must contain an input column; no secret keys are accepted." wrapText="true" styleClass="helper-text"/>
-                <HBox spacing="8" alignment="CENTER_LEFT">
-                    <Label text="Input:" styleClass="form-label" minWidth="-Infinity"/>
-                    <ComboBox fx:id="batchInputFormatCombo" prefWidth="90" styleClass="form-field"/>
-                    <Label text="Operation:" styleClass="form-label" minWidth="-Infinity"/>
-                    <ComboBox fx:id="batchOperationCombo" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                    <Label text="Src Col:" styleClass="form-label" minWidth="-Infinity"/>
-                    <TextField fx:id="batchColumnField" text="input" prefWidth="60" styleClass="form-field"/>
-                    <Label text="Out Col:" styleClass="form-label" minWidth="-Infinity"/>
-                    <TextField fx:id="batchOutputColumnField" text="result" prefWidth="60" styleClass="form-field"/>
-                </HBox>
-                <VBox styleClass="ux-inline-afb8c30032" fx:id="batchCryptoConfigBox" managed="false" visible="false" spacing="8">
-                    <GridPane hgap="10" vgap="9" styleClass="form-grid">
-                        <columnConstraints>
-                            <ColumnConstraints minWidth="80" prefWidth="80"/>
-                            <ColumnConstraints minWidth="150" prefWidth="150"/>
-                            <ColumnConstraints minWidth="60" prefWidth="60"/>
-                            <ColumnConstraints hgrow="ALWAYS"/>
-                        </columnConstraints>
-
-                        <Label text="Algorithm:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label"/>
-                        <ComboBox fx:id="batchAlgorithmCombo" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="140" styleClass="form-field"/>
-
-                        <Label text="Encoding:" GridPane.rowIndex="0" GridPane.columnIndex="2" styleClass="form-label"/>
-                        <ComboBox fx:id="batchRecordEncodingCombo" GridPane.rowIndex="0" GridPane.columnIndex="3" prefWidth="120" styleClass="form-field"/>
-
-                        <Label text="Key (Hex):" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label"/>
-                        <PasswordField fx:id="batchKeyField" promptText="32 bytes (only in memory)" GridPane.rowIndex="1" GridPane.columnIndex="1" GridPane.columnSpan="3" styleClass="monospace-field,form-field" maxWidth="Infinity"/>
-
-                        <Label text="IV/Nonce:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label"/>
-                        <TextField fx:id="batchIvNonceField" promptText="Hex (Req. for CBC)" GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="monospace-field,form-field" maxWidth="Infinity"/>
-
-                        <Label text="AAD:" GridPane.rowIndex="2" GridPane.columnIndex="2" styleClass="form-label"/>
-                        <TextField fx:id="batchAadField" promptText="Hex (Optional for AEAD)" GridPane.rowIndex="2" GridPane.columnIndex="3" styleClass="monospace-field,form-field" maxWidth="Infinity"/>
-                    </GridPane>
+        <TitledPane text="📦 Batch Runner" expanded="false" styleClass="page-columns">
+            <ResponsiveColumns minHeight="-Infinity">
+                <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
+                    <Label text="Runs safe, deterministic transformations. Input must contain an input column; no secret keys are accepted." wrapText="true" styleClass="helper-text"/>
                     <HBox spacing="8" alignment="CENTER_LEFT">
-                        <Label text="Charset:" styleClass="form-label"/>
-                        <ComboBox fx:id="batchCharsetCombo" prefWidth="130" styleClass="form-field"/>
-                        <CheckBox fx:id="batchStopOnErrorCheck" text="Stop on error" selected="true"/>
-                        <CheckBox fx:id="batchCompactModeCheck" text="Compact records"/>
+                        <Label text="Input:" styleClass="form-label" minWidth="-Infinity"/>
+                        <ComboBox fx:id="batchInputFormatCombo" prefWidth="90" minWidth="-Infinity" styleClass="form-field"/>
+                        <Label text="Operation:" styleClass="form-label" minWidth="-Infinity"/>
+                        <ComboBox fx:id="batchOperationCombo" HBox.hgrow="ALWAYS" styleClass="form-field"/>
                     </HBox>
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <Label text="Src Col:" styleClass="form-label" minWidth="-Infinity"/>
+                        <TextField fx:id="batchColumnField" text="input" prefWidth="110" styleClass="form-field"/>
+                        <Label text="Out Col:" styleClass="form-label" minWidth="-Infinity"/>
+                        <TextField fx:id="batchOutputColumnField" text="result" prefWidth="110" styleClass="form-field"/>
+                    </HBox>
+                    <VBox styleClass="ux-inline-afb8c30032" fx:id="batchCryptoConfigBox" managed="false" visible="false" spacing="8">
+                        <GridPane hgap="10" vgap="9" styleClass="form-grid">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="80" prefWidth="80"/>
+                                <ColumnConstraints minWidth="150" prefWidth="150"/>
+                                <ColumnConstraints minWidth="60" prefWidth="60"/>
+                                <ColumnConstraints hgrow="ALWAYS"/>
+                            </columnConstraints>
+
+                            <Label text="Algorithm:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                            <ComboBox fx:id="batchAlgorithmCombo" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="140" styleClass="form-field"/>
+
+                            <Label text="Encoding:" GridPane.rowIndex="0" GridPane.columnIndex="2" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                            <ComboBox fx:id="batchRecordEncodingCombo" GridPane.rowIndex="0" GridPane.columnIndex="3" prefWidth="120" styleClass="form-field"/>
+
+                            <Label text="Key (Hex):" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                            <PasswordField fx:id="batchKeyField" promptText="32 bytes (only in memory)" GridPane.rowIndex="1" GridPane.columnIndex="1" GridPane.columnSpan="3" styleClass="monospace-field,form-field" maxWidth="Infinity"/>
+
+                            <Label text="IV/Nonce:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                            <TextField fx:id="batchIvNonceField" promptText="Hex (Req. for CBC)" GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="monospace-field,form-field" maxWidth="Infinity"/>
+
+                            <Label text="AAD:" GridPane.rowIndex="2" GridPane.columnIndex="2" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                            <TextField fx:id="batchAadField" promptText="Hex (Optional for AEAD)" GridPane.rowIndex="2" GridPane.columnIndex="3" styleClass="monospace-field,form-field" maxWidth="Infinity"/>
+                        </GridPane>
+                        <HBox spacing="8" alignment="CENTER_LEFT">
+                            <Label text="Charset:" styleClass="form-label" minWidth="-Infinity"/>
+                            <ComboBox fx:id="batchCharsetCombo" prefWidth="130" styleClass="form-field"/>
+                            <CheckBox fx:id="batchStopOnErrorCheck" text="Stop on error" selected="true"/>
+                            <CheckBox fx:id="batchCompactModeCheck" text="Compact records"/>
+                        </HBox>
+                    </VBox>
+                    <TextArea fx:id="batchInputArea" prefRowCount="5" wrapText="false" styleClass="monospace-field" promptText="CSV with an input column, or JSON Lines: {&quot;input&quot;:&quot;hello&quot;}"/>
+                    <Label text="JSON Lines (.jsonl) uses one JSON object per line; it is not a single JSON array/document." wrapText="true" styleClass="helper-text"/>
+                    <FlowPane prefWrapLength="900" styleClass="responsive-action-bar" hgap="8" vgap="8">
+                        <Button text="Load CSV / JSON Lines…" fx:id="help_handleBrowseBatchInput" onAction="#handleBrowseBatchInput" styleClass="secondary-button"/>
+                        <Button text="Run Batch" fx:id="help_handleRunBatch" onAction="#handleRunBatch" styleClass="primary-button"/>
+                        <Button text="Dry Run" fx:id="help_handleDryRunBatch" onAction="#handleDryRunBatch" styleClass="secondary-button"/>
+                        <Button text="Cancel" fx:id="help_handleCancelBatch" onAction="#handleCancelBatch" styleClass="secondary-button"/>
+                        <Button text="Reset" fx:id="help_handleResetBatch" onAction="#handleResetBatch" styleClass="secondary-button"/>
+                        <ComboBox fx:id="batchExportFormatCombo" prefWidth="80" styleClass="form-field"/>
+                    </FlowPane>
+                    <ProgressBar fx:id="batchProgressBar" progress="0" prefWidth="420" maxWidth="1.7976931348623157E308"/>
+                    <Label fx:id="batchStatusLabel" text="Ready" wrapText="true" styleClass="form-label"/>
                 </VBox>
-                <TextArea fx:id="batchInputArea" prefRowCount="5" wrapText="false" styleClass="monospace-field" promptText="CSV: input&#10;hello&#10;or JSON Lines (.jsonl): {&quot;input&quot;:&quot;hello&quot;}&#10;{&quot;input&quot;:&quot;world&quot;}"/>
-                <Label text="JSON Lines (.jsonl) uses one JSON object per line; it is not a single JSON array/document." wrapText="true" styleClass="helper-text"/>
-                <FlowPane prefWrapLength="900" styleClass="responsive-action-bar" hgap="8" vgap="8">
-                    <Button text="Load CSV / JSON Lines…" fx:id="help_handleBrowseBatchInput" onAction="#handleBrowseBatchInput" styleClass="secondary-button"/>
-                    <Button text="Run Batch" fx:id="help_handleRunBatch" onAction="#handleRunBatch" styleClass="action-button,primary-action"/>
-                    <Button text="Dry Run" fx:id="help_handleDryRunBatch" onAction="#handleDryRunBatch" styleClass="secondary-button"/>
-                    <Button text="Cancel" fx:id="help_handleCancelBatch" onAction="#handleCancelBatch" styleClass="secondary-button"/>
-                    <Button text="Reset" fx:id="help_handleResetBatch" onAction="#handleResetBatch" styleClass="secondary-button"/>
-                    <ComboBox fx:id="batchExportFormatCombo" prefWidth="80" styleClass="form-field"/>
-                    <Button text="Export Results…" fx:id="help_handleExportBatchResults" onAction="#handleExportBatchResults" styleClass="secondary-button"/>
-                </FlowPane>
-                <ProgressBar fx:id="batchProgressBar" prefWidth="420" maxWidth="1.7976931348623157E308"/>
-                <Label fx:id="batchStatusLabel" text="Ready" wrapText="true" styleClass="form-label"/>
-                <TextArea fx:id="batchResultArea" prefRowCount="5" editable="false" wrapText="false" styleClass="result-area,monospace-field"/>
-            </VBox>
+                <ResultCard>
+                    <output>
+                        <TextArea fx:id="batchResultArea" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                    </output>
+                    <extraActions>
+                        <Button text="Export Results…" fx:id="help_handleExportBatchResults" onAction="#handleExportBatchResults" styleClass="quiet-button"/>
+                    </extraActions>
+                </ResultCard>
+            </ResponsiveColumns>
         </TitledPane>
 
         <!-- ENCODING/CONVERSION -->
-        <TitledPane text="🔄 File Conversion" expanded="false">
-            <VBox spacing="12" styleClass="module-pane-content">
-                <GridPane hgap="10" vgap="9" styleClass="form-grid">
-                    <columnConstraints>
-                        <ColumnConstraints minWidth="80" prefWidth="80"/>
-                        <ColumnConstraints hgrow="ALWAYS"/>
-                    </columnConstraints>
-                    <Label text="Source:" GridPane.columnIndex="0" GridPane.rowIndex="0" styleClass="form-label"/>
-                    <HBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="0" HBox.hgrow="ALWAYS">
-                        <TextField fx:id="fileInputPathField" promptText="Input File Path" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                        <Button styleClass="ux-inline-7023c1077f" text="..." accessibleText="Choose input file" fx:id="help_handleBrowseInputFile" onAction="#handleBrowseInputFile"/>
-                    </HBox>
+        <TitledPane text="🔄 File Conversion" expanded="false" styleClass="page-columns">
+            <ResponsiveColumns minHeight="-Infinity">
+                <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
+                    <GridPane hgap="10" vgap="9" styleClass="form-grid">
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="80" prefWidth="80"/>
+                            <ColumnConstraints hgrow="ALWAYS"/>
+                        </columnConstraints>
+                        <Label text="Source:" GridPane.columnIndex="0" GridPane.rowIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                        <HBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="0" HBox.hgrow="ALWAYS">
+                            <TextField fx:id="fileInputPathField" promptText="Input File Path" HBox.hgrow="ALWAYS" styleClass="form-field"/>
+                            <Button styleClass="secondary-button" text="..." accessibleText="Choose input file" fx:id="help_handleBrowseInputFile" onAction="#handleBrowseInputFile" minWidth="-Infinity"/>
+                        </HBox>
 
-                    <Label text="Target:" GridPane.columnIndex="0" GridPane.rowIndex="1" styleClass="form-label"/>
-                    <HBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="1" HBox.hgrow="ALWAYS">
-                        <TextField fx:id="fileOutputPathField" promptText="Output File Path" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                        <Button styleClass="ux-inline-7023c1077f" text="..." accessibleText="Choose output file" fx:id="help_handleBrowseOutputFile" onAction="#handleBrowseOutputFile"/>
-                    </HBox>
+                        <Label text="Target:" GridPane.columnIndex="0" GridPane.rowIndex="1" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                        <HBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="1" HBox.hgrow="ALWAYS">
+                            <TextField fx:id="fileOutputPathField" promptText="Output File Path" HBox.hgrow="ALWAYS" styleClass="form-field"/>
+                            <Button styleClass="secondary-button" text="..." accessibleText="Choose output file" fx:id="help_handleBrowseOutputFile" onAction="#handleBrowseOutputFile" minWidth="-Infinity"/>
+                        </HBox>
 
-                    <Label text="Compare:" GridPane.columnIndex="0" GridPane.rowIndex="2" styleClass="form-label"/>
-                    <HBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="2" HBox.hgrow="ALWAYS">
-                        <TextField fx:id="fileComparePathField" promptText="Second File Path" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                        <Button styleClass="ux-inline-7023c1077f" text="..." accessibleText="Choose comparison file" fx:id="help_handleBrowseCompareFile" onAction="#handleBrowseCompareFile"/>
-                    </HBox>
+                        <Label text="Compare:" GridPane.columnIndex="0" GridPane.rowIndex="2" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                        <HBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="2" HBox.hgrow="ALWAYS">
+                            <TextField fx:id="fileComparePathField" promptText="Second File Path" HBox.hgrow="ALWAYS" styleClass="form-field"/>
+                            <Button styleClass="secondary-button" text="..." accessibleText="Choose comparison file" fx:id="help_handleBrowseCompareFile" onAction="#handleBrowseCompareFile" minWidth="-Infinity"/>
+                        </HBox>
 
-                    <Label text="Format:" GridPane.columnIndex="0" GridPane.rowIndex="3" styleClass="form-label"/>
-                    <HBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="3" alignment="CENTER_LEFT">
-                        <ComboBox fx:id="fileInputFormatCombo" promptText="In" prefWidth="100" styleClass="form-field"/>
-                        <Label text="->" styleClass="form-label"/>
-                        <ComboBox fx:id="fileOutputFormatCombo" promptText="Out" prefWidth="100" styleClass="form-field"/>
-                    </HBox>
+                        <Label text="Format:" GridPane.columnIndex="0" GridPane.rowIndex="3" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                        <HBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="3" alignment="CENTER_LEFT">
+                            <ComboBox fx:id="fileInputFormatCombo" promptText="In" prefWidth="100" styleClass="form-field"/>
+                            <Label text="->" styleClass="form-label" minWidth="-Infinity"/>
+                            <ComboBox fx:id="fileOutputFormatCombo" promptText="Out" prefWidth="100" styleClass="form-field"/>
+                        </HBox>
 
-                    <Label text="Encoding:" GridPane.columnIndex="0" GridPane.rowIndex="4" styleClass="form-label"/>
-                    <ComboBox fx:id="fileEncodingCombo" prefWidth="150"
-                              GridPane.columnIndex="1" GridPane.rowIndex="4" styleClass="form-field"/>
-                </GridPane>
+                        <Label text="Encoding:" GridPane.columnIndex="0" GridPane.rowIndex="4" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                        <ComboBox fx:id="fileEncodingCombo" prefWidth="150"
+                                  GridPane.columnIndex="1" GridPane.rowIndex="4" styleClass="form-field"/>
+                    </GridPane>
 
-                <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
-                    <Button text="Convert File" fx:id="help_handleConvertFile" onAction="#handleConvertFile"
-                            maxWidth="180" styleClass="action-button,primary-action"/>
-                    <Button text="Compare Files (streaming)" fx:id="help_handleCompareFiles" onAction="#handleCompareFiles"
-                            maxWidth="180" styleClass="secondary-button" minWidth="-Infinity"/>
-                    <Button text="Hash File SHA-256 (streaming)" minWidth="-Infinity" fx:id="help_handleHashFileStreaming" onAction="#handleHashFileStreaming"
-                            maxWidth="200" styleClass="secondary-button"/>
-                    <Button text="Preview First 4 KiB" fx:id="help_handlePreviewFileStreaming" onAction="#handlePreviewFileStreaming"
-                            maxWidth="180" styleClass="secondary-button" minWidth="-Infinity"/>
-                </FlowPane>
+                    <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
+                        <Button text="Convert File" fx:id="help_handleConvertFile" onAction="#handleConvertFile"
+                                maxWidth="180" styleClass="primary-button"/>
+                        <Button text="Compare Files (streaming)" fx:id="help_handleCompareFiles" onAction="#handleCompareFiles"
+                                maxWidth="180" styleClass="secondary-button" minWidth="-Infinity"/>
+                        <Button text="Hash File SHA-256 (streaming)" minWidth="-Infinity" fx:id="help_handleHashFileStreaming" onAction="#handleHashFileStreaming"
+                                maxWidth="200" styleClass="secondary-button"/>
+                        <Button text="Preview First 4 KiB" fx:id="help_handlePreviewFileStreaming" onAction="#handlePreviewFileStreaming"
+                                maxWidth="180" styleClass="secondary-button" minWidth="-Infinity"/>
+                    </FlowPane>
 
-                <TextArea fx:id="fileResultArea" prefRowCount="2" editable="false"
-                          wrapText="true" styleClass="result-area,monospace-field"/>
-            </VBox>
+                </VBox>
+                <ResultCard>
+                    <output>
+                        <TextArea fx:id="fileResultArea" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                    </output>
+                </ResultCard>
+            </ResponsiveColumns>
         </TitledPane>
 
         <!-- MANUAL CONVERSION (NEW) -->
-        <TitledPane text="🔤 Manual Conversion" expanded="false">
-            <VBox spacing="12" styleClass="module-pane-content">
-                 <FlowPane prefWrapLength="900" styleClass="template-toolbar">
+        <TitledPane text="🔤 Manual Conversion" expanded="false" styleClass="page-columns">
+            <VBox spacing="12">
+                 <TitledPane text="Templates" expanded="false" animated="false" styleClass="page-options">
+                <FlowPane prefWrapLength="900" styleClass="template-toolbar">
                      <Label text="Apply Template:" styleClass="form-label"/>
                      <ComboBox fx:id="manualTemplateCombo" prefWidth="360" promptText="Select a template..." styleClass="form-field"/>
-                     <Button text="Apply" fx:id="help_handleApplyManualTemplate" onAction="#handleApplyManualTemplate" styleClass="action-button-primary,ux-inline-401c00305b"/>
-                     <MenuButton fx:id="manualManageTemplateButton" text="Manage Template" styleClass="secondary-button,ux-inline-401c00305b">
+                     <Button text="Apply" fx:id="help_handleApplyManualTemplate" onAction="#handleApplyManualTemplate" styleClass="secondary-button"/>
+                     <MenuButton fx:id="manualManageTemplateButton" text="Manage Template" styleClass="secondary-button">
                          <items>
                              <MenuItem text="Save Current as Personal Template..." id="help_handleSaveManualTemplate" onAction="#handleSaveManualTemplate"/>
                              <MenuItem text="Export Selected Template..." id="help_handleExportManualTemplate" onAction="#handleExportManualTemplate"/>
@@ -190,65 +217,88 @@
                              <MenuItem text="Delete Selected Personal Template" id="help_handleDeleteManualTemplate" onAction="#handleDeleteManualTemplate"/>
                          </items>
                      </MenuButton>
-                     <Button text="Reset Defaults" fx:id="help_handleResetManualDefaults" onAction="#handleResetManualDefaults" styleClass="secondary-button,ux-inline-401c00305b"/>
+                     <Button text="Reset Defaults" fx:id="help_handleResetManualDefaults" onAction="#handleResetManualDefaults" styleClass="secondary-button"/>
                  </FlowPane>
-
-                 <HBox spacing="8" alignment="CENTER_LEFT">
-                     <Label text="Input:" styleClass="form-label" minWidth="-Infinity"/>
-                     <ComboBox fx:id="manualInputFormatCombo" prefWidth="150" styleClass="form-field"/>
-                 </HBox>
-                 <TextArea fx:id="manualInputArea" prefRowCount="3" wrapText="true" styleClass="monospace-field"/>
-
-                 <FlowPane hgap="8" vgap="6" rowValignment="CENTER">
-                     <CheckBox fx:id="ebcdicConversionCheck" text="Enable EBCDIC conversion"/>
-                     <ComboBox fx:id="ebcdicDirectionCombo" prefWidth="190" disable="true" styleClass="form-field"/>
-                     <Label text="Code page:" styleClass="form-label"/>
-                     <ComboBox fx:id="ebcdicCodePageCombo" prefWidth="205" disable="true" styleClass="form-field"/>
-                 </FlowPane>
-
-                 <HBox spacing="8" alignment="CENTER_LEFT">
-                     <Label text="Output:" styleClass="form-label"/>
-                     <ComboBox fx:id="manualOutputFormatCombo" prefWidth="150" styleClass="form-field"/>
-                 </HBox>
-
-                 <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
-                     <Button text="Convert Data" fx:id="help_handleManualConvert" onAction="#handleManualConvert"
-                             maxWidth="180" styleClass="action-button,primary-action"/>
-                     <Button text="UTF-8 → Base64URL" fx:id="help_handleEncodeBase64Url" onAction="#handleEncodeBase64Url" styleClass="secondary-button"/>
-                     <Button text="Base64URL → UTF-8" fx:id="help_handleDecodeBase64Url" onAction="#handleDecodeBase64Url" styleClass="secondary-button"/>
-                     <Button text="UTF-8 → Base32" fx:id="help_handleEncodeBase32" onAction="#handleEncodeBase32" styleClass="secondary-button"/>
-                     <Button text="Base32 → UTF-8" fx:id="help_handleDecodeBase32" onAction="#handleDecodeBase32" styleClass="secondary-button"/>
-                 </FlowPane>
-                 <HBox spacing="8" alignment="CENTER_LEFT">
-                     <Label text="Endian word:" styleClass="form-label"/>
-                     <ComboBox fx:id="endianWordSizeCombo" prefWidth="150" styleClass="form-field"/>
-                     <Button text="Reverse byte order" fx:id="help_handleConvertEndian" onAction="#handleConvertEndian" styleClass="secondary-button"/>
-                 </HBox>
-                 <HBox spacing="8">
-                     <Button text="UTF-8 → URL" fx:id="help_handleEncodeUrl" onAction="#handleEncodeUrl" styleClass="secondary-button"/>
-                     <Button text="URL → UTF-8" fx:id="help_handleDecodeUrl" onAction="#handleDecodeUrl" styleClass="secondary-button"/>
-                 </HBox>
-                 <HBox spacing="8" alignment="CENTER_LEFT">
-                     <Label text="Compression:" styleClass="form-label"/>
-                     <ComboBox fx:id="compressionFormatCombo" prefWidth="120" styleClass="form-field"/>
-                     <Button text="Compress" fx:id="help_handleCompressData" onAction="#handleCompressData" styleClass="secondary-button"/>
-                     <Button text="Decompress" fx:id="help_handleDecompressData" onAction="#handleDecompressData" styleClass="secondary-button"/>
-                 </HBox>
-                 <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
-                     <Button text="Decimal → BCD" fx:id="help_handleEncodeBcd" onAction="#handleEncodeBcd" styleClass="secondary-button"/>
-                     <Button text="BCD → Decimal" fx:id="help_handleDecodeBcd" onAction="#handleDecodeBcd" styleClass="secondary-button"/>
-                     <Button text="Decimal → COMP-3" fx:id="help_handleEncodeComp3" onAction="#handleEncodeComp3" styleClass="secondary-button"/>
-                     <Button text="COMP-3 → Decimal" fx:id="help_handleDecodeComp3" onAction="#handleDecodeComp3" styleClass="secondary-button"/>
-                 </FlowPane>
-                 <HBox spacing="8" alignment="CENTER_LEFT">
-                     <Label text="Bit shift:" styleClass="form-label"/>
-                     <TextField fx:id="bitShiftBitsField" text="1" prefWidth="60" styleClass="form-field"/>
-                     <Button text="Shift left" fx:id="help_handleShiftLeft" onAction="#handleShiftLeft" styleClass="secondary-button"/>
-                     <Button text="Shift right" fx:id="help_handleShiftRight" onAction="#handleShiftRight" styleClass="secondary-button"/>
-                     <Button text="Extract trace hex" fx:id="help_handleExtractTraceHex" onAction="#handleExtractTraceHex" styleClass="secondary-button"/>
-                 </HBox>
-
-                 <TextArea fx:id="manualOutputArea" prefRowCount="3" editable="false" wrapText="true" styleClass="result-area,monospace-field"/>
+                </TitledPane>
+                 <ResponsiveColumns minHeight="-Infinity">
+                     <VBox spacing="12" minWidth="0">
+                         <VBox spacing="7" minWidth="0" styleClass="form-group-box">
+                             <HBox spacing="8" alignment="CENTER_LEFT">
+                                 <Label text="Input data" styleClass="form-group-title" minWidth="-Infinity"/>
+                                 <Region HBox.hgrow="ALWAYS"/>
+                                 <ComboBox fx:id="manualInputFormatCombo" prefWidth="150" styleClass="form-field"/>
+                             </HBox>
+                             <TextArea fx:id="manualInputArea" prefRowCount="6" wrapText="true" styleClass="monospace-field"/>
+                             <Label fx:id="manualInputInfoLabel" styleClass="input-info"/>
+                             <HBox spacing="8" alignment="CENTER_LEFT">
+                                 <Button text="Convert Data" fx:id="help_handleManualConvert" onAction="#handleManualConvert" minWidth="-Infinity"
+                                         styleClass="primary-button"/>
+                                 <Label text="The result follows what you type. Convert also saves it in the history." wrapText="true" styleClass="helper-text"/>
+                             </HBox>
+                         </VBox>
+                         <VBox styleClass="form-group-box">
+                             <CheckBox fx:id="ebcdicConversionCheck" text="Enable EBCDIC conversion" wrapText="true" minHeight="-Infinity"/>
+                             <FlowPane hgap="8" vgap="6" rowValignment="CENTER">
+                                 <ComboBox fx:id="ebcdicDirectionCombo" prefWidth="190" disable="true" styleClass="form-field"/>
+                                 <ComboBox fx:id="ebcdicCodePageCombo" prefWidth="205" disable="true" accessibleText="Code page:" styleClass="form-field"/>
+                             </FlowPane>
+                         </VBox>
+                     </VBox>
+                     <ResultCard fx:id="manualResultCard">
+                         <format>
+                             <ComboBox fx:id="manualOutputFormatCombo" prefWidth="150" styleClass="form-field"/>
+                         </format>
+                         <output>
+                             <TextArea fx:id="manualOutputArea" prefRowCount="6" styleClass="cipher-io-area,cipher-monospace"/>
+                         </output>
+                     </ResultCard>
+                 </ResponsiveColumns>
+                 <VBox styleClass="form-group-box">
+                     <Label text="Other conversions" styleClass="form-group-title"/>
+                     <GridPane hgap="10" vgap="6">
+                         <columnConstraints>
+                             <ColumnConstraints minWidth="-Infinity"/>
+                             <ColumnConstraints minWidth="0" hgrow="ALWAYS"/>
+                         </columnConstraints>
+                         <Label text="Text:" styleClass="form-label" GridPane.rowIndex="0"/>
+                         <FlowPane hgap="4" vgap="4" rowValignment="CENTER" GridPane.rowIndex="0" GridPane.columnIndex="1">
+                             <Button text="UTF-8 → Base64URL" fx:id="help_handleEncodeBase64Url" onAction="#handleEncodeBase64Url" styleClass="quiet-button"/>
+                             <Button text="Base64URL → UTF-8" fx:id="help_handleDecodeBase64Url" onAction="#handleDecodeBase64Url" styleClass="quiet-button"/>
+                             <Button text="UTF-8 → Base32" fx:id="help_handleEncodeBase32" onAction="#handleEncodeBase32" styleClass="quiet-button"/>
+                             <Button text="Base32 → UTF-8" fx:id="help_handleDecodeBase32" onAction="#handleDecodeBase32" styleClass="quiet-button"/>
+                             <Button text="UTF-8 → URL" fx:id="help_handleEncodeUrl" onAction="#handleEncodeUrl" styleClass="quiet-button"/>
+                             <Button text="URL → UTF-8" fx:id="help_handleDecodeUrl" onAction="#handleDecodeUrl" styleClass="quiet-button"/>
+                         </FlowPane>
+                         <Label text="Numbers:" styleClass="form-label" GridPane.rowIndex="1"/>
+                         <FlowPane hgap="4" vgap="4" rowValignment="CENTER" GridPane.rowIndex="1" GridPane.columnIndex="1">
+                             <Button text="Decimal → BCD" fx:id="help_handleEncodeBcd" onAction="#handleEncodeBcd" styleClass="quiet-button"/>
+                             <Button text="BCD → Decimal" fx:id="help_handleDecodeBcd" onAction="#handleDecodeBcd" styleClass="quiet-button"/>
+                             <Button text="Decimal → COMP-3" fx:id="help_handleEncodeComp3" onAction="#handleEncodeComp3" styleClass="quiet-button"/>
+                             <Button text="COMP-3 → Decimal" fx:id="help_handleDecodeComp3" onAction="#handleDecodeComp3" styleClass="quiet-button"/>
+                         </FlowPane>
+                         <Label text="Endian word:" styleClass="form-label" GridPane.rowIndex="2"/>
+                         <FlowPane hgap="4" vgap="4" rowValignment="CENTER" GridPane.rowIndex="2" GridPane.columnIndex="1">
+                             <ComboBox fx:id="endianWordSizeCombo" prefWidth="150" styleClass="form-field"/>
+                             <Button text="Reverse byte order" fx:id="help_handleConvertEndian" onAction="#handleConvertEndian" styleClass="quiet-button"/>
+                         </FlowPane>
+                         <Label text="Compression:" styleClass="form-label" GridPane.rowIndex="3"/>
+                         <FlowPane hgap="4" vgap="4" rowValignment="CENTER" GridPane.rowIndex="3" GridPane.columnIndex="1">
+                             <ComboBox fx:id="compressionFormatCombo" prefWidth="150" styleClass="form-field"/>
+                             <Button text="Compress" fx:id="help_handleCompressData" onAction="#handleCompressData" styleClass="quiet-button"/>
+                             <Button text="Decompress" fx:id="help_handleDecompressData" onAction="#handleDecompressData" styleClass="quiet-button"/>
+                         </FlowPane>
+                         <Label text="Bit shift:" styleClass="form-label" GridPane.rowIndex="4"/>
+                         <FlowPane hgap="4" vgap="4" rowValignment="CENTER" GridPane.rowIndex="4" GridPane.columnIndex="1">
+                             <TextField fx:id="bitShiftBitsField" text="1" prefWidth="60" styleClass="form-field"/>
+                             <Button text="Shift left" fx:id="help_handleShiftLeft" onAction="#handleShiftLeft" styleClass="quiet-button"/>
+                             <Button text="Shift right" fx:id="help_handleShiftRight" onAction="#handleShiftRight" styleClass="quiet-button"/>
+                         </FlowPane>
+                         <Label text="Trace:" styleClass="form-label" GridPane.rowIndex="5"/>
+                         <FlowPane hgap="4" vgap="4" rowValignment="CENTER" GridPane.rowIndex="5" GridPane.columnIndex="1">
+                             <Button text="Extract trace hex" fx:id="help_handleExtractTraceHex" onAction="#handleExtractTraceHex" styleClass="quiet-button"/>
+                         </FlowPane>
+                     </GridPane>
+                 </VBox>
             </VBox>
         </TitledPane>
 
@@ -261,92 +311,105 @@
                 <HBox spacing="8" alignment="CENTER_LEFT">
                     <Label text="Generate random UUID (v4):" styleClass="form-label" minWidth="-Infinity"/>
                     <TextField fx:id="uuidOutputField" editable="false" styleClass="monospace-field,form-field" prefWidth="350"/>
-                    <Button text="Generate UUID" fx:id="help_handleGenerateUUID" onAction="#handleGenerateUUID"
-                            maxWidth="180" styleClass="action-button,primary-action"/>
+                    <Button text="Generate UUID" minWidth="-Infinity" fx:id="help_handleGenerateUUID" onAction="#handleGenerateUUID"
+                            maxWidth="180" styleClass="primary-button"/>
                     <Button text="Copy UUID" minWidth="-Infinity" fx:id="help_handleCopyUUID" onAction="#handleCopyUUID" styleClass="secondary-button"/>
                 </HBox>
             </VBox>
         </TitledPane>
 
         <!-- RANDOM NUMBER GENERATOR -->
-        <TitledPane text="🎲 Random Generator" expanded="false">
-            <VBox spacing="12" styleClass="module-pane-content">
-                <GridPane hgap="10" vgap="9" styleClass="form-grid">
-                    <columnConstraints>
-                        <ColumnConstraints minWidth="80" prefWidth="80"/>
-                        <ColumnConstraints hgrow="ALWAYS"/>
-                    </columnConstraints>
-                    <Label text="Bytes:" GridPane.columnIndex="0" GridPane.rowIndex="0" styleClass="form-label"/>
-                    <TextField fx:id="randomBytesField" text="16" prefWidth="80"
-                               GridPane.columnIndex="1" GridPane.rowIndex="0" styleClass="form-field"/>
+        <TitledPane text="🎲 Random Generator" expanded="false" styleClass="page-columns">
+            <ResponsiveColumns minHeight="-Infinity">
+                <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
+                    <GridPane hgap="10" vgap="9" styleClass="form-grid">
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="80" prefWidth="80"/>
+                            <ColumnConstraints hgrow="ALWAYS"/>
+                        </columnConstraints>
+                        <Label text="Bytes:" GridPane.columnIndex="0" GridPane.rowIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                        <TextField fx:id="randomBytesField" text="16" prefWidth="80"
+                                   GridPane.columnIndex="1" GridPane.rowIndex="0" styleClass="form-field"/>
 
-                    <Label text="Format:" GridPane.columnIndex="0" GridPane.rowIndex="1" styleClass="form-label"/>
-                    <ComboBox fx:id="randomFormatCombo" prefWidth="150"
-                              GridPane.columnIndex="1" GridPane.rowIndex="1" styleClass="form-field"/>
-                </GridPane>
+                        <Label text="Format:" GridPane.columnIndex="0" GridPane.rowIndex="1" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                        <ComboBox fx:id="randomFormatCombo" prefWidth="150"
+                                  GridPane.columnIndex="1" GridPane.rowIndex="1" styleClass="form-field"/>
+                    </GridPane>
 
-                <Button text="Generate Random" fx:id="help_handleGenerateRandom" onAction="#handleGenerateRandom"
-                        styleClass="action-button,primary-action" maxWidth="180"/>
+                    <Button text="Generate Random" fx:id="help_handleGenerateRandom" onAction="#handleGenerateRandom"
+                            styleClass="primary-button" maxWidth="180"/>
 
-                <Label text="Output:" styleClass="form-label"/>
-                <TextArea fx:id="randomOutputArea" prefRowCount="3" editable="false" wrapText="true" styleClass="result-area,monospace-field"/>
-            </VBox>
+                </VBox>
+                <ResultCard>
+                    <output>
+                        <TextArea fx:id="randomOutputArea" styleClass="cipher-io-area,cipher-monospace"/>
+                    </output>
+                </ResultCard>
+            </ResponsiveColumns>
         </TitledPane>
 
         <!-- CHECK DIGITS -->
-        <TitledPane text="✅ Check Digits" expanded="false">
-            <VBox spacing="12" styleClass="module-pane-content">
-                <HBox spacing="8" alignment="CENTER_LEFT">
-                    <Label text="Algorithm:" styleClass="form-label"/>
-                    <ComboBox fx:id="checkDigitAlgorithmCombo" prefWidth="200" styleClass="form-field"/>
-                </HBox>
+        <TitledPane text="✅ Check Digits" expanded="false" styleClass="page-columns">
+            <ResponsiveColumns minHeight="-Infinity">
+                <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <Label text="Algorithm:" styleClass="form-label" minWidth="-Infinity"/>
+                        <ComboBox fx:id="checkDigitAlgorithmCombo" prefWidth="200" styleClass="form-field"/>
+                    </HBox>
 
-                <HBox spacing="8" alignment="CENTER_LEFT">
-                    <Label text="Input:" styleClass="form-label" minWidth="-Infinity"/>
-                    <TextField fx:id="checkDigitInput" promptText="Enter number" styleClass="form-field" prefWidth="300"/>
-                </HBox>
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <Label text="Input:" styleClass="form-label" minWidth="-Infinity"/>
+                        <TextField fx:id="checkDigitInput" promptText="Enter number" styleClass="form-field" prefWidth="300"/>
+                    </HBox>
 
-                <HBox spacing="8">
-                    <Button text="Calculate" fx:id="help_handleCalculateCheckDigit" onAction="#handleCalculateCheckDigit"
-                            styleClass="action-button,primary-action"/>
-                    <Button text="Validate" fx:id="help_handleValidateCheckDigit" onAction="#handleValidateCheckDigit"
-                            styleClass="secondary-button"/>
-                </HBox>
-
-                <Label text="Output / Validation:" styleClass="form-label"/>
-                <TextField fx:id="checkDigitOutput" editable="false" styleClass="result-area,monospace-field"/>
-            </VBox>
+                    <HBox spacing="8">
+                        <Button text="Calculate" fx:id="help_handleCalculateCheckDigit" onAction="#handleCalculateCheckDigit"
+                                styleClass="primary-button" minWidth="-Infinity"/>
+                        <Button text="Validate" fx:id="help_handleValidateCheckDigit" onAction="#handleValidateCheckDigit"
+                                styleClass="secondary-button" minWidth="-Infinity"/>
+                    </HBox>
+                </VBox>
+                <ResultCard>
+                    <output>
+                        <TextArea fx:id="checkDigitOutput" styleClass="cipher-io-area,cipher-monospace,result-report,result-short"/>
+                    </output>
+                </ResultCard>
+            </ResponsiveColumns>
         </TitledPane>
 
         <!-- MODULAR ARITHMETIC -->
-        <TitledPane text="🔢 Modular Arithmetic" expanded="false">
-            <VBox spacing="12" styleClass="module-pane-content">
-                <GridPane hgap="10" vgap="9" styleClass="form-grid">
-                    <columnConstraints>
-                        <ColumnConstraints minWidth="120" prefWidth="120"/>
-                        <ColumnConstraints hgrow="ALWAYS"/>
-                    </columnConstraints>
+        <TitledPane text="🔢 Modular Arithmetic" expanded="false" styleClass="page-columns">
+            <ResponsiveColumns minHeight="-Infinity">
+                <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
+                    <GridPane hgap="10" vgap="9" styleClass="form-grid">
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="120" prefWidth="120"/>
+                            <ColumnConstraints hgrow="ALWAYS"/>
+                        </columnConstraints>
 
-                    <Label text="Operation:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" minWidth="-Infinity"/>
-                    <ComboBox fx:id="modOperationCombo" prefWidth="200" GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="form-field"/>
+                        <Label text="Operation:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" minWidth="-Infinity" wrapText="true" minHeight="-Infinity"/>
+                        <ComboBox fx:id="modOperationCombo" prefWidth="200" GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="form-field"/>
 
-                    <Label text="Operand A (Hex):" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label"/>
-                    <TextField fx:id="modOperandAField" GridPane.rowIndex="1" GridPane.columnIndex="1" maxWidth="Infinity" styleClass="monospace-field,form-field"/>
+                        <Label text="Operand A (Hex):" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                        <TextField fx:id="modOperandAField" GridPane.rowIndex="1" GridPane.columnIndex="1" maxWidth="Infinity" styleClass="monospace-field,form-field"/>
 
-                    <Label text="Operand B (Hex):" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label"/>
-                    <TextField fx:id="modOperandBField" GridPane.rowIndex="2" GridPane.columnIndex="1" maxWidth="Infinity" styleClass="monospace-field,form-field"/>
+                        <Label text="Operand B (Hex):" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                        <TextField fx:id="modOperandBField" GridPane.rowIndex="2" GridPane.columnIndex="1" maxWidth="Infinity" styleClass="monospace-field,form-field"/>
 
-                    <Label text="Modulus (Hex):" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label"/>
-                    <TextField fx:id="modModulusField" GridPane.rowIndex="3" GridPane.columnIndex="1" maxWidth="Infinity" styleClass="monospace-field,form-field"/>
-                </GridPane>
+                        <Label text="Modulus (Hex):" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                        <TextField fx:id="modModulusField" GridPane.rowIndex="3" GridPane.columnIndex="1" maxWidth="Infinity" styleClass="monospace-field,form-field"/>
+                    </GridPane>
 
-                <Button text="Calculate" fx:id="help_handleModularCalculate" onAction="#handleModularCalculate"
-                        maxWidth="180" styleClass="action-button,primary-action"/>
+                    <Button text="Calculate" fx:id="help_handleModularCalculate" onAction="#handleModularCalculate"
+                            maxWidth="180" styleClass="primary-button"/>
 
-                <Label text="Result:" styleClass="form-label"/>
-                <TextArea fx:id="modResultArea" prefRowCount="2" editable="false"
-                          wrapText="true" styleClass="result-area,monospace-field"/>
-            </VBox>
+                </VBox>
+                <ResultCard>
+                    <output>
+                        <TextArea fx:id="modResultArea" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                    </output>
+                </ResultCard>
+            </ResponsiveColumns>
         </TitledPane>
 
         <fx:include fx:id="cryptoEnvelopeInspector" source="crypto_envelope_inspector.fxml" />

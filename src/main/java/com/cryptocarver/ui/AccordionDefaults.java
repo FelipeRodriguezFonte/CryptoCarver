@@ -25,7 +25,7 @@ final class AccordionDefaults {
         }
     }
 
-    private static Accordion find(Node node) {
+    static Accordion find(Node node) {
         if (node instanceof Accordion accordion) return accordion;
         if (node instanceof Pane pane) {
             for (Node child : pane.getChildren()) {

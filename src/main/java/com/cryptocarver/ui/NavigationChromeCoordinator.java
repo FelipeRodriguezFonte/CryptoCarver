@@ -67,10 +67,10 @@ final class NavigationChromeCoordinator {
     }
 
     void updateHeader(String name) {
-        String section="Cryptographic Operations", subsection=OperationTexts.name(name);
+        String section="Cryptographic Operations", subsection=OperationTexts.name(name), state="";
         var found=OperationRegistry.getInstance().resolveNavigation(name);
         if (found.isPresent()) {
-            OperationDescriptor d=found.get(); subsection=OperationTexts.title(d)+" · "+operationStatusSummary(d);
+            OperationDescriptor d=found.get(); subsection=OperationTexts.title(d); state=operationStatusSummary(d);
         }
         if (name.contains("Post-Quantum") || name.contains("PQC") || name.contains("ML-KEM") || name.contains("ML-DSA") || name.contains("SLH-DSA") || name.contains("Kyber") || name.contains("Dilithium") || name.contains("SPHINCS")) section="Post-Quantum";
         else if (name.contains("XML") || name.contains("XAdES")) section="XML Security";
@@ -79,7 +79,7 @@ final class NavigationChromeCoordinator {
         else if (name.contains("Certificate") || name.contains("CMS")) section="Certificates";
         else if (name.contains("EMV") || name.contains("TR-31")) section="Payments";
         if (title != null) title.setText(localizedSectionText(section));
-        if (subtitle != null) subtitle.setText(subsection);
+        if (subtitle != null) { subtitle.setText(state); subtitle.setVisible(false); subtitle.setManaged(false); }
         if (contractLabel != null) contractLabel.setText(subsection);
         updateBreadcrumbs(name);
         updateFavorite(name);
@@ -120,6 +120,10 @@ final class NavigationChromeCoordinator {
         boolean showOperation=!operationLabel.equalsIgnoreCase(sectionLabel);
         if(moduleButton!=null) { moduleButton.setText(localized); moduleButton.setUserData(path.modulePath()); moduleButton.setAccessibleText(i18n.text("bread.navigateModule",localized)); moduleButton.setTooltip(new Tooltip(i18n.text("bread.navigateModule",localized))); moduleButton.setVisible(showModule); moduleButton.setManaged(showModule); }
         if(operation!=null) { operation.setText(operationLabel); operation.setVisible(showOperation); operation.setManaged(showOperation); }
+        if (sectionButton != null) {
+            sectionButton.getStyleClass().remove("breadcrumb-current");
+            if (!showModule && !showOperation) sectionButton.getStyleClass().add("breadcrumb-current");
+        }
         if(sep1!=null) { boolean show=showModule||showOperation; sep1.setVisible(show); sep1.setManaged(show); }
         if(sep2!=null) { sep2.setVisible(showModule&&showOperation); sep2.setManaged(showModule&&showOperation); }
     }
@@ -149,7 +153,7 @@ final class NavigationChromeCoordinator {
         if(contractLabel!=null) {
             String text=OperationRegistry.getInstance().resolveNavigation(name).map(OperationTexts::title).orElseGet(() -> OperationTexts.name(name)); contractLabel.setText(text);
             String payload=i18n.text("toolbar.payloadTooltip");
-            if(p.contractDescription()!=null&&!p.contractDescription().isEmpty()) { Tooltip tip=new Tooltip(p.contractDescription()); contractLabel.setTooltip(tip); if(input!=null)input.setTooltip(new Tooltip(payload+"\n"+p.contractDescription())); if(output!=null)output.setTooltip(tip); }
+            if(p.contractDescription()!=null&&!p.contractDescription().isEmpty()) { String contract=UiText.localize(p.contractDescription()); Tooltip tip=new Tooltip(contract); contractLabel.setTooltip(tip); if(input!=null)input.setTooltip(new Tooltip(payload+"\n"+contract)); if(output!=null)output.setTooltip(tip); }
             else { contractLabel.setTooltip(null); if(input!=null)input.setTooltip(new Tooltip(payload)); if(output!=null)output.setTooltip(null); }
         }
     }

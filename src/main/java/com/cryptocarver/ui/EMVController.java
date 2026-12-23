@@ -384,6 +384,15 @@ public class EMVController {
     static final String SM_MASTERCARD = "Mastercard";
     static final String SM_VISA = "Visa";
 
+    @FXML private TitledPane emvTlvPane;
+    @FXML private TitledPane emvOdaPane;
+
+    /** "EMV Operations" is one entry of the tree for all of these; the other two panes have their own. */
+    private java.util.List<TitledPane> emvCalculations() {
+        return AccordionDefaults.find(emvContainer).getPanes().stream()
+                .filter(pane -> pane != emvTlvPane && pane != emvOdaPane).toList();
+    }
+
     @FXML
     private void initialize() {
         moduleI18n = ModuleI18n.bind(emvContainer, ModuleTextCatalog.emv());
@@ -395,6 +404,8 @@ public class EMVController {
             smSchemeCombo.getItems().setAll(SM_MASTERCARD, SM_VISA);
             smSchemeCombo.getSelectionModel().selectFirst();
         }
+        OperationPages.install(emvContainer);
+        OperationPages.addTabs(AccordionDefaults.find(emvContainer), emvCalculations());
     }
 
     public void init(StatusReporter reporter) {

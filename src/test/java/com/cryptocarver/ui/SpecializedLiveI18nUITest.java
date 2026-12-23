@@ -6,7 +6,7 @@ import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Accordion;
-import javafx.scene.control.Label;
+import javafx.scene.control.Button;
 import javafx.scene.control.TitledPane;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
@@ -58,11 +58,11 @@ class SpecializedLiveI18nUITest {
             service.setPreference(LanguagePreference.EN);
             try {
                 Parent root = UiTestFxml.loader(getClass().getResource("/fxml/jose.fxml")).load();
-                Label header = (Label) root.lookupAll(".section-header").stream().findFirst().orElse(null);
-                assertNotNull(header);
-                assertEquals("JSON Web Token (JWT)", header.getText());
+                Button clear = (Button) root.lookup("#help_handleClear");
+                assertNotNull(clear);
+                assertEquals("Clear", clear.getText());
                 service.setPreference(LanguagePreference.ES);
-                assertEquals("JSON Web Token (JWT)", header.getText());
+                assertEquals("Limpiar", clear.getText());
             } catch (Exception e) {
                 throw new AssertionError(e);
             } finally {

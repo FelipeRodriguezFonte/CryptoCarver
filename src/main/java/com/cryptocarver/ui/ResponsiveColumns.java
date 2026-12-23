@@ -1,0 +1,119 @@
+package com.cryptocarver.ui;
+
+import javafx.beans.InvalidationListener;
+import javafx.geometry.VPos;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
+
+/**
+ * What goes in at the left and what comes out at the right; in a narrow page, one under the other.
+ * A page that hides one of the two gives all the width to the other. Next to a longer form, the result
+ * stays in sight while the page is scrolled.
+ */
+public final class ResponsiveColumns extends GridPane {
+    private static final double FIRST_COLUMN = 52;
+    /** What is left above the result when the page is scrolled. */
+    private static final double MARGIN = 12;
+
+    private double minimumWidth = 740;
+    private Boolean wide;
+    private final InvalidationListener shown = managed -> arrange();
+
+    public ResponsiveColumns() {
+        setHgap(16);
+        setVgap(14);
+        widthProperty().addListener((observable, before, width) -> arrange());
+        getChildren().addListener((javafx.collections.ListChangeListener<Node>) change -> {
+            while (change.next()) {
+                change.getRemoved().forEach(part -> part.managedProperty().removeListener(shown));
+                change.getAddedSubList().forEach(part -> part.managedProperty().addListener(shown));
+            }
+            wide = null;
+            arrange();
+        });
+        arrange();
+        sceneProperty().addListener((observable, before, scene) -> watch(scene == null ? null : scrollAround()));
+        heightProperty().addListener(moved);
+    }
+
+    // ---- The result, in sight ----------------------------------------------------------------
+
+    private final InvalidationListener moved = change -> follow();
+    private ScrollPane scroll;
+
+    private ScrollPane scrollAround() {
+        for (Parent up = getParent(); up != null; up = up.getParent()) if (up instanceof ScrollPane found) return found;
+        return null;
+    }
+
+    private void watch(ScrollPane around) {
+        if (scroll == around) return;
+        if (scroll != null) {
+            scroll.vvalueProperty().removeListener(moved);
+            scroll.viewportBoundsProperty().removeListener(moved);
+        }
+        scroll = around;
+        if (scroll != null) {
+            scroll.vvalueProperty().addListener(moved);
+            scroll.viewportBoundsProperty().addListener(moved);
+        }
+        follow();
+    }
+
+    @Override
+    protected void layoutChildren() {
+        super.layoutChildren();
+        follow();
+    }
+
+    /** Moves the second column down as much as the page has gone up, within the height of the first one. */
+    private void follow() {
+        if (getChildren().size() < 2) return;
+        Node result = getChildren().get(1);
+        double down = 0;
+        if (Boolean.TRUE.equals(wide) && scroll != null && scroll.getContent() != null) {
+            Node page = scroll.getContent();
+            double window = scroll.getViewportBounds().getHeight();
+            double hidden = Math.max(0, page.getLayoutBounds().getHeight() - window)
+                    * (scroll.getVvalue() - scroll.getVmin()) / (scroll.getVmax() - scroll.getVmin());
+            double top = page.sceneToLocal(localToScene(0, 0)).getY();
+            double height = result.getLayoutBounds().getHeight();
+            // One taller than the window could never be read to its end.
+            if (height + 2 * MARGIN <= window) down = Math.max(0, Math.min(hidden + MARGIN - top, getHeight() - height));
+        }
+        result.setTranslateY(Math.rint(down));
+    }
+
+    public double getMinimumWidth() { return minimumWidth; }
+
+    /** The width from which the two columns fit side by side, for a form that needs more than most. */
+    public void setMinimumWidth(double width) {
+        minimumWidth = width;
+        arrange();
+    }
+
+    private void arrange() {
+        boolean fits = getWidth() >= minimumWidth && getChildren().stream().filter(Node::isManaged).count() > 1;
+        if (wide != null && wide == fits) return;
+        wide = fits;
+        getColumnConstraints().setAll(fits
+                ? new ColumnConstraints[] {column(FIRST_COLUMN), column(100 - FIRST_COLUMN)}
+                : new ColumnConstraints[] {column(100)});
+        for (int i = 0; i < getChildren().size(); i++) {
+            Node part = getChildren().get(i);
+            setConstraints(part, fits ? i : 0, fits ? 0 : i);
+            setValignment(part, VPos.TOP);
+            setFillHeight(part, false);
+        }
+    }
+
+    private static ColumnConstraints column(double percent) {
+        ColumnConstraints column = new ColumnConstraints();
+        column.setPercentWidth(percent);
+        column.setMinWidth(0);
+        return column;
+    }
+}

@@ -3,42 +3,51 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.geometry.Insets?>
+<?import com.cryptocarver.ui.ResultCard?>
+<?import com.cryptocarver.ui.ResponsiveColumns?>
 
-<TitledPane fx:id="cmsInspectorRoot" text="🔍 Inspect / Validate CMS" expanded="false" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cryptocarver.ui.CmsInspectorController">
+<TitledPane fx:id="cmsInspectorRoot" text="🔍 Inspect / Validate CMS" expanded="false" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cryptocarver.ui.CmsInspectorController" styleClass="page-columns">
     <content>
-        <VBox styleClass="ux-inline-31b3bfce5a" spacing="10">
-            <Label styleClass="ux-inline-689e8d50bc" text="CMS Source (Base64 / PEM / DER File):"/>
-            <HBox spacing="10">
-                <Button id="help_handleLoadCmsFile" text="Load CMS file..." onAction="#handleLoadCmsFile" />
-                <Label fx:id="cmsFilePathLabel" text="No file selected" />
-            </HBox>
-            <TextArea styleClass="ux-inline-8e6d20ca1b" fx:id="cmsInputArea" promptText="Or paste CMS bytes here..." prefHeight="80"/>
+        <ResponsiveColumns minHeight="-Infinity">
+            <VBox minWidth="0" styleClass="module-pane-content" spacing="10">
+                <Label styleClass="ux-inline-689e8d50bc" text="CMS Source (Base64 / PEM / DER File):" wrapText="true" minHeight="-Infinity"/>
+                <HBox spacing="10">
+                    <Button styleClass="secondary-button" id="help_handleLoadCmsFile" text="Load CMS file..." onAction="#handleLoadCmsFile" minWidth="-Infinity" />
+                    <Label fx:id="cmsFilePathLabel" text="No file selected" minWidth="-Infinity" />
+                </HBox>
+                <TextArea styleClass="ux-inline-8e6d20ca1b" fx:id="cmsInputArea" promptText="Or paste CMS bytes here..." prefHeight="80"/>
 
-            <Label text="Detached Content (Optional, for detached signature verification):" />
-            <CheckBox fx:id="cmsDetachedCheck" text="Provide detached content" onAction="#handleDetachedToggle" />
-            <HBox spacing="10" fx:id="cmsDetachedFileBox" managed="false" visible="false">
-                <Button id="help_handleLoadContentFile" text="Load Content file..." onAction="#handleLoadContentFile" />
-                <Label fx:id="cmsContentPathLabel" text="No file selected" />
-            </HBox>
-            <TextArea styleClass="ux-inline-8e6d20ca1b" fx:id="cmsContentArea" promptText="Or paste content here..." prefHeight="60" managed="false" visible="false"/>
+                <Label text="Detached Content (Optional, for detached signature verification):" wrapText="true" minHeight="-Infinity" />
+                <CheckBox fx:id="cmsDetachedCheck" text="Provide detached content" onAction="#handleDetachedToggle" wrapText="true" minHeight="-Infinity" />
+                <HBox spacing="10" fx:id="cmsDetachedFileBox" managed="false" visible="false">
+                    <Button styleClass="secondary-button" id="help_handleLoadContentFile" text="Load Content file..." onAction="#handleLoadContentFile" minWidth="-Infinity" />
+                    <Label fx:id="cmsContentPathLabel" text="No file selected" minWidth="-Infinity" />
+                </HBox>
+                <TextArea styleClass="ux-inline-8e6d20ca1b" fx:id="cmsContentArea" promptText="Or paste content here..." prefHeight="60" managed="false" visible="false"/>
 
-            <Label text="Truststore (Optional, for PKIX path validation):" />
-            <HBox spacing="10" alignment="CENTER_LEFT">
-                <Button id="help_handleSelectTruststore" text="Select Truststore..." onAction="#handleSelectTruststore" />
-                <Label fx:id="truststorePathLabel" text="No truststore selected" />
-                <PasswordField fx:id="truststorePasswordField" promptText="Password (not saved)" />
-            </HBox>
+                <Label text="Truststore (Optional, for PKIX path validation):" wrapText="true" minHeight="-Infinity" />
+                <FlowPane hgap="8" vgap="8" prefWrapLength="360" alignment="CENTER_LEFT">
+                    <Button styleClass="secondary-button" id="help_handleSelectTruststore" text="Select Truststore..." onAction="#handleSelectTruststore" />
+                    <Label fx:id="truststorePathLabel" text="No truststore selected" />
+                    <PasswordField fx:id="truststorePasswordField" prefWidth="220" promptText="Password (not saved)" />
+                </FlowPane>
 
-            <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
-                <Button id="help_handleInspectCms" text="Inspect CMS" onAction="#handleInspectCms" styleClass="action-button-primary"/>
-                <Button id="help_handleValidateSignedData" text="Validate SignedData" onAction="#handleValidateSignedData" styleClass="action-button-secondary"/>
-                <Button id="help_handleExportReport" text="Export Report" onAction="#handleExportReport" />
-                <Button id="help_handleClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
-                <Button id="help_handleReset" text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
-            </FlowPane>
+                <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
+                    <Button id="help_handleInspectCms" text="Inspect CMS" onAction="#handleInspectCms" styleClass="primary-button"/>
+                    <Button id="help_handleValidateSignedData" text="Validate SignedData" onAction="#handleValidateSignedData" styleClass="secondary-button"/>
+                    <Button id="help_handleClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>
+                    <Button id="help_handleReset" text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
+                </FlowPane>
 
-            <Label styleClass="ux-inline-689e8d50bc" text="Inspection Results:"/>
-            <TextArea styleClass="ux-inline-8e6d20ca1b" fx:id="cmsReportArea" editable="false" prefHeight="200"/>
-        </VBox>
+            </VBox>
+            <ResultCard>
+                <output>
+                    <TextArea fx:id="cmsReportArea" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                </output>
+                <extraActions>
+                    <Button styleClass="quiet-button" id="help_handleExportReport" text="Export Report" onAction="#handleExportReport" />
+                </extraActions>
+            </ResultCard>
+        </ResponsiveColumns>
     </content>
 </TitledPane>

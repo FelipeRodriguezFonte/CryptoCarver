@@ -299,7 +299,7 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
             view().jwtDecodedPayloadArea().setText(token.getPayload().toString());
             String status = t("module.jose.decodedUnverified");
             view().jwtStatusLabel().setText(status);
-            view().jwtStatusLabel().setStyle("-fx-text-fill: orange;");
+            view().jwtStatusLabel().setStyle("-fx-text-fill: -cc-warning;");
             view().jwtFindingsArea().setText(t("module.jose.decodeOnlyHint"));
             reporter().publish(OperationResult.forOperation("JWT Decode")
                     .detail("Signature", "NOT_CHECKED")
@@ -313,7 +313,7 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
 
     private void showDecodeError(String key) {
         view().jwtStatusLabel().setText(t(key));
-        view().jwtStatusLabel().setStyle("-fx-text-fill: red;");
+        view().jwtStatusLabel().setStyle("-fx-text-fill: -cc-danger;");
     }
 
     void initializeScenarios() {
@@ -369,7 +369,7 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
         } catch (Exception e) {
             LOG.error("Teaching scenario failed: {}", e.getClass().getSimpleName());
             view().jwtStatusLabel().setText(t("module.jose.error", e.getClass().getSimpleName()));
-            view().jwtStatusLabel().setStyle("-fx-text-fill: red;");
+            view().jwtStatusLabel().setStyle("-fx-text-fill: -cc-danger;");
         }
     }
 
@@ -395,7 +395,7 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
         view().jwtExplanationArea().setText(lines.toString());
         if (view().jwtVerdictLabel() != null) {
             view().jwtVerdictLabel().setText(explanation.verdictTitle(resolver));
-            view().jwtVerdictLabel().setStyle(explanation.accepted() ? "-fx-text-fill: green;" : "-fx-text-fill: red;");
+            view().jwtVerdictLabel().setStyle(explanation.accepted() ? "-fx-text-fill: -cc-success;" : "-fx-text-fill: -cc-danger;");
         }
     }
 
@@ -468,7 +468,7 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
         try {
             boolean valid = JOSEService.verifyDetachedJWS(detached, payload, algorithm, key, secretEncoding);
             status.setText(UiText.localize(valid ? "VALID DETACHED SIGNATURE" : "INVALID DETACHED SIGNATURE"));
-            status.setStyle(valid ? "-fx-text-fill: green;" : "-fx-text-fill: red;");
+            status.setStyle(valid ? "-fx-text-fill: -cc-success;" : "-fx-text-fill: -cc-danger;");
             OperationResult.Builder result = OperationResult.forOperation("Detached JWS Verification")
                     .input(detached.getBytes(StandardCharsets.US_ASCII)).detail("Algorithm", algorithm)
                     .detail("Result", valid ? "VALID" : "INVALID");
@@ -476,7 +476,7 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
             String metadataWarning = metadataWarning(key, JoseJwkPolicy.Operation.VERIFY);
             if (metadataWarning != null) result.detail("Security warning", metadataWarning);
             reporter().publish(result.status(t("module.jose.feedback.statusDetachedVerification", valid ? "valid" : "invalid")).build());
-        } catch (Exception e) { status.setText(t("module.jose.error", e.getMessage())); status.setStyle("-fx-text-fill: red;"); }
+        } catch (Exception e) { status.setText(t("module.jose.error", e.getMessage())); status.setStyle("-fx-text-fill: -cc-danger;"); }
     }
 
     public void generateSignedJWT(String payloadJson, java.util.List<SignerConfig> signers, String serializationType, boolean unencodedPayload, TextArea outputArea) {
@@ -546,7 +546,7 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
             String payload = JOSEService.verifyNestedJWT(nestedToken, decryptionKeyPEM, verificationKeyPEM, secretEncoding);
             payloadOut.setText(payload);
             statusLabel.setText(t("module.jose.decryptedVerified"));
-            statusLabel.setStyle("-fx-text-fill: green;");
+            statusLabel.setStyle("-fx-text-fill: -cc-success;");
 
             reporter().publish(OperationResult.forOperation("Nested JWT Verification")
                 .input(nestedToken.getBytes(StandardCharsets.US_ASCII))
@@ -555,7 +555,7 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
 
         } catch (Exception e) {
             statusLabel.setText(t("module.jose.error", e.getMessage()));
-            statusLabel.setStyle("-fx-text-fill: red;");
+            statusLabel.setStyle("-fx-text-fill: -cc-danger;");
             reporter().showError("Nested JWT Verification Error", e.getMessage());
             LOG.error("Nested JWT verification failed", e);
         }
@@ -607,13 +607,13 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
             String status;
             if (!result.signatureValid()) {
                 status = t("module.jose.invalidSignature");
-                statusLabel.setStyle("-fx-text-fill: red;");
+                statusLabel.setStyle("-fx-text-fill: -cc-danger;");
             } else if (!findings.isEmpty()) {
                 status = t("module.jose.invalidClaims");
-                statusLabel.setStyle("-fx-text-fill: orange;");
+                statusLabel.setStyle("-fx-text-fill: -cc-warning;");
             } else {
                 status = t("module.jose.validSignatureAndClaims");
-                statusLabel.setStyle("-fx-text-fill: green;");
+                statusLabel.setStyle("-fx-text-fill: -cc-success;");
             }
             statusLabel.setText(status);
             OperationResult.Builder validationResult = OperationResult.forOperation("JWT Validation")
@@ -638,7 +638,7 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
             headerOut.setText("");
             payloadOut.setText("");
             statusLabel.setText(t("module.jose.error", e.getMessage()));
-            statusLabel.setStyle("-fx-text-fill: red;");
+            statusLabel.setStyle("-fx-text-fill: -cc-danger;");
             try {
                 showExplanation(JwtExplanation.evaluate(tokenString, keyString, options, now));
             } catch (Exception unparsable) {

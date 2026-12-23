@@ -70,6 +70,7 @@ public class CertificatesController {
     public void init(StatusReporter reporter, KeysController sharedKeysController) {
         this.statusReporter = reporter;
         if (moduleI18n == null) moduleI18n = ModuleI18n.bind(certificatesContainer, ModuleTextCatalog.certificates());
+        OperationPages.install(certificatesContainer);
         this.keysController = sharedKeysController;
         if (certFormatCombo != null) {
             certFormatCombo.getItems().setAll("PEM");
@@ -103,10 +104,7 @@ public class CertificatesController {
         if (certBadgeLabel != null && certBadge == null) {
             certBadge = new com.cryptocarver.ui.component.MaterialFieldBadge("Certificate");
             certBadge.attach(certInputArea, "PEM / DER");
-            certBadge.textProperty().addListener((obs, oldVal, newVal) -> certBadgeLabel.setText(newVal));
-            certBadge.getStyleClass().addListener((javafx.collections.ListChangeListener<String>) c -> {
-                certBadgeLabel.getStyleClass().setAll(certBadge.getStyleClass());
-            });
+            certBadge.showIn(certBadgeLabel);
         }
         IngestionUIHelper.bindField(certIssueCsrArea, null, com.cryptocarver.model.MaterialDetectionResult.MaterialType.PEM_CSR);
         IngestionUIHelper.bindField(certIssueCaCertArea, null, com.cryptocarver.model.MaterialDetectionResult.MaterialType.PEM_CERTIFICATE);

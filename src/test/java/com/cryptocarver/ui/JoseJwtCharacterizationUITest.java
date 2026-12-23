@@ -55,23 +55,23 @@ class JoseJwtCharacterizationUITest {
                 p.area("jwtValidateTokenArea").setText(p.area("jwtOutputArea").getText());
                 p.area("jwtValidateKeyArea").setText(KEY);
                 p.invoke("handleValidateJWT");
-                assertTrue(p.label("jwtStatusLabel").getStyle().contains("green"));
+                assertTrue(p.label("jwtStatusLabel").getStyle().contains("-cc-success"));
                 p.published("validated");
                 p.privacy(p.reporter.result, KEY);
                 ((TextField)p.control("jwtAllowedAlgorithmsField")).setText("RS256");
                 p.invoke("handleValidateJWT");
-                assertTrue(p.label("jwtStatusLabel").getStyle().contains("red"));
+                assertTrue(p.label("jwtStatusLabel").getStyle().contains("-cc-danger"));
                 p.line("allowed_algorithms", p.area("jwtFindingsArea").getText());
                 ((TextField)p.control("jwtAllowedAlgorithmsField")).clear();
                 p.check("jwtRfc9068Check").setSelected(true);
                 p.invoke("handleValidateJWT");
-                assertTrue(p.label("jwtStatusLabel").getStyle().contains("orange"));
+                assertTrue(p.label("jwtStatusLabel").getStyle().contains("-cc-warning"));
                 p.line("rfc9068", p.area("jwtFindingsArea").getText());
                 p.check("jwtRfc9068Check").setSelected(false);
                 p.check("jwtOidcStrictCheck").setSelected(true);
                 ((TextField)p.control("jwtExpectedNonceField")).setText("invented-nonce");
                 p.invoke("handleValidateJWT");
-                assertTrue(p.label("jwtStatusLabel").getStyle().contains("orange"));
+                assertTrue(p.label("jwtStatusLabel").getStyle().contains("-cc-warning"));
                 p.line("oidc", p.area("jwtFindingsArea").getText());
                 p.check("jwtOidcStrictCheck").setSelected(false);
                 ((TextField)p.control("jwtExpectedNonceField")).clear();
@@ -86,7 +86,7 @@ class JoseJwtCharacterizationUITest {
                 p.check("jwtIgnoreCritCheck").setSelected(false);
                 ((TextField)p.control("jwtUnderstoodCritField")).setText("toy");
                 p.invoke("handleValidateJWT");
-                assertTrue(p.label("jwtStatusLabel").getStyle().contains("green"));
+                assertTrue(p.label("jwtStatusLabel").getStyle().contains("-cc-success"));
                 p.line("crit_understood", p.label("jwtStatusLabel").getText());
                 ((TextField)p.control("jwtUnderstoodCritField")).clear();
                 p.area("jwtProtectedHeaderArea").clear();
@@ -159,7 +159,7 @@ class JoseJwtCharacterizationUITest {
                         assertTrue(p.area("jwtDecodedHeaderArea").getText().contains("alg"));
                         assertTrue(p.area("jwtDecodedPayloadArea").getText().contains("tampered-user"));
                         assertEquals(I18nService.getInstance().text("module.jose.decodedUnverified"), p.label("jwtStatusLabel").getText());
-                        assertTrue(p.label("jwtStatusLabel").getStyle().contains("orange"));
+                        assertTrue(p.label("jwtStatusLabel").getStyle().contains("-cc-warning"));
                         assertEquals(I18nService.getInstance().text("module.jose.decodeOnlyHint"), p.area("jwtFindingsArea").getText());
                         assertEquals("JWT Decode", p.reporter.result.getOperation());
                         assertTrue(p.reporter.result.getDetails().stream().filter(d -> d.name().equals("Signature") || d.name().equals("Claim Checks"))
@@ -193,7 +193,7 @@ class JoseJwtCharacterizationUITest {
                 javafx.scene.Parent root = p.loader.getRoot();
                 var validationContent = p.area("jwtValidateTokenArea").getParent();
                 var accordion = (Accordion)root.lookup(".accordion");
-                TitledPane validationPane = accordion.getPanes().stream().filter(pane -> pane.getContent() == validationContent).findFirst().orElseThrow();
+                TitledPane validationPane = accordion.getPanes().stream().filter(pane -> pane.getContent() == validationContent.getParent()).findFirst().orElseThrow();
                 validationPane.setAnimated(false);
                 accordion.setExpandedPane(validationPane);
                 var advancedContent = p.check("jwtCheckExpiryCheck").getParent();
@@ -248,7 +248,7 @@ class JoseJwtCharacterizationUITest {
                 ((TextField)p.control("jwtClockSkewField")).setText("0");
                 p.invoke("handleValidateJWT");
                 assertNotNull(p.reporter.result);
-                assertTrue(p.label("jwtStatusLabel").getStyle().contains("green"));
+                assertTrue(p.label("jwtStatusLabel").getStyle().contains("-cc-success"));
             } catch (Exception e) { throw new RuntimeException(e); }
         });
     }
@@ -267,13 +267,13 @@ class JoseJwtCharacterizationUITest {
                     p.check("jwtIgnoreCritCheck").setSelected(false);
                     ((TextField)p.control("jwtUnderstoodCritField")).clear();
                     p.invoke("handleValidateJWT");
-                    assertTrue(p.label("jwtStatusLabel").getStyle().contains("orange"));
+                    assertTrue(p.label("jwtStatusLabel").getStyle().contains("-cc-warning"));
                     assertTrue(p.area("jwtFindingsArea").getText().contains(
                             I18nService.getInstance().text("module.jose.claim.unsupportedCrit", "toy")));
                     p.line(language+"_unsupported", "INVALID");
                     p.check("jwtIgnoreCritCheck").setSelected(true);
                     p.invoke("handleValidateJWT");
-                    assertTrue(p.label("jwtStatusLabel").getStyle().contains("green"));
+                    assertTrue(p.label("jwtStatusLabel").getStyle().contains("-cc-success"));
                     String warning = I18nService.getInstance().text("module.jose.warning.ignoredCrit", "toy");
                     assertTrue(p.area("jwtFindingsArea").getText().contains(warning));
                     assertTrue(p.reporter.result.getDetails().stream().anyMatch(d -> warning.equals(d.value())
@@ -282,7 +282,7 @@ class JoseJwtCharacterizationUITest {
                     p.check("jwtIgnoreCritCheck").setSelected(false);
                     ((TextField)p.control("jwtUnderstoodCritField")).setText("toy");
                     p.invoke("handleValidateJWT");
-                    assertTrue(p.label("jwtStatusLabel").getStyle().contains("green"));
+                    assertTrue(p.label("jwtStatusLabel").getStyle().contains("-cc-success"));
                     assertTrue(p.area("jwtFindingsArea").getText().isEmpty());
                     p.line(language+"_understood", "VALID");
                 }

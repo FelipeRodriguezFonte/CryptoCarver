@@ -211,7 +211,7 @@ final class JoseJweCoordinator extends JoseCoordinatorSupport {
                         + DataConverter.bytesToHex(result.authTag().decode()) + "]");
                 statusLabel.setText(t("module.jose.decryptionSuccessful") + " (recipient "
                         + (result.recipientIndex() + 1) + "/" + result.recipientCount() + ")");
-                statusLabel.setStyle("-fx-text-fill: green;");
+                statusLabel.setStyle("-fx-text-fill: -cc-success;");
                 OperationResult.Builder published = OperationResult.forOperation("JWE Decryption")
                         .input(jweString.getBytes(StandardCharsets.UTF_8))
                         .output(result.payload().getBytes(StandardCharsets.UTF_8), com.cryptocarver.model.OperationDetail.Classification.SECRET)
@@ -287,14 +287,14 @@ final class JoseJweCoordinator extends JoseCoordinatorSupport {
                                     : "");
 
             statusLabel.setText(t("module.jose.decryptionSuccessful"));
-            statusLabel.setStyle("-fx-text-fill: green;");
+            statusLabel.setStyle("-fx-text-fill: -cc-success;");
 
             String payload = jweObject.getPayload().toString();
             reporter().publish(buildJweDecryptionResult(jweString, payload, jweObject, privateKeyPEM));
 
         } catch (Exception e) {
             statusLabel.setText(t("module.jose.decryptionFailed"));
-            statusLabel.setStyle("-fx-text-fill: red;");
+            statusLabel.setStyle("-fx-text-fill: -cc-danger;");
             String message = e.getMessage();
             if (message == null || message.isBlank()) {
                 message = "JWE decryption failed for " + algorithmName + ".";

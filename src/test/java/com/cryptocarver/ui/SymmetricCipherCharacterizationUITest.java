@@ -108,9 +108,8 @@ class SymmetricCipherCharacterizationUITest {
             ShelfPackage shelf = panel.controller().createAuthenticatedCipherShelfPackage();
             transcript.add("shelf " + new TreeMap<>(shelf.getArtifacts()));
 
-            String text = panel.output().getText();
-            String ciphertext = text.split("\n")[3];
-            String tag = text.split("\n")[6];
+            String ciphertext = panel.output().getText();
+            String tag = panel.tag();
             panel.material(KEY_256, NONCE_12, tag, AAD);
             panel.inputs("Hexadecimal", ciphertext, "Text (UTF-8)");
             panel.decrypt();
@@ -130,7 +129,7 @@ class SymmetricCipherCharacterizationUITest {
             transcript.add(panel.snapshot("gcm nonce reuse base64"));
             transcript.add("shelf " + new TreeMap<>(panel.controller().createAuthenticatedCipherShelfPackage().getArtifacts()));
         });
-        assertEquals("4a08e6c402b3e8763c0cf9942ab62ce649eb94db1203fd775e5e06188df47e49", digest(transcript), String.join("\n", transcript));
+        assertEquals("a20d521bdf57eb42645d92a29898994e81bd085b130c31bd5c3d90cb3a1bec6f", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
@@ -142,14 +141,14 @@ class SymmetricCipherCharacterizationUITest {
             panel.material(KEY_128, NONCE_12, "", AAD);
             panel.inputs("Text (UTF-8)", MESSAGE, "Hexadecimal");
             panel.encrypt();
-            String[] lines = panel.output().getText().split("\n");
-            assertEquals(MESSAGE.length() * 2, lines[3].length());
-            assertEquals(32, lines[6].length());
+            String ciphertext = panel.output().getText();
+            assertEquals(MESSAGE.length() * 2, ciphertext.length());
+            assertEquals(32, panel.tag().length());
 
-            panel.material(KEY_128, NONCE_12, lines[6], AAD);
-            panel.inputs("Hexadecimal", lines[3], "Text (UTF-8)");
+            panel.material(KEY_128, NONCE_12, panel.tag(), AAD);
+            panel.inputs("Hexadecimal", ciphertext, "Text (UTF-8)");
             panel.decrypt();
-            assertEquals(MESSAGE, panel.output().getText().split("\n")[3]);
+            assertEquals(MESSAGE, panel.output().getText());
 
             panel.reporter().drain();
             panel.material(KEY_128, NONCE_12, "00".repeat(16), AAD);
@@ -160,7 +159,7 @@ class SymmetricCipherCharacterizationUITest {
             panel.material("404142434445464748494A4B4C4D4E4F", "10111213141516", "4DAC255D", "0001020304050607");
             panel.inputs("Hexadecimal", "7162015B", "Hexadecimal");
             panel.decrypt();
-            assertEquals("20212223", panel.output().getText().split("\n")[3]);
+            assertEquals("20212223", panel.output().getText());
         });
     }
 
@@ -178,10 +177,9 @@ class SymmetricCipherCharacterizationUITest {
                 panel.inputs("Text (UTF-8)", MESSAGE, "Hexadecimal");
                 panel.encrypt();
                 transcript.add(panel.snapshot(algorithm + " encrypt"));
-                String text = panel.output().getText();
                 boolean aead = algorithm.endsWith("Poly1305");
-                String ciphertext = aead ? text.split("\n")[3] : text;
-                String tag = aead ? text.split("\n")[6] : "";
+                String ciphertext = panel.output().getText();
+                String tag = aead ? panel.tag() : "";
                 if (aead) {
                     panel.inputs("Hexadecimal", ciphertext, "Text (UTF-8)");
                     panel.decrypt();
@@ -193,7 +191,7 @@ class SymmetricCipherCharacterizationUITest {
                 transcript.add(panel.snapshot(algorithm + " decrypt"));
             }
         });
-        assertEquals("d44741c5ef7c97579672121762cd540af24ec4375b8144d4d912d9fc67ddd269", digest(transcript), String.join("\n", transcript));
+        assertEquals("d9f34583c2869a3e5cc0878d4fe7e4ca911c494483402c19bc3681cb82ead148", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
@@ -545,6 +543,9 @@ class SymmetricCipherCharacterizationUITest {
                 throw new IllegalStateException(error);
             }
         }
+
+        /** The tag of the last authenticated encryption, in hexadecimal. */
+        String tag() { return controller().createAuthenticatedCipherShelfPackage().getArtifacts().get("authTag").toString(); }
 
         String snapshot(String step) {
             String controls = String.join(",",

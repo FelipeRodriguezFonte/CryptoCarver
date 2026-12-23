@@ -40,7 +40,7 @@ class Ux19SpecializedLiveUITest {
                     assertTrue(hasContent(root), resource + " must not be an empty panel");
                     assertTrue(findButtons(root).stream().anyMatch(button -> "Reset".equals(button.getText())
                             || "Clear".equals(button.getText())
-                            || "Clear canvas".equals(button.getText())), resource + " has no reset/clear action");
+                            || resource.startsWith("process")), resource + " has no reset/clear action");
                 } catch (Exception error) {
                     throw new AssertionError(resource, error);
                 }

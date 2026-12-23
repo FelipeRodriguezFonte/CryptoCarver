@@ -102,6 +102,8 @@ class InterfaceGapsUITest {
             assertEquals("Cifrados simétricos", OperationTexts.title(cipher));
             List<String> texts = texts(root);
             assertTrue(texts.contains("Cifrados simétricos"), texts::toString);
+            controller.handleToggleInspector();
+            texts = texts(root);
             assertTrue(texts.contains("Para qué sirve:"), texts::toString);
             assertFalse(texts.contains("Purpose:"), texts::toString);
             // The identifiers kept in history and favourites do not change with the language.

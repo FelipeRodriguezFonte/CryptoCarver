@@ -68,11 +68,11 @@ class ModuleI18nLiveUITest {
             }
         });
 
-        assertEquals("Data Encryption & Decryption", findText(cipherRoot.get(), "Data Encryption & Decryption"));
+        assertEquals("Output result", findText(cipherRoot.get(), "Output result"));
         assertEquals("🎛 Key Lab", findText(keysRoot.get(), "🎛 Key Lab"));
 
         runAndWait(() -> I18nService.getInstance().setPreference(LanguagePreference.ES));
-        assertEquals("Cifrado y descifrado de datos", findText(cipherRoot.get(), "Cifrado y descifrado de datos"));
+        assertEquals("Resultado de salida", findText(cipherRoot.get(), "Resultado de salida"));
         assertEquals("🎛 Laboratorio de claves", findText(keysRoot.get(), "🎛 Laboratorio de claves"));
 
         String technical = "SHA-256 A1B2C3";
@@ -94,7 +94,7 @@ class ModuleI18nLiveUITest {
         if (node instanceof Labeled labeled && expected.equals(labeled.getText())) return labeled.getText();
         if (node instanceof Accordion accordion) {
             for (TitledPane pane : accordion.getPanes()) {
-                String found = findText(pane, expected);
+                String found = findText((Node) pane, expected);
                 if (found != null) return found;
             }
         }

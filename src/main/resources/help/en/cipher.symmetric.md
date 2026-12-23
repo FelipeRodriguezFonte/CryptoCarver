@@ -1,7 +1,5 @@
 # Symmetric cipher workspace
 
-This local reference follows `SymmetricCipher`, `SymmetricCipherCoordinator`, `SymmetricFieldsPresenter`, and the format profile registered for Symmetric Ciphers.
-
 ## Parameters and applicability
 
 The manual key is hexadecimal. AES-128/192/256 uses 16/24/32 key bytes; DES uses 8; 3DES accepts 16 or 24 bytes. The simulated HSM source selects a local Key Lab reference. Help context records only public selector codes and whether material is present; it never reads key, payload, tag, AAD, clipboard, or path text.

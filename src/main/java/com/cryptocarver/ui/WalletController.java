@@ -36,6 +36,8 @@ public class WalletController implements Initializable {
     @FXML private VBox statusListSection;
     @FXML private VBox eidasCertSection;
     @FXML private VBox trustedListSection;
+    @FXML private VBox trustedListForm;
+    @FXML private VBox trustedEntityListForm;
     @FXML private TextArea trustedEntityListJsonArea;
     @FXML private TextArea trustedEntityListSignerCertArea;
     @FXML private TextArea trustedEntityListSearchCertArea;
@@ -175,6 +177,9 @@ public class WalletController implements Initializable {
         if (mdocDocTypeField != null && isBlank(textOf(mdocDocTypeField))) {
             mdocDocTypeField.setText(MdocOperations.MDL_DOCTYPE);
         }
+        for (VBox section : new VBox[]{sdJwtSection, mdocSection, statusListSection, cborSection, scaSection}) {
+            OperationPages.installWithTabs(section);
+        }
     }
 
     private static void fill(ComboBox<String> combo, String... values) {
@@ -207,6 +212,9 @@ public class WalletController implements Initializable {
             show(eidasCertSection);
         } else if (sectionName.startsWith("Trusted List") || sectionName.startsWith("Trusted Entity List")) {
             show(trustedListSection);
+            boolean json = sectionName.startsWith("Trusted Entity");
+            hide(trustedListForm, trustedEntityListForm);
+            show(json ? trustedEntityListForm : trustedListForm);
         } else if (sectionName.startsWith("CBOR")) {
             show(cborSection);
         } else if (sectionName.startsWith("SCA")) {

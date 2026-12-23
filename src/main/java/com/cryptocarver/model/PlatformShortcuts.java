@@ -21,11 +21,18 @@ public final class PlatformShortcuts {
             return "";
         }
         if (!isMac()) {
-            return accelerator.replace("Shortcut+", "Ctrl+");
+            return accelerator.replace("Shortcut+", "Ctrl+").replace("+PLUS", "++").replace("+MINUS", "+-")
+                    .replace("+Left", "+←").replace("+Right", "+→");
         }
         return accelerator
                 .replace("Shortcut+", "⌘")
-                .replace("Shift+", "⇧");
+                .replace("Shift+", "⇧")
+                .replace("Alt+", "⌥")
+                .replace("PLUS", "+")
+                .replace("MINUS", "-")
+                .replace("Enter", "↩")
+                .replace("Left", "←")
+                .replace("Right", "→");
     }
 
     private static boolean isMac() {

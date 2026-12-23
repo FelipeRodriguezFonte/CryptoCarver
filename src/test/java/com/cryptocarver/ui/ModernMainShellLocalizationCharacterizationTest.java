@@ -89,29 +89,23 @@ class ModernMainShellLocalizationCharacterizationTest {
   @Test
   void shellLabelsSwitchFromEnglishToSpanishAndBack() throws Exception {
     AtomicReference<Menu> fileMenu = new AtomicReference<>();
-    AtomicReference<TextField> sideSearch = new AtomicReference<>();
     AtomicReference<Button> searchButton = new AtomicReference<>();
     runFx(
         () -> {
           fileMenu.set(field(controller, "fileMenu"));
-          SidePanel sidePanel = field(controller, "sidePanel");
-          sideSearch.set(field(sidePanel, "searchField"));
           searchButton.set(field(controller, "toolbarSearchButton"));
         });
     assertEquals("File", fileMenu.get().getText());
-    assertEquals("Search", sideSearch.get().getPromptText());
     assertEquals("Search operations (" + SEARCH_SHORTCUT + ")", searchButton.get().getText());
     assertEquals("CryptoCarver", stage.getTitle());
 
     runFx(() -> I18nService.getInstance().setPreference(LanguagePreference.ES));
     assertEquals("Archivo", fileMenu.get().getText());
-    assertEquals("Buscar", sideSearch.get().getPromptText());
     assertEquals("Buscar operaciones (" + SEARCH_SHORTCUT + ")", searchButton.get().getText());
     assertEquals("CryptoCarver", stage.getTitle());
 
     runFx(() -> I18nService.getInstance().setPreference(LanguagePreference.EN));
     assertEquals("File", fileMenu.get().getText());
-    assertEquals("Search", sideSearch.get().getPromptText());
     assertEquals("Search operations (" + SEARCH_SHORTCUT + ")", searchButton.get().getText());
     assertEquals("CryptoCarver", stage.getTitle());
   }
@@ -215,15 +209,14 @@ class ModernMainShellLocalizationCharacterizationTest {
 
   @Test
   void focusedControlRegainsFocusAfterLocaleChange() throws Exception {
-    AtomicReference<TextField> sideSearch = new AtomicReference<>();
+    AtomicReference<Button> search = new AtomicReference<>();
     runFx(
         () -> {
-          SidePanel sidePanel = field(controller, "sidePanel");
-          sideSearch.set(field(sidePanel, "searchField"));
-          sideSearch.get().requestFocus();
+          search.set(field(controller, "toolbarSearchButton"));
+          search.get().requestFocus();
         });
     runFx(() -> I18nService.getInstance().setPreference(LanguagePreference.ES));
-    runFx(() -> assertSame(sideSearch.get(), stage.getScene().getFocusOwner()));
+    runFx(() -> assertSame(search.get(), stage.getScene().getFocusOwner()));
   }
 
   @Test
@@ -237,13 +230,13 @@ class ModernMainShellLocalizationCharacterizationTest {
           controller.navigateToModule("Symmetric Ciphers");
         });
     assertEquals(
-        "Data Encryption & Decryption",
-        findText(cipherHost.get().root(), "Data Encryption & Decryption"));
+        "Output result",
+        findText(cipherHost.get().root(), "Output result"));
 
     runFx(() -> I18nService.getInstance().setPreference(LanguagePreference.ES));
     assertEquals(
-        "Cifrado y descifrado de datos",
-        findText(cipherHost.get().root(), "Cifrado y descifrado de datos"));
+        "Resultado de salida",
+        findText(cipherHost.get().root(), "Resultado de salida"));
     AtomicReference<AuthenticationController> authenticationController = new AtomicReference<>();
     runFx(
         () -> {

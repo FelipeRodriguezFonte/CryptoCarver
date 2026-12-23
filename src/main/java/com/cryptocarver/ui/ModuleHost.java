@@ -7,6 +7,7 @@ import javafx.scene.Node;
 import java.util.Objects;
 import java.util.concurrent.Executor;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 /**
  * Small shell adapter for deferred modules.  The host owns no module state:
@@ -21,6 +22,7 @@ public final class ModuleHost extends VBox {
     private String resource;
     private Parent root;
     private Object controller;
+    private Consumer<Parent> onLoaded;
 
     public ModuleHost() {
         getStyleClass().add("module-host");
@@ -34,6 +36,9 @@ public final class ModuleHost extends VBox {
     /** Resource used by FXML shells that declare a deferred module host. */
     public void setResource(String resource) { this.resource = resource; }
     public String getResource() { return resource; }
+
+    /** What the window does to each module when it appears, such as giving it the size of text in use. */
+    void setOnLoaded(Consumer<Parent> action) { onLoaded = action; }
 
     /** Loads this host synchronously on the FX thread, once, and caches its root/controller. */
     public Parent loadNow() {
@@ -56,6 +61,10 @@ public final class ModuleHost extends VBox {
             root.setVisible(true);
             root.setManaged(true);
             getChildren().setAll(root);
+            ByteFields.install(root);
+            MainAction.keepReadable(root);
+            LocalizedChoices.installIn(root);
+            if (onLoaded != null) onLoaded.accept(root);
             return root;
         } catch (java.io.IOException error) {
             throw new IllegalStateException("Unable to load module '" + resource + "'", error);

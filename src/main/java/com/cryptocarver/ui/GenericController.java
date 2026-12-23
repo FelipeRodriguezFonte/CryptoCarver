@@ -49,6 +49,9 @@ public class GenericController {
     private StatusReporter statusReporter;
     private boolean preflightListenersInstalled;
     @FXML private Accordion genericContainer;
+    @FXML private TitledPane hashingPane;
+    @FXML private Label hashInputInfoLabel;
+    @FXML private Label manualInputInfoLabel;
     private ModuleI18n.Binding moduleI18n;
     private com.cryptocarver.model.help.HelpContextState contextualHelpState;
     private ContextualHelpButtonBinder contextualHelpButtons;
@@ -63,7 +66,8 @@ public class GenericController {
     }
     @FXML private TextArea hashInputArea;
     @FXML private TextArea hashOutputArea;
-    @FXML private ResultPanel genericResultPanel;
+    @FXML private ResultCard hashResultCard;
+    @FXML private javafx.scene.layout.HBox hashInputFormatSlot;
 
     @FXML private ComboBox<String> batchInputFormatCombo;
     @FXML private ComboBox<String> batchOperationCombo;
@@ -86,6 +90,7 @@ public class GenericController {
     @FXML private TextArea batchResultArea;
 
     @FXML private CheckBox ebcdicConversionCheck;
+    @FXML private ResultCard manualResultCard;
     @FXML private ComboBox<String> ebcdicDirectionCombo;
     @FXML private ComboBox<String> ebcdicCodePageCombo;
     @FXML private ComboBox<String> endianWordSizeCombo;
@@ -93,14 +98,14 @@ public class GenericController {
     @FXML private TextField bitShiftBitsField;
 
     @FXML private TextField checkDigitInput;
-    @FXML private TextField checkDigitOutput;
+    @FXML private TextArea checkDigitOutput;
 
     @FXML private TitledPane compressedHexPane;
     @FXML private CompressedHexController compressedHexPaneController;
     @FXML private TitledPane uuidPane;
 
     @FXML private KeyCertificateWorkbenchController keyCertificateWorkbenchController;
-    @FXML private javafx.scene.layout.VBox keyCertificateWorkbench;
+    @FXML private ResponsiveColumns keyCertificateWorkbench;
 
     public KeyCertificateWorkbenchController getKeyCertificateWorkbenchController() {
         return keyCertificateWorkbenchController;
@@ -520,7 +525,7 @@ public class GenericController {
     private HashingCoordinator hashing() {
         if (hashing == null) {
             hashing = new HashingCoordinator(new HashingCoordinator.View(hashTemplateCombo, hashAlgorithmCombo,
-                    hashOutputLengthLabel, hashOutputLengthField, hashInputArea, hashOutputArea), () -> statusReporter, () -> inputFormatCombo,
+                    hashOutputLengthLabel, hashOutputLengthField, hashInputInfoLabel, hashInputArea, hashOutputArea, hashResultCard), () -> statusReporter, () -> inputFormatCombo,
                     () -> outputFormatCombo, this::setSharedInputFormat, this::setSharedOutputFormat);
         }
         return hashing;
@@ -531,7 +536,7 @@ public class GenericController {
             manualConversion = new ManualConversionCoordinator(new ManualConversionCoordinator.View(manualTemplateCombo,
                     manualInputArea, manualOutputArea, manualInputFormatCombo, manualOutputFormatCombo,
                     ebcdicConversionCheck, ebcdicDirectionCombo, ebcdicCodePageCombo, endianWordSizeCombo,
-                    compressionFormatCombo, bitShiftBitsField), () -> statusReporter, () -> inputFormatCombo,
+                    compressionFormatCombo, bitShiftBitsField, manualInputInfoLabel, manualResultCard), () -> statusReporter, () -> inputFormatCombo,
                     () -> outputFormatCombo, this::setSharedInputFormat, this::setSharedOutputFormat);
         }
         return manualConversion;
@@ -645,13 +650,6 @@ public class GenericController {
     @FXML public void handleShiftRight() { recordContextualAction("op_gen_manual", "shift_right"); manualConversion().handleShiftRight(); }
 
     @FXML public void handleExtractTraceHex() { recordContextualAction("op_gen_manual", "extract_trace_hex"); manualConversion().handleExtractTraceHex(); }
-    @FXML public void handleLaunchProcessDesigner() {
-        if (statusReporter instanceof ModernMainController modern) {
-            modern.navigateTo("Process Designer");
-        } else {
-            ProcessDesignerWindow.open();
-        }
-    }
 
     @FXML public void initialize() {
         javafx.scene.Node[] excluded = genericContainer == null ? new javafx.scene.Node[0]
@@ -659,17 +657,6 @@ public class GenericController {
                         .filter(pane -> pane.getText() != null && pane.getText().contains("Process Designer"))
                         .toArray(javafx.scene.Node[]::new);
         moduleI18n = ModuleI18n.bind(genericContainer, ModuleTextCatalog.generic(), excluded);
-        if (genericResultPanel != null) {
-            genericResultPanel.connectTo(() -> statusReporter);
-            // The module has one result surface but several operations feeding it, so each
-            // binding also says where "use as input" should put the value. Modular arithmetic
-            // and file operations have no single field to chain into, so they pass none and
-            // the button stays hidden while their result is the one on screen.
-            bindResult(genericResultPanel, hashOutputArea, "Generic operation",
-                    hashInputArea == null ? null : hashInputArea::setText);
-            bindResult(genericResultPanel, modResultArea, "Modular arithmetic", null);
-            bindResult(genericResultPanel, fileResultArea, "File operation", null);
-        }
         batchRunner().configure();
         if (manualInputFormatCombo != null) {
             manualInputFormatCombo.getItems().setAll(com.cryptocarver.model.OperationFormatRegistry.getInstance()
@@ -696,22 +683,32 @@ public class GenericController {
         manualConversion().configure();
         modularArithmetic().configure();
         fileConversion().configure();
-
+        OperationPages.install(genericContainer, hashingPane);
     }
 
-    /**
-     * Routes one operation's result area into the shared result surface.
-     *
-     * <p>{@code chainTarget} is where "use as input" should put the value while this operation's
-     * result is the one shown; a null one hides the action rather than leaving it inert.
-     */
-    private static void bindResult(ResultPanel panel, TextArea area, String operation,
-                                   java.util.function.Consumer<String> chainTarget) {
-        if (panel == null || area == null) return;
-        area.textProperty().addListener((obs, oldValue, value) -> {
-            panel.showText(operation, value);
-            panel.setChainHandler(chainTarget);
-        });
+    PageSurface manualSurface() { return new PageSurface(null, manualResultCard, null); }
+
+    PageSurface hashSurface() { return new PageSurface(hashInputFormatSlot, hashResultCard, null); }
+
+    @FXML
+    private void handleCopyHashResult() { if (statusReporter != null) statusReporter.copyCurrentResult(); }
+
+    @FXML
+    private void handleShelfHashResult() { if (statusReporter != null) statusReporter.addCurrentResultToShelf(); }
+
+    @FXML
+    private void handleExpandHashResult() { if (statusReporter != null) statusReporter.expandCurrentResult(); }
+
+    @FXML
+    private void handleSaveHashResult() { if (statusReporter != null) statusReporter.saveCurrentResultAsSessionStep(); }
+
+    @FXML
+    private void handleUseHashResultAsInput() {
+        String shown = hashOutputArea.getText();
+        if (shown == null || shown.isEmpty()) return;
+        String format = outputFormatCombo == null ? null : outputFormatCombo.getValue();
+        hashInputArea.setText(shown);
+        if (format != null) setSharedInputFormat(format);
     }
 
     @FXML
@@ -763,10 +760,15 @@ public class GenericController {
         this.inputFormatCombo = inputFormatCombo;
         this.outputFormatCombo = outputFormatCombo;
 
-        inputFormatCombo.valueProperty().addListener((observable, oldValue, newValue) ->
-                synchronizeManualFormatsFromToolbar());
-        outputFormatCombo.valueProperty().addListener((observable, oldValue, newValue) ->
-                synchronizeManualFormatsFromToolbar());
+        inputFormatCombo.valueProperty().addListener((observable, oldValue, newValue) -> toolbarFormatsChanged());
+        outputFormatCombo.valueProperty().addListener((observable, oldValue, newValue) -> toolbarFormatsChanged());
+    }
+
+    private void toolbarFormatsChanged() {
+        synchronizeManualFormatsFromToolbar();
+        // The selectors serve every operation, so they only recalculate the hash while it is open.
+        if (genericContainer != null && genericContainer.getExpandedPane() == hashingPane && hashingPane != null
+                && "Hashing".equals(activeFormatContractOperation)) hashing().formatsChanged();
     }
 
     /** Selects which Generic sub-operation owns the shared format toolbar. */

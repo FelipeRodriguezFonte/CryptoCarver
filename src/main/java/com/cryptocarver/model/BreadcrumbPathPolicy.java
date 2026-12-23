@@ -9,7 +9,7 @@ public final class BreadcrumbPathPolicy {
 
     public static Path fromRoute(String operation, String module, String section) {
         String sectionKey = switch (module == null ? "" : module) {
-            case "KEYS_SYMMETRIC" -> "bread.symmetricKeys";
+            case "KEYS_SYMMETRIC" -> keysSection(section);
             case "KEYS_ASYMMETRIC" -> "bread.asymmetricKeys";
             case "CIPHER" -> "bread.ciphers";
             case "AUTHENTICATION" -> "bread.signaturesMac";
@@ -32,6 +32,14 @@ public final class BreadcrumbPathPolicy {
         boolean hasSection = section != null && !section.isBlank();
         return new Path(sectionKey, hasSection ? section : module,
                 hasSection ? section : operation, operation, true);
+    }
+
+    /** One screen holds every key page; the path names the group each one has in the menu. */
+    private static String keysSection(String section) {
+        if (section == null) return "bread.symmetricKeys";
+        if (section.startsWith("Compare Public")) return "bread.asymmetricKeys";
+        return section.startsWith("PKCS#11") || section.startsWith("ICSF") || section.startsWith("KeyStore")
+                || section.startsWith("Key Material") ? "bread.keyTools" : "bread.symmetricKeys";
     }
 
     public static Path fromOperation(String operation, String category, String title, String navigationPath) {

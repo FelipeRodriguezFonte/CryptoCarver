@@ -6,11 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Field;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import javafx.application.Platform;
-import javafx.scene.control.TextField;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
 import org.junit.jupiter.api.BeforeAll;
@@ -36,24 +36,29 @@ class SidePanelTest {
     }
 
     @Test
-    void searchShowsContextAndEnterSelectsTheFirstMatchingOperation() throws Exception {
-        AtomicReference<SidePanel> panelRef = new AtomicReference<>();
-        AtomicReference<String> selectedRef = new AtomicReference<>();
+    void thePanelIsOnlyTheTreeAndTheSectionHasNoSearchOfItsOwn() throws Exception {
         runOnFxThread(() -> {
             SidePanel panel = new SidePanel();
-            panel.setOnItemSelected(selectedRef::set);
-            panelRef.set(panel);
-
-            TextField search = getField(panel, "searchField");
-            search.setText("Kyber");
-            assertEquals("Search Results (2)", getTree(panel).getRoot().getValue().toString());
-            search.fireEvent(new javafx.event.ActionEvent());
-            assertEquals("PQC Key Generation", selectedRef.get());
-
-            search.clear();
+            panel.updateContent(NavigationRail.Section.GENERIC);
+            assertEquals(List.of(getTree(panel)), panel.getChildren());
             assertFalse(getTree(panel).getRoot().getChildren().isEmpty());
         });
-        assertNotNull(panelRef.get());
+    }
+
+    @Test
+    void theOpenOperationStaysMarkedWhenTheTreeIsBuiltAgain() throws Exception {
+        runOnFxThread(() -> {
+            SidePanel panel = new SidePanel();
+            panel.setOnItemSelected(name -> { });
+            panel.updateContent(NavigationRail.Section.CIPHER);
+            panel.selectOperation("Symmetric Ciphers");
+            Object marked = getTree(panel).getSelectionModel().getSelectedItem();
+            assertNotNull(marked);
+            panel.updateContent(NavigationRail.Section.CIPHER);
+            TreeItem<?> again = getTree(panel).getSelectionModel().getSelectedItem();
+            assertNotNull(again, "Running an operation adds it to the recent ones and builds the tree again");
+            assertEquals(marked.toString(), again.toString());
+        });
     }
 
     @Test

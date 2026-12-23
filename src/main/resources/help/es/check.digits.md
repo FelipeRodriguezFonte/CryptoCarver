@@ -9,4 +9,4 @@ Reglas que expone el selector:
 - **Verhoeff:** usa tablas de multiplicación, permutación por posición e inversa; la implementación detecta cualquier error de una cifra y la mayoría de transposiciones. La base `572` produce `5727`.
 - **Damm:** pliega las cifras de izquierda a derecha con una tabla de cuasigrupo no conmutativa; la implementación detecta cualquier error de una cifra y cualquier transposición adyacente. La base `572` produce `5724`.
 
-El dígito ayuda a detectar ciertos errores de transcripción. No acredita identidad, emisor ni autenticidad. Referencia del código: `CheckDigitCoordinator`, `CheckDigitCalculator` y `generic.fxml`; no se valida ninguna regla externa del sistema de numeración.
+El dígito ayuda a detectar ciertos errores de transcripción. No acredita identidad, emisor ni autenticidad. No se valida ninguna regla externa del sistema de numeración.

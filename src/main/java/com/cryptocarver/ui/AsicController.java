@@ -70,6 +70,7 @@ public final class AsicController {
         asicLevelCombo.valueProperty().addListener((o, old, value) -> handleProfileChanged());
         handleProfileChanged();
         handleSourceChanged();
+        OperationPages.install(asicAccordion);
     }
 
     @FXML private void handleChooseInput() { chooseInput(asicInputPathField, "Select ASiC payload"); }

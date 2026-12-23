@@ -148,10 +148,10 @@ profile: help_handleLoadKeyStoreProfile, help_handleSaveKeyStoreProfile -> profi
 # module-help:op_keys_rsa begin
 @op_keys_rsa keys.fxml
 generate: rsaGenerateBtn -> size, public_key, private_key
-copy_export: rsaCopyPublicBtn, rsaCopyPrivateBtn, rsaCopySummaryBtn, rsaExportPublicBtn, rsaExportPrivateBtn -> public_key, private_key
-send_to_shelf: rsaSendShelfBtn, rsaSendPrivateShelfBtn -> public_key, private_key
-use: rsaUseSignaturesBtn, rsaUseCertificatesBtn, rsaUseCipherBtn -> public_key, private_key
-clear: rsaClearBtn -> public_key, private_key
+copy_export: rsaCopyPublicBtn, rsaCopyPrivateBtn, rsaMoreMenu -> public_key, private_key
+send_to_shelf:  -> public_key, private_key
+use: rsaUseMenu -> public_key, private_key
+clear:  -> public_key, private_key
 .size: rsaKeySizeCombo
 .public_key: rsaPublicKeyArea
 .private_key: rsaPrivateKeyArea
@@ -159,10 +159,10 @@ clear: rsaClearBtn -> public_key, private_key
 # module-help:op_keys_ecdsa begin
 @op_keys_ecdsa keys.fxml
 generate: help_handleGenerateECDSA -> size, public_key, private_key
-copy_export: ecdsaCopyPublicBtn, ecdsaCopyPrivateBtn, ecdsaCopySummaryBtn, ecdsaExportPublicBtn, ecdsaExportPrivateBtn -> public_key, private_key
-send_to_shelf: ecdsaSendShelfBtn, ecdsaSendPrivateShelfBtn -> public_key, private_key
-use: ecdsaUseSignaturesBtn, ecdsaUseCertificatesBtn -> public_key, private_key
-clear: ecdsaClearBtn -> public_key, private_key
+copy_export: ecdsaCopyPublicBtn, ecdsaCopyPrivateBtn, ecdsaMoreMenu -> public_key, private_key
+send_to_shelf:  -> public_key, private_key
+use: ecdsaUseMenu -> public_key, private_key
+clear:  -> public_key, private_key
 .size: ecdsaCurveCombo
 .public_key: ecdsaPublicKeyArea
 .private_key: ecdsaPrivateKeyArea
@@ -170,10 +170,10 @@ clear: ecdsaClearBtn -> public_key, private_key
 # module-help:op_keys_dsa begin
 @op_keys_dsa keys.fxml
 generate: dsaGenerateBtn -> size, public_key, private_key
-copy_export: dsaCopyPublicBtn, dsaCopyPrivateBtn, dsaCopySummaryBtn, dsaExportPublicBtn, dsaExportPrivateBtn -> public_key, private_key
-send_to_shelf: dsaSendShelfBtn, dsaSendPrivateShelfBtn -> public_key, private_key
-use: dsaUseSignaturesBtn, dsaUseCertificatesBtn -> public_key, private_key
-clear: dsaClearBtn -> public_key, private_key
+copy_export: dsaCopyPublicBtn, dsaCopyPrivateBtn, dsaMoreMenu -> public_key, private_key
+send_to_shelf:  -> public_key, private_key
+use: dsaUseMenu -> public_key, private_key
+clear:  -> public_key, private_key
 .size: dsaKeySizeCombo
 .public_key: dsaPublicKeyArea
 .private_key: dsaPrivateKeyArea
@@ -181,10 +181,10 @@ clear: dsaClearBtn -> public_key, private_key
 # module-help:op_keys_eddsa begin
 @op_keys_eddsa keys.fxml
 generate: help_handleGenerateEdDSA -> public_key, private_key
-copy_export: eddsaCopyPublicBtn, eddsaCopyPrivateBtn, eddsaCopySummaryBtn, eddsaExportPublicBtn, eddsaExportPrivateBtn -> public_key, private_key
-send_to_shelf: eddsaSendShelfBtn, eddsaSendPrivateShelfBtn -> public_key, private_key
-use: eddsaUseSignaturesBtn, eddsaUseCertificatesBtn -> public_key, private_key
-clear: eddsaClearBtn -> public_key, private_key
+copy_export: eddsaCopyPublicBtn, eddsaCopyPrivateBtn, eddsaMoreMenu -> public_key, private_key
+send_to_shelf:  -> public_key, private_key
+use: eddsaUseMenu -> public_key, private_key
+clear:  -> public_key, private_key
 .public_key: eddsaPublicKeyArea
 .private_key: eddsaPrivateKeyArea
 # module-help:op_keys_eddsa end
@@ -642,7 +642,6 @@ clear_reset: help_handleClearASN1, help_resetModule -> input
 # module-help:op_asn1_enc begin
 @op_asn1_enc asn1.fxml
 encode: help_handleEncodeASN1 -> type, value_format, value, output
-copy: help_handleCopyASN1Output -> output
 .type: asn1EncodeTypeCombo
 .value_format: asn1EncodeInputFormatCombo
 .value: asn1EncodeInputArea

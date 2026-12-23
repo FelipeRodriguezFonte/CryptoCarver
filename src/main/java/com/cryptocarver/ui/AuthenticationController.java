@@ -41,7 +41,14 @@ public class AuthenticationController {
     // Shared UI components
     @FXML private TextArea authInputArea;
     @FXML private TextArea authOutputArea;
-    @FXML private ResultPanel authResultPanel;
+    @FXML private ResultCard authResultCard;
+    @FXML private javafx.scene.layout.HBox authInputFormatSlot;
+    @FXML private TitledPane signaturePane;
+    @FXML private TitledPane macPane;
+    @FXML private javafx.scene.layout.HBox signatureActions;
+    @FXML private javafx.scene.layout.HBox macActions;
+    @FXML private VBox signatureVerifyBox;
+    @FXML private VBox macVerifyBox;
     private ComboBox<String> inputFormatCombo;
     private ComboBox<String> outputFormatCombo;
 
@@ -98,62 +105,64 @@ public class AuthenticationController {
                 authMacNonceGroup, authMacAlgorithmInfoLabel, authMacWarningLabel,
                 macKeySourceCombo, macHsmKeyCombo);
 
-        IngestionUIHelper.bindField(signaturePrivateKeyArea, signatureKeyStatusLabel, com.cryptocarver.model.MaterialDetectionResult.MaterialType.PEM_PRIVATE_KEY);
-        IngestionUIHelper.bindField(signaturePublicKeyArea, signatureKeyStatusLabel, com.cryptocarver.model.MaterialDetectionResult.MaterialType.PEM_PUBLIC_KEY, com.cryptocarver.model.MaterialDetectionResult.MaterialType.PEM_CERTIFICATE);
-        IngestionUIHelper.bindField(authMacKeyField, authMacKeyInfoLabel, com.cryptocarver.model.MaterialDetectionResult.MaterialType.HEX, com.cryptocarver.model.MaterialDetectionResult.MaterialType.BASE64, com.cryptocarver.model.MaterialDetectionResult.MaterialType.TEXT_UNKNOWN);
+        IngestionUIHelper.bindField(signaturePrivateKeyArea, null, com.cryptocarver.model.MaterialDetectionResult.MaterialType.PEM_PRIVATE_KEY);
+        IngestionUIHelper.bindField(signaturePublicKeyArea, null, com.cryptocarver.model.MaterialDetectionResult.MaterialType.PEM_PUBLIC_KEY, com.cryptocarver.model.MaterialDetectionResult.MaterialType.PEM_CERTIFICATE);
+        IngestionUIHelper.bindField(authMacKeyField, null, com.cryptocarver.model.MaterialDetectionResult.MaterialType.HEX, com.cryptocarver.model.MaterialDetectionResult.MaterialType.BASE64, com.cryptocarver.model.MaterialDetectionResult.MaterialType.TEXT_UNKNOWN);
 
         initBadges();
         updateMacKeyBadgeState();
-        if (authOutputArea != null && authResultPanel != null) {
-            authOutputArea.textProperty().addListener((obs, oldValue, value) ->
-                    authResultPanel.showText("Authentication", value));
-            authResultPanel.connectTo(() -> mainController);
-            if (authInputArea != null) {
-                authResultPanel.setChainHandler(authInputArea::setText);
-            }
-        }
+        authResultCard.connectTo(() -> mainController, this::useResultAsInput);
+        OperationPages.install(authenticationRoot);
+        showWith(signaturePane, signatureVerifyBox);
+        showWith(macPane, macVerifyBox);
     }
+
+    PageSurface signatureSurface() { return new PageSurface(authInputFormatSlot, authResultCard, signatureActions); }
+
+    PageSurface macSurface() { return new PageSurface(authInputFormatSlot, authResultCard, macActions); }
+
+    /** The value to check comes after the message, which both pages share, but belongs to one of them. */
+    private static void showWith(TitledPane page, VBox part) {
+        part.visibleProperty().bind(page.visibleProperty());
+        part.managedProperty().bind(part.visibleProperty());
+        UiStateSnapshot.keepInScreen(part, (javafx.scene.Parent) page.getContent());
+    }
+
+    private void useResultAsInput() {
+        String shown = authOutputArea.getText();
+        if (shown == null || shown.isEmpty()) return;
+        String format = outputFormatCombo == null ? null : outputFormatCombo.getValue();
+        authInputArea.setText(shown);
+        if (format != null && mainController != null) mainController.setInputFormat(format);
+    }
+
+    TextArea getInputArea() { return authInputArea; }
 
     private void initBadges() {
         if (sigPrivKeyBadgeLabel != null && sigPrivKeyBadge == null) {
             sigPrivKeyBadge = new com.cryptocarver.ui.component.MaterialFieldBadge("Private Key");
             sigPrivKeyBadge.attach(signaturePrivateKeyArea, "PEM");
-            sigPrivKeyBadge.textProperty().addListener((obs, oldVal, newVal) -> sigPrivKeyBadgeLabel.setText(newVal));
-            sigPrivKeyBadge.getStyleClass().addListener((javafx.collections.ListChangeListener<String>) c -> {
-                sigPrivKeyBadgeLabel.getStyleClass().setAll(sigPrivKeyBadge.getStyleClass());
-            });
+            sigPrivKeyBadge.showIn(sigPrivKeyBadgeLabel);
         }
         if (sigPubKeyBadgeLabel != null && sigPubKeyBadge == null) {
             sigPubKeyBadge = new com.cryptocarver.ui.component.MaterialFieldBadge("Public Key");
             sigPubKeyBadge.attach(signaturePublicKeyArea, "PEM");
-            sigPubKeyBadge.textProperty().addListener((obs, oldVal, newVal) -> sigPubKeyBadgeLabel.setText(newVal));
-            sigPubKeyBadge.getStyleClass().addListener((javafx.collections.ListChangeListener<String>) c -> {
-                sigPubKeyBadgeLabel.getStyleClass().setAll(sigPubKeyBadge.getStyleClass());
-            });
+            sigPubKeyBadge.showIn(sigPubKeyBadgeLabel);
         }
         if (sigVerifyBadgeLabel != null && sigVerifyBadge == null) {
             sigVerifyBadge = new com.cryptocarver.ui.component.MaterialFieldBadge("Signature to verify");
             sigVerifyBadge.attach(signatureVerifyField, "Hex / Base64");
-            sigVerifyBadge.textProperty().addListener((obs, oldVal, newVal) -> sigVerifyBadgeLabel.setText(newVal));
-            sigVerifyBadge.getStyleClass().addListener((javafx.collections.ListChangeListener<String>) c -> {
-                sigVerifyBadgeLabel.getStyleClass().setAll(sigVerifyBadge.getStyleClass());
-            });
+            sigVerifyBadge.showIn(sigVerifyBadgeLabel);
         }
         if (macKeyBadgeLabel != null && macKeyBadge == null) {
             macKeyBadge = new com.cryptocarver.ui.component.MaterialFieldBadge("MAC Key");
             macKeyBadge.attach(authMacKeyField, "Hex");
-            macKeyBadge.textProperty().addListener((obs, oldVal, newVal) -> macKeyBadgeLabel.setText(newVal));
-            macKeyBadge.getStyleClass().addListener((javafx.collections.ListChangeListener<String>) c -> {
-                macKeyBadgeLabel.getStyleClass().setAll(macKeyBadge.getStyleClass());
-            });
+            macKeyBadge.showIn(macKeyBadgeLabel);
         }
         if (macVerifyBadgeLabel != null && macVerifyBadge == null) {
             macVerifyBadge = new com.cryptocarver.ui.component.MaterialFieldBadge("MAC to verify");
             macVerifyBadge.attach(authMacVerifyField, "Hex / Base64");
-            macVerifyBadge.textProperty().addListener((obs, oldVal, newVal) -> macVerifyBadgeLabel.setText(newVal));
-            macVerifyBadge.getStyleClass().addListener((javafx.collections.ListChangeListener<String>) c -> {
-                macVerifyBadgeLabel.getStyleClass().setAll(macVerifyBadge.getStyleClass());
-            });
+            macVerifyBadge.showIn(macVerifyBadgeLabel);
         }
     }
 

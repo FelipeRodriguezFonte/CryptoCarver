@@ -191,7 +191,7 @@ class ModernMainControllerUITest {
                     VBox dock = getField(controller, "cipherActionDock");
                     javafx.scene.control.ScrollPane scroll = getField(controller, "mainScrollPane");
                     VBox config = getField(cipher, "symmetricConfig");
-                    VBox io = getField(cipher, "cipherIoCard");
+                    ResultCard result = getField(cipher, "cipherResultCard");
                     javafx.scene.control.Accordion accordion = getField(cipher, "cipherAccordion");
                     root.layout();
                     assertTrue(dock.isVisible());
@@ -207,10 +207,10 @@ class ModernMainControllerUITest {
                     assertTrue(encrypt.localToScene(encrypt.getBoundsInLocal()).getMaxY() <= scene.getHeight());
                     javafx.scene.layout.GridPane workbench = getField(cipher, "cipherWorkbench");
                     workbench.resize(1000, workbench.getHeight());
-                    assertEquals(1, javafx.scene.layout.GridPane.getColumnIndex(io));
+                    assertEquals(1, javafx.scene.layout.GridPane.getColumnIndex(result));
                     workbench.resize(550, workbench.getHeight());
-                    assertEquals(0, javafx.scene.layout.GridPane.getColumnIndex(io));
-                    assertEquals(1, javafx.scene.layout.GridPane.getRowIndex(io));
+                    assertEquals(0, javafx.scene.layout.GridPane.getColumnIndex(result));
+                    assertEquals(1, javafx.scene.layout.GridPane.getRowIndex(result));
                 } catch (Exception exception) {
                     throw new RuntimeException(exception);
                 }
@@ -226,7 +226,7 @@ class ModernMainControllerUITest {
                         VBox config = getField(cipher, "symmetricConfig");
                         javafx.scene.control.Accordion accordion = getField(cipher, "cipherAccordion");
                         controller.navigateTo(route);
-                        assertFalse(dock.isVisible(), route);
+                        assertEquals("Asymmetric Ciphers".equals(route), dock.isVisible(), route);
                         assertFalse(config.isManaged(), route);
                         assertTrue(accordion.isVisible(), route);
                         assertNotNull(accordion.getExpandedPane(), route);
@@ -474,6 +474,8 @@ class ModernMainControllerUITest {
         Method updateLayout = ModernMainController.class.getDeclaredMethod("updateResponsiveLayout", double.class);
         updateLayout.setAccessible(true);
 
+        runAndWait(controller::handleToggleInspector);
+        assertTrue(inspector.isVisible(), "Asked for in a wide window");
         runAndWait(() -> {
             try {
                 updateLayout.invoke(controller, 900.0);
@@ -2383,7 +2385,8 @@ class ModernMainControllerUITest {
                 .anyMatch(node -> node.getStyleClass().contains("form-group-box"));
         assertTrue(hasFormGroup, "Symmetric Cipher should contain form-group-box containers");
 
-        // 4. Verify publish() updates resultSummaryBar
+        // 4. Verify publish() updates resultSummaryBar, on a page without a result card of its own
+        runAndWait(() -> controller.navigateTo("Key Lab"));
         runAndWait(() -> {
             com.cryptocarver.model.OperationResult dummyResult = com.cryptocarver.model.OperationResult.forOperation("Symmetric Ciphers")
                 .input("hello".getBytes())
@@ -2438,7 +2441,7 @@ class ModernMainControllerUITest {
 
         assertEquals(16, iv.getText().length(), "A 3DES IV must contain 8 bytes / 16 hex characters");
         assertTrue(ivBadge.isVisible());
-        assertTrue(ivBadge.getText().contains("Valid · 8 bytes"));
+        assertTrue(ivBadge.getText().contains("Hexadecimal · 8 bytes"));
         assertFalse(tagBadge.isVisible());
         assertFalse(tagBadge.isManaged());
         assertFalse(aadBadge.isVisible());
@@ -2586,6 +2589,8 @@ class ModernMainControllerUITest {
         ModernMainController controller = controllerRef.get();
         javafx.scene.layout.HBox resultBar = getField(controller, "resultSummaryBar");
 
+        // Pages with a result card of their own do not need the bar.
+        runAndWait(() -> controller.navigateTo("Key Lab"));
         runAndWait(() -> {
             com.cryptocarver.model.OperationResult dummyResult = com.cryptocarver.model.OperationResult.forOperation("Symmetric Encrypt")
                 .input("hello".getBytes())
@@ -3161,8 +3166,8 @@ class ModernMainControllerUITest {
                         assertEquals("RSA (2048 bits)", rsaAlgoLbl.getText());
                         assertEquals(16, rsaFpLbl.getText().length());
 
-                        javafx.scene.control.Button rsaUseCipherBtn = getField(keys, "rsaUseCipherBtn");
-                        assertFalse(rsaUseCipherBtn.isDisable(), "RSA must enable Use in RSA Cipher button");
+                        javafx.scene.control.MenuItem rsaUseCipherBtn = getField(keys, "rsaUseCipherBtn");
+                        assertFalse(rsaUseCipherBtn.isDisable(), "RSA must enable Use in RSA Cipher");
 
                         keys.handleUseRsaInCipher();
                         assertEquals("Asymmetric Ciphers", getField(controller, "currentActiveOperation"),
@@ -3181,8 +3186,10 @@ class ModernMainControllerUITest {
                         keys.handleGenerateECDSA();
 
                         assertTrue(ecdsaCard.isVisible());
-                        javafx.scene.control.Button ecdsaUseCipherBtn = getField(keys, "ecdsaUseCipherBtn");
-                        assertTrue(ecdsaUseCipherBtn.isDisable(), "ECDSA must disable Use in RSA Cipher button");
+                        javafx.scene.control.MenuButton ecdsaUse = (javafx.scene.control.MenuButton)
+                                ModuleHelpInstaller.nodesById(getField(controller, "keysContainer")).get("ecdsaUseMenu").get(0);
+                        assertTrue(ecdsaUse.getItems().stream().noneMatch(item -> String.valueOf(item.getId()).contains("Cipher")),
+                                "ECDSA cannot encrypt, so its menu does not offer it");
 
                         // DSA Generation
                         javafx.scene.control.ComboBox<String> dsaCombo = getField(keys, "dsaKeySizeCombo");
@@ -3804,14 +3811,14 @@ class ModernMainControllerUITest {
             scene.getStylesheets().add(cssResource.toExternalForm());
 
             javafx.scene.control.Button primary = new javafx.scene.control.Button("Primary");
-            primary.getStyleClass().addAll("action-button-primary", "primary-action");
+            primary.getStyleClass().add("primary-button");
             primary.setDisable(true);
 
             javafx.scene.control.Button secondary = new javafx.scene.control.Button("Secondary");
-            secondary.getStyleClass().addAll("secondary-button", "secondary-action");
+            secondary.getStyleClass().add("secondary-button");
 
             javafx.scene.control.Button danger = new javafx.scene.control.Button("Danger");
-            danger.getStyleClass().addAll("btn-danger", "danger-action");
+            danger.getStyleClass().add("danger-button");
 
             javafx.scene.control.Label subtle = new javafx.scene.control.Label("Subtle Label");
             subtle.getStyleClass().add("subtle-text");
@@ -3842,9 +3849,9 @@ class ModernMainControllerUITest {
             assertNotNull(secondary.getBackground(), "Secondary button computed background must not be null");
             assertNotNull(danger.getBackground(), "Danger button computed background must not be null");
 
-            assertTrue(primary.getStyleClass().contains("primary-action"));
-            assertTrue(secondary.getStyleClass().contains("secondary-action"));
-            assertTrue(danger.getStyleClass().contains("danger-action"));
+            assertTrue(primary.getStyleClass().contains("primary-button"));
+            assertTrue(secondary.getStyleClass().contains("secondary-button"));
+            assertTrue(danger.getStyleClass().contains("danger-button"));
             assertTrue(subtle.getStyleClass().contains("subtle-text"));
 
             stage.close();
@@ -3882,6 +3889,9 @@ class ModernMainControllerUITest {
                 // 1. Result Summary Transition (Neutral -> SUCCESS)
                 javafx.scene.control.Label resultBadge = getField(controller, "resultStatusBadge");
                 assertNotNull(resultBadge);
+
+                // On a page without a result card of its own, which would show it instead.
+                controller.navigateTo("Key Lab");
 
                 // Trigger real transition to SUCCESS via publish(OperationResult)
                 com.cryptocarver.model.OperationResult opResult = com.cryptocarver.model.OperationResult
@@ -4034,10 +4044,10 @@ class ModernMainControllerUITest {
             scene.getStylesheets().add(cssResource.toExternalForm());
 
             Button enabledReopen = new Button("Reopen Enabled");
-            enabledReopen.getStyleClass().add("history-card-action");
+            enabledReopen.getStyleClass().add("secondary-button");
 
             Button disabledReopen = new Button("Reopen Disabled");
-            disabledReopen.getStyleClass().add("history-card-action");
+            disabledReopen.getStyleClass().add("secondary-button");
             disabledReopen.setDisable(true);
 
             root.getChildren().addAll(enabledReopen, disabledReopen);
@@ -4052,8 +4062,8 @@ class ModernMainControllerUITest {
             root.layout();
 
             // 1. Style class verification
-            assertTrue(enabledReopen.getStyleClass().contains("history-card-action"));
-            assertTrue(disabledReopen.getStyleClass().contains("history-card-action"));
+            assertTrue(enabledReopen.getStyleClass().contains("secondary-button"));
+            assertTrue(disabledReopen.getStyleClass().contains("secondary-button"));
 
             // 2. Disabled status and pseudo-class
             assertFalse(enabledReopen.isDisabled());

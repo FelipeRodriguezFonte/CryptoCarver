@@ -180,6 +180,7 @@ class JoseJweContextualHelpUITest {
                         assertEquals("private_key", state.current().fieldId(), "Context controls should reactivate on returning to JWE");
                         helpMode.setSelected(false); shell.handleToggleContextualHelpMode();
                         shell.shutdown(); owner.close(); owner.setScene(null);
+                        UiTestLifecycleExtension.runPending();
                     }
                 }
             } catch (Exception error) { throw new AssertionError(error); }

@@ -2,152 +2,160 @@
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import com.cryptocarver.ui.ResultCard?>
+<?import com.cryptocarver.ui.ResponsiveColumns?>
 
 <TitledPane fx:id="icsfKeyWrapPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.cryptocarver.ui.IcsfKeyWrapController"
-            text="🖥 ICSF / CCA Key Export / Import" expanded="false" styleClass="icsf-pane">
-    <VBox fx:id="icsfKeyWrapRoot" spacing="10" styleClass="module-pane-content">
+            text="🖥 ICSF / CCA Key Export / Import" expanded="false" styleClass="page-columns,icsf-pane">
+    <ResponsiveColumns minHeight="-Infinity">
+        <VBox minWidth="0" fx:id="icsfKeyWrapRoot" spacing="10" styleClass="module-pane-content">
 
-        <Label text="Reproduces in the clear what the host does with the CCA native verbs: Key Export (CSNBKEX / CSNBDKX) and Key Import (CSNBKIM / CSNBDKM). These are the native verbs, not TR-31 / X9.143. Nothing here talks to a coprocessor: it exists so that what leaves the host can be compared byte for byte against what the receiving system expects."
-               wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
-        <Label fx:id="icsfKeyWrapSecurityLabel"
-               text="⚠ Key material is handled IN THE CLEAR here, because that is what reproducing the host's arithmetic requires. Use test keys. The reports this writes carry whole keys and whole tokens in hexadecimal."
-               wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+            <Label text="Reproduces in the clear what the host does with the CCA native verbs: Key Export (CSNBKEX / CSNBDKX) and Key Import (CSNBKIM / CSNBDKM). These are the native verbs, not TR-31 / X9.143. Nothing here talks to a coprocessor: it exists so that what leaves the host can be compared byte for byte against what the receiving system expects."
+                   wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+            <Label fx:id="icsfKeyWrapSecurityLabel"
+                   text="⚠ Key material is handled IN THE CLEAR here, because that is what reproducing the host's arithmetic requires. Use test keys. The reports this writes carry whole keys and whole tokens in hexadecimal."
+                   wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
 
-        <TabPane fx:id="icsfKeyWrapTabs" tabClosingPolicy="UNAVAILABLE" prefHeight="330">
+            <TabPane fx:id="icsfKeyWrapTabs" tabClosingPolicy="UNAVAILABLE">
 
-            <!-- ============================ EXPORT ============================ -->
-            <Tab fx:id="icsfKeyWrapExportTab" text="Export (CSNBKEX)">
-                <VBox styleClass="ux-inline-31b3bfce5a" spacing="8">
-                    <GridPane hgap="8" vgap="6">
-                        <columnConstraints>
-                            <ColumnConstraints minWidth="150" prefWidth="180"/>
-                            <ColumnConstraints minWidth="200" prefWidth="420"/>
-                        </columnConstraints>
-                        <Label text="Key to export (hex):" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                        <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfExportKeyField" GridPane.rowIndex="0" GridPane.columnIndex="1"
-                                   promptText="8, 16 or 24 bytes in the clear"/>
-                        <Label text="KEK / EXPORTER (hex):" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-                        <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfExportKekField" GridPane.rowIndex="1" GridPane.columnIndex="1"
-                                   promptText="the transport key, in the clear"/>
-                        <Label text="Key type:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-                        <ComboBox fx:id="icsfExportTypeCombo" GridPane.rowIndex="2" GridPane.columnIndex="1"
-                                  maxWidth="Infinity"/>
-                        <Label text="Control Vector (hex, optional):" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-                        <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfExportCvField" GridPane.rowIndex="3" GridPane.columnIndex="1"
-                                   promptText="blank uses the Table 676 default for the key type"/>
-                        <Label text="KEK variant:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
-                        <ComboBox fx:id="icsfExportVariantCombo" GridPane.rowIndex="4" GridPane.columnIndex="1"
-                                  maxWidth="Infinity"/>
-                        <Label text="Cipher mode:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
-                        <ComboBox fx:id="icsfExportModeCombo" GridPane.rowIndex="5" GridPane.columnIndex="1"
-                                  maxWidth="Infinity"/>
-                        <Label text="Random number (hex, optional):" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
-                        <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfExportRnField" GridPane.rowIndex="6" GridPane.columnIndex="1"
-                                   promptText="8 bytes for the CSNBKYT verification pattern; blank means zeroes"/>
-                    </GridPane>
-                    <CheckBox fx:id="icsfExportHostVersionCheck"
-                              text="Byte 4 as real hosts write it (X'00' even for double and triple keys)"/>
-                    <CheckBox fx:id="icsfExportNocvCheck" text="Mark the token NOCV"/>
-                    <HBox spacing="8">
-                        <Button id="help_handleExport" text="Export" onAction="#handleExport" styleClass="action-button"/>
-                        <Button id="help_handleClearExport" text="Clear" onAction="#handleClearExport" styleClass="secondary-button"/>
-                    </HBox>
-                </VBox>
-            </Tab>
+                <!-- ============================ EXPORT ============================ -->
+                <Tab fx:id="icsfKeyWrapExportTab" text="Export (CSNBKEX)">
+                    <VBox styleClass="module-pane-content" spacing="8">
+                        <GridPane hgap="8" vgap="6">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="150" prefWidth="180"/>
+                                <ColumnConstraints minWidth="200" prefWidth="420"/>
+                            </columnConstraints>
+                            <Label text="Key to export (hex):" GridPane.rowIndex="0" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
+                            <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfExportKeyField" GridPane.rowIndex="0" GridPane.columnIndex="1"
+                                       promptText="8, 16 or 24 bytes in the clear"/>
+                            <Label text="KEK / EXPORTER (hex):" GridPane.rowIndex="1" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
+                            <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfExportKekField" GridPane.rowIndex="1" GridPane.columnIndex="1"
+                                       promptText="the transport key, in the clear"/>
+                            <Label text="Key type:" GridPane.rowIndex="2" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
+                            <ComboBox fx:id="icsfExportTypeCombo" GridPane.rowIndex="2" GridPane.columnIndex="1"
+                                      maxWidth="Infinity"/>
+                            <Label text="Control Vector (hex, optional):" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                            <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfExportCvField" GridPane.rowIndex="3" GridPane.columnIndex="1"
+                                       promptText="blank uses the Table 676 default for the key type"/>
+                            <Label text="KEK variant:" GridPane.rowIndex="4" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
+                            <ComboBox fx:id="icsfExportVariantCombo" GridPane.rowIndex="4" GridPane.columnIndex="1"
+                                      maxWidth="Infinity"/>
+                            <Label text="Cipher mode:" GridPane.rowIndex="5" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
+                            <ComboBox fx:id="icsfExportModeCombo" GridPane.rowIndex="5" GridPane.columnIndex="1"
+                                      maxWidth="Infinity"/>
+                            <Label text="Random number (hex, optional):" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                            <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfExportRnField" GridPane.rowIndex="6" GridPane.columnIndex="1"
+                                       promptText="8 bytes for the CSNBKYT verification pattern; blank means zeroes"/>
+                        </GridPane>
+                        <CheckBox fx:id="icsfExportHostVersionCheck"
+                                  text="Byte 4 as real hosts write it (X'00' even for double and triple keys)" wrapText="true" minHeight="-Infinity"/>
+                        <CheckBox fx:id="icsfExportNocvCheck" text="Mark the token NOCV" wrapText="true" minHeight="-Infinity"/>
+                        <HBox spacing="8">
+                            <Button id="help_handleExport" text="Export" onAction="#handleExport" styleClass="primary-button" minWidth="-Infinity"/>
+                            <Button id="help_handleClearExport" text="Clear" onAction="#handleClearExport" styleClass="secondary-button" minWidth="-Infinity"/>
+                        </HBox>
+                    </VBox>
+                </Tab>
 
-            <!-- ============================ IMPORT ============================ -->
-            <Tab fx:id="icsfKeyWrapImportTab" text="Import (CSNBKIM)">
-                <VBox styleClass="ux-inline-31b3bfce5a" spacing="8">
-                    <GridPane hgap="8" vgap="6">
-                        <columnConstraints>
-                            <ColumnConstraints minWidth="150" prefWidth="180"/>
-                            <ColumnConstraints minWidth="200" prefWidth="420"/>
-                        </columnConstraints>
-                        <Label text="Token or cryptogram (hex):" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                        <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfImportInputField" GridPane.rowIndex="0" GridPane.columnIndex="1"
-                                   promptText="a 64-byte token, or a bare 8/16/24-byte cryptogram"/>
-                        <Label text="KEK / IMPORTER (hex):" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-                        <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfImportKekField" GridPane.rowIndex="1" GridPane.columnIndex="1"
-                                   promptText="the transport key, in the clear"/>
-                        <Label text="Key type:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-                        <ComboBox fx:id="icsfImportTypeCombo" GridPane.rowIndex="2" GridPane.columnIndex="1"
-                                  maxWidth="Infinity"/>
-                        <Label text="Control Vector (hex, optional):" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-                        <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfImportCvField" GridPane.rowIndex="3" GridPane.columnIndex="1"
-                                   promptText="blank reads it from the token"/>
-                        <Label text="KEK variant:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
-                        <ComboBox fx:id="icsfImportVariantCombo" GridPane.rowIndex="4" GridPane.columnIndex="1"
-                                  maxWidth="Infinity"/>
-                        <Label text="Cipher mode:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
-                        <ComboBox fx:id="icsfImportModeCombo" GridPane.rowIndex="5" GridPane.columnIndex="1"
-                                  maxWidth="Infinity"/>
-                    </GridPane>
-                    <HBox spacing="8">
-                        <Button id="help_handleImport" text="Import" onAction="#handleImport" styleClass="action-button"/>
-                        <Button id="help_handleClearImport" text="Clear" onAction="#handleClearImport" styleClass="secondary-button"/>
-                    </HBox>
-                </VBox>
-            </Tab>
+                <!-- ============================ IMPORT ============================ -->
+                <Tab fx:id="icsfKeyWrapImportTab" text="Import (CSNBKIM)">
+                    <VBox styleClass="module-pane-content" spacing="8">
+                        <GridPane hgap="8" vgap="6">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="150" prefWidth="180"/>
+                                <ColumnConstraints minWidth="200" prefWidth="420"/>
+                            </columnConstraints>
+                            <Label text="Token or cryptogram (hex):" GridPane.rowIndex="0" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
+                            <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfImportInputField" GridPane.rowIndex="0" GridPane.columnIndex="1"
+                                       promptText="a 64-byte token, or a bare 8/16/24-byte cryptogram"/>
+                            <Label text="KEK / IMPORTER (hex):" GridPane.rowIndex="1" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
+                            <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfImportKekField" GridPane.rowIndex="1" GridPane.columnIndex="1"
+                                       promptText="the transport key, in the clear"/>
+                            <Label text="Key type:" GridPane.rowIndex="2" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
+                            <ComboBox fx:id="icsfImportTypeCombo" GridPane.rowIndex="2" GridPane.columnIndex="1"
+                                      maxWidth="Infinity"/>
+                            <Label text="Control Vector (hex, optional):" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                            <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfImportCvField" GridPane.rowIndex="3" GridPane.columnIndex="1"
+                                       promptText="blank reads it from the token"/>
+                            <Label text="KEK variant:" GridPane.rowIndex="4" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
+                            <ComboBox fx:id="icsfImportVariantCombo" GridPane.rowIndex="4" GridPane.columnIndex="1"
+                                      maxWidth="Infinity"/>
+                            <Label text="Cipher mode:" GridPane.rowIndex="5" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
+                            <ComboBox fx:id="icsfImportModeCombo" GridPane.rowIndex="5" GridPane.columnIndex="1"
+                                      maxWidth="Infinity"/>
+                        </GridPane>
+                        <HBox spacing="8">
+                            <Button id="help_handleImport" text="Import" onAction="#handleImport" styleClass="primary-button" minWidth="-Infinity"/>
+                            <Button id="help_handleClearImport" text="Clear" onAction="#handleClearImport" styleClass="secondary-button" minWidth="-Infinity"/>
+                        </HBox>
+                    </VBox>
+                </Tab>
 
-            <!-- =========================== INSPECT ============================ -->
-            <Tab fx:id="icsfKeyWrapInspectTab" text="Inspect (no KEK)">
-                <VBox styleClass="ux-inline-31b3bfce5a" spacing="8">
-                    <Label text="Reads everything a token says about itself when the KEK is not to hand: scope, wrapping method, key length, Control Vector and TVV. No key comes out of an enciphered token."
-                           wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
-                    <Label text="Token (hex):"/>
-                    <TextArea styleClass="ux-inline-00bdf36a65" fx:id="icsfInspectInputArea" prefHeight="80" wrapText="true"
-                              promptText="paste the 64-byte token"/>
-                    <HBox spacing="8">
-                        <Button id="help_handleInspect" text="Inspect" onAction="#handleInspect" styleClass="action-button"/>
-                        <Button id="help_handleClearInspect" text="Clear" onAction="#handleClearInspect" styleClass="secondary-button"/>
-                    </HBox>
-                </VBox>
-            </Tab>
+                <!-- =========================== INSPECT ============================ -->
+                <Tab fx:id="icsfKeyWrapInspectTab" text="Inspect (no KEK)">
+                    <VBox styleClass="module-pane-content" spacing="8">
+                        <Label text="Reads everything a token says about itself when the KEK is not to hand: scope, wrapping method, key length, Control Vector and TVV. No key comes out of an enciphered token."
+                               wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+                        <Label text="Token (hex):" wrapText="true" minHeight="-Infinity"/>
+                        <TextArea styleClass="ux-inline-00bdf36a65" fx:id="icsfInspectInputArea" prefHeight="80" wrapText="true"
+                                  promptText="paste the 64-byte token"/>
+                        <HBox spacing="8">
+                            <Button id="help_handleInspect" text="Inspect" onAction="#handleInspect" styleClass="primary-button" minWidth="-Infinity"/>
+                            <Button id="help_handleClearInspect" text="Clear" onAction="#handleClearInspect" styleClass="secondary-button" minWidth="-Infinity"/>
+                        </HBox>
+                    </VBox>
+                </Tab>
 
-            <!-- =========================== RESOLVE ============================ -->
-            <Tab fx:id="icsfKeyWrapResolveTab" text="Resolve scheme">
-                <VBox styleClass="ux-inline-31b3bfce5a" spacing="8">
-                    <Label text="Tries every reasonable combination of KEK variant, cipher mode and Control Vector, and says which one reproduces the key. This is the diagnostic to run when the key does not match on the other side."
-                           wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
-                    <GridPane hgap="8" vgap="6">
-                        <columnConstraints>
-                            <ColumnConstraints minWidth="150" prefWidth="180"/>
-                            <ColumnConstraints minWidth="200" prefWidth="420"/>
-                        </columnConstraints>
-                        <Label text="Token or cryptogram (hex):" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                        <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfResolveInputField" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-                        <Label text="KEK (hex):" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-                        <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfResolveKekField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-                        <Label text="Expected key (hex, optional):" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-                        <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfResolveExpectedKeyField" GridPane.rowIndex="2" GridPane.columnIndex="1"
-                                   promptText="with this the answer is conclusive"/>
-                        <Label text="Expected KCV (hex, optional):" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-                        <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfResolveExpectedKcvField" GridPane.rowIndex="3" GridPane.columnIndex="1"
-                                   promptText="3 or 4 bytes, if the key itself is not available"/>
-                        <Label text="Key type (optional):" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
-                        <ComboBox fx:id="icsfResolveTypeCombo" GridPane.rowIndex="4" GridPane.columnIndex="1"
-                                  maxWidth="Infinity"/>
-                    </GridPane>
-                    <HBox spacing="8">
-                        <Button id="help_handleResolve" text="Resolve" onAction="#handleResolve" styleClass="action-button"/>
-                        <Button id="help_handleClearResolve" text="Clear" onAction="#handleClearResolve" styleClass="secondary-button"/>
-                    </HBox>
-                </VBox>
-            </Tab>
-        </TabPane>
+                <!-- =========================== RESOLVE ============================ -->
+                <Tab fx:id="icsfKeyWrapResolveTab" text="Resolve scheme">
+                    <VBox styleClass="module-pane-content" spacing="8">
+                        <Label text="Tries every reasonable combination of KEK variant, cipher mode and Control Vector, and says which one reproduces the key. This is the diagnostic to run when the key does not match on the other side."
+                               wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+                        <GridPane hgap="8" vgap="6">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="150" prefWidth="180"/>
+                                <ColumnConstraints minWidth="200" prefWidth="420"/>
+                            </columnConstraints>
+                            <Label text="Token or cryptogram (hex):" GridPane.rowIndex="0" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
+                            <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfResolveInputField" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                            <Label text="KEK (hex):" GridPane.rowIndex="1" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
+                            <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfResolveKekField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                            <Label text="Expected key (hex, optional):" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                            <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfResolveExpectedKeyField" GridPane.rowIndex="2" GridPane.columnIndex="1"
+                                       promptText="with this the answer is conclusive"/>
+                            <Label text="Expected KCV (hex, optional):" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                            <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfResolveExpectedKcvField" GridPane.rowIndex="3" GridPane.columnIndex="1"
+                                       promptText="3 or 4 bytes, if the key itself is not available"/>
+                            <Label text="Key type (optional):" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                            <ComboBox fx:id="icsfResolveTypeCombo" GridPane.rowIndex="4" GridPane.columnIndex="1"
+                                      maxWidth="Infinity"/>
+                        </GridPane>
+                        <HBox spacing="8">
+                            <Button id="help_handleResolve" text="Resolve" onAction="#handleResolve" styleClass="primary-button" minWidth="-Infinity"/>
+                            <Button id="help_handleClearResolve" text="Clear" onAction="#handleClearResolve" styleClass="secondary-button" minWidth="-Infinity"/>
+                        </HBox>
+                    </VBox>
+                </Tab>
+            </TabPane>
 
-        <Label fx:id="icsfKeyWrapFeedbackLabel" text="Ready" wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+            <Label fx:id="icsfKeyWrapFeedbackLabel" text="Ready" wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
 
-        <Label text="Result:"/>
-        <TextArea styleClass="ux-inline-ea21460dc9" fx:id="icsfKeyWrapReportArea" prefHeight="260" editable="false" wrapText="false"
-                  promptText="The report will appear here."/>
 
-        <HBox spacing="8">
-            <Button id="help_handleSaveReport" text="Save Report…" onAction="#handleSaveReport" styleClass="secondary-button"/>
-            <Button id="help_handleCopyToken" text="Copy Token" onAction="#handleCopyToken" styleClass="secondary-button"/>
-            <Button id="help_handleCopyKey" text="Copy Key" onAction="#handleCopyKey" styleClass="secondary-button"/>
-            <Button id="help_handleReset" text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button"/>
-        </HBox>
-    </VBox>
+            <HBox spacing="8">
+                <Button id="help_handleReset" text="Reset Defaults" onAction="#handleReset" styleClass="secondary-button" minWidth="-Infinity"/>
+            </HBox>
+        </VBox>
+        <ResultCard published="false">
+            <output>
+                <TextArea fx:id="icsfKeyWrapReportArea" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+            </output>
+            <extraActions>
+                <Button id="help_handleCopyToken" text="Copy Token" onAction="#handleCopyToken" styleClass="quiet-button"/>
+                <Button id="help_handleCopyKey" text="Copy Key" onAction="#handleCopyKey" styleClass="quiet-button"/>
+                <Button id="help_handleSaveReport" text="Save Report…" onAction="#handleSaveReport" styleClass="quiet-button"/>
+            </extraActions>
+        </ResultCard>
+    </ResponsiveColumns>
 </TitledPane>

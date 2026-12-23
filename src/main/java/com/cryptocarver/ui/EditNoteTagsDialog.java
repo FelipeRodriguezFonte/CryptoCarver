@@ -37,7 +37,7 @@ public class EditNoteTagsDialog {
         tagsField.setText(String.join(", ", entry.getTags()));
 
         Label tagsHintLabel = new Label("Max 12 tags. Separate tags with commas.");
-        tagsHintLabel.setStyle("-fx-font-size: 11px; -fx-text-fill: #7f8c8d;");
+        tagsHintLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #7f8c8d;");
 
         TextArea noteArea = new TextArea();
         noteArea.setPromptText(UiText.localize("Optional notes or laboratory context (max 1000 characters)..."));
@@ -46,15 +46,15 @@ public class EditNoteTagsDialog {
         noteArea.setText(entry.getNote());
 
         Label charCountLabel = new Label();
-        charCountLabel.setStyle("-fx-font-size: 11px; -fx-text-fill: #7f8c8d;");
+        charCountLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #7f8c8d;");
 
         Runnable updateCharCount = () -> {
             int len = noteArea.getText() == null ? 0 : noteArea.getText().length();
             charCountLabel.setText(UiText.localize(len + " / 1000 chars"));
             if (len > 1000) {
-                charCountLabel.setStyle("-fx-font-size: 11px; -fx-text-fill: #e74c3c;");
+                charCountLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #e74c3c;");
             } else {
-                charCountLabel.setStyle("-fx-font-size: 11px; -fx-text-fill: #7f8c8d;");
+                charCountLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #7f8c8d;");
             }
         };
         updateCharCount.run();

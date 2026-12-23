@@ -18,6 +18,8 @@ public final class PaletteCommandCatalog {
         void openBatchDecryptRecord();
         void toggleInspector();
         void toggleSidePanel();
+        default void runMainAction() { }
+        default void togglePresentationMode() { }
         boolean hasCurrentResult();
         void openExpandedResultViewer();
         void increaseFontSize();
@@ -68,25 +70,33 @@ public final class PaletteCommandCatalog {
                 i18n.text("command.batch.decryptRecord.description"),
                 List.of("Decrypt Record", "Batch Runner", "record batch", "decrypt many"), null,
                 () -> true, actions::openBatchDecryptRecord));
+        commands.add(command("action_run", i18n.text("menu.run"),
+                i18n.text("command.category.actions"), i18n.text("command.run.description"),
+                List.of("run", "execute", "calculate", "main action"), shortcut("Run Operation"), () -> true,
+                actions::runMainAction));
+        commands.add(command("view_presentation", i18n.text("menu.presentation"),
+                i18n.text("command.category.toolsView"), i18n.text("command.presentation.description"),
+                List.of("presentation", "present", "record", "video", "projector", "zoom"), shortcut("Presentation Mode"),
+                () -> true, actions::togglePresentationMode));
         commands.add(command("view_inspector", i18n.text("command.inspector.title"),
                 i18n.text("command.category.toolsView"), i18n.text("command.inspector.description"),
-                List.of("inspector", "details", "toggle", "panel"), "Ctrl+I", () -> true,
+                List.of("inspector", "details", "toggle", "panel"), shortcut("Toggle Inspector"), () -> true,
                 actions::toggleInspector));
         commands.add(command("view_side_panel", i18n.text("command.sidePanel.title"),
                 i18n.text("command.category.toolsView"), i18n.text("command.sidePanel.description"),
-                List.of("sidebar", "rail", "toggle", "panel"), "Ctrl+B", () -> true,
+                List.of("sidebar", "rail", "toggle", "panel"), shortcut("Toggle Side Panel"), () -> true,
                 actions::toggleSidePanel));
         commands.add(command("view_expand_result", i18n.text("command.expandResult.title"),
                 i18n.text("command.category.toolsView"), i18n.text("command.expandResult.description"),
-                List.of("expand", "result", "viewer", "fullscreen"), "Ctrl+Shift+E",
+                List.of("expand", "result", "viewer", "fullscreen"), shortcut("Expand Result"),
                 actions::hasCurrentResult, actions::openExpandedResultViewer));
         commands.add(command("view_zoom_in", i18n.text("command.zoomIn.title"),
                 i18n.text("command.category.toolsView"), i18n.text("command.zoomIn.description"),
-                List.of("zoom", "font", "larger", "increase"), "Ctrl++", () -> true,
+                List.of("zoom", "font", "larger", "increase"), shortcut("Zoom In (Font)"), () -> true,
                 actions::increaseFontSize));
         commands.add(command("view_zoom_out", i18n.text("command.zoomOut.title"),
                 i18n.text("command.category.toolsView"), i18n.text("command.zoomOut.description"),
-                List.of("zoom", "font", "smaller", "decrease"), "Ctrl+-", () -> true,
+                List.of("zoom", "font", "smaller", "decrease"), shortcut("Zoom Out (Font)"), () -> true,
                 actions::decreaseFontSize));
         commands.add(command("action_copy_output", i18n.text("command.copyOutput.title"),
                 i18n.text("command.category.actions"), i18n.text("command.copyOutput.description"),

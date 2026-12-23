@@ -635,7 +635,6 @@ Controller declarado: `com.cryptocarver.ui.EMVController`.
 Controller declarado: `com.cryptocarver.ui.GenericController`.
 
 **🧩 Process Designer**
-- `—` — **Button**, acción; etiqueta/prompt: “Open Process Designer”; `onAction`: `#handleLaunchProcessDesigner`.
 **🔐 Hashing**
 - `hashTemplateCombo` — **ComboBox**, entrada; etiqueta/prompt: “Select a template...”; `onAction`: `—`.
 - `—` — **Button**, acción; etiqueta/prompt: “Apply”; `onAction`: `#handleApplyHashTemplate`.

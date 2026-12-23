@@ -90,7 +90,7 @@ class WssSecurityControllerTest {
             assertTrue(warning.getText().contains("SHA-1 digest formula"));
             usernameTypeCombo.setValue("PasswordText");
             assertTrue(warning.getText().contains("exposes the password"));
-            assertTrue(warning.getStyle().contains("#b71c1c"));
+            assertTrue(warning.getStyle().contains("-cc-danger"));
 
             Field usernameMaxAge = WssSecurityController.class.getDeclaredField("wssUsernameMaxAgeSpinner");
             usernameMaxAge.setAccessible(true);
@@ -108,7 +108,7 @@ class WssSecurityControllerTest {
             assertTrue(encryptionWarningLabel.getText().contains("authenticated encryption"));
             encryptionCombo.setValue("AES-256-CBC");
             assertTrue(encryptionWarningLabel.getText().contains("does not authenticate"));
-            assertTrue(encryptionWarningLabel.getStyle().contains("#b71c1c"));
+            assertTrue(encryptionWarningLabel.getStyle().contains("-cc-danger"));
 
             Field keyTransport = WssSecurityController.class.getDeclaredField("wssEncryptKeyTransportCombo");
             keyTransport.setAccessible(true);

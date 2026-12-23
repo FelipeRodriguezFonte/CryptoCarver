@@ -38,7 +38,7 @@ public class IngestionUIHelper {
         if (!clipboard.hasString()) {
             if (statusLabel != null) {
                 statusLabel.setText(UiText.localize("Clipboard is empty"));
-                statusLabel.setStyle("-fx-text-fill: #d32f2f; -fx-font-weight: bold;");
+                statusLabel.setStyle("-fx-text-fill: -cc-danger; -fx-font-weight: bold;");
             }
             return false;
         }
@@ -59,7 +59,7 @@ public class IngestionUIHelper {
         } catch (Exception e) {
             if (statusLabel != null) {
                 statusLabel.setText(UiText.localize("Error reading file: " + e.getMessage()));
-                statusLabel.setStyle("-fx-text-fill: #d32f2f; -fx-font-weight: bold;");
+                statusLabel.setStyle("-fx-text-fill: -cc-danger; -fx-font-weight: bold;");
             }
             return false;
         }
@@ -99,7 +99,7 @@ public class IngestionUIHelper {
         if (candidate == null || candidate.trim().isEmpty()) {
             if (statusLabel != null) {
                 statusLabel.setText(UiText.localize("Material content is empty"));
-                statusLabel.setStyle("-fx-text-fill: #d32f2f; -fx-font-weight: bold;");
+                statusLabel.setStyle("-fx-text-fill: -cc-danger; -fx-font-weight: bold;");
             }
             return false;
         }
@@ -109,7 +109,7 @@ public class IngestionUIHelper {
             if (statusLabel != null) {
                 statusLabel.setText(UiText.localize(errorPrefix + ": Expected " + formatExpected(expectedTypes)
                         + " (" + detection.getStatusLabelText() + ")"));
-                statusLabel.setStyle("-fx-text-fill: #d32f2f; -fx-font-weight: bold;");
+                statusLabel.setStyle("-fx-text-fill: -cc-danger; -fx-font-weight: bold;");
             }
             // DO NOT modify field content when incompatible
             return false;
@@ -122,7 +122,7 @@ public class IngestionUIHelper {
 
         if (statusLabel != null) {
             statusLabel.setText(UiText.localize(detection.getStatusLabelText()));
-            statusLabel.setStyle("-fx-text-fill: #2e7d32; -fx-font-weight: bold;");
+            statusLabel.setStyle("-fx-text-fill: -cc-success; -fx-font-weight: bold;");
         }
 
         if (onSuccess != null) {
@@ -138,19 +138,19 @@ public class IngestionUIHelper {
         MaterialDetectionResult detection = CryptoMaterialDetector.detect(text);
         if (detection.getType() == MaterialType.EMPTY) {
             statusLabel.setText(UiText.localize("Field is empty"));
-            statusLabel.setStyle("-fx-text-fill: #757575;");
+            statusLabel.setStyle("-fx-text-fill: -cc-text-secondary;");
             return;
         }
 
         if (expectedTypes != null && expectedTypes.length > 0 && !detection.isCompatibleWith(expectedTypes)) {
             statusLabel.setText(UiText.localize("Warning: " + detection.getStatusLabelText()
                     + " (Expected: " + formatExpected(expectedTypes) + ")"));
-            statusLabel.setStyle("-fx-text-fill: #e65100;");
+            statusLabel.setStyle("-fx-text-fill: -cc-warning;");
             return;
         }
 
         statusLabel.setText(UiText.localize(detection.getStatusLabelText()));
-        statusLabel.setStyle("-fx-text-fill: #2e7d32;");
+        statusLabel.setStyle("-fx-text-fill: -cc-success;");
     }
 
     private static String formatExpected(MaterialType... expectedTypes) {

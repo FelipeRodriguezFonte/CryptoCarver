@@ -334,7 +334,9 @@ class ModernMainControllerFxmlStaticTest {
         assertNotNull(resultSummaryBar, "resultSummaryBar element missing in main-view-modern.fxml");
 
         List<Element> buttons = findElementsByTagName(resultSummaryBar, "Button");
-        assertEquals(4, buttons.size(), "resultSummaryBar must contain exactly the 4 result actions (help follows focus, no ? buttons)");
+        assertEquals(5, buttons.size(), "resultSummaryBar must contain exactly the 5 result actions (help follows focus, no ? buttons)");
+        assertTrue(buttons.stream().anyMatch(button -> "resultExplainButton".equals(button.getAttribute("fx:id"))));
+        assertEquals(1, findElementsByTagName(resultSummaryBar, "MenuButton").size(), "Missing the menu that takes the result elsewhere");
 
         List<String> actionHandlers = extractAttributes(resultSummaryBar, "onAction");
         assertTrue(actionHandlers.contains("#handleSaveCurrentResultAsSessionStep"),

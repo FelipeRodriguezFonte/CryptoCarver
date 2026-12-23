@@ -3,8 +3,10 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import com.cryptocarver.ui.ResultCard?>
+<?import com.cryptocarver.ui.ResponsiveColumns?>
 
-<TitledPane fx:id="asn1Pane" text="🔍 ASN.1 Decoder" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cryptocarver.ui.ASN1Controller">
+<TitledPane fx:id="asn1Pane" text="🔍 ASN.1 Decoder" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cryptocarver.ui.ASN1Controller" styleClass="page-columns">
     <content>
         <VBox spacing="10.0">
             <padding>
@@ -15,109 +17,108 @@
                     <tabs>
                         <Tab text="Decode">
                             <content>
-                                <VBox styleClass="ux-inline-31b3bfce5a" spacing="10.0">
-                                    <children>
-                                        <GridPane hgap="10.0" vgap="10.0">
-                                            <columnConstraints>
-                                                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" percentWidth="40.0" />
-                                                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" percentWidth="60.0" />
-                                            </columnConstraints>
-                                            <rowConstraints>
-                                                <RowConstraints minHeight="10.0" vgrow="SOMETIMES" />
-                                            </rowConstraints>
-                                            <children>
-                                                <VBox spacing="5.0">
-                                                    <children>
-                                                        <Label styleClass="section-label" text="Input Format" />
-                                                        <ComboBox fx:id="asn1InputFormatCombo" maxWidth="1.7976931348623157E308" />
-                                                    </children>
-                                                </VBox>
-                                                <VBox spacing="5.0" GridPane.columnIndex="1">
-                                                    <children>
-                                                        <Label styleClass="section-label" text="Example / Type" />
-                                                        <ComboBox fx:id="asn1TypeCombo" maxWidth="1.7976931348623157E308" onAction="#handleLoadASN1Example" />
-                                                    </children>
-                                                </VBox>
-                                            </children>
-                                        </GridPane>
+                                <ResponsiveColumns minHeight="-Infinity">
+                                    <VBox minWidth="0" styleClass="module-pane-content" spacing="10.0">
+                                        <children>
+                                            <GridPane hgap="10.0" vgap="10.0">
+                                                <columnConstraints>
+                                                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" percentWidth="40.0" />
+                                                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" percentWidth="60.0" />
+                                                </columnConstraints>
+                                                <rowConstraints>
+                                                    <RowConstraints minHeight="10.0" vgrow="SOMETIMES" />
+                                                </rowConstraints>
+                                                <children>
+                                                    <VBox spacing="5.0">
+                                                        <children>
+                                                            <Label styleClass="section-label" text="Input Format" wrapText="true" minHeight="-Infinity" />
+                                                            <ComboBox fx:id="asn1InputFormatCombo" maxWidth="1.7976931348623157E308" />
+                                                        </children>
+                                                    </VBox>
+                                                    <VBox spacing="5.0" GridPane.columnIndex="1">
+                                                        <children>
+                                                            <Label styleClass="section-label" text="Example / Type" wrapText="true" minHeight="-Infinity" />
+                                                            <ComboBox fx:id="asn1TypeCombo" maxWidth="1.7976931348623157E308" onAction="#handleLoadASN1Example" />
+                                                        </children>
+                                                    </VBox>
+                                                </children>
+                                            </GridPane>
 
-                                        <Label styleClass="section-label" text="ASN.1 Data (Hex, Base64, or PEM)" />
-                                        <TextArea styleClass="ux-inline-8e6d20ca1b" fx:id="asn1InputArea" prefHeight="100.0" promptText="Paste ASN.1 data here..." wrapText="true"/>
+                                            <Label styleClass="section-label" text="ASN.1 Data (Hex, Base64, or PEM)" wrapText="true" minHeight="-Infinity" />
+                                            <TextArea styleClass="ux-inline-8e6d20ca1b" fx:id="asn1InputArea" prefHeight="100.0" promptText="Paste ASN.1 data here..." wrapText="true"/>
 
-                                        <FlowPane hgap="10.0" vgap="8.0" alignment="CENTER_LEFT" styleClass="responsive-action-bar">
-                                            <children>
-                                                <Button id="help_handleParseASN1" mnemonicParsing="false" onAction="#handleParseASN1" styleClass="action-button" text="Parse ASN.1" />
-                                                <Button id="help_handleClearASN1" mnemonicParsing="false" onAction="#handleClearASN1" text="Clear" />
-                                                <Button id="help_resetModule" mnemonicParsing="false" onAction="#resetModule" text="Reset Defaults" styleClass="secondary-button"/>
-                                                <Button id="help_handleExportASN1Tree" mnemonicParsing="false" onAction="#handleExportASN1Tree" text="Export Tree" />
-                                                <Button id="help_handleExportASN1Json" mnemonicParsing="false" onAction="#handleExportASN1Json" text="Export JSON" />
-                                                <Button id="help_handleExportASN1Markdown" mnemonicParsing="false" onAction="#handleExportASN1Markdown" text="Export Markdown" />
-                                                <Button id="help_handleLoadASN1OidRegistry" mnemonicParsing="false" onAction="#handleLoadASN1OidRegistry" text="Load OID Registry" />
-                                                <Button id="help_handleCanonicalizeASN1Der" mnemonicParsing="false" onAction="#handleCanonicalizeASN1Der" text="Canonicalize DER" />
-                                                <CheckBox fx:id="asn1StrictDerCheck" text="Strict DER Mode" />
-                                                <Label fx:id="asn1StatusLabel" text="Ready" />
-                                            </children>
-                                        </FlowPane>
+                                            <FlowPane hgap="10.0" vgap="8.0" alignment="CENTER_LEFT" styleClass="responsive-action-bar">
+                                                <children>
+                                                    <Button id="help_handleParseASN1" mnemonicParsing="false" onAction="#handleParseASN1" styleClass="primary-button" text="Parse ASN.1" />
+                                                    <Button styleClass="secondary-button" id="help_handleClearASN1" mnemonicParsing="false" onAction="#handleClearASN1" text="Clear" />
+                                                    <Button id="help_resetModule" mnemonicParsing="false" onAction="#resetModule" text="Reset Defaults" styleClass="secondary-button"/>
+                                                    <Button styleClass="secondary-button" id="help_handleLoadASN1OidRegistry" mnemonicParsing="false" onAction="#handleLoadASN1OidRegistry" text="Load OID Registry" />
+                                                    <Button styleClass="secondary-button" id="help_handleCanonicalizeASN1Der" mnemonicParsing="false" onAction="#handleCanonicalizeASN1Der" text="Canonicalize DER" />
+                                                    <CheckBox fx:id="asn1StrictDerCheck" text="Strict DER Mode" />
+                                                    <Label fx:id="asn1StatusLabel" text="Ready" />
+                                                </children>
+                                            </FlowPane>
 
-                                        <SplitPane dividerPositions="0.6" orientation="VERTICAL" VBox.vgrow="ALWAYS">
-                                            <items>
-                                                <VBox>
-                                                    <children>
-                                                        <Label styleClass="section-label" text="Structure Tree" />
-                                                        <TreeView fx:id="asn1TreeView" prefHeight="200.0" VBox.vgrow="ALWAYS" />
-                                                    </children>
-                                                </VBox>
-                                                <VBox>
-                                                    <children>
-                                                        <Label styleClass="section-label" text="Details / Analysis" />
-                                                        <TextArea fx:id="asn1DetailsArea" editable="false" prefHeight="80.0" wrapText="true" VBox.vgrow="ALWAYS" />
-                                                    </children>
-                                                </VBox>
-                                            </items>
-                                        </SplitPane>
-                                    </children>
-                                </VBox>
+                                            <Label styleClass="section-label" text="Structure Tree" wrapText="true" minHeight="-Infinity" />
+                                            <TreeView fx:id="asn1TreeView" prefHeight="320.0" />
+                                        </children>
+                                    </VBox>
+                                    <ResultCard>
+                                        <output>
+                                            <TextArea fx:id="asn1DetailsArea" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                                        </output>
+                                        <extraActions>
+                                            <Button styleClass="quiet-button" id="help_handleExportASN1Tree" mnemonicParsing="false" onAction="#handleExportASN1Tree" text="Export Tree" />
+                                            <Button styleClass="quiet-button" id="help_handleExportASN1Json" mnemonicParsing="false" onAction="#handleExportASN1Json" text="Export JSON" />
+                                            <Button styleClass="quiet-button" id="help_handleExportASN1Markdown" mnemonicParsing="false" onAction="#handleExportASN1Markdown" text="Export Markdown" />
+                                        </extraActions>
+                                    </ResultCard>
+                                </ResponsiveColumns>
                             </content>
                         </Tab>
                         <Tab text="Encode">
                             <content>
-                                <VBox styleClass="ux-inline-31b3bfce5a" spacing="10.0">
-                                    <children>
-                                        <GridPane hgap="10.0" vgap="10.0">
-                                            <columnConstraints>
-                                                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" percentWidth="50.0" />
-                                                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" percentWidth="50.0" />
-                                            </columnConstraints>
-                                            <children>
-                                                <VBox spacing="5.0">
-                                                    <children>
-                                                        <Label styleClass="section-label" text="ASN.1 Type" />
-                                                        <ComboBox fx:id="asn1EncodeTypeCombo" maxWidth="1.7976931348623157E308" />
-                                                    </children>
-                                                </VBox>
-                                                <VBox spacing="5.0" GridPane.columnIndex="1">
-                                                    <children>
-                                                        <Label styleClass="section-label" text="Value Format" />
-                                                        <ComboBox fx:id="asn1EncodeInputFormatCombo" maxWidth="1.7976931348623157E308" />
-                                                    </children>
-                                                </VBox>
-                                            </children>
-                                        </GridPane>
+                                <ResponsiveColumns minHeight="-Infinity">
+                                    <VBox minWidth="0" styleClass="module-pane-content" spacing="10.0">
+                                        <children>
+                                            <GridPane hgap="10.0" vgap="10.0">
+                                                <columnConstraints>
+                                                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" percentWidth="50.0" />
+                                                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" percentWidth="50.0" />
+                                                </columnConstraints>
+                                                <children>
+                                                    <VBox spacing="5.0">
+                                                        <children>
+                                                            <Label styleClass="section-label" text="ASN.1 Type" wrapText="true" minHeight="-Infinity" />
+                                                            <ComboBox fx:id="asn1EncodeTypeCombo" maxWidth="1.7976931348623157E308" />
+                                                        </children>
+                                                    </VBox>
+                                                    <VBox spacing="5.0" GridPane.columnIndex="1">
+                                                        <children>
+                                                            <Label styleClass="section-label" text="Value Format" wrapText="true" minHeight="-Infinity" />
+                                                            <ComboBox fx:id="asn1EncodeInputFormatCombo" maxWidth="1.7976931348623157E308" />
+                                                        </children>
+                                                    </VBox>
+                                                </children>
+                                            </GridPane>
 
-                                        <Label styleClass="section-label" text="Value (for Strings/Integers) or Hex Content (for Wrappers)" />
-                                        <TextArea styleClass="ux-inline-8e6d20ca1b" fx:id="asn1EncodeInputArea" prefHeight="100.0" promptText="Enter value to encode..." wrapText="true"/>
+                                            <Label styleClass="section-label" text="Value (for Strings/Integers) or Hex Content (for Wrappers)" wrapText="true" minHeight="-Infinity" />
+                                            <TextArea styleClass="ux-inline-8e6d20ca1b" fx:id="asn1EncodeInputArea" prefHeight="100.0" promptText="Enter value to encode..." wrapText="true"/>
 
-                                        <HBox spacing="10.0" alignment="CENTER_LEFT">
-                                            <children>
-                                                <Button id="help_handleEncodeASN1" mnemonicParsing="false" onAction="#handleEncodeASN1" styleClass="action-button" text="Encode" />
-                                                <Button id="help_handleCopyASN1Output" mnemonicParsing="false" onAction="#handleCopyASN1Output" text="Copy Output" />
-                                            </children>
-                                        </HBox>
+                                            <HBox spacing="10.0" alignment="CENTER_LEFT">
+                                                <children>
+                                                    <Button id="help_handleEncodeASN1" mnemonicParsing="false" onAction="#handleEncodeASN1" styleClass="primary-button" text="Encode" minWidth="-Infinity" />
+                                                </children>
+                                            </HBox>
 
-                                        <Label styleClass="section-label" text="Encoded Output (DER Hex)" />
-                                        <TextArea styleClass="ux-inline-8e6d20ca1b" fx:id="asn1EncodeOutputArea" editable="false" prefHeight="150.0" wrapText="true" VBox.vgrow="ALWAYS" />
-                                    </children>
-                                </VBox>
+                                        </children>
+                                    </VBox>
+                                    <ResultCard>
+                                        <output>
+                                            <TextArea fx:id="asn1EncodeOutputArea" styleClass="cipher-io-area,cipher-monospace"/>
+                                        </output>
+                                    </ResultCard>
+                                </ResponsiveColumns>
                             </content>
                         </Tab>
                     </tabs>

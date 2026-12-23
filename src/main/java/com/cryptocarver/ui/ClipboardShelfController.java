@@ -485,7 +485,7 @@ public class ClipboardShelfController {
     private void setActionAvailability(Control control, boolean enabled, String enabledTip, String disabledTip) {
         if (control == null) return;
         control.setDisable(!enabled);
-        control.setTooltip(new Tooltip(enabled ? enabledTip : disabledTip));
+        control.setTooltip(new Tooltip(com.cryptocarver.service.UiText.localize(enabled ? enabledTip : disabledTip)));
     }
 
     private String getMaskedValue(ClipboardEntry entry, boolean truncate) {

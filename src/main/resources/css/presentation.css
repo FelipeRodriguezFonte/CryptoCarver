@@ -1,0 +1,16 @@
+/* Added to the window while the presentation mode is on. The interface itself is
+   scaled; lists and menus open in windows of their own, which only styles reach. */
+.context-menu .menu-item .label,
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell,
+.tooltip {
+    -fx-font-size: 18px;
+}
+
+.presentation-keys {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-background-color: rgba(17, 26, 34, 0.88);
+    -fx-background-radius: 8;
+    -fx-padding: 12 22;
+}

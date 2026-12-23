@@ -117,6 +117,7 @@ public class WssSecurityController {
         wssEncryptDataAlgorithmCombo.valueProperty().addListener((observable, oldValue, newValue) ->
                 updateEncryptionWarning(newValue));
         updateEncryptionWarning(wssEncryptDataAlgorithmCombo.getValue());
+        OperationPages.install(wssAccordion);
     }
 
     public void initModule(StatusReporter reporter) {
@@ -332,11 +333,11 @@ public class WssSecurityController {
             wssVerifyReportArea.setText(sb.toString());
 
             if (res.getStatus() == WssSecurityOperations.WssVerificationResult.Status.VALID) {
-                wssVerifyReportArea.setStyle("-fx-control-inner-background: #e8f5e9; -fx-font-family: 'Monospaced'; -fx-font-size: 10px;");
+                wssVerifyReportArea.setStyle("-fx-control-inner-background: #e8f5e9; -fx-font-family: 'Monospaced'; -fx-font-size: 12px;");
             } else if (res.getStatus() == WssSecurityOperations.WssVerificationResult.Status.INVALID) {
-                wssVerifyReportArea.setStyle("-fx-control-inner-background: #ffebee; -fx-font-family: 'Monospaced'; -fx-font-size: 10px;");
+                wssVerifyReportArea.setStyle("-fx-control-inner-background: #ffebee; -fx-font-family: 'Monospaced'; -fx-font-size: 12px;");
             } else {
-                wssVerifyReportArea.setStyle("-fx-control-inner-background: #fff3e0; -fx-font-family: 'Monospaced'; -fx-font-size: 10px;");
+                wssVerifyReportArea.setStyle("-fx-control-inner-background: #fff3e0; -fx-font-family: 'Monospaced'; -fx-font-size: 12px;");
             }
 
             if (statusReporter != null) {
@@ -347,7 +348,7 @@ public class WssSecurityController {
             LOG.error("WSS Verify Error", e);
             showError(t("module.wss.error.generic", e.getMessage()));
             wssVerifyReportArea.setText(t("module.wss.errorReport", e.getMessage()));
-            wssVerifyReportArea.setStyle("-fx-control-inner-background: #fff3e0; -fx-font-family: 'Monospaced'; -fx-font-size: 10px;");
+            wssVerifyReportArea.setStyle("-fx-control-inner-background: #fff3e0; -fx-font-family: 'Monospaced'; -fx-font-size: 12px;");
         }
     }
 
@@ -412,7 +413,7 @@ public class WssSecurityController {
                 case ERROR -> "#fff3e0";
             };
             wssUsernameVerifyReportArea.setStyle("-fx-control-inner-background: " + background
-                    + "; -fx-font-family: 'Monospaced'; -fx-font-size: 10px;");
+                    + "; -fx-font-family: 'Monospaced'; -fx-font-size: 12px;");
             if (statusReporter != null) statusReporter.updateStatus(t("module.wss.status.success"));
         } finally {
             Arrays.fill(password, '\0');
@@ -425,8 +426,8 @@ public class WssSecurityController {
                 ? "PasswordText exposes the password in the SOAP message. Use only over authenticated TLS."
                 : "PasswordDigest uses the UsernameToken Profile SHA-1 digest formula with a fresh nonce and Created value."));
         wssUsernameWarningLabel.setStyle(text
-                ? "-fx-text-fill: #b71c1c; -fx-font-weight: bold;"
-                : "-fx-text-fill: #52657a;");
+                ? "-fx-text-fill: -cc-danger; -fx-font-weight: bold;"
+                : "-fx-text-fill: -cc-text-secondary;");
     }
 
     @FXML
@@ -514,7 +515,7 @@ public class WssSecurityController {
                 ? "AES-GCM provides authenticated encryption and is recommended."
                 : "AES-CBC does not authenticate the ciphertext. Use only for interoperability testing."));
         wssEncryptAlgorithmWarningLabel.setStyle(algorithm.authenticated()
-                ? "-fx-text-fill: #52657a;" : "-fx-text-fill: #b71c1c; -fx-font-weight: bold;");
+                ? "-fx-text-fill: -cc-text-secondary;" : "-fx-text-fill: -cc-danger; -fx-font-weight: bold;");
     }
 
     private void renderEncryptionResult(WssEncryptionOperations.OperationResult result,

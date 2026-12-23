@@ -348,15 +348,15 @@ public class KeysController {
     @FXML private Label rsaSummarySavedStatusLabel;
     @FXML private Button rsaCopyPublicBtn;
     @FXML private Button rsaCopyPrivateBtn;
-    @FXML private Button rsaCopySummaryBtn;
-    @FXML private Button rsaExportPublicBtn;
-    @FXML private Button rsaExportPrivateBtn;
-    @FXML private Button rsaSendShelfBtn;
-    @FXML private Button rsaSendPrivateShelfBtn;
-    @FXML private Button rsaUseCipherBtn;
-    @FXML private Button rsaUseSignaturesBtn;
-    @FXML private Button rsaUseCertificatesBtn;
-    @FXML private Button rsaClearBtn;
+    @FXML private javafx.scene.control.MenuItem rsaCopySummaryBtn;
+    @FXML private javafx.scene.control.MenuItem rsaExportPublicBtn;
+    @FXML private javafx.scene.control.MenuItem rsaExportPrivateBtn;
+    @FXML private javafx.scene.control.MenuItem rsaSendShelfBtn;
+    @FXML private javafx.scene.control.MenuItem rsaSendPrivateShelfBtn;
+    @FXML private javafx.scene.control.MenuItem rsaUseCipherBtn;
+    @FXML private javafx.scene.control.MenuItem rsaUseSignaturesBtn;
+    @FXML private javafx.scene.control.MenuItem rsaUseCertificatesBtn;
+    @FXML private javafx.scene.control.MenuItem rsaClearBtn;
 
     @FXML private VBox ecdsaSummaryCard;
     @FXML private Label ecdsaSummaryAlgoLabel;
@@ -367,15 +367,14 @@ public class KeysController {
     @FXML private Label ecdsaSummarySavedStatusLabel;
     @FXML private Button ecdsaCopyPublicBtn;
     @FXML private Button ecdsaCopyPrivateBtn;
-    @FXML private Button ecdsaCopySummaryBtn;
-    @FXML private Button ecdsaExportPublicBtn;
-    @FXML private Button ecdsaExportPrivateBtn;
-    @FXML private Button ecdsaSendShelfBtn;
-    @FXML private Button ecdsaSendPrivateShelfBtn;
-    @FXML private Button ecdsaUseCipherBtn;
-    @FXML private Button ecdsaUseSignaturesBtn;
-    @FXML private Button ecdsaUseCertificatesBtn;
-    @FXML private Button ecdsaClearBtn;
+    @FXML private javafx.scene.control.MenuItem ecdsaCopySummaryBtn;
+    @FXML private javafx.scene.control.MenuItem ecdsaExportPublicBtn;
+    @FXML private javafx.scene.control.MenuItem ecdsaExportPrivateBtn;
+    @FXML private javafx.scene.control.MenuItem ecdsaSendShelfBtn;
+    @FXML private javafx.scene.control.MenuItem ecdsaSendPrivateShelfBtn;
+    @FXML private javafx.scene.control.MenuItem ecdsaUseSignaturesBtn;
+    @FXML private javafx.scene.control.MenuItem ecdsaUseCertificatesBtn;
+    @FXML private javafx.scene.control.MenuItem ecdsaClearBtn;
 
     @FXML private VBox dsaSummaryCard;
     @FXML private Label dsaSummaryAlgoLabel;
@@ -386,15 +385,14 @@ public class KeysController {
     @FXML private Label dsaSummarySavedStatusLabel;
     @FXML private Button dsaCopyPublicBtn;
     @FXML private Button dsaCopyPrivateBtn;
-    @FXML private Button dsaCopySummaryBtn;
-    @FXML private Button dsaExportPublicBtn;
-    @FXML private Button dsaExportPrivateBtn;
-    @FXML private Button dsaSendShelfBtn;
-    @FXML private Button dsaSendPrivateShelfBtn;
-    @FXML private Button dsaUseCipherBtn;
-    @FXML private Button dsaUseSignaturesBtn;
-    @FXML private Button dsaUseCertificatesBtn;
-    @FXML private Button dsaClearBtn;
+    @FXML private javafx.scene.control.MenuItem dsaCopySummaryBtn;
+    @FXML private javafx.scene.control.MenuItem dsaExportPublicBtn;
+    @FXML private javafx.scene.control.MenuItem dsaExportPrivateBtn;
+    @FXML private javafx.scene.control.MenuItem dsaSendShelfBtn;
+    @FXML private javafx.scene.control.MenuItem dsaSendPrivateShelfBtn;
+    @FXML private javafx.scene.control.MenuItem dsaUseSignaturesBtn;
+    @FXML private javafx.scene.control.MenuItem dsaUseCertificatesBtn;
+    @FXML private javafx.scene.control.MenuItem dsaClearBtn;
 
     @FXML private VBox eddsaSummaryCard;
     @FXML private Label eddsaSummaryAlgoLabel;
@@ -405,15 +403,14 @@ public class KeysController {
     @FXML private Label eddsaSummarySavedStatusLabel;
     @FXML private Button eddsaCopyPublicBtn;
     @FXML private Button eddsaCopyPrivateBtn;
-    @FXML private Button eddsaCopySummaryBtn;
-    @FXML private Button eddsaExportPublicBtn;
-    @FXML private Button eddsaExportPrivateBtn;
-    @FXML private Button eddsaSendShelfBtn;
-    @FXML private Button eddsaSendPrivateShelfBtn;
-    @FXML private Button eddsaUseCipherBtn;
-    @FXML private Button eddsaUseSignaturesBtn;
-    @FXML private Button eddsaUseCertificatesBtn;
-    @FXML private Button eddsaClearBtn;
+    @FXML private javafx.scene.control.MenuItem eddsaCopySummaryBtn;
+    @FXML private javafx.scene.control.MenuItem eddsaExportPublicBtn;
+    @FXML private javafx.scene.control.MenuItem eddsaExportPrivateBtn;
+    @FXML private javafx.scene.control.MenuItem eddsaSendShelfBtn;
+    @FXML private javafx.scene.control.MenuItem eddsaSendPrivateShelfBtn;
+    @FXML private javafx.scene.control.MenuItem eddsaUseSignaturesBtn;
+    @FXML private javafx.scene.control.MenuItem eddsaUseCertificatesBtn;
+    @FXML private javafx.scene.control.MenuItem eddsaClearBtn;
 
     @FXML private TextField keyInputField;
     @FXML private TextArea validationResultArea;
@@ -590,22 +587,17 @@ public class KeysController {
         initializeEd25519(eddsaPublicKeyArea, eddsaPrivateKeyArea);
         initializeKeyLab();
 
-        setupHexValidation(keyInputField);
-        setupHexValidation(keyToSplitField);
-        setupHexValidation(component1Field);
-        setupHexValidation(component2Field);
-        setupHexValidation(component3Field);
-        setupHexValidation(component4Field);
-        setupHexValidation(component5Field);
         keySummaryCoordinator().initializeSummaryListeners();
-        setupHexValidation(keyWrapKekField);
-        setupHexValidation(keyWrapDataField);
-        setupHexValidation(tr31KbpkExportField);
-        setupHexValidation(tr31KeyToWrapField);
-        setupHexValidation(tr31KbpkImportField);
-        setupHexValidation(keyLabImportBytesField);
 
         showSymmetricSection();
+        OperationPages.install(symmetricKeysContainer);
+        OperationPages.install(asymmetricKeysContainer);
+        // The other pages show no check value, or one whose length their standard fixes.
+        kcvLengthRow.visibleProperty().bind(keyLabPane.visibleProperty().or(keyGenerationPane.visibleProperty())
+                .or(validationPane.visibleProperty()));
+        kcvLengthRow.managedProperty().bind(kcvLengthRow.visibleProperty());
+        // The tree lists the token but not its profiles.
+        OperationPages.addTabs(accordionOf(symmetricKeysContainer), List.of(pkcs11TokenPane, pkcs11Profiles));
     }
 
     public void init(StatusReporter reporter, Runnable hsmRefreshCallback) {
@@ -650,9 +642,7 @@ public class KeysController {
         if (paneName.contains("ICSF")) {
             return openIncludedPane(icsfTokenPane);
         }
-        TitledPane expanded = expandPane(symmetricKeysContainer, paneName);
-        if (expanded != null) collapseIncludedPanes(null);
-        return expanded;
+        return expandPane(symmetricKeysContainer, paneName);
     }
 
     /** Keeps the orientation header's selected button in step with whichever ICSF pane is open. */
@@ -664,6 +654,10 @@ public class KeysController {
         bindOrientation(icsfOrientBatchToggle, icsfBatchPane);
         bindOrientation(icsfOrientCompareToggle, icsfComparePane);
         bindOrientation(icsfOrientKeyWrapToggle, icsfKeyWrapPane);
+        // The question only makes sense between these four pages.
+        icsfOrientation.visibleProperty().bind(icsfTokenPane.visibleProperty().or(icsfBatchPane.visibleProperty())
+                .or(icsfComparePane.visibleProperty()).or(icsfKeyWrapPane.visibleProperty()));
+        icsfOrientation.managedProperty().bind(icsfOrientation.visibleProperty());
     }
 
     private static void bindOrientation(javafx.scene.control.ToggleButton button, TitledPane pane) {
@@ -690,6 +684,11 @@ public class KeysController {
         if (button != null && pane != null) button.setSelected(pane.isExpanded());
     }
 
+    @FXML private VBox icsfOrientation;
+    @FXML private TitledPane pkcs11TokenPane;
+    @FXML private TitledPane keyGenerationPane;
+    @FXML private javafx.scene.layout.HBox kcvLengthRow;
+
     @FXML private void handleIcsfOrientToken() {
         navigateToIcsf("ICSF / CCA Key Token Analyzer", icsfOrientTokenToggle, icsfTokenPane);
     }
@@ -710,47 +709,11 @@ public class KeysController {
         return expandPane(asymmetricKeysContainer, paneName);
     }
 
-    private List<TitledPane> includedSymmetricPanes() {
-        List<TitledPane> panes = new ArrayList<>();
-        if (pkcs11Profiles != null) panes.add(pkcs11Profiles);
-        if (icsfTokenPane != null) panes.add(icsfTokenPane);
-        if (icsfBatchPane != null) panes.add(icsfBatchPane);
-        if (icsfComparePane != null) panes.add(icsfComparePane);
-        if (icsfKeyWrapPane != null) panes.add(icsfKeyWrapPane);
-        return panes;
-    }
-
-    private void collapseIncludedPanes(TitledPane except) {
-        for (TitledPane pane : includedSymmetricPanes()) {
-            setExpandedAtOnce(pane, pane == except);
-        }
-    }
-
     private TitledPane openIncludedPane(TitledPane pane) {
-        if (pane == null) return null;
         Accordion accordion = accordionOf(symmetricKeysContainer);
-        if (accordion != null && accordion.getExpandedPane() != null) {
-            TitledPane open = accordion.getExpandedPane();
-            boolean animated = open.isAnimated();
-            open.setAnimated(false);
-            accordion.setExpandedPane(null);
-            open.setAnimated(animated);
-        }
-        collapseIncludedPanes(pane);
+        if (pane == null || accordion == null) return null;
+        accordion.setExpandedPane(pane);
         return pane;
-    }
-
-    /**
-     * Opens or closes without the slide animation. The navigator scrolls to the opened pane in
-     * the next pulse; a pane still sliding open or shut would change the layout afterwards and
-     * leave the target out of view.
-     */
-    private static void setExpandedAtOnce(TitledPane pane, boolean expanded) {
-        if (pane.isExpanded() == expanded) return;
-        boolean animated = pane.isAnimated();
-        pane.setAnimated(false);
-        pane.setExpanded(expanded);
-        pane.setAnimated(animated);
     }
 
     private Accordion accordionOf(VBox section) {
@@ -1433,10 +1396,6 @@ public class KeysController {
     @FXML private void handleExportKeyLabMetadata() { keyLabCoordinator().handleExportKeyLabMetadata(); }
 
     public void selectKeyInKeyLab(String keyId) { keyLabCoordinator().selectKeyInKeyLab(keyId); }
-
-    private void setupHexValidation(TextField field) { symmetricKeyCoordinator().setupHexValidation(field); }
-
-    private void setupHexValidation(TextArea field) { symmetricKeyCoordinator().setupHexValidation(field); }
 
     @FXML private TextField thalesLmkField;
     @FXML private TextField thalesKeyTypeField;

@@ -18,13 +18,13 @@
 
     <FlowPane hgap="10" vgap="8" alignment="CENTER_LEFT">
         <TextField fx:id="searchField" promptText="Search label, operation, tag, note..." prefWidth="220"/>
-        <ComboBox fx:id="pinnedFilterCombo" promptText="All (Pinned &amp; Unpinned)" prefWidth="150"/>
-        <ComboBox fx:id="sourceFilterCombo" promptText="All Operations" prefWidth="150"/>
-        <ComboBox fx:id="formatFilterCombo" promptText="Any Format" prefWidth="120"/>
-        <ComboBox fx:id="classFilterCombo" promptText="Any Classification" prefWidth="140"/>
+        <ComboBox fx:id="pinnedFilterCombo" promptText="All (Pinned &amp; Unpinned)" prefWidth="200"/>
+        <ComboBox fx:id="sourceFilterCombo" promptText="All Operations" prefWidth="180"/>
+        <ComboBox fx:id="formatFilterCombo" promptText="Any Format" prefWidth="150"/>
+        <ComboBox fx:id="classFilterCombo" promptText="Any Classification" prefWidth="180"/>
         <Label styleClass="ux-inline-1e140b70f7" fx:id="itemCountLabel" text="0 / 100 items"/>
-        <Button text="Open Copy Window" onAction="#handleOpenClipboardWindow"/>
-        <Button text="Clear Shelf" onAction="#handleClearShelf" styleClass="button,danger-button"/>
+        <Button styleClass="secondary-button" text="Open Copy Window" onAction="#handleOpenClipboardWindow"/>
+        <Button text="Clear Shelf" onAction="#handleClearShelf" styleClass="danger-button"/>
     </FlowPane>
 
     <SplitPane orientation="VERTICAL" VBox.vgrow="ALWAYS" dividerPositions="0.6">
@@ -55,16 +55,16 @@
             <FlowPane prefWrapLength="950" hgap="8" vgap="8" styleClass="responsive-action-bar">
                 <Label styleClass="ux-inline-689e8d50bc" text="Entry Details"/>
                 <Label styleClass="ux-inline-caeb0c280b" fx:id="warningLabel" text="⚠️ Contains sensitive data" visible="false"/>
-                <Button fx:id="pinBtn" text="Pin" onAction="#handleTogglePin" disable="true"/>
-                <Button fx:id="editTagsNoteBtn" text="Edit Note &amp; Tags" onAction="#handleEditTagsNote" disable="true"/>
-                <Button fx:id="compareBtn" text="Compare..." onAction="#handleCompare" disable="true"/>
-                <MenuButton fx:id="useInMenu" text="Use in..." disable="true">
+                <Button styleClass="secondary-button" fx:id="pinBtn" text="Pin" onAction="#handleTogglePin" disable="true"/>
+                <Button styleClass="secondary-button" fx:id="editTagsNoteBtn" text="Edit Note &amp; Tags" onAction="#handleEditTagsNote" disable="true"/>
+                <Button styleClass="secondary-button" fx:id="compareBtn" text="Compare..." onAction="#handleCompare" disable="true"/>
+                <MenuButton styleClass="secondary-button" fx:id="useInMenu" text="Use in..." disable="true">
                     <!-- Items populated dynamically -->
                 </MenuButton>
-                <Button fx:id="copyBtn" text="Copy" onAction="#handleCopy" disable="true"/>
-                <Button fx:id="expandBtn" text="Open Expanded" onAction="#handleOpenExpanded" disable="true"/>
-                <Button fx:id="renameBtn" text="Rename" onAction="#handleRename" disable="true"/>
-                <Button fx:id="deleteBtn" text="Delete" onAction="#handleDelete" disable="true" styleClass="button,danger-button"/>
+                <Button styleClass="secondary-button" fx:id="copyBtn" text="Copy" onAction="#handleCopy" disable="true"/>
+                <Button styleClass="secondary-button" fx:id="expandBtn" text="Open Expanded" onAction="#handleOpenExpanded" disable="true"/>
+                <Button styleClass="secondary-button" fx:id="renameBtn" text="Rename" onAction="#handleRename" disable="true"/>
+                <Button fx:id="deleteBtn" text="Delete" onAction="#handleDelete" disable="true" styleClass="danger-button"/>
             </FlowPane>
             <TextArea styleClass="ux-inline-24c41c84cd" fx:id="detailsArea" editable="false" wrapText="true" VBox.vgrow="ALWAYS"/>
         </VBox>

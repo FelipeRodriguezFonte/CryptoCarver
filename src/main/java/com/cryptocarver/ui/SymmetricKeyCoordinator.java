@@ -435,31 +435,4 @@ final class SymmetricKeyCoordinator extends KeysCoordinatorSupport {
             showError("Combining Error", "Error combining components: " + e.getMessage());
         }
     }
-
-    void setupHexValidation(TextField field) {
-        if (field == null) return;
-        field.textProperty().addListener((obs, old, val) -> {
-            if (val != null && !val.trim().isEmpty() && !KeysHexValidation.isValidHex(val.trim())) {
-                if (!field.getStyleClass().contains("field-error")) {
-                    field.getStyleClass().add("field-error");
-                }
-            } else {
-                field.getStyleClass().remove("field-error");
-            }
-        });
-    }
-
-    void setupHexValidation(TextArea field) {
-        if (field == null) return;
-        field.textProperty().addListener((obs, old, val) -> {
-            if (val != null && !val.trim().isEmpty() && !KeysHexValidation.isValidHex(val.trim())) {
-                if (!field.getStyleClass().contains("field-error")) {
-                    field.getStyleClass().add("field-error");
-                }
-            } else {
-                field.getStyleClass().remove("field-error");
-            }
-        });
-    }
-
 }

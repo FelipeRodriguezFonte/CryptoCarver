@@ -1,5 +1,89 @@
 # Pendiente de publicación — evolución posterior a 2.4.0
 
+### Interfaz
+
+- **Un solo menú lateral.** Las secciones y sus operaciones están en la misma columna, con la
+  búsqueda arriba. El Inspector se abre cuando se pide y ya no ocupa sitio desde el principio.
+- **Dos columnas: a la izquierda lo que entra, a la derecha lo que sale**, en todas las páginas que
+  devuelven un resultado. En cifrado, MAC y firmas el algoritmo y los botones quedan siempre a la
+  vista. Cada formato se elige junto a su dato y desaparece la barra de formatos.
+- **El resultado no se pierde de vista.** Al bajar por un formulario largo, su panel baja también.
+  Si la página hace varias cosas, como las utilidades de PIN o el token PKCS#11, muestra lo último
+  calculado y guarda lo anterior en pestañas.
+- **Todos los resultados llevan los mismos botones**: Copiar, «Usar en…», Explicar, Shelf, Ampliar
+  y Guardar. Comprobar un MAC, una firma, un CVV o un PIN responde «Correcto» o «No coincide».
+- **Generar claves con menos botones.** Quedan a la vista Generar, copiar la pública y copiar la
+  privada; el resto está en «Usar en…» y «Más…».
+- **Diseñador de procesos más limpio.** El lienzo sigue el tema claro u oscuro, la barra tiene
+  menos botones y el zoom muestra su nivel. «Limpiar lienzo» está en el menú Editar.
+- La ruta de la cabecera distingue claves simétricas, asimétricas y herramientas de claves. El
+  Histórico nombra las operaciones en el idioma elegido. Trusted List y Trusted Entity List tienen
+  cada una su pantalla. Los botones del Laboratorio de claves ya no se cortan.
+- **El resultado sale sin espacios.** «Agrupar» lo dibuja en bloques de cuatro bytes, también en
+  los pasos de «Explicar», pero copiar, seleccionar, «Usar en…» y guardar dan siempre el dato
+  continuo. Viene apagado.
+- **GCM, CCM y Poly1305 dan cada valor por separado**: el cifrado, la etiqueta y los dos juntos,
+  cada uno con su botón de copiar, en lugar de un informe del que recortarlos.
+- **Avisos sobre lo que se ha usado.** ECB, CBC, CTR, GCM o MD5 dicen su riesgo concreto. Si
+  falta la clave o el IV, el campo se marca y recibe el cursor.
+- Colores, tipografía de los datos y barras de desplazamiento nuevos, en claro y en oscuro.
+- **Una operación por página.** Los módulos ya no muestran las cabeceras plegadas de las
+  demás operaciones. Las tareas que el árbol no lista una a una (JWT, JWE, JWK, COSE,
+  Wallet, cálculos EMV, benchmark PQC, perfiles PKCS#11) tienen pestañas.
+- **Hash y conversión en vivo.** El resultado sigue a lo que se escribe, con el número de
+  bytes o el motivo por el que aún no es válido junto al campo. Al historial solo entra
+  lo que se calcula con el botón.
+- **Cada campo de bytes dice qué contiene.** Bajo las entradas hexadecimales, de claves y de
+  datos aparece el formato, los bytes y, si algo falla, el motivo: qué carácter sobra, qué
+  longitud hace falta o si lo pegado parece Base64, PEM o JSON. Mientras se escribe no se
+  marca como error lo que solo está a medias.
+- **Pega algo y mira qué es.** La página de inicio tiene una caja que reconoce certificados,
+  claves, tokens, bloques TR-31, Thales y Atalla, EMV, ISO 8583, CBOR, ASN.1, XML, Base64 o
+  hexadecimal, y propone qué hacer. Al elegir, la operación se abre con el dato en su campo;
+  calcular sigue siendo cosa del botón. También vale soltar un archivo en cualquier parte de
+  la ventana. Lo pegado no se guarda ni sale del equipo.
+- **«Usar en…» en cada resultado.** La barra del último resultado dice qué es y lo lleva, ya
+  puesto en su campo, a las operaciones donde tiene sentido, sin copiar y pegar.
+- **«Explicar» muestra el resultado paso a paso con tus datos.** Disponible en conversión
+  manual, hash, cifrado por bloques (ECB, CBC, CTR, CFB, OFB y GCM), HMAC, CMAC, firmas RSA
+  PKCS#1 y ECDSA, KCV, CVV, bloques PIN ISO de 8 bytes y Luhn. Cada paso se recalcula; si los
+  campos ya no corresponden al resultado, lo dice en lugar de explicar otra cosa. Los pasos
+  con claves solo se ven con la visibilidad completa.
+- Los botones de la barra del último resultado ya siguen el idioma elegido.
+- **Una acción principal por página.** Los botones son de tres tipos (principal, secundario y
+  discreto), más el rojo para borrar, y todos miden lo mismo. El verde solo marca lo que hace
+  la página.
+- **Cuatro tamaños de letra** (12, 13, 15 y 18) en toda la aplicación; nada baja de 12. El
+  tamaño de los datos se sigue eligiendo en el menú Ver.
+- **El último resultado va debajo de la página**, no encima: ya no empuja el formulario ni
+  repite Copiar, Shelf y Ampliar cuando la página los tiene.
+- **Sin títulos repetidos.** Lo que ya dice la ruta no se vuelve a decir dentro de la página.
+- **Botón «Inicio»** en lo alto de la barra lateral.
+- **Clave MAC legible en el tema oscuro.** Su recuadro ya no se queda blanco.
+- **Inspector legible.** La ayuda se muestra sin marcas de Markdown ni nombres de clases;
+  el registro de sesión y los consejos aparecen cuando tienen contenido.
+- **Controles compartidos donde se usan.** La longitud de KCV, la entrada y salida de
+  Cifrado y las acciones de resultado de Pagos solo aparecen en las páginas que las usan.
+  La ruta de EMV TLV y ODA muestra su propio nombre.
+- **Todo con el teclado.** ⌘↩ pulsa el botón principal de la página desde cualquier campo;
+  ⌘⌥← y ⌘⌥→ (o ⌘[ y ⌘]) van a la página anterior y a la siguiente, también con las flechas de
+  la cabecera. Lo escrito en cada página se conserva. ⌘⇧F, que se anunciaba y no hacía nada,
+  marca la favorita. La paleta de comandos muestra los atajos como se escriben en cada sistema.
+- **Modo presentación (⌘⇧P).** Agranda toda la interfaz, recoge los paneles laterales y escribe
+  abajo los atajos que se pulsan, para grabar o proyectar. Lo que se teclea en los campos no se
+  muestra ahí. Al salir, los paneles vuelven a estar como estaban.
+- **⌘B abre el panel lateral también en ventanas estrechas**, y el ancho de los paneles solo
+  cambia cuando se arrastra.
+- **Ventanas que seguían en inglés.** Acerca de, Diagnóstico, Conversor de época, Formateador
+  JSON e Inspector de bytes siguen el idioma elegido.
+- **Repaso de las 101 páginas.** Las listas con frases (operaciones modulares, FPE, DUKPT, CVV,
+  ASN.1, lotes) y los avisos de Clipboard Shelf siguen el idioma. Los ejemplos de los campos se
+  leen hasta que se escribe algo, y ninguno sale con las líneas pegadas. El aviso de valores
+  visibles del Histórico ocupa su propia línea, el Inspector de tokens no enseña un recuadro negro
+  vacío y la paleta de comandos ya no necesita barra horizontal.
+- **Compilación de prueba independiente.** `PACKAGE_PROFILE=ux ./package_macos.sh` crea
+  otra aplicación con sus propios datos.
+
 ### Añadido
 
 - **Comparador de inventarios ICSF / CCA (antes / después).** El lote guarda una
@@ -77,6 +161,9 @@
 
 ### Corregido
 
+- **Relleno del PIN block ISO formato 3.** Ahora es aleatorio de verdad y solo usa los dígitos
+  de A a F, como pide ISO 9564-1; antes salía del reloj y podía llevar cifras. Los bloques
+  anteriores se siguen leyendo.
 - **El nodo Firmar del Process Designer usa el algoritmo elegido** cuando la clave llega
   del flujo; antes firmaba siempre con RSA y SHA-256.
 

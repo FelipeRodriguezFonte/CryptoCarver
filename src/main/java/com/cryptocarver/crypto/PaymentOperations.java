@@ -241,12 +241,10 @@ public class PaymentOperations {
         // PIN digits
         pinBlock.append(pin);
 
-        // Random padding
-        long random = System.nanoTime();
-        String randomHex = Long.toHexString(random).toUpperCase();
-
+        // ISO 9564-1: every fill digit is chosen at random between A and F
+        java.security.SecureRandom random = new java.security.SecureRandom();
         while (pinBlock.length() < 16) {
-            pinBlock.append(randomHex.charAt(pinBlock.length() % randomHex.length()));
+            pinBlock.append(Character.toUpperCase(Character.forDigit(10 + random.nextInt(6), 16)));
         }
 
         // XOR with PAN

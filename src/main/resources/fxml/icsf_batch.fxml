@@ -39,7 +39,7 @@
                   styleClass="monospace-field"/>
 
         <FlowPane prefWrapLength="900" hgap="8" vgap="4" styleClass="responsive-action-bar">
-            <Button fx:id="icsfBatchAnalyzeButton" id="help_handleAnalyze" text="Analyze batch" onAction="#handleAnalyze" styleClass="action-button-primary"/>
+            <Button fx:id="icsfBatchAnalyzeButton" id="help_handleAnalyze" text="Analyze batch" onAction="#handleAnalyze" styleClass="primary-button"/>
             <Button id="help_handleLoadFile" text="Load File…" onAction="#handleLoadFile" styleClass="secondary-button"/>
             <Button id="help_handleLoadSample" text="Load Example Batch" onAction="#handleLoadSample" styleClass="secondary-button"/>
             <Button fx:id="icsfBatchSaveTextButton" id="help_handleSaveText" text="Save Report (.txt)…" onAction="#handleSaveText" styleClass="secondary-button"/>
@@ -68,7 +68,7 @@
         <TabPane fx:id="icsfBatchTabs" tabClosingPolicy="UNAVAILABLE" prefHeight="430" prefWidth="400" VBox.vgrow="ALWAYS">
             <tabs>
                 <Tab fx:id="icsfBatchStatisticsTab" text="Statistics">
-                    <VBox styleClass="ux-inline-1684f00703" spacing="6">
+                    <VBox styleClass="module-pane-content" spacing="6">
                         <TableView fx:id="icsfBatchStatisticsTable" prefWidth="400" VBox.vgrow="ALWAYS">
                             <columns>
                                 <TableColumn fx:id="icsfStatDimensionColumn" text="Dimension" prefWidth="220"/>
@@ -81,7 +81,7 @@
                 </Tab>
 
                 <Tab fx:id="icsfBatchFindingsTab" text="Findings">
-                    <VBox styleClass="ux-inline-1684f00703" spacing="6">
+                    <VBox styleClass="module-pane-content" spacing="6">
                         <Label text="Double-click a finding to filter the inventory by it."
                                wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
                         <TableView fx:id="icsfBatchFindingsTable" prefHeight="200" prefWidth="400" VBox.vgrow="ALWAYS">
@@ -100,7 +100,7 @@
                 </Tab>
 
                 <Tab fx:id="icsfBatchInventoryTab" text="Inventory">
-                    <VBox styleClass="ux-inline-1684f00703" spacing="6">
+                    <VBox styleClass="module-pane-content" spacing="6">
                         <HBox spacing="8">
                             <Label text="Filter:"/>
                             <TextField fx:id="icsfBatchFilterField" promptText="label, key type, finding…"
@@ -115,7 +115,7 @@
                 </Tab>
 
                 <Tab fx:id="icsfBatchDetailTab" text="Token detail">
-                    <VBox styleClass="ux-inline-1684f00703" spacing="6">
+                    <VBox styleClass="module-pane-content" spacing="6">
                         <Label fx:id="icsfBatchDetailPlaceholderLabel"
                                text="Double-click an inventory row, or select one and press Open detail."
                                wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
@@ -142,7 +142,7 @@
                 </Tab>
 
                 <Tab fx:id="icsfBatchReportTab" text="Report">
-                    <VBox styleClass="ux-inline-1684f00703" spacing="6">
+                    <VBox styleClass="module-pane-content" spacing="6">
                         <Label text="This is the report without the per-token detail — exactly what the .txt carries when the detail box above is unchecked. With it checked, the saved file adds the full card for every token behind this."
                                wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
                         <TextArea fx:id="icsfBatchReportArea" editable="false" VBox.vgrow="ALWAYS"

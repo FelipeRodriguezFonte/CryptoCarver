@@ -66,8 +66,8 @@
     <TextArea styleClass="ux-inline-24c41c84cd" fx:id="diffDetailsArea" editable="false" wrapText="true" VBox.vgrow="ALWAYS"/>
 
     <HBox spacing="10" alignment="CENTER_RIGHT">
-        <Button text="Export Comparison Report..." onAction="#handleExportReport"/>
-        <Button text="Reset" onAction="#handleReset"/>
-        <Button text="Close" onAction="#handleClose"/>
+        <Button styleClass="secondary-button" text="Export Comparison Report..." onAction="#handleExportReport"/>
+        <Button styleClass="secondary-button" text="Reset" onAction="#handleReset"/>
+        <Button styleClass="secondary-button" text="Close" onAction="#handleClose"/>
     </HBox>
 </VBox>

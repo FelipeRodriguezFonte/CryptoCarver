@@ -87,16 +87,7 @@ final class ShellDialogCoordinator {
 
     void showAbout(Consumer<String> statusUpdater) {
         String versionLine = com.cryptocarver.model.BuildInfo.technicalVersionLine();
-        Node content = new Label("A comprehensive tool for cryptographic operations.\n\n" +
-                "Version: " + versionLine + "\n" +
-                "Author: Felipe Rodríguez Fonte\n" +
-                "Contact: felipe.rodriguez.fonte@gmail.com\n\n" +
-                "Features:\n" +
-                "- Symmetric & Asymmetric Encryption\n" +
-                "- Digital Signatures & Certificates\n" +
-                "- Payments (EMV, PIN, CVV)\n" +
-                "- JOSE (JWT, JWE, JWK)\n" +
-                "- ASN.1 Analysis");
+        Node content = new Label(com.cryptocarver.service.I18nService.getInstance().text("about.body", versionLine));
         ButtonType copyVersion = new ButtonType(text("about.copyVersion", "Copy technical version"),
                 ButtonBar.ButtonData.LEFT);
         Optional<ButtonType> selected = dialogs.show(Alert.AlertType.INFORMATION, ownerProvider.get(),
@@ -116,15 +107,15 @@ final class ShellDialogCoordinator {
         report.setWrapText(false);
         report.setPrefColumnCount(68);
         report.setPrefRowCount(15);
-        report.setStyle("-fx-font-family: monospace; -fx-font-size: 11px;");
-        ButtonType copyButton = new ButtonType("Copy report", ButtonBar.ButtonData.LEFT);
+        report.setStyle("-fx-font-family: monospace; -fx-font-size: 12px;");
+        ButtonType copyButton = new ButtonType(UiText.localize("Copy report"), ButtonBar.ButtonData.LEFT);
         Optional<ButtonType> selected = dialogs.show(Alert.AlertType.INFORMATION, ownerProvider.get(),
                 "CryptoCarver diagnostics", "Runtime information (safe to copy)", report, copyButton, ButtonType.OK);
         if (selected.filter(copyButton::equals).isPresent()) {
             ClipboardContent clipboardContent = new ClipboardContent();
             clipboardContent.putString(diagnosticText);
             Clipboard.getSystemClipboard().setContent(clipboardContent);
-            statusUpdater.accept("Diagnostics copied to clipboard");
+            statusUpdater.accept(UiText.localize("Diagnostics copied to clipboard"));
         }
     }
 }

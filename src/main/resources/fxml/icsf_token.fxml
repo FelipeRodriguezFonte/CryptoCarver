@@ -42,7 +42,7 @@
                   styleClass="monospace-field"/>
 
         <FlowPane prefWrapLength="900" hgap="8" vgap="4" styleClass="responsive-action-bar">
-            <Button id="help_handleAnalyze" text="Analyze token" onAction="#handleAnalyze" styleClass="action-button-primary"/>
+            <Button id="help_handleAnalyze" text="Analyze token" onAction="#handleAnalyze" styleClass="primary-button"/>
             <Button id="help_handleLoadBinary" text="Load .bin File…" onAction="#handleLoadBinary" styleClass="secondary-button"/>
             <Button id="help_handleSaveReport" text="Save Report…" onAction="#handleSaveReport" styleClass="secondary-button"/>
             <Button id="help_handleClear" text="Clear" onAction="#handleClear" styleClass="secondary-button"/>

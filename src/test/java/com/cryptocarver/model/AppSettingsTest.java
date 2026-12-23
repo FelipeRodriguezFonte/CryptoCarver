@@ -73,7 +73,7 @@ public class AppSettingsTest {
 
         reloaded.setWorkspaceTreeDividerPosition(Double.NaN);
         reloaded.setWorkspaceInspectorDividerPosition(4.0);
-        assertEquals(0.22, reloaded.getWorkspaceTreeDividerPosition(), 0.0001);
+        assertEquals(0.17, reloaded.getWorkspaceTreeDividerPosition(), 0.0001);
         assertEquals(1.0, reloaded.getWorkspaceInspectorDividerPosition(), 0.0001);
     }
 }

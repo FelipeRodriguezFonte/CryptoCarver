@@ -190,7 +190,7 @@ final class ShellStartupCoordinator {
         callbacks.put(UiNavigationRegistry.Module.POST_QUANTUM, (r,c) -> { view.loadPqc().run(); view.pqc().accept(r.section()); });
         callbacks.put(UiNavigationRegistry.Module.XML_SECURITY, (r,c) -> { view.loadXml().run(); view.xml().accept(r.section()); });
         callbacks.put(UiNavigationRegistry.Module.WSS_SECURITY, (r,c) -> { view.loadWss().run(); view.wss().accept(r.section()); });
-        callbacks.put(UiNavigationRegistry.Module.EMV, (r,c) -> { view.loadEmv().run(); view.emv().accept(r.section()); view.header().accept("EMV Operations"); view.subtitle().accept("Session keys, ARQC/ARPC, and Track 2 data"); });
+        callbacks.put(UiNavigationRegistry.Module.EMV, (r,c) -> { view.loadEmv().run(); view.emv().accept(r.section()); });
         callbacks.put(UiNavigationRegistry.Module.CLIPBOARD_SHELF, (r,c) -> { if(c instanceof ClipboardShelfController x) x.refresh(); });
         callbacks.put(UiNavigationRegistry.Module.HISTORY, (r,c) -> {
             if(r.variant()==UiNavigationRegistry.Variant.HISTORY_EXPORT) {

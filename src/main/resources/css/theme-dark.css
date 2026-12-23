@@ -1,11 +1,11 @@
 /* Oscuro: solo redefiniciones de tokens. */
 .root, #rootStackPane, .cc-dialog-pane {
-    -cc-bg-app: #17212b;
-    -cc-bg-surface: #22303d;
-    -cc-bg-surface-raised: #2c3e50;
-    -cc-bg-sunken: #111a22;
-    -cc-border: #526579;
-    -cc-border-strong: #71869b;
+    -cc-bg-app: #121514;
+    -cc-bg-surface: #1a1f1d;
+    -cc-bg-surface-raised: #242a28;
+    -cc-bg-sunken: #202624;
+    -cc-border: #38413e;
+    -cc-border-strong: #5d6965;
     -cc-navigation-text-background: -cc-text;
     /* Text colours written for a light background. */
     -cc-inline-37474f: #cfd8dc;
@@ -17,31 +17,36 @@
     -cc-inline-9a3412: #fdba74;
     -cc-inline-c0392b: #f1948a;
     -cc-inline-16a085: #5eead4;
-    -cc-chrome-bg: #111a22;
-    -cc-chrome-hover: #2c3e50;
-    -cc-chrome-header: #22303d;
-    -cc-on-chrome: #ecf0f1;
-    -cc-on-chrome-muted: #a9b7c6;
+    -cc-chrome-bg: #1e2422;
+    -cc-chrome-hover: #26332e;
+    -cc-chrome-header: #121514;
+    -cc-on-chrome: #e9edeb;
+    -cc-on-chrome-muted: #a9b3af;
     -cc-on-chrome-danger: #fecaca;
-    -cc-text: #ecf0f1;
-    -cc-text-secondary: #cbd5e0;
-    -cc-text-disabled: #94a3b8;
-    -cc-accent: #5dade2;
-    -cc-accent-hover: #7aa7c7;
-    -cc-on-accent: #0f172a;
-    -cc-focus-ring: #7dd3fc;
-    -cc-selection: #1e3a8a;
-    -cc-success: #86efac; -cc-success-text: #def7ec;
-    -cc-warning: #fbbf24; -cc-warning-text: #fef3c7;
-    -cc-danger: #fca5a5; -cc-danger-text: #fee2e2;
-    -cc-info: #7dd3fc; -cc-info-text: #e0f2fe;
-    -cc-success-bg: #164e36; -cc-warning-bg: #5b3a08; -cc-danger-bg: #5b1f24; -cc-info-bg: #123c52;
+    -cc-text: #e9edeb;
+    -cc-text-secondary: #a9b3af;
+    -cc-text-disabled: #8d9893;
+    -cc-accent: #6fd3b4;
+    -cc-accent-hover: #8fe0c7;
+    -cc-on-accent: #0b1f19;
+    -cc-focus-ring: #83c9ec;
+    -cc-selection: #26332e;
+    -cc-success: #8fd6a8; -cc-success-text: #d9f3e2;
+    -cc-warning: #f0bd6a; -cc-warning-text: #fbe6bf;
+    -cc-danger: #f3a59d; -cc-danger-text: #fbdcd8;
+    -cc-info: #83c9ec; -cc-info-text: #cfe8f6;
+    -cc-success-bg: #173a28; -cc-warning-bg: #3a2c12; -cc-danger-bg: #48201d; -cc-info-bg: #12303f;
     -cc-secret: #fca5a5;
+    -cc-role-key: #f0bd6a; -cc-role-key-bg: #3a2c12;
+    -cc-role-iv: #83c9ec; -cc-role-iv-bg: #12303f;
+    -cc-role-data: #a9b3af;
+    -cc-role-output: #d6a8f0; -cc-role-output-bg: #34213f;
+    -cc-alpha-01: rgba(255,255,255,0.05); -cc-alpha-02: rgba(255,255,255,0.08);
+    -cc-alpha-03: rgba(111,211,180,0.12); -cc-alpha-04: rgba(255,255,255,0.10);
+    -cc-alpha-05: rgba(0,0,0,0.20);
     /* JavaFX derives the text of dropdowns, dates and spinners, and the background of tables and
        lists, from these. Left at their light defaults they gave dark text on dark, and white tables. */
-    -fx-base: #2c3e50;
-    -fx-control-inner-background: #22303d;
-    -fx-selection-bar-non-focused: #3b5166;
+    -fx-base: #242a28;
+    -fx-control-inner-background: #1a1f1d;
+    -fx-selection-bar-non-focused: #26332e;
 }
-/* JavaFX darkens the field colour for the prompt, which disappears on a dark field. */
-.text-input { -fx-prompt-text-fill: -cc-text-disabled; }

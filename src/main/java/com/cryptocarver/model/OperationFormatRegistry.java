@@ -121,6 +121,17 @@ public class OperationFormatRegistry {
         profiles.put(profile.operationPath(), profile);
     }
 
+    /** Operations that choose their formats in their own page, which the toolbar follows. */
+    private static final Set<String> OWN_SELECTORS = Set.of(
+            "Manual Conversion", "Asymmetric Ciphers", "Random Number Generator");
+
+    /** Whether the toolbar is where the formats of this operation are chosen. */
+    public boolean choosesFormatsInToolbar(String operationPath) {
+        OperationFormatProfile profile = getProfile(operationPath);
+        return !profile.allowedInputFormats().isEmpty() && !profile.allowedOutputFormats().isEmpty()
+                && !OWN_SELECTORS.contains(operationPath);
+    }
+
     public OperationFormatProfile getProfile(String operationPath) {
         if (operationPath == null) return defaultFallbackProfile;
         return profiles.getOrDefault(operationPath, defaultFallbackProfile);

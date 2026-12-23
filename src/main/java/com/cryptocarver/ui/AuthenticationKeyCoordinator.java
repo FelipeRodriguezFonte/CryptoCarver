@@ -93,7 +93,7 @@ final class AuthenticationKeyCoordinator {
         Label keyStatus = view.keyStatus().get();
         if (keyStatus != null) {
             keyStatus.setText(UiText.localize("Generated " + keyPair.getPublic().getAlgorithm() + " key pair loaded"));
-            keyStatus.setStyle("-fx-text-fill: green; -fx-font-size: 10px;");
+            keyStatus.setStyle("-fx-text-fill: -cc-success; -fx-font-size: 12px;");
         }
     }
 
@@ -116,13 +116,13 @@ final class AuthenticationKeyCoordinator {
             String keyType = keys.privateKey().getAlgorithm();
             int keySize = getKeySize(keys.privateKey());
             keyStatus.setText(UiText.localize(String.format("Private: %s %d bits", keyType, keySize)));
-            keyStatus.setStyle("-fx-text-fill: green; -fx-font-size: 10px;");
+            keyStatus.setStyle("-fx-text-fill: -cc-success; -fx-font-size: 12px;");
             reporter().updateStatus("Private key loaded: " + keyType);
 
         } catch (Exception e) {
             keys.setPrivateKey(null);
             keyStatus.setText(UiText.localize("Error loading private key"));
-            keyStatus.setStyle("-fx-text-fill: red; -fx-font-size: 10px;");
+            keyStatus.setStyle("-fx-text-fill: -cc-danger; -fx-font-size: 12px;");
 
             String help = "";
             String selectedAlgo = algorithm.getValue();
@@ -160,13 +160,13 @@ final class AuthenticationKeyCoordinator {
             } else {
                 keyStatus.setText(UiText.localize(String.format("Public: %s %d bits", keyType, keySize)));
             }
-            keyStatus.setStyle("-fx-text-fill: green; -fx-font-size: 10px;");
+            keyStatus.setStyle("-fx-text-fill: -cc-success; -fx-font-size: 12px;");
             reporter().updateStatus("Public key loaded: " + keyType);
 
         } catch (Exception e) {
             keys.setPublicKey(null);
             keyStatus.setText(UiText.localize("Error loading public key"));
-            keyStatus.setStyle("-fx-text-fill: red; -fx-font-size: 10px;");
+            keyStatus.setStyle("-fx-text-fill: -cc-danger; -fx-font-size: 12px;");
 
             String help = "";
             String selectedAlgo = algorithm.getValue();

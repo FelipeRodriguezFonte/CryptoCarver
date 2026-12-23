@@ -63,11 +63,10 @@ class CipherOutputActionsUITest {
             Button save = button(loader, "cipherSaveResultButton");
             Button chain = button(loader, "cipherUseResultButton");
 
-            FlowPane actions = (FlowPane) copy.getParent();
-            assertSame(output.getParent(), actions.getParent());
-            assertEquals(List.of(copy, shelf, expand, save, chain), actions.getChildren());
-            assertTrue(((VBox) output.getParent()).getChildren().stream()
-                    .noneMatch(ComboBox.class::isInstance), "No second output-format selector");
+            ResultCard card = (ResultCard) loader.getNamespace().get("cipherResultCard");
+            assertSame(output, card.getOutput());
+            assertEquals(List.of(copy, shelf, expand, save, chain), card.getActions());
+            assertEquals(List.of(), card.formatSlot().getChildren(), "The shell brings the only output-format selector");
             assertEquals(I18nService.getInstance().text("resultPanel.action.copy"), copy.getText());
 
             RecordingReporter reporter = new RecordingReporter();
