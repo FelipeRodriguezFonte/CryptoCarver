@@ -160,8 +160,8 @@ class KeysSplit3CharacterizationUITest {
                 assertEquals("Clave maestra de ficheros (MFK)  (1KDDN0M0)", shown(combo("atallaTemplateCombo")));
                 assertTrue(text("atallaMeaningArea").contains("Uso de la clave: Clave de cifrado de claves"), text("atallaMeaningArea"));
                 i18n.setPreference(com.cryptocarver.model.LanguagePreference.EN);
+                assertTrue(text("atallaMeaningArea").contains("Key usage: Key Encryption Key"), text("atallaMeaningArea"));
             });
-            fx(() -> assertTrue(text("atallaMeaningArea").contains("Key usage: Key Encryption Key"), text("atallaMeaningArea")));
         } finally {
             fx(() -> i18n.setPreference(before));
         }

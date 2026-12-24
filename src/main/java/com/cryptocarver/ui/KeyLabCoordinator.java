@@ -55,7 +55,7 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
     private final java.util.function.IntSupplier kcvLength;
     /** Held here because the service only keeps a weak reference. */
     private final java.util.function.Consumer<java.util.Locale> localeListener =
-            locale -> javafx.application.Platform.runLater(this::sayWhyTheListIsEmpty);
+            locale -> sayWhyTheListIsEmpty();
 
     KeyLabCoordinator(java.util.function.Supplier<View> view, java.util.function.Supplier<StatusReporter> reporter, KeysWorkspaceState workspace, Runnable refreshHsm, java.util.function.IntSupplier kcvLength) {
         super(reporter);

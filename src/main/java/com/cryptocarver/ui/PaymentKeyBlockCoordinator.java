@@ -228,7 +228,7 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
         view().atallaHeaderField().textProperty().addListener((obs, old, now) -> atallaCombosFromHeader(now));
         view().atallaHeaderField().setText("1PUNE000");
         atallaInTheLanguageOfTheReader();
-        localeListener = locale -> javafx.application.Platform.runLater(this::atallaInTheLanguageOfTheReader);
+        localeListener = locale -> atallaInTheLanguageOfTheReader();
         com.cryptocarver.service.I18nService.getInstance().addLocaleChangeListener(localeListener);
     }
 

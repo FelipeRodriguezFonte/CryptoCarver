@@ -61,7 +61,7 @@ final class ReportView extends VBox {
                 draw.run();
             });
         });
-        localeListener = locale -> Platform.runLater(draw);
+        localeListener = locale -> draw.run();
         I18nService.getInstance().addLocaleChangeListener(localeListener);
     }
 

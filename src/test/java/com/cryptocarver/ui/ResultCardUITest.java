@@ -13,6 +13,8 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.TextInputControl;
+import javafx.scene.text.Text;
+import javafx.scene.text.TextFlow;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -279,6 +281,26 @@ class ResultCardUITest {
                 assertTrue(value.getBoundsInParent().getMaxY() <= row.getLayoutBounds().getHeight() + 1, "nothing is cut at " + width);
             }
         });
+    }
+
+    @Test
+    void aReportIsReadInTheNewLanguageAsSoonAsItChanges() throws Exception {
+        ReportView view = new ReportView();
+        fx(() -> {
+            I18nService.getInstance().setPreference(LanguagePreference.EN);
+            TextFlow flow = new TextFlow();
+            view.follow(flow);
+            flow.getChildren().add(new Text("Report\nAlgorithm: SHA-256\nStatus: valid\n"));
+        });
+        fx(() -> {
+            assertEquals(List.of("Algorithm", "Status"), names(view));
+            I18nService.getInstance().setPreference(LanguagePreference.ES);
+            assertEquals(List.of("Algoritmo", "Estado"), names(view));
+        });
+    }
+
+    private static List<String> names(ReportView view) {
+        return view.lookupAll(".report-name").stream().map(node -> ((Label) node).getText()).toList();
     }
 
     private List<String> reportNames() {

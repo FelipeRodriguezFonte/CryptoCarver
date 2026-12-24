@@ -196,8 +196,6 @@ class ListPagesUITest {
             assertTrue(keys.getItems().isEmpty());
             assertEquals(I18nService.getInstance().text("module.keys.noMatch"), ((Label) keys.getPlaceholder()).getText());
             I18nService.getInstance().setPreference(LanguagePreference.EN);
-        });
-        fx(() -> {
             assertEquals("No key matches the search and the status chosen.", ((Label) keys.getPlaceholder()).getText());
             ((TextInputControl) node("keyLabSearchField")).clear();
             assertFalse(keys.getItems().isEmpty());
