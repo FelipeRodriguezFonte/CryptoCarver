@@ -37,7 +37,7 @@ public class RecipeUIHelper {
             Path tagPath = Path.of(state.tagRefOrPath().trim());
             tagRef = tagPath.getFileName().toString();
         } else if (isAead && !state.linesMode()) {
-            throw new IllegalArgumentException("En modo fichero completo AEAD, el tagRef es obligatorio.");
+            throw new IllegalArgumentException("The tag file is missing. Whole-file AEAD mode needs it.");
         }
 
         String aadHex = (state.aadHex() != null && !state.aadHex().trim().isEmpty()) ? state.aadHex().trim() : null;
@@ -62,7 +62,7 @@ public class RecipeUIHelper {
             return null;
         }
         if (tagRef.contains("/") || tagRef.contains("\\") || tagRef.contains("..")) {
-            throw new IllegalArgumentException("El tagRef debe ser un nombre de fichero simple.");
+            throw new IllegalArgumentException("tagRef must be a simple filename, not a path");
         }
         if (currentTagPath != null && !currentTagPath.isEmpty()) {
             Path currentDir = Path.of(currentTagPath).getParent();

@@ -62,12 +62,6 @@ class ErrorWordsTest {
     /** The same in both languages. */
     private static final Set<String> SAME = Set.of("Clipboard Shelf", "Key Lab", "AES Key Wrap", "PKCS#11 CMS", "PKCS#11 JWT",
             "ASiC-S PKCS#11", "PAdES PKCS#11", "CAdES-T TSA", "Error: {0}",
-            // Already in Spanish in the source.
-            "El tagRef debe ser un nombre de fichero simple.", "En modo fichero completo AEAD, el tagRef es obligatorio.",
-            "Advertencia de Seguridad", "Error de Exportación", "Error de Importación", "No se pudo exportar la receta\n\n{0}",
-            "No se pudo importar la receta\n\n{0}", "Exportando IV/Nonce o AAD\n\nEl archivo de receta contendrá el IV/Nonce o AAD.\n"
-            + "La clave secreta NUNCA se exportará.\n"
-            + "(Reusar un IV/Nonce con la misma clave en modo fichero o CBC compromete la seguridad).",
             // TR31Operations joins the block and what is wrong with it; each complaint has its entry.
             "{0} data {1}");
 
