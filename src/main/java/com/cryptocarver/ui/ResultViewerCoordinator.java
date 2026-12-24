@@ -64,6 +64,8 @@ final class ResultViewerCoordinator {
         ClipboardShelfManager manager();
         boolean isPrimaryCipherOutput(TextArea area);
         ShelfPackage createCipherPackage();
+        /** What the operation of the snapshot worked with, to keep it beside its result. */
+        default java.util.List<com.cryptocarver.model.OperationFact> facts() { return java.util.List.of(); }
     }
 
     void addToClipboardShelfSecure(TextArea area, String selectedText) {
@@ -101,16 +103,20 @@ final class ResultViewerCoordinator {
         String sourceOp = snapshot != null ? snapshot.getOperation() : (shelfServices.activeOperation() != null ? shelfServices.activeOperation() : "Unknown");
         String algorithm = algorithm(snapshot);
         java.util.Optional<ClipboardEntry> duplicate = shelfServices.manager().findDuplicate(text, sourceOp);
-        if (duplicate.isPresent()) { status.accept("Item already in Clipboard Shelf: " + duplicate.get().getLabel()); return; }
-        ClipboardEntry entry = new ClipboardEntry("Copied from " + sourceOp, text, format, cls, sourceOp, algorithm);
-        if (selectedText == null && shelfServices.isPrimaryCipherOutput(area)) {
-            ShelfPackage packageData = shelfServices.createCipherPackage();
-            if (packageData != null) {
-                text = packageData.artifact("ciphertext"); format = ClipboardEntry.Format.inferFormat(text);
-                entry = new ClipboardEntry("Authenticated ciphertext from " + sourceOp, text, format, cls, sourceOp, algorithm).withShelfPackage(packageData);
-            }
-        }
-        shelfServices.manager().addEntry(entry); revealShelfEntry.accept(entry); status.accept("Added public output to Clipboard Shelf.");
+        if (duplicate.isPresent()) { revealShelfEntry.accept(duplicate.get()); status.accept("Item already in Clipboard Shelf: " + com.cryptocarver.service.FactNames.shown(duplicate.get().getLabel())); return; }
+        java.util.List<com.cryptocarver.model.OperationFact> facts = selectedText != null || snapshot == null ? java.util.List.of() : shelfServices.facts();
+        String group = facts.isEmpty() ? null : ShelfCapture.newGroup();
+        ShelfPackage packageData = selectedText == null && shelfServices.isPrimaryCipherOutput(area) ? shelfServices.createCipherPackage() : null;
+        if (packageData != null) { text = packageData.artifact("ciphertext"); format = ClipboardEntry.Format.inferFormat(text); }
+        String name = selectedText != null ? "Selected text" : ShelfCapture.nameOf(text, facts, sourceOp);
+        ClipboardEntry entry = new ClipboardEntry(name, text, format, cls, sourceOp, algorithm).inGroup(group);
+        if (packageData != null) entry = entry.withShelfPackage(packageData);
+        java.util.List<ClipboardEntry> saved = new java.util.ArrayList<>(java.util.List.of(entry));
+        // Keys and data that a profile hides on the page are not taken out of it by another door.
+        if (fullLab.getAsBoolean()) saved.addAll(ShelfCapture.companions(entry, facts));
+        shelfServices.manager().addEntries(saved); revealShelfEntry.accept(entry);
+        status.accept("Saved in the Shelf: " + saved.stream().map(one -> com.cryptocarver.service.FactNames.shown(one.getLabel()))
+                .collect(java.util.stream.Collectors.joining(", ")));
     }
 
     private static String algorithm(OperationResult snapshot) {

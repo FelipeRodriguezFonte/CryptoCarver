@@ -57,6 +57,12 @@ public final class ModuleI18n {
         return binding;
     }
 
+    /** What the label said before it was translated; null when it says something else by now. */
+    static String englishOf(Labeled label) {
+        return label.getProperties().get(Binding.TextEntry.class) instanceof Binding.TextEntry entry
+                && label.getText() != null && label.getText().equals(entry.translated) ? entry.original : null;
+    }
+
     public static final class Binding {
         /** Held so the locale listener stays registered: I18nService keeps only a weak reference. */
         private java.util.function.Consumer<java.util.Locale> localeChangeListener;
@@ -109,7 +115,8 @@ public final class ModuleI18n {
             if (!visited.add(node)) return;
             if (node != root && excludedRoots.contains(node)) return;
             if (node instanceof Labeled labeled) {
-                addText(labeled.getText(), labeled::getText, labeled::setText);
+                TextEntry entry = addText(labeled.getText(), labeled::getText, labeled::setText);
+                if (entry != null) labeled.getProperties().put(TextEntry.class, entry);
             }
             if (node instanceof ComboBoxBase<?> combo) {
                 addText(combo.getPromptText(), combo::getPromptText, combo::setPromptText);
@@ -189,11 +196,12 @@ public final class ModuleI18n {
             for (TableColumn<?, ?> child : column.getColumns()) index(child);
         }
 
-        private void addText(String original, java.util.function.Supplier<String> getter,
+        private TextEntry addText(String original, java.util.function.Supplier<String> getter,
                              java.util.function.Consumer<String> setter) {
-            if (original != null && !original.isBlank() && keys.containsKey(original)) {
-                entries.add(new TextEntry(original, getter, setter, keys.get(original)));
-            }
+            if (original == null || original.isBlank() || !keys.containsKey(original)) return null;
+            TextEntry entry = new TextEntry(original, getter, setter, keys.get(original));
+            entries.add(entry);
+            return entry;
         }
 
         private final class TextEntry {

@@ -304,6 +304,8 @@ public final class ResultCard extends VBox {
         show(parts, !values.isEmpty());
     }
 
+    List<Part> parts() { return shownParts; }
+
     void published(int inputBytes, int outputBytes, SecurityAdvice found) {
         sizes = new int[] {inputBytes, outputBytes};
         shownAdvice = found;

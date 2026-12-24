@@ -191,7 +191,7 @@ final class ShellLocalizationCoordinator {
     view.accessible(controls.inspectorOpenSessionStepButton(), "sessionTrail.viewData");
     view.accessible(controls.inspectorToggleButton(), "a11y.inspectorToggle");
     view.accessible(controls.errorBannerCloseBtn(), "a11y.errorClose");
-    view.accessible(controls.inspectorExportSessionTrailButton(), "sessionTrail.exportTitle");
+    view.accessible(controls.inspectorExportSessionTrailButton(), "sessionExport.title");
     view.accessible(controls.inspectorClearSessionTrailButton(), "sessionTrail.clear");
     view.accessible(controls.inputFormatCombo(), "a11y.payloadFormat");
     view.accessible(controls.outputFormatCombo(), "a11y.outputFormat");

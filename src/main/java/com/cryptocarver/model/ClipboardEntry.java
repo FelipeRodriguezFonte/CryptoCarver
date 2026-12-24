@@ -26,6 +26,8 @@ public class ClipboardEntry {
     private final String nonReusableReason;
     /** Session-only provenance is intentionally never serialized by Gson. */
     private final transient ShelfEntryOrigin origin;
+    /** Shared by every value saved from the same operation at once; null in one saved alone. */
+    private final String group;
 
     public enum EntryKind { SIMPLE, STRUCTURED, NOT_REUSABLE, SESSION_ONLY_PRIVATE_KEY }
 
@@ -57,6 +59,9 @@ public class ClipboardEntry {
                 }
             }
 
+            // Before the rest: its text can also be read as Base64, or even as hexadecimal.
+            if (isKeyBlock(trimmed)) return TEXT;
+
             String hexClean = trimmed.replaceAll("[\\s:]+", "");
             if (hexClean.length() > 0 && hexClean.length() % 2 == 0 && hexClean.matches("^[0-9A-Fa-f]+$")) {
                 return HEX;
@@ -83,6 +88,14 @@ public class ClipboardEntry {
             }
             return TEXT;
         }
+
+        /** A TR-31 or Thales key block, which starts by saying what it is and how long it is. */
+        public static boolean isKeyBlock(String text) {
+            if (text.matches("[A-E]\\d{4}[A-Z0-9]{2}[A-Z][A-Z][A-Za-z0-9]{7}[!-~]+")) {
+                return Integer.parseInt(text.substring(1, 5)) == text.length();
+            }
+            return text.matches("S[01]\\d{4}[!-~]{11,}") && Integer.parseInt(text.substring(2, 6)) == text.length() - 1;
+        }
     }
 
     public ClipboardEntry(String label, String value, Format format,
@@ -105,7 +118,7 @@ public class ClipboardEntry {
              value != null ? value : "", format != null ? format : Format.UNKNOWN,
              classification != null ? classification : OperationDetail.Classification.SENSITIVE,
              sourceOperation, algorithm, sanitizeTags(tags), sanitizeNote(note), pinned, null, null,
-             ShelfEntryOrigin.PERSISTENT);
+             ShelfEntryOrigin.PERSISTENT, null);
     }
 
     private ClipboardEntry(UUID id, LocalDateTime createdAt, String label, String value,
@@ -113,7 +126,7 @@ public class ClipboardEntry {
                            String sourceOperation, String algorithm,
                            List<String> tags, String note, boolean pinned,
                            ShelfPackage shelfPackage, String nonReusableReason,
-                           ShelfEntryOrigin origin) {
+                           ShelfEntryOrigin origin, String group) {
         this.id = id;
         this.createdAt = createdAt;
         this.label = label;
@@ -128,7 +141,8 @@ public class ClipboardEntry {
         this.shelfPackage = shelfPackage;
         this.nonReusableReason = nonReusableReason;
         this.origin = origin == null ? ShelfEntryOrigin.PERSISTENT : origin;
-        this.byteLength = calculateByteLength(this.value, this.format);
+        this.group = group;
+        this.byteLength = byteLength(this.value, this.format);
     }
 
     /** Creates a private-key entry that lives only in the current JVM session. */
@@ -140,14 +154,14 @@ public class ClipboardEntry {
                 "Private key — session only", value, Format.inferFormat(value),
                 OperationDetail.Classification.SECRET, sourceOperation, algorithm,
                 java.util.Collections.emptyList(), "", false, null, null,
-                ShelfEntryOrigin.SESSION_ONLY_PRIVATE_KEY);
+                ShelfEntryOrigin.SESSION_ONLY_PRIVATE_KEY, null);
     }
 
     public ClipboardEntry withShelfPackage(ShelfPackage packageData) {
         if (packageData == null) throw new IllegalArgumentException("Shelf package is required");
         return new ClipboardEntry(this.id, this.createdAt, this.label, this.value, this.format,
                 this.classification, this.sourceOperation, this.algorithm, this.tags, this.note,
-                this.pinned, packageData, null, this.origin);
+                this.pinned, packageData, null, this.origin, this.group);
     }
 
     public static ClipboardEntry notReusable(String label, String value, Format format,
@@ -156,25 +170,39 @@ public class ClipboardEntry {
         if (reason == null || reason.isBlank()) throw new IllegalArgumentException("Reason is required");
         return new ClipboardEntry(UUID.randomUUID(), LocalDateTime.now(), label, value, format,
                 classification, sourceOperation, null, java.util.Collections.emptyList(), "", false,
-                null, reason, ShelfEntryOrigin.PERSISTENT);
+                null, reason, ShelfEntryOrigin.PERSISTENT, null);
     }
 
     public ClipboardEntry withLabel(String newLabel) {
         return new ClipboardEntry(this.id, this.createdAt, newLabel, this.value, this.format,
                 this.classification, this.sourceOperation, this.algorithm, this.tags, this.note, this.pinned,
-                this.shelfPackage, this.nonReusableReason, this.origin);
+                this.shelfPackage, this.nonReusableReason, this.origin, this.group);
     }
 
     public ClipboardEntry withTagsAndNote(List<String> newTags, String newNote) {
         return new ClipboardEntry(this.id, this.createdAt, this.label, this.value, this.format,
                 this.classification, this.sourceOperation, this.algorithm, newTags, newNote, this.pinned,
-                this.shelfPackage, this.nonReusableReason, this.origin);
+                this.shelfPackage, this.nonReusableReason, this.origin, this.group);
     }
 
     public ClipboardEntry withPinned(boolean newPinned) {
         return new ClipboardEntry(this.id, this.createdAt, this.label, this.value, this.format,
                 this.classification, this.sourceOperation, this.algorithm, this.tags, this.note, newPinned,
-                this.shelfPackage, this.nonReusableReason, this.origin);
+                this.shelfPackage, this.nonReusableReason, this.origin, this.group);
+    }
+
+    /** One of the values saved together from the same operation. */
+    public ClipboardEntry inGroup(String newGroup) {
+        return new ClipboardEntry(this.id, this.createdAt, this.label, this.value, this.format,
+                this.classification, this.sourceOperation, this.algorithm, this.tags, this.note, this.pinned,
+                this.shelfPackage, this.nonReusableReason, this.origin, newGroup);
+    }
+
+    /** In the same group as {@code first} and saved at the same moment, so that they stay together and in order. */
+    public ClipboardEntry beside(ClipboardEntry first) {
+        return new ClipboardEntry(this.id, first.createdAt, this.label, this.value, this.format,
+                this.classification, this.sourceOperation, this.algorithm, this.tags, this.note, this.pinned,
+                this.shelfPackage, this.nonReusableReason, this.origin, first.group);
     }
 
     public static List<String> sanitizeTags(List<String> rawTags) {
@@ -199,7 +227,8 @@ public class ClipboardEntry {
         return rawNote;
     }
 
-    private Integer calculateByteLength(String val, Format fmt) {
+    /** How many bytes the value holds, or null when it cannot be told. */
+    static Integer byteLength(String val, Format fmt) {
         if (val == null || val.isBlank()) return 0;
         try {
             switch (fmt) {
@@ -239,6 +268,7 @@ public class ClipboardEntry {
     public List<String> getTags() { return tags == null ? java.util.Collections.emptyList() : tags; }
     public String getNote() { return note == null ? "" : note; }
     public boolean isPinned() { return pinned; }
+    public String getGroup() { return group; }
     public ShelfPackage getShelfPackage() { return shelfPackage; }
     public EntryKind getEntryKind() {
         return isSessionOnlyPrivateKey() ? EntryKind.SESSION_ONLY_PRIVATE_KEY
@@ -267,12 +297,15 @@ public class ClipboardEntry {
                 : LocalDateTime.ofEpochSecond(0, 0, ZoneOffset.UTC);
         String normalizedLabel = label != null && !label.isBlank() ? label : "Saved Laboratory Result";
         Format normalizedFormat = format != null ? format : Format.inferFormat(normalizedValue);
+        // Earlier versions took a key block for Base64, and then no page accepted it.
+        if ((normalizedFormat == Format.BASE64 || normalizedFormat == Format.BASE64URL)
+                && Format.inferFormat(normalizedValue) == Format.TEXT) normalizedFormat = Format.TEXT;
         OperationDetail.Classification normalizedClassification = classification != null
                 ? classification
                 : OperationDetail.Classification.SENSITIVE;
         String normalizedSource = sourceOperation != null ? sourceOperation : "Unknown";
         return new ClipboardEntry(normalizedId, normalizedCreatedAt, normalizedLabel, normalizedValue,
                 normalizedFormat, normalizedClassification, normalizedSource, algorithm,
-                tags, note, pinned, shelfPackage, nonReusableReason, ShelfEntryOrigin.PERSISTENT);
+                tags, note, pinned, shelfPackage, nonReusableReason, ShelfEntryOrigin.PERSISTENT, group);
     }
 }

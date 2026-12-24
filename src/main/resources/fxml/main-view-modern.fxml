@@ -52,7 +52,7 @@
                     <MenuItem fx:id="clearOutputMenuItem" text="Clear Output" onAction="#handleClearOutput" accelerator="Shortcut+Shift+O" />
                     <MenuItem fx:id="copyOutputMenuItem" text="Copy Output" onAction="#handleCopyOutput" accelerator="Shortcut+Shift+C" />
                     <MenuItem fx:id="addToShelfMenuItem" text="Add Output to Clipboard Shelf" onAction="#handleAddCurrentOutputToShelf" />
-                    <MenuItem fx:id="clipboardShelfMenuItem" text="Open Clipboard Shelf" onAction="#handleOpenClipboardShelf" accelerator="Shortcut+Shift+V" />
+                    <MenuItem fx:id="clipboardShelfMenuItem" text="Open Clipboard Shelf" onAction="#handleToggleShelfPanel" accelerator="Shortcut+Shift+V" />
                 </Menu>
 
                 <Menu fx:id="viewMenu" text="View">
@@ -162,6 +162,7 @@
                     <Button fx:id="favoriteToggleBtn" text="☆" onAction="#handleToggleFavorite" styleClass="favorite-toggle-button" accessibleText="Toggle Favorite for current operation" minWidth="-Infinity"/>
                     <Button fx:id="toolbarOperationHelpButton" text="?" minWidth="-Infinity" onAction="#handleShowOperationHelp" styleClass="quiet-button,on-chrome" accessibleText="Open local help for the current operation"/>
                     <Button fx:id="toolbarSaveSessionButton" minWidth="-Infinity" text="Save Session" onAction="#handleSaveSession" styleClass="quiet-button,on-chrome,gives-way"/>
+                    <Button fx:id="toolbarShelfPanelButton" text="Shelf" minWidth="-Infinity" onAction="#handleToggleShelfPanel" styleClass="quiet-button,on-chrome,gives-way"/>
                     <Button text="Inspector" minWidth="-Infinity" onAction="#handleToggleInspector" styleClass="quiet-button,on-chrome,gives-way" accessibleText="Toggle inspector"/>
                 </PageHeader>
 
@@ -432,6 +433,7 @@
                     </VBox>
                 </ScrollPane>
                 </Tab>
+                <Tab fx:id="inspectorShelfTab"/>
                 <Tab fx:id="inspectorHelpTab" text="Help">
                     <ScrollPane fitToWidth="true"><VBox fx:id="contextualHelpContent" spacing="10"/></ScrollPane>
                 </Tab>

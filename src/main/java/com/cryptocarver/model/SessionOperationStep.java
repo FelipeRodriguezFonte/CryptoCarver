@@ -54,6 +54,10 @@ public final class SessionOperationStep implements Serializable {
     private OperationDetail.Classification enrichedOutputClassification;
     private List<OperationDetail> details;
     private Map<String, String> parameters;
+    /** The same data with names and in order. Steps saved by an earlier version have none. */
+    private List<OperationFact> facts;
+    /** Apart from the hash of the step, which earlier versions calculate without knowing about the names. */
+    private String factsHash;
     private String previousHash;
     private String entryHash;
 
@@ -62,7 +66,7 @@ public final class SessionOperationStep implements Serializable {
     }
 
     static SessionOperationStep capture(OperationResult result, String title, List<String> tags,
-                                        Map<String, ?> parameters, String previousHash) {
+                                        Map<String, ?> parameters, List<OperationFact> facts, String previousHash) {
         if (result == null) throw new IllegalArgumentException("Operation result is required");
 
         SessionOperationStep step = new SessionOperationStep();
@@ -91,16 +95,21 @@ public final class SessionOperationStep implements Serializable {
         step.enrichedOutputClassification = classification(result.getEnrichedOutputClassification());
         step.details = copiedDetails(result.getDetails());
         step.parameters = copiedParameters(parameters);
-        step.previousHash = validPreviousHash(previousHash);
-        step.entryHash = step.calculateHash();
+        step.facts = facts == null || facts.isEmpty() ? null : new ArrayList<>(facts);
+        step.seal(previousHash);
         return step;
     }
 
     SessionOperationStep relink(String newPreviousHash) {
         SessionOperationStep linked = copyOf(this);
-        linked.previousHash = validPreviousHash(newPreviousHash);
-        linked.entryHash = linked.calculateHash();
+        linked.seal(newPreviousHash);
         return linked;
+    }
+
+    private void seal(String previous) {
+        previousHash = validPreviousHash(previous);
+        entryHash = calculateHash();
+        factsHash = calculateFactsHash();
     }
 
     static SessionOperationStep copyOf(SessionOperationStep source) {
@@ -128,6 +137,8 @@ public final class SessionOperationStep implements Serializable {
         copy.enrichedOutputClassification = classification(source.enrichedOutputClassification);
         copy.details = copiedDetails(source.details);
         copy.parameters = copiedParameters(source.parameters);
+        copy.facts = source.facts == null ? null : new ArrayList<>(source.facts);
+        copy.factsHash = source.factsHash;
         copy.previousHash = source.previousHash;
         copy.entryHash = source.entryHash;
         return copy;
@@ -160,15 +171,30 @@ public final class SessionOperationStep implements Serializable {
             }
         }
         safe.parameters = new LinkedHashMap<>();
-        safe.previousHash = validPreviousHash(previousHash);
-        safe.entryHash = safe.calculateHash();
+        safe.seal(previousHash);
         return safe;
     }
 
     boolean hasValidHash(String expectedPreviousHash) {
         return validPreviousHash(expectedPreviousHash).equals(previousHash)
                 && entryHash != null
-                && entryHash.equals(calculateHash());
+                && entryHash.equals(calculateHash())
+                && java.util.Objects.equals(factsHash, calculateFactsHash());
+    }
+
+    private String calculateFactsHash() {
+        if (facts == null || facts.isEmpty()) return null;
+        StringBuilder canonical = new StringBuilder();
+        appendCanonical(canonical, entryHash);
+        for (OperationFact fact : facts) {
+            appendCanonical(canonical, fact.id());
+            appendCanonical(canonical, fact.name());
+            appendCanonical(canonical, fact.value());
+            appendCanonical(canonical, fact.kind().name());
+            appendCanonical(canonical, fact.classification().name());
+            appendCanonical(canonical, fact.encoding().name());
+        }
+        return sha256(canonical.toString().getBytes(StandardCharsets.UTF_8));
     }
 
     private String calculateHash() {
@@ -345,6 +371,8 @@ public final class SessionOperationStep implements Serializable {
     public Map<String, String> getParameters() {
         return Collections.unmodifiableMap(new LinkedHashMap<>(safeParameters(parameters)));
     }
+    /** What went in, what was chosen and what came out, with names; empty in a step of an earlier version. */
+    public List<OperationFact> getFacts() { return facts == null ? List.of() : List.copyOf(facts); }
     public String getPreviousHash() { return previousHash; }
     public String getEntryHash() { return entryHash; }
 }

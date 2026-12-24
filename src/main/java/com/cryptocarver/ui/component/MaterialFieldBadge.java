@@ -26,6 +26,7 @@ import java.util.stream.IntStream;
  * without exposing secret values.
  */
 public class MaterialFieldBadge extends Label {
+    private static final String BADGE = "cryptocarver.sizeBadge";
 
     public enum Status {
         EMPTY,
@@ -68,6 +69,7 @@ public class MaterialFieldBadge extends Label {
 
     public void attach(TextInputControl input, String defaultFormat) {
         this.targetInput = input;
+        if (input != null) input.getProperties().put(BADGE, this);
         this.fixedFormat = defaultFormat;
         if (input != null) {
             input.textProperty().addListener((obs, oldVal, newVal) -> updateState());
@@ -81,6 +83,7 @@ public class MaterialFieldBadge extends Label {
 
     public void attach(TextInputControl input, ComboBox<String> formatCombo) {
         this.targetInput = input;
+        if (input != null) input.getProperties().put(BADGE, this);
         this.formatCombo = formatCombo;
         if (input != null) {
             input.textProperty().addListener((obs, oldVal, newVal) -> updateState());
@@ -121,6 +124,12 @@ public class MaterialFieldBadge extends Label {
                 ? null
                 : IntStream.of(acceptedByteLengths).boxed().collect(Collectors.toUnmodifiableSet());
         updateState();
+    }
+
+    /** Whether a value of that size is what the field asks for now; true when it does not ask for any. */
+    public static boolean takes(TextInputControl input, int bytes) {
+        if (!(input.getProperties().get(BADGE) instanceof MaterialFieldBadge badge)) return true;
+        return badge.expectedBytes == null ? badge.acceptedByteLengths == null || badge.acceptedByteLengths.contains(bytes) : badge.expectedBytes == bytes;
     }
 
     public Integer getExpectedBytes() {

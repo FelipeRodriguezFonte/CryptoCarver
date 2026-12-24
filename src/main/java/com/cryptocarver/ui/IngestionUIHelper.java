@@ -79,7 +79,7 @@ public class IngestionUIHelper {
                 continue;
             }
 
-            String displayLabel = entry.getLabel() + " (" + detection.getType() + ")";
+            String displayLabel = ClipboardShelfController.name(entry) + " (" + detection.getType() + ")";
             MenuItem item = new MenuItem(displayLabel);
             item.setOnAction(e -> {
                 ingestContent(entry.getValue(), field, statusLabel, onSuccess, "Shelf insertion rejected", expectedTypes);

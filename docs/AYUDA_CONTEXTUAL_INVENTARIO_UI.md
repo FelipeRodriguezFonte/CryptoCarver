@@ -350,10 +350,6 @@ Controller declarado: `com.cryptocarver.ui.ClipboardShelfController`.
 
 **General**
 - `searchField` — **TextField**, entrada; etiqueta/prompt: “Search label, operation, tag, note...”; `onAction`: `—`.
-- `pinnedFilterCombo` — **ComboBox**, entrada; etiqueta/prompt: “All (Pinned & Unpinned)”; `onAction`: `—`.
-- `sourceFilterCombo` — **ComboBox**, entrada; etiqueta/prompt: “All Operations”; `onAction`: `—`.
-- `formatFilterCombo` — **ComboBox**, entrada; etiqueta/prompt: “Any Format”; `onAction`: `—`.
-- `classFilterCombo` — **ComboBox**, entrada; etiqueta/prompt: “Any Classification”; `onAction`: `—`.
 - `—` — **Button**, acción; etiqueta/prompt: “Open Copy Window”; `onAction`: `#handleOpenClipboardWindow`.
 - `—` — **Button**, acción; etiqueta/prompt: “Clear Shelf”; `onAction`: `#handleClearShelf`.
 - `shelfTable` — **TableView**, entrada; etiqueta/prompt: “shelfTable”; `onAction`: `—`.
@@ -1366,7 +1362,7 @@ Controller declarado: `com.cryptocarver.ui.ModernMainController`.
 - `exportScreenMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Export Screen Configuration...”; `onAction`: `#handleExportScreenConfiguration`.
 - `importScreenMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Import Screen Configuration...”; `onAction`: `#handleImportScreenConfiguration`.
 - `saveSessionMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Save Session”; `onAction`: `#handleSaveSession`.
-- `exportSessionTrailMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Export Session Trail...”; `onAction`: `#handleExportSessionTrail`.
+- `exportSessionTrailMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Export Session...”; `onAction`: `#handleExportSessionTrail`.
 - `exportHistoryMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Export History...”; `onAction`: `#handleExportHistory`.
 - `exitMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Exit”; `onAction`: `#handleExit`.
 - `clearInputMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Clear Input”; `onAction`: `#handleClearInput`.

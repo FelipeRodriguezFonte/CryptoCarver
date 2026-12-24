@@ -96,11 +96,11 @@ public class CompareResultsController {
 
         summaryLabel.setText(UiText.localize(details.summary()));
 
-        item1HeaderLabel.setText(t("module.compare.itemHeader", t("module.compare.item1"), entry1.getLabel()));
-        item2HeaderLabel.setText(t("module.compare.itemHeader", t("module.compare.item2"), entry2.getLabel()));
+        item1HeaderLabel.setText(t("module.compare.itemHeader", t("module.compare.item1"), ClipboardShelfController.name(entry1)));
+        item2HeaderLabel.setText(t("module.compare.itemHeader", t("module.compare.item2"), ClipboardShelfController.name(entry2)));
 
-        item1Label.setText(entry1.getLabel());
-        item2Label.setText(entry2.getLabel());
+        item1Label.setText(ClipboardShelfController.name(entry1));
+        item2Label.setText(ClipboardShelfController.name(entry2));
 
         item1Source.setText(entry1.getSourceOperation() != null ? com.cryptocarver.model.OperationTexts.record(entry1.getSourceOperation()) : "—");
         item2Source.setText(entry2.getSourceOperation() != null ? com.cryptocarver.model.OperationTexts.record(entry2.getSourceOperation()) : "—");

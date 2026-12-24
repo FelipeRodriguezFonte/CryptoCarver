@@ -42,7 +42,7 @@ public final class B05HelpCatalog {
             spec("op_gen_random", "random.generator", "byte_count,format,output", "generate,select_format"),
             spec("op_gen_check_digits", "check.digits", "algorithm,input,result", "calculate,validate,select_algorithm"),
             spec("op_gen_mod", "modular.arithmetic", "operation,operand_a,operand_b,modulus,result", "calculate,select_operation"),
-            spec("op_gen_clipboard", "clipboard.shelf", "search,filter,pin,note,entry,details,comparison", "search,filter,open_copy_window,clear_shelf,pin,compare,use,rename,delete,copy,open_expanded"),
+            spec("op_gen_clipboard", "clipboard.shelf", "search,pin,note,entry,details,comparison", "search,open_copy_window,clear_shelf,pin,compare,use,rename,delete,copy,open_expanded"),
             spec("op_keys_format_workbench", "key.certificate.workbench", "input,password,source_format,destination_format,detected_format,details,secondary_input,output", "load_file,load_shelf,parse,convert,validate,send_to_shelf,copy"),
             spec("op_gen_envelope_inspector", "crypto.envelope", "envelope,profile,private_key,report,recovered_key", "inspect,clear,reset,select_profile,unwrap"),
             spec("aux_byte_inspector", "byte.inspector", "source,representation,offset,length,charset,selection", "hex_view,charsets,statistics,controls,xor,compare,copy"),
@@ -241,7 +241,6 @@ public final class B05HelpCatalog {
             case "op_gen_check_digits" -> List.of("algorithm", "input", "result");
             case "op_gen_mod" -> List.of("operation", "operand_a", "operand_b", "modulus", "result");
             case "op_gen_clipboard" -> action.equals("search") ? List.of("search")
-                    : action.equals("filter") ? List.of("filter", "pin")
                     : action.equals("compare") ? List.of("comparison", "entry")
                     : List.of("entry", "details", "pin", "note");
             case "op_keys_format_workbench" -> action.equals("validate") ? List.of("input", "secondary_input", "detected_format", "details")

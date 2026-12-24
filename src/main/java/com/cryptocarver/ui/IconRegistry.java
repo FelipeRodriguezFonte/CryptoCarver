@@ -47,6 +47,8 @@ public final class IconRegistry {
             Map.entry("question", MaterialDesignH.HELP_CIRCLE_OUTLINE),
             Map.entry("info", MaterialDesignI.INFORMATION_OUTLINE),
             Map.entry("clipboard", MaterialDesignC.CLIPBOARD_TEXT_OUTLINE),
+            Map.entry("copy", MaterialDesignC.CONTENT_COPY),
+            Map.entry("more", MaterialDesignD.DOTS_HORIZONTAL),
             Map.entry("close", MaterialDesignC.CLOSE),
             Map.entry("convert", MaterialDesignS.SWAP_HORIZONTAL),
             Map.entry("favorite", MaterialDesignS.STAR_OUTLINE),

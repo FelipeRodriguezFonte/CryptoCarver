@@ -755,7 +755,7 @@ public class HistoryController {
             return;
         }
         shelf.addEntry(new ClipboardEntry(
-                "Output from " + selected.getOperation(), output.value(), format,
+                com.cryptocarver.model.OperationFacts.resultName(selected.getOperation()), output.value(), format,
                 output.classification(), selected.getOperation(), algorithm));
         if (navigator != null) navigator.updateStatus("Published output added to Clipboard Shelf.");
     }

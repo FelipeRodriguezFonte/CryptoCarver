@@ -2143,3 +2143,84 @@
     -fx-background-radius: 3;
     -fx-padding: 0 4 0 4;
 }
+
+/* --- The Shelf beside the page --- */
+.shelf-panel {
+    -fx-background-color: -cc-bg-surface;
+    -fx-padding: 10;
+}
+
+.shelf-panel-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.label.shelf-target {
+    -fx-text-fill: -cc-text;
+    -fx-font-weight: bold;
+}
+
+.label.shelf-target-missing {
+    -fx-text-fill: -cc-warning-text;
+}
+
+.shelf-group,
+.shelf-suits {
+    -fx-padding: 10 0 2 0;
+}
+
+.label.shelf-group-title {
+    -fx-text-fill: -cc-text-secondary;
+    -fx-font-size: 12px;
+}
+
+.shelf-suits .label.shelf-group-title {
+    -fx-text-fill: -cc-accent;
+    -fx-font-weight: bold;
+}
+
+.button.shelf-value {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-padding: 5 6 5 6;
+    -fx-cursor: hand;
+}
+
+.button.shelf-value:hover,
+.button.shelf-value:focus-visible {
+    -fx-background-color: -cc-bg-sunken;
+    -fx-border-color: -color-border;
+}
+
+.shelf-row-suits .button.shelf-value {
+    -fx-background-color: -cc-bg-surface-raised;
+    -fx-border-color: -cc-accent;
+}
+
+.label.shelf-value-name {
+    -fx-text-fill: -cc-text;
+    -fx-font-weight: bold;
+}
+
+.label.shelf-value-size {
+    -fx-text-fill: -cc-text-secondary;
+    -fx-font-size: 12px;
+}
+
+.label.shelf-value-preview {
+    -fx-text-fill: -cc-text-secondary;
+    -fx-font-family: "JetBrains Mono", "Menlo", "Consolas", monospace;
+    -fx-font-size: 12px;
+}
+
+.shelf-more .arrow-button {
+    -fx-padding: 0;
+    -fx-pref-width: 0;
+}
+
+.shelf-more .arrow {
+    -fx-padding: 0;
+}

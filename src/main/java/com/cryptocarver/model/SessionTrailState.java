@@ -19,7 +19,12 @@ public final class SessionTrailState {
 
     public synchronized SessionOperationStep add(OperationResult result, String title, List<String> tags,
                                                   java.util.Map<String, ?> parameters) {
-        SessionOperationStep step = log.add(result, title, tags, parameters);
+        return add(result, title, tags, parameters, List.of());
+    }
+
+    public synchronized SessionOperationStep add(OperationResult result, String title, List<String> tags,
+                                                  java.util.Map<String, ?> parameters, List<OperationFact> facts) {
+        SessionOperationStep step = log.add(result, title, tags, parameters, facts);
         unsavedResult = false;
         selectedIndex = log.size() - 1;
         return step;

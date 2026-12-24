@@ -68,6 +68,6 @@ class EmvOdaCharacterizationUITest extends EmvExtractionCharacterizationSupport 
             }
             assertTrue(violations.isEmpty(),String.join("\n",violations));
         });
-        pinTranscript("emv-oda-75","4e43fad065dbf13eb60bb6c20e0ee54145a83d9ef29873643aa66f09fce66981",lines);
+        pinTranscript("emv-oda-75","e4727d95744bb9d97da8f648c5b0fc6de2951edfcf2c908208dc5f657178d8dd",lines);
     }
 }

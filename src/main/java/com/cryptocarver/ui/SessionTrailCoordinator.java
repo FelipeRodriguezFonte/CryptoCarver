@@ -6,6 +6,7 @@ import com.cryptocarver.model.SessionOperationStep;
 import com.cryptocarver.model.SessionTrailState;
 import com.cryptocarver.model.ScreenConfiguration;
 import com.cryptocarver.service.I18nService;
+import com.cryptocarver.service.SessionExport;
 import javafx.application.Platform;
 import javafx.scene.Node;
 import javafx.scene.control.*;
@@ -18,6 +19,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +39,7 @@ public final class SessionTrailCoordinator {
     private final ExpandedTextViewer stepViewer;
     private final Supplier<Node> ownerNode;
     private final Supplier<OperationResult> currentResult;
+    private final java.util.function.Function<OperationResult, List<com.cryptocarver.model.OperationFact>> facts;
     private final Supplier<ScreenConfiguration> activeScreenConfiguration;
     private final Supplier<Map<String, Object>> fallbackUiState;
     private final Consumer<SessionOperationStep> presentSavedStep;
@@ -44,11 +48,13 @@ public final class SessionTrailCoordinator {
     private final Consumer<String> status;
     private final BiConsumer<String, String> warning;
     private final I18nService i18n;
+    private SessionExport.Format exportFormat = SessionExport.Format.HTML;
 
     public SessionTrailCoordinator(SessionTrailState state, Label countLabel, Label positionLabel,
             Button exportButton, Button clearButton, Button previousButton, Button nextButton, Button openButton,
             javafx.scene.layout.HBox navigation, DialogService dialogs, ExpandedTextViewer stepViewer,
             Supplier<Node> ownerNode, Supplier<OperationResult> currentResult,
+            java.util.function.Function<OperationResult, List<com.cryptocarver.model.OperationFact>> facts,
             Supplier<ScreenConfiguration> activeScreenConfiguration, Supplier<Map<String, Object>> fallbackUiState,
             Consumer<SessionOperationStep> presentSavedStep, Consumer<OperationResult> presentResult,
             Runnable clearInspector, Runnable revealInspector,
@@ -56,7 +62,7 @@ public final class SessionTrailCoordinator {
         this.state=state; this.countLabel=countLabel; this.positionLabel=positionLabel;
         this.exportButton=exportButton; this.clearButton=clearButton; this.previousButton=previousButton; this.nextButton=nextButton;
         this.openButton=openButton; this.navigation=navigation; this.dialogs=dialogs; this.stepViewer=stepViewer;
-        this.ownerNode=ownerNode; this.currentResult=currentResult;
+        this.ownerNode=ownerNode; this.currentResult=currentResult; this.facts=facts;
         this.activeScreenConfiguration=activeScreenConfiguration; this.fallbackUiState=fallbackUiState;
         this.presentSavedStep=presentSavedStep; this.presentResult=presentResult; this.clearInspector=clearInspector;
         this.revealInspector=revealInspector;
@@ -96,7 +102,7 @@ public final class SessionTrailCoordinator {
         if (result == null) throw new IllegalStateException("No completed operation result is available");
         List<String> tags = commaSeparatedTags == null || commaSeparatedTags.isBlank() ? List.of()
                 : Arrays.stream(commaSeparatedTags.split(",")).map(String::trim).filter(value -> !value.isEmpty()).toList();
-        SessionOperationStep step = state.add(result, title, tags, captureClearTextTrailParameters());
+        SessionOperationStep step = state.add(result, title, tags, captureClearTextTrailParameters(), facts.apply(result));
         refresh(); presentSavedStep.accept(step); revealInspector.run();
         status.accept(i18n.text("sessionTrail.saved", step.getTitle()));
         return step;
@@ -106,7 +112,7 @@ public final class SessionTrailCoordinator {
     SessionOperationStep recordCurrentResult() {
         OperationResult result = currentResult.get();
         if (result == null) return null;
-        SessionOperationStep captured = state.add(result, result.getOperation(), List.of(), captureClearTextTrailParameters());
+        SessionOperationStep captured = state.add(result, result.getOperation(), List.of(), captureClearTextTrailParameters(), facts.apply(result));
         refresh();
         return captured;
     }
@@ -160,19 +166,38 @@ public final class SessionTrailCoordinator {
                 SessionTrailViewFormatter.step(step, AppSettings.getInstance().getSecretVisibilityProfile(), i18n,
                         state.isTrailRedacted()));
     }
+    /** Asks what the file is for and whether the keys go in it, and writes the whole session. */
     public void handleExport() {
-        if (state.log().isEmpty()) { warning.accept(i18n.text("sessionTrail.title"), i18n.text("sessionTrail.nothingToExport")); return; }
-        FileChooser chooser = LocalizedDialogSupport.fileChooser("sessionTrail.exportTitle", "sessionTrail.textFiles", "Text files", "*.txt");
-        chooser.setInitialFileName("cryptocarver-session-trail-" + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + ".txt");
+        if (state.log().isEmpty()) { warning.accept(i18n.text("sessionExport.title"), i18n.text("sessionTrail.nothingToExport")); return; }
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.initOwner(windowOf(ownerNode.get()));
+        dialog.setTitle(i18n.text("sessionExport.title"));
+        ButtonType export = new ButtonType(i18n.text("sessionExport.choose"), ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(export, ButtonType.CANCEL);
+        SessionExportForm form = new SessionExportForm(exportFormat);
+        dialog.getDialogPane().setContent(form);
+        if (dialog.showAndWait().filter(export::equals).isEmpty()) return;
+        exportFormat = form.format();
+        FileChooser chooser = LocalizedDialogSupport.fileChooser("sessionExport.title", "sessionExport.files." + exportFormat.name().toLowerCase(java.util.Locale.ROOT),
+                exportFormat.name(), "*" + exportFormat.extension());
+        chooser.setInitialFileName("cryptocarver-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + exportFormat.extension());
         File file = chooser.showSaveDialog(windowOf(ownerNode.get())); if (file == null) return;
-        try { export(file.toPath()); status.accept(i18n.text("sessionTrail.exported", file.getName())); }
-        catch (IOException error) { warning.accept(i18n.text("sessionTrail.exportTitle"), error.getMessage()); }
+        try { export(file.toPath(), exportFormat, form.scope()); status.accept(i18n.text("sessionExport.done", file.getName())); }
+        catch (IOException error) { warning.accept(i18n.text("sessionExport.title"), error.getMessage()); }
     }
+
+    /** In the format that the name of the file says, with everything that can be seen on the screen. */
     public void export(Path target) throws IOException {
         if (target == null) throw new IllegalArgumentException("Export target is required");
-        Path parent = target.toAbsolutePath().getParent(); if (parent != null) Files.createDirectories(parent);
-        Files.writeString(target, state.log().toText(), StandardCharsets.UTF_8);
+        export(target, SessionExport.Format.of(target.getFileName().toString()), SessionExport.Scope.of(AppSettings.getInstance().getSecretVisibilityProfile(), true));
     }
+
+    private void export(Path target, SessionExport.Format format, SessionExport.Scope scope) throws IOException {
+        Path parent = target.toAbsolutePath().getParent(); if (parent != null) Files.createDirectories(parent);
+        String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        Files.writeString(target, SessionExport.of(state.log(), state.isTrailRedacted(), scope, now).write(format), StandardCharsets.UTF_8);
+    }
+
     public void clear() {
         if (state.log().isEmpty()) return;
         Node owner = ownerNode.get();

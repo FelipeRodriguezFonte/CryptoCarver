@@ -170,6 +170,11 @@ final class ByteFields {
         return field.getProperties().get(INFO_KEY) instanceof Info info ? info.label : null;
     }
 
+    /** What the line of {@code field} would say of {@code text}, or null when the field takes anything. */
+    static ByteReading readingOf(TextInputControl field, String text) {
+        return field.getProperties().get(INFO_KEY) instanceof Info info ? info.reading.apply(text) : null;
+    }
+
     private static void attach(TextInputControl field, Function<String, ByteReading> reading, Observable... others) {
         if (field.getProperties().containsKey(INFO_KEY)) return;
         Label label = new Label();

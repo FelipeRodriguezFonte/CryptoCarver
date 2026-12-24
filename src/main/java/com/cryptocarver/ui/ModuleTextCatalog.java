@@ -631,10 +631,6 @@ public final class ModuleTextCatalog {
         Map<String, String> map = common();
         map.put("Stores, tags, annotates and compares results generated or copied during this session.", "module.shelf.help");
         map.put("Search label, operation, tag, note...", "module.shelf.searchPrompt");
-        map.put("All (Pinned & Unpinned)", "module.shelf.allPinned");
-        map.put("All Operations", "module.shelf.allOperations");
-        map.put("Any Format", "module.shelf.anyFormat");
-        map.put("Any Classification", "module.shelf.anyClassification");
         map.put("Open Copy Window", "module.shelf.openCopy");
         map.put("Clear Shelf", "module.shelf.clear");
         map.put("No saved laboratory results yet", "module.shelf.empty");

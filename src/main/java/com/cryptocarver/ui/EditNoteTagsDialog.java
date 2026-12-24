@@ -26,7 +26,7 @@ public class EditNoteTagsDialog {
     public static Optional<Result> show(Window owner, ClipboardEntry entry) {
         Dialog<Result> dialog = new Dialog<>();
         dialog.setTitle(UiText.localize("Edit Tags & Note"));
-        dialog.setHeaderText(UiText.localize("Annotate context for: " + entry.getLabel()));
+        dialog.setHeaderText(UiText.localize("Annotate context for: " + ClipboardShelfController.name(entry)));
         if (owner != null) dialog.initOwner(owner);
 
         ButtonType saveButtonType = new ButtonType(com.cryptocarver.service.I18nService.getInstance().text("dialog.save"), ButtonBar.ButtonData.OK_DONE);

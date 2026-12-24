@@ -1,3 +1,22 @@
+# Pendiente de publicación — evolución posterior a 2.5.0
+
+### Interfaz
+
+- **El Shelf, al lado de la operación.** El botón **Shelf** de la cabecera (`⌘⇧V`) abre un panel. Se pulsa un
+  campo, se pulsa un valor y queda escrito, con su formato. Arriba sale lo que encaja en el campo y del tamaño
+  que pide el algoritmo. Copiar es un clic en cada fila.
+- **«Shelf» guarda la operación entera.** La clave, el IV, el texto cifrado y la etiqueta quedan juntos y con su
+  nombre, en vez de un «Result» suelto. No guarda contraseñas.
+- **La página del Shelf, más corta.** Se han quitado cuatro filtros; queda la búsqueda. El nombre se cambia en la
+  propia fila y lo eliminado se puede deshacer.
+- **Un bloque TR-31 vuelve a ser un bloque TR-31.** El Shelf lo tomaba por Base64 y «Usar en…» no dejaba llevarlo a
+  su página.
+- **Exportar sesión, en tres formatos.** Un informe HTML para leer o imprimir, un JSON con nombres estables para
+  programas y un CSV con un dato por fila. Cada paso dice qué entró, qué salió y de qué paso anterior viene cada
+  valor. Sustituye al archivo de texto, que repetía los datos y los mezclaba con nombres internos.
+- **Las claves salen del registro solo si se quiere.** La exportación respeta la visibilidad elegida y «Incluir
+  claves en claro» es una casilla. Antes salían siempre.
+
 # 2.5.0 — 2026-12-24
 
 Rediseña la interfaz —una operación por página, entrada a la izquierda y resultado a la derecha, en

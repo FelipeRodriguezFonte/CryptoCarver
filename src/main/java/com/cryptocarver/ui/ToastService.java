@@ -29,7 +29,7 @@ public final class ToastService {
         box.setAlignment(Pos.CENTER_LEFT);
         box.getStyleClass().add("cc-toast");
         if (undo != null) {
-            Button action = new Button("Deshacer");
+            Button action = new Button(com.cryptocarver.service.I18nService.getInstance().text("toast.undo"));
             action.getStyleClass().add("cc-toast-action");
             action.setOnAction(event -> { undo.run(); remove(root, box); });
             box.getChildren().add(action);
@@ -39,7 +39,7 @@ public final class ToastService {
         root.getChildren().add(box);
         FadeTransition in = new FadeTransition(Duration.millis(140), box);
         in.setFromValue(0); in.setToValue(1); in.play();
-        PauseTransition pause = new PauseTransition(Duration.seconds(4));
+        PauseTransition pause = new PauseTransition(Duration.seconds(undo == null ? 4 : 8));
         pause.setOnFinished(event -> remove(root, box));
         pause.play();
         return new ToastHandle(() -> { pause.stop(); remove(root, box); });

@@ -34,14 +34,43 @@ el paquete resultante.
   estrecha el resultado pasa debajo.
 - **La cabecera.** Muestra la ruta de la operación y sus acciones: **Limpiar**, **Restablecer** y
   **Cargar ejemplo**, cuando la página las tiene; la estrella de favoritas; la ayuda (`?`),
-  **Guardar sesión** e **Inspector**.
+  **Guardar sesión**, **Shelf** e **Inspector**.
 - **El resultado.** Cuando lo hay, aparecen sus botones: **Copiar**, **Usar en…**, para llevarlo a
-  otra operación, **Shelf**, para tenerlo a mano, **Ampliar** y **Guardar**. Algunas operaciones
+  otra operación, **Shelf**, para guardar la operación entera, **Ampliar** y **Guardar**. Algunas operaciones
   añaden **Explicar**. En los valores hexadecimales, **Con espacios** solo cambia cómo se ven: al
   copiar, guardar o usar en otra página el dato va siempre seguido.
 - **Los informes.** Cuando la operación devuelve varios datos, el principal va arriba con su botón
   de copiar y el resto en filas. Si se comprobaba algo, arriba se lee si es válido. **Ver como
   texto** muestra el informe sin dibujar.
+
+## Shelf
+
+**Shelf**, en la cabecera (`⌘⇧V`, o `Ctrl+Mayús+V`), abre un panel al lado de la operación con lo guardado.
+
+- **Guardar.** El botón **Shelf** del resultado guarda también lo que lo acompaña: la clave, el IV, el
+  texto cifrado y la etiqueta, cada uno con su nombre. No guarda contraseñas ni las opciones elegidas. Con
+  la visibilidad enmascarada u oculta guarda solo el resultado, si se puede ver.
+- **Usar.** Pulse el campo que quiere rellenar. Arriba sale lo que **encaja en ese campo**; pulse un valor y se
+  escribe en él. Si el campo tiene formato, se elige solo.
+- **Copiar** está en cada fila. El menú **⋯** lleva el valor a otra operación, lo renombra, lo fija o lo elimina.
+  Lo eliminado se recupera con **Deshacer**.
+- **Gestionar y comparar…** abre la página completa, con notas, etiquetas y comparación.
+
+## Exportar la sesión
+
+**Guardar sesión** añade el resultado al registro. **Archivo → Exportar sesión…**, o **Exportar** en el Inspector,
+lo escribe entero en uno de estos formatos, todos con el mismo contenido:
+
+| Formato | Para qué |
+|---|---|
+| Informe (HTML) | Leerlo o imprimirlo. Cada paso tiene su entrada y su resultado, con un botón para copiar cada valor. |
+| Datos (JSON) | Programas. Los nombres no cambian con el idioma: `steps[1].outputs.output.value` es el resultado del segundo paso. |
+| Hoja de cálculo (CSV) | Un dato en cada fila, con su paso, su formato y sus bytes. |
+
+Cuando un paso usa el resultado de otro anterior, se dice de cuál sale. Los hash que prueban que nada ha cambiado
+van al final. **Incluir claves en claro** decide si salen las claves, los PIN y las contraseñas; sin ellas, el
+archivo indica dónde había una. Con la visibilidad enmascarada u oculta no salen nunca, ni tampoco los valores
+sensibles.
 
 ## Formatos y conversor
 
