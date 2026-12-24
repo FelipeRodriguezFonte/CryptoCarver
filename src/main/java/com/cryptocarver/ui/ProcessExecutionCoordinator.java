@@ -13,6 +13,7 @@ import com.cryptocarver.model.process.ProcessEngine;
 import com.cryptocarver.model.process.ProcessValidator;
 import com.cryptocarver.model.process.Representation;
 import com.cryptocarver.model.process.handlers.SymmetricCipherSpec;
+import com.cryptocarver.service.ErrorWords;
 import javafx.application.Platform;
 import javafx.scene.control.Button;
 import javafx.scene.control.Control;
@@ -284,7 +285,7 @@ final class ProcessExecutionCoordinator {
                         if (currentStatus != null) currentStatus.setText(view.text().format("module.process.completed"));
                     } else {
                         if (currentProgress != null) currentProgress.setProgress(0.0);
-                        if (currentStatus != null) currentStatus.setText(view.text().format("module.process.failed", finalFailure.getMessage()));
+                        if (currentStatus != null) currentStatus.setText(ErrorWords.localize(view.text().format("module.process.failed", finalFailure.getMessage())));
                     }
 
                     renderExecutionResult(view, definition, finalResult, events, finalFailure);
@@ -331,7 +332,7 @@ final class ProcessExecutionCoordinator {
         }
 
         StringBuilder trace = new StringBuilder(failure == null ? view.text().format("module.process.completed") + "\n"
-                : view.text().format("module.process.feedback.failed", failure.getMessage()) + "\n");
+                : ErrorWords.localize(view.text().format("module.process.feedback.failed", failure.getMessage())) + "\n");
         for (NodeExecutionEvent event : finalEvents.values()) {
             trace.append('\n').append('[').append(event.step()).append("] ")
                     .append(event.nodeLabel().replace("\n", " ")).append(" · ").append(event.nodeType())

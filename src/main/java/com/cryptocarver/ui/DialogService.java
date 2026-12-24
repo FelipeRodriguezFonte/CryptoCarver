@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.ErrorWords;
 import com.cryptocarver.service.I18nService;
 import com.cryptocarver.service.UiText;
 import javafx.application.Platform;
@@ -175,9 +176,12 @@ public final class DialogService {
 
     private void configure(Alert alert, Window owner, String title, String header) {
         if (owner != null) alert.initOwner(owner);
-        alert.setTitle(UiText.localize(nonBlank(title, i18n.text("dialog.confirm"))));
-        alert.setHeaderText(UiText.localize(header));
-        alert.setContentText(UiText.localize(alert.getContentText()));
+        // A warning can carry what an exception says.
+        boolean problem = alert.getAlertType() == Alert.AlertType.WARNING || alert.getAlertType() == Alert.AlertType.ERROR;
+        java.util.function.UnaryOperator<String> words = problem ? ErrorWords::localize : UiText::localize;
+        alert.setTitle(words.apply(nonBlank(title, i18n.text("dialog.confirm"))));
+        alert.setHeaderText(words.apply(header));
+        alert.setContentText(words.apply(alert.getContentText()));
         DialogLook.dress(alert.getDialogPane());
     }
 

@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.ErrorWords;
 import com.cryptocarver.service.UiText;
 import java.io.File;
 import java.io.IOException;
@@ -221,7 +222,7 @@ final class ExpandedTableViewer {
         try {
             Files.writeString(selected.toPath(), toCsv(), StandardCharsets.UTF_8);
         } catch (IOException exception) {
-            metricsLabel.setText(UiText.localize("Could not save table: " + exception.getMessage()));
+            metricsLabel.setText(ErrorWords.localize("Could not save table: " + exception.getMessage()));
         }
     }
 
@@ -236,7 +237,7 @@ final class ExpandedTableViewer {
         try {
             Files.writeString(selected.toPath(), toJson(), StandardCharsets.UTF_8);
         } catch (IOException exception) {
-            metricsLabel.setText(UiText.localize("Could not save table: " + exception.getMessage()));
+            metricsLabel.setText(ErrorWords.localize("Could not save table: " + exception.getMessage()));
         }
     }
 

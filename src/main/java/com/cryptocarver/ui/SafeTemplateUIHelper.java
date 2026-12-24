@@ -4,6 +4,7 @@ import com.cryptocarver.service.I18nService;
 import com.cryptocarver.model.PersonalTemplateStore;
 import com.cryptocarver.model.SafeOperationTemplate;
 import com.cryptocarver.model.SafeTemplateAllowlist;
+import com.cryptocarver.service.ErrorWords;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
@@ -157,7 +158,7 @@ public final class SafeTemplateUIHelper {
         Optional<ButtonType> result = dialogs.show(Alert.AlertType.CONFIRMATION, owner,
                 i18n.text("dialog.template.delete.title"),
                 i18n.text("dialog.template.delete.header"),
-                new Label("Are you sure you want to delete personal template '" + template.getName() + "'?"),
+                new Label(ErrorWords.localize("Are you sure you want to delete personal template '" + template.getName() + "'?")),
                 ButtonType.NO, ButtonType.YES);
         if (result.isPresent() && result.get() == ButtonType.YES) {
             boolean deleted = PersonalTemplateStore.getInstance().deleteTemplate(template.getId());
@@ -222,6 +223,6 @@ public final class SafeTemplateUIHelper {
     }
 
     private static void showAlert(Window owner, Alert.AlertType type, String title, String message) {
-        new DialogService().show(type, owner, title, null, new Label(message), ButtonType.OK);
+        new DialogService().show(type, owner, ErrorWords.localize(title), null, new Label(ErrorWords.localize(message)), ButtonType.OK);
     }
 }

@@ -1,6 +1,7 @@
 package com.cryptocarver.ui;
 
 import com.cryptocarver.model.SecretVisibilityProfile;
+import com.cryptocarver.service.ErrorWords;
 import com.cryptocarver.service.I18nService;
 import com.cryptocarver.service.UiText;
 import java.time.LocalTime;
@@ -30,7 +31,8 @@ final class StatusBarPresenter {
     }
 
     void showStatus(String message) {
-        show(UiText.localize(message), isError(message));
+        boolean error = isError(message);
+        show(error ? ErrorWords.localize(message) : UiText.localize(message), error);
     }
 
     /** For a message already known to be an error, whatever its wording or language. */

@@ -43,7 +43,7 @@ final class ShellDialogCoordinator {
             System.out.println("SHOW_WARNING: " + title + " - " + message);
             return;
         }
-        dialogs.warning(ownerProvider.get(), UiText.localize(title), UiText.localize(message));
+        dialogs.warning(ownerProvider.get(), title, message);
     }
 
     void showKeyboardShortcuts() {

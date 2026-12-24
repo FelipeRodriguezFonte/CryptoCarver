@@ -23,6 +23,7 @@ public final class UiText {
     public static final String KEY_PREFIX = "ui.text.";
 
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{(\\d)}");
+    private static final String ANYTHING = "(.+?)";
     private static final Dictionary SHARED = new Dictionary(KEY_PREFIX);
 
     private UiText() { }
@@ -45,14 +46,17 @@ public final class UiText {
         return Locale.ENGLISH.getLanguage().equals(i18n.getLocale().getLanguage());
     }
 
-    /** The entries of the bundle under one prefix, looked up by their English value. */
-    static final class Dictionary {
+    /** The entries of the bundle under one prefix or several, looked up by their English value. */
+    static class Dictionary {
         private final Map<String, String> keys;
         private final List<Template> templates;
 
-        Dictionary(String prefix) {
-            keys = loadKeys(prefix);
-            templates = loadTemplates();
+        Dictionary(String prefix) { this(ANYTHING, prefix); }
+
+        /** @param opening what can fill a slot that opens a message */
+        Dictionary(String opening, String... prefixes) {
+            keys = loadKeys(prefixes);
+            templates = loadTemplates(opening);
         }
 
         String localize(String text) { return localize(text, I18nService.getInstance()); }
@@ -66,29 +70,35 @@ public final class UiText {
                 if (!matcher.matches()) continue;
                 String[] values = new String[template.slots.length];
                 for (int index = 0; index < values.length; index++) {
-                    values[template.slots[index]] = localize(matcher.group(index + 1), i18n);
+                    values[template.slots[index]] = matcher.group(index + 1);
                 }
-                return PLACEHOLDER.matcher(i18n.text(template.key))
-                        .replaceAll(slot -> Matcher.quoteReplacement(values[Integer.parseInt(slot.group(1))]));
+                String translated = i18n.text(template.key);
+                return PLACEHOLDER.matcher(translated).replaceAll(slot -> Matcher.quoteReplacement(
+                        part(values[Integer.parseInt(slot.group(1))], translated.substring(0, slot.start()), i18n)));
             }
             return text;
         }
 
-        private static Map<String, String> loadKeys(String prefix) {
+        /** The variable part of a message, which can be another message; {@code before} is what the translation says up to it. */
+        String part(String value, String before, I18nService i18n) { return localize(value, i18n); }
+
+        private static Map<String, String> loadKeys(String... prefixes) {
             ResourceBundle english = ResourceBundle.getBundle(I18nService.BUNDLE_BASE_NAME, Locale.ENGLISH,
                     UiText.class.getClassLoader());
             Map<String, String> keys = new LinkedHashMap<>();
-            for (String key : english.keySet()) {
-                if (key.startsWith(prefix)) keys.put(english.getString(key), key);
+            for (String prefix : prefixes) {
+                for (String key : english.keySet()) {
+                    if (key.startsWith(prefix)) keys.put(english.getString(key), key);
+                }
             }
             return Collections.unmodifiableMap(keys);
         }
 
         /** Longest fixed text first, so the most specific message wins. */
-        private List<Template> loadTemplates() {
+        private List<Template> loadTemplates(String opening) {
             List<Template> found = new ArrayList<>();
             keys.forEach((english, key) -> {
-                if (PLACEHOLDER.matcher(english).find()) found.add(Template.of(english, key));
+                if (PLACEHOLDER.matcher(english).find()) found.add(Template.of(english, key, opening));
             });
             found.sort(Comparator.comparingInt((Template template) -> template.fixedLength).reversed()
                     .thenComparing(template -> template.key));
@@ -97,14 +107,14 @@ public final class UiText {
     }
 
     private record Template(String key, Pattern pattern, int[] slots, int fixedLength) {
-        private static Template of(String english, String key) {
+        private static Template of(String english, String key, String opening) {
             StringBuilder regex = new StringBuilder();
             List<Integer> slots = new ArrayList<>();
             Matcher matcher = PLACEHOLDER.matcher(english);
             int position = 0;
             int fixed = 0;
             while (matcher.find()) {
-                regex.append(Pattern.quote(english.substring(position, matcher.start()))).append("(.+?)");
+                regex.append(Pattern.quote(english.substring(position, matcher.start()))).append(matcher.start() == 0 ? opening : ANYTHING);
                 fixed += matcher.start() - position;
                 slots.add(Integer.parseInt(matcher.group(1)));
                 position = matcher.end();

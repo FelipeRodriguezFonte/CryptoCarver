@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.ErrorWords;
 import com.cryptocarver.service.UiText;
 import java.io.File;
 import java.io.IOException;
@@ -276,7 +277,7 @@ final class ExpandedTextViewer {
         try {
             Files.writeString(selected.toPath(), contentArea.getText(), StandardCharsets.UTF_8);
         } catch (IOException exception) {
-            metricsLabel.setText(UiText.localize("Could not save result: " + exception.getMessage()));
+            metricsLabel.setText(ErrorWords.localize("Could not save result: " + exception.getMessage()));
         }
     }
 

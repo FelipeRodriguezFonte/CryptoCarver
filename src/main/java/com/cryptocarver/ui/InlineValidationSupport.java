@@ -1,7 +1,7 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.ErrorWords;
 import com.cryptocarver.service.I18nService;
-import com.cryptocarver.service.UiText;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextInputControl;
@@ -57,7 +57,7 @@ final class InlineValidationSupport {
             problem.setVisible(false);
         } catch (Exception error) {
             result.clear();
-            problem.setText("✗ " + UiText.localize(sentence(error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage())));
+            problem.setText("✗ " + ErrorWords.localize(sentence(error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage())));
             problem.setVisible(true);
         }
     }
