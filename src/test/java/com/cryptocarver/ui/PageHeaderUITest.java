@@ -139,7 +139,7 @@ class PageHeaderUITest {
 
     @Test
     void inANarrowWindowTheHeaderGivesWayBeforeTheNameIsSplitInsideAWord() throws Exception {
-        fx(() -> stage.setWidth(1000));
+        resize(1000);
         for (String page : new String[] {"ICSF / CCA Key Export / Import", "Digital Signatures", "Hashing"}) {
             open(page);
             fx(() -> { });
@@ -157,12 +157,7 @@ class PageHeaderUITest {
                 }
             });
         }
-        fx(() -> stage.setWidth(1400));
-        fx(() -> { });
-        fx(() -> {
-            root.applyCss();
-            root.layout();
-        });
+        resize(1400);
         fx(() -> assertTrue(shown("toolbarSaveSessionButton"), "It comes back when there is room"));
     }
 
@@ -172,8 +167,7 @@ class PageHeaderUITest {
         fx(() -> assertTrue(shown("breadcrumbSectionBtn")));
         // With the wider fonts of some systems the name needs two lines before it does here: hence the second width.
         for (int width : new int[] {1024, 760}) {
-            fx(() -> stage.setWidth(width));
-            fx(() -> { });
+            resize(width);
             fx(() -> { });
             fx(() -> {
                 Label name = (Label) node("breadcrumbOperationLabel");
@@ -280,6 +274,24 @@ class PageHeaderUITest {
             assertEquals("Applied", ((Label) node("summaryParityLabel")).getText());
             assertEquals("Generated locally", ((Label) node("summaryOriginLabel")).getText());
         });
+    }
+
+    /** The window manager of some systems takes several turns to give the window its new size. */
+    private void resize(int width) throws Exception {
+        fx(() -> stage.setWidth(width));
+        double[] actual = new double[1];
+        for (int wait = 0; wait < 200; wait++) {
+            fx(() -> actual[0] = root.getScene().getWidth());
+            if (Math.abs(actual[0] - width) <= 40) {
+                fx(() -> {
+                    root.applyCss();
+                    root.layout();
+                });
+                return;
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError("The window is " + actual[0] + " wide and not " + width);
     }
 
     private interface Action { void run() throws Exception; }
