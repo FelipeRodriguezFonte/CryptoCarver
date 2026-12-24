@@ -191,11 +191,11 @@ Este caso reproduce un dominio heredado con derivación TDES. Todos los valores 
 
 ### Exportar en CryptoCarver
 
-1. Abre **Claves > TR-31 Key Blocks**.
-2. En **Export (Wrap)**, introduce la KBPK y la clave que se va a proteger.
+1. Abre **Claves > Bloques de claves TR-31**.
+2. En **Exportar (envolver)**, introduce la KBPK y la clave que se va a proteger.
 3. Selecciona versión `B`, uso `B0`, algoritmo `T`, modo `B` y exportabilidad `E`.
-4. Deja vacío **Optional blocks**.
-5. Pulsa **Wrap Key (Export)**.
+4. Deja vacío **Bloques opcionales**.
+5. Pulsa **Envolver clave (exportar)**.
 6. Comprueba que la cabecera mostrada es `B0080B0TB00E0000`.
 7. Comprueba que la longitud declarada y la longitud real son 80 caracteres.
 
@@ -215,11 +215,11 @@ Separación mostrada por la aplicación:
 
 ### Importar y verificar
 
-1. Abre la pestaña **Import (Unwrap)**.
+1. Abre la pestaña **Importar (desenvolver)**.
 2. Introduce la misma KBPK.
 3. Pega el bloque completo de 80 caracteres.
-4. Pulsa **Parse Header**: debe informar “No structural warnings detected”.
-5. Pulsa **Unwrap Key**.
+4. Pulsa **Analizar cabecera**: debe informar “No structural warnings detected”.
+5. Pulsa **Desenvolver clave**.
 6. Compara la salida completa con la clave original.
 
 ![Importación correcta del bloque versión B](imagenes/cryptocarver-15-tr31-import-b.jpeg)
@@ -247,12 +247,12 @@ Este caso representa el perfil moderno. La KBPK es AES-256 y la clave transporta
 
 ### Exportar el bloque moderno
 
-1. En **Export (Wrap)**, pega la KBPK AES-256 y la clave AES-128.
+1. En **Exportar (envolver)**, pega la KBPK AES-256 y la clave AES-128.
 2. Selecciona versión `D`.
 3. Selecciona uso `D0` y algoritmo `A`.
 4. Mantén modo `B` y exportabilidad `E` para reproducir este ejemplo.
 5. Deja vacíos los bloques opcionales.
-6. Ejecuta **Wrap Key (Export)**.
+6. Ejecuta **Envolver clave (exportar)**.
 
 El resultado exacto obtenido es:
 
@@ -268,7 +268,7 @@ El bloque mide 112 caracteres. No compares su tamaño con el ejemplo B sin consi
 
 ### Importar el bloque moderno
 
-Pega la misma KBPK y el bloque completo en **Import (Unwrap)**. CryptoCarver interpreta `D0`, `A`, `B` y `E`, verifica la autenticación y recupera:
+Pega la misma KBPK y el bloque completo en **Importar (desenvolver)**. CryptoCarver interpreta `D0`, `A`, `B` y `E`, verifica la autenticación y recupera:
 
 `00112233445566778899AABBCCDDEEFF`
 
@@ -294,7 +294,7 @@ CryptoCarver acepta una representación compacta:
 | `LL` | `08` | Longitud total del bloque en caracteres, en hexadecimal; incluye `ID` y `LL` |
 | `DATA` | `ABCD` | Cuatro caracteres de contenido |
 
-Introduce `0100KS08ABCD` en **Optional blocks** manteniendo el perfil D anterior. La aplicación genera:
+Introduce `0100KS08ABCD` en **Bloques opcionales** manteniendo el perfil D anterior. La aplicación genera:
 
 `D0120D0AB00E0100KS08ABCDE77478AA8877805A9CCED2AFD1E9E9CEB5A2D9A14C851ECF9E995CB85B29F511F08B43EE00E0CA2F1DBC1F0B8206371C`
 
@@ -306,7 +306,7 @@ La cabecera autenticada pasa de `D0112D0AB00E0000` a:
 
 Cambian la longitud total, el contador de opcionales, la carga cifrada y el MAC. Aunque la clave y la KBPK son las mismas, el resultado no puede conservar el autenticador anterior porque los metadatos forman parte del contenido protegido.
 
-> `KS08ABCD` es un valor sintáctico de laboratorio: un `KS` real lleva un KSN, y por eso **Parse Header** muestra un aviso sobre su contenido. Acuerda el identificador, el contenido, la codificación y la semántica con el receptor. Los bloques opcionales se transmiten en claro y están autenticados, pero no necesariamente son secretos ni universalmente admitidos.
+> `KS08ABCD` es un valor sintáctico de laboratorio: un `KS` real lleva un KSN, y por eso **Analizar cabecera** muestra un aviso sobre su contenido. Acuerda el identificador, el contenido, la codificación y la semántica con el receptor. Los bloques opcionales se transmiten en claro y están autenticados, pero no necesariamente son secretos ni universalmente admitidos.
 
 ## Laboratorio 4: Alteración y fallo cerrado
 
@@ -339,7 +339,7 @@ Todas deben fallar sin devolver key data.
 
 ## Relación con la generación de claves simétricas
 
-El ejemplo público facilita la reproducción, pero un flujo realista empieza en **Claves > Key Generation**:
+El ejemplo público facilita la reproducción, pero un flujo realista empieza en **Claves > Generación de claves**:
 
 1. Genera una KBPK AES-256 dentro del dominio emisor.
 2. Regístrala como `K1` o como el tipo de KBPK exigido por tu plataforma.

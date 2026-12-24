@@ -195,6 +195,8 @@ public final class IcsfTokenReport {
         }
         map.put("summary", summary);
 
+        map.put("tr31Export", tr31Export(result.tr31Export()));
+
         List<Map<String, Object>> sections = new ArrayList<>();
         for (IcsfSection section : result.sections()) {
             Map<String, Object> item = new LinkedHashMap<>();
@@ -233,6 +235,25 @@ public final class IcsfTokenReport {
         map.put("warnings", warnings);
         map.put("provenanceNotes", result.provenanceTexts());
         map.put("securityNotice", securityNotice(IcsfMessages.DEFAULT_LOCALE));
+        return map;
+    }
+
+    private static Map<String, Object> tr31Export(Tr31Export.Analysis analysis) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("verdict", analysis.verdict().name());
+        map.put("reason", IcsfMessages.resolve(analysis.reason()));
+        List<Map<String, Object>> routes = new ArrayList<>();
+        for (Tr31Export.Route route : analysis.routes()) {
+            Map<String, Object> entry = new LinkedHashMap<>();
+            entry.put("usage", route.usage().code());
+            entry.put("keyword", route.usage().keyword());
+            entry.put("mode", String.valueOf(route.mode()));
+            entry.put("versions", route.versions());
+            entry.put("accessControls", route.accessControls());
+            entry.put("notes", route.notes().stream().map(Enum::name).sorted().toList());
+            routes.add(entry);
+        }
+        map.put("routes", routes);
         return map;
     }
 }

@@ -233,7 +233,7 @@ ES	Check Digits: Validate	GENERIC	Check Digits	✅ Dígitos de control	Utilidade
 ES	Clear PIN Blocks	PAYMENTS	Clear PIN Blocks	🔢 Bloques PIN en claro	Criptografía de pagos > Bloques PIN en claro
 ES	Combine Components	KEYS_SYMMETRIC	Key Sharing	🔀 Compartición de clave (dividir/combinar XOR)	Claves simétricas > Reparto de claves > Combine Components
 ES	Compare Certificates	CERTIFICATES	Compare Certificates	⚖ Comparar certificados	Certificados y CMS > Comparar certificados
-ES	Compare Public / Private Key	KEYS_SYMMETRIC	Compare Public / Private Key	🔗 Comparar clave pública/privada	Claves asimétricas > Comparar clave pública y privada
+ES	Compare Public / Private Key	KEYS_SYMMETRIC	Compare Public / Private Key	🔗 Comparar clave pública y privada	Claves asimétricas > Comparar clave pública y privada
 ES	Compressed Hex (2-row)	GENERIC	Compressed Hex	↔️ Hex comprimido (2 filas)	Utilidades > Hex comprimido
 ES	Crypto Envelope Inspector	GENERIC	Crypto Envelope Inspector	🔎 Inspector de Crypto Envelope	Utilidades > Inspector de Crypto Envelope
 ES	DES/3DES Encryption	CIPHER	Symmetric Cipher	<none>	Cifrados > Cifrado simétrico > DES/3DES Encryption
@@ -243,22 +243,22 @@ ES	DUKPT TDES / AES	PAYMENTS	DUKPT KSN	🔐 DUKPT KSN, TDES y AES	Criptografía 
 ES	Decode ASN.1	CERTIFICATES	ASN.1 Decoder	🔍 Decodificador ASN.1	ASN.1 > Decodificar ASN.1
 ES	Decode EBCDIC	GENERIC	Manual Conversion	🔤 Conversión manual	Utilidades > Conversión manual > Decode EBCDIC
 ES	Decode PIN Block	PAYMENTS	Clear PIN Blocks	🔢 Bloques PIN en claro	Criptografía de pagos > Bloques PIN en claro > Decode PIN Block
-ES	Decrypt SOAP Body (WSS)	WSS_SECURITY	Decrypt SOAP Body	🔓 Descifrar cuerpo SOAP (WSS)	Seguridad WSS > Descifrar SOAP Body > Descifrar SOAP Body (WSS)
-ES	Derive Key	KEYS_SYMMETRIC	Key Derivation	🔐 Derivación de clave (KDF)	Claves simétricas > Derivación de claves > Derive Key
+ES	Decrypt SOAP Body (WSS)	WSS_SECURITY	Decrypt SOAP Body	🔓 Descifrar SOAP Body (WSS)	Seguridad WSS > Descifrar SOAP Body > Descifrar SOAP Body (WSS)
+ES	Derive Key	KEYS_SYMMETRIC	Key Derivation	🔐 Derivación de claves (KDF)	Claves simétricas > Derivación de claves > Derive Key
 ES	Digital Signatures	AUTHENTICATION	Digital Signatures	🔏 Firmas digitales	Firmas y MAC > Firmas digitales
 ES	Dilithium (ML-DSA)	POST_QUANTUM	Key Generation	🔑 Generación de claves PQC	Post-cuántica PQC > Generación de claves > Dilithium (ML-DSA)
 ES	ECC Encryption	CIPHER	Asymmetric Cipher	🔑 Cifrado asimétrico (RSA)	Cifrados > Cifrado asimétrico > ECC Encryption
 ES	ECDSA Key Generation	KEYS_ASYMMETRIC	ECDSA Key Generation	📈 Generación de claves ECDSA	Claves asimétricas > Generación de claves ECDSA
 ES	EMV Offline Data Authentication	EMV	Offline Data Authentication	🧾 Autenticación de datos offline (SDA/DDA/CDA)	EMV y smartcards > Autenticación de datos offline > Autenticación de datos offline EMV
 ES	EMV Operations	EMV	Session Key	🔑 Derivación de clave de sesión	EMV y smartcards > Clave de sesión > Operaciones EMV
-ES	EMV TLV Inspector	EMV	EMV TLV Inspector	🔬 Inspector EMV TLV	EMV y smartcards > Inspector TLV EMV
+ES	EMV TLV Inspector	EMV	EMV TLV Inspector	🔬 Inspector TLV EMV	EMV y smartcards > Inspector TLV EMV
 ES	EMV Tool	EMV	Session Key	🔑 Derivación de clave de sesión	EMV y smartcards > Clave de sesión > EMV Tool
 ES	EdDSA Key Generation	KEYS_ASYMMETRIC	EdDSA Key Generation	⚡ Generación de claves EdDSA	Claves asimétricas > Generación de claves EdDSA
 ES	Encode ASN.1	CERTIFICATES	ASN.1 Decoder	🔍 Decodificador ASN.1	ASN.1 > Codificar ASN.1
 ES	Encode EBCDIC	GENERIC	Manual Conversion	🔤 Conversión manual	Utilidades > Conversión manual > Encode EBCDIC
 ES	Encode PIN Block	PAYMENTS	Clear PIN Blocks	🔢 Bloques PIN en claro	Criptografía de pagos > Bloques PIN en claro > Encode PIN Block
 ES	Encoding/Conversion	GENERIC	File Conversion	🔄 Conversión de archivos	Utilidades > Conversión de archivos > Encoding/Conversion
-ES	Encrypt SOAP Body (WSS)	WSS_SECURITY	Encrypt SOAP Body	🔒 Cifrar cuerpo SOAP (WSS)	Seguridad WSS > Cifrar SOAP Body > Cifrar SOAP Body (WSS)
+ES	Encrypt SOAP Body (WSS)	WSS_SECURITY	Encrypt SOAP Body	🔒 Cifrar SOAP Body (WSS)	Seguridad WSS > Cifrar SOAP Body > Cifrar SOAP Body (WSS)
 ES	Encrypted PIN Block Decoded	PAYMENTS	Encrypted PIN Blocks	🔐 Bloques PIN cifrados (ISO)	Criptografía de pagos > Bloques PIN protegidos > Encrypted PIN Block Decoded
 ES	Encrypted PIN Block Decoding	PAYMENTS	Encrypted PIN Blocks	🔐 Bloques PIN cifrados (ISO)	Criptografía de pagos > Bloques PIN protegidos > Encrypted PIN Block Decoding
 ES	Encrypted PIN Block Encoded	PAYMENTS	Encrypted PIN Blocks	🔐 Bloques PIN cifrados (ISO)	Criptografía de pagos > Bloques PIN protegidos > Encrypted PIN Block Encoded
@@ -279,14 +279,14 @@ ES	Generate RSA Key	KEYS_ASYMMETRIC	RSA Key Generation	🔐 Generación de clave
 ES	Generate Symmetric Key	KEYS_SYMMETRIC	Key Generation	🔑 Generación de claves	Claves simétricas > Generación de claves > Generate Symmetric Key
 ES	Generate UUID	GENERIC	UUID Generator	🆔 Generador de UUID	Utilidades > Generador de UUID > Generar UUID
 ES	Hashing	GENERIC	Hashing	🔐 Hashing	Utilidades > Hash y CRC32
-ES	Host Command Bank	PAYMENTS	Host Command Bank	🖥 Banco de comandos host	Criptografía de pagos > Banco de comandos host de  > Host Command Bank
+ES	Host Command Bank	PAYMENTS	Host Command Bank	🖥 Banco de comandos host de	Criptografía de pagos > Banco de comandos host de  > Host Command Bank
 ES	IBM 3624	PAYMENTS	PIN Generation	🔑 Generación de PIN (IBM 3624)	Criptografía de pagos > Generación de PIN > IBM 3624
-ES	ICSF / CCA Batch Analysis	KEYS_SYMMETRIC	ICSF / CCA Batch Analysis	🖥 Análisis en lote ICSF / CCA	Herramientas de claves > Análisis por lotes ICSF / CCA
+ES	ICSF / CCA Batch Analysis	KEYS_SYMMETRIC	ICSF / CCA Batch Analysis	🖥 Análisis por lotes ICSF / CCA	Herramientas de claves > Análisis por lotes ICSF / CCA
 ES	ICSF / CCA Inventory Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	⇄ Comparación de inventarios ICSF / CCA	Herramientas de claves > Comparación de inventarios ICSF / CCA
 ES	ICSF / CCA Key Export / Import	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 Exportación e importación de claves ICSF / CCA	Herramientas de claves > Exportación e importación de claves ICSF / CCA
 ES	ICSF / CCA Key Token Analyzer	KEYS_SYMMETRIC	ICSF / CCA Key Token Analyzer	🖥 Analizador de key tokens ICSF / CCA	Herramientas de claves > Analizador de key tokens ICSF / CCA
-ES	ICSF Batch	KEYS_SYMMETRIC	ICSF / CCA Batch Analysis	🖥 Análisis en lote ICSF / CCA	Herramientas de claves > Análisis por lotes ICSF / CCA > ICSF Batch
-ES	ICSF Batch Analysis	KEYS_SYMMETRIC	ICSF / CCA Batch Analysis	🖥 Análisis en lote ICSF / CCA	Herramientas de claves > Análisis por lotes ICSF / CCA > ICSF Batch Analysis
+ES	ICSF Batch	KEYS_SYMMETRIC	ICSF / CCA Batch Analysis	🖥 Análisis por lotes ICSF / CCA	Herramientas de claves > Análisis por lotes ICSF / CCA > ICSF Batch
+ES	ICSF Batch Analysis	KEYS_SYMMETRIC	ICSF / CCA Batch Analysis	🖥 Análisis por lotes ICSF / CCA	Herramientas de claves > Análisis por lotes ICSF / CCA > ICSF Batch Analysis
 ES	ICSF Comparison	KEYS_SYMMETRIC	ICSF / CCA Inventory Comparison	⇄ Comparación de inventarios ICSF / CCA	Herramientas de claves > Comparación de inventarios ICSF / CCA > ICSF Comparison
 ES	ICSF Export	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 Exportación e importación de claves ICSF / CCA	Herramientas de claves > Exportación e importación de claves ICSF / CCA > ICSF Export
 ES	ICSF Import	KEYS_SYMMETRIC	ICSF / CCA Key Export / Import	🖥 Exportación e importación de claves ICSF / CCA	Herramientas de claves > Exportación e importación de claves ICSF / CCA > ICSF Import
@@ -305,13 +305,13 @@ ES	ISO8583	PAYMENTS	ISO 8583 Message Inspector	Inspector de mensajes ISO 8583	Cr
 ES	Inspect Signed XML	XML_SECURITY	Inspect Signed XML	🔬 Inspeccionar XML firmado	Seguridad XML > Inspeccionar XML firmado
 ES	Issue Certificate from CSR	CERTIFICATES	Issue Certificate from CSR	🏛 Emitir certificado desde CSR (CA de laboratorio)	Certificados y CMS > Emitir certificado desde CSR
 ES	KEM Educational Demo	POST_QUANTUM	KEM Educational Demo	🎓 Demostración educativa KEM (Alice y Bob)	Post-cuántica PQC > Demo educativa de KEM
-ES	Key & Certificate Format Workbench	GENERIC	Key & Certificate Format Workbench	🛠 Workbench de formatos de claves y certificados	Utilidades > Formatos de claves y certificados
-ES	Key Derivation (KDF)	KEYS_SYMMETRIC	Key Derivation	🔐 Derivación de clave (KDF)	Claves simétricas > Derivación de claves > Derivación de claves (KDF)
+ES	Key & Certificate Format Workbench	GENERIC	Key & Certificate Format Workbench	🛠 Formatos de claves y certificados	Utilidades > Formatos de claves y certificados
+ES	Key Derivation (KDF)	KEYS_SYMMETRIC	Key Derivation	🔐 Derivación de claves (KDF)	Claves simétricas > Derivación de claves > Derivación de claves (KDF)
 ES	Key Generation	KEYS_SYMMETRIC	Key Generation	🔑 Generación de claves	Claves simétricas > Generación de claves
 ES	Key Lab	KEYS_SYMMETRIC	Key Lab	🎛 Laboratorio de claves	Claves simétricas > Laboratorio de claves
 ES	Key Material Inspector	KEYS_SYMMETRIC	Key Material Inspector	🔎 Inspector de material de clave	Herramientas de claves > Inspector de material de clave
 ES	Key Sharing (XOR Split/Combine)	KEYS_SYMMETRIC	Key Sharing	🔀 Compartición de clave (dividir/combinar XOR)	Claves simétricas > Reparto de claves > Reparto de claves (XOR)
-ES	KeyStore Inspector	KEYS_SYMMETRIC	KeyStore Inspector	🗄 Inspector de KeyStore	Herramientas de claves > Inspector de KeyStore
+ES	KeyStore Inspector	KEYS_SYMMETRIC	KeyStore Inspector	🗄 Inspector de keystore	Herramientas de claves > Inspector de keystore
 ES	Kyber (ML-KEM)	POST_QUANTUM	Key Generation	🔑 Generación de claves PQC	Post-cuántica PQC > Generación de claves > Kyber (ML-KEM)
 ES	MAC	AUTHENTICATION	MAC	🔐 Códigos de autenticación de mensaje (MAC)	Firmas y MAC > Códigos de autenticación de mensajes
 ES	MAC Generated	AUTHENTICATION	MAC	🔐 Códigos de autenticación de mensaje (MAC)	Firmas y MAC > Códigos de autenticación de mensajes > MAC Generated
@@ -334,21 +334,21 @@ ES	PIN Block Encoded	PAYMENTS	Clear PIN Blocks	🔢 Bloques PIN en claro	Criptog
 ES	PIN Block Encoding	PAYMENTS	Clear PIN Blocks	🔢 Bloques PIN en claro	Criptografía de pagos > Bloques PIN en claro > PIN Block Encoding
 ES	PIN Block Operations	PAYMENTS	Clear PIN Blocks	🔢 Bloques PIN en claro	Criptografía de pagos > Bloques PIN en claro > PIN Block Operations
 ES	PIN Generation	PAYMENTS	PIN Generation	🔑 Generación de PIN (IBM 3624)	Criptografía de pagos > Generación de PIN
-ES	PIN Utilities	PAYMENTS	PIN Utilities	🔑 Utilidades PIN (Offset y PVV)	Criptografía de pagos > Utilidades de PIN
-ES	PIN Utilities (Offset & PVV)	PAYMENTS	PIN Utilities	🔑 Utilidades PIN (Offset y PVV)	Criptografía de pagos > Utilidades de PIN > Utilidades de PIN (Offset y PVV)
+ES	PIN Utilities	PAYMENTS	PIN Utilities	🔑 Utilidades de PIN (Offset y PVV)	Criptografía de pagos > Utilidades de PIN
+ES	PIN Utilities (Offset & PVV)	PAYMENTS	PIN Utilities	🔑 Utilidades de PIN (Offset y PVV)	Criptografía de pagos > Utilidades de PIN > Utilidades de PIN (Offset y PVV)
 ES	PIN Verification	PAYMENTS	PIN Generation	🔑 Generación de PIN (IBM 3624)	Criptografía de pagos > Generación de PIN > PIN Verification
 ES	PKCS#11 Profiles	KEYS_SYMMETRIC	PKCS#11 Profiles	🔐 Perfiles PKCS#11 e inventario público	Herramientas de claves > Perfiles PKCS#11
 ES	PKCS#11 Token	KEYS_SYMMETRIC	PKCS#11 Token	🔐 Token PKCS#11	Herramientas de claves > Token PKCS#11
 ES	PQC Key Export	POST_QUANTUM	Key Generation	🔑 Generación de claves PQC	Post-cuántica PQC > Generación de claves > PQC Key Export
 ES	PQC Key Generation	POST_QUANTUM	Key Generation	🔑 Generación de claves PQC	Post-cuántica PQC > Generación de claves > Generación de claves PQC
 ES	PQC Key Import	POST_QUANTUM	Key Generation	🔑 Generación de claves PQC	Post-cuántica PQC > Generación de claves > PQC Key Import
-ES	PQC Sign	POST_QUANTUM	Sign	🔏 Firmar / verificar PQC	Post-cuántica PQC > Firmar > PQC Sign
-ES	PQC Sign/Verify	POST_QUANTUM	Sign	🔏 Firmar / verificar PQC	Post-cuántica PQC > Firmar > Firma y verificación PQC
-ES	PQC Verify	POST_QUANTUM	Sign	🔏 Firmar / verificar PQC	Post-cuántica PQC > Firmar > PQC Verify
+ES	PQC Sign	POST_QUANTUM	Sign	🔏 Firma y verificación PQC	Post-cuántica PQC > Firmar > PQC Sign
+ES	PQC Sign/Verify	POST_QUANTUM	Sign	🔏 Firma y verificación PQC	Post-cuántica PQC > Firmar > Firma y verificación PQC
+ES	PQC Verify	POST_QUANTUM	Sign	🔏 Firma y verificación PQC	Post-cuántica PQC > Firmar > PQC Verify
 ES	Parse Certificate	CERTIFICATES	Parse Certificate	🔍 Analizar certificado	Certificados y CMS > Analizar certificado
 ES	Payments	PAYMENTS	Clear PIN Blocks	🔢 Bloques PIN en claro	Criptografía de pagos > Bloques PIN en claro > Pagos
 ES	Post-Quantum Cryptography	POST_QUANTUM	Key Generation	🔑 Generación de claves PQC	Post-cuántica PQC > Generación de claves > Post-Quantum Cryptography
-ES	RFC 3161 Timestamp	XML_SECURITY	RFC 3161 Timestamp	⏱ Marca de tiempo RFC 3161	Seguridad XML > Sello de tiempo RFC 3161
+ES	RFC 3161 Timestamp	XML_SECURITY	RFC 3161 Timestamp	⏱ Sello de tiempo RFC 3161	Seguridad XML > Sello de tiempo RFC 3161
 ES	RSA Encryption	CIPHER	Asymmetric Cipher	🔑 Cifrado asimétrico (RSA)	Cifrados > Cifrado asimétrico > RSA Encryption
 ES	RSA Key Exchange	KEYS_SYMMETRIC	RSA Key Exchange	🔁 Intercambio de claves RSA	Claves simétricas > Intercambio de claves RSA
 ES	RSA Key Generation	KEYS_ASYMMETRIC	RSA Key Generation	🔐 Generación de claves RSA	Claves asimétricas > Generación de claves RSA
@@ -366,13 +366,13 @@ ES	Symmetric Decrypt	CIPHER	Symmetric Cipher	<none>	Cifrados > Cifrado simétric
 ES	Symmetric Encrypt	CIPHER	Symmetric Cipher	<none>	Cifrados > Cifrado simétrico
 ES	Symmetric Encryption	CIPHER	Symmetric Cipher	<none>	Cifrados > Cifrado simétrico > Symmetric Encryption
 ES	Symmetric Keys	KEYS_SYMMETRIC	Key Generation	🔑 Generación de claves	Claves simétricas > Generación de claves > Symmetric Keys
-ES	TR-31 Export	KEYS_SYMMETRIC	TR-31 Key Blocks	🔒 Bloques de clave TR-31	Claves simétricas > Bloques de claves TR-31 > TR-31 Export
-ES	TR-31 Import	KEYS_SYMMETRIC	TR-31 Key Blocks	🔒 Bloques de clave TR-31	Claves simétricas > Bloques de claves TR-31 > TR-31 Import
-ES	TR-31 Key Blocks	KEYS_SYMMETRIC	TR-31 Key Blocks	🔒 Bloques de clave TR-31	Claves simétricas > Bloques de claves TR-31
-ES	TR-31 Parse	KEYS_SYMMETRIC	TR-31 Key Blocks	🔒 Bloques de clave TR-31	Claves simétricas > Bloques de claves TR-31 > TR-31 Parse
+ES	TR-31 Export	KEYS_SYMMETRIC	TR-31 Key Blocks	🔒 Bloques de claves TR-31	Claves simétricas > Bloques de claves TR-31 > TR-31 Export
+ES	TR-31 Import	KEYS_SYMMETRIC	TR-31 Key Blocks	🔒 Bloques de claves TR-31	Claves simétricas > Bloques de claves TR-31 > TR-31 Import
+ES	TR-31 Key Blocks	KEYS_SYMMETRIC	TR-31 Key Blocks	🔒 Bloques de claves TR-31	Claves simétricas > Bloques de claves TR-31
+ES	TR-31 Parse	KEYS_SYMMETRIC	TR-31 Key Blocks	🔒 Bloques de claves TR-31	Claves simétricas > Bloques de claves TR-31 > TR-31 Parse
 ES	TR-34 Key Distribution	KEYS_SYMMETRIC	TR-34 Key Distribution	🔀 Distribución de claves TR-34	Claves simétricas > Distribución de claves TR-34
-ES	Key Block	KEYS_SYMMETRIC	Key Block	🧱 Key Block de	Claves simétricas >  Key Block
-ES	Variant LMK	KEYS_SYMMETRIC	Variant LMK	🏛 LMK de variante	Claves simétricas >  Variant LMK
+ES	Key Block	KEYS_SYMMETRIC	Key Block	🧱  Key Block	Claves simétricas >  Key Block
+ES	Variant LMK	KEYS_SYMMETRIC	Variant LMK	🏛  Variant LMK	Claves simétricas >  Variant LMK
 ES	Track 2 Decoding	EMV	Track 2	🎞 Datos Track 2	EMV y smartcards > Track 2 > Track 2 Decoding
 ES	Track 2 Encoding	EMV	Track 2	🎞 Datos Track 2	EMV y smartcards > Track 2 > Track 2 Encoding
 ES	Track 2 Operations	EMV	Track 2	🎞 Datos Track 2	EMV y smartcards > Track 2 > Track 2 Operations
@@ -382,7 +382,7 @@ ES	Validate Certificate	CERTIFICATES	Validate Certificate	🛡 Validar certifica
 ES	Validate Chain	CERTIFICATES	Validate Chain	🔗 Validar cadena	Certificados y CMS > Validar cadena
 ES	Validate Symmetric Key	KEYS_SYMMETRIC	Validation & KCV	✓ Validación y KCV	Claves simétricas > Validación y KCV > Validate Symmetric Key
 ES	Validation & KCV	KEYS_SYMMETRIC	Validation & KCV	✓ Validación y KCV	Claves simétricas > Validación y KCV
-ES	Variant LMK	KEYS_SYMMETRIC	Variant LMK	🏛 LMK de variante	Claves simétricas >  Variant LMK > Variant LMK
+ES	Variant LMK	KEYS_SYMMETRIC	Variant LMK	🏛  Variant LMK	Claves simétricas >  Variant LMK > Variant LMK
 ES	Verify MAC	AUTHENTICATION	MAC	🔐 Códigos de autenticación de mensaje (MAC)	Firmas y MAC > Códigos de autenticación de mensajes > Verify MAC
 ES	Verify PIN	PAYMENTS	PIN Generation	🔑 Generación de PIN (IBM 3624)	Criptografía de pagos > Generación de PIN > Verify PIN
 ES	Verify SOAP (WSS)	WSS_SECURITY	Verify SOAP	✅ Verificar SOAP (WSS)	Seguridad WSS > Verificar SOAP > Verificar SOAP (WSS)
@@ -393,4 +393,4 @@ ES	WSS Security	WSS_SECURITY	Sign SOAP	🔐 Firmar SOAP (WSS)	Seguridad WSS > Fi
 ES	XAdES Sign	XML_SECURITY	Sign XML	📝 Firmar XML (XAdES)	Seguridad XML > Firmar XML > XAdES Sign
 ES	XAdES Verify	XML_SECURITY	Verify XML	🔍 Verificar XML (XAdES)	Seguridad XML > Verificar XML > XAdES Verify
 ES	XML Security	XML_SECURITY	Sign XML	📝 Firmar XML (XAdES)	Seguridad XML > Firmar XML
-ES	Host Command Bank	PAYMENTS	Host Command Bank	🖥 Banco de comandos host	Criptografía de pagos > Banco de comandos host de
+ES	Host Command Bank	PAYMENTS	Host Command Bank	🖥 Banco de comandos host de	Criptografía de pagos > Banco de comandos host de

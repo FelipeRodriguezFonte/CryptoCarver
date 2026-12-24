@@ -121,7 +121,7 @@ class IcsfBatchExportProfileTest {
                 StandardCharsets.UTF_8);
         String header = csv.substring(1, csv.indexOf('\n')); // skip the BOM
         assertEquals("#;Status;Family;Scope;Algorithm;Key type;Stored length;Effective strength;Reliability;"
-                + "Material;Wrapping;Exportable;Warnings;Findings;Profile", header);
+                + "Material;Wrapping;Exportable;TR-31 usages;Warnings;Findings;Profile", header);
         assertEquals(report.items().size() + 1, csv.split("\n").length,
                 "one line per token plus the header");
     }

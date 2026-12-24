@@ -8,11 +8,11 @@ Esta guía conecta el ciclo de vida de una clave con las operaciones que la cons
 
 1. Generar o importar.
 2. Validar longitud, estructura, paridad y KCV cuando aplique.
-3. Registrar metadatos y usos en Key Lab.
+3. Registrar metadatos y usos en Laboratorio de claves.
 4. Consumirla desde Cipher, Authentication, JOSE o Payments.
 5. Rotar, archivar y eliminar según política.
 
-La clave no viaja sola: algoritmo, longitud, propósito, estado y huella/KCV forman una receta de custodia. El valor de la clave solo se muestra en los ejemplos de laboratorio; en un entorno real se registra una referencia de Key Lab o HSM y el KCV, no el secreto.
+La clave no viaja sola: algoritmo, longitud, propósito, estado y huella/KCV forman una receta de custodia. El valor de la clave solo se muestra en los ejemplos de laboratorio; en un entorno real se registra una referencia de Laboratorio de claves o HSM y el KCV, no el secreto.
 
 ## Caso 1: Generar AES-256 y usarla para cifrar
 
@@ -20,11 +20,11 @@ La clave no viaja sola: algoritmo, longitud, propósito, estado y huella/KCV for
 
 ![Generación AES-256 ejecutada en CryptoCarver](imagenes/cryptocarver-05-aes256-generada-actual.jpeg)
 
-1. Abre **Keys → Key Generation**.
-2. Selecciona **AES-256** y pulsa **Generate Key**.
+1. Abre **Claves → Generación de claves**.
+2. Selecciona **AES-256** y pulsa **Generar clave**.
 3. La salida debe contener 64 caracteres hexadecimales, equivalentes a 32 bytes.
-4. Pulsa **Save to Simulated HSM / Key Lab** si quieres asignar nombre, usos y exportabilidad.
-5. En [Cipher](03-cifrado.md), selecciona **Simulated HSM** o pega la clave manualmente.
+4. Pulsa **Guardar en el HSM simulado / laboratorio** si quieres asignar nombre, usos y exportabilidad.
+5. En [Cipher](03-cifrado.md), selecciona **HSM simulado** o pega la clave manualmente.
 6. Genera un IV o nonce nuevo para cada cifrado.
 
 La ejecución mostrada genera la clave `857222E62F415369659E30D610E88BACC2EEF7B269D31FF6143B0D0659664ABF`, de 32 bytes, con KCV AES `7CEF52`. Es un valor de laboratorio que permite enlazar el caso siguiente de validación; no reutilices esta clave fuera de los tutoriales.
@@ -38,7 +38,7 @@ Una clave aleatoria cambia en cada ejecución; la validación consiste en compro
 | 3DES-2KEY | 16 bytes, normalmente K1-K2-K1 | Seguridad efectiva menor; compatibilidad |
 | 3DES-3KEY | 24 bytes, K1-K2-K3 | Evitar en diseños nuevos |
 
-Activa **Force Odd Parity** si el sistema DES/3DES lo exige. Después abre **Validation & KCV**, valida la paridad y calcula el KCV con el método acordado. Dos organizaciones pueden obtener KCV distintos si usan longitudes o truncamientos diferentes.
+Activa **Forzar paridad impar** si el sistema DES/3DES lo exige. Después abre **Validación y KCV**, valida la paridad y calcula el KCV con el método acordado. Dos organizaciones pueden obtener KCV distintos si usan longitudes o truncamientos diferentes.
 
 Para una prueba controlada, genera **3DES-2KEY**, deja activada la paridad impar y comprueba que la salida tenga 16 bytes (32 caracteres hexadecimales). Documenta también si el sistema espera K1-K2-K1 o exige un formato específico de transporte: “3DES” por sí solo no define la interoperabilidad.
 
@@ -46,12 +46,12 @@ Para una prueba controlada, genera **3DES-2KEY**, deja activada la paridad impar
 
 ![Par RSA generado](imagenes/cryptocarver-05-rsa-generada.jpeg)
 
-1. Abre **RSA Key Generation** y selecciona 2048 bits.
-2. Pulsa **Generate RSA Key Pair**.
+1. Abre **Generación de claves RSA** y selecciona 2048 bits.
+2. Pulsa **Generar par de claves RSA**.
 3. Revisa el resumen: algoritmo, tamaño, fingerprint SHA-256, tamaños codificados, fecha y origen.
-4. Usa **Use in RSA Cipher** para el ejemplo OAEP de [Cifrado](03-cifrado.md).
-5. Usa **Use in Digital Signatures** para el ejemplo de [Firmas](04-autenticacion.md).
-6. Usa **Use for Certificate / CSR** para crear una identidad X.509.
+4. Usa **Usar en cifrado RSA** para el ejemplo OAEP de [Cifrado](03-cifrado.md).
+5. Usa **Usar en firmas digitales** para el ejemplo de [Firmas](04-autenticacion.md).
+6. Usa **Usar para certificado / CSR** para crear una identidad X.509.
 
 La pública se distribuye; la privada se conserva protegida. El fingerprint identifica la pública, pero no sustituye la validación del certificado o del canal por el que se recibió.
 
@@ -79,8 +79,8 @@ El KCV se comparte, la clave no. Compara el KCV por un canal distinto al usado p
 
 ### Caso 5: Quiero comprobar que una clave recibida es la correcta
 
-1. Abre **Validation & KCV** y pega una clave de laboratorio. Para reproducir el pantallazo usa `857222E62F415369659E30D610E88BACC2EEF7B269D31FF6143B0D0659664ABF`.
-2. Desmarca **Use 4-byte KCVs** para obtener KCV de 3 bytes y pulsa **Validate & Calculate KCVs**. La aplicación identifica AES-256, 32 bytes y paridad no aplicable.
+1. Abre **Validación y KCV** y pega una clave de laboratorio. Para reproducir el pantallazo usa `857222E62F415369659E30D610E88BACC2EEF7B269D31FF6143B0D0659664ABF`.
+2. Desmarca **Usar KCV de 4 bytes** para obtener KCV de 3 bytes y pulsa **Validar y calcular KCV**. La aplicación identifica AES-256, 32 bytes y paridad no aplicable.
 3. Compara el informe: VISA/Atalla/AES `7CEF52`, SHA-256 `0B814B` y CMAC `249B3B`. Este KCV CMAC se calcula sobre una entrada vacía; un sistema que use un bloque de ceros obtendrá `02DC45` con la misma clave.
 4. Si el KCV acordado no coincide, detén el proceso: puede ser otra clave, una conversión equivocada o una variante/algoritmo de KCV distinto.
 
@@ -111,7 +111,7 @@ Registra algoritmo, hash, salt, info/contexto, iteraciones y longitud de salida.
 
 ### Caso 7: Quiero derivar una clave de sesión con HKDF
 
-En **Key Derivation (KDF)** selecciona **HKDF-SHA256**, especifica si el IKM, salt e info están en hex o UTF-8 y fija la longitud de salida. Para un vector de prueba de HKDF-SHA256 usa IKM `0B` repetido 22 veces, salt `000102030405060708090A0B0C`, info `F0F1F2F3F4F5F6F7F8F9` y salida de 42 bytes; la salida esperada comienza por `3CB25F25FAACD57A90434F64D0362F2A`.
+En **Derivación de claves (KDF)** selecciona **HKDF-SHA256**, especifica si el IKM, salt e info están en hex o UTF-8 y fija la longitud de salida. Para un vector de prueba de HKDF-SHA256 usa IKM `0B` repetido 22 veces, salt `000102030405060708090A0B0C`, info `F0F1F2F3F4F5F6F7F8F9` y salida de 42 bytes; la salida esperada comienza por `3CB25F25FAACD57A90434F64D0362F2A`.
 
 En cambio, usa PBKDF2 únicamente para contraseñas: conserva hash, salt aleatorio, número de iteraciones y longitud. No sustituyas HKDF por PBKDF2 cuando el material de entrada ya es un secreto de alta entropía.
 
@@ -119,17 +119,17 @@ En cambio, usa PBKDF2 únicamente para contraseñas: conserva hash, salt aleator
 
 ### Caso 8: Quiero comprobar que una pública y una privada realmente forman un par
 
-**Compare Public / Private Key** no compara texto PEM: firma un reto temporal con la privada y verifica esa firma con la pública. Es la forma correcta de confirmar un par recibido por canales distintos (por ejemplo, una pública que llega por correo y una privada ya presente en el HSM o el disco), en lugar de fiarte de que "se ven parecidas" o de que los nombres de archivo coinciden.
+**Comparar clave pública y privada** no compara texto PEM: firma un reto temporal con la privada y verifica esa firma con la pública. Es la forma correcta de confirmar un par recibido por canales distintos (por ejemplo, una pública que llega por correo y una privada ya presente en el HSM o el disco), en lugar de fiarte de que "se ven parecidas" o de que los nombres de archivo coinciden.
 
 Para el ejercicio hay dos pares de laboratorio en [datos/](datos/): [clave-publica-laboratorio-comparacion.pem](datos/clave-publica-laboratorio-comparacion.pem) con su [clave-privada-laboratorio-comparacion.pem](datos/clave-privada-laboratorio-comparacion.pem) (sí forman pareja) y una segunda privada, [clave-privada-laboratorio-comparacion-otra.pem](datos/clave-privada-laboratorio-comparacion-otra.pem), que no corresponde a la pública anterior.
 
-1. Abre **Keys > Compare Public / Private Key**.
+1. Abre **Claves > Comparar clave pública y privada**.
 2. Pega el contenido de `clave-publica-laboratorio-comparacion.pem` en el campo de la pública (también acepta un certificado X.509 PEM) y el de `clave-privada-laboratorio-comparacion.pem` en el de la privada.
-3. Pulsa **Compare Pair**. El informe debe mostrar `✓ MATCH: the private key successfully signed a challenge verified by the public key.` junto con el algoritmo de ambas claves y el SHA-256 de la pública.
+3. Pulsa **Comparar par**. El informe debe mostrar «Coinciden: la clave privada ha firmado un reto y la pública lo ha verificado» junto con el algoritmo de ambas claves y el SHA-256 de la pública.
 
 ### Prueba negativa
 
-Sustituye la privada por `clave-privada-laboratorio-comparacion-otra.pem` sin cambiar la pública y pulsa **Compare Pair** de nuevo: el informe debe cambiar a `✗ NO MATCH: signature verification failed or the algorithms are incompatible.`. Si en vez de ese mensaje ves un error de parseo, revisa que hayas pegado un PEM completo con sus delimitadores `BEGIN`/`END`; el módulo no compara huellas de archivo ni nombres, solo material criptográfico.
+Sustituye la privada por `clave-privada-laboratorio-comparacion-otra.pem` sin cambiar la pública y pulsa **Comparar par** de nuevo: el informe debe cambiar a «No coinciden: la firma no se verifica o los algoritmos no son compatibles». Si en vez de ese mensaje ves un error de parseo, revisa que hayas pegado un PEM completo con sus delimitadores `BEGIN`/`END`; el módulo no compara huellas de archivo ni nombres, solo material criptográfico.
 
 ## Envoltura y transporte
 
@@ -139,12 +139,12 @@ Para transportar una clave junto con sus restricciones de uso, consulta [TR-31 y
 
 - **AES Key Wrap:** protege una clave bajo una KEK simétrica.
 - **TR-31:** añade metadatos de uso y versión al bloque de clave.
-- **RSA Key Exchange:** protege una clave simétrica con RSA-OAEP, JWE o CMS.
+- **Intercambio de claves RSA:** protege una clave simétrica con RSA-OAEP, JWE o CMS.
 - **TR-34:** laboratorio experimental; no implica interoperabilidad certificada con HSM reales.
 
-## Key Lab
+## Laboratorio de claves
 
-![Inventario Key Lab de CryptoCarver](imagenes/cryptocarver-05-key-lab.jpeg)
+![Inventario Laboratorio de claves de CryptoCarver](imagenes/cryptocarver-05-key-lab.jpeg)
 
 Usa nombres que expresen entorno y función, por ejemplo **lab-aes-gcm-api-v1**. Define usos mínimos: encrypt, decrypt, wrap, unwrap, sign o verify. Una clave marcada no exportable debe consumirse por referencia.
 
@@ -157,4 +157,4 @@ Registra también propietario, estado (activa, archivada o revocada), fecha de r
 - Uso autorizado para la operación.
 - No expirada, revocada ni archivada.
 - Formato compatible con el módulo de destino.
-- Valor secreto fuera de capturas, historial y exportaciones.
+- Valor secreto fuera de capturas, histórico y exportaciones.

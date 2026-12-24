@@ -2,6 +2,18 @@
 
 ### Interfaz
 
+- **ICSF: exportable, sí, pero ¿como qué?** El analizador de tokens y el lote dicen en qué usos TR-31
+  puede salir cada clave, y con qué modo, versión de bloque y control de acceso. Al elegir un uso
+  responden: una `DATA` no sale como verificación de PIN porque ese uso pide `PINGEN` o `PINVER`. El
+  lote contesta token a token, cuenta cuántos pueden y oculta los que no. El CSV y el informe llevan
+  la columna «Usos TR-31», y un hallazgo nuevo avisa de la clave exportable que no cabe en TR-31.
+- **Una cosa, un nombre.** Unas 360 etiquetas en español decían lo mismo de dos o tres maneras:
+  historial e histórico, fichero y archivo, estante y Shelf, «Censurado» y «Redactada». Ahora coinciden
+  en los menús, las páginas, la ayuda y los informes. La visibilidad se llama «todo a la vista»,
+  «enmascarada» u «oculta», y la ayuda ya no nombra los botones en inglés.
+- **Los tutoriales usan los nombres actuales** de menús, botones y operaciones, en español.
+- Los avisos de error de las páginas ICSF salen en rojo. Añadir un UsernameToken sin usuario o sin
+  contraseña marca el campo que falta, en vez de dar un error en inglés.
 - **Un solo menú lateral.** Las secciones y sus operaciones están en la misma columna, con la
   búsqueda arriba. El Inspector se abre cuando se pide y ya no ocupa sitio desde el principio.
 - **Recientes y Favoritos, en Inicio y al abrir la búsqueda.** Antes se repetían dentro de cada

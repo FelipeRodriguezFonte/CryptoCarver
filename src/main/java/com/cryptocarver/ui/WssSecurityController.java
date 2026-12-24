@@ -373,6 +373,11 @@ public class WssSecurityController {
 
     @FXML
     private void handleAddUsernameToken() {
+        if (missing(wssUsernameCreateInputArea, "module.wss.error.soapForToken", "wssUsernameCreateInputArea")
+                || missing(wssUsernameCreateNameField, "module.wss.error.username", "wssUsernameCreateNameField")
+                || missing(wssUsernameCreatePasswordField, "module.wss.error.password", "wssUsernameCreatePasswordField")) {
+            return;
+        }
         char[] password = wssUsernameCreatePasswordField.getText().toCharArray();
         try {
             WssUsernameTokenOperations.PasswordType type =
@@ -579,6 +584,13 @@ public class WssSecurityController {
             return chooser.showSaveDialog(wssSecurityContainer.getScene().getWindow());
         }
         return null;
+    }
+
+    /** Whether an entry is empty, once that has been said on the entry itself. */
+    private boolean missing(TextInputControl entry, String message, String fieldKey) {
+        if (entry.getText() != null && !entry.getText().isBlank()) return false;
+        showError(t(message), fieldKey);
+        return true;
     }
 
     private void showError(String msg) {

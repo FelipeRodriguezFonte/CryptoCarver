@@ -340,7 +340,9 @@ final class SymmetricVariableTokenParser {
                         useKeywords.isEmpty() ? t("icsf.uses.seeFlags")
                                 : IcsfText.raw(String.join(", ", useKeywords)))
                 .summary(SummaryKey.EXPORTABILITY, exportability, exportDetail)
-                .summary(SummaryKey.PEDIGREE, pedigreePresent ? "PRESENT" : "ABSENT", pedigree);
+                .summary(SummaryKey.PEDIGREE, pedigreePresent ? "PRESENT" : "ABSENT", pedigree)
+                .tr31Export(Tr31Export.analyseVariable(algorithm, keyTypeName, payloadBits, usageFields,
+                        managementFields), managementOffset);
 
         if (keyNameLength > 0) {
             result.summary(SummaryKey.KEY_NAME, "PRESENT",

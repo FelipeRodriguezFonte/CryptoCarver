@@ -8,10 +8,10 @@ XML Security firma referencias y bytes canonicalizados, no el aspecto que muestr
 
 | Quiero | Herramienta | Resultado |
 |---|---|---|
-| Firmar un XML de negocio | Sign XML (XAdES) | Firma XMLDSig con propiedades XAdES |
-| Ver qué se firmó | Inspect Signed XML | Referencias, transforms, certificados y propiedades |
-| Decidir si es válida y confiable | Verify XML (XAdES) | Resultado criptográfico y, con truststore, confianza |
-| Proteger un SOAP | Sign/Encrypt SOAP (WSS) | Cabecera wsse y Body firmado o cifrado |
+| Firmar un XML de negocio | Firmar XML (XAdES) | Firma XMLDSig con propiedades XAdES |
+| Ver qué se firmó | Inspeccionar XML firmado | Referencias, transforms, certificados y propiedades |
+| Decidir si es válida y confiable | Verificar XML (XAdES) | Resultado criptográfico y, con truststore, confianza |
+| Proteger un SOAP | Firmar o Cifrar SOAP (WSS) | Cabecera wsse y Body firmado o cifrado |
 | Evitar replay de credenciales SOAP | UsernameToken | Nonce, Created y PasswordDigest |
 
 ## Caso 1: Quiero firmar una orden XML con XAdES Baseline-B
@@ -24,7 +24,7 @@ Y el almacén PKCS#12 de pruebas:
 
     /Users/feliperodriguez/Developer/CryptoCarver/src/test/resources/testks.p12
 
-En **Sign XML (XAdES)** introduce ambos caminos, contraseña storepass, carga las claves y selecciona el alias myalias (Test). Elige **XAdES-BASELINE-B**, empaquetado **ENVELOPED** y deja TSA en No TSA.
+En **Firmar XML (XAdES)** introduce ambos caminos, contraseña storepass, carga las claves y selecciona el alias myalias (Test). Elige **XAdES-BASELINE-B**, empaquetado **ENVELOPED** y deja TSA en No TSA.
 
 ![Firma XAdES Baseline-B ejecutada en CryptoCarver](imagenes/cryptocarver-07-xades-baseline-b.jpeg)
 
@@ -60,7 +60,7 @@ La captura del caso 1 muestra el resultado de una firma enveloped. Para envelopi
 | Baseline-LT | Evidencia de validación para longevidad | Que la evidencia siga siendo suficiente indefinidamente |
 | Baseline-LTA | Sellos de archivo que protegen la evidencia | Una política de archivo o confianza completa |
 
-CryptoCarver exige TSA para T, LT y LTA. Configura una URL HTTP(S), usa **Test TSA** antes de firmar y registra URL, autenticación, política del token, algoritmo de imprint y hora. La autenticación del TSA sólo se usa en la solicitud; no debe aparecer en el informe ni en el histórico.
+CryptoCarver exige TSA para T, LT y LTA. Configura una URL HTTP(S), usa **Probar TSA** antes de firmar y registra URL, autenticación, política del token, algoritmo de imprint y hora. La autenticación del TSA sólo se usa en la solicitud; no debe aparecer en el informe ni en el histórico.
 
 Un sello de tiempo afirma que ciertos bytes existían antes de la hora del token, condicionado a la confianza y validación de la TSA. No confundas token recibido con TSA confiable: valida cadena, EKU de sellado, política, imprint y periodo de validez.
 
@@ -68,7 +68,7 @@ La misma pantalla de firma permite fijar el perfil y separar la fase de prueba T
 
 ## Caso 4: Quiero verificar sin confundir integridad con confianza
 
-Abre **Verify XML (XAdES)**, carga el XML firmado y revisa el informe. Sin truststore, el resultado se interpreta como integridad/formato; no como una decisión de confianza. Con un truststore, añade su ruta y contraseña para que la validación pueda evaluar cadena según esa política.
+Abre **Verificar XML (XAdES)**, carga el XML firmado y revisa el informe. Sin truststore, el resultado se interpreta como integridad/formato; no como una decisión de confianza. Con un truststore, añade su ruta y contraseña para que la validación pueda evaluar cadena según esa política.
 
 Un informe que pase la firma criptográfica responde: la clave correspondiente produjo esta firma sobre estas referencias. La confianza responde además: esa clave pertenece a quien la política admite y era utilizable en el instante relevante. Registra ambas conclusiones separadamente.
 
@@ -83,7 +83,7 @@ Un informe que pase la firma criptográfica responde: la clave correspondiente p
 
 ## Caso 5: Quiero inspeccionar referencias y evitar XML Signature Wrapping
 
-Con **Inspect Signed XML**, revisa URI, transforms, métodos, certificado y propiedades XAdES antes de integrar un mensaje externo. Un ataque de wrapping no necesita romper RSA: puede dejar una firma válida sobre un nodo y conseguir que la aplicación de negocio procese otro nodo no firmado.
+Con **Inspeccionar XML firmado**, revisa URI, transforms, métodos, certificado y propiedades XAdES antes de integrar un mensaje externo. Un ataque de wrapping no necesita romper RSA: puede dejar una firma válida sobre un nodo y conseguir que la aplicación de negocio procese otro nodo no firmado.
 
 La defensa práctica exige:
 
@@ -97,15 +97,15 @@ La defensa práctica exige:
 
 ## Caso 6: Quiero firmar un SOAP con WS-Security
 
-Usa **Sign SOAP (WSS)** con un Envelope y un Body identificable. Carga la clave y certificado, firma el Body y revisa Security, BinarySecurityToken si el perfil lo incorpora, Reference apuntando al Body por ID, método de firma, digest y certificado.
+Usa **Firmar SOAP (WSS)** con un Envelope y un Body identificable. Carga la clave y certificado, firma el Body y revisa Security, BinarySecurityToken si el perfil lo incorpora, Reference apuntando al Body por ID, método de firma, digest y certificado.
 
-En **Verify SOAP (WSS)** verifica el Body y confirma que la lógica de negocio usa ese mismo Body identificado. Las operaciones WSS están marcadas experimentales: úsalas para interoperabilidad controlada, con pruebas contra el stack receptor.
+En **Verificar SOAP (WSS)** verifica el Body y confirma que la lógica de negocio usa ese mismo Body identificado. Las operaciones WSS están marcadas experimentales: úsalas para interoperabilidad controlada, con pruebas contra el stack receptor.
 
 ![Caso 6: Body SOAP y timestamp firmados](imagenes/cryptocarver-20-wss-sign-timestamp.jpeg)
 
 ## Caso 7: Quiero usar UsernameToken sin abrir la puerta al replay
 
-**PasswordText** expone el secreto dentro del SOAP; requiere TLS extremo a extremo. **PasswordDigest** combina nonce, Created y contraseña según el perfil WSS. En **Add UsernameToken (WSS)** usa PasswordDigest y, en **Verify UsernameToken (WSS)**, fija una ventana de frescura corta.
+**PasswordText** expone el secreto dentro del SOAP; requiere TLS extremo a extremo. **PasswordDigest** combina nonce, Created y contraseña según el perfil WSS. En **Añadir UsernameToken (WSS)** usa PasswordDigest y, en **Verificar UsernameToken (WSS)**, fija una ventana de frescura corta.
 
 El receptor debe rechazar Created fuera de ventana y almacenar los nonces vistos durante la ventana de replay. El digest por sí solo no impide que un atacante reenvíe el mismo token.
 
@@ -113,7 +113,7 @@ El receptor debe rechazar Created fuera de ventana y almacenar los nonces vistos
 
 ## Caso 8: Quiero cifrar el Body SOAP
 
-**Encrypt SOAP Body (WSS)** aplica el patrón híbrido: cifra el contenido con AES y protege esa clave de contenido para el destinatario mediante RSA-OAEP. **Decrypt SOAP Body (WSS)** requiere la privada correspondiente.
+**Cifrar SOAP Body (WSS)** aplica el patrón híbrido: cifra el contenido con AES y protege esa clave de contenido para el destinatario mediante RSA-OAEP. **Descifrar SOAP Body (WSS)** requiere la privada correspondiente.
 
 Verifica además de descifrar: algoritmo de transporte permitido, identidad del destinatario, tamaño de clave, integridad autenticada y que EncryptedData corresponde al Body esperado. No aceptes una clave RSA de prueba como identidad de producción.
 

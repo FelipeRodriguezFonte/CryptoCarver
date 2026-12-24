@@ -62,7 +62,7 @@ class JosePkixCharacterizationUITest {
                     assertTrue(p.label("jwtStatusLabel").getText().contains(language == LanguagePreference.EN ? "ISO-8601" : "ISO-8601"));
                     p.line(language + "_error", p.label("jwtStatusLabel").getText());
                 }
-                p.digest("838c59482ac00cae7c56211e3f4d4029058c7aee35bd8c27819ab2b2fa8fad64");
+                p.digest("53828cdd231e7e664102eaf3b0a7e68bca380734d6a2f99a024a21bf20839195");
             } catch (Exception e) { throw new RuntimeException(e); }
         });
     }

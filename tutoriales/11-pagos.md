@@ -24,17 +24,17 @@ Los valores usados a lo largo del tutorial son deliberadamente públicos de labo
 | CVK A | `0123456789ABCDEF` |
 | CVK B | `FEDCBA9876543210` |
 | Caducidad | `2512` |
-| Service code mostrado | `101` |
+| Código de servicio mostrado | `101` |
 
 ## Caso 1: Calcular un offset IBM 3624
 
 ### Quiero guardar una diferencia de verificación, no un PIN
 
-En **PIN Generation > PIN Utilities (Offset & PVV) > Generate Offset (IBM 3624)** introduce la PVK, la tabla decimal `0123456789012345`, el PAN y el PIN de la tabla anterior. Conserva `Start Pos = 0`, `Length = 16` y `Pad Char = F`. El offset se calcula dígito a dígito respecto al PIN natural que resulta de cifrar el bloque de datos de validación con la PVK.
+En **Generación de PIN > Utilidades de PIN (Offset y PVV) > Generar offset (IBM 3624)** introduce la PVK, la tabla decimal `0123456789012345`, el PAN y el PIN de la tabla anterior. Conserva `Start Pos = 0`, `Length = 16` y `Pad Char = F`. El offset se calcula dígito a dígito respecto al PIN natural que resulta de cifrar el bloque de datos de validación con la PVK.
 
 ![Entrada para el offset IBM 3624](imagenes/cryptocarver-11-caso1-offset-entrada.jpeg)
 
-Pulsa **Generate Offset**. La ejecución devuelve `6110`. La salida también expone el bloque de datos de validación y la configuración efectiva: esto es lo que se debe comparar con el host. El PIN y la PVK no deben incluirse en una evidencia real.
+Pulsa **Generar offset**. La ejecución devuelve `6110`. La salida también expone el bloque de datos de validación y la configuración efectiva: esto es lo que se debe comparar con el host. El PIN y la PVK no deben incluirse en una evidencia real.
 
 ![Salida del offset IBM 3624](imagenes/cryptocarver-11-caso1-offset-salida.jpeg)
 
@@ -44,7 +44,7 @@ Para una prueba negativa cambia solamente la tabla decimal o la posición de ini
 
 ### Quiero que el emisor compruebe un PIN sin recuperarlo
 
-Abre **PIN Utilities (Offset & PVV) > Generate PVV (VISA)**. Introduce la PVK TDES de laboratorio, el PAN, el PIN y `PVK Index = 0`.
+Abre **Utilidades de PIN (Offset y PVV) > Generar PVV (VISA)**. Introduce la PVK TDES de laboratorio, el PAN, el PIN y `PVK Index = 0`.
 
 ![Entrada para generar un PVV VISA](imagenes/cryptocarver-11-caso2-pvv-entrada.jpeg)
 
@@ -56,7 +56,7 @@ El resultado reproducible es `PVV = 5717`. El PVV es un verificador derivado del
 
 ### Quiero comprobar un vector de pruebas de PVV
 
-La herramienta incluye **Derive PIN from PVV (VISA)** para un laboratorio. Con la misma PVK y PAN del caso anterior, introduce como PVV objetivo `5717` y PVKI `0`.
+La herramienta incluye **Derivar PIN desde PVV (VISA)** para un laboratorio. Con la misma PVK y PAN del caso anterior, introduce como PVV objetivo `5717` y PVKI `0`.
 
 ![Entrada de búsqueda por PVV](imagenes/cryptocarver-11-caso3-buscar-pin-entrada.jpeg)
 
@@ -68,11 +68,11 @@ CryptoCarver prueba el espacio de PIN de cuatro dígitos y devuelve un único ca
 
 ### Quiero formar el formato de interoperabilidad más habitual
 
-En **Clear PIN Blocks**, selecciona **Format 0 (ISO-0)**, escribe el PIN y PAN de la tabla y pulsa **Encode PIN Block**. ISO-0 forma `0L || PIN || F...` y lo aplica XOR contra los doce dígitos situados a la derecha del PAN, sin el dígito de control. Por eso un PAN incorrecto impide recuperar un PIN fiable.
+En **Bloques PIN en claro**, selecciona **Format 0 (ISO-0)**, escribe el PIN y PAN de la tabla y pulsa **Codificar bloque PIN**. ISO-0 forma `0L || PIN || F...` y lo aplica XOR contra los doce dígitos situados a la derecha del PAN, sin el dígito de control. Por eso un PAN incorrecto impide recuperar un PIN fiable.
 
 ![Entrada ISO-0](imagenes/cryptocarver-11-caso4-iso0-entrada.jpeg)
 
-El vector calculado es `041213C678E9B666` (8 bytes). Para validar el extremo receptor, pega ese bloque en **Decode**, conserva el mismo PAN y formato y comprueba que la salida sea `1234`.
+El vector calculado es `041213C678E9B666` (8 bytes). Para validar el extremo receptor, pega ese bloque en **Decodificar**, conserva el mismo PAN y formato y comprueba que la salida sea `1234`.
 
 ![Salida ISO-0](imagenes/cryptocarver-11-caso4-iso0-salida.jpeg)
 
@@ -84,7 +84,7 @@ Selecciona **Format 1 (ISO-1)** con los mismos PIN y PAN. El PAN se muestra en l
 
 ![Entrada ISO-1](imagenes/cryptocarver-11-caso5-iso1-entrada.jpeg)
 
-Esta ejecución produjo `1412340F78F4224D`. No debe esperarse el mismo hexadecimal en otra ejecución porque el relleno es aleatorio. Lo reproducible es que **Decode**, con ese mismo bloque y el formato ISO-1, recupere `1234`.
+Esta ejecución produjo `1412340F78F4224D`. No debe esperarse el mismo hexadecimal en otra ejecución porque el relleno es aleatorio. Lo reproducible es que **Decodificar**, con ese mismo bloque y el formato ISO-1, recupere `1234`.
 
 ![Salida ISO-1](imagenes/cryptocarver-11-caso5-iso1-salida.jpeg)
 
@@ -128,7 +128,7 @@ En la ejecución se observan `PIN Block Clear = 441234AAAAAAAAAAD02D9B72E9FA945B
 
 ### Quiero calcular CVV1 usando el service code del perfil
 
-Abre **CVV Operations**, selecciona **CVV (Magnetic Stripe)** e introduce CVK A, CVK B, PAN, `2512` y service code `101`.
+Abre **Operaciones CVV**, selecciona **CVV (banda magnética)** e introduce CVK A, CVK B, PAN, `2512` y service code `101`.
 
 ![Entrada CVV de banda](imagenes/cryptocarver-11-caso9-cvv-entrada.jpeg)
 
@@ -140,7 +140,7 @@ La salida es `CVV = 813`. En este perfil el service code que se introduce sí pa
 
 ### Quiero calcular el verificador de tarjeta no presente
 
-Con los mismos datos, cambia el selector a **CVV2 (Card Printed)**. La entrada mantiene `101` visible para hacer explícita la diferencia de perfil.
+Con los mismos datos, cambia el selector a **CVV2 (impreso en la tarjeta)**. La entrada mantiene `101` visible para hacer explícita la diferencia de perfil.
 
 ![Entrada CVV2](imagenes/cryptocarver-11-caso10-cvv2-entrada.jpeg)
 
@@ -164,7 +164,7 @@ La salida es `iCVV = 501` y muestra que el cálculo ha forzado service code `999
 
 ### Quiero obtener un verificador dinámico que avance con la transacción
 
-Selecciona **dCVV (Dynamic)** e introduce `ATC/Tracker = 001`. En este perfil, el ATC es obligatorio y la herramienta acepta entre uno y tres dígitos; el service code se muestra, pero no se usa en el cálculo.
+Selecciona **dCVV (dinámico)** e introduce `ATC/Tracker = 001`. En este perfil, el ATC es obligatorio y la herramienta acepta entre uno y tres dígitos; el service code se muestra, pero no se usa en el cálculo.
 
 ![Entrada dCVV](imagenes/cryptocarver-11-caso12-dcvv-entrada.jpeg)
 
@@ -176,11 +176,11 @@ El resultado para el vector es `dCVV = 232`. Repite la operación con ATC `002`:
 
 ### Quiero transportar el bloque ISO-0, no su versión clara
 
-Abre **Encrypted PIN Blocks**, selecciona **Format 0 (ISO-0)** e introduce PIN, PAN y la clave TDES de laboratorio. La clave usada aquí es sólo un vector público; una clave de PIN real debe residir y operar dentro del HSM.
+Abre **Bloques PIN protegidos**, selecciona **Format 0 (ISO-0)** e introduce PIN, PAN y la clave TDES de laboratorio. La clave usada aquí es sólo un vector público; una clave de PIN real debe residir y operar dentro del HSM.
 
 ![Entrada para cifrado ISO-0 bajo TDES](imagenes/cryptocarver-11-caso13-iso0-cifrado-entrada.jpeg)
 
-La herramienta forma primero `041213C678E9B666` y lo protege con TDES-ECB, obteniendo `7F16830E5B55F041`. Para una prueba de extremo a extremo, pega el segundo valor en **Decode** junto con el mismo PAN y clave: el resultado debe ser `1234`. Cambiar el PAN o la clave es una prueba negativa útil.
+La herramienta forma primero `041213C678E9B666` y lo protege con TDES-ECB, obteniendo `7F16830E5B55F041`. Para una prueba de extremo a extremo, pega el segundo valor en **Decodificar** junto con el mismo PAN y clave: el resultado debe ser `1234`. Cambiar el PAN o la clave es una prueba negativa útil.
 
 ![Salida del cifrado ISO-0 bajo TDES](imagenes/cryptocarver-11-caso13-iso0-cifrado-salida.jpeg)
 
@@ -196,5 +196,5 @@ La herramienta forma primero `041213C678E9B666` y lo protege con TDES-ECB, obten
 | Verificador por transacción | dCVV | ATC y perfil dinámico | Valor distinto al variar el ATC |
 | Transporte del PIN | PIN block cifrado | Formato, PAN, clave y algoritmo | Bloque protegido y decode correcto |
 
-Antes de aprobar una integración, documenta formato, longitud, PAN enmascarado, perfil, algoritmo, KCV/identificador de clave y los datos de transacción no sensibles. Nunca incorpores PIN, PVK, CVK, ZPK, BDK o bloques PIN claros de producción a un PDF, historial o ticket.
+Antes de aprobar una integración, documenta formato, longitud, PAN enmascarado, perfil, algoritmo, KCV/identificador de clave y los datos de transacción no sensibles. Nunca incorpores PIN, PVK, CVK, ZPK, BDK o bloques PIN claros de producción a un PDF, histórico o ticket.
 

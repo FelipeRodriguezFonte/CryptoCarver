@@ -63,12 +63,12 @@ La privada no sale del token en ningún paso: la CA solo firma la clave pública
 
 ## Caso 3. Conectar e inventariar desde CryptoCarver
 
-1. Abre **Claves → PKCS#11 Token**.
+1. Abre **Claves → Token PKCS#11**.
 2. En *Token profile name*, escribe `CC-PKCS11-APP-LAB`.
 3. En *Slot index*, escribe `0`.
 4. En *User PIN*, usa únicamente el PIN de la sesión de laboratorio.
 5. En *Native PKCS#11 library*, selecciona la ruta de `libsofthsm2`.
-6. Pulsa **Connect & Inspect**.
+6. Pulsa **Conectar e inspeccionar**.
 
 La ejecución reproducida conecta el proveedor `SunPKCS11-CC-PKCS11-APP-LAB`, muestra el slot y el número de objetos, y expone solamente metadatos. Las privadas residentes se anuncian como `Token-resident` y su huella como `Not exported`.
 
@@ -80,8 +80,8 @@ La ejecución reproducida conecta el proveedor `SunPKCS11-CC-PKCS11-APP-LAB`, mu
 
 1. Selecciona el alias privado ofrecido por el token y `SHA256withRSA`.
 2. Introduce el mensaje hexadecimal `504B4353233131206669726D61206465206C61626F7261746F72696F`.
-3. Pulsa **Sign Data**. Son los 28 bytes de `PKCS#11 firma de laboratorio`.
-4. Pulsa **Verify Signature** sin modificar ni entrada ni firma.
+3. Pulsa **Firmar datos**. Son los 28 bytes de `PKCS#11 firma de laboratorio`.
+4. Pulsa **Verificar firma** sin modificar ni entrada ni firma.
 
 **Resultado reproducido.** CryptoCarver generó una firma RSA de 256 bytes. El resultado muestra el alias y el algoritmo; la clave privada nunca se presenta como PEM, DER ni hexadecimal.
 
@@ -93,12 +93,12 @@ La ejecución reproducida conecta el proveedor `SunPKCS11-CC-PKCS11-APP-LAB`, mu
 
 | Necesidad | Operativa de CryptoCarver | Entrada | Evidencia correcta |
 |---|---|---|---|
-| Emitir un JWS | **Create Signed JWT** | `{"sub":"laboratorio","scope":"firma","iat":1760000000}` | JWS compacto verificable con la pública del token. |
-| Firmar CMS | **Create CMS SignedData** | Contenido hexadecimal; marca *Detached* cuando el contrato lo exija | CMS Base64 y validación posterior con el inspector CMS. |
-| Publicar cadena | **Show PEM Chain** | Alias de certificado | PEM público y huellas; no claves privadas. |
+| Emitir un JWS | **Crear JWT firmado** | `{"sub":"laboratorio","scope":"firma","iat":1760000000}` | JWS compacto verificable con la pública del token. |
+| Firmar CMS | **Crear CMS SignedData** | Contenido hexadecimal; marca *Detached* cuando el contrato lo exija | CMS Base64 y validación posterior con el inspector CMS. |
+| Publicar cadena | **Mostrar cadena PEM** | Alias de certificado | PEM público y huellas; no claves privadas. |
 | Solicitar certificado | CSR con fuente PKCS#11 | Sujeto y alias activo | La CSR demuestra posesión mediante firma de token. |
-| Firmar XML/PDF/ASiC | Fuente **Connected PKCS#11 Token** | Documento y política correspondiente | Firma válida y cadena de confianza comprobada. |
-| Transportar una clave | **Wrap / Unwrap key objects** | Clave envolvente, objeto destino y mecanismo | Blob envuelto o resumen de unwrap; nunca la clave en claro. |
+| Firmar XML/PDF/ASiC | Fuente **Token PKCS#11 conectado** | Documento y política correspondiente | Firma válida y cadena de confianza comprobada. |
+| Transportar una clave | **Envolver / desenvolver objetos de clave** | Clave envolvente, objeto destino y mecanismo | Blob envuelto o resumen de unwrap; nunca la clave en claro. |
 
 CMS detached exige guardar exactamente el contenido original, porque no queda embebido. Para JWT, verificar la firma no basta: también valida `iss`, `aud`, fechas y la lista permitida de algoritmos.
 
@@ -115,4 +115,4 @@ CMS detached exige guardar exactamente el contenido original, porque no queda em
 
 ## Cierre del laboratorio
 
-Pulsa **Disconnect** al terminar: la sesión PKCS#11 pertenece al proceso de CryptoCarver y el PIN no se guarda. Conserva la etiqueta del token, el módulo, el índice de slot y los `CKA_ID` en la documentación de laboratorio; elimina el token de pruebas cuando ya no sea necesario mediante el procedimiento administrado de SoftHSM. No ejecutes `--init-token` sobre un token con datos que quieras preservar.
+Pulsa **Desconectar** al terminar: la sesión PKCS#11 pertenece al proceso de CryptoCarver y el PIN no se guarda. Conserva la etiqueta del token, el módulo, el índice de slot y los `CKA_ID` en la documentación de laboratorio; elimina el token de pruebas cuando ya no sea necesario mediante el procedimiento administrado de SoftHSM. No ejecutes `--init-token` sobre un token con datos que quieras preservar.

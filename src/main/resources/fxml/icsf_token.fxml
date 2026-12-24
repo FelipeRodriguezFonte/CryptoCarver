@@ -59,6 +59,11 @@
             <Label fx:id="icsfTokenFeedbackLabel" text="Ready" wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
         </VBox>
         <VBox minWidth="0" styleClass="form-group-box">
+            <VBox fx:id="icsfTr31Box" spacing="6" visible="false" managed="false">
+                <Label text="Can it leave in TR-31 as…?" styleClass="ux-inline-689e8d50bc"/>
+                <ComboBox fx:id="icsfTr31UsageCombo" promptText="Choose a usage" maxWidth="Infinity" styleClass="form-field"/>
+                <Label fx:id="icsfTr31AnswerLabel" wrapText="true" minHeight="-Infinity"/>
+            </VBox>
             <TabPane tabClosingPolicy="UNAVAILABLE" prefHeight="460">
                 <Tab text="Summary card">
                     <TableView fx:id="icsfTokenSummaryTable">

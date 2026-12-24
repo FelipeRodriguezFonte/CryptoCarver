@@ -54,6 +54,12 @@ public final class FindingDetector {
                     result.value(SummaryKey.EXPORTABILITY).map(SummaryValue::detail)
                             .orElse(IcsfText.EMPTY)));
         }
+        if ((result.is(SummaryKey.EXPORTABILITY, Exportability.YES)
+                || result.is(SummaryKey.EXPORTABILITY, Exportability.YES_IMPLICIT))
+                && (result.tr31Export().verdict() == Tr31Export.Verdict.PROHIBITED
+                || result.tr31Export().verdict() == Tr31Export.Verdict.NO_TRANSLATION)) {
+            findings.add(Finding.of(FindingCode.EXPORTABLE_SIN_TR31, result.tr31Export().reason()));
+        }
         if (result.is(SummaryKey.MKVP, MkvpState.ABSENT)
                 && result.is(SummaryKey.MATERIAL_STATE, MaterialState.ENCRYPTED)
                 && result.is(SummaryKey.SCOPE, Scope.INTERNAL)) {

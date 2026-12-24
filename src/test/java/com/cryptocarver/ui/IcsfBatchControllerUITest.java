@@ -85,6 +85,45 @@ class IcsfBatchControllerUITest {
     }
 
     @Test
+    void choosingATr31UsageAnswersTokenByTokenAndCountsThem() throws Exception {
+        onFxThread(() -> {
+            FXMLLoader loader = load();
+            IcsfBatchController controller = loader.getController();
+            @SuppressWarnings("unchecked")
+            javafx.scene.control.ComboBox<IcsfTr31Choice> usage =
+                    field(loader, "icsfBatchTr31Combo", javafx.scene.control.ComboBox.class);
+            javafx.scene.control.CheckBox hide =
+                    field(loader, "icsfBatchTr31HideCheck", javafx.scene.control.CheckBox.class);
+            TableView<?> inventory = field(loader, "icsfBatchInventoryTable", TableView.class);
+            javafx.scene.control.Label count =
+                    field(loader, "icsfBatchTr31CountLabel", javafx.scene.control.Label.class);
+
+            field(loader, "icsfBatchInputArea", TextArea.class)
+                    .setText(com.cryptocarver.crypto.icsf.IcsfSamples.batch(java.util.Locale.ENGLISH));
+            analyse(controller);
+            int all = controller.visibleInventory().size();
+            assertTrue(hide.isDisabled(), "with no usage chosen there is nothing to hide");
+
+            usage.setValue(new IcsfTr31Choice(com.cryptocarver.crypto.icsf.Tr31Usage.V1));
+            assertEquals(InventoryColumn.values().length + 1, inventory.getColumns().size());
+            assertEquals("Can it as V1?", inventory.getColumns().get(2).getText());
+            assertTrue(count.getText().contains("1 of " + all + " tokens can"), count.getText());
+            assertTrue(inventory.getColumns().get(2).getCellData(0).toString().startsWith("No: it is IMPORTER"));
+            assertTrue(inventory.getColumns().get(2).getCellData(2).toString().startsWith("Yes, mode V N"));
+            assertEquals(all, controller.visibleInventory().size(), "choosing hides nothing by itself");
+
+            hide.setSelected(true);
+            assertEquals(1, controller.visibleInventory().size());
+            assertEquals("PINVER", controller.visibleInventory().get(0).get(InventoryColumn.KEY_TYPE));
+
+            invoke(controller, "handleClearFilter");
+            assertEquals(all, controller.visibleInventory().size());
+            assertEquals(InventoryColumn.values().length, inventory.getColumns().size());
+            assertEquals("", count.getText());
+        });
+    }
+
+    @Test
     void thePaneLoadsWithItsFourViews() throws Exception {
         onFxThread(() -> {
             FXMLLoader loader = load();
@@ -107,7 +146,7 @@ class IcsfBatchControllerUITest {
             TableView<?> inventory = field(loader, "icsfBatchInventoryTable", TableView.class);
 
             assertEquals(InventoryColumn.values().length, inventory.getColumns().size());
-            assertEquals(19, inventory.getColumns().size());
+            assertEquals(20, inventory.getColumns().size());
             for (int index = 0; index < InventoryColumn.values().length; index++) {
                 assertEquals(InventoryColumn.values()[index], inventory.getColumns().get(index).getUserData());
             }

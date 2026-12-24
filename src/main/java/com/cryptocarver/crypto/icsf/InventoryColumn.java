@@ -25,6 +25,8 @@ public enum InventoryColumn {
     MATERIAL("Material", SummaryKey.MATERIAL_STATE),
     WRAPPING("Wrapping", SummaryKey.WRAPPING),
     EXPORTABLE("Exportable", SummaryKey.EXPORTABILITY),
+    /** Several values in one cell, so statistics count it usage by usage. */
+    TR31_USAGES("TR-31 usages", null),
     CONTROL_VECTOR("Control Vector", SummaryKey.CONTROL_VECTOR),
     TVV("TVV", SummaryKey.TVV),
     MKVP("MKVP", SummaryKey.MKVP),

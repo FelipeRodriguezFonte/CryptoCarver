@@ -106,7 +106,9 @@ final class SymmetricFixedTokenParser {
                 .summary(SummaryKey.MKVP, mkvpZero ? MkvpState.ABSENT : MkvpState.PRESENT)
                 .summary(SummaryKey.ALLOWED_USES, "DATA", t("icsf.uses.aesData"))
                 .summary(SummaryKey.EXPORTABILITY, Exportability.NOT_APPLICABLE,
-                        t("icsf.export.aesFixedNotApplicable"));
+                        t("icsf.export.aesFixedNotApplicable"))
+                .tr31Export(noKeyOrNoMkvp && !encrypted ? Tr31Export.Analysis.NOT_APPLICABLE
+                        : Tr31Export.unsupported("icsf.tr31.reason.aesFixed", "AES DATA"), 4);
 
         IcsfProvenance.applySymmetric(result, origin,
                 mkvpZero ? MkvpState.ABSENT : MkvpState.PRESENT, tvv.state(), true);
@@ -282,6 +284,7 @@ final class SymmetricFixedTokenParser {
         }
         result.summary(SummaryKey.EXPORTABILITY, export.verdict(),
                 internal ? export.summary() : t("icsf.export.externalPrefix", export.summary()));
+        result.tr31Export(Tr31Export.analyseDes(token, length.form(), cvInfo), 32);
 
         IcsfProvenance.applySymmetric(result, origin,
                 internal ? (mkvpZero ? MkvpState.ABSENT : MkvpState.PRESENT) : MkvpState.NOT_APPLICABLE,
@@ -333,7 +336,8 @@ final class SymmetricFixedTokenParser {
                 .summary(SummaryKey.STRUCTURE, "RKX", t("icsf.structure.rkx"))
                 .summary(SummaryKey.RULE_ID, ruleText.isEmpty() ? "EMPTY" : ruleText,
                         IcsfText.raw(ruleText))
-                .summary(SummaryKey.EXPORTABILITY, Exportability.NOT_APPLICABLE, t("icsf.export.rkx"));
+                .summary(SummaryKey.EXPORTABILITY, Exportability.NOT_APPLICABLE, t("icsf.export.rkx"))
+                .tr31Export(Tr31Export.unsupported("icsf.tr31.reason.rkx", "RKX"));
 
         result.provenanceNote(t("icsf.prov.rkxNotInCkds"));
         return result;

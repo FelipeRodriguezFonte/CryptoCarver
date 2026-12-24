@@ -1,6 +1,7 @@
 package com.cryptocarver.ui;
 
 import com.cryptocarver.crypto.icsf.IcsfHex;
+import com.cryptocarver.crypto.icsf.IcsfMessages;
 import com.cryptocarver.crypto.icsf.IcsfSamples;
 import com.cryptocarver.crypto.icsf.IcsfTokenParser;
 import com.cryptocarver.crypto.icsf.IcsfTokenReport;
@@ -66,12 +67,18 @@ public final class IcsfTokenController {
     @FXML private TableColumn<SummaryRow, String> icsfTokenSummaryDetailColumn;
     @FXML private TextArea icsfTokenDetailArea;
     @FXML private Label icsfTokenSaveWarningLabel;
+    /** Asks the question the card leaves open: can it leave as the usage I need? */
+    @FXML private VBox icsfTr31Box;
+    @FXML private ComboBox<IcsfTr31Choice> icsfTr31UsageCombo;
+    @FXML private Label icsfTr31AnswerLabel;
 
     private final ObservableList<SummaryRow> summaryRows = FXCollections.observableArrayList();
     /** The input text the shown result was produced from, or null when nothing is shown. */
     private String analysedInput;
     /** The label the shown result was recorded under, so a new token does not inherit it. */
     private String analysedLabel;
+    /** What the shown token can leave as in TR-31, or null when nothing is shown. */
+    private com.cryptocarver.crypto.icsf.Tr31Export.Analysis tr31Export;
     private StatusReporter statusReporter;
     private ModuleI18n.Binding i18nBinding;
 
@@ -135,6 +142,10 @@ public final class IcsfTokenController {
         icsfTokenSummaryTable.setPlaceholder(new Label(t("icsf.token.noAnalysis",
                 "Paste a key token and press Analyze.")));
 
+        IcsfTr31Choice.setUp(icsfTr31UsageCombo, false);
+        icsfTr31UsageCombo.valueProperty().addListener((observable, previous, current) -> showTr31Answer());
+        icsfTr31Box.managedProperty().bind(icsfTr31Box.visibleProperty());
+
         // Binding the pane, not the inner box: ModuleI18n reaches the content through
         // TitledPane.getContent(), so one binding covers the title and everything below it.
         i18nBinding = ModuleI18n.bind(icsfTokenPane, ModuleTextCatalog.icsf());
@@ -181,6 +192,8 @@ public final class IcsfTokenController {
                 I18nService.getInstance().getLocale()));
         icsfTokenDetailArea.positionCaret(0);
         analysedInput = raw;
+        tr31Export = result.isOk() ? result.tr31Export() : null;
+        showTr31Answer();
 
         if (!result.isOk()) {
             feedback(result.error(), true);
@@ -318,6 +331,8 @@ public final class IcsfTokenController {
         analysedLabel = null;
         summaryRows.clear();
         icsfTokenDetailArea.clear();
+        tr31Export = null;
+        showTr31Answer();
     }
 
     // =====================================================================
@@ -325,6 +340,19 @@ public final class IcsfTokenController {
     // =====================================================================
     private void showSummary(ParseResult result) {
         summaryRows.setAll(IcsfSummaryRows.build(result, I18nService.getInstance().getLocale()));
+    }
+
+    /** The usage stays chosen from one token to the next: whoever checks several wants the same one. */
+    private void showTr31Answer() {
+        icsfTr31Box.setVisible(tr31Export != null);
+        IcsfTr31Choice choice = icsfTr31UsageCombo.getValue();
+        icsfTr31AnswerLabel.setText(tr31Export == null || choice == null ? ""
+                : IcsfMessages.resolve(tr31Export.answer(choice.usage()), I18nService.getInstance().getLocale()));
+        icsfTr31AnswerLabel.getStyleClass().removeAll("report-good", "report-warning");
+        if (tr31Export != null && choice != null) {
+            icsfTr31AnswerLabel.getStyleClass().add(
+                    tr31Export.allows(choice.usage()) ? "report-good" : "report-warning");
+        }
     }
 
     /** Reapplies the text this controller writes itself, which ModuleI18n cannot reach. */
@@ -339,6 +367,7 @@ public final class IcsfTokenController {
         InputShape shape = icsfTokenFormatCombo.getValue();
         icsfTokenFormatCombo.setValue(null);
         icsfTokenFormatCombo.setValue(shape);
+        IcsfTr31Choice.refresh(icsfTr31UsageCombo);
     }
 
     private void feedback(String message, boolean problem) {

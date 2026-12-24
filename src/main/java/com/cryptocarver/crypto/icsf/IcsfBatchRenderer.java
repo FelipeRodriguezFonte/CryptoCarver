@@ -21,7 +21,8 @@ public final class IcsfBatchRenderer {
             InventoryColumn.INDEX, InventoryColumn.LABEL, InventoryColumn.FAMILY,
             InventoryColumn.KEY_TYPE, InventoryColumn.KEY_LENGTH,
             InventoryColumn.EFFECTIVE_STRENGTH, InventoryColumn.RELIABILITY, InventoryColumn.MATERIAL,
-            InventoryColumn.WRAPPING, InventoryColumn.EXPORTABLE, InventoryColumn.TVV,
+            InventoryColumn.WRAPPING, InventoryColumn.EXPORTABLE, InventoryColumn.TR31_USAGES,
+            InventoryColumn.TVV,
             InventoryColumn.FINDINGS);
 
     /**
@@ -33,7 +34,7 @@ public final class IcsfBatchRenderer {
             InventoryColumn.SCOPE, InventoryColumn.ALGORITHM, InventoryColumn.KEY_TYPE,
             InventoryColumn.KEY_LENGTH, InventoryColumn.EFFECTIVE_STRENGTH, InventoryColumn.RELIABILITY,
             InventoryColumn.MATERIAL, InventoryColumn.WRAPPING, InventoryColumn.EXPORTABLE,
-            InventoryColumn.WARNINGS, InventoryColumn.FINDINGS);
+            InventoryColumn.TR31_USAGES, InventoryColumn.WARNINGS, InventoryColumn.FINDINGS);
 
     private static final Map<InventoryColumn, Integer> MAX_WIDTH = buildWidths();
 
@@ -47,6 +48,7 @@ public final class IcsfBatchRenderer {
         map.put(InventoryColumn.MATERIAL, 12);
         map.put(InventoryColumn.WRAPPING, 10);
         map.put(InventoryColumn.EXPORTABLE, 17);
+        map.put(InventoryColumn.TR31_USAGES, 36);
         map.put(InventoryColumn.TVV, 14);
         map.put(InventoryColumn.FINDINGS, 40);
         return map;
@@ -81,6 +83,16 @@ public final class IcsfBatchRenderer {
             for (IcsfBatchReport.Group.Value value : group.values()) {
                 lines.add(String.format(java.util.Locale.ROOT, "    %-46s %5d   %5.1f%%",
                         cut(value.code(), 46), value.count(), value.percentage()));
+            }
+        }
+        if (!report.tr31Usages().isEmpty()) {
+            lines.add("");
+            lines.add("  ### " + m("icsf.report.tr31Usages", locale));
+            for (IcsfBatchReport.Tr31Count count : report.tr31Usages()) {
+                lines.add(String.format(java.util.Locale.ROOT, "    %-46s %5d   %5.1f%%",
+                        cut(count.usage().code() + "  " + IcsfMessages.resolve(
+                                count.usage().description(), locale), 46),
+                        count.count(), count.percentage()));
             }
         }
         lines.add("");
@@ -463,6 +475,18 @@ public final class IcsfBatchRenderer {
             statistics.add(entry);
         }
         map.put("statistics", statistics);
+
+        List<Map<String, Object>> tr31 = new ArrayList<>();
+        for (IcsfBatchReport.Tr31Count count : report.tr31Usages()) {
+            Map<String, Object> entry = new LinkedHashMap<>();
+            entry.put("usage", count.usage().code());
+            entry.put("keyword", count.usage().keyword());
+            entry.put("label", IcsfMessages.resolve(count.usage().description()));
+            entry.put("count", count.count());
+            entry.put("percentage", Math.round(count.percentage() * 10.0) / 10.0);
+            tr31.add(entry);
+        }
+        map.put("tr31Usages", tr31);
 
         List<Map<String, Object>> findings = new ArrayList<>();
         for (IcsfBatchReport.AggregatedFinding finding : report.findings()) {

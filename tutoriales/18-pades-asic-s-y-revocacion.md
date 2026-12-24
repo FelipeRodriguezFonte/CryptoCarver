@@ -19,18 +19,18 @@ revocación o preservación a largo plazo.
 
 ### Quiero firmar sin sobrescribir el documento de origen
 
-Abre **Certificados > PAdES PDF Signatures**. El ejemplo usa deliberadamente
+Abre **Certificados > Firmas PDF PAdES**. El ejemplo usa deliberadamente
 un PDF y PKCS#12 de laboratorio:
 
 | Campo | Valor |
 |---|---|
-| Input PDF | `output/pdf/CryptoCarver_Roadmap_Evolucion.pdf` |
-| Output PDF | `/private/tmp/cryptocarver-pades-lab-signed.pdf` |
+| PDF de entrada | `output/pdf/CryptoCarver_Roadmap_Evolucion.pdf` |
+| PDF de salida | `/private/tmp/cryptocarver-pades-lab-signed.pdf` |
 | PKCS#12 | `src/test/resources/testks.p12` |
 | Contraseña de laboratorio | `storepass` |
 | Perfil | PAdES Baseline-B (sin sello de tiempo) |
 
-Pulsa **Sign PDF**. La salida confirma que se ha escrito un fichero nuevo y
+Pulsa **Firmar PDF**. La salida confirma que se ha escrito un fichero nuevo y
 que el PDF contiene un diccionario de firma. No sobrescribas el original:
 conservar ambos es imprescindible para comparación forense.
 
@@ -43,9 +43,9 @@ revocación histórica.
 
 ### Inspección, validación y prueba negativa
 
-- Sitúa el PDF firmado como entrada y pulsa **Inspect Signatures**. Debe
+- Sitúa el PDF firmado como entrada y pulsa **Inspeccionar firmas**. Debe
   aparecer al menos una firma con `ByteRange` que cubra el documento.
-- Pulsa **Validate PDF** sin truststore: espera una firma criptográfica
+- Pulsa **Validar PDF** sin truststore: espera una firma criptográfica
   analizable, pero confianza no configurada y revocación no evaluada.
 - Como prueba negativa, modifica una copia del PDF después de firmarla;
   `ByteRangeCoversDocument` o la integridad debe fallar.
@@ -63,7 +63,7 @@ momento de firma» son afirmaciones diferentes.
 | LT | Certificados y evidencia de revocación para validación futura | Renovación de la evidencia con el paso del tiempo |
 | LTA | Sellos de archivado renovables | Que una TSA o política externa sea aceptada automáticamente |
 
-La casilla **Add RFC 3161 signature timestamp (PAdES-T)** solamente debe
+La casilla **Añadir marca de firma RFC 3161 (PAdES-T)** solamente debe
 activarse cuando se dispone de una TSA autorizada y alcanzable. No simules una
 fecha local: una hora del ordenador no aporta la evidencia de una TSA. Para LT
 y LTA planifica la recolección y renovación de CRL/OCSP antes de que caduquen
@@ -75,16 +75,16 @@ los certificados o los algoritmos.
 
 La colección incluye el payload reproducible
 [`asic-payload-laboratorio.txt`](fixtures/asic-payload-laboratorio.txt). En
-**ASiC-S Containers** introduce:
+**Contenedores ASiC** introduce:
 
 | Campo | Valor |
 |---|---|
-| Input File | `tutoriales/fixtures/asic-payload-laboratorio.txt` |
-| Output File | `/private/tmp/cryptocarver-asic-lab.asics` |
+| Archivo de entrada | `tutoriales/fixtures/asic-payload-laboratorio.txt` |
+| Archivo de salida | `/private/tmp/cryptocarver-asic-lab.asics` |
 | PKCS#12 | `src/test/resources/testks.p12` |
 | Contraseña | `storepass` |
 
-Pulsa **Create ASiC-S**. CryptoCarver escribe un contenedor con el payload y
+Pulsa **Crear ASiC-S**. CryptoCarver escribe un contenedor con el payload y
 una firma CAdES-BES detached; la ejecución informa de `CAdES signature: VALID`
 y `Certificate binding: VALID`.
 
@@ -96,7 +96,7 @@ confianza de certificado y LTV no se evalúan durante la creación.
 
 ### Verificación y fallo útil
 
-Usa **Inspect / Verify** sobre el `.asics` creado. Deben ser válidos el
+Usa **Inspeccionar / verificar** sobre el `.asics` creado. Deben ser válidos el
 `mimetype`, la firma CAdES y el enlace con el certificado. Cambia un byte del
 payload dentro de una copia del ZIP y conserva la firma: la comprobación de
 firma debe fallar. Cambiar la extensión a `.asics` sin el `mimetype` correcto
@@ -110,12 +110,12 @@ supongas que un ZIP con varios ficheros es ASiC-E por el nombre.
 
 ### Quiero que un firmante tenga un certificado emitido por una CA de laboratorio
 
-- En **Generate Certificate**, genera una CSR con el sujeto y SAN de prueba.
+- En **Generar certificado**, genera una CSR con el sujeto y SAN de prueba.
 - Crea una CA raíz de laboratorio activando `CA:TRUE, keyCertSign`.
-- En **Issue Certificate from CSR (Laboratory CA)** pega la CSR y los
+- En **Emitir certificado desde CSR (CA de laboratorio)** pega la CSR y los
   materiales de la CA de laboratorio.
 - Emite un certificado de firmante con la extensión de uso apropiada.
-- En **Validate Chain**, aporta el certificado del firmante, intermedias y la
+- En **Validar cadena**, aporta el certificado del firmante, intermedias y la
   ancla de confianza de esa CA.
 
 La CSR demuestra la posesión de una clave al solicitar el certificado; no
@@ -126,7 +126,7 @@ CA y de que el validador tenga una ancla explícita.
 
 ### Quiero distinguir la integridad del estado de revocación
 
-En **CRL Management** importa o genera la CRL de laboratorio que corresponda a
+En **Gestión de CRL** importa o genera la CRL de laboratorio que corresponda a
 la CA. En la validación de PAdES/ASiC o cadenas:
 
 - Configura el truststore local con la CA raíz/intermedia correcta.

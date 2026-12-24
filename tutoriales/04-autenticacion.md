@@ -21,31 +21,31 @@ Una firma permite que un tercero con la clave pública compruebe el mensaje. Un 
 
 ### 1. Generar y transferir las claves
 
-1. Ve a **Keys → RSA Key Generation**.
-2. Selecciona 2048 bits y pulsa **Generate RSA Key Pair**.
+1. Ve a **Claves → Generación de claves RSA**.
+2. Selecciona 2048 bits y pulsa **Generar par de claves RSA**.
 3. Revisa fingerprint, tamaños y origen.
-4. Pulsa **Use in Digital Signatures**. CryptoCarver carga la privada y la pública en sus pestañas correspondientes.
+4. Pulsa **Usar en firmas digitales**. CryptoCarver carga la privada y la pública en sus pestañas correspondientes.
 
 ### 2. Firmar
 
 | Parámetro | Valor de laboratorio |
 |---|---|
-| Payload format | Text (UTF-8) |
-| Output | Hexadecimal |
-| Algorithm | RSA-SHA256-PKCS1 |
-| Input | Documento de laboratorio v1 |
+| Formato del payload | Texto (UTF-8) |
+| Salida | Hexadecimal |
+| Algoritmo | RSA-SHA256-PKCS1 |
+| Entrada | Documento de laboratorio v1 |
 | Clave | Privada RSA-2048 generada en el paso anterior |
 | Salida | Firma de 256 bytes, 512 caracteres hexadecimales |
 
-Pulsa **Sign**. La firma concreta depende del par RSA generado; su longitud debe ser 256 bytes para RSA-2048. La aplicación confirma algoritmo y tamaño.
+Pulsa **Firmar**. La firma concreta depende del par RSA generado; su longitud debe ser 256 bytes para RSA-2048. La aplicación confirma algoritmo y tamaño.
 
 ### 3. Verificar
 
 1. Conserva exactamente el mismo mensaje y formato.
-2. Cambia a la pestaña **Public Key** y confirma que contiene la pública del par.
-3. Pega la firma en **Existing Signature**.
-4. Pulsa **Verify Signature**.
-5. El resultado esperado es **Signature is VALID**.
+2. Cambia a la pestaña **Clave pública** y confirma que contiene la pública del par.
+3. Pega la firma en **Firma indicada**.
+4. Pulsa **Verificar firma**.
+5. El resultado esperado es **La firma es VÁLIDA**.
 
 ### 4. Prueba negativa obligatoria
 
@@ -57,8 +57,8 @@ Para un protocolo nuevo, RSA-PSS suele ser preferible. Debes acordar hash, MGF1 
 
 ## Caso 2: Quiero firmar con ECDSA P-256
 
-1. Genera una clave P-256 en **Keys → ECDSA Key Generation**.
-2. Usa **Use in Digital Signatures**.
+1. Genera una clave P-256 en **Claves → Generación de claves ECDSA**.
+2. Usa **Usar en firmas digitales**.
 3. Selecciona ECDSA con SHA-256.
 4. Firma el mismo mensaje y verifica con la pública.
 
@@ -68,19 +68,19 @@ La firma ECDSA suele codificarse como una secuencia DER con los enteros `r` y `s
 
 ![HMAC-SHA-256 generado y mostrado por CryptoCarver](imagenes/cryptocarver-04-hmac-sha256.jpeg)
 
-Abre **Message Authentication Codes (MAC)**.
+Abre **Códigos de autenticación de mensajes (MAC)**.
 
 | Parámetro | Ejemplo |
 |---|---|
 | Algoritmo | HMAC-SHA-256 |
 | Clave compartida | 000102030405060708090A0B0C0D0E0F |
-| Payload format | Text (UTF-8) |
+| Formato del payload | Texto (UTF-8) |
 | Mensaje | orden=42&importe=100 |
 | Salida esperada | `5A170BFA477ACD0EA7C78A536651BFDA5C89915F65B7433CBE2704C305361533` |
 
-1. Selecciona **HMAC-SHA256** con salida completa de 32 bytes, deja **Text (UTF-8)** como formato y pega los valores de la tabla.
-2. Pulsa **Generate MAC**. El pantallazo evidencia los 20 bytes de entrada, los 32 bytes de salida y el valor esperado.
-3. Pega el resultado en **Paste the expected MAC** y ejecuta **Verify** para comprobar el ciclo completo.
+1. Selecciona **HMAC-SHA256** con salida completa de 32 bytes, deja **Texto (UTF-8)** como formato y pega los valores de la tabla.
+2. Pulsa **Generar MAC**. El pantallazo evidencia los 20 bytes de entrada, los 32 bytes de salida y el valor esperado.
+3. Pega el resultado en **Pega el MAC esperado** y ejecuta **Verificar** para comprobar el ciclo completo.
 4. Cambia `importe=100` por `importe=101` sin recalcular: la verificación debe fallar.
 
 Emisor y receptor deben serializar el mensaje exactamente igual. Un espacio, cambio de orden, normalización Unicode o salto de línea modifica el MAC: son bytes diferentes, no un fallo del algoritmo.
@@ -93,13 +93,13 @@ CMAC es útil cuando el ecosistema ya gestiona claves AES y el protocolo indica 
 
 | Parámetro | Valor de laboratorio |
 |---|---|
-| Algorithm | CMAC-AES |
-| Key | `000102030405060708090A0B0C0D0E0F` (AES-128) |
-| Payload format | Text (UTF-8) |
+| Algoritmo | CMAC-AES |
+| Clave | `000102030405060708090A0B0C0D0E0F` (AES-128) |
+| Formato del payload | Texto (UTF-8) |
 | Mensaje | `orden=42&importe=100` |
 | CMAC esperado | `87D6C756BC87C08FA50D857FDB2E07C3` |
 
-Selecciona **CMAC-AES**, introduce la clave y pulsa **Generate MAC**. CryptoCarver muestra una etiqueta de 16 bytes; el pantallazo registra la ejecución y su resultado. Pégala en el campo de MAC esperado y usa **Verify**. No reutilices una clave de cifrado como clave MAC salvo que el protocolo lo defina y derive subclaves separadas.
+Selecciona **CMAC-AES**, introduce la clave y pulsa **Generar MAC**. CryptoCarver muestra una etiqueta de 16 bytes; el pantallazo registra la ejecución y su resultado. Pégala en el campo de MAC esperado y usa **Verificar**. No reutilices una clave de cifrado como clave MAC salvo que el protocolo lo defina y derive subclaves separadas.
 
 ## Qué se firma realmente
 
@@ -110,7 +110,7 @@ Antes de firmar define una representación canónica. Para JSON, fija orden/cano
 | Resultado | Comprobación |
 |---|---|
 | Invalid key | El tipo de clave coincide con el algoritmo seleccionado |
-| Signature invalid | Mensaje, formato, firma y clave pública pertenecen a la misma ejecución |
+| Firma no válida | Mensaje, formato, firma y clave pública pertenecen a la misma ejecución |
 | Firma con longitud inesperada | Revisa tamaño RSA o formato DER/raw de ECDSA |
 | MAC distinto entre sistemas | Compara bytes, charset, separadores y codificación de clave |
 

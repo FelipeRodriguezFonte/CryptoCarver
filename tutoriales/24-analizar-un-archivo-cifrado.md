@@ -1,6 +1,6 @@
 # Análisis de un archivo cifrado
 
-**Cipher → File Cipher (Streaming) → Analyze Encrypted File** es un laboratorio de recuperación asistida. No busca claves: parte de una clave y, cuando proceda, de IV/nonce, AAD y tag conocidos, para probar formatos y combinaciones compatibles, puntuar los plaintexts obtenidos y dejar una traza auditable. Un candidato legible no es una prueba; en AEAD, la prueba criptográfica es que el tag verifique.
+**Cifrado → Cifrado de archivos (Streaming) → Analizar archivo cifrado** es un laboratorio de recuperación asistida. No busca claves: parte de una clave y, cuando proceda, de IV/nonce, AAD y tag conocidos, para probar formatos y combinaciones compatibles, puntuar los plaintexts obtenidos y dejar una traza auditable. Un candidato legible no es una prueba; en AEAD, la prueba criptográfica es que el tag verifique.
 
 La acción se ejecuta en el mismo panel donde se introducen los parámetros del fichero. El botón copia esos valores al analizador: clave, IV/nonce, AAD y, para GCM/ChaCha20-Poly1305, el contenido del fichero `.tag` separado. Por tanto, la pantalla de entrada de cada caso es parte de la evidencia: muestra exactamente qué material se ha sometido al análisis.
 
@@ -45,7 +45,7 @@ Selecciona el `.bin`, deja vacío el destino —el análisis no genera un plaint
 
 ![Entrada del caso 1: fichero AES-GCM RAW, tag, clave, nonce y AAD](imagenes/cryptocarver-24-caso1-entrada-aesgcm.jpeg)
 
-Pulsa **Analyze Encrypted File**. La salida real identifica `AES-256/GCM/NoPadding`, `RAW`, `UTF8_TEXT`, 63 bytes de entrada y un preview que coincide con el pedido. Ejecutó 648 intentos y obtuvo 8 descifrados que llegaron a producir resultado; el mejor tiene 99,98 % de confianza comparativa y, sobre todo, validó el tag GCM.
+Pulsa **Analizar archivo cifrado**. La salida real identifica `AES-256/GCM/NoPadding`, `RAW`, `UTF8_TEXT`, 63 bytes de entrada y un preview que coincide con el pedido. Ejecutó 648 intentos y obtuvo 8 descifrados que llegaron a producir resultado; el mejor tiene 99,98 % de confianza comparativa y, sobre todo, validó el tag GCM.
 
 ![Salida del caso 1: informe AES-256-GCM con RAW, UTF-8 y preview recuperado](imagenes/cryptocarver-24-caso1-salida-aesgcm.jpeg)
 

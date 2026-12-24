@@ -24,7 +24,7 @@ class PaymentsFormatsI18nTest {
     void resolvesEnglishAndSpanishForEveryUx15dModule() {
         I18nService service = service();
         assertModule(service, ModuleTextCatalog.payments(), "💳 CVV Operations (CVV/CVV2/iCVV)", "💳 Operaciones CVV (CVV/CVV2/iCVV)");
-        assertModule(service, ModuleTextCatalog.emv(), "🔬 EMV TLV Inspector", "🔬 Inspector EMV TLV");
+        assertModule(service, ModuleTextCatalog.emv(), "🔬 EMV TLV Inspector", "🔬 Inspector TLV EMV");
         assertModule(service, ModuleTextCatalog.openPgp(), "OpenPGP / GPG Laboratory", "Laboratorio OpenPGP / GPG");
         assertModule(service, ModuleTextCatalog.pades(), "PDF Advanced Electronic Signatures (PAdES)", "Firmas electrónicas avanzadas PDF (PAdES)");
         assertModule(service, ModuleTextCatalog.asic(), "ASiC Containers", "Contenedores ASiC");

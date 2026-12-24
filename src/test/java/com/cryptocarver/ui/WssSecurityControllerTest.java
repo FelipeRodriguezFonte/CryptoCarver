@@ -8,12 +8,15 @@ import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
+import javafx.scene.control.TextInputControl;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -116,5 +119,39 @@ class WssSecurityControllerTest {
             ComboBox<String> keyTransportCombo = (ComboBox<String>) keyTransport.get(controller);
             assertEquals("RSA-OAEP SHA-256", keyTransportCombo.getValue());
         });
+    }
+
+    @Test
+    void anEmptyUsernameTokenFormPointsAtTheFirstEntryMissing() throws Exception {
+        runOnFxThread(() -> {
+            FXMLLoader loader = UiTestFxml.loader(getClass().getResource("/fxml/wss_security.fxml"));
+            new Scene(loader.load());
+            WssSecurityController controller = loader.getController();
+            List<String> fields = new ArrayList<>();
+            controller.initModule(new StatusReporter() {
+                @Override public void updateStatus(String message) { fields.add("done"); }
+                @Override public void updateInspector(String operation, byte[] input, byte[] output,
+                        List<com.cryptocarver.model.OperationDetail> details) { }
+                @Override public void showError(String title, String message) { fail(title + ": " + message); }
+                @Override public void showError(UserFacingError error) { fields.add(error.fieldKey()); }
+            });
+            for (String next : new String[] {"wssUsernameCreateInputArea", "wssUsernameCreateNameField",
+                    "wssUsernameCreatePasswordField"}) {
+                addUsernameToken(controller);
+                assertEquals(next, fields.get(fields.size() - 1));
+                Field entry = WssSecurityController.class.getDeclaredField(next);
+                entry.setAccessible(true);
+                ((TextInputControl) entry.get(controller)).setText(next.endsWith("InputArea")
+                        ? "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body/></s:Envelope>" : "lab");
+            }
+            addUsernameToken(controller);
+            assertEquals("done", fields.get(fields.size() - 1));
+        });
+    }
+
+    private static void addUsernameToken(WssSecurityController controller) throws Exception {
+        var action = WssSecurityController.class.getDeclaredMethod("handleAddUsernameToken");
+        action.setAccessible(true);
+        action.invoke(controller);
     }
 }

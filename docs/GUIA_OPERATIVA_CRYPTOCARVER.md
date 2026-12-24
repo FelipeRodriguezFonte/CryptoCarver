@@ -71,7 +71,7 @@ En la misma página, **Otras conversiones** tiene **UTF-8 → Base64URL** y **Ba
 En **Seguridad XML → Firmar XML (XAdES)**:
 
 1. Elija el archivo XML.
-2. Elija el origen de la firma. Con **KeyStore local / PEM**, indique el fichero y su contraseña y pulse **Cargar claves**. **Token PKCS#11 conectado** usa la sesión abierta en la página del token.
+2. Elija el origen de la firma. Con **Keystore local / PEM**, indique el archivo y su contraseña y pulse **Cargar claves**. **Token PKCS#11 conectado** usa la sesión abierta en la página del token.
 3. Seleccione el alias de la clave, el nivel de firma y el empaquetado.
 4. Para los niveles T, LT y LTA, elija una TSA de la lista o escriba una URL `http(s)`. **Probar TSA** comprueba que responde.
 5. Pulse **Firmar XML**.
@@ -86,13 +86,13 @@ En **Seguridad XML → Verificar XML (XAdES)** pegue el XML firmado y pulse **Ve
 
 Los valores sensibles se muestran y se exportan según la visibilidad elegida en **Valores**, en esa página, o en el menú **Seguridad**. La barra inferior dice siempre cuál está activa:
 
-- **Laboratorio inseguro** (`FULL_LAB`) muestra todos los valores. Es la opción inicial.
-- **Enmascarado** (`MASKED`) sustituye los valores secretos y los sensibles por `***MASKED***`.
-- **Censurado** (`REDACTED`; la barra inferior dice «Redactada») marca además los secretos como `***REDACTED***`, y en las recetas exportadas ni siquiera aparecen.
+- **Laboratorio inseguro** (`FULL_LAB`; la barra inferior dice «Todo a la vista») muestra todos los valores. Es la opción inicial.
+- **Enmascarado** (`MASKED`; «Enmascarada») sustituye los valores secretos y los sensibles por `***MASKED***`.
+- **Oculto** (`REDACTED`; «Oculta») marca además los secretos como `***REDACTED***`, y en las recetas exportadas ni siquiera aparecen.
 
 Los datos se guardan en `~/.cryptocarver`: histórico, sesiones guardadas, plantillas, ajustes y la lista del Laboratorio de claves, esta última sin el material de las claves. Si falta el histórico o faltan las sesiones y existe la carpeta antigua `~/.crypto-calculator`, se copian de ella. Con `-Dcryptocarver.profile=nombre` se usa `~/.cryptocarver-nombre`, para probar otra versión sin tocar los datos de la instalada.
 
-El histórico puede contener claves, también las post-cuánticas, para repetir y estudiar pruebas. No copie esos ficheros a entornos de producción ni los trate como almacenamiento seguro.
+El histórico puede contener claves, también las post-cuánticas, para repetir y estudiar pruebas. No copie esos archivos a entornos de producción ni los trate como almacenamiento seguro.
 
 ## PKCS#11 y SoftHSM
 
@@ -138,7 +138,7 @@ java -jar target/cryptocarver-<version>.jar --cli run-process docs/examples/proc
   --set msd.atc=0001
 ```
 
-La forma general es `run-process <fichero.json> [--set nodo.param=valor ...] [--json] [--reveal-secrets]`.
+La forma general es `run-process <archivo.json> [--set nodo.param=valor ...] [--json] [--reveal-secrets]`.
 El comando muestra `nodo.output` para cada nodo; las salidas clasificadas como secretas se muestran como `••••` con su longitud. `--reveal-secrets` muestra los valores completos. Los secretos no se guardan en el JSON y deben proporcionarse al ejecutar; evite dejar claves reales en el historial de la terminal. El comando rechaza nodos de escritura de archivos.
 
 Para ejecutar el mismo proceso con varias entradas, use `--batch` con un CSV o JSONL. Cada columna debe llamarse `nodo.parametro` y sustituye ese parámetro en su fila, igual que `--set`. Los `--set` adicionales se aplican a todas las filas. Una columna desconocida invalida la cabecera antes de ejecutar. Los errores de una fila se registran y el resto continúa; la salida incluye el número de fila, las salidas `nodo.output` y un campo de error. El código de salida es 3 si alguna fila falla, o 0 si todas terminan bien. La política de secretos y el rechazo de nodos de escritura de archivos son los mismos que en el modo individual.
@@ -148,7 +148,7 @@ java -jar target/cryptocarver-<version>.jar --cli run-process docs/examples/proc
   --batch docs/examples/processes/visa-hce.csv --format csv --output jsonl
 ```
 
-La forma general es `run-process <fichero.json> --batch <fichero|-> [--format csv|jsonl] [--output csv|jsonl] [--set nodo.param=valor ...] [--reveal-secrets]`. El guion `-` lee de la entrada estándar. `--reveal-secrets` también muestra valores secretos en la salida del lote; úselo solo cuando proceda.
+La forma general es `run-process <archivo.json> --batch <archivo|-> [--format csv|jsonl] [--output csv|jsonl] [--set nodo.param=valor ...] [--reveal-secrets]`. El guion `-` lee de la entrada estándar. `--reveal-secrets` también muestra valores secretos en la salida del lote; úselo solo cuando proceda.
 
 ### Lotes TR-31
 
@@ -189,4 +189,4 @@ El catálogo incluye SHA-1, SHA-224, SHA-512/256, SHA3-256, SHA3-384, SHA3-512, 
 
 ## Informe de cadena PKI por línea de comandos
 
-`chain-report <cadena.pem>` escribe un diagnóstico Markdown en la salida estándar. Opcionalmente, `--truststore fichero.p12 --password-env VAR` carga un truststore PKCS#12; el secreto se lee solo de la variable de entorno indicada. Se pueden añadir CRL u OCSP locales con `--crl fichero.crl` y `--ocsp fichero.der` (repetibles). El informe no realiza consultas de red por defecto.
+`chain-report <cadena.pem>` escribe un diagnóstico Markdown en la salida estándar. Opcionalmente, `--truststore archivo.p12 --password-env VAR` carga un truststore PKCS#12; el secreto se lee solo de la variable de entorno indicada. Se pueden añadir CRL u OCSP locales con `--crl archivo.crl` y `--ocsp archivo.der` (repetibles). El informe no realiza consultas de red por defecto.

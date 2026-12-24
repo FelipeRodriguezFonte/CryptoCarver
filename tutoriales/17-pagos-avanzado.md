@@ -22,7 +22,7 @@ Derivación EMV: `IMK + PAN + PSN + ATC → clave EMV de sesión → ARQC → AR
 
 ### Quiero enviar un PIN block al host sin enviar el PIN
 
-Abre **Pagos > Encrypted PIN Blocks**, conserva `Format 0 (ISO-0)` e introduce
+Abre **Pagos > Bloques PIN protegidos**, conserva `Format 0 (ISO-0)` e introduce
 estos valores de laboratorio:
 
 | Campo | Valor |
@@ -31,7 +31,7 @@ estos valores de laboratorio:
 | PAN | `4992739871649996` |
 | Clave TDES de prueba | `0123456789ABCDEFFEDCBA9876543210` |
 
-Pulsa **Encode**. CryptoCarver primero forma el bloque claro
+Pulsa **Codificar**. CryptoCarver primero forma el bloque claro
 `041213C678E9B666` y después lo protege con TDES-ECB. La salida exacta del
 laboratorio es `7F16830E5B55F041`.
 
@@ -44,7 +44,7 @@ valor es una clave pública de laboratorio.
 
 ### Verificación y fallo útil
 
-En la mitad **Decode**, pega `7F16830E5B55F041`, el mismo PAN y la misma clave.
+En la mitad **Decodificar**, pega `7F16830E5B55F041`, el mismo PAN y la misma clave.
 El resultado debe recuperar `1234`. Repite con el último dígito del PAN como
 `...9995`: si el formato participa en el XOR (ISO-0), el descifrado deja de ser
 una prueba válida del PIN. Registra formato, longitud de PAN, algoritmo y KCV
@@ -54,7 +54,7 @@ de la clave, no el PIN ni la clave.
 
 ### Quiero almacenar un verificador de PIN, no el PIN
 
-En **PIN Utilities (Offset & PVV) > Generate PVV (VISA)** usa:
+En **Utilidades de PIN (Offset y PVV) > Generar PVV (VISA)** usa:
 
 | Campo | Valor |
 |---|---|
@@ -63,7 +63,7 @@ En **PIN Utilities (Offset & PVV) > Generate PVV (VISA)** usa:
 | PIN | `1234` |
 | Índice PVK | vacío (equivale a `0`) |
 
-Pulsa **Generate PVV**. El resultado reproducible es `5717`, con `Key Index:
+Pulsa **Generar PVV**. El resultado reproducible es `5717`, con `Key Index:
 0`.
 
 ![PVV VISA generado con entradas de laboratorio](imagenes/cryptocarver-17-pvv-visa.jpeg)
@@ -81,7 +81,7 @@ guardar un **offset**, calculado dígito a dígito como:
 `offset[i] = (PIN_deseado[i] - PIN_natural[i]) mod 10`
 
 Por tanto, PVV VISA e IBM 3624 resuelven el mismo objetivo operativo
-(verificación del PIN), pero no son intercambiables. En **Generate Offset
+(verificación del PIN), pero no son intercambiables. En **Generar offset
 (IBM 3624)** usa una tabla de decimalización de 16 dígitos, declara la posición
 y longitud de extracción y documenta el offset. Prueba negativa: cambia sólo
 la tabla; el PIN natural y el offset deben cambiar. Si no lo hacen, no se está
@@ -91,15 +91,15 @@ aplicando el perfil seleccionado.
 
 ### Quiero comprobar que terminal y host derivan la misma clave
 
-Abre **DUKPT TDES / AES**, selecciona **TDES (legacy, 10-byte KSN)** y el uso
-**PIN Encryption**. Introduce:
+Abre **DUKPT TDES / AES**, selecciona **TDES (antiguo, KSN de 10 bytes)** y el uso
+**Cifrado de PIN**. Introduce:
 
 | Campo | Valor |
 |---|---|
 | BDK de prueba | `0123456789ABCDEFFEDCBA9876543210` |
 | KSN | `FFFF9876543210E00008` |
 
-Pulsa **Inspect KSN / Derive Key**. La evidencia de CryptoCarver muestra:
+Pulsa **Inspeccionar KSN / derivar clave**. La evidencia de CryptoCarver muestra:
 
 - KSN base: `FFFF9876543210E00000`.
 - Identificador de dispositivo: `FFFF9876543210`.
@@ -124,7 +124,7 @@ KSN, detén el flujo: es un problema de sincronización, no un PIN incorrecto.
 
 ### Quiero migrar del KSN TDES al formato AES
 
-Selecciona **AES (X9.24-3, 12-byte KSN)**, **AES-128** y, para el ejemplo,
+Selecciona **AES (X9.24-3, KSN de 12 bytes)**, **AES-128** y, para el ejemplo,
 `Data encryption (encrypt)`. Introduce:
 
 | Campo | Valor |
@@ -147,7 +147,7 @@ recicles el bloque ISO-0 de ocho bytes.
 
 ### Quiero reconstruir exactamente la solicitud enviada al emisor
 
-En **EMV Operations > Session Key Derivation** introduce:
+En **Operaciones EMV > Derivación de clave de sesión** introduce:
 
 | Campo | Valor |
 |---|---|
@@ -162,15 +162,15 @@ CryptoCarver obtiene la clave maestra de tarjeta
 
 ![Derivación de clave maestra y de sesión EMV](imagenes/cryptocarver-17-emv-sesion.jpeg)
 
-Después abre **ARQC Generation** y usa la clave de sesión anterior. Para evitar
-ambigüedad de campos individuales, pega como **Terminal Data (Raw)**:
+Después abre **Generación de ARQC** y usa la clave de sesión anterior. Para evitar
+ambigüedad de campos individuales, pega como **Datos de terminal (sin procesar)**:
 
 `0000000010000000000000000724000000000009781911220012345678`
 
 Son 29 bytes, en este orden: importe (6), otro importe (6), país `0724` (2),
 TVR (5), moneda `0978` (2), fecha (3), tipo (1) y número impredecible (4).
 
-Con padding **Method 1 (ISO 9797-1)**, la salida es:
+Con padding **Método 1 (ISO 9797-1)**, la salida es:
 
 `ARQC = 886200CFB7976AB4`
 
@@ -182,7 +182,7 @@ Cambiar un único nibble del UN, o un ATC, debe producir otro ARQC.
 
 ### ARPC: responder al ARQC, no recalcularlo
 
-En **ARQC Validation & ARPC**, usa la misma clave de sesión, el ARQC recibido y
+En **Validación ARQC y ARPC**, usa la misma clave de sesión, el ARQC recibido y
 un ARC de dos bytes (por ejemplo `3030` para el laboratorio). El método 1
 calcula `ARPC = 3DES(SK, ARQC XOR (ARC || 00...))`; el método 2 usa `ARC ||
 CSU`. Antes de comparar una respuesta, anota qué método ha definido el perfil
@@ -203,7 +203,7 @@ Si una versión de la interfaz muestra un error de formato con un valor que has
 copiado literalmente, elimina espacios invisibles y vuelve a pegarlo; el
 parser exige hexadecimal de longitud par.
 
-Para **Track 2 Data**, recuerda que el equivalente EMV usa BCD y separador `D`
+Para **Datos Track 2**, recuerda que el equivalente EMV usa BCD y separador `D`
 en vez de `=`. El parser puede explicar PAN, caducidad, service code y datos
 discrecionales, pero no valida que la tarjeta ni el criptograma sean auténticos.
 
