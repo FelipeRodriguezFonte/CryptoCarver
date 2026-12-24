@@ -446,14 +446,20 @@ autoría. Formato y cómo añadir una: [docs/PRACTICAS.md](docs/PRACTICAS.md).
 La primera versión, publicada como **CryptoForge**, se centraba en una calculadora
 gráfica con operaciones criptográficas y de pagos esenciales. Desde entonces el
 proyecto se ha renombrado a **CryptoCarver** y ha evolucionado hasta la versión
-**2.4.0**, con mejoras destacadas en los siguientes ámbitos:
+**2.5.0**, con mejoras destacadas en los siguientes ámbitos:
 
+- **Interfaz:** rediseñada en la 2.5.0, con una operación por página, ejemplos listos para calcular,
+  resultados que se llevan a otra operación y todo en español o en inglés.
 - **Cobertura funcional:** se añadieron PQC (ML-KEM, ML-DSA y SLH-DSA), XAdES,
   TSA, WS-Security, COSE, CMS/PKCS#7, PAdES, ASiC, AES Key Wrap, DUKPT AES,
   TR-34, análisis de archivos cifrados e inspección avanzada de ASN.1.
 - **Pagos y claves:** TR-31 amplía el soporte de bloques de clave y sus bloques
   opcionales; EMV incorpora inspector BER-TLV, CDOL/DDOL y comprobación ARQC;
   los flujos de PIN, CVV, PVV y DUKPT tienen laboratorios y vectores de prueba.
+- **HSM y host:** Thales Key Block y LMK variante, Atalla Key Block, comandos host de payShield,
+  mensajes ISO 8583, autenticación EMV sin conexión y análisis de tokens ICSF / CCA de z/OS.
+- **Wallet y eIDAS:** SD-JWT VC, mdoc / mDL, Token Status List, OpenID4VP, listas de confianza y
+  validación AdES.
 - **Automatización reproducible:** se incorporaron Batch Runner, recetas
   encadenadas, CLI, API local limitada a `127.0.0.1`, catálogo de operaciones y
   perfiles de laboratorio.
@@ -464,7 +470,8 @@ proyecto se ha renombrado a **CryptoCarver** y ha evolucionado hasta la versión
   laboratorio y producción, formatos/charsets y 24 tutoriales reproducibles con
   capturas, material de apoyo y PDF.
 
-Consulta el [CHANGELOG](CHANGELOG.md) para el detalle por versión.
+Consulta las [notas de la 2.5.0](docs/RELEASE_NOTES_2.5.0.md) y el [CHANGELOG](CHANGELOG.md) para el detalle
+por versión.
 
 ---
 
@@ -583,7 +590,7 @@ CryptoCarver/
 ### En evolución
 
 - [x] Manuales reproducibles por módulo, capturas y PDF.
-- [ ] Changelog por versión con migraciones y compatibilidades.
+- [x] Changelog por versión con migraciones y compatibilidades.
 - [~] Integración PKCS#11/HSM real de laboratorio mediante SunPKCS11 y SoftHSM; faltan perfiles de proveedor, mecanismos/slots e integración XAdES.
 
 ---

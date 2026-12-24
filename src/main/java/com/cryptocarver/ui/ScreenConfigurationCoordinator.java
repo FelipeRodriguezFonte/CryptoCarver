@@ -101,20 +101,21 @@ public final class ScreenConfigurationCoordinator {
         if (target == null || target.controller() == null || target.root() == null) {
             throw new IllegalArgumentException(i18n.text("dialog.configuration.targetUnavailable"));
         }
-        Set<String> allowed = new LinkedHashSet<>(UiStateSnapshot.capturePortableConfiguration(
-                target.controller(), target.root(), route.section()).keySet());
-        if (configuration.version() == 1) {
-            allowed.addAll(UiStateSnapshot.capturePortableConfiguration(target.controller()).keySet());
-        }
-        allowed.add("ModernMainController.inputFormatCombo");
-        allowed.add("ModernMainController.outputFormatCombo");
-        Map<String, Object> state = configuration.toState();
+        // The whole module counts, not just what the page holds now: a page that has not been drawn yet holds
+        // nothing, and an earlier version may have placed or named a field differently.
+        Map<String, Boolean> owned = UiStateSnapshot.ownedControls(target.controller());
+        owned.put("ModernMainController.inputFormatCombo", true);
+        owned.put("ModernMainController.outputFormatCombo", true);
+        Map<String, Object> state = UiStateSnapshot.withRestorationAliases(configuration.toState());
         Set<String> unknown = new LinkedHashSet<>(state.keySet());
-        unknown.removeAll(allowed);
+        unknown.removeAll(owned.keySet());
         if (!unknown.isEmpty()) {
             throw new IllegalArgumentException(i18n.text("dialog.configuration.fieldsOutsideScreen")
                     + String.join(", ", unknown.stream().limit(5).toList()));
         }
+
+        // Fields that were inputs and now show a result stay empty.
+        state.keySet().removeIf(name -> !owned.get(name));
 
         navigate.accept(operation);
         restore.accept(state);

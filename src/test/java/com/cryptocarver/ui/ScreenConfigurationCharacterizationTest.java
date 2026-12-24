@@ -208,6 +208,67 @@ class ScreenConfigurationCharacterizationTest {
         assertFalse(applied.get(), "Decode must fail before the import flow can invoke apply");
     }
 
+    /** Exported from a page on screen, imported after a restart, when nothing has been drawn yet. */
+    @Test
+    void anExportedPageOpensInAnApplicationThatHasNotDrawnItYet() throws Exception {
+        AppSettings.getInstance().setSecretVisibilityProfile(SecretVisibilityProfile.FULL_LAB);
+        Map<String, String> pages = Map.of(
+                "Decode ASN.1", "ASN1Controller.asn1InputArea",
+                "OpenPGP (GPG Compatible)", "OpenPgpController.openPgpUserIdField",
+                "Asymmetric Ciphers", "CipherController.asymmetricInputFormatCombo",
+                "TR-31 Key Blocks", "KeysController.tr31KeyLengthField",
+                "RSA Key Generation", "KeysController.rsaKeySizeCombo",
+                "Key Generation", "KeysController.keyTypeCombo",
+                "Decrypt SOAP Body (WSS)", "WssSecurityController.wssDecryptInputArea");
+        for (var language : com.cryptocarver.model.LanguagePreference.values()) {
+            if (language == com.cryptocarver.model.LanguagePreference.SYSTEM) continue;
+            AppSettings.getInstance().setLanguagePreference(language);
+            com.cryptocarver.service.I18nService.getInstance().refreshFromSettings();
+            ModernMainController first = loadController();
+            ModernMainController restarted = loadController();
+            for (var page : pages.entrySet()) onFx(() -> {
+                first.navigateTo(page.getKey());
+                draw(first);
+                ScreenConfiguration saved = ScreenConfiguration.fromJson(first.captureActiveScreenConfiguration().toJson());
+                assertTrue(saved.toState().containsKey(page.getValue()), language + " " + page + " " + saved.toState().keySet());
+
+                restarted.applyScreenConfiguration(saved);
+                draw(restarted);
+                assertEquals(saved.toState(), restarted.captureActiveScreenConfiguration().toState(), language + " " + page);
+                return null;
+            });
+        }
+    }
+
+    /** Names as 2.4.0 wrote them. What was an input there and is a result now is left out. */
+    @Test
+    void aPageExportedWithTheNamesOfVersion240Opens() throws Exception {
+        ModernMainController controller = loadController();
+        onFx(() -> {
+            controller.applyScreenConfiguration(new ScreenConfiguration("JWT (Signed)", "JOSE",
+                    Map.of("JOSEController.jwksArea", "{\"keys\":[]}", "JOSEController.jwtAlgoCombo2", "PS512"),
+                    SecretVisibilityProfile.FULL_LAB));
+            Object jose = getField(controller, "joseController");
+            assertEquals("{\"keys\":[]}", ((javafx.scene.control.TextInputControl) getField(jose, "jwksSecretArea")).getText());
+            assertEquals("PS512", ((javafx.scene.control.ComboBox<?>) getField(jose, "jwtAlgo2Combo")).getValue());
+
+            controller.applyScreenConfiguration(new ScreenConfiguration("Sign XML (XAdES)", "XML_SECURITY",
+                    Map.of("XMLSignatureController.xmlSignOutputArea", "<old/>"), SecretVisibilityProfile.FULL_LAB));
+            Object xml = getField(controller, "xmlSecurityContainerController");
+            Object sign = getField(xml, "xmlSignOutputArea");
+            assertEquals("", ((javafx.scene.control.TextInputControl) sign).getText());
+            return null;
+        });
+    }
+
+    private static void draw(ModernMainController controller) throws Exception {
+        javafx.scene.Parent root = getField(controller, "mainPane");
+        while (root.getParent() != null) root = root.getParent();
+        if (root.getScene() == null) new javafx.scene.Scene(root, 1280, 800);
+        root.applyCss();
+        root.layout();
+    }
+
     private ModernMainController loadController() throws Exception {
         return onFx(() -> {
             FXMLLoader loader = UiTestFxml.productionLoader("/fxml/main-view-modern.fxml");

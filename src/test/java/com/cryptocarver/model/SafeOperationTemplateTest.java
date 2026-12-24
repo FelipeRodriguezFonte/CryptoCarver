@@ -196,4 +196,29 @@ class SafeOperationTemplateTest {
                 "not safe", "Cipher", "", Map.of("ivField", "0011"));
         assertThrows(IllegalArgumentException.class, () -> SafeTemplateAllowlist.validateTemplate(unsafe));
     }
+
+    /** The shared store reads its file while the class is being loaded, so it takes a new class loader to see it. */
+    @Test
+    void theSharedStoreReadsTheTemplatesOfThePreviousRun() throws Exception {
+        PersonalTemplateStore previousRun = new PersonalTemplateStore(
+                tempDir.resolve(".cryptocarver").resolve("templates.json"));
+        previousRun.saveTemplate(new SafeOperationTemplate("kept", "Cipher", "", Map.of("cipherModeCombo", "GCM")));
+
+        String home = System.getProperty("user.home");
+        java.net.URL classes = PersonalTemplateStore.class.getProtectionDomain().getCodeSource().getLocation();
+        try (var nextRun = new java.net.URLClassLoader(new java.net.URL[] {classes}, getClass().getClassLoader()) {
+            @Override protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
+                if (!name.startsWith("com.cryptocarver.model.")) return super.loadClass(name, resolve);
+                Class<?> loaded = findLoadedClass(name);
+                return loaded == null ? findClass(name) : loaded;
+            }
+        }) {
+            System.setProperty("user.home", tempDir.toString());
+            Class<?> type = nextRun.loadClass(PersonalTemplateStore.class.getName());
+            Object store = type.getMethod("getInstance").invoke(null);
+            assertEquals(1, ((java.util.List<?>) type.getMethod("getAllTemplates").invoke(store)).size());
+        } finally {
+            System.setProperty("user.home", home);
+        }
+    }
 }
