@@ -24,6 +24,8 @@
   idiomas: «La operación ha fallado: Falta el nombre de usuario.», donde decía «Username is required.».
   También los diálogos de aviso y las etiquetas de estado de cada pantalla. Los mensajes de Java y de las
   bibliotecas siguen como llegan.
+- **Las recetas de File Cipher, en los dos idiomas.** Sus avisos de exportar e importar salían en español también
+  con la interfaz en inglés.
 - **Wallet/eIDAS cuenta lo que ha pasado.** Una firma que no vale ya no termina en «✓ Hecho», ni un fallo
   deja a la vista los datos de la verificación anterior. Los informes de mdoc, SD-JWT, SCA, OpenID4VP,
   Status List y listas de confianza se leen en filas y en español. AdES vuelve a decir qué falla en cada

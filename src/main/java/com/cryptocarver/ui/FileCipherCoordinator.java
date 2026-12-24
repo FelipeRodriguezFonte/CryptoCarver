@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.I18nService;
 import com.cryptocarver.service.UiText;
 import com.cryptocarver.crypto.EBCDICConverter;
 import com.cryptocarver.crypto.LineFileCipher;
@@ -84,6 +85,9 @@ final class FileCipherCoordinator {
         return reporter.get();
     }
 
+    private static String recipeText(String key, Object... arguments) {
+        return I18nService.getInstance().text("module.cipher.recipe." + key, arguments);
+    }
 
     /** Fills the panel's choices and keeps its line-mode controls consistent. */
     void configure() {
@@ -136,29 +140,27 @@ final class FileCipherCoordinator {
             // Security warning
             if (RecipeUIHelper.requiresSecurityWarning(recipe)
                     && LabPrompt.FILE_CIPHER_RECIPE.shouldShow()) {
-                dialogService.warning("Advertencia de Seguridad", "Exportando IV/Nonce o AAD\n\nEl archivo de receta contendrá el IV/Nonce o AAD.\n" +
-                        "La clave secreta NUNCA se exportará.\n" +
-                        "(Reusar un IV/Nonce con la misma clave en modo fichero o CBC compromete la seguridad).");
+                dialogService.warning(recipeText("warningTitle"), recipeText("warning"));
             }
 
             FileChooser chooser = new FileChooser();
-            chooser.setTitle("Guardar Receta File Cipher");
-            chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON Recipe", "*.json"));
+            chooser.setTitle(recipeText("saveTitle"));
+            chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(recipeText("filter"), "*.json"));
             java.io.File dest = chooser.showSaveDialog(null);
             if (dest != null) {
                 Files.writeString(dest.toPath(), json);
                 reporter().updateStatus("Recipe exported to " + dest.getName());
             }
         } catch (Exception e) {
-            dialogService.error("Error de Exportación", "No se pudo exportar la receta\n\n" + e.getMessage());
+            dialogService.error(recipeText("exportFailedTitle"), recipeText("exportFailed") + "\n\n" + e.getMessage());
         }
     }
 
     void handleImportFileCipherRecipe() {
         try {
             FileChooser chooser = new FileChooser();
-            chooser.setTitle("Abrir Receta File Cipher");
-            chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON Recipe", "*.json"));
+            chooser.setTitle(recipeText("openTitle"));
+            chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(recipeText("filter"), "*.json"));
             java.io.File source = chooser.showOpenDialog(null);
             if (source != null) {
                 String json = Files.readString(source.toPath());
@@ -198,14 +200,12 @@ final class FileCipherCoordinator {
                 boolean isAeadLines = recipe.isLinesMode() &&
                         ("AES-256-GCM".equals(recipe.getAlgorithm()) || "ChaCha20-Poly1305".equals(recipe.getAlgorithm()));
 
-                dialogService.info("Receta Importada", "Receta v" + recipe.getVersion() + " cargada con éxito\n\nAlgoritmo: " + recipe.getAlgorithm() +
-                        "\nModo Líneas: " + recipe.isLinesMode() +
-                        (isAeadLines ? " (cada registro generará su propio nonce/tag)" : "") +
-                        "\nFormato: " + (recipe.getLineEncoding() != null ? recipe.getLineEncoding() : "N/A") +
-                        "\nLa Clave Secreta y Rutas de Fichero NO fueron sobrescritas.");
+                dialogService.info(recipeText("importedTitle"), recipeText("imported", recipe.getVersion(), recipe.getAlgorithm(),
+                        UiText.localize(recipe.isLinesMode() ? "Yes" : "No") + (isAeadLines ? " (" + recipeText("ownNonce") + ")" : ""),
+                        recipe.getLineEncoding() != null ? recipe.getLineEncoding() : UiText.localize("N/A")));
             }
         } catch (Exception e) {
-            dialogService.error("Error de Importación", "No se pudo importar la receta\n\n" + e.getMessage());
+            dialogService.error(recipeText("importFailedTitle"), recipeText("importFailed") + "\n\n" + e.getMessage());
         }
     }
 

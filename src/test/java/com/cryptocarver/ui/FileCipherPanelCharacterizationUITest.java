@@ -1,13 +1,20 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.model.LanguagePreference;
 import com.cryptocarver.model.OperationDetail;
 import com.cryptocarver.model.OperationResult;
+import com.cryptocarver.service.I18nService;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.DialogPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.stage.Stage;
+import javafx.stage.Window;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -196,6 +203,58 @@ class FileCipherPanelCharacterizationUITest {
                     "File Cipher: Cannot process file: Detached tag file does not exist",
                     "File Cipher: Cannot process file: AAD must be hexadecimal"), panel.reporter().errors);
         });
+    }
+
+    @Test
+    void aRecipeThatCannotBeExportedSaysSoInTheLanguageOfTheInterface() throws Exception {
+        I18nService i18n = I18nService.getInstance();
+        LanguagePreference previous = i18n.getPreference();
+        withPanel(panel -> {
+            try {
+                for (LanguagePreference language : List.of(LanguagePreference.EN, LanguagePreference.ES)) {
+                    i18n.setPreference(language);
+                    List<String> told = new ArrayList<>();
+                    // A whole file with an AEAD profile has no recipe without its tag file.
+                    panel.tag().setText("");
+                    Platform.runLater(() -> closeDialog(told));
+                    panel.controller().handleExportFileCipherRecipe();
+                    assertEquals(language == LanguagePreference.ES
+                            ? List.of("Error de exportación", "No se pudo exportar la receta")
+                            : List.of("Export failed", "The recipe could not be exported"), told);
+                }
+            } finally {
+                i18n.setPreference(previous);
+            }
+        });
+    }
+
+    @Test
+    void theNoticeOfAnImportedRecipeFillsItsDetailsInBothLanguages() {
+        I18nService i18n = I18nService.getInstance();
+        LanguagePreference previous = i18n.getPreference();
+        try {
+            i18n.setPreference(LanguagePreference.EN);
+            assertEquals("Recipe v1.0 loaded\n\nAlgorithm: AES-256-GCM\nLine mode: No\nFormat: Hexadecimal\n"
+                    + "The secret key and the file paths were NOT overwritten.",
+                    i18n.text("module.cipher.recipe.imported", "1.0", "AES-256-GCM", "No", "Hexadecimal"));
+            i18n.setPreference(LanguagePreference.ES);
+            assertEquals("Receta v1.0 cargada\n\nAlgoritmo: AES-256-GCM\nModo por líneas: No\nFormato: Hexadecimal\n"
+                    + "La clave secreta y las rutas de archivo NO se han sobrescrito.",
+                    i18n.text("module.cipher.recipe.imported", "1.0", "AES-256-GCM", "No", "Hexadecimal"));
+        } finally {
+            i18n.setPreference(previous);
+        }
+    }
+
+    /** Notes the title and the first line of the dialog on screen, and accepts it. */
+    private static void closeDialog(List<String> told) {
+        for (Window window : List.copyOf(Window.getWindows())) {
+            if (window.isShowing() && window.getScene().getRoot() instanceof DialogPane pane) {
+                told.add(((Stage) window).getTitle());
+                told.add(pane.getContentText().lines().findFirst().orElse(""));
+                ((Button) pane.lookupButton(ButtonType.OK)).fire();
+            }
+        }
     }
 
     private Path write(String name, byte[] bytes) throws Exception {
