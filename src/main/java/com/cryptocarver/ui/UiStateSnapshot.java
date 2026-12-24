@@ -21,6 +21,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.model.SecretVisibilityProfile;
@@ -70,6 +71,7 @@ public final class UiStateSnapshot {
             "jwtAlgoCombo2", "jwtAlgo2Combo",
             "xmlSignTsaUrlCombo", "xmlSignTsaUrlText",
             "jwksArea", "jwksSecretArea",
+            "discretionaryDataField", "track2DiscretionaryInputField",
             "icsfBatchLabels", "icsfBatchLabelsCheck"
     );
 
@@ -144,6 +146,18 @@ public final class UiStateSnapshot {
         });
         restore(rootController, safe);
         return List.copyOf(redacted);
+    }
+
+    /**
+     * The controls a module can take back from a file, and whether each one is an input (true) or shows
+     * a result (false). It does not depend on the page having been drawn or on the control having a value.
+     */
+    static Map<String, Boolean> ownedControls(Object rootController) {
+        Map<String, Boolean> owned = new LinkedHashMap<>();
+        visitControllers(rootController, (owner, field, value) -> owned.put(key(owner, field),
+                !(value instanceof TextInputControl text) || text.isEditable()
+                        || PORTABLE_READ_ONLY_ARTIFACTS.contains(key(owner, field))));
+        return owned;
     }
 
     /** Captures the controls belonging to one visible operation pane. */
@@ -312,18 +326,33 @@ public final class UiStateSnapshot {
         return node.hasProperties() && node.getProperties().get(SCREEN) instanceof Parent screen ? screen : node.getParent();
     }
 
+    /** The closest title wins: "RSA Key Generation" is not the pane called "Key Generation" that comes before it. */
     private static Node findSectionRoot(Parent root, String section) {
-        return findSectionRoot(root, acceptedSectionTexts(section));
+        Set<String> own = sectionTexts(section, false);
+        Set<String> related = sectionTexts(section, true);
+        List<Predicate<String>> closeness = List.of(
+                own::contains,
+                pane -> own.stream().anyMatch(wanted -> holdsWords(pane, wanted)),
+                related::contains,
+                pane -> related.stream().anyMatch(wanted -> holdsWords(pane, wanted)),
+                pane -> related.stream().anyMatch(wanted -> holdsWords(wanted, pane)));
+        for (Predicate<String> close : closeness) {
+            // An untitled pane normalizes to "", which every candidate trivially contains;
+            // without this guard the first such pane would swallow the lookup.
+            Node found = findSectionRoot(root, pane -> !pane.isEmpty() && close.test(pane));
+            if (found != null) return found;
+        }
+        return null;
     }
 
-    private static Node findSectionRoot(Parent root, Set<String> accepted) {
+    private static Node findSectionRoot(Parent root, Predicate<String> accepted) {
         if (root == null) return null;
-        if (root instanceof TitledPane pane && sectionMatches(normalizeSection(pane.getText()), accepted)) {
+        if (root instanceof TitledPane pane && accepted.test(normalizeSection(pane.getText()))) {
             return pane.getContent();
         }
         if (root instanceof Accordion accordion) {
             for (TitledPane pane : accordion.getPanes()) {
-                if (sectionMatches(normalizeSection(pane.getText()), accepted)) return pane.getContent();
+                if (accepted.test(normalizeSection(pane.getText()))) return pane.getContent();
                 if (pane.getContent() instanceof Parent content) {
                     Node nested = findSectionRoot(content, accepted);
                     if (nested != null) return nested;
@@ -332,7 +361,7 @@ public final class UiStateSnapshot {
         }
         for (Node child : root.getChildrenUnmodifiable()) {
             if (child instanceof TitledPane pane
-                    && sectionMatches(normalizeSection(pane.getText()), accepted)) {
+                    && accepted.test(normalizeSection(pane.getText()))) {
                 return pane.getContent();
             }
             if (child instanceof Parent parent) {
@@ -348,8 +377,10 @@ public final class UiStateSnapshot {
      * whatever the active language renders. Matching the canonical name alone therefore finds
      * nothing on a translated UI, which surfaced as "Unable to locate configuration section"
      * for every section that actually has a translation.
+     *
+     * @param related also the titles that hold the section name among other words
      */
-    private static Set<String> acceptedSectionTexts(String section) {
+    private static Set<String> sectionTexts(String section, boolean related) {
         Set<String> accepted = new LinkedHashSet<>();
         String canonical = normalizeSection(section);
         if (canonical.isEmpty()) return accepted;
@@ -360,7 +391,8 @@ public final class UiStateSnapshot {
                 // name ("Key Sharing" lives in "Key Sharing (XOR Split/Combine)"), but the
                 // reverse would let a short generic entry such as "Inspect" drag in the
                 // translation of an unrelated control.
-                if (normalizeSection(source).contains(canonical)) {
+                String title = normalizeSection(source);
+                if (title.equals(canonical) || related && title.contains(canonical)) {
                     accepted.add(normalizeSection(I18nService.getInstance().text(bundleKey)));
                 }
             });
@@ -369,14 +401,9 @@ public final class UiStateSnapshot {
         return accepted;
     }
 
-    private static boolean sectionMatches(String pane, Set<String> accepted) {
-        // An untitled pane normalizes to "", which every candidate trivially contains;
-        // without this guard the first such pane would swallow the lookup.
-        if (pane.isEmpty()) return false;
-        for (String wanted : accepted) {
-            if (pane.equals(wanted) || pane.contains(wanted) || wanted.contains(pane)) return true;
-        }
-        return false;
+    /** Whole words only: "descifrar cuerpo" does not hold "cifrar cuerpo". */
+    private static boolean holdsWords(String text, String words) {
+        return (" " + text + " ").contains(" " + words + " ");
     }
 
     private static String normalizeSection(String value) {
@@ -433,7 +460,7 @@ public final class UiStateSnapshot {
     }
 
     /** Read aliases only; canonical keys (including null) always take precedence. */
-    private static Map<String, Object> withRestorationAliases(Map<String, Object> state) {
+    static Map<String, Object> withRestorationAliases(Map<String, Object> state) {
         Map<String, Object> canonical = new LinkedHashMap<>(state);
         state.forEach((savedKey, savedValue) -> {
             if (savedKey == null) return;
@@ -516,8 +543,8 @@ public final class UiStateSnapshot {
 
     private static Object readControlValue(Object control) {
         if (control instanceof TextInputControl text) return text.getText();
-        if (control instanceof ComboBox<?> combo) return combo.getValue();
-        if (control instanceof ChoiceBox<?> choice) return choice.getValue();
+        if (control instanceof ComboBox<?> combo) return storable(combo.getValue());
+        if (control instanceof ChoiceBox<?> choice) return storable(choice.getValue());
         if (control instanceof Spinner<?> spinner) return spinner.getEditor().getText();
         if (control instanceof CheckBox checkBox) return checkBox.isSelected();
         if (control instanceof ToggleButton toggle) return toggle.isSelected();
@@ -529,9 +556,9 @@ public final class UiStateSnapshot {
         if (control instanceof TextInputControl text) {
             text.setText(saved == null ? "" : String.valueOf(saved));
         } else if (control instanceof ComboBox combo) {
-            combo.setValue(saved);
+            combo.setValue(listed(combo.getItems(), saved, combo.getValue()));
         } else if (control instanceof ChoiceBox choice) {
-            choice.setValue(saved);
+            choice.setValue(listed(choice.getItems(), saved, choice.getValue()));
         } else if (control instanceof Spinner<?> spinner) {
             spinner.getEditor().setText(saved == null ? "" : String.valueOf(saved));
             if (spinner.isEditable()) spinner.commitValue();
@@ -542,6 +569,27 @@ public final class UiStateSnapshot {
             toggle.setSelected(saved instanceof Boolean value
                     ? value : Boolean.parseBoolean(String.valueOf(saved)));
         }
+    }
+
+    /** An entry that is not plain text is saved by its name: the object itself does not survive a file. */
+    private static Object storable(Object value) {
+        if (value == null || value instanceof String || value instanceof Number || value instanceof Boolean) return value;
+        return value instanceof Enum<?> constant ? constant.name() : String.valueOf(value);
+    }
+
+    /** The entry of a list that a saved value stands for; {@code current} when the list has no such entry. */
+    private static Object listed(List<?> items, Object saved, Object current) {
+        if (saved == null || items.contains(saved)) return saved;
+        for (Object item : items) {
+            Object stored = storable(item);
+            // A session file reads every number back as a decimal one, and a page file as text.
+            if (stored instanceof Number number && saved instanceof Number other
+                    ? number.doubleValue() == other.doubleValue()
+                    : saved.equals(String.valueOf(stored))) return item;
+        }
+        // Lists of text also take values they do not offer, as they did when the value was typed or renamed.
+        boolean text = items.stream().allMatch(String.class::isInstance);
+        return text && saved instanceof String ? saved : current;
     }
 
     private static String key(Object owner, Field field) {

@@ -30,8 +30,9 @@ import java.util.UUID;
  */
 public final class PersonalTemplateStore {
 
-    private static final PersonalTemplateStore INSTANCE = new PersonalTemplateStore();
+    // Before INSTANCE: creating the store already reads the file with it.
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final PersonalTemplateStore INSTANCE = new PersonalTemplateStore();
 
     private final Path file;
     private final Map<String, SafeOperationTemplate> templates = new LinkedHashMap<>();

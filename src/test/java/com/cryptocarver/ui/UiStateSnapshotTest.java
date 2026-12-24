@@ -418,4 +418,66 @@ class UiStateSnapshotTest {
         }
     }
 
+    enum Shape { BINARY, HEX }
+
+    record Choice(Shape shape) { }
+
+    public static class ListsController {
+        @FXML public ComboBox<Shape> shapeCombo = list(Shape.BINARY, Shape.HEX);
+        @FXML public ComboBox<Integer> sizeCombo = list(2048, 4096);
+        @FXML public ComboBox<Choice> choiceCombo = list(new Choice(null), new Choice(Shape.HEX));
+        @FXML public ComboBox<String> nameCombo = list("AES", "DES");
+
+        @SafeVarargs
+        private static <T> ComboBox<T> list(T... items) {
+            ComboBox<T> combo = new ComboBox<>();
+            combo.getItems().setAll(items);
+            combo.setValue(items[0]);
+            return combo;
+        }
+    }
+
+    /** Sessions and history go through JSON, which knows nothing of enums, records or whole numbers. */
+    @Test
+    void listsComeBackFromAFileWithTheirOwnEntries() throws Exception {
+        UiTestLifecycleExtension.onFx(() -> {
+            ListsController saved = new ListsController();
+            saved.shapeCombo.setValue(Shape.HEX);
+            saved.sizeCombo.setValue(4096);
+            saved.choiceCombo.setValue(new Choice(Shape.HEX));
+            saved.nameCombo.setValue("DES");
+            com.google.gson.Gson gson = new com.google.gson.Gson();
+            @SuppressWarnings("unchecked")
+            Map<String, Object> file = gson.fromJson(gson.toJson(UiStateSnapshot.capture(saved)), Map.class);
+
+            ListsController reopened = new ListsController();
+            UiStateSnapshot.restore(reopened, file);
+            assertEquals((Object) Shape.HEX, reopened.shapeCombo.getValue());
+            assertEquals((Object) 4096, reopened.sizeCombo.getValue());
+            assertEquals(new Choice(Shape.HEX), reopened.choiceCombo.getValue());
+            assertEquals("DES", reopened.nameCombo.getValue());
+
+            ListsController imported = new ListsController();
+            UiStateSnapshot.restore(imported, new com.cryptocarver.model.ScreenConfiguration("Hashing", "GENERIC",
+                    UiStateSnapshot.capture(saved), com.cryptocarver.model.SecretVisibilityProfile.FULL_LAB).toState());
+            assertEquals((Object) 4096, imported.sizeCombo.getValue());
+            assertEquals((Object) Shape.HEX, imported.shapeCombo.getValue());
+        });
+    }
+
+    @Test
+    void aListKeepsItsValueWhenTheSavedOneIsNotAnEntry() throws Exception {
+        UiTestLifecycleExtension.onFx(() -> {
+            ListsController controller = new ListsController();
+            UiStateSnapshot.restore(controller, Map.of(
+                    "ListsController.shapeCombo", "GONE",
+                    "ListsController.sizeCombo", 1024.0,
+                    "ListsController.choiceCombo", Map.of("shape", "HEX"),
+                    "ListsController.nameCombo", "typed by hand"));
+            assertEquals((Object) Shape.BINARY, controller.shapeCombo.getValue());
+            assertEquals((Object) 2048, controller.sizeCombo.getValue());
+            assertEquals(new Choice(null), controller.choiceCombo.getValue());
+            assertEquals("typed by hand", controller.nameCombo.getValue(), "lists of text take values they do not offer");
+        });
+    }
 }

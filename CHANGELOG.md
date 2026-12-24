@@ -1,4 +1,10 @@
-# Pendiente de publicación — evolución posterior a 2.4.0
+# 2.5.0 — 2026-12-24
+
+Rediseña la interfaz —una operación por página, entrada a la izquierda y resultado a la derecha, en
+español o en inglés— y pasa de 80 a 101 operaciones: credenciales de wallet y eIDAS, claves Thales y
+Atalla, comandos payShield, ISO 8583, EMV sin conexión y comparación de inventarios ICSF. Lo guardado
+con la 2.4.0 sigue abriéndose. Resumen y vuelta atrás en
+[las notas de la versión](docs/RELEASE_NOTES_2.5.0.md); el detalle, abajo.
 
 ### Interfaz
 
@@ -173,6 +179,24 @@
 
 ### Añadido
 
+- **Wallet y eIDAS.** Sección nueva: SD-JWT VC, mdoc / mDL, Token Status List, SCA y OpenID4VP,
+  perfiles de certificado eIDAS, listas de confianza ETSI TS 119 612 y TS 119 602 e inspector CBOR.
+  **Validación AdES** comprueba XAdES, PAdES, CAdES y ASiC con un único validador y su informe ETSI.
+
+- **Claves de HSM de pago.** Thales Key Block y LMK variante, Atalla Key Block (AKB) y un banco de
+  comandos host de payShield que compone y lee tramas sin conectarse a ningún HSM.
+
+- **Pagos.** Inspector y constructor de mensajes ISO 8583 y autenticación EMV sin conexión (SDA, DDA
+  y CDA).
+
+- **Cifrado que conserva el formato (FPE)**, con FF1 y FF3-1.
+
+- **Secretos de las sesiones guardadas, cifrados con contraseña.** Sin contraseña, la sesión se guarda
+  sin ellos. Si quedan sesiones antiguas con secretos en claro, se avisa y se pueden quitar.
+
+- **Línea de comandos:** `run-process` ejecuta un proceso guardado, `tr31-batch` trabaja con bloques
+  TR-31 en lote y `chain-report` informa de una cadena de certificados.
+
 - **Comparador de inventarios ICSF / CCA (antes / después).** El lote guarda una
   instantánea `.json` (etiquetas y códigos de veredicto, nunca tokens, CV, TVV ni
   MKVP) y un panel nuevo compara dos instantáneas: altas, bajas, cambios (con
@@ -228,11 +252,11 @@
   en RSA1_5, que la propia pantalla marca como inseguro; sigue en la lista.
 
 - **La interfaz sale en español cuando el idioma es español.** Menú lateral, buscador,
-  cabecera, Inspector, comprobaciones, Inicio rápido, listas, mensajes de estado y
-  avisos de error. Siguen en inglés los identificadores técnicos, el detalle de los
-  informes de resultado y los nombres con los que se guardan historial y favoritos.
+  cabecera, Inspector, comprobaciones, Inicio, listas, mensajes de estado y
+  avisos de error. Siguen en inglés los identificadores técnicos y los nombres con los que
+  se guardan historial y favoritos.
 
-- **El primer arranque abre Inicio rápido**, y JWT, COSE, PAdES, ASiC, OpenPGP y Wallet
+- **El primer arranque abre Inicio**, y JWT, COSE, PAdES, ASiC, OpenPGP y Wallet
   abren con su primera sección desplegada.
 
 - **Un solo aviso por error**, con los botones completos también en ventana estrecha.
@@ -248,6 +272,14 @@
 
 ### Corregido
 
+- **Las plantillas personales se conservan.** Se guardaban en disco, pero al reiniciar no se leían, y la
+  siguiente que se guardaba borraba las anteriores. También ocurría en la 2.4.0.
+- **Una página exportada se puede importar siempre.** Tras reiniciar, 17 páginas (TR-31, TR-34, CMS,
+  ASN.1, OpenPGP, PAdES…) rechazaban su propio archivo por «campos ajenos a esta pantalla». Los exportados
+  con la 2.4.0 se abren también, aunque algún campo haya cambiado de nombre o de sitio.
+- **Generar claves RSA, ECDSA, DSA y EdDSA exporta lo suyo.** El archivo llevaba los campos de la clave
+  simétrica, sin el tamaño, la curva ni las claves. En español, «Descifrar cuerpo SOAP» guardaba los de «Cifrar».
+- Al reabrir una sesión, el tamaño de la clave RSA y las listas ICSF vuelven con un valor que se puede usar.
 - **Relleno del PIN block ISO formato 3.** Ahora es aleatorio de verdad y solo usa los dígitos
   de A a F, como pide ISO 9564-1; antes salía del reloj y podía llevar cifras. Los bloques
   anteriores se siguen leyendo.
