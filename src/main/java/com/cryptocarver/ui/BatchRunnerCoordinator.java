@@ -2,6 +2,7 @@ package com.cryptocarver.ui;
 
 import com.cryptocarver.service.UiText;
 import com.cryptocarver.model.OperationResult;
+import com.cryptocarver.service.ErrorWords;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -368,7 +369,7 @@ final class BatchRunnerCoordinator {
         task.setOnFailed(event -> {
             batchProgressBar.progressProperty().unbind(); Throwable error = task.getException();
             String reason = t("module.batch.failed", error == null ? t("error.unknown") : error.getMessage());
-            batchStatusLabel.setText(reason); follow(null);
+            batchStatusLabel.setText(ErrorWords.localize(reason)); follow(null);
             InlineValidationSupport.noResult(reporter(), batchResultArea, reason, null, error);
         });
         Thread worker = new Thread(task, "cryptocarver-batch-runner"); worker.setDaemon(true); worker.start();

@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.ErrorWords;
 import com.cryptocarver.service.UiText;
 import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.model.ClipboardEntry;
@@ -745,12 +746,12 @@ public class ClipboardShelfController {
         }
 
         if (!entry.isReusable()) {
-            String message = "This Shelf result is not reusable: " + entry.getNonReusableReason();
+            String message = ErrorWords.localize("This Shelf result is not reusable: " + entry.getNonReusableReason());
             if (navigator != null) navigator.updateStatus(message);
             return;
         }
         if (entry.getShelfPackage() != null && !entry.getShelfPackage().getCompatibleTargets().contains(targetType)) {
-            String message = "This structured Shelf package is not compatible with " + targetType;
+            String message = ErrorWords.localize("This structured Shelf package is not compatible with " + targetType);
             if (navigator != null) navigator.updateStatus(message);
             return;
         }

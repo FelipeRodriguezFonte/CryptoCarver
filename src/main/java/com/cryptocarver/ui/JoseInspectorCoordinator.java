@@ -1,5 +1,7 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.ErrorWords;
+
 import com.nimbusds.jose.util.Base64URL;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
@@ -89,7 +91,7 @@ final class JoseInspectorCoordinator {
                 addText(outputFlow, prefix + "Unknown/Raw Data: " + token + "\n\n", "plain");
             }
         } catch (Exception e) {
-            addText(outputFlow, prefix + "Error: " + e.getMessage() + "\n", "error");
+            addText(outputFlow, prefix + ErrorWords.localize("Error: " + e.getMessage()) + "\n", "error");
         }
     }
 
@@ -131,7 +133,7 @@ final class JoseInspectorCoordinator {
             addText(flow, indent + decoded + "\n\n", "plain");
 
         } catch (Exception e) {
-            addText(flow, indent + "Could not decode: " + e.getMessage() + "\n\n", "error");
+            addText(flow, indent + ErrorWords.localize("Could not decode: " + e.getMessage()) + "\n\n", "error");
         }
         return decodedContent;
     }

@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.ErrorWords;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 
@@ -25,6 +26,6 @@ final class ProcessPreflightPresenter {
             executionStatusTable.getItems().setAll(new ProcessExecutionRow("validation", "-", "Validation",
                     "PRE-FLIGHT", "-", "-", "ERROR", "0 ms"));
         }
-        view.executionOutputArea().get().setText(view.failedMessage().apply(message));
+        view.executionOutputArea().get().setText(ErrorWords.localize(view.failedMessage().apply(message)));
     }
 }

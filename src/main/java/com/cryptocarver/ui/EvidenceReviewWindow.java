@@ -9,6 +9,7 @@ import com.cryptocarver.model.practice.PracticeCatalog;
 import com.cryptocarver.model.practice.PracticeManifest;
 import com.cryptocarver.model.practice.RubricEvaluator;
 import com.cryptocarver.model.practice.RubricReport;
+import com.cryptocarver.service.ErrorWords;
 import com.cryptocarver.service.I18nService;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.concurrent.Task;
@@ -253,7 +254,7 @@ public final class EvidenceReviewWindow {
                 finally { refreshingRow = false; }
             }
             selectedEvidence = entry;
-            if (!entry.readable()) { detail.setText(entry.error()); return; }
+            if (!entry.readable()) { detail.setText(ErrorWords.localize(entry.error())); return; }
             steps.getItems().setAll(entry.evidence().getSteps());
             EvidencePackage evidence = entry.evidence();
             detail.setText(i18n.text("evidence.summary", evidence.getStudent(), evidence.getExercise(),
@@ -264,7 +265,7 @@ public final class EvidenceReviewWindow {
             if (detailTask != task) return;
             detailTask = null;
             finishLoading();
-            detail.setText(task.getException().getMessage());
+            detail.setText(ErrorWords.localize(task.getException().getMessage()));
         });
         startLoading(task, "evidence.loadingEntry");
     }

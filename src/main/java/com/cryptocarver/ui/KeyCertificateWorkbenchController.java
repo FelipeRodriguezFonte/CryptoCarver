@@ -6,6 +6,7 @@ import com.cryptocarver.model.OperationDetail;
 import com.cryptocarver.model.ClipboardEntry;
 import com.cryptocarver.model.ClipboardShelfManager;
 import com.cryptocarver.model.AppSettings;
+import com.cryptocarver.service.ErrorWords;
 import com.cryptocarver.service.KeyCertificateFormatService;
 import com.cryptocarver.service.KeyCertificateFormatService.DetectionResult;
 import javafx.event.ActionEvent;
@@ -359,7 +360,7 @@ public class KeyCertificateWorkbenchController {
             lastParsedResult = null;
             lastParsedInput = null;
             shelfOutputState = ShelfOutputState.ERROR;
-            lblFormat.setText(UiText.localize("Error: " + e.getMessage()));
+            lblFormat.setText(ErrorWords.localize("Error: " + e.getMessage()));
         } finally {
             if (password != null) {
                 java.util.Arrays.fill(password, '\0');

@@ -5,6 +5,7 @@ import com.cryptocarver.model.ClipboardShelfManager;
 import com.cryptocarver.model.MaterialDetectionResult;
 import com.cryptocarver.model.MaterialDetectionResult.MaterialType;
 import com.cryptocarver.service.CryptoMaterialDetector;
+import com.cryptocarver.service.ErrorWords;
 import com.cryptocarver.service.UiText;
 
 import javafx.scene.control.Label;
@@ -58,7 +59,7 @@ public class IngestionUIHelper {
             return ingestContent(candidate, field, statusLabel, onSuccess, "File load rejected", expectedTypes);
         } catch (Exception e) {
             if (statusLabel != null) {
-                statusLabel.setText(UiText.localize("Error reading file: " + e.getMessage()));
+                statusLabel.setText(ErrorWords.localize("Error reading file: " + e.getMessage()));
                 statusLabel.setStyle("-fx-text-fill: -cc-danger; -fx-font-weight: bold;");
             }
             return false;

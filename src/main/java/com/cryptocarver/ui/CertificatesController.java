@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.ErrorWords;
 import com.cryptocarver.service.UiText;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -144,7 +145,7 @@ public class CertificatesController {
             var file=chooser.showSaveDialog(certificatesContainer.getScene().getWindow());
             if(file!=null) java.nio.file.Files.writeString(file.toPath(),markdown,java.nio.charset.StandardCharsets.UTF_8);
         } catch(Exception e) { new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.ERROR,
-                com.cryptocarver.service.I18nService.getInstance().text("module.cert.exportChainMarkdown.error", e.getMessage())).showAndWait(); }
+                ErrorWords.localize(com.cryptocarver.service.I18nService.getInstance().text("module.cert.exportChainMarkdown.error", e.getMessage()))).showAndWait(); }
     }
 
     public void expandPane(String paneName) {

@@ -1,7 +1,7 @@
 package com.cryptocarver.ui;
 
 import com.cryptocarver.model.OperationTexts;
-import com.cryptocarver.service.UiText;
+import com.cryptocarver.service.ErrorWords;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Function;
@@ -79,12 +79,12 @@ public final class ShellTextResolver {
   private UserFacingError withCommonTextLocalized(UserFacingError error) {
     String titleKey = commonTitleKey(error.title());
     boolean fallbackRemedy = FALLBACK_REMEDY.equals(error.remedy());
-    String title = titleKey == null ? UiText.localize(error.title()) : translate.apply(titleKey);
-    String detail = UiText.localize(error.detail());
+    String title = titleKey == null ? ErrorWords.localize(error.title()) : translate.apply(titleKey);
+    String detail = ErrorWords.localize(error.detail());
     String remedy =
         fallbackRemedy
             ? translate.apply("error.wrap.fallback.remedy")
-            : UiText.localize(error.remedy());
+            : ErrorWords.localize(error.remedy());
     if (Objects.equals(title, error.title())
         && Objects.equals(detail, error.detail())
         && Objects.equals(remedy, error.remedy())) {

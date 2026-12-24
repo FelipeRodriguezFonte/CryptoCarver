@@ -20,6 +20,10 @@
 - **Los errores salen como errores.** Un CVV, un PIN block, un mensaje ISO 8583 o una clave EMV que no
   se podían calcular dejaban el fallo escrito en el resultado, con un ✓ abajo. Ahora sale el aviso
   rojo y se marca el campo.
+- **Los errores, en español.** Con la interfaz en español, el aviso rojo y la barra de estado ya no mezclan
+  idiomas: «La operación ha fallado: Falta el nombre de usuario.», donde decía «Username is required.».
+  También los diálogos de aviso y las etiquetas de estado de cada pantalla. Los mensajes de Java y de las
+  bibliotecas siguen como llegan.
 - **Wallet/eIDAS cuenta lo que ha pasado.** Una firma que no vale ya no termina en «✓ Hecho», ni un fallo
   deja a la vista los datos de la verificación anterior. Los informes de mdoc, SD-JWT, SCA, OpenID4VP,
   Status List y listas de confianza se leen en filas y en español. AdES vuelve a decir qué falla en cada

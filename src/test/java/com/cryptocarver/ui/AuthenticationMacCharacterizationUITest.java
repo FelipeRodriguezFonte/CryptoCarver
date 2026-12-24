@@ -260,7 +260,7 @@ class AuthenticationMacCharacterizationUITest {
         assertTrue(violations.isEmpty(), String.join("\n", violations) + "\nTranscript:\n" + joined);
         String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                 .digest(joined.getBytes(StandardCharsets.UTF_8)));
-        assertEquals("340df32c084c4b1d65c12d7998cbe65db7c37e6c7f8ca5c3552bdb0788b40362", digest, joined);
+        assertEquals("0373fd24da04121a6dd9567628b38765db46fb0e551cae7f89812ceeef98841f", digest, joined);
         onFx(() -> {
             ModernMainController shell = shellRef.get();
             if (shell != null) shell.shutdown();

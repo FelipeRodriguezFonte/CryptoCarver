@@ -1,5 +1,7 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.model.LanguagePreference;
+import com.cryptocarver.service.I18nService;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
@@ -72,6 +74,38 @@ class DialogServiceTest {
         });
         assertTrue(checked.await(5, java.util.concurrent.TimeUnit.SECONDS));
         if (failure.get() != null) throw new AssertionError(failure.get());
+    }
+
+    @Test
+    void anErrorTellsTheReasonInTheLanguageOfTheInterface() throws Exception {
+        I18nService i18n = I18nService.getInstance();
+        LanguagePreference previous = i18n.getPreference();
+        java.util.concurrent.CompletableFuture<String> told = new java.util.concurrent.CompletableFuture<>();
+        Platform.runLater(() -> {
+            try {
+                i18n.setPreference(LanguagePreference.ES);
+                Platform.runLater(() -> {
+                    try {
+                        DialogPane pane = javafx.stage.Window.getWindows().stream()
+                                .filter(javafx.stage.Window::isShowing)
+                                .map(window -> window.getScene().getRoot())
+                                .filter(DialogPane.class::isInstance).map(DialogPane.class::cast)
+                                .findFirst().orElseThrow();
+                        String text = pane.getContentText();
+                        ((Button) pane.lookupButton(javafx.scene.control.ButtonType.OK)).fire();
+                        told.complete(text);
+                    } catch (Throwable error) {
+                        told.completeExceptionally(error);
+                    }
+                });
+                new DialogService().error("Export Failed", "No se pudo exportar\n\nUsername is required.");
+            } catch (Throwable error) {
+                told.completeExceptionally(error);
+            } finally {
+                i18n.setPreference(previous);
+            }
+        });
+        assertEquals("No se pudo exportar\n\nFalta el nombre de usuario.", told.get(10, java.util.concurrent.TimeUnit.SECONDS));
     }
 
     @Test

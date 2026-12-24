@@ -23,6 +23,7 @@ import com.cryptocarver.crypto.JwtExplanation;
 import com.cryptocarver.crypto.JwtTeachingScenarios;
 import com.cryptocarver.crypto.SignerConfig;
 import com.cryptocarver.model.OperationResult;
+import com.cryptocarver.service.ErrorWords;
 
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.*;
@@ -476,7 +477,7 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
             String metadataWarning = metadataWarning(key, JoseJwkPolicy.Operation.VERIFY);
             if (metadataWarning != null) result.detail("Security warning", metadataWarning);
             reporter().publish(result.status(t("module.jose.feedback.statusDetachedVerification", valid ? "valid" : "invalid")).build());
-        } catch (Exception e) { status.setText(t("module.jose.error", e.getMessage())); status.setStyle("-fx-text-fill: -cc-danger;"); }
+        } catch (Exception e) { status.setText(ErrorWords.localize(t("module.jose.error", e.getMessage()))); status.setStyle("-fx-text-fill: -cc-danger;"); }
     }
 
     public void generateSignedJWT(String payloadJson, java.util.List<SignerConfig> signers, String serializationType, boolean unencodedPayload, TextArea outputArea) {
@@ -554,7 +555,7 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
                 .status(t("module.jose.feedback.statusNested")).build());
 
         } catch (Exception e) {
-            statusLabel.setText(t("module.jose.error", e.getMessage()));
+            statusLabel.setText(ErrorWords.localize(t("module.jose.error", e.getMessage())));
             statusLabel.setStyle("-fx-text-fill: -cc-danger;");
             reporter().showError("Nested JWT Verification Error", e.getMessage());
             LOG.error("Nested JWT verification failed", e);
@@ -637,7 +638,7 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
         } catch (Exception e) {
             headerOut.setText("");
             payloadOut.setText("");
-            statusLabel.setText(t("module.jose.error", e.getMessage()));
+            statusLabel.setText(ErrorWords.localize(t("module.jose.error", e.getMessage())));
             statusLabel.setStyle("-fx-text-fill: -cc-danger;");
             try {
                 showExplanation(JwtExplanation.evaluate(tokenString, keyString, options, now));
