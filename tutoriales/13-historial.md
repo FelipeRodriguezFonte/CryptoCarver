@@ -27,18 +27,20 @@ descifrado o la verificación, no necesariamente el ciphertext literal.
 
 | Acción | Uso |
 |---|---|
-| Exportar registro JSON | Registro estructurado de una operación |
-| Exportar JSON visible | Respeta la visibilidad actual |
-| Exportar informe Markdown | Informe legible |
-| Exportar receta JSON | Parámetros para reproducir |
-| Copiar informe Markdown | Pegado rápido en una incidencia |
+| Exportar… → Informe, JSON o CSV… | Las operaciones seleccionadas, para leerlas o para tratarlas con un programa |
+| Más… → Exportar lo que se ve… | Lo mismo, con todas las que muestran los filtros |
+| Exportar… → Copiar informe como Markdown | Pegado rápido en una incidencia |
+| Exportar… → Receta para repetirla… | Parámetros para reproducir |
+
+Las tres primeras respetan la visibilidad elegida en **Valores**. Al exportar, **Incluir claves en claro** decide
+si salen las claves.
 
 ## Caso 2: Receta segura
 
 ### Quiero compartir una receta con otro equipo sin compartir material sensible
 
 1. Selecciona una operación sin secretos, como Hash y CRC32.
-2. Pulsa **Exportar receta JSON**.
+2. Pulsa **Exportar… → Receta para repetirla…**.
 3. Importa la receta.
 4. Comprueba que algoritmo y formatos se restauran.
 5. Ejecuta y compara la salida.
@@ -60,7 +62,7 @@ Antes de exportar, cambia a **Oculto** y abre el archivo resultante. Busca clave
 
 ### Ejercicio de comprobación
 
-1. Genera un hash de `CryptoCarver` y exporta un informe Markdown en **Oculto**.
+1. Genera un hash de `CryptoCarver` y copia el informe como Markdown en **Oculto**.
 2. Confirma que siguen apareciendo algoritmo, formatos, hora, tamaños y digest.
 3. Ejecuta una firma o cifrado de laboratorio y vuelve a exportar en
    **Oculto**.

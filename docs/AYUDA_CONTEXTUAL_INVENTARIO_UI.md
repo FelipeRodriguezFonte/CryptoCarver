@@ -756,11 +756,10 @@ Controller declarado: `com.cryptocarver.ui.HistoryController`.
 - `openHistoryDetailBtn` — **Button**, acción; etiqueta/prompt: “Open Selected Value”; `onAction`: `#openSelectedHistoryDetail`.
 - `addHistoryToShelfBtn` — **Button**, acción; etiqueta/prompt: “Add Output to Shelf”; `onAction`: `#handleAddSelectedHistoryToShelf`.
 - `copyHistoryDetailBtn` — **Button**, acción; etiqueta/prompt: “Copy Selected Value”; `onAction`: `#copySelectedHistoryDetail`.
-- `exportJsonRecordBtn` — **Button**, acción; etiqueta/prompt: “Export JSON Record”; `onAction`: `#exportSelectedHistoryRecord`.
-- `exportVisibleJsonBtn` — **Button**, acción; etiqueta/prompt: “Export Visible JSON”; `onAction`: `#exportVisibleHistoryRecords`.
-- `exportReportBtn` — **Button**, acción; etiqueta/prompt: “Export Markdown Report”; `onAction`: `#exportSelectedHistoryReport`.
-- `copyReportBtn` — **Button**, acción; etiqueta/prompt: “Copy Markdown Report”; `onAction`: `#copySelectedHistoryReport`.
-- `exportRecipeBtn` — **Button**, acción; etiqueta/prompt: “Export JSON Recipe”; `onAction`: `#exportSelectedHistoryRecipe`.
+- `exportSelectedBtn` — **MenuItem**, acción; etiqueta/prompt: “Report, JSON or CSV…”; `onAction`: `#exportSelectedHistory`.
+- `exportVisibleBtn` — **MenuItem**, acción; etiqueta/prompt: “Export the ones shown…”; `onAction`: `#exportVisibleHistory`.
+- `copyReportBtn` — **MenuItem**, acción; etiqueta/prompt: “Copy report as Markdown”; `onAction`: `#copySelectedHistoryReport`.
+- `exportRecipeBtn` — **MenuItem**, acción; etiqueta/prompt: “Recipe to run it again…”; `onAction`: `#exportSelectedHistoryRecipe`.
 - `historyTable` — **TableView**, entrada; etiqueta/prompt: “historyTable”; `onAction`: `—`.
 - `detailsTable` — **TableView**, entrada; etiqueta/prompt: “Operation Details”; `onAction`: `—`.
 
@@ -1429,6 +1428,7 @@ Controller declarado: `com.cryptocarver.ui.ModernMainController`.
 - `inspectorPreviousSessionStepButton` — **Button**, acción; etiqueta/prompt: “‹”; `onAction`: `#handlePreviousSessionStep`.
 - `inspectorNextSessionStepButton` — **Button**, acción; etiqueta/prompt: “›”; `onAction`: `#handleNextSessionStep`.
 - `inspectorOpenSessionStepButton` — **Button**, acción; etiqueta/prompt: “View data”; `onAction`: `#handleOpenSelectedSessionStep`.
+- `sessionStepOptions` — **MenuButton**, acción; nombre y etiquetas del paso, y quitarlo del registro.
 - `asyncCancelBtn` — **Button**, acción; etiqueta/prompt: “Cancel”; `onAction`: `#handleCancelAsyncOperation`.
 - `statusVisibilityButton` — **Button**, acción; etiqueta/prompt: “Full visibility”; `onAction`: `#handleOpenSecurityMenu`.
 - `commandSearchField` — **TextField**, entrada; etiqueta/prompt: “Type a command or search (e.g. aes, hash, jwt, shelf, cert)...”; `onAction`: `—`.

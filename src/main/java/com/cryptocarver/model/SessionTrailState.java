@@ -30,6 +30,17 @@ public final class SessionTrailState {
         return step;
     }
 
+    public synchronized boolean rename(String stepId, String title, List<String> tags) { return log.rename(stepId, title, tags); }
+
+    /** Takes a step out and goes back to the result on the page, if there is one: it can be the one that was taken out. */
+    public synchronized boolean remove(String stepId, boolean resultOnPage) {
+        if (!log.remove(stepId)) return false;
+        selectedIndex = -1;
+        unsavedResult = resultOnPage;
+        if (log.isEmpty()) trailRedacted = false;
+        return true;
+    }
+
     public synchronized void resultPublished() { selectedIndex = -1; unsavedResult = true; }
     public synchronized void clearPublishedResult() { selectedIndex = -1; unsavedResult = false; }
 

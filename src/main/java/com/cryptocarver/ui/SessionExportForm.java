@@ -1,6 +1,6 @@
 package com.cryptocarver.ui;
 
-import com.cryptocarver.model.AppSettings;
+import com.cryptocarver.model.SecretVisibilityProfile;
 import com.cryptocarver.service.I18nService;
 import com.cryptocarver.service.SessionExport;
 import com.cryptocarver.service.SessionExport.Format;
@@ -18,8 +18,11 @@ final class SessionExportForm extends VBox {
     private final ToggleGroup formats = new ToggleGroup();
     private final CheckBox keys = new CheckBox(t("keys"));
 
-    SessionExportForm(Format chosen) {
+    private final SecretVisibilityProfile visibility;
+
+    SessionExportForm(Format chosen, SecretVisibilityProfile visibility) {
         super(10);
+        this.visibility = visibility;
         setId("sessionExportForm");
         for (Format format : Format.values()) {
             String name = format.name().toLowerCase(Locale.ROOT);
@@ -34,7 +37,7 @@ final class SessionExportForm extends VBox {
             getChildren().add(new VBox(2, option, help));
         }
         // Whoever hides the values on the screen does not want them in a file.
-        boolean free = AppSettings.isFullLab();
+        boolean free = visibility == SecretVisibilityProfile.FULL_LAB;
         keys.setId("sessionExportKeys");
         keys.setSelected(free);
         keys.setDisable(!free);
@@ -46,7 +49,7 @@ final class SessionExportForm extends VBox {
 
     Format format() { return (Format) formats.getSelectedToggle().getUserData(); }
 
-    SessionExport.Scope scope() { return SessionExport.Scope.of(AppSettings.getInstance().getSecretVisibilityProfile(), keys.isSelected()); }
+    SessionExport.Scope scope() { return SessionExport.Scope.of(visibility, keys.isSelected()); }
 
     private static Label help(String text) {
         Label help = new Label(text);

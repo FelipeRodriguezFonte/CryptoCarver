@@ -74,6 +74,17 @@ public class HistoryManager {
         saveHistory();
     }
 
+    /** Keeps with an entry its data with names, which are known once the page has written its result. */
+    public void describe(String id, List<OperationFact> facts) {
+        if (facts == null || facts.isEmpty()) return;
+        for (HistoryCommand item : historyItems) {
+            if (!item.getId().equals(id)) continue;
+            item.setFacts(facts);
+            saveHistory();
+            return;
+        }
+    }
+
     /** Renames one entry and saves; false when no entry has that id. */
     public boolean relabel(String id, String label) {
         for (HistoryCommand item : historyItems) {

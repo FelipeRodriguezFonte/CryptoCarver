@@ -122,8 +122,8 @@ class ErrorWordsTest {
                 + "Una plantilla segura no lleva claves secretas, IV, nonces, entradas ni campos prohibidos.",
                 ErrorWords.localize("Failed to import template:\nUsername is required.\n\n"
                         + "Safe templates must not contain secret keys, IVs, nonces, inputs, or forbidden fields.", spanish));
-        assertEquals("Error al guardar el archivo\n/tmp/history.json (Permission denied)",
-                ErrorWords.localize(spanish.text("dialog.exportHistory.saveFailure") + "\n/tmp/history.json (Permission denied)", spanish));
+        assertEquals("Error al guardar\n/tmp/history.json (Permission denied)",
+                ErrorWords.localize(spanish.text("error.title.save") + "\n/tmp/history.json (Permission denied)", spanish));
         for (String label : List.of("module.jose.error", "module.batch.failed", "module.process.failed")) {
             assertEquals(spanish.text(label, "Falta el nombre de usuario."),
                     ErrorWords.localize(spanish.text(label, "Username is required."), spanish));

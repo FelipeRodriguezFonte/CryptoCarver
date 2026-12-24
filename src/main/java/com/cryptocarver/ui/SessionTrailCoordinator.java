@@ -12,19 +12,12 @@ import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
-import javafx.stage.FileChooser;
 
-import java.io.File;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
@@ -34,7 +27,8 @@ public final class SessionTrailCoordinator {
     private final SessionTrailState state;
     private final Label countLabel, positionLabel;
     private final Button exportButton, clearButton, previousButton, nextButton, openButton;
-    private final javafx.scene.layout.HBox navigation;
+    private final MenuButton options;
+    private final javafx.scene.layout.Pane navigation;
     private final DialogService dialogs;
     private final ExpandedTextViewer stepViewer;
     private final Supplier<Node> ownerNode;
@@ -48,11 +42,10 @@ public final class SessionTrailCoordinator {
     private final Consumer<String> status;
     private final BiConsumer<String, String> warning;
     private final I18nService i18n;
-    private SessionExport.Format exportFormat = SessionExport.Format.HTML;
 
     public SessionTrailCoordinator(SessionTrailState state, Label countLabel, Label positionLabel,
             Button exportButton, Button clearButton, Button previousButton, Button nextButton, Button openButton,
-            javafx.scene.layout.HBox navigation, DialogService dialogs, ExpandedTextViewer stepViewer,
+            MenuButton options, javafx.scene.layout.Pane navigation, DialogService dialogs, ExpandedTextViewer stepViewer,
             Supplier<Node> ownerNode, Supplier<OperationResult> currentResult,
             java.util.function.Function<OperationResult, List<com.cryptocarver.model.OperationFact>> facts,
             Supplier<ScreenConfiguration> activeScreenConfiguration, Supplier<Map<String, Object>> fallbackUiState,
@@ -61,50 +54,99 @@ public final class SessionTrailCoordinator {
             Consumer<String> status, BiConsumer<String, String> warning, I18nService i18n) {
         this.state=state; this.countLabel=countLabel; this.positionLabel=positionLabel;
         this.exportButton=exportButton; this.clearButton=clearButton; this.previousButton=previousButton; this.nextButton=nextButton;
-        this.openButton=openButton; this.navigation=navigation; this.dialogs=dialogs; this.stepViewer=stepViewer;
+        this.openButton=openButton; this.options=options; this.navigation=navigation; this.dialogs=dialogs; this.stepViewer=stepViewer;
         this.ownerNode=ownerNode; this.currentResult=currentResult; this.facts=facts;
         this.activeScreenConfiguration=activeScreenConfiguration; this.fallbackUiState=fallbackUiState;
         this.presentSavedStep=presentSavedStep; this.presentResult=presentResult; this.clearInspector=clearInspector;
         this.revealInspector=revealInspector;
         this.status=status; this.warning=warning; this.i18n=i18n;
+        if (options != null) options.setGraphic(IconRegistry.icon("more"));
     }
 
+    /** One click, and one more to take it back. Only who hides the values is asked, because the log keeps them all in clear. */
     public void saveCurrentResultAsSessionStep() {
         OperationResult result = currentResult.get();
         if (result == null) { warning.accept(i18n.text("sessionTrail.title"), i18n.text("sessionTrail.noResult")); return; }
-        boolean fullLab = !LabPrompt.SESSION_STEP.shouldShow();
-        Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.setTitle(i18n.text("sessionTrail.dialogTitle"));
-        if (!fullLab) dialog.setHeaderText(i18n.text("sessionTrail.dialogHeader"));
-        ButtonType save = new ButtonType(i18n.text("sessionTrail.saveStep"), ButtonBar.ButtonData.OK_DONE);
-        dialog.getDialogPane().getButtonTypes().addAll(save, ButtonType.CANCEL);
-        TextField title = new TextField(result.getOperation()); title.setPromptText(i18n.text("sessionTrail.titlePrompt"));
-        TextField tags = new TextField(); tags.setPromptText(i18n.text("sessionTrail.tagsPrompt"));
-        Label warning = new Label(i18n.text("sessionTrail.unsafeWarning"));
-        warning.setWrapText(true); warning.getStyleClass().add("text-danger");
+        if (!LabPrompt.SESSION_STEP.shouldShow()) {
+            SessionOperationStep step = saveCurrentResultAsSessionStep(result.getOperation(), "");
+            Node owner = ownerNode.get();
+            if (owner != null) ToastService.show(owner, i18n.text("sessionTrail.saved", nameOf(step)), () -> remove(step));
+            return;
+        }
         CheckBox confirmation = new CheckBox(i18n.text("sessionTrail.unsafeConfirm")); confirmation.setWrapText(true);
+        Label unsafe = new Label(i18n.text("sessionTrail.unsafeWarning")); unsafe.setWrapText(true); unsafe.getStyleClass().add("text-danger");
+        askNames("sessionTrail.dialogTitle", "sessionTrail.dialogHeader", "sessionTrail.saveStep", result.getOperation(), "",
+                List.of(unsafe, confirmation), confirmation.selectedProperty().not(), this::saveCurrentResultAsSessionStep);
+    }
+
+    private void askNames(String dialogTitle, String header, String accept, String name, String words, List<Node> more,
+                          javafx.beans.value.ObservableBooleanValue pending, BiConsumer<String, String> then) {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.initOwner(windowOf(ownerNode.get()));
+        dialog.setTitle(i18n.text(dialogTitle));
+        if (header != null) dialog.setHeaderText(i18n.text(header));
+        ButtonType save = new ButtonType(i18n.text(accept), ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(save, ButtonType.CANCEL);
+        TextField title = new TextField(name); title.setPromptText(i18n.text("sessionTrail.titlePrompt")); title.setId("sessionStepTitle");
+        TextField tags = new TextField(words); tags.setPromptText(i18n.text("sessionTrail.tagsPrompt")); tags.setId("sessionStepTags");
+        Label titleLabel = new Label(i18n.text("sessionTrail.stepTitle")), tagsLabel = new Label(i18n.text("sessionTrail.tags"));
+        titleLabel.setLabelFor(title); tagsLabel.setLabelFor(tags);
         GridPane form = new GridPane(); form.setHgap(10); form.setVgap(10);
-        form.add(new Label(i18n.text("sessionTrail.stepTitle")), 0, 0); form.add(title, 1, 0);
-        form.add(new Label(i18n.text("sessionTrail.tags")), 0, 1); form.add(tags, 1, 1);
-        if (!fullLab) { form.add(warning, 0, 2, 2, 1); form.add(confirmation, 0, 3, 2, 1); }
+        form.addRow(0, titleLabel, title); form.addRow(1, tagsLabel, tags);
+        for (int index = 0; index < more.size(); index++) form.add(more.get(index), 0, 2 + index, 2, 1);
         GridPane.setHgrow(title, Priority.ALWAYS); GridPane.setHgrow(tags, Priority.ALWAYS);
         dialog.getDialogPane().setContent(form); dialog.getDialogPane().setMinWidth(480);
-        Node saveNode = dialog.getDialogPane().lookupButton(save);
-        if (fullLab) saveNode.disableProperty().bind(title.textProperty().isEmpty());
-        else saveNode.disableProperty().bind(javafx.beans.binding.Bindings.or(title.textProperty().isEmpty(), confirmation.selectedProperty().not()));
-        Platform.runLater(title::requestFocus);
-        Optional<ButtonType> selected = dialog.showAndWait();
-        if (selected.isPresent() && selected.get() == save) saveCurrentResultAsSessionStep(title.getText(), tags.getText());
+        javafx.beans.binding.BooleanBinding nameless = title.textProperty().isEmpty();
+        dialog.getDialogPane().lookupButton(save).disableProperty().bind(pending == null ? nameless : nameless.or(pending));
+        Platform.runLater(() -> { title.requestFocus(); title.selectAll(); });
+        if (dialog.showAndWait().filter(save::equals).isPresent()) then.accept(title.getText(), tags.getText());
+    }
+
+    /** What can be done with a step that is already in the log. */
+    private List<MenuItem> optionsOfSelected() {
+        int index = state.selectedIndex();
+        if (index < 0 || index >= state.size()) return List.of();
+        SessionOperationStep step = state.steps().get(index);
+        MenuItem rename = new MenuItem(i18n.text("sessionTrail.rename"));
+        rename.setOnAction(event -> askNames("sessionTrail.renameTitle", null, "sessionTrail.renameAccept", nameOf(step), String.join(", ", step.getTags()),
+                List.of(), null, (title, tags) -> rename(step, title, tags)));
+        MenuItem remove = new MenuItem(i18n.text("sessionTrail.removeStep"));
+        remove.setOnAction(event -> remove(step));
+        return List.of(rename, remove);
+    }
+
+    void rename(SessionOperationStep step, String title, String commaSeparatedTags) {
+        // Left as it was offered, it is still the operation and changes with the language.
+        String name = title.strip().equals(com.cryptocarver.model.OperationTexts.record(step.getOperation())) ? step.getOperation() : title.strip();
+        if (!state.rename(step.getId(), name, tagsOf(commaSeparatedTags))) return;
+        refresh();
+        status.accept(i18n.text("sessionTrail.renamed", title.strip()));
+    }
+
+    void remove(SessionOperationStep step) {
+        if (!state.remove(step.getId(), currentResult.get() != null)) return;
+        if (currentResult.get() != null) presentResult.accept(currentResult.get()); else clearInspector.run();
+        refresh();
+        status.accept(i18n.text("sessionTrail.removed", nameOf(step)));
+    }
+
+    /** The name the user gave it, or the operation in the language of the interface. */
+    private static String nameOf(SessionOperationStep step) {
+        return step.getTitle() == null || step.getTitle().equals(step.getOperation())
+                ? com.cryptocarver.model.OperationTexts.record(step.getOperation()) : step.getTitle();
+    }
+
+    private static List<String> tagsOf(String commaSeparated) {
+        return commaSeparated == null || commaSeparated.isBlank() ? List.of()
+                : Arrays.stream(commaSeparated.split(",")).map(String::trim).filter(value -> !value.isEmpty()).toList();
     }
 
     public SessionOperationStep saveCurrentResultAsSessionStep(String title, String commaSeparatedTags) {
         OperationResult result = currentResult.get();
         if (result == null) throw new IllegalStateException("No completed operation result is available");
-        List<String> tags = commaSeparatedTags == null || commaSeparatedTags.isBlank() ? List.of()
-                : Arrays.stream(commaSeparatedTags.split(",")).map(String::trim).filter(value -> !value.isEmpty()).toList();
-        SessionOperationStep step = state.add(result, title, tags, captureClearTextTrailParameters(), facts.apply(result));
+        SessionOperationStep step = state.add(result, title, tagsOf(commaSeparatedTags), captureClearTextTrailParameters(), facts.apply(result));
         refresh(); presentSavedStep.accept(step); revealInspector.run();
-        status.accept(i18n.text("sessionTrail.saved", step.getTitle()));
+        status.accept(i18n.text("sessionTrail.saved", nameOf(step)));
         return step;
     }
 
@@ -136,11 +178,16 @@ public final class SessionTrailCoordinator {
         if (previousButton != null) previousButton.setDisable(count == 0 || selected == 0);
         if (nextButton != null) nextButton.setDisable(count == 0 || selected < 0 || (selected == count - 1 && !state.hasUnsavedResult()));
         if (openButton != null) openButton.setDisable(selected < 0);
+        if (options != null) {
+            options.setAccessibleText(i18n.text("sessionTrail.options"));
+            options.setDisable(selected < 0);
+            options.getItems().setAll(optionsOfSelected());
+        }
         if (positionLabel != null) {
             if (selected >= 0) {
                 SessionOperationStep step = state.steps().get(selected);
-                positionLabel.setText(i18n.text("sessionTrail.position", selected + 1, count, step.getTitle()));
-                positionLabel.setTooltip(new Tooltip(step.getTitle()));
+                positionLabel.setText(i18n.text("sessionTrail.position", selected + 1, count, nameOf(step)));
+                positionLabel.setTooltip(new Tooltip(nameOf(step)));
             } else {
                 positionLabel.setText(i18n.text(currentResult.get() == null ? "sessionTrail.selectStep" : "sessionTrail.currentResult"));
                 positionLabel.setTooltip(null);
@@ -162,41 +209,23 @@ public final class SessionTrailCoordinator {
     public void openSelected() {
         int index = state.selectedIndex(); if (index < 0 || index >= state.size()) return;
         SessionOperationStep step = state.steps().get(index);
-        stepViewer.show(windowOf(ownerNode.get()), i18n.text("sessionTrail.viewStepTitle", step.getTitle()),
+        stepViewer.show(windowOf(ownerNode.get()), i18n.text("sessionTrail.viewStepTitle", nameOf(step)),
                 SessionTrailViewFormatter.step(step, AppSettings.getInstance().getSecretVisibilityProfile(), i18n,
                         state.isTrailRedacted()));
     }
     /** Asks what the file is for and whether the keys go in it, and writes the whole session. */
     public void handleExport() {
         if (state.log().isEmpty()) { warning.accept(i18n.text("sessionExport.title"), i18n.text("sessionTrail.nothingToExport")); return; }
-        Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.initOwner(windowOf(ownerNode.get()));
-        dialog.setTitle(i18n.text("sessionExport.title"));
-        ButtonType export = new ButtonType(i18n.text("sessionExport.choose"), ButtonBar.ButtonData.OK_DONE);
-        dialog.getDialogPane().getButtonTypes().addAll(export, ButtonType.CANCEL);
-        SessionExportForm form = new SessionExportForm(exportFormat);
-        dialog.getDialogPane().setContent(form);
-        if (dialog.showAndWait().filter(export::equals).isEmpty()) return;
-        exportFormat = form.format();
-        FileChooser chooser = LocalizedDialogSupport.fileChooser("sessionExport.title", "sessionExport.files." + exportFormat.name().toLowerCase(java.util.Locale.ROOT),
-                exportFormat.name(), "*" + exportFormat.extension());
-        chooser.setInitialFileName("cryptocarver-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + exportFormat.extension());
-        File file = chooser.showSaveDialog(windowOf(ownerNode.get())); if (file == null) return;
-        try { export(file.toPath(), exportFormat, form.scope()); status.accept(i18n.text("sessionExport.done", file.getName())); }
-        catch (IOException error) { warning.accept(i18n.text("sessionExport.title"), error.getMessage()); }
+        SessionExportDialog.show(windowOf(ownerNode.get()), "sessionExport.title", AppSettings.getInstance().getSecretVisibilityProfile(), this::content, status, warning);
     }
 
     /** In the format that the name of the file says, with everything that can be seen on the screen. */
     public void export(Path target) throws IOException {
         if (target == null) throw new IllegalArgumentException("Export target is required");
-        export(target, SessionExport.Format.of(target.getFileName().toString()), SessionExport.Scope.of(AppSettings.getInstance().getSecretVisibilityProfile(), true));
+        SessionExportDialog.write(target, AppSettings.getInstance().getSecretVisibilityProfile(), this::content);
     }
 
-    private void export(Path target, SessionExport.Format format, SessionExport.Scope scope) throws IOException {
-        Path parent = target.toAbsolutePath().getParent(); if (parent != null) Files.createDirectories(parent);
-        String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        Files.writeString(target, SessionExport.of(state.log(), state.isTrailRedacted(), scope, now).write(format), StandardCharsets.UTF_8);
-    }
+    private SessionExport content(SessionExport.Scope scope, String now) { return SessionExport.of(state.log(), state.isTrailRedacted(), scope, now); }
 
     public void clear() {
         if (state.log().isEmpty()) return;

@@ -373,7 +373,7 @@ final class ShelfPanel {
         MenuButton more = new MenuButton();
         more.setGraphic(IconRegistry.icon("more"));
         more.setAccessibleText(called);
-        more.getStyleClass().addAll("quiet-button", "compact-button", "shelf-more");
+        more.getStyleClass().addAll("quiet-button", "compact-button", "more-button");
         return more;
     }
 

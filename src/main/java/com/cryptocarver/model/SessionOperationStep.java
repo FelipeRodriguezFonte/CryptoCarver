@@ -112,6 +112,14 @@ public final class SessionOperationStep implements Serializable {
         factsHash = calculateFactsHash();
     }
 
+    /** With another name, and still with the hash of the old one: it has to be linked again. */
+    SessionOperationStep renamed(String newTitle, List<String> newTags) {
+        SessionOperationStep renamed = copyOf(this);
+        renamed.title = normalizedTitle(newTitle, operation);
+        renamed.tags = newTags == null ? List.of() : List.copyOf(newTags);
+        return renamed;
+    }
+
     static SessionOperationStep copyOf(SessionOperationStep source) {
         if (source == null) throw new IllegalArgumentException("Session operation step is required");
         SessionOperationStep copy = new SessionOperationStep();

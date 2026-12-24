@@ -2216,11 +2216,35 @@
     -fx-font-size: 12px;
 }
 
-.shelf-more .arrow-button {
+.more-button .arrow-button {
     -fx-padding: 0;
     -fx-pref-width: 0;
 }
 
-.shelf-more .arrow {
+.more-button .arrow {
     -fx-padding: 0;
 }
+
+/* A notice over the page that goes away by itself, with what takes back what has just been done. */
+.cc-toast {
+    -fx-background-color: -cc-text;
+    -fx-background-radius: 8;
+    -fx-padding: 8 10 8 16;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.28), 14, 0, 0, 4);
+}
+
+.cc-toast > .label { -fx-text-fill: -cc-bg-surface; }
+
+.button.cc-toast-action {
+    -fx-background-color: transparent;
+    -fx-border-color: -cc-bg-surface;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 4 10 4 10;
+}
+
+.button.cc-toast-action,
+.button.cc-toast-action > .text { -fx-text-fill: -cc-bg-surface; -fx-fill: -cc-bg-surface; }
+
+.button.cc-toast-action:hover,
+.button.cc-toast-action:focus-visible { -fx-background-color: -cc-text-secondary; }

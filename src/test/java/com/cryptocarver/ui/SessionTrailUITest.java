@@ -285,6 +285,32 @@ class SessionTrailUITest {
         }
     }
 
+    /** Saving asks nothing, so what was saved by mistake has to be easy to take out. */
+    @Test
+    void savingIsOneClickThatCanBeTakenBack() throws Exception {
+        AtomicReference<Throwable> failure = new AtomicReference<>();
+        SecretVisibilityProfile before = AppSettings.getInstance().getSecretVisibilityProfile();
+        runAndWait(() -> {
+            try {
+                FXMLLoader loader = UiTestFxml.productionLoader("/fxml/main-view-modern.fxml");
+                new javafx.scene.Scene(loader.load());
+                ModernMainController controller = loader.getController();
+                AppSettings.getInstance().setSecretVisibilityProfile(SecretVisibilityProfile.FULL_LAB);
+                controller.publish(com.cryptocarver.model.OperationResult.forOperation("Hashing").output(new byte[] {1, 2, 3}).build());
+                controller.handleSaveCurrentResultAsSessionStep();
+                Label count = field(controller, "sessionTrailCountLabel");
+                assertEquals("1", count.getText());
+                javafx.scene.control.MenuButton options = field(controller, "sessionStepOptions");
+                assertFalse(options.isDisable());
+                assertEquals(2, options.getItems().size());
+                options.getItems().get(1).fire();
+                assertEquals("0", count.getText());
+                assertTrue(options.isDisable());
+            } catch (Throwable error) { failure.set(error); } finally { AppSettings.getInstance().setSecretVisibilityProfile(before); }
+        });
+        if (failure.get() != null) throw new AssertionError(failure.get());
+    }
+
     @Test
     void savesLatestPublishedResultRendersItAndExportsTheTrail() throws Exception {
         AtomicReference<ModernMainController> controllerRef = new AtomicReference<>();

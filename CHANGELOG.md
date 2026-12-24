@@ -14,6 +14,12 @@
 - **Exportar sesión, en tres formatos.** Un informe HTML para leer o imprimir, un JSON con nombres estables para
   programas y un CSV con un dato por fila. Cada paso dice qué entró, qué salió y de qué paso anterior viene cada
   valor. Sustituye al archivo de texto, que repetía los datos y los mezclaba con nombres internos.
+- **El histórico se exporta igual.** Se eligen las operaciones y salen con sus datos y sus nombres en los mismos tres
+  formatos, o copiadas como Markdown. Sustituye al JSON y al Markdown anteriores, que mezclaban idiomas y no tenían
+  ni la clave ni el IV. **Añadir al Shelf** guarda también la operación entera.
+- **Guardar en el registro es un clic.** Ya no pregunta título ni etiquetas, y se puede deshacer. El nombre se pone
+  después, en el menú **⋯** del Inspector. Con los valores ocultos sigue pidiendo confirmación.
+- **La comparación de resultados, en el idioma elegido,** también en el informe que se guarda.
 - **Las claves salen del registro solo si se quiere.** La exportación respeta la visibilidad elegida y «Incluir
   claves en claro» es una casilla. Antes salían siempre.
 

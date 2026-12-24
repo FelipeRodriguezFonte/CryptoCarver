@@ -24,6 +24,9 @@ public interface OperationNavigator {
         }
     }
 
+    /** Asks for a format and takes these runs out of the history, given as it has them, the last one first. */
+    default void exportHistory(java.util.List<HistoryCommand> runs, com.cryptocarver.model.SecretVisibilityProfile visibility) { }
+
     /** Refreshes navigation elements that mirror the operation history. */
     default void refreshHistoryNavigation() {
         // Optional for shells that do not expose a navigation history list.

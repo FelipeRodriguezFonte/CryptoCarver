@@ -612,11 +612,10 @@ public final class ModuleTextCatalog {
         map.put("Open Selected Value", "module.history.openValue");
         map.put("Add Output to Shelf", "module.history.addShelf");
         map.put("Copy Selected Value", "module.history.copyValue");
-        map.put("Export JSON Record", "module.history.exportJson");
-        map.put("Export Visible JSON", "module.history.exportVisibleJson");
-        map.put("Export Markdown Report", "module.history.exportReport");
-        map.put("Copy Markdown Report", "module.history.copyReport");
-        map.put("Export JSON Recipe", "module.history.exportRecipe");
+        map.put("Report, JSON or CSV…", "module.history.exportSelected");
+        map.put("Export the ones shown…", "module.history.exportVisible");
+        map.put("Copy report as Markdown", "module.history.copyReport");
+        map.put("Recipe to run it again…", "module.history.exportRecipe");
         map.put("Time", "module.history.time");
         map.put("Operation", "module.history.operation");
         map.put("Action", "module.history.action");

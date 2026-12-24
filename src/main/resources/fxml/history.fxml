@@ -50,7 +50,7 @@
                 <MenuButton id="historyMoreMenu" text="More…" styleClass="quiet-button">
                     <items>
                         <MenuItem id="importRecipeBtn" onAction="#importOperationRecipe" text="Import Recipe" />
-                        <MenuItem fx:id="exportVisibleJsonBtn" onAction="#exportVisibleHistoryRecords" text="Export Visible JSON" />
+                        <MenuItem fx:id="exportVisibleBtn" onAction="#exportVisibleHistory" text="Export the ones shown…" />
                         <SeparatorMenuItem />
                         <MenuItem fx:id="clearHistoryBtn" onAction="#handleClearHistory" text="Clear History" />
                     </items>
@@ -76,18 +76,17 @@
                 </Button>
                 <Button styleClass="secondary-button" fx:id="addHistoryToShelfBtn" onAction="#handleAddSelectedHistoryToShelf" text="Add Output to Shelf">
                     <tooltip>
-                        <Tooltip text="Save only the published output of the selected operation; never reruns it." />
+                        <Tooltip text="Saves the result with its key, its IV and the rest of its data. It does not run the operation again." />
                     </tooltip>
                 </Button>
                 <MenuButton fx:id="historyExportMenu" text="Export…" styleClass="secondary-button">
                     <tooltip>
-                        <Tooltip text="Export the selected execution, including its input/output according to the Values policy." />
+                        <Tooltip text="Takes out the selected operations, with what Values lets be seen." />
                     </tooltip>
                     <items>
-                        <MenuItem fx:id="exportJsonRecordBtn" onAction="#exportSelectedHistoryRecord" text="Export JSON Record" />
-                        <MenuItem fx:id="exportReportBtn" onAction="#exportSelectedHistoryReport" text="Export Markdown Report" />
-                        <MenuItem fx:id="copyReportBtn" onAction="#copySelectedHistoryReport" text="Copy Markdown Report" />
-                        <MenuItem fx:id="exportRecipeBtn" onAction="#exportSelectedHistoryRecipe" text="Export JSON Recipe" />
+                        <MenuItem fx:id="exportSelectedBtn" onAction="#exportSelectedHistory" text="Report, JSON or CSV…" />
+                        <MenuItem fx:id="copyReportBtn" onAction="#copySelectedHistoryReport" text="Copy report as Markdown" />
+                        <MenuItem fx:id="exportRecipeBtn" onAction="#exportSelectedHistoryRecipe" text="Recipe to run it again…" />
                     </items>
                 </MenuButton>
             </FlowPane>

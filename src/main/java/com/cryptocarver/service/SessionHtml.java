@@ -4,7 +4,6 @@ import com.cryptocarver.model.OperationDetail.Classification;
 import com.cryptocarver.model.OperationFact;
 import com.cryptocarver.model.OperationFact.Kind;
 import com.cryptocarver.model.OperationTexts;
-import com.cryptocarver.model.SessionOperationStep;
 import com.cryptocarver.service.SessionExport.Datum;
 
 import java.io.IOException;
@@ -21,7 +20,7 @@ final class SessionHtml {
 
     static String write(SessionExport session) {
         StringBuilder page = new StringBuilder(16_384);
-        String title = t("reportTitle");
+        String title = t(session.chain() == null ? "historyTitle" : "reportTitle");
         page.append("<!DOCTYPE html>\n<html lang=\"").append(I18nService.getInstance().getLocale().getLanguage()).append("\">\n<head>\n<meta charset=\"utf-8\">\n")
                 .append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>").append(text(title)).append("</title>\n<style>\n")
                 .append(style()).append("</style>\n</head>\n<body>\n<main>\n<header>\n<h1>").append(text(title)).append("</h1>\n<p>")
@@ -32,7 +31,7 @@ final class SessionHtml {
         page.append("</header>\n");
         overview(page, session);
         for (SessionExport.Step step : session.steps()) step(page, step);
-        integrity(page, session);
+        if (session.chain() != null) integrity(page, session);
         page.append("</main>\n<script>\n").append(script()).append("</script>\n</body>\n</html>\n");
         return page.toString();
     }
@@ -43,7 +42,7 @@ final class SessionHtml {
         for (SessionExport.Step step : session.steps()) {
             Datum main = step.main();
             page.append("<tr><td>").append(step.number()).append("</td><td><a href=\"#").append(anchor(step.number())).append("\">")
-                    .append(text(title(step.saved()))).append("</a>");
+                    .append(text(title(step.run()))).append("</a>");
             if (!step.algorithm().isEmpty()) page.append(" <span class=\"quiet\">").append(text(step.algorithm())).append("</span>");
             page.append("</td><td>");
             if (main != null) page.append("<span class=\"quiet\">").append(text(FactNames.shown(main.fact().name()))).append("</span> ").append(abridged(main));
@@ -53,9 +52,9 @@ final class SessionHtml {
     }
 
     private static void step(StringBuilder page, SessionExport.Step step) {
-        SessionOperationStep saved = step.saved();
+        SessionExport.Run run = step.run();
         page.append("<section id=\"").append(anchor(step.number())).append("\">\n<h2><span class=\"number\">").append(step.number()).append("</span> ")
-                .append(text(title(saved))).append("</h2>\n<p class=\"quiet\">").append(text(about(saved))).append("</p>\n");
+                .append(text(title(run))).append("</h2>\n<p class=\"quiet\">").append(text(about(run))).append("</p>\n");
         List<Datum> settings = step.of(Kind.SETTING);
         if (!settings.isEmpty()) {
             page.append("<dl class=\"settings\">\n");
@@ -92,7 +91,7 @@ final class SessionHtml {
                 page.append("<a class=\"from\" href=\"#").append(anchor(datum.from().step())).append('-').append(attribute(datum.from().fact().id())).append("\">")
                         .append(text(t("from", String.valueOf(datum.from().step()), FactNames.shown(datum.from().fact().name())))).append("</a>");
             }
-            page.append("</td><td class=\"size\">").append(text(size(fact))).append("</td><td class=\"copy\">");
+            page.append("</td><td class=\"size\">").append(text(size(datum))).append("</td><td class=\"copy\">");
             if (!datum.isHidden()) page.append("<button type=\"button\">").append(text(t("copy"))).append("</button>");
             page.append("</td></tr>\n");
         }
@@ -101,32 +100,32 @@ final class SessionHtml {
 
     /** At the end and apart: it proves that nothing has changed, and nobody reads it to know what was done. */
     private static void integrity(StringBuilder page, SessionExport session) {
-        page.append("<section class=\"annex\">\n<h2>").append(text(t("integrity"))).append("</h2>\n<p>").append(text(t(session.intact() ? "intact" : "changed")))
+        page.append("<section class=\"annex\">\n<h2>").append(text(t("integrity"))).append("</h2>\n<p>").append(text(t(session.chain().intact() ? "intact" : "changed")))
                 .append("</p>\n<table>\n<thead><tr><th scope=\"col\">").append(text(t("step"))).append("</th><th scope=\"col\">").append(text(t("hash")))
                 .append("</th></tr></thead>\n<tbody>\n");
         for (SessionExport.Step step : session.steps()) {
-            page.append("<tr><td>").append(step.number()).append("</td><td><code>").append(text(step.saved().getEntryHash())).append("</code></td></tr>\n");
+            page.append("<tr><td>").append(step.number()).append("</td><td><code>").append(text(step.run().hash())).append("</code></td></tr>\n");
         }
-        page.append("</tbody>\n</table>\n<p class=\"quiet\">").append(text(t("session", session.id()))).append("</p>\n</section>\n");
+        page.append("</tbody>\n</table>\n<p class=\"quiet\">").append(text(t("session", session.chain().id()))).append("</p>\n</section>\n");
     }
 
     // ---- Words -------------------------------------------------------------------------------
 
     /** The title that the user gave it, or the name of the operation when they left the one that was there. */
-    private static String title(SessionOperationStep saved) {
-        String operation = OperationTexts.record(saved.getOperation());
-        return saved.getTitle() == null || saved.getTitle().isBlank() || saved.getTitle().equals(saved.getOperation()) ? operation : saved.getTitle();
+    private static String title(SessionExport.Run run) {
+        String operation = OperationTexts.record(run.operation());
+        return run.title() == null || run.title().isBlank() || run.title().equals(run.operation()) ? operation : run.title();
     }
 
-    private static String about(SessionOperationStep saved) {
-        StringBuilder about = new StringBuilder(saved.getTimestamp());
-        String operation = OperationTexts.record(saved.getOperation());
-        if (!operation.equals(title(saved))) about.append(" · ").append(operation);
-        if (!saved.getTags().isEmpty()) about.append(" · ").append(String.join(", ", saved.getTags()));
+    private static String about(SessionExport.Run run) {
+        StringBuilder about = new StringBuilder(run.time());
+        String operation = OperationTexts.record(run.operation());
+        if (!operation.equals(title(run))) about.append(" · ").append(operation);
+        if (!run.tags().isEmpty()) about.append(" · ").append(String.join(", ", run.tags()));
         return about.toString();
     }
 
-    private static String choice(Datum datum) {
+    static String choice(Datum datum) {
         if (datum.isHidden()) return t("hidden");
         return switch (datum.value()) {
             case "true" -> t("yes");
@@ -135,9 +134,9 @@ final class SessionHtml {
         };
     }
 
-    private static String size(OperationFact fact) {
-        Integer bytes = fact.byteCount();
-        String encoding = switch (fact.encoding()) {
+    private static String size(Datum datum) {
+        Integer bytes = datum.bytes();
+        String encoding = switch (datum.fact().encoding()) {
             case HEX -> "hex";
             case BASE64 -> "Base64";
             case BASE64URL -> "Base64URL";

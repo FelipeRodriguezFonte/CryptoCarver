@@ -58,8 +58,9 @@ el paquete resultante.
 
 ## Exportar la sesión
 
-**Guardar sesión** añade el resultado al registro. **Archivo → Exportar sesión…**, o **Exportar** en el Inspector,
-lo escribe entero en uno de estos formatos, todos con el mismo contenido:
+**Guardar**, en un resultado, lo añade al registro del Inspector. En **⋯** se le pone nombre o se quita.
+**Archivo → Exportar sesión…**, o **Exportar** en el Inspector, escribe el registro entero en uno de estos formatos,
+todos con el mismo contenido:
 
 | Formato | Para qué |
 |---|---|
@@ -71,6 +72,12 @@ Cuando un paso usa el resultado de otro anterior, se dice de cuál sale. Los has
 van al final. **Incluir claves en claro** decide si salen las claves, los PIN y las contraseñas; sin ellas, el
 archivo indica dónde había una. Con la visibilidad enmascarada u oculta no salen nunca, ni tampoco los valores
 sensibles.
+
+Lo que no se guardó en el registro está en el histórico: seleccione las operaciones en **Histórico → Operaciones
+recientes** y pulse **Exportar… → Informe, JSON o CSV…**. Sale lo mismo, sin los hash.
+
+**Guardar sesión**, en la cabecera, es otra cosa: conserva los campos de la página y el registro para volver a
+abrirlos en CryptoCarver.
 
 ## Formatos y conversor
 
@@ -111,7 +118,7 @@ En **Seguridad XML → Verificar XML (XAdES)** pegue el XML firmado y pulse **Ve
 
 ## Histórico, sesiones y secretos
 
-**Histórico → Operaciones recientes** lista lo ejecutado. Al elegir una operación se ven sus detalles, y con dos elegidas, **Comparar 2** las pone una al lado de otra. **Exportar…** guarda un informe Markdown, el registro JSON o una receta. **Más…** importa recetas, exporta lo visible y limpia el histórico.
+**Histórico → Operaciones recientes** lista lo ejecutado. Al elegir una operación se ven sus detalles, y con dos elegidas, **Comparar 2** las pone una al lado de otra. **Exportar…** guarda las seleccionadas como informe, JSON o CSV, las copia como Markdown o las convierte en receta. **Añadir al Shelf** guarda la operación entera, con su clave y su IV. **Más…** importa recetas, exporta lo que se ve y limpia el histórico.
 
 Los valores sensibles se muestran y se exportan según la visibilidad elegida en **Valores**, en esa página, o en el menú **Seguridad**. La barra inferior dice siempre cuál está activa:
 

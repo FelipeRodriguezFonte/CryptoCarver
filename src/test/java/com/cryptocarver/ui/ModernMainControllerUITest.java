@@ -1323,12 +1323,13 @@ class ModernMainControllerUITest {
                             && "012345".equals(detail.value())
                             && detail.classification() == com.cryptocarver.model.OperationDetail.Classification.SENSITIVE));
 
-            String masked = com.cryptocarver.utils.HistoryReportExporter.toMarkdown(
-                    item, com.cryptocarver.model.SecretVisibilityProfile.MASKED);
+            java.util.function.Function<com.cryptocarver.model.SecretVisibilityProfile, String> report = visibility ->
+                    com.cryptocarver.service.SessionExport.of(java.util.List.of(item),
+                            com.cryptocarver.service.SessionExport.Scope.of(visibility, true), "now").markdown();
+            String masked = report.apply(com.cryptocarver.model.SecretVisibilityProfile.MASKED);
             assertFalse(masked.contains("hash input"));
-            assertTrue(masked.contains("***MASKED***"));
-            String unsafe = com.cryptocarver.utils.HistoryReportExporter.toMarkdown(
-                    item, com.cryptocarver.model.SecretVisibilityProfile.FULL_LAB);
+            assertTrue(masked.contains("Hidden"));
+            String unsafe = report.apply(com.cryptocarver.model.SecretVisibilityProfile.FULL_LAB);
             assertTrue(unsafe.contains("hash input"));
             assertTrue(unsafe.contains("012345"));
         });
@@ -1392,16 +1393,14 @@ class ModernMainControllerUITest {
                 assertTrue(details.getItems().stream().anyMatch(detail -> "***MASKED***".equals(detail.value())));
                 visibility.setValue(com.cryptocarver.model.SecretVisibilityProfile.FULL_LAB);
                 visibility.getOnAction().handle(new javafx.event.ActionEvent());
-                javafx.scene.control.MenuItem exportReport = getField(historyController, "exportReportBtn");
+                javafx.scene.control.MenuItem exportSelected = getField(historyController, "exportSelectedBtn");
                 javafx.scene.control.MenuItem copyReport = getField(historyController, "copyReportBtn");
                 javafx.scene.control.MenuItem exportRecipe = getField(historyController, "exportRecipeBtn");
-                javafx.scene.control.MenuItem exportJsonRecord = getField(historyController, "exportJsonRecordBtn");
-                javafx.scene.control.MenuItem exportVisibleJson = getField(historyController, "exportVisibleJsonBtn");
-                assertFalse(exportReport.isDisable(), "Latest history operation should be exportable by default");
+                javafx.scene.control.MenuItem exportVisible = getField(historyController, "exportVisibleBtn");
+                assertFalse(exportSelected.isDisable(), "Latest history operation should be exportable by default");
                 assertFalse(copyReport.isDisable(), "Latest history operation should be copyable by default");
                 assertFalse(exportRecipe.isDisable(), "Latest history operation should expose its recipe export");
-                assertFalse(exportJsonRecord.isDisable(), "Latest history operation should expose its JSON record export");
-                assertFalse(exportVisibleJson.isDisable(), "Visible history entries should expose their bulk JSON export");
+                assertFalse(exportVisible.isDisable(), "Visible history entries should be exportable together");
                 details.getSelectionModel().selectFirst();
                 javafx.scene.control.Button openDetail = getField(historyController, "openHistoryDetailBtn");
                 javafx.scene.control.Button copyDetail = getField(historyController, "copyHistoryDetailBtn");

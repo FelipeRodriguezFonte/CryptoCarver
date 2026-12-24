@@ -26,6 +26,9 @@ public final class OperationFacts {
     /** What a page writes to be read, when it is not a value by itself. */
     public static final String REPORT_ID = "report";
     private static final int LONGEST_ID = 24;
+    private static final String HIDDEN = "***MASKED***";
+    private static final Pattern HIDDEN_VALUE = Pattern.compile("\\*{3}(?:MASKED|REDACTED)\\*{3}|\\[(?:MASKED|REDACTED)[^\\]]*]");
+    private static final Pattern PAYLOAD_IN = Pattern.compile("(?i)input(?: \\(\\d+ bytes?\\))?"), PAYLOAD_OUT = Pattern.compile("(?i)output(?: \\(\\d+ bytes?\\))?");
     private static final Pattern MASKED = Pattern.compile("\\*{4,}(\\w*)|\\*{3}MASKED\\*{3}|\\[REDACTED.*]");
     /** What each datum already says of itself. */
     private static final Pattern OWN_SIZE = Pattern.compile("(?i).*\\b(?:size|length|bytes)");
@@ -118,6 +121,73 @@ public final class OperationFacts {
             facts.add(new OperationFact(REPORT_ID, "Report", report, Kind.OUTPUT, step.getEnrichedOutputClassification(), Format.TEXT));
         }
         return ordered(facts);
+    }
+
+    /** What the history keeps of a run. The records of earlier versions only have the details of the operation. */
+    public static List<OperationFact> of(HistoryCommand run) {
+        if (!run.getFacts().isEmpty()) return run.getFacts();
+        List<OperationDetail> details = run.getStructuredDetails() == null ? List.of()
+                : run.getStructuredDetails().stream().filter(detail -> detail != null && detail.name() != null && detail.value() != null && !detail.value().isBlank()).toList();
+        List<OperationFact> facts = new ArrayList<>();
+        if (details.isEmpty()) {
+            String told = run.getDetails() == null ? "" : run.getDetails().strip();
+            return told.isEmpty() ? List.of() : List.of(new OperationFact(REPORT_ID, "Report", told, Kind.OUTPUT, Classification.SENSITIVE, Format.TEXT));
+        }
+        List<OperationDetail> rest = new ArrayList<>();
+        for (OperationDetail detail : details) {
+            String name = com.cryptocarver.service.FactNames.clean(detail.name()), value = detail.value().strip();
+            boolean input = PAYLOAD_IN.matcher(detail.name()).matches(), output = PAYLOAD_OUT.matcher(detail.name()).matches();
+            if (detail.name().equals(HistoryCommandPolicy.LABEL_DETAIL)) continue;
+            if (output) {
+                OperationFact fact = new OperationFact(OUTPUT_ID, resultName(run.getOperation()), value, Kind.OUTPUT,
+                        classificationOfResult(run.getOperation(), detail.classification()), encodingOf(detail));
+                facts.add(isReport(fact) ? new OperationFact(REPORT_ID, "Report", value, Kind.OUTPUT, fact.classification(), Format.TEXT) : fact);
+            } else if (input) facts.add(new OperationFact("input", "Input", value, Kind.INPUT, detail.classification(), encodingOf(detail)));
+            else if (isHidden(value)) facts.add(new OperationFact(null, name, value, detail.classification() == Classification.SECRET ? Kind.INPUT : Kind.OUTPUT, detail.classification(), Format.TEXT));
+            else if (wasTyped(value, run)) facts.add(new OperationFact(null, name, value, Kind.INPUT, detail.classification(), null));
+            // Four asterisks and the last figures of a card are what the operation told of it.
+            else if (MASKED.matcher(value).matches()) facts.add(new OperationFact(null, name, value, Kind.SETTING, Classification.PUBLIC, Format.TEXT));
+            else rest.add(detail);
+        }
+        rest.forEach(detail -> addDetail(facts, detail));
+        return ordered(facts);
+    }
+
+    /**
+     * What the history may keep of a run: nothing that the visibility hid, never a password, and no secret that its
+     * record leaves out. Some pages do not record on purpose the private key that they have just made.
+     */
+    public static List<OperationFact> forHistory(HistoryCommand run, List<OperationFact> facts, SecretVisibilityProfile visibility) {
+        boolean everything = visibility == SecretVisibilityProfile.FULL_LAB;
+        // A report only tells again the data that go with it: with nothing hidden, one that says that it is hidden is of no use.
+        return facts.stream().filter(fact -> !isPassword(fact) && !(everything && fact.id().equals(REPORT_ID)
+                && fact.classification() == Classification.SECRET && !isRecorded(fact.value(), run))).map(fact -> {
+            boolean kept = fact.classification() == Classification.PUBLIC || everything
+                    && (fact.classification() != Classification.SECRET || isRecorded(fact.value(), run));
+            return kept ? fact : new OperationFact(fact.id(), fact.name(), HIDDEN, fact.kind(), fact.classification(), fact.encoding());
+        }).toList();
+    }
+
+    private static boolean isRecorded(String value, HistoryCommand run) {
+        String wanted = compact(value);
+        boolean told = run.getStructuredDetails() != null && run.getStructuredDetails().stream()
+                .anyMatch(detail -> detail != null && detail.value() != null && compact(detail.value()).contains(wanted));
+        return told || run.getParameters() != null && run.getParameters().values().stream()
+                .anyMatch(typed -> typed instanceof String text && compact(text).contains(wanted));
+    }
+
+    private static String compact(String value) { return value.replaceAll("\\s+", "").toUpperCase(java.util.Locale.ROOT); }
+
+    /** Whether it says that there was a value and not which one. */
+    public static boolean isHidden(String value) { return HIDDEN_VALUE.matcher(value.strip()).matches(); }
+
+    private static boolean wasTyped(String value, HistoryCommand run) {
+        return value.length() >= 8 && run.getParameters() != null && run.getParameters().entrySet().stream().anyMatch(field ->
+                field.getValue() instanceof String typed && typed.strip().equalsIgnoreCase(value) && !field.getKey().matches("(?i).*(?:result|output).*|.*(?:Combo|Spinner)"));
+    }
+
+    private static Format encodingOf(OperationDetail detail) {
+        return "Hex".equalsIgnoreCase(detail.format()) && !isHidden(detail.value()) ? Format.HEX : null;
     }
 
     /** What the result of an operation is called when nothing else says it. */

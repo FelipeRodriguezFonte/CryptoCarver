@@ -376,12 +376,15 @@
                     <Button styleClass="secondary-button,compact-button" fx:id="inspectorClearSessionTrailButton" text="Clear" onAction="#handleClearSessionTrail" disable="true" accessibleText="Clear the session log"/>
                 </HBox>
 
-                <HBox fx:id="sessionTrailNavigation" spacing="6" alignment="CENTER_LEFT" styleClass="inspector-section-header" managed="false" visible="false">
+                <VBox fx:id="sessionTrailNavigation" spacing="4" styleClass="inspector-section-header" managed="false" visible="false">
+                    <Label fx:id="sessionTrailPositionLabel" text="" minWidth="0" maxWidth="Infinity" styleClass="inspector-section-title"/>
+                    <HBox spacing="6" alignment="CENTER_LEFT">
                     <Button fx:id="inspectorPreviousSessionStepButton" styleClass="secondary-button,compact-button" text="‹" onAction="#handlePreviousSessionStep" accessibleText="Previous session step"/>
-                    <Label fx:id="sessionTrailPositionLabel" text="" minWidth="0" prefWidth="0" maxWidth="Infinity" HBox.hgrow="ALWAYS" styleClass="inspector-section-title"/>
                     <Button fx:id="inspectorNextSessionStepButton" styleClass="secondary-button,compact-button" text="›" onAction="#handleNextSessionStep" accessibleText="Next session step"/>
                     <Button fx:id="inspectorOpenSessionStepButton" styleClass="secondary-button,compact-button" text="View data" onAction="#handleOpenSelectedSessionStep" accessibleText="View saved operation data"/>
-                </HBox>
+                    <MenuButton fx:id="sessionStepOptions" styleClass="quiet-button,compact-button,more-button" accessibleText="Options of the saved operation"/>
+                    </HBox>
+                </VBox>
 
                 <TabPane fx:id="inspectorTabs" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
                 <tabs>

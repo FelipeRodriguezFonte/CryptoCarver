@@ -8,6 +8,7 @@ import javafx.scene.Node;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
@@ -21,6 +22,7 @@ final class PublishedFacts {
     private List<OperationFact> settled;
     private Node pressed;
     private List<OperationFact> before;
+    private Consumer<List<OperationFact>> told;
 
     PublishedFacts(Supplier<ResultCard> card) { this.card = card; }
 
@@ -33,13 +35,21 @@ final class PublishedFacts {
         before = ScreenFacts.typed(page, by);
     }
 
+    /** What to do with the data of the result that has just been published, once they are known. */
+    void whenSettled(Consumer<List<OperationFact>> then) { told = then; }
+
     void published(OperationResult now, Node page) {
+        told = null;
         result = now;
         settled = null;
         typed = page == null ? List.of() : pressed == null ? ScreenFacts.typed(page) : sinceStarted(ScreenFacts.typed(page, pressed));
         pressed = null;
         javafx.application.Platform.runLater(() -> {
-            if (result == now && now != null) settled = read();
+            // Another one can have come right behind, and then the page is already its own.
+            if (now == null || result != now) return;
+            settled = read();
+            if (told != null) told.accept(settled);
+            told = null;
         });
     }
 

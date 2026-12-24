@@ -3,7 +3,6 @@ package com.cryptocarver.service;
 import com.cryptocarver.model.BuildInfo;
 import com.cryptocarver.model.OperationDetail.Classification;
 import com.cryptocarver.model.OperationFact.Kind;
-import com.cryptocarver.model.SessionOperationStep;
 import com.cryptocarver.service.SessionExport.Datum;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
@@ -21,8 +20,11 @@ final class SessionJson {
         root.addProperty("format", "cryptocarver-session");
         root.addProperty("version", 1);
         JsonObject about = new JsonObject();
-        about.addProperty("id", session.id());
-        about.addProperty("created", session.created());
+        about.addProperty("source", session.chain() == null ? "history" : "session");
+        if (session.chain() != null) {
+            about.addProperty("id", session.chain().id());
+            about.addProperty("created", session.chain().created());
+        }
         about.addProperty("exported", session.exported());
         about.addProperty("application", BuildInfo.version());
         about.addProperty("containsKeys", session.hasKeys());
@@ -30,22 +32,22 @@ final class SessionJson {
         JsonArray steps = new JsonArray();
         session.steps().forEach(step -> steps.add(step(step)));
         root.add("steps", steps);
-        root.add("integrity", integrity(session));
+        if (session.chain() != null) root.add("integrity", integrity(session));
         return new GsonBuilder().serializeNulls().setPrettyPrinting().disableHtmlEscaping().create().toJson(root) + "\n";
     }
 
     private static JsonObject step(SessionExport.Step step) {
-        SessionOperationStep saved = step.saved();
+        SessionExport.Run run = step.run();
         JsonObject json = new JsonObject();
         json.addProperty("step", step.number());
-        json.addProperty("title", saved.getTitle());
-        json.addProperty("operation", saved.getOperation());
-        json.addProperty("time", saved.getTimestamp());
+        json.addProperty("title", run.title());
+        json.addProperty("operation", run.operation());
+        json.addProperty("time", run.time());
         // The message of an operation can quote a value, so it is only told beside all of them.
-        if (saved.getStatus() != null && !saved.getStatus().isBlank() && step.data().stream().noneMatch(Datum::isHidden)) json.addProperty("status", saved.getStatus());
-        if (!saved.getTags().isEmpty()) {
+        if (run.status() != null && !run.status().isBlank() && step.data().stream().noneMatch(Datum::isHidden)) json.addProperty("status", run.status());
+        if (!run.tags().isEmpty()) {
             JsonArray tags = new JsonArray();
-            saved.getTags().forEach(tags::add);
+            run.tags().forEach(tags::add);
             json.add("tags", tags);
         }
         json.add("inputs", data(step, Kind.INPUT));
@@ -71,7 +73,7 @@ final class SessionJson {
             json.addProperty("value", datum.value());
             if (datum.isHidden()) json.addProperty("hidden", true);
             json.addProperty("encoding", SessionExport.encoding(datum.fact()));
-            if (datum.fact().byteCount() != null) json.addProperty("bytes", datum.fact().byteCount());
+            if (datum.bytes() != null) json.addProperty("bytes", datum.bytes());
             if (datum.fact().classification() == Classification.SECRET) json.addProperty("secret", true);
             if (datum.from() != null) {
                 JsonObject from = new JsonObject();
@@ -87,14 +89,14 @@ final class SessionJson {
     private static JsonObject integrity(SessionExport session) {
         JsonObject integrity = new JsonObject();
         integrity.addProperty("algorithm", "SHA-256");
-        integrity.addProperty("intact", session.intact());
+        integrity.addProperty("intact", session.chain().intact());
         JsonArray chain = new JsonArray();
         for (SessionExport.Step step : session.steps()) {
             JsonObject link = new JsonObject();
             link.addProperty("step", step.number());
-            link.addProperty("id", step.saved().getId());
-            link.addProperty("previousHash", step.saved().getPreviousHash());
-            link.addProperty("hash", step.saved().getEntryHash());
+            link.addProperty("id", step.run().id());
+            link.addProperty("previousHash", step.run().previousHash());
+            link.addProperty("hash", step.run().hash());
             chain.add(link);
         }
         integrity.add("steps", chain);

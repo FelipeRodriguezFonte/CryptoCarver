@@ -26,6 +26,8 @@ public class HistoryCommand implements Serializable {
     private String label;
     private String details;
     private List<OperationDetail> structuredDetails;
+    /** What went in, what was chosen and what came out, with names; absent in records of earlier versions. */
+    private List<OperationFact> facts;
 
     // Use parameters as the clean recipe. Alternate allows loading legacy uiState.
     @SerializedName(value = "parameters", alternate = {"uiState"})
@@ -72,6 +74,9 @@ public class HistoryCommand implements Serializable {
     public List<OperationDetail> getStructuredDetails() {
         return structuredDetails;
     }
+
+    public List<OperationFact> getFacts() { return facts == null ? List.of() : List.copyOf(facts); }
+    void setFacts(List<OperationFact> facts) { this.facts = facts == null || facts.isEmpty() ? null : new java.util.ArrayList<>(facts); }
 
     public String getLabel() { return label; }
     public void setLabel(String label) {

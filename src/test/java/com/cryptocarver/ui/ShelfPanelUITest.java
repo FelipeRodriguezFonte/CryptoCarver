@@ -84,6 +84,36 @@ class ShelfPanelUITest {
         assertEquals(NONCE, fx(() -> field("ivField").getText()));
     }
 
+    /** Stretched over the window, a notice nobody sees the size of would take every click for eight seconds. */
+    @Test
+    void theNoticeWithTheUndoLeavesTheRestOfTheWindowFree() throws Exception {
+        fx(() -> { save("Session Key", KEY); ToastService.show(root, "Saved", () -> { }); return null; });
+        fx(() -> {
+            stage.getScene().getStylesheets().add(ToastService.class.getResource("/css/styles.css").toExternalForm());
+            root.applyCss();
+            root.layout();
+            javafx.scene.layout.Region notice = (javafx.scene.layout.Region) root.lookup(".cc-toast");
+            assertTrue(notice.getHeight() < 60 && notice.getWidth() < 300, notice.getWidth() + " x " + notice.getHeight());
+            assertTrue(notice.getBoundsInParent().getMinY() > 780, "It goes at the foot of the window");
+            assertNotNull(notice.getBackground(), "Without a background it cannot be read over the page");
+            return null;
+        });
+    }
+
+    @Test
+    void theChosenFieldIsForgottenWithItsPage() throws Exception {
+        fx(() -> {
+            if (root.lookup("#shelfPanelRows") == null || !root.lookup("#inspectorPanel").isVisible()) controller.handleToggleShelfPanel();
+            field("ivField").requestFocus();
+            return null;
+        });
+        until(() -> target().contains("IV"));
+        fx(() -> { controller.navigateTo("Recent Operations"); return null; });
+        until(() -> !target().contains("IV"));
+    }
+
+    private String target() { return ((javafx.scene.control.Label) root.lookup("#shelfPanelTarget")).getText(); }
+
     @Test
     void onlyKeysOfTheSizeThatTheAlgorithmAsksForSuitItsField() throws Exception {
         fx(() -> {
@@ -118,7 +148,7 @@ class ShelfPanelUITest {
                 boolean everything = profile == SecretVisibilityProfile.FULL_LAB;
                 fx(() -> {
                     settings.setSecretVisibilityProfile(profile);
-                    SessionExportForm form = new SessionExportForm(SessionExport.Format.JSON);
+                    SessionExportForm form = new SessionExportForm(SessionExport.Format.JSON, AppSettings.getInstance().getSecretVisibilityProfile());
                     CheckBox keys = (CheckBox) form.lookup("#sessionExportKeys");
                     assertEquals(everything, keys.isSelected());
                     assertEquals(!everything, keys.isDisabled());

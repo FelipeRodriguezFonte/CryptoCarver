@@ -24,8 +24,8 @@ final class SessionCsv {
                 // A report is many lines that repeat these same rows.
                 if (datum.isReport()) continue;
                 OperationFact fact = datum.fact();
-                Integer bytes = fact.byteCount();
-                csv.append(row(List.of(String.valueOf(step.number()), step.saved().getTimestamp(), OperationTexts.record(step.saved().getOperation()),
+                Integer bytes = datum.bytes();
+                csv.append(row(List.of(String.valueOf(step.number()), step.run().time(), OperationTexts.record(step.run().operation()),
                         fact.kind().name().toLowerCase(java.util.Locale.ROOT), fact.id(), FactNames.shown(fact.name()),
                         datum.isHidden() ? I18nService.getInstance().text("sessionExport.hidden") : value(fact),
                         SessionExport.encoding(fact), bytes == null ? "" : bytes.toString(),

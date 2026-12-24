@@ -108,14 +108,14 @@ public class CompareResultsController {
         item1Algorithm.setText(entry1.getAlgorithm() != null ? entry1.getAlgorithm() : "—");
         item2Algorithm.setText(entry2.getAlgorithm() != null ? entry2.getAlgorithm() : "—");
 
-        item1Time.setText(entry1.getCreatedAt().toString());
-        item2Time.setText(entry2.getCreatedAt().toString());
+        item1Time.setText(ResultComparisonReportExporter.time(entry1));
+        item2Time.setText(ResultComparisonReportExporter.time(entry2));
 
         item1FormatSize.setText(entry1.getFormat() + " · " + (entry1.getByteLength() != null ? entry1.getByteLength() + " bytes" : "—"));
         item2FormatSize.setText(entry2.getFormat() + " · " + (entry2.getByteLength() != null ? entry2.getByteLength() + " bytes" : "—"));
 
-        item1Class.setText(entry1.getClassification().name());
-        item2Class.setText(entry2.getClassification().name());
+        item1Class.setText(t("module.history.class." + entry1.getClassification().name()));
+        item2Class.setText(t("module.history.class." + entry2.getClassification().name()));
 
         item1Hash.setText(details.fingerprint1() != null ? details.fingerprint1() : "—");
         item2Hash.setText(details.fingerprint2() != null ? details.fingerprint2() : "—");

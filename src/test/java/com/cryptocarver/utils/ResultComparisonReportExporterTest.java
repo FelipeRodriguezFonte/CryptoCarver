@@ -24,7 +24,7 @@ class ResultComparisonReportExporterTest {
 
         String reportMarkdown = ResultComparisonReportExporter.toMarkdown(e1, e2, SecretVisibilityProfile.REDACTED);
         assertNotNull(reportMarkdown);
-        assertTrue(reportMarkdown.contains("Laboratory Result Comparison Report"));
+        assertTrue(reportMarkdown.contains(com.cryptocarver.service.I18nService.getInstance().text("module.compare.title")));
         assertTrue(reportMarkdown.contains("AES-256-GCM"));
         assertFalse(reportMarkdown.contains("SECRET_PAYLOAD_111"), "Report must NOT leak secret payload under REDACTED profile");
         assertFalse(reportMarkdown.contains("SECRET_PAYLOAD_222"), "Report must NOT leak secret payload under REDACTED profile");

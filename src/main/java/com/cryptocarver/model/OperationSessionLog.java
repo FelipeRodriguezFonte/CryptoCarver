@@ -82,6 +82,18 @@ public final class OperationSessionLog implements Serializable {
         steps.add(captured.relink(previous));
     }
 
+    /** Gives a step another name. The name is part of what the hashes prove, so the ones after it are made again. */
+    public synchronized boolean rename(String stepId, String title, List<String> tags) {
+        ensureSteps();
+        for (int index = 0; index < steps.size(); index++) {
+            if (steps.get(index) == null || !steps.get(index).getId().equals(stepId)) continue;
+            steps.set(index, steps.get(index).renamed(title, tags));
+            relink();
+            return true;
+        }
+        return false;
+    }
+
     public synchronized boolean remove(String stepId) {
         ensureSteps();
         if (stepId == null) return false;

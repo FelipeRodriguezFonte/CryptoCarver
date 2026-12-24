@@ -179,7 +179,8 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML private Button inspectorAddSessionStepButton;
     @FXML private Button inspectorExportSessionTrailButton;
     @FXML private Button inspectorClearSessionTrailButton;
-    @FXML private HBox sessionTrailNavigation;
+    @FXML private VBox sessionTrailNavigation;
+    @FXML private MenuButton sessionStepOptions;
     @FXML private Button inspectorPreviousSessionStepButton;
     @FXML private Button inspectorNextSessionStepButton;
     @FXML private Button inspectorOpenSessionStepButton;
@@ -1416,6 +1417,8 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         installModuleHelp(itemName);
 
         updateStatus("Loaded: " + com.cryptocarver.model.OperationTexts.name(itemName));
+        // The field that was chosen can have gone with its page.
+        if (shelfPanel != null) shelfPanel.refresh();
         // An untouched form is naturally incomplete. Do not make that the
         // first thing users see; reveal the checklist after an edit, a real
         // warning, or an attempted execution.
@@ -2153,9 +2156,16 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         shellHistoryCoordinator().addToHistory(operation, details, currentActiveOperation);
     }
 
-    private void addToHistory(String operation, java.util.List<com.cryptocarver.model.OperationDetail> details,
-                              String navigationOperation) {
-        shellHistoryCoordinator().addToHistory(operation, details, navigationOperation);
+    /** The history has the details of the operation at once, and its data with names when the page has written them. */
+    private void recordInHistory(com.cryptocarver.model.OperationResult result, java.util.List<com.cryptocarver.model.OperationDetail> details) {
+        HistoryCoordinator history = shellHistoryCoordinator().historyCoordinator();
+        com.cryptocarver.model.HistoryCommand run = history.addToHistory(result.getOperation(), details, currentActiveOperation);
+        publishedFacts.whenSettled(facts -> history.describe(run, facts));
+    }
+
+    @Override
+    public void exportHistory(java.util.List<com.cryptocarver.model.HistoryCommand> runs, com.cryptocarver.model.SecretVisibilityProfile visibility) {
+        shellHistoryCoordinator().historyCoordinator().export(runs, "module.history.exportTitle", visibility);
     }
 
     /** Exposes the shared history store to the FXML history module. */
@@ -2465,7 +2475,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                         if (resultFollowUp != null) resultFollowUp.published(result); },
                 result -> updateInspector(result.getOperation(), result.getInput(), result.getOutput(), result.getDetails()),
                 () -> { evidenceSessionCoordinator().recordPublishedResult(); refreshSessionTrailNavigation(); },
-                (result, details) -> addToHistory(result.getOperation(), details, currentActiveOperation),
+                this::recordInHistory,
                 this::updateStatus, inspectorAddSessionStepButton, resultSummaryBar, resultOpLabel, resultAlgoLabel,
                 resultSizeLabel, resultFormatLabel, resultStatusBadge, this::resultTitle, this::resultFormat, i18n, sessionTrailState, this::resultCard);
         return resultPublicationCoordinator;
@@ -3182,7 +3192,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     private SessionTrailCoordinator sessionTrailCoordinator() {
         if (sessionTrailCoordinator == null) sessionTrailCoordinator = new SessionTrailCoordinator(
                 sessionTrailState, sessionTrailCountLabel, sessionTrailPositionLabel, inspectorExportSessionTrailButton, inspectorClearSessionTrailButton,
-                inspectorPreviousSessionStepButton, inspectorNextSessionStepButton, inspectorOpenSessionStepButton,
+                inspectorPreviousSessionStepButton, inspectorNextSessionStepButton, inspectorOpenSessionStepButton, sessionStepOptions,
                 sessionTrailNavigation, dialogService, sessionStepViewer, () -> mainPane,
                 () -> lastPublishedResultSnapshot, publishedFacts::of, this::captureActiveScreenConfiguration, this::captureUIState,
                 step -> inspectorPresenter().presentSavedStep(step, visibleOperationDetails(step.getDetails())),

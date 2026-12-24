@@ -145,4 +145,18 @@ class OperationSessionLogTest {
                 .status("Completed")
                 .build();
     }
+
+    @Test
+    void aStepCanBeRenamedAndTheChainStillProvesTheRest() {
+        OperationSessionLog log = new OperationSessionLog();
+        OperationResult result = OperationResult.forOperation("Hashing").output(new byte[] {1}).build();
+        SessionOperationStep first = log.add(result, "Hashing", List.of());
+        log.add(result, "Second", List.of());
+        assertTrue(log.rename(first.getId(), "  With a name ", List.of("lab")));
+        assertEquals("With a name", log.getSteps().get(0).getTitle());
+        assertEquals(List.of("lab"), log.getSteps().get(0).getTags());
+        assertEquals("Second", log.getSteps().get(1).getTitle());
+        assertTrue(log.verifyChain());
+        assertFalse(log.rename("nobody", "Name", List.of()));
+    }
 }

@@ -197,7 +197,7 @@ final class ShellStartupCoordinator {
         callbacks.put(UiNavigationRegistry.Module.HISTORY, (r,c) -> {
             if(r.variant()==UiNavigationRegistry.Variant.HISTORY_EXPORT) {
                 if(c instanceof HistoryController x) x.focusExportActions();
-                view.status().accept("Choose Export Visible JSON or Export JSON Record in Recent Operations.");
+                view.status().accept("Choose the operations and press Export….");
             }
         });
         callbacks.put(UiNavigationRegistry.Module.CIPHER, (r,c) -> { view.loadCipher().run(); view.cipher().accept(r.section()); });
