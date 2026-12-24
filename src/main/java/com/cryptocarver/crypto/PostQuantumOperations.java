@@ -173,6 +173,12 @@ public class PostQuantumOperations {
         };
     }
 
+    /** The name in the standard of what the provider calls, for example, DILITHIUM2. */
+    public static String standardName(String algorithm) {
+        String canonical = canonicalParameterSet(algorithm);
+        return canonical.matches("ML(?:KEM|DSA)\\d+") ? "ML-" + canonical.substring(2, 5) + "-" + canonical.substring(5) : algorithm;
+    }
+
     private static boolean isGenericFamilyName(String value) { return "KYBER".equals(value) || "DILITHIUM".equals(value) || "SPHINCSPLUS".equals(value) || "SLHDSA".equals(value) || "MLKEM".equals(value) || "MLDSA".equals(value); }
     private static String family(String canonical) {
         if (canonical.startsWith("MLKEM")) return "KYBER";

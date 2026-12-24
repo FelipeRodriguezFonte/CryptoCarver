@@ -92,13 +92,19 @@
 
                     <Tab fx:id="icsfBatchInventoryTab" text="Inventory">
                         <VBox styleClass="module-pane-content" spacing="6">
-                            <HBox spacing="8">
+                            <HBox spacing="8" alignment="CENTER_LEFT">
                                 <Label text="Filter:"/>
                                 <TextField fx:id="icsfBatchFilterField" promptText="label, key type, finding…"
                                            HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="form-field"/>
                                 <Button id="help_handleClearFilter" text="Clear filter" onAction="#handleClearFilter" styleClass="secondary-button"/>
                                 <Button fx:id="icsfBatchOpenDetailButton" id="help_handleOpenDetail" text="Open detail" onAction="#handleOpenDetail" disable="true" styleClass="secondary-button"/>
                             </HBox>
+                            <HBox spacing="8" alignment="CENTER_LEFT">
+                                <Label text="Export in TR-31 as:" minWidth="-Infinity"/>
+                                <ComboBox fx:id="icsfBatchTr31Combo" prefWidth="320" styleClass="form-field"/>
+                                <CheckBox fx:id="icsfBatchTr31HideCheck" text="Hide the ones that cannot"/>
+                            </HBox>
+                            <Label fx:id="icsfBatchTr31CountLabel" wrapText="true" minHeight="-Infinity"/>
                             <Label text="Double-click a row, or select one and press Open detail, to read that token's full card."
                                    wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
                             <TableView fx:id="icsfBatchInventoryTable" prefWidth="400" VBox.vgrow="ALWAYS"/>
@@ -125,6 +131,7 @@
                                         <TableColumn fx:id="icsfBatchDetailDetailColumn" text="Explanation" prefWidth="400"/>
                                     </columns>
                                 </TableView>
+                                <Label fx:id="icsfBatchDetailTr31Label" wrapText="true" minHeight="-Infinity"/>
                                 <Label fx:id="icsfBatchDetailFindingsLabel" wrapText="true" minHeight="-Infinity"/>
                                 <TextArea fx:id="icsfBatchDetailArea" editable="false" VBox.vgrow="ALWAYS"
                                           styleClass="result-area,monospace-field"/>

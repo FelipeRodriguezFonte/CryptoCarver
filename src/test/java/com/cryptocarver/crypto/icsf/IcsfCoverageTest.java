@@ -217,6 +217,7 @@ class IcsfCoverageTest {
                 nocvToken(),                                                          // NOCV
                 brokenControlVector(),                                                // CV-INVALIDO
                 wrongTvv(),                                                           // TVV-INVALIDO
+                notTr31Exportable(),                                                  // EXPORTABLE-SIN-TR31
                 byte59VersionMismatch());                                             // BYTE59-INCOHERENTE
 
         StringBuilder input = new StringBuilder();
@@ -239,11 +240,11 @@ class IcsfCoverageTest {
     }
 
     @Test
-    void theCatalogueHasTheTwentyThreeCodesInTheirThreeSeverities() {
-        assertEquals(23, FindingCode.values().length);
+    void theCatalogueHasTheTwentyFourCodesInTheirThreeSeverities() {
+        assertEquals(24, FindingCode.values().length);
         assertEquals(6, count(FindingCode.Severity.HIGH));
         assertEquals(11, count(FindingCode.Severity.MEDIUM));
-        assertEquals(6, count(FindingCode.Severity.INFO));
+        assertEquals(7, count(FindingCode.Severity.INFO));
     }
 
     private static long count(FindingCode.Severity severity) {
@@ -270,6 +271,12 @@ class IcsfCoverageTest {
         return IcsfTestTokens.externalDes(new byte[16],
                 IcsfTestTokens.hex("00427D0003410000"), IcsfTestTokens.hex("00427D0003210000"),
                 false, 2, false);
+    }
+
+    private static byte[] notTr31Exportable() {
+        return IcsfTestTokens.externalDes(new byte[16],
+                IcsfTestTokens.hex("00054D0003410041"), IcsfTestTokens.hex("00054D0003210041"),
+                false, 0, false);
     }
 
     private static byte[] nocvToken() {

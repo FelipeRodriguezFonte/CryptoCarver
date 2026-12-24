@@ -16,19 +16,19 @@ debería manejar secretos. El estado debe coincidir con `OperationRegistry`.
 | Cifrado | Simétrico | File Cipher (Streaming) | `op_sym_file` | EXPERIMENTAL | HIGH | — |
 | Cifrado | Asimétrico | Asymmetric Ciphers | `op_asym_ciphers` | STABLE | HIGH | RSA |
 | Cifrado | OpenPGP | OpenPGP (GPG Compatible) | `op_openpgp` | EXPERIMENTAL | HIGH | GPG, PGP |
-| Genérico | Conversión y archivos | Manual Conversion | `op_gen_manual` | STABLE | NONE | Hex, Base64, EBCDIC |
-| Genérico | Conversión y archivos | File Conversion | `op_gen_file` | STABLE | NONE | — |
-| Genérico | Conversión y archivos | Compressed Hex (2-row) | `op_gen_compressed_hex` | STABLE | NONE | Host hex, Interleaved hex, Two-row hex |
-| Genérico | Inspección | Crypto Envelope Inspector | `op_gen_envelope_inspector` | STABLE | LOW | Envelope, CMS, JWE, crypto-agility |
-| Genérico | Automatización | Batch Runner | `op_gen_batch` | STABLE | LOW | — |
-| Genérico | Automatización | Process Designer | `op_gen_process_designer` | EXPERIMENTAL | LOW | workflow, canvas, pipeline |
-| Genérico | Cálculo | Hashing | `op_gen_hash` | STABLE | NONE | SHA, MD5 |
-| Genérico | Cálculo | Check Digits | `op_gen_check_digits` | STABLE | NONE | Luhn |
-| Genérico | Cálculo | Modular Arithmetic | `op_gen_mod` | STABLE | NONE | — |
-| Genérico | Utilidades | Random Number Generator | `op_gen_random` | STABLE | NONE | — |
-| Genérico | Utilidades | Clipboard Shelf | `op_gen_clipboard` | STABLE | LOW | Clipboard, Copy history, Shelf |
-| Autenticación | Firmas y MAC | Digital Signatures | `op_auth_sig` | STABLE | HIGH | RSA, ECDSA |
-| Autenticación | Firmas y MAC | Message Authentication Codes | `op_auth_mac` | STABLE | HIGH | HMAC, CMAC |
+| Utilidades | Conversión y archivos | Manual Conversion | `op_gen_manual` | STABLE | NONE | Hex, Base64, EBCDIC |
+| Utilidades | Conversión y archivos | File Conversion | `op_gen_file` | STABLE | NONE | — |
+| Utilidades | Conversión y archivos | Compressed Hex (2-row) | `op_gen_compressed_hex` | STABLE | NONE | Host hex, Interleaved hex, Two-row hex |
+| Utilidades | Inspección | Crypto Envelope Inspector | `op_gen_envelope_inspector` | STABLE | LOW | Envelope, CMS, JWE, crypto-agility |
+| Utilidades | Automatización | Batch Runner | `op_gen_batch` | STABLE | LOW | — |
+| Utilidades | Automatización | Process Designer | `op_gen_process_designer` | EXPERIMENTAL | LOW | workflow, canvas, pipeline |
+| Utilidades | Cálculo | Hashing | `op_gen_hash` | STABLE | NONE | SHA, MD5 |
+| Utilidades | Cálculo | Check Digits | `op_gen_check_digits` | STABLE | NONE | Luhn |
+| Utilidades | Cálculo | Modular Arithmetic | `op_gen_mod` | STABLE | NONE | — |
+| Utilidades | Utilidades | Random Number Generator | `op_gen_random` | STABLE | NONE | — |
+| Utilidades | Utilidades | Clipboard Shelf | `op_gen_clipboard` | STABLE | LOW | Clipboard, Copy history, Shelf |
+| Firmas y MAC | Firmas y MAC | Digital Signatures | `op_auth_sig` | STABLE | HIGH | RSA, ECDSA |
+| Firmas y MAC | Firmas y MAC | Message Authentication Codes | `op_auth_mac` | STABLE | HIGH | HMAC, CMAC |
 | Claves | Laboratorio | Key Lab | `op_keys_lab` | STABLE | HIGH | — |
 | Claves | Generación | Key Generation | `op_keys_gen` | STABLE | HIGH | — |
 | Claves | Generación | RSA Key Generation | `op_keys_rsa` | STABLE | HIGH | — |

@@ -157,8 +157,7 @@ class JoseJweCharacterizationUITest {
                     assertNotNull(p.reporter.error);
                     assertFalse(p.reporter.error.isBlank());
                     String inputMessage = I18nService.getInstance().text("module.jose.feedback.inputRequired");
-                    String inputRemedy = I18nService.getInstance().text("preflight.remedy.input");
-                    assertTrue(p.reporter.error.contains(inputMessage) || p.reporter.error.contains(inputRemedy));
+                    assertEquals(inputMessage, p.reporter.error);
                     p.line(language+"_empty_payload", p.reporter.error);
                     p.area("jwePayloadArea").setText(PAYLOAD);
                     ((TextField)p.control("jwePbes2IterField")).setText("999");
@@ -168,11 +167,11 @@ class JoseJweCharacterizationUITest {
                     p.invoke("handleGenerateJWE");
                     assertNotNull(p.reporter.error);
                     assertFalse(p.reporter.error.isBlank());
-                    assertTrue(p.reporter.error.contains(inputRemedy));
+                    assertEquals(I18nService.getInstance().text("module.jose.feedback.pbes2Iterations"), p.reporter.error);
                     p.line(language+"_invalid_iterations", p.reporter.error);
                 }
 
-                p.digest("a252a956316172e47d6345c70adc23a0bcb23dc2e08e4e59d6ccebd8f893af22");
+                p.digest("15a658e459a227cf0b3ad6a6c41da8fbc51f67c7ea4c46fc142e67b1c0553f69");
             } catch (Exception e) { throw new RuntimeException(e); }
         });
     }

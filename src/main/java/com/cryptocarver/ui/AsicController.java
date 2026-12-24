@@ -332,20 +332,20 @@ public final class AsicController {
     private static File requireFile(TextField field, String label) {
         String fieldKey = fieldKeyForLabel(label);
         if (field == null || field.getText().isBlank()) throw new FieldValidationException(
-                com.cryptocarver.service.I18nService.getInstance().text("module.asic.feedback.required", label), fieldKey);
+                com.cryptocarver.service.I18nService.getInstance().text("module.asic.feedback.required", com.cryptocarver.service.ErrorWords.fieldName(label)), fieldKey);
         File file = new File(field.getText().trim());
         if (!file.isFile()) throw new FieldValidationException(
-                com.cryptocarver.service.I18nService.getInstance().text("module.asic.feedback.fileMissing", label), fieldKey);
+                com.cryptocarver.service.I18nService.getInstance().text("module.asic.feedback.fileMissing", com.cryptocarver.service.ErrorWords.fieldName(label)), fieldKey);
         return file;
     }
 
     private static File requireNewFile(TextField field, String label) {
         String fieldKey = fieldKeyForLabel(label);
         if (field == null || field.getText().isBlank()) throw new FieldValidationException(
-                com.cryptocarver.service.I18nService.getInstance().text("module.asic.feedback.required", label), fieldKey);
+                com.cryptocarver.service.I18nService.getInstance().text("module.asic.feedback.required", com.cryptocarver.service.ErrorWords.fieldName(label)), fieldKey);
         File file = new File(field.getText().trim());
         if (Files.exists(file.toPath())) throw new FieldValidationException(
-                com.cryptocarver.service.I18nService.getInstance().text("module.asic.feedback.outputExists", label), fieldKey);
+                com.cryptocarver.service.I18nService.getInstance().text("module.asic.feedback.outputExists", com.cryptocarver.service.ErrorWords.fieldName(label)), fieldKey);
         return file;
     }
 

@@ -107,6 +107,7 @@ public final class ResultCard extends VBox {
         title.setMinHeight(Region.USE_PREF_SIZE);
         Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
+        title.textProperty().addListener((observable, before, after) -> nameAreas());
         group.setMinWidth(Region.USE_PREF_SIZE);
         followGrouping(() -> { });
         group.setOnAction(event -> {
@@ -191,6 +192,7 @@ public final class ResultCard extends VBox {
         areas.put(area, grouped);
         value.getChildren().addAll(area, grouped);
         if (area.getAccessibleText() != null) addTab(area);
+        nameAreas();
         area.textProperty().addListener((observable, before, after) -> {
             // What was said of the previous value is not true of this one.
             cleared();
@@ -201,6 +203,14 @@ public final class ResultCard extends VBox {
         });
         localize();
         drawValue();
+    }
+
+    /** What a screen reader says of each: its own name, or that of the card. */
+    private void nameAreas() {
+        areas.forEach((area, grouped) -> {
+            if (!tabs.containsKey(area)) area.setAccessibleText(title.getText());
+            grouped.setAccessibleText(area.getAccessibleText());
+        });
     }
 
     private void addTab(TextArea area) {

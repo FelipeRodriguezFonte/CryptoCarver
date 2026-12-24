@@ -17,6 +17,8 @@ public final class ResponsiveWorkspaceSplitPane extends SplitPane {
     private static final double SIDEBAR_COLLAPSE_WIDTH = 1000.0;
     private static final double SIDEBAR_MIN_WIDTH = 200.0;
     private static final double SIDEBAR_MAX_WIDTH = 300.0;
+    /** Enough for the names of the operations. */
+    private static final double SIDEBAR_USUAL_WIDTH = 256.0;
     private static final double CONTENT_MIN_WIDTH = 560.0;
     private static final double INSPECTOR_MIN_WIDTH = 260.0;
 
@@ -27,7 +29,10 @@ public final class ResponsiveWorkspaceSplitPane extends SplitPane {
 
     public ResponsiveWorkspaceSplitPane() {
         getStyleClass().add("workspace-split-pane");
-        widthProperty().addListener((observable, oldWidth, newWidth) -> foldSidebarWhenNarrow(newWidth.doubleValue()));
+        widthProperty().addListener((observable, oldWidth, newWidth) -> {
+            foldSidebarWhenNarrow(newWidth.doubleValue());
+            if (oldWidth.doubleValue() <= 0) Platform.runLater(this::restoreDividerPositions);
+        });
         Platform.runLater(this::installWhenReady);
     }
 
@@ -86,13 +91,19 @@ public final class ResponsiveWorkspaceSplitPane extends SplitPane {
         Platform.runLater(this::restoreDividerPositions);
     }
 
+    private double sidebarPosition() {
+        double chosen = AppSettings.getInstance().getWorkspaceTreeDividerPosition();
+        boolean untouched = chosen == AppSettings.USUAL_TREE_DIVIDER_POSITION;
+        return untouched && getWidth() > 0 ? Math.max(chosen, SIDEBAR_USUAL_WIDTH / getWidth()) : chosen;
+    }
+
     private void restoreDividerPositions() {
         if (getDividers().size() < 2) return;
         restoring = true;
         try {
             setDividerPositions(
                     getItems().get(0).isVisible() && !folded()
-                            ? AppSettings.getInstance().getWorkspaceTreeDividerPosition() : 0.0,
+                            ? sidebarPosition() : 0.0,
                     getItems().get(2).isVisible() ? AppSettings.getInstance().getWorkspaceInspectorDividerPosition() : 1.0);
         } finally {
             restoring = false;

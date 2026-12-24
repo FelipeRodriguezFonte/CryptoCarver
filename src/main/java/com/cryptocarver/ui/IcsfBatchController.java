@@ -15,6 +15,7 @@ import com.cryptocarver.crypto.icsf.IcsfTokenReport;
 import com.cryptocarver.crypto.icsf.InventoryColumn;
 import com.cryptocarver.crypto.icsf.InventoryRow;
 import com.cryptocarver.crypto.icsf.Origin;
+import com.cryptocarver.crypto.icsf.Tr31Usage;
 import com.cryptocarver.crypto.icsf.diff.IcsfInventorySnapshots;
 import com.cryptocarver.service.I18nService;
 import javafx.beans.binding.Bindings;
@@ -129,6 +130,13 @@ public final class IcsfBatchController {
 
     @FXML private TextField icsfBatchFilterField;
     @FXML private TableView<InventoryRow> icsfBatchInventoryTable;
+    /** The usage somebody needs the keys to leave as, and what each token says to that. */
+    @FXML private ComboBox<IcsfTr31Choice> icsfBatchTr31Combo;
+    @FXML private CheckBox icsfBatchTr31HideCheck;
+    @FXML private Label icsfBatchTr31CountLabel;
+    @FXML private Label icsfBatchDetailTr31Label;
+    private final TableColumn<InventoryRow, String> tr31AnswerColumn = new TableColumn<>();
+    private final java.util.Map<InventoryRow, BatchItem> itemsByRow = new java.util.IdentityHashMap<>();
     @FXML private TextArea icsfBatchReportArea;
 
     private final ObservableList<StatisticRow> statisticRows = FXCollections.observableArrayList();
@@ -289,8 +297,78 @@ public final class IcsfBatchController {
         icsfBatchInventoryTable.setPlaceholder(new Label(
                 t("icsf.batch.noRows", "Analyze a batch to see its inventory.")));
 
-        icsfBatchFilterField.textProperty().addListener((observable, previous, filter) ->
-                filteredInventory.setPredicate(row -> row.matches(filter)));
+        icsfBatchFilterField.textProperty().addListener(observable -> applyFilter());
+        setUpTr31Choice();
+    }
+
+    private void setUpTr31Choice() {
+        IcsfTr31Choice.setUp(icsfBatchTr31Combo, true);
+        tr31AnswerColumn.setPrefWidth(360);
+        tr31AnswerColumn.setCellValueFactory(data -> new ReadOnlyStringWrapper(tr31Answer(data.getValue())));
+        tr31AnswerColumn.setCellFactory(WrappedTextCell::new);
+        icsfBatchTr31HideCheck.disableProperty().bind(Bindings.createBooleanBinding(
+                () -> chosenUsage() == null, icsfBatchTr31Combo.valueProperty()));
+        icsfBatchTr31HideCheck.selectedProperty().addListener(observable -> applyFilter());
+        icsfBatchTr31Combo.valueProperty().addListener(observable -> showTr31Answers());
+        for (Label label : new Label[]{icsfBatchTr31CountLabel, icsfBatchDetailTr31Label}) {
+            label.visibleProperty().bind(label.textProperty().isNotEmpty());
+            label.managedProperty().bind(label.visibleProperty());
+        }
+    }
+
+    private Tr31Usage chosenUsage() {
+        IcsfTr31Choice choice = icsfBatchTr31Combo.getValue();
+        return choice == null ? null : choice.usage();
+    }
+
+    private boolean canLeaveAs(InventoryRow row, Tr31Usage usage) {
+        BatchItem item = itemsByRow.get(row);
+        return item != null && item.isOk() && item.result().tr31Export().allows(usage);
+    }
+
+    private String tr31Answer(InventoryRow row) {
+        BatchItem item = itemsByRow.get(row);
+        Tr31Usage usage = chosenUsage();
+        if (item == null || !item.isOk() || usage == null) return InventoryRow.NONE;
+        return resolve(item.result().tr31Export().shortAnswer(usage));
+    }
+
+    private void applyFilter() {
+        String filter = icsfBatchFilterField.getText();
+        Tr31Usage usage = icsfBatchTr31HideCheck.isSelected() ? chosenUsage() : null;
+        filteredInventory.setPredicate(row -> row.matches(filter) && (usage == null || canLeaveAs(row, usage)));
+    }
+
+    /** Adds the column that answers for each token, and says how many can. */
+    private void showTr31Answers() {
+        Tr31Usage usage = chosenUsage();
+        ObservableList<TableColumn<InventoryRow, ?>> columns = icsfBatchInventoryTable.getColumns();
+        if (usage == null) {
+            columns.remove(tr31AnswerColumn);
+            icsfBatchTr31CountLabel.setText("");
+        } else {
+            tr31AnswerColumn.setText(t("icsf.batch.tr31Column", "Can it as {0}?", usage.code()));
+            // Beside the label, where it can be read without scrolling the table.
+            if (!columns.contains(tr31AnswerColumn)) columns.add(InventoryColumn.LABEL.ordinal() + 1, tr31AnswerColumn);
+            long can = inventoryRows.stream().filter(row -> canLeaveAs(row, usage)).count();
+            icsfBatchTr31CountLabel.setText(report == null ? ""
+                    : t("icsf.batch.tr31Count", "{0} ({1}): {2} of {3} tokens can.", usage.code(),
+                            resolve(usage.description()), can, report.analysed().size())
+                    + " " + t("icsf.batch.tr31Needs", "It asks for {0}.", resolve(usage.requirement())));
+        }
+        applyFilter();
+        icsfBatchInventoryTable.refresh();
+        showDetailTr31();
+    }
+
+    private void showDetailTr31() {
+        Tr31Usage usage = chosenUsage();
+        icsfBatchDetailTr31Label.setText(usage == null || detailItem == null || !detailItem.isOk() ? ""
+                : resolve(detailItem.result().tr31Export().answer(usage)));
+    }
+
+    private static String resolve(IcsfText text) {
+        return IcsfMessages.resolve(text, I18nService.getInstance().getLocale());
     }
 
     private void setUpDetailTab() {
@@ -316,7 +394,7 @@ public final class IcsfBatchController {
             case INDEX, BYTES, WARNINGS -> 60;
             case STATUS, TVV, MKVP -> 90;
             case LABEL, KEY_TYPE, MATERIAL, WRAPPING -> 130;
-            case KEY_LENGTH, EFFECTIVE_STRENGTH -> 180;
+            case KEY_LENGTH, EFFECTIVE_STRENGTH, TR31_USAGES -> 180;
             case FINDINGS -> 320;
             default -> 150;
         };
@@ -720,6 +798,8 @@ public final class IcsfBatchController {
     @FXML
     private void handleClearFilter() {
         icsfBatchFilterField.clear();
+        icsfBatchTr31Combo.setValue(IcsfTr31Choice.ANY);
+        icsfBatchTr31HideCheck.setSelected(false);
     }
 
     /** Opens the full card of the selected inventory row; the inventory itself is left as is. */
@@ -778,6 +858,7 @@ public final class IcsfBatchController {
                     item.entry().data(), locale));
         }
         icsfBatchDetailArea.positionCaret(0);
+        showDetailTr31();
         icsfBatchDetailContent.setVisible(true);
     }
 
@@ -787,6 +868,7 @@ public final class IcsfBatchController {
         detailRows.clear();
         icsfBatchDetailTitleLabel.setText("");
         icsfBatchDetailFindingsLabel.setText("");
+        icsfBatchDetailTr31Label.setText("");
         icsfBatchDetailArea.clear();
         icsfBatchDetailContent.setVisible(false);
         if (icsfBatchTabs.getSelectionModel().getSelectedItem() == icsfBatchDetailTab) {
@@ -810,13 +892,16 @@ public final class IcsfBatchController {
         statisticRows.clear();
         findingRows.clear();
         inventoryRows.clear();
+        itemsByRow.clear();
         report = null;
+        showTr31Answers();
     }
 
     @FXML
     private void handleReset() {
         if (busy) return;
         handleClear();
+        handleClearFilter();
         icsfBatchProfileCombo.setValue(ExportProfile.SHAREABLE_SUMMARY);
         icsfBatchOriginCombo.setValue(Origin.INFER);
         icsfBatchFormatCombo.setValue(BatchInputFormat.AUTO);
@@ -840,6 +925,14 @@ public final class IcsfBatchController {
             }
         }
 
+        String tr31 = t("icsf.batch.tr31Dimension", "Exportable in TR-31 as");
+        for (IcsfBatchReport.Tr31Count count : report.tr31Usages()) {
+            statisticRows.add(new StatisticRow(tr31,
+                    count.usage().code() + " · " + resolve(count.usage().description()),
+                    String.valueOf(count.count()),
+                    String.format(java.util.Locale.ROOT, "%.1f%%", count.percentage())));
+        }
+
         findingRows.clear();
         for (IcsfBatchReport.AggregatedFinding finding : report.findings()) {
             findingRows.add(new FindingRow(finding.code(),
@@ -850,7 +943,10 @@ public final class IcsfBatchController {
                             .collect(Collectors.joining(", "))));
         }
 
+        itemsByRow.clear();
+        for (BatchItem item : report.items()) itemsByRow.put(item.row(), item);
         inventoryRows.setAll(report.rows());
+        showTr31Answers();
         icsfBatchReportArea.setText(IcsfBatchRenderer.renderSummary(report,
                 I18nService.getInstance().getLocale()));
         icsfBatchReportArea.positionCaret(0);
@@ -926,6 +1022,7 @@ public final class IcsfBatchController {
         BatchInputFormat format = icsfBatchFormatCombo.getValue();
         icsfBatchFormatCombo.setValue(null);
         icsfBatchFormatCombo.setValue(format);
+        IcsfTr31Choice.refresh(icsfBatchTr31Combo);
 
         if (report != null) {
             showReport();

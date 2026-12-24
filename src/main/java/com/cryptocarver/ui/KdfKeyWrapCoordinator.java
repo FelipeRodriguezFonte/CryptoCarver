@@ -22,7 +22,6 @@ final class KdfKeyWrapCoordinator extends KeysCoordinatorSupport {
             TextField kdfOutputLengthField,
             TextArea kdfResultArea,
             Label kdfInputHelpLabel,
-            Label kdfValidationLabel,
             Label kdfIterationsLabel,
             VBox kdfSaltBox,
             VBox kdfInfoBox,
@@ -149,7 +148,6 @@ final class KdfKeyWrapCoordinator extends KeysCoordinatorSupport {
         new java.security.SecureRandom().nextBytes(salt);
         view().kdfSaltFormatCombo().setValue("Hex");
         view().kdfSaltField().setText(DataConverter.bytesToHex(salt));
-        clearKdfValidation();
         if (kdfSaltBadge != null) kdfSaltBadge.updateState();
         updateStatus("Generated a fresh 16-byte salt for key derivation");
     }
@@ -319,6 +317,8 @@ final class KdfKeyWrapCoordinator extends KeysCoordinatorSupport {
     }
 
     public void handleKeyWrap() {
+        if (InlineValidationSupport.missing(reporter(), InlineValidationSupport.need(view().keyWrapKekField(), "Enter the KEK"),
+                InlineValidationSupport.need(view().keyWrapDataField(), "Enter the data to wrap or unwrap"))) return;
         try {
             var wrapped = KdfKeyWrapLogic.wrap(view().keyWrapKekField().getText(), view().keyWrapDataField().getText(),
                     view().keyWrapUnwrapCheck().isSelected(), view().keyWrapModeCombo().getValue());
@@ -346,7 +346,6 @@ final class KdfKeyWrapCoordinator extends KeysCoordinatorSupport {
 
     public void handleDeriveKey() {
         try {
-            clearKdfValidation();
             var result = KdfKeyWrapLogic.derive(new KdfKeyWrapLogic.Request(
                     view().kdfAlgorithmCombo().getValue(),
                     view().kdfInputFormatCombo().getValue(),
@@ -391,25 +390,8 @@ final class KdfKeyWrapCoordinator extends KeysCoordinatorSupport {
         }
     }
 
-    private void clearKdfValidation() {
-        if (view().kdfValidationLabel() != null) {
-            view().kdfValidationLabel().setText("");
-            view().kdfValidationLabel().setVisible(false);
-            view().kdfValidationLabel().setManaged(false);
-        }
-    }
-
     private void showKdfValidation(String message, javafx.scene.Node field) {
-        if (view().kdfValidationLabel() != null) {
-            view().kdfValidationLabel().setText("⚠ " + message);
-            view().kdfValidationLabel().setVisible(true);
-            view().kdfValidationLabel().setManaged(true);
-        }
-        if (field != null) {
-            if (!field.getStyleClass().contains("field-error")) field.getStyleClass().add("field-error");
-            field.requestFocus();
-        }
-        updateStatus(message);
+        showError(new UserFacingError("Validation Error", message, message, field == null ? null : field.getId()));
     }
 
 }

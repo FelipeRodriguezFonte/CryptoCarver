@@ -367,6 +367,10 @@ public final class ModuleTextCatalog {
         map.put("Filter:", "icsf.batch.filter");
         map.put("label, key type, finding…", "icsf.batch.filterPrompt");
         map.put("Clear filter", "icsf.batch.clearFilter");
+        map.put("Export in TR-31 as:", "icsf.batch.tr31Label");
+        map.put("Hide the ones that cannot", "icsf.batch.tr31Hide");
+        map.put("Can it leave in TR-31 as…?", "icsf.token.tr31Title");
+        map.put("Choose a usage", "icsf.token.tr31Prompt");
         map.put("The report, exactly as it is saved, so it can be read without leaving the "
                 + "application.", "icsf.batch.reportPrompt");
         map.put("This is the report without the per-token detail — exactly what the .txt carries "
@@ -510,6 +514,7 @@ public final class ModuleTextCatalog {
         map.put("Hide inspector", "module.process.hideInspector");
         map.put("Show inspector", "module.process.showInspector");
         map.put("Presets", "module.process.presets");
+        map.put("Edit", "menu.edit");
         map.put("Save…", "module.common.save");
         map.put("Open…", "module.common.open");
         map.put("Inputs", "module.process.inputs");

@@ -1,0 +1,75 @@
+{
+  "LoTE": {
+    "ListAndSchemeInformation": {
+      "LoTEVersionIdentifier": 1,
+      "LoTESequenceNumber": 7,
+      "SchemeOperatorName": [
+        {
+          "lang": "en",
+          "value": "Example authority"
+        }
+      ],
+      "ListIssueDateTime": "2025-11-01T00:00:00Z",
+      "NextUpdate": "2099-12-01T00:00:00Z"
+    },
+    "TrustedEntitiesList": [
+      {
+        "TrustedEntityInformation": {
+          "TEName": [
+            {
+              "lang": "en",
+              "value": "Example provider"
+            }
+          ],
+          "TEAddress": {
+            "TEPostalAddress": [
+              {
+                "lang": "en",
+                "StreetAddress": "1 Example Street",
+                "Locality": "Madrid",
+                "Country": "ES"
+              }
+            ],
+            "TEElectronicAddress": [
+              {
+                "lang": "en",
+                "uriValue": "mailto:contact@example.test"
+              }
+            ]
+          },
+          "TEInformationURI": [
+            {
+              "lang": "en",
+              "uriValue": "https://example.test"
+            }
+          ]
+        },
+        "TrustedEntityServices": [
+          {
+            "ServiceInformation": {
+              "ServiceName": [
+                {
+                  "lang": "en",
+                  "value": "Wallet service"
+                }
+              ],
+              "ServiceDigitalIdentity": {
+                "OtherIds": [
+                  "provider-1"
+                ]
+              },
+              "ServiceTypeIdentifier": "https://example.test/type",
+              "ServiceStatus": "https://example.test/granted",
+              "StatusStartingTime": "2025-11-01T00:00:00Z",
+              "ServiceInformationExtensions": [
+                {
+                  "qualifier": "example"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

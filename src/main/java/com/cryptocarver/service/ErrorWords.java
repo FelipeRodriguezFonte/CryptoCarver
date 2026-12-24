@@ -33,6 +33,15 @@ public final class ErrorWords {
 
     public static String localize(String text) { return localize(text, I18nService.getInstance()); }
 
+    /** Whether a message in English is one of the program, and not of the JDK or of a library. */
+    public static boolean knows(String text) {
+        if (text == null || text.isBlank() || text.strip().indexOf(' ') < 0) return false;
+        String message = text.strip();
+        char first = message.charAt(0);
+        String other = (Character.isUpperCase(first) ? Character.toLowerCase(first) : Character.toUpperCase(first)) + message.substring(1);
+        return MESSAGES.knows(message) || MESSAGES.knows(other);
+    }
+
     /** A message, or one inside a frame that may be translated already: "La operación ha fallado: Username is required." */
     static String localize(String text, I18nService i18n) {
         if (text == null || text.isBlank() || UiText.isEnglish(i18n)) return text;
@@ -59,7 +68,9 @@ public final class ErrorWords {
     /** A single word is data, even when it is also the name of a field. */
     private static String operation(String text, I18nService i18n) { return text.indexOf(' ') < 0 ? text : name(text, i18n); }
 
-    /** The name of a field as it goes inside a sentence. */
+    /** The name of a field as it goes inside a sentence of the interface. */
+    public static String fieldName(String name) { return name(name, I18nService.getInstance()); }
+
     static String name(String name, I18nService i18n) { return anyCase(NAMES, name, i18n); }
 
     /** A message inside another. A single word is data, even when some label says the same. */

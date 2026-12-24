@@ -2,6 +2,40 @@
 
 ### Interfaz
 
+- **ICSF: exportable, sí, pero ¿como qué?** El analizador de tokens y el lote dicen en qué usos TR-31
+  puede salir cada clave, y con qué modo, versión de bloque y control de acceso. Al elegir un uso
+  responden: una `DATA` no sale como verificación de PIN porque ese uso pide `PINGEN` o `PINVER`. El
+  lote contesta token a token, cuenta cuántos pueden y oculta los que no. El CSV y el informe llevan
+  la columna «Usos TR-31», y un hallazgo nuevo avisa de la clave exportable que no cabe en TR-31.
+- **«Cargar ejemplo» en todas las páginas que calculan algo.** El botón de la cabecera rellena la página,
+  o la pestaña abierta, con claves, certificados y mensajes de laboratorio que funcionan: basta con pulsar
+  la acción principal. El material se crea en el equipo y no se guarda.
+- **Lo que falta no es un error.** Pulsar el botón con un campo vacío dice qué indicar, en una frase, y lleva
+  el cursor a ese campo. Los fallos dicen primero qué ha pasado y después qué hacer. Al firmar sin clave
+  privada ya no se pide «la firma».
+- **Nombres que caben.** «Genérico» es **Utilidades**, «Autenticación» es **Firmas y MAC** e «Inicio rápido»
+  es **Inicio**. Las operaciones largas tienen un título corto, el menú lateral ya no corta ninguno y la
+  ruta de la cabecera dice lo mismo que el menú.
+- **Generar una clave da la clave.** Primero sale el PEM y debajo sus números, en el idioma elegido, sin
+  títulos entre signos de igual.
+- **El Histórico se lee de un vistazo.** Cada valor largo enseña cómo empieza y «Abrir valor» lo da entero.
+- **Listas, comprobaciones y diseñador de procesos, también en español.** Las opciones de las listas, los
+  estados y la traza de un proceso salían en inglés. Las comprobaciones previas muestran las tres primeras.
+- **Cada campo tiene nombre** para los lectores de pantalla.
+- **Verificar XML ya no abre una carpeta sin pedirlo.** Los informes se guardan con «Guardar informes…».
+- Validar un PDF firmado en macOS dejaba la aplicación sin poder abrir más páginas. Ya no ocurre, y las listas
+  de «Codificar ASN.1» no se repiten al volver a la página.
+- **Ventanas estrechas.** El nombre de la página ya no se parte por sílabas ni empuja botones fuera de la
+  ventana: antes se retiran «Guardar sesión» e «Inspector», que siguen en los menús. La operación abierta se ve
+  siempre entera en el menú lateral.
+- **Tema oscuro.** Los menús desplegables tenían fondo blanco con texto claro; ahora siguen el tema.
+- **Una cosa, un nombre.** Unas 360 etiquetas en español decían lo mismo de dos o tres maneras:
+  historial e histórico, fichero y archivo, estante y Shelf, «Censurado» y «Redactada». Ahora coinciden
+  en los menús, las páginas, la ayuda y los informes. La visibilidad se llama «todo a la vista»,
+  «enmascarada» u «oculta», y la ayuda ya no nombra los botones en inglés.
+- **Los tutoriales usan los nombres actuales** de menús, botones y operaciones, en español.
+- Los avisos de error de las páginas ICSF salen en rojo. Añadir un UsernameToken sin usuario o sin
+  contraseña marca el campo que falta, en vez de dar un error en inglés.
 - **Un solo menú lateral.** Las secciones y sus operaciones están en la misma columna, con la
   búsqueda arriba. El Inspector se abre cuando se pide y ya no ocupa sitio desde el principio.
 - **Recientes y Favoritos, en Inicio y al abrir la búsqueda.** Antes se repetían dentro de cada

@@ -316,6 +316,7 @@ final class PkaTokenParser {
                             t("icsf.export.pkaPublicOnly"));
         }
         if (!name.isEmpty()) result.summary(SummaryKey.KEY_NAME, "PRESENT", IcsfText.raw(name));
+        result.tr31Export(Tr31Export.unsupported("icsf.tr31.reason.pka", "PKA"));
 
         IcsfProvenance.applyPka(result, origin, internal, priv != null, kvpAllZero);
         return result;

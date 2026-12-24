@@ -295,6 +295,9 @@ public class KeyCertificateWorkbenchController {
         if (inputStr.isEmpty()) {
             clearUI();
             workbenchOutputArea.clear();
+            // Only when asked to analyse: loading something also comes through here.
+            if (event != null) InlineValidationSupport.missing(statusReporter,
+                    InlineValidationSupport.need(workbenchInputArea, "Paste the key or the certificate to analyse"));
             return;
         }
 

@@ -22,6 +22,11 @@ public final class KeyWrapReport {
         return text == null ? "" : IcsfMessages.resolve(text, locale);
     }
 
+    /** Why the operation could not run, in one sentence. */
+    public static String reason(KeyWrapResult result, Locale locale) {
+        return result.ok() ? "" : t(result.error(), locale);
+    }
+
     /** The whole report: summary, steps, notes and, for Resolve, the candidate table. */
     public static String render(KeyWrapResult result, Locale locale) {
         StringBuilder out = new StringBuilder();

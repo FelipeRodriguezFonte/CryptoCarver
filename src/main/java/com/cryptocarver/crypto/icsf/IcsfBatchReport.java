@@ -13,6 +13,9 @@ public final class IcsfBatchReport {
         public record Value(String code, int count, double percentage) { }
     }
 
+    /** How many tokens TR-31 Translate can export as one usage. A token counts once for each. */
+    public record Tr31Count(Tr31Usage usage, int count, double percentage) { }
+
     /** One finding code, with every token that raised it. */
     public record AggregatedFinding(FindingCode code, List<Integer> tokens, List<IcsfText> notes) {
         public int count() {
@@ -55,6 +58,18 @@ public final class IcsfBatchReport {
 
     public List<Group> statistics() {
         return statistics;
+    }
+
+    /** The TR-31 usages the batch can be exported as, in table order; the ones nobody has are left out. */
+    public List<Tr31Count> tr31Usages() {
+        List<BatchItem> analysed = analysed();
+        List<Tr31Count> counts = new ArrayList<>();
+        for (Tr31Usage usage : Tr31Usage.values()) {
+            int count = (int) analysed.stream()
+                    .filter(item -> item.result().tr31Export().allows(usage)).count();
+            if (count > 0) counts.add(new Tr31Count(usage, count, 100.0 * count / analysed.size()));
+        }
+        return Collections.unmodifiableList(counts);
     }
 
     public List<AggregatedFinding> findings() {

@@ -80,6 +80,40 @@ class IcsfTokenControllerUITest {
         return loader;
     }
 
+    /** The question that brought it: an exportable DATA key that is wanted as a PIN verification key. */
+    @Test
+    void choosingATr31UsageAnswersForTheTokenOnScreen() throws Exception {
+        onFxThread(() -> {
+            FXMLLoader loader = load();
+            IcsfTokenController controller = loader.getController();
+            javafx.scene.Node box = field(loader, "icsfTr31Box", javafx.scene.layout.VBox.class);
+            Label answer = field(loader, "icsfTr31AnswerLabel", Label.class);
+            @SuppressWarnings("unchecked")
+            ComboBox<IcsfTr31Choice> usage = field(loader, "icsfTr31UsageCombo", ComboBox.class);
+            assertFalse(box.isVisible(), "there is no token to ask about yet");
+
+            byte[] token = com.cryptocarver.crypto.icsf.keywrap.ExternalToken.build(new byte[16],
+                    IcsfHex.clean("00007D0003410000"), IcsfHex.clean("00007D0003210000"));
+            field(loader, "icsfTokenInputArea", TextArea.class).setText(IcsfHex.hex(token));
+            invoke(controller, "handleAnalyze");
+            assertTrue(box.isVisible());
+
+            usage.setValue(new IcsfTr31Choice(com.cryptocarver.crypto.icsf.Tr31Usage.V1));
+            assertTrue(answer.getText().startsWith("No. V1"), answer.getText());
+            assertTrue(answer.getText().contains("PINGEN or PINVER"), answer.getText());
+            assertTrue(answer.getStyleClass().contains("report-warning"));
+
+            usage.setValue(new IcsfTr31Choice(com.cryptocarver.crypto.icsf.Tr31Usage.D0));
+            assertTrue(answer.getText().startsWith("Yes. D0"), answer.getText());
+            assertTrue(answer.getStyleClass().contains("report-good"));
+            assertFalse(answer.getStyleClass().contains("report-warning"));
+
+            invoke(controller, "handleClear");
+            assertFalse(box.isVisible());
+            assertEquals("", answer.getText());
+        });
+    }
+
     @Test
     void thePaneLoadsAndWiresEveryControl() throws Exception {
         onFxThread(() -> {

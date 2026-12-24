@@ -117,7 +117,7 @@
                                     </VBox>
                                     <ResultCard>
                                         <output>
-                                            <TextArea fx:id="asn1EncodeOutputArea" styleClass="cipher-io-area,cipher-monospace"/>
+                                            <TextArea fx:id="asn1EncodeOutputArea" accessibleText="ASN.1 encoding result" styleClass="cipher-io-area,cipher-monospace"/>
                                         </output>
                                     </ResultCard>
                                 </ResponsiveColumns>

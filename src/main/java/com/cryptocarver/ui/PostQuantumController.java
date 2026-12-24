@@ -94,6 +94,18 @@ public class PostQuantumController {
         return keyCoordinator;
     }
 
+    /** Signing and encapsulating need a key pair, which is made in another page. */
+    private void makeExampleKeys(ComboBox<String> algorithm) {
+        try {
+            java.security.KeyPair pair = com.cryptocarver.crypto.PostQuantumOperations.generateKeyPair(algorithm.getValue());
+            importKeysFromContents(java.util.List.of(
+                    com.cryptocarver.crypto.AsymmetricKeyOperations.exportPublicKeyPEM(pair.getPublic()),
+                    com.cryptocarver.crypto.AsymmetricKeyOperations.exportPrivateKeyPEM(pair.getPrivate())));
+        } catch (Exception e) {
+            if (statusReporter != null) statusReporter.showError("Generation Error", "Error generating key: " + e.getMessage());
+        }
+    }
+
     private PostQuantumSignatureCoordinator signatureCoordinator() {
         if (signatureCoordinator == null) {
             PostQuantumSignatureCoordinator.View view = new PostQuantumSignatureCoordinator.View(
@@ -134,6 +146,9 @@ public class PostQuantumController {
         IngestionUIHelper.bindField(pqcVerifySignatureField, null, com.cryptocarver.model.MaterialDetectionResult.MaterialType.HEX);
         IngestionUIHelper.bindField(pqcPublicKeyArea, pqcKeyStatusLabel, com.cryptocarver.model.MaterialDetectionResult.MaterialType.PEM_PUBLIC_KEY);
         IngestionUIHelper.bindField(pqcPrivateKeyArea, pqcKeyStatusLabel, com.cryptocarver.model.MaterialDetectionResult.MaterialType.PEM_PRIVATE_KEY);
+
+        PageExamples.addPart(pqcKemAlgoCombo, () -> makeExampleKeys(pqcKemAlgoCombo));
+        PageExamples.addPart(pqcSignAlgoCombo, () -> makeExampleKeys(pqcSignAlgoCombo));
 
         // Populate Key Gen combo
         pqcAlgorithmCombo.getItems().addAll("--- Key Encapsulation (KEM) ---");

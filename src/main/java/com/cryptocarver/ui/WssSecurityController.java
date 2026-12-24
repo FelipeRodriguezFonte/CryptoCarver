@@ -373,6 +373,11 @@ public class WssSecurityController {
 
     @FXML
     private void handleAddUsernameToken() {
+        if (missing(wssUsernameCreateInputArea, "module.wss.error.soapForToken", "wssUsernameCreateInputArea")
+                || missing(wssUsernameCreateNameField, "module.wss.error.username", "wssUsernameCreateNameField")
+                || missing(wssUsernameCreatePasswordField, "module.wss.error.password", "wssUsernameCreatePasswordField")) {
+            return;
+        }
         char[] password = wssUsernameCreatePasswordField.getText().toCharArray();
         try {
             WssUsernameTokenOperations.PasswordType type =
@@ -407,6 +412,11 @@ public class WssSecurityController {
 
     @FXML
     private void handleVerifyUsernameToken() {
+        if (missing(wssUsernameVerifyInputArea, "module.wss.error.soapWithToken", "wssUsernameVerifyInputArea")
+                || missing(wssUsernameExpectedNameField, "module.wss.error.username", "wssUsernameExpectedNameField")
+                || missing(wssUsernameExpectedPasswordField, "module.wss.error.password", "wssUsernameExpectedPasswordField")) {
+            return;
+        }
         char[] password = wssUsernameExpectedPasswordField.getText().toCharArray();
         try {
             WssUsernameTokenOperations.VerificationResult result =
@@ -447,6 +457,10 @@ public class WssSecurityController {
 
     @FXML
     private void handleEncryptSoapBody() {
+        if (missing(wssEncryptInputArea, "module.wss.error.soapToEncrypt", "wssEncryptInputArea")
+                || missingFile(wssEncryptCertificatePathField, "module.wss.error.recipientCertificate", "wssEncryptCertificatePathField")) {
+            return;
+        }
         try {
             X509Certificate certificate;
             try (FileInputStream input = new FileInputStream(wssEncryptCertificatePathField.getText())) {
@@ -484,6 +498,10 @@ public class WssSecurityController {
 
     @FXML
     private void handleDecryptSoapBody() {
+        if (missing(wssDecryptInputArea, "module.wss.error.soapToDecrypt", "wssDecryptInputArea")
+                || missingFile(wssDecryptKeyStorePathField, "module.wss.error.decryptKeyStore", "wssDecryptKeyStorePathField")) {
+            return;
+        }
         char[] storePassword = wssDecryptKeyStorePasswordField.getText().toCharArray();
         String keyPasswordText = wssDecryptPrivateKeyPasswordField.getText();
         char[] keyPassword = keyPasswordText == null || keyPasswordText.isEmpty()
@@ -579,6 +597,21 @@ public class WssSecurityController {
             return chooser.showSaveDialog(wssSecurityContainer.getScene().getWindow());
         }
         return null;
+    }
+
+    /** Whether an entry is empty, once that has been said on the entry itself. */
+    private boolean missing(TextInputControl entry, String message, String fieldKey) {
+        if (entry.getText() != null && !entry.getText().isBlank()) return false;
+        showError(t(message), fieldKey);
+        return true;
+    }
+
+    /** The same for the path of a file, which also has to be there. */
+    private boolean missingFile(TextInputControl entry, String message, String fieldKey) {
+        if (missing(entry, message, fieldKey)) return true;
+        if (new File(entry.getText().strip()).isFile()) return false;
+        showError(t("module.wss.error.fileMissing", entry.getText().strip()), fieldKey);
+        return true;
     }
 
     private void showError(String msg) {

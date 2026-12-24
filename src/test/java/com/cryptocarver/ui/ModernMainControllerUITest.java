@@ -719,13 +719,17 @@ class ModernMainControllerUITest {
             if (portableModules.contains(route.module())) representativeOperations.putIfAbsent(route, operation);
         });
 
-        runAndWait(() -> representativeOperations.forEach((route, operation) -> {
-            controllerRef.get().navigateTo(operation);
-            com.cryptocarver.model.ScreenConfiguration configuration =
-                    controllerRef.get().captureActiveScreenConfiguration();
-            assertEquals(2, configuration.version());
-            assertEquals(route.module().name(), configuration.module(), operation);
-        }));
+        // One turn for each route: all of them in one took as long as the limit of a turn.
+        for (var entry : representativeOperations.entrySet()) {
+            String operation = entry.getValue();
+            runAndWait(() -> {
+                controllerRef.get().navigateTo(operation);
+                com.cryptocarver.model.ScreenConfiguration configuration =
+                        controllerRef.get().captureActiveScreenConfiguration();
+                assertEquals(2, configuration.version());
+                assertEquals(entry.getKey().module().name(), configuration.module(), operation);
+            });
+        }
     }
 
     @Test

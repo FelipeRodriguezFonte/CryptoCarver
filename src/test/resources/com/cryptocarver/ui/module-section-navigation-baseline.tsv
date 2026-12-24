@@ -1,64 +1,64 @@
 EN	AdES Validation	WALLET	<none>	Wallet / eIDAS > AdES Validation
 EN	CBOR Inspector	WALLET	Inspect	Wallet / eIDAS > CBOR Inspector
-EN	COSE Decrypt0	COSE	Decrypt	COSE / Sign1 > COSE Decrypt0
-EN	COSE Encrypt0	COSE	Encrypt	COSE / Sign1 > COSE Encrypt0
-EN	COSE MAC0	COSE	Create MAC	COSE / Sign1 > COSE MAC0
-EN	COSE Sign1	COSE	Sign	COSE / Sign1 > COSE Sign1
-EN	COSE Verify MAC0	COSE	Verify MAC	COSE / Sign1 > COSE Verify MAC0
-EN	COSE Verify1	COSE	Verify	COSE / Sign1 > COSE Verify1
-EN	Decrypt JWE	JOSE	<none>	JOSE / JWT > Decrypt JWE
-EN	Generate JWE	JOSE	<none>	JOSE / JWT > Generate JWE
-EN	Generate JWT	JOSE	<none>	JOSE / JWT > Generate JWT
-EN	Generate Nested JWT	JOSE	<none>	JOSE / JWT > Generate Nested JWT
-EN	Import Key (JSON)	JOSE	<none>	JOSE / JWT > Import Key (JSON)
-EN	Import Key (PEM)	JOSE	<none>	JOSE / JWT > Import Key (PEM)
-EN	JWA (Algorithms)	JOSE	<none>	JOSE / JWT > JWA (Algorithms)
-EN	JWE (Encrypted)	JOSE	Encrypt	JOSE / JWT > JWE (Encrypted)
-EN	JWK (Keys)	JOSE	JWK Tools	JOSE / JWT > JWK (Keys)
-EN	JWK Thumbprint	JOSE	JWK Tools	JOSE / JWT > JWK Thumbprint
-EN	JWK to PEM	JOSE	JWK Tools	JOSE / JWT > JWK to PEM
-EN	JWKS Rotate Key	JOSE	JWK Tools	JOSE / JWT > JWKS Rotate Key
-EN	JWT (Signed)	JOSE	Generate JWT	JOSE / JWT > JWT (Signed)
-EN	Load JWKS File	JOSE	<none>	JOSE / JWT > Load JWKS File
-EN	PEM to JWK	JOSE	<none>	JOSE / JWT > PEM to JWK
+EN	COSE Decrypt0	COSE	Decrypt	COSE > COSE Decrypt0
+EN	COSE Encrypt0	COSE	Encrypt	COSE > COSE Encrypt0
+EN	COSE MAC0	COSE	Create MAC	COSE > COSE MAC0
+EN	COSE Sign1	COSE	Sign	COSE > COSE Sign1
+EN	COSE Verify MAC0	COSE	Verify MAC	COSE > COSE Verify MAC0
+EN	COSE Verify1	COSE	Verify	COSE > COSE Verify1
+EN	Decrypt JWE	JOSE	<none>	JOSE > Decrypt JWE
+EN	Generate JWE	JOSE	<none>	JOSE > Generate JWE
+EN	Generate JWT	JOSE	<none>	JOSE > Generate JWT
+EN	Generate Nested JWT	JOSE	<none>	JOSE > Generate Nested JWT
+EN	Import Key (JSON)	JOSE	<none>	JOSE > Import Key (JSON)
+EN	Import Key (PEM)	JOSE	<none>	JOSE > Import Key (PEM)
+EN	JWA (Algorithms)	JOSE	<none>	JOSE > JWA (Algorithms)
+EN	JWE (Encrypted)	JOSE	Encrypt	JOSE > JWE (Encrypted)
+EN	JWK (Keys)	JOSE	JWK Tools	JOSE > JWK (Keys)
+EN	JWK Thumbprint	JOSE	JWK Tools	JOSE > JWK Thumbprint
+EN	JWK to PEM	JOSE	JWK Tools	JOSE > JWK to PEM
+EN	JWKS Rotate Key	JOSE	JWK Tools	JOSE > JWKS Rotate Key
+EN	JWT (Signed)	JOSE	Generate JWT	JOSE > JWT (Signed)
+EN	Load JWKS File	JOSE	<none>	JOSE > Load JWKS File
+EN	PEM to JWK	JOSE	<none>	JOSE > PEM to JWK
 EN	SCA / OpenID4VP	WALLET	Build transaction data	Wallet / eIDAS > SCA / OpenID4VP
 EN	SD-JWT VC	WALLET	Issue	Wallet / eIDAS > SD-JWT VC
 EN	Status List	WALLET	Issue	Wallet / eIDAS > Status List
-EN	Token Inspector	JOSE	<none>	JOSE / JWT > Token Inspector
+EN	Token Inspector	JOSE	<none>	JOSE > Token Inspector
 EN	Trusted Entity List JSON	WALLET	<none>	Wallet / eIDAS > Trusted Entity List JSON
 EN	Trusted List	WALLET	<none>	Wallet / eIDAS > Trusted List
-EN	Validate JWT	JOSE	<none>	JOSE / JWT > Validate JWT
+EN	Validate JWT	JOSE	<none>	JOSE > Validate JWT
 EN	eIDAS Certificate Profiles	WALLET	<none>	Wallet / eIDAS > eIDAS Certificate Profiles
 EN	mdoc / mDL	WALLET	Issue	Wallet / eIDAS > mdoc / mDL
 ES	AdES Validation	WALLET	<none>	Wallet / eIDAS > Validación AdES
 ES	CBOR Inspector	WALLET	Inspeccionar	Wallet / eIDAS > Inspector CBOR
-ES	COSE Decrypt0	COSE	Descifrar	COSE / Sign1 > COSE Decrypt0
-ES	COSE Encrypt0	COSE	Cifrar	COSE / Sign1 > COSE_Encrypt0
-ES	COSE MAC0	COSE	Crear MAC	COSE / Sign1 > COSE_Mac0
-ES	COSE Sign1	COSE	Firmar	COSE / Sign1 > COSE_Sign1
-ES	COSE Verify MAC0	COSE	Verificar MAC	COSE / Sign1 > COSE Verify MAC0
-ES	COSE Verify1	COSE	Verificar	COSE / Sign1 > COSE Verify1
-ES	Decrypt JWE	JOSE	<none>	JOSE / JWT > Decrypt JWE
-ES	Generate JWE	JOSE	<none>	JOSE / JWT > Generate JWE
-ES	Generate JWT	JOSE	<none>	JOSE / JWT > Generate JWT
-ES	Generate Nested JWT	JOSE	<none>	JOSE / JWT > Generate Nested JWT
-ES	Import Key (JSON)	JOSE	<none>	JOSE / JWT > Import Key (JSON)
-ES	Import Key (PEM)	JOSE	<none>	JOSE / JWT > Import Key (PEM)
-ES	JWA (Algorithms)	JOSE	<none>	JOSE / JWT > JWA (algoritmos)
-ES	JWE (Encrypted)	JOSE	Cifrar	JOSE / JWT > JWE (cifrado)
-ES	JWK (Keys)	JOSE	Herramientas JWK	JOSE / JWT > JWK (claves)
-ES	JWK Thumbprint	JOSE	Herramientas JWK	JOSE / JWT > JWK Thumbprint
-ES	JWK to PEM	JOSE	Herramientas JWK	JOSE / JWT > JWK to PEM
-ES	JWKS Rotate Key	JOSE	Herramientas JWK	JOSE / JWT > JWKS Rotate Key
-ES	JWT (Signed)	JOSE	Generar JWT	JOSE / JWT > JWT (firmado)
-ES	Load JWKS File	JOSE	<none>	JOSE / JWT > Cargar archivo JWKS
-ES	PEM to JWK	JOSE	<none>	JOSE / JWT > PEM to JWK
+ES	COSE Decrypt0	COSE	Descifrar	COSE > COSE Decrypt0
+ES	COSE Encrypt0	COSE	Cifrar	COSE > COSE_Encrypt0
+ES	COSE MAC0	COSE	Crear MAC	COSE > COSE_Mac0
+ES	COSE Sign1	COSE	Firmar	COSE > COSE_Sign1
+ES	COSE Verify MAC0	COSE	Verificar MAC	COSE > COSE Verify MAC0
+ES	COSE Verify1	COSE	Verificar	COSE > COSE Verify1
+ES	Decrypt JWE	JOSE	<none>	JOSE > Decrypt JWE
+ES	Generate JWE	JOSE	<none>	JOSE > Generate JWE
+ES	Generate JWT	JOSE	<none>	JOSE > Generate JWT
+ES	Generate Nested JWT	JOSE	<none>	JOSE > Generate Nested JWT
+ES	Import Key (JSON)	JOSE	<none>	JOSE > Import Key (JSON)
+ES	Import Key (PEM)	JOSE	<none>	JOSE > Import Key (PEM)
+ES	JWA (Algorithms)	JOSE	<none>	JOSE > JWA (algoritmos)
+ES	JWE (Encrypted)	JOSE	Cifrar	JOSE > JWE (cifrado)
+ES	JWK (Keys)	JOSE	Herramientas JWK	JOSE > JWK (claves)
+ES	JWK Thumbprint	JOSE	Herramientas JWK	JOSE > JWK Thumbprint
+ES	JWK to PEM	JOSE	Herramientas JWK	JOSE > JWK to PEM
+ES	JWKS Rotate Key	JOSE	Herramientas JWK	JOSE > JWKS Rotate Key
+ES	JWT (Signed)	JOSE	Generar JWT	JOSE > JWT (firmado)
+ES	Load JWKS File	JOSE	<none>	JOSE > Cargar archivo JWKS
+ES	PEM to JWK	JOSE	<none>	JOSE > PEM to JWK
 ES	SCA / OpenID4VP	WALLET	Construir datos de transacción	Wallet / eIDAS > SCA / OpenID4VP
 ES	SD-JWT VC	WALLET	Emitir	Wallet / eIDAS > SD-JWT VC
 ES	Status List	WALLET	Emitir	Wallet / eIDAS > Status List
-ES	Token Inspector	JOSE	<none>	JOSE / JWT > Inspector de tokens
+ES	Token Inspector	JOSE	<none>	JOSE > Inspector de tokens
 ES	Trusted Entity List JSON	WALLET	<none>	Wallet / eIDAS > Trusted Entity List JSON
 ES	Trusted List	WALLET	<none>	Wallet / eIDAS > Trusted List
-ES	Validate JWT	JOSE	<none>	JOSE / JWT > Validate JWT
+ES	Validate JWT	JOSE	<none>	JOSE > Validate JWT
 ES	eIDAS Certificate Profiles	WALLET	<none>	Wallet / eIDAS > Perfiles de certificado eIDAS
 ES	mdoc / mDL	WALLET	Emitir	Wallet / eIDAS > mdoc / mDL

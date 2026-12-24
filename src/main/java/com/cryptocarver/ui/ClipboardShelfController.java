@@ -587,7 +587,7 @@ public class ClipboardShelfController {
         }
 
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/compare_results.fxml"));
+            FXMLLoader loader = Fxml.loader(getClass().getResource("/fxml/compare_results.fxml"));
             Parent root = loader.load();
             CompareResultsController controller = loader.getController();
             controller.setEntries(selected.get(0), selected.get(1));

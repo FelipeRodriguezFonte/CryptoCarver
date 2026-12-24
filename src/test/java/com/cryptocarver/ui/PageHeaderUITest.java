@@ -138,13 +138,36 @@ class PageHeaderUITest {
     }
 
     @Test
+    void inANarrowWindowTheHeaderGivesWayBeforeTheNameIsSplitInsideAWord() throws Exception {
+        resize(1000);
+        for (String page : new String[] {"ICSF / CCA Key Export / Import", "Digital Signatures", "Hashing"}) {
+            open(page);
+            fx(() -> { });
+            fx(() -> {
+                Label name = (Label) node("breadcrumbOperationLabel");
+                javafx.scene.text.Text word = new javafx.scene.text.Text();
+                word.setFont(name.getFont());
+                for (String part : name.getText().split("\\s+")) {
+                    word.setText(part);
+                    assertTrue(word.getLayoutBounds().getWidth() <= name.getWidth(), page + ": " + part);
+                }
+                javafx.scene.layout.HBox header = (javafx.scene.layout.HBox) node("breadcrumbContainer").getParent();
+                for (Node child : header.getChildren()) {
+                    if (child.isManaged()) assertTrue(child.getBoundsInParent().getMaxX() <= header.getWidth() + 1, page + ": " + child);
+                }
+            });
+        }
+        resize(1400);
+        fx(() -> assertTrue(shown("toolbarSaveSessionButton"), "It comes back when there is room"));
+    }
+
+    @Test
     void thePathGivesWayBeforeTheNameOfThePageTakesTwoLines() throws Exception {
         open("Key Material Inspector");
         fx(() -> assertTrue(shown("breadcrumbSectionBtn")));
         // With the wider fonts of some systems the name needs two lines before it does here: hence the second width.
         for (int width : new int[] {1024, 760}) {
-            fx(() -> stage.setWidth(width));
-            fx(() -> { });
+            resize(width);
             fx(() -> { });
             fx(() -> {
                 Label name = (Label) node("breadcrumbOperationLabel");
@@ -251,6 +274,24 @@ class PageHeaderUITest {
             assertEquals("Applied", ((Label) node("summaryParityLabel")).getText());
             assertEquals("Generated locally", ((Label) node("summaryOriginLabel")).getText());
         });
+    }
+
+    /** The window manager of some systems takes several turns to give the window its new size. */
+    private void resize(int width) throws Exception {
+        fx(() -> stage.setWidth(width));
+        double[] actual = new double[1];
+        for (int wait = 0; wait < 200; wait++) {
+            fx(() -> actual[0] = root.getScene().getWidth());
+            if (Math.abs(actual[0] - width) <= 40) {
+                fx(() -> {
+                    root.applyCss();
+                    root.layout();
+                });
+                return;
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError("The window is " + actual[0] + " wide and not " + width);
     }
 
     private interface Action { void run() throws Exception; }

@@ -9,7 +9,10 @@ import java.util.function.Function;
 /** Resolves translated shell text without depending on JavaFX. */
 public final class ShellTextResolver {
   /** Remedy UserFacingErrorMapper attaches when it has nothing more specific to suggest. */
-  private static final String FALLBACK_REMEDY = "Review the parameters and technical details to correct the error.";
+  /** They tell nothing, so they are only said when there is no reason to show. */
+  private static final java.util.Set<String> FALLBACK_REMEDIES = java.util.Set.of(
+      "Review the parameters and technical details to correct the error.",
+      "Check input formatting and required field parameters.");
 
   private final Function<String, String> translate;
 
@@ -63,7 +66,8 @@ public final class ShellTextResolver {
     }
     String title = error.title() == null ? "" : error.title().toLowerCase(Locale.ROOT);
     String keyPrefix = errorKeyPrefix(title);
-    if (keyPrefix == null) {
+    // The dedicated texts are for the generic classification, never for a message that already tells the reason.
+    if (keyPrefix == null || ErrorWords.knows(error.detail()) || MissingInput.request(error) != null) {
       return withCommonTextLocalized(error);
     }
     return new UserFacingError(
@@ -78,12 +82,12 @@ public final class ShellTextResolver {
   /** Errors without a dedicated entry are translated text by text; what has no translation stays as it is. */
   private UserFacingError withCommonTextLocalized(UserFacingError error) {
     String titleKey = commonTitleKey(error.title());
-    boolean fallbackRemedy = FALLBACK_REMEDY.equals(error.remedy());
+    boolean fallbackRemedy = FALLBACK_REMEDIES.contains(error.remedy());
     String title = titleKey == null ? ErrorWords.localize(error.title()) : translate.apply(titleKey);
     String detail = ErrorWords.localize(error.detail());
     String remedy =
         fallbackRemedy
-            ? translate.apply("error.wrap.fallback.remedy")
+            ? error.detail() == null || error.detail().isBlank() ? translate.apply("error.wrap.fallback.remedy") : ""
             : ErrorWords.localize(error.remedy());
     if (Objects.equals(title, error.title())
         && Objects.equals(detail, error.detail())

@@ -37,7 +37,10 @@ class IcsfModuleI18nTest {
     }
 
     private static String text(LanguagePreference language, String key) {
-        I18nService.getInstance().setPreference(language);
+        // Every change redraws whatever windows other tests left open: only change when it changes.
+        if (I18nService.getInstance().getPreference() != language) {
+            I18nService.getInstance().setPreference(language);
+        }
         return I18nService.getInstance().text(key);
     }
 

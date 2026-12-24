@@ -22,7 +22,7 @@ cualquiera por su nombre.
 
 ## 2. Convertir y comprobar bytes
 
-1. Abre **Genérico → Conversión manual**.
+1. Abre **Utilidades → Conversión manual**.
 2. Elige el formato de la entrada, junto a **Datos de entrada**, y el del resultado,
    junto a **Resultado de salida**. Por ejemplo, `486F6C61` de Hexadecimal a texto
    UTF-8 da `Hola`. El resultado cambia mientras escribes; **Convertir datos**
@@ -34,7 +34,7 @@ cualquiera por su nombre.
 
 ### Hexadecimal comprimido de host
 
-En **Genérico → Hex comprimido**, pega las dos filas que muestra el host:
+En **Utilidades → Hex comprimido**, pega las dos filas que muestra el host:
 
 ```text
 AFD12

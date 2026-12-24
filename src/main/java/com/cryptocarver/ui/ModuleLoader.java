@@ -157,7 +157,7 @@ public final class ModuleLoader {
             throw new IllegalArgumentException("Module resources must be local classpath resources: " + location);
         }
         try {
-            FXMLLoader loader = new FXMLLoader(location);
+            FXMLLoader loader = Fxml.loader(location);
             Parent root = loader.load();
             Object controller = loader.getController();
             definition.wire().accept(controller);

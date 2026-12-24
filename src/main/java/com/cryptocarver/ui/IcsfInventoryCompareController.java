@@ -1,7 +1,9 @@
 package com.cryptocarver.ui;
 
 import com.cryptocarver.crypto.icsf.ExportProfile;
+import com.cryptocarver.crypto.icsf.IcsfBatchAnalyzer;
 import com.cryptocarver.crypto.icsf.IcsfBatchReport;
+import com.cryptocarver.crypto.icsf.IcsfSamples;
 import com.cryptocarver.crypto.icsf.IcsfMessages;
 import com.cryptocarver.crypto.icsf.IcsfText;
 import com.cryptocarver.crypto.icsf.InventoryColumn;
@@ -119,6 +121,7 @@ public final class IcsfInventoryCompareController {
         setUpKindFilter();
         setUpTable();
         showEmpty();
+        PageExamples.addPart(icsfCompareRoot, this::loadExample);
         // Until two inventories are compared there is nothing to read or to save.
         icsfCompareResults.visibleProperty().bind(icsfCompareSummaryLabel.textProperty().isNotEmpty());
         icsfCompareResults.managedProperty().bind(icsfCompareResults.visibleProperty());
@@ -274,6 +277,26 @@ public final class IcsfInventoryCompareController {
                 t("icsf.compare.batchName", "current batch"), 0), false);
     }
 
+    /** The sample batch twice: in the second one a key is missing, another is new and a third has changed. */
+    private void loadExample() {
+        if (busy) return;
+        List<String> entries = IcsfSamples.batch(I18nService.getInstance().getLocale()).lines()
+                .filter(line -> line.startsWith("EJ.")).toList();
+        String gone = entries.get(1);
+        String changed = entries.get(2);
+        String added = entries.get(3);
+        String afterwards = changed.substring(0, changed.indexOf('|')) + added.substring(added.indexOf('|'));
+        setSide(Side.BEFORE, example(entries.stream().filter(line -> !line.equals(added)).toList(), "icsf.compare.before"));
+        setSide(Side.AFTER, example(entries.stream().filter(line -> !line.equals(gone))
+                .map(line -> line.equals(changed) ? afterwards : line).toList(), "icsf.compare.after"));
+    }
+
+    private Loaded example(List<String> entries, String moment) {
+        IcsfBatchReport report = IcsfBatchAnalyzer.analyse(String.join("\n", entries));
+        return new Loaded(new ParsedSnapshot(IcsfInventorySnapshots.fromReport(report), List.of()),
+                t("icsf.compare.exampleName", "example") + " · " + t(moment, moment));
+    }
+
     private void setSide(Side side, Loaded loaded) {
         if (side == Side.BEFORE) before = loaded; else after = loaded;
         clearResult();
@@ -287,7 +310,9 @@ public final class IcsfInventoryCompareController {
     void handleCompare() {
         if (busy) return;
         if (before == null || after == null) {
-            feedback(t("icsf.compare.needBoth", "Load or select both snapshots first."), true);
+            String request = t("icsf.compare.needBoth", "Load or select both snapshots first.");
+            if (statusReporter == null) feedback(request, true);
+            else statusReporter.showError(new UserFacingError("Validation Error", request, request));
             return;
         }
         Loaded left = before;

@@ -58,13 +58,15 @@ class ShellTextResolverTest {
   }
 
   @Test
-  void translatesCommonTitleAndFallbackRemedyButKeepsTheDetail() {
+  void translatesCommonTitleAndDropsTheFallbackRemedyWhenThereIsAReason() {
     UserFacingError error = new UserFacingError("Validation Error", "Enter the symmetric key",
         "Review the parameters and technical details to correct the error.", "key");
     UserFacingError localized = resolver.localizedError(error);
     assertEquals("Error de validación", localized.title());
     assertEquals("Enter the symmetric key", localized.detail());
-    assertEquals("Revisa los parámetros", localized.remedy());
+    assertEquals("", localized.remedy());
     assertEquals("key", localized.fieldKey());
+    assertEquals("Revisa los parámetros", resolver.localizedError(new UserFacingError("Validation Error", "",
+        "Review the parameters and technical details to correct the error.")).remedy());
   }
 }

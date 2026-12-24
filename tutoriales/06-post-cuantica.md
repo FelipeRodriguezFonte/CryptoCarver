@@ -16,7 +16,7 @@ Un KEM **no cifra el documento directamente**: entrega un secreto que debe alime
 
 ## Caso 1: Quiero crear y auditar un par ML-KEM-512
 
-En **PQC Key Generation**, selecciona ML-KEM-512 y pulsa **Generate Key Pair**. La aplicación muestra la pública en PEM, conserva la privada en memoria y muestra en el inspector los datos que debes registrar.
+En **Generación de claves PQC**, selecciona ML-KEM-512 y pulsa **Generar par de claves**. La aplicación muestra la pública en PEM, conserva la privada en memoria y muestra en el inspector los datos que debes registrar.
 
 ![Generación real de un par ML-KEM-512](imagenes/cryptocarver-06-mlkem-generacion.jpeg)
 
@@ -26,12 +26,12 @@ Antes de exportar, verifica que la finalidad sea **Key encapsulation (ML-KEM)**,
 
 ## Caso 2: Quiero que Bob entregue a Alice una clave simétrica nueva
 
-En **KEM Educational Demo (Alice & Bob)**:
+En **Demo educativa de KEM (Alice & Bob)**:
 
 1. Alice genera ML-KEM-512 y distribuye sólo el PEM público.
-2. Bob selecciona el mismo parámetro y pulsa **Bob: Encapsulate Shared Secret**.
+2. Bob selecciona el mismo parámetro y pulsa **Bob: encapsular secreto compartido**.
 3. Bob transmite la encapsulación hexadecimal, nunca el secreto.
-4. Alice pega la encapsulación y pulsa **Alice: Decapsulate Ciphertext**.
+4. Alice pega la encapsulación y pulsa **Alice: desencapsular texto cifrado**.
 5. Ambos validan que derivan el mismo material de clave.
 
 ![Bob encapsula: ciphertext de 768 bytes y secreto de 32 bytes](imagenes/cryptocarver-06-mlkem-encapsulacion.jpeg)
@@ -42,7 +42,7 @@ La ejecución produjo una encapsulación de **768 bytes** y el secreto de Bob:
 
 ![Alice recupera el mismo secreto: coincidencia verificada](imagenes/cryptocarver-06-mlkem-decapsulacion.jpeg)
 
-Alice recuperó el mismo valor y la pantalla confirmó **MATCH! Alice and Bob share the same secret.** El ciphertext es público; el secreto no. Transporta la encapsulación con un identificador inequívoco del parámetro ML-KEM y del perfil del mensaje.
+Alice recuperó el mismo valor y la pantalla confirmó **¡COINCIDE! Alice y Bob comparten el mismo secreto.** El ciphertext es público; el secreto no. Transporta la encapsulación con un identificador inequívoco del parámetro ML-KEM y del perfil del mensaje.
 
 ### Prueba negativa imprescindible
 
@@ -60,14 +60,14 @@ El patrón correcto es:
                      ▼
     Ciphertext + etiqueta + encapsulación ML-KEM
 
-En **Key Derivation (KDF)** selecciona HKDF-SHA256, usa el secreto como input key material, una sal pública aleatoria y un contexto como CryptoCarver|archivo|v1|Alice|Bob; pide 32 bytes. Después sigue el caso AES-GCM de [Cifrado](03-cifrado.md), incluyendo como AAD los metadatos que no puedan cambiarse (algoritmo, versión y hash de la encapsulación).
+En **Derivación de claves (KDF)** selecciona HKDF-SHA256, usa el secreto como input key material, una sal pública aleatoria y un contexto como CryptoCarver|archivo|v1|Alice|Bob; pide 32 bytes. Después sigue el caso AES-GCM de [Cifrado](03-cifrado.md), incluyendo como AAD los metadatos que no puedan cambiarse (algoritmo, versión y hash de la encapsulación).
 
 No reutilices el nonce GCM con la misma clave derivada. Para varios mensajes, define un contador o deriva una subclave/nonce por mensaje.
 
 ## Caso 4: Quiero firmar una orden con ML-DSA
 
-1. Genera ML-DSA-44 en **PQC Key Generation**.
-2. En **PQC Sign / Verify** elige el mismo parámetro.
+1. Genera ML-DSA-44 en **Generación de claves PQC**.
+2. En **Firma y verificación PQC** elige el mismo parámetro.
 3. Firma en UTF-8: orden=42&importe=100.00&moneda=EUR.
 4. Conserva firma hexadecimal, clave pública, algoritmo y bytes exactos de entrada.
 5. Verifica la firma y modifica después 100.00 por 100.01: debe resultar inválida.

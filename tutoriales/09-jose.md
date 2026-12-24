@@ -21,7 +21,7 @@ Para la referencia completa de cada opción de JWE y JWK, continúa en [JOSE a f
 ### Quiero emitir un token para una API y que otro servicio pueda verificarlo
 
 1. Genera RSA-2048 en [Claves](05-claves.md).
-2. Abre **JWT (Signed) → Generate JWT**.
+2. Abre **JWT (firmado) → Generar JWT**.
 3. Selecciona RS256.
 4. Usa claims de laboratorio: issuer, audience, subject, issued-at y expiración corta.
 5. Genera el token.
@@ -30,7 +30,7 @@ La salida compacta tiene tres segmentos Base64URL: header.payload.signature.
 
 ### Validación correcta
 
-1. Abre **Validate & Decode JWT**.
+1. Abre **Decodificar / validar JWT**.
 2. Introduce token y clave pública.
 3. Exige el algoritmo esperado; no lo aceptes desde el token sin política.
 4. Configura issuer y audience exactos.
@@ -47,7 +47,7 @@ sea aplicable a este receptor concreto.
 
 ### Ejemplo reproducible con HS256
 
-Para entender el formato sin distribuir una clave privada, en **Generate JWT** selecciona HS256, Compact y usa como secreto de laboratorio `0123456789abcdef0123456789abcdef`. Introduce este payload UTF-8:
+Para entender el formato sin distribuir una clave privada, en **Generar JWT** selecciona HS256, Compact y usa como secreto de laboratorio `0123456789abcdef0123456789abcdef`. Introduce este payload UTF-8:
 
     {"sub":"laboratorio","iss":"cryptocarver","aud":"demo","exp":1893456000}
 
@@ -55,9 +55,9 @@ Para entender el formato sin distribuir una clave privada, en **Generate JWT** s
 
 La ejecución generó 236 bytes, con algoritmo HS256 y payload de 72 bytes. La captura muestra el secreto, los claims y la salida producida por CryptoCarver; el secreto es público y no sirve para producción. El resultado debe tener tres segmentos compactos si el perfil pide JWS Compact; antes de transmitirlo, valida firma, `iss`, `aud`, `exp`, `nbf` e `iat` con valores de política.
 
-En **Token Inspector** se puede leer el header y el payload sin la clave. Esa
+En **Inspector de tokens** se puede leer el header y el payload sin la clave. Esa
 lectura es sólo diagnóstico: no marques el usuario como autenticado hasta que
-**Validate & Decode JWT** haya terminado la comprobación del MAC y de los
+**Decodificar / validar JWT** haya terminado la comprobación del MAC y de los
 claims. Es una distinción especialmente importante cuando se depuran tokens
 copiados de un log.
 
@@ -92,7 +92,7 @@ tipo de clave admisible para cada `kid`.
 
 ### Quiero transportar datos confidenciales para un destinatario concreto
 
-1. Abre **JWE (Encrypted)**.
+1. Abre **JWE (cifrado)**.
 2. Selecciona gestión de clave y cifrado de contenido compatibles.
 3. Usa un payload pequeño.
 4. Cifra y revisa los cinco segmentos compactos.
@@ -145,7 +145,7 @@ Para una rotación comprobable conserva dos claves públicas durante la ventana 
 
 ### Caso JWK reproducible: publicar una RSA sin publicar su privada
 
-En **JWK (Keys) → JWK Tools**, selecciona `RSA`, escribe `rsa-2026-01` como `kid` y pega la clave pública PEM de [clave-publica-laboratorio.pem](datos/clave-publica-laboratorio.pem). Pulsa **PEM → JWK**. La ejecución devuelve una JWK pública con esta forma:
+En **JWK (claves) → Herramientas JWK**, selecciona `RSA`, escribe `rsa-2026-01` como `kid` y pega la clave pública PEM de [clave-publica-laboratorio.pem](datos/clave-publica-laboratorio.pem). Pulsa **PEM → JWK**. La ejecución devuelve una JWK pública con esta forma:
 
 ```json
 {
@@ -164,7 +164,7 @@ Para publicar dos claves durante la rotación, el documento servido por el emiso
 
 ## Inspector
 
-Usa **Token Inspector** para identificar JWS/JWE, serialización y algoritmos. La inspección ayuda a diagnosticar, pero la seguridad depende de la validación criptográfica y de claims.
+Usa **Inspector de tokens** para identificar JWS/JWE, serialización y algoritmos. La inspección ayuda a diagnosticar, pero la seguridad depende de la validación criptográfica y de claims.
 
 ## Checklist
 
@@ -185,7 +185,7 @@ Usa **Token Inspector** para identificar JWS/JWE, serialización y algoritmos. L
 
 ## Validación explicada por capas
 
-En **Decode / Validate JWT**, el desplegable **Escenarios didácticos** y el botón **Cargar escenario** rellenan el token, la clave o el JWKS local y la política (emisor, audiencia, tolerancia, comprobaciones). Todo es sintético y offline: dominios `example.test`, una clave pública de enseñanza y ninguna petición de red. Pulsa **Verificar y decodificar** y lee el bloque **Explicación por capas**.
+En **Decodificar / validar JWT**, el desplegable **Escenarios didácticos** y el botón **Cargar escenario** rellenan el token, la clave o el JWKS local y la política (emisor, audiencia, tolerancia, comprobaciones). Todo es sintético y offline: dominios `example.test`, una clave pública de enseñanza y ninguna petición de red. Pulsa **Verificar y decodificar** y lee el bloque **Explicación por capas**.
 
 Cada capa muestra un estado: **CORRECTO**, **FALLA**, **AVISO** o **SIN COMPROBAR**. Una capa sin política configurada nunca se marca como correcta, aparece como SIN COMPROBAR (por ejemplo, sin audiencia esperada cualquier audiencia pasaría).
 

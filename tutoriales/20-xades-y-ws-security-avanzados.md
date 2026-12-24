@@ -16,12 +16,12 @@ resultado explica tanto la integridad como el límite de confianza.
 
 | Necesito | Operación | Resultado que debo conservar |
 |---|---|---|
-| Firmar un XML de negocio | **Sign XML (XAdES)** | XML firmado, perfil, certificado y política de validación |
-| Conocer referencias y algoritmos sin decidir confianza | **Inspect Signed XML** | Informe estructural |
-| Decidir integridad y confianza | **Verify XML (XAdES)** | Informe DSS, truststore y evidencia de revocación |
-| Autenticar un cliente SOAP | **Add UsernameToken** | SOAP con nonce, `Created` y digest; siempre sobre TLS |
-| Proteger cuerpo SOAP e impedir modificaciones | **Sign SOAP (WSS)** | `BinarySecurityToken`, referencias firmadas y política de receptor |
-| Ocultar el contenido del cuerpo | **Encrypt SOAP Body (WSS)** | `EncryptedData`, `EncryptedKey` y certificado de destinatario |
+| Firmar un XML de negocio | **Firmar XML (XAdES)** | XML firmado, perfil, certificado y política de validación |
+| Conocer referencias y algoritmos sin decidir confianza | **Inspeccionar XML firmado** | Informe estructural |
+| Decidir integridad y confianza | **Verificar XML (XAdES)** | Informe DSS, truststore y evidencia de revocación |
+| Autenticar un cliente SOAP | **Añadir UsernameToken** | SOAP con nonce, `Created` y digest; siempre sobre TLS |
+| Proteger cuerpo SOAP e impedir modificaciones | **Firmar SOAP (WSS)** | `BinarySecurityToken`, referencias firmadas y política de receptor |
+| Ocultar el contenido del cuerpo | **Cifrar SOAP Body (WSS)** | `EncryptedData`, `EncryptedKey` y certificado de destinatario |
 
 La hora local no sustituye una TSA. Un sello RFC 3161 prueba que la TSA emitió
 un token para una huella en un momento; el reloj de la estación sólo sirve para
@@ -33,21 +33,21 @@ cuando la política lo exige, CRL/OCSP.
 
 ### Quiero firmar un XML sin depender de la red
 
-Abre **XML Security > Sign XML (XAdES)**. El fichero
+Abre **Seguridad XML > Firmar XML (XAdES)**. El fichero
 [`xades-orden.xml`](ejemplos/xml-security/xades-orden.xml) contiene una orden
 de 238 bytes. Configura estos campos:
 
 | Campo | Valor reproducible |
 |---|---|
-| XML File to Sign | `tutoriales/ejemplos/xml-security/xades-orden.xml` |
+| Archivo XML que firmar | `tutoriales/ejemplos/xml-security/xades-orden.xml` |
 | KeyStore | `src/test/resources/testks.p12` |
-| KeyStore Password | `storepass` (sólo laboratorio) |
-| Key Alias | `myalias (Test)` tras **Load Keys** |
-| Signature Level | `XAdES-BASELINE-B` |
-| Signature Packaging | `ENVELOPED` |
+| Contraseña del keystore | `storepass` (sólo laboratorio) |
+| Alias de la clave | `myalias (Test)` tras **Cargar claves** |
+| Nivel de firma | `XAdES-BASELINE-B` |
+| Empaquetado de firma | `ENVELOPED` |
 | TSA | `No TSA (XAdES-BASELINE-B)` |
 
-Pulsa **Sign XML**. La salida observada fue de 3.979 bytes. No se compara por
+Pulsa **Firmar XML**. La salida observada fue de 3.979 bytes. No se compara por
 igualdad entre ejecuciones: cambian identificadores y firma. En cambio, deben
 existir `ds:Signature`, una referencia al documento, otra a
 `xades:SignedProperties`, `SigningTime`, `SigningCertificateV2` y el
@@ -72,8 +72,8 @@ XAdES, entre ellas la hora declarada y la huella del certificado. Cambiar
 
 ### Quiero saber qué firma contiene un XML recibido
 
-Abre **Inspect Signed XML**, pega el XML del caso anterior y pulsa
-**Inspect Signed XML**. Esta operación es local y descriptiva: no sustituye la
+Abre **Inspeccionar XML firmado**, pega el XML del caso anterior y pulsa
+**Inspeccionar XML firmado**. Esta operación es local y descriptiva: no sustituye la
 validación. En la ejecución se identificaron una firma, dos referencias,
 canonicalización exclusiva, RSA-SHA256, SHA-256 en los digest y un certificado
 embebido; también se muestra que no había sellos de tiempo.
@@ -93,8 +93,8 @@ malicioso.
 
 Para evitar caracteres no ASCII durante el pegado, la segunda muestra es
 [`xades-orden-ascii.xml`](ejemplos/xml-security/xades-orden-ascii.xml). Fírmala
-como en el caso 1 y pega la salida en **Verify XML (XAdES)**. Sin truststore,
-pulsa **Verify XML** y cierra el diálogo opcional de guardado de informes si no
+como en el caso 1 y pega la salida en **Verificar XML (XAdES)**. Sin truststore,
+pulsa **Verificar XML** y cierra el diálogo opcional de guardado de informes si no
 quieres persistir diagnóstico con datos del certificado.
 
 ![Validación XAdES sin truststore](imagenes/cryptocarver-20-xades-verify-integrity.jpeg)
@@ -112,7 +112,7 @@ conviertas en `VALID` por una regla de negocio.
 | Se añade una TSA corporativa y nivel T/LT/LTA | Debe haber token RFC 3161 | Validar TSA y cadena del token |
 
 Para Baseline-T, selecciona `XAdES-BASELINE-T`, proporciona una TSA corporativa
-en el selector y prueba **Test TSA** antes de firmar. LT y LTA requieren además
+en el selector y prueba **Probar TSA** antes de firmar. LT y LTA requieren además
 evidencia de certificados y revocación que permita verificar cuando el
 certificado ya no esté vigente. Conserva el XML firmado, los informes DSS y la
 evidencia de validación como un conjunto, no como archivos aislados.
@@ -121,7 +121,7 @@ evidencia de validación como un conjunto, no como archivos aislados.
 
 ### Quiero autenticar un cliente SOAP sin enviar la contraseña en texto
 
-Abre **WSS Security > Add UsernameToken (WSS)** y usa el SOAP de
+Abre **Seguridad WSS > Añadir UsernameToken (WSS)** y usa el SOAP de
 [`soap-orden.xml`](ejemplos/xml-security/soap-orden.xml), o pega la entrada
 siguiente en una línea:
 
@@ -129,11 +129,11 @@ siguiente en una línea:
 
 | Campo | Valor de laboratorio |
 |---|---|
-| Username | `demo-api` |
-| Password | `DemoPassword-2026` |
-| Password format | `PasswordDigest` |
+| Nombre de usuario | `demo-api` |
+| Contraseña | `DemoPassword-2026` |
+| Formato de la contraseña | `PasswordDigest` |
 
-Pulsa **Add UsernameToken**. La salida contiene `wsse:Username`, un
+Pulsa **Añadir UsernameToken**. La salida contiene `wsse:Username`, un
 `wsse:Password` de tipo `PasswordDigest`, un nonce Base64 y `wsu:Created`.
 Nonce, marca temporal y digest cambian en cada ejecución: la evidencia es su
 presencia y que el receptor pueda verificar el token, no una coincidencia de
@@ -146,7 +146,7 @@ La compatibilidad histórica del perfil no convierte SHA-1 en un algoritmo de
 firma recomendado; úsalo sólo cuando lo exija el interlocutor y protégelo con
 TLS autenticado. `PasswordText` expone el secreto dentro del mensaje y sólo es
 aceptable, si una política lo permite, sobre TLS autenticado. Después de crear
-el token, compruébalo con **Verify UsernameToken (WSS)** usando el nombre,
+el token, compruébalo con **Verificar UsernameToken (WSS)** usando el nombre,
 secreto y edad máxima esperados; prueba una contraseña incorrecta y un token
 caducado.
 
@@ -154,25 +154,25 @@ caducado.
 
 ### Quiero que el receptor detecte cambios y replay durante la ventana definida
 
-Abre **Sign SOAP (WSS)** y usa el mismo SOAP. Configura:
+Abre **Firmar SOAP (WSS)** y usa el mismo SOAP. Configura:
 
 | Campo | Valor reproducible |
 |---|---|
-| Signature Algorithm | `RSA_SHA256` |
+| Algoritmo de firma | `RSA_SHA256` |
 | Add `wsu:Timestamp` | Activado |
-| Validity | `5` minutos |
-| Protect Timestamp | Activado |
+| Validez | `5` minutos |
+| Proteger marca de tiempo | Activado |
 | KeyStore | `src/test/resources/testks.p12` |
 | Password / Alias | `storepass` / `myalias` |
 
-Pulsa **Sign SOAP Body**. CryptoCarver inserta un `wsse:BinarySecurityToken`,
+Pulsa **Firmar cuerpo SOAP**. CryptoCarver inserta un `wsse:BinarySecurityToken`,
 un `wsu:Timestamp`, una firma XMLDSig y una `SecurityTokenReference`. La firma
 del ejemplo referencia tanto `soap:Body` como el timestamp; de ese modo, un
 atacante no puede extender la ventana de validez sin invalidar la firma.
 
 ![Firma WS-Security con BinarySecurityToken y timestamp protegido](imagenes/cryptocarver-20-wss-sign-timestamp.jpeg)
 
-En el receptor usa **Verify SOAP (WSS)** y aporta el certificado de confianza
+En el receptor usa **Verificar SOAP (WSS)** y aporta el certificado de confianza
 del firmante. Una prueba negativa útil es cambiar el importe del cuerpo firmado:
 la verificación debe ser inválida. Otra es borrar la referencia al timestamp o
 ampliar `Expires`: si el timestamp estaba protegido, el digest de referencia
@@ -192,7 +192,7 @@ el contenido de `SOAP Body`, que GCM aporta autenticación y que el receptor fue
 ![Cifrado SOAP correcto con AES-256-GCM y transporte RSA-OAEP SHA-256](imagenes/cryptocarver-20-wss-encrypt-report.jpeg)
 
 La salida contiene `xenc:EncryptedData` para el cuerpo y `xenc:EncryptedKey`
-para la clave AES efímera. El destinatario usa **Decrypt SOAP Body (WSS)** con
+para la clave AES efímera. El destinatario usa **Descifrar SOAP Body (WSS)** con
 su PKCS#12/JKS. La clave AES debe ser nueva en cada mensaje y no se debe
 registrar ni mostrar. Como prueba negativa, cambia un carácter de
 `CipherValue`: GCM debe rechazar la autenticación durante el descifrado.

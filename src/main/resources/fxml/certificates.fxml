@@ -105,7 +105,7 @@
                             <Label text="Path length (CA):" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
                             <TextField GridPane.rowIndex="2" GridPane.columnIndex="1" fx:id="certIssuePathLengthField" text="0" maxWidth="90" styleClass="form-field"/>
                             <Label text="Signature algorithm:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-                            <TextField GridPane.rowIndex="3" GridPane.columnIndex="1" fx:id="certIssueSignatureField" text="Automatic" promptText="Automatic or issuer signature algorithm" styleClass="form-field"/>
+                            <TextField GridPane.rowIndex="3" GridPane.columnIndex="1" fx:id="certIssueSignatureField" promptText="Automatic or issuer signature algorithm" styleClass="form-field"/>
                         </GridPane>
                         <Button id="help_handleIssueCertificateFromCsr" text="Issue Laboratory Certificate" onAction="#handleIssueCertificateFromCsr" styleClass="primary-button" maxWidth="250"/>
                     </VBox>
@@ -333,6 +333,8 @@
                                                  <CheckBox fx:id="cmsCadesTCheck" text="CAdES-T (RFC 3161)" onAction="#handleCadesTimestampOptionChanged">
                                                      <tooltip><Tooltip text="Requests a RFC 3161 timestamp over the CAdES signature. Requires a reachable TSA URL."/></tooltip>
                                                  </CheckBox>
+                                            </FlowPane>
+                                            <FlowPane prefWrapLength="620" styleClass="responsive-action-bar">
                                                  <Button id="help_handleCMSSign" text="Sign" onAction="#handleCMSSign" styleClass="primary-button"/>
                                                  <Button id="help_handleUpgradeCadesLt" text="Add LT Evidence..." onAction="#handleUpgradeCadesLt" styleClass="secondary-button">
                                                      <tooltip><Tooltip text="Embed locally selected CRL files into an existing CAdES-T signature. No CRL is downloaded automatically."/></tooltip>

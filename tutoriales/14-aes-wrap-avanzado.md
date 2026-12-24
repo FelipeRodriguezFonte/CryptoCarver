@@ -87,11 +87,11 @@ El RFC envuelve 128 bits de key data con una KEK AES-128:
 ### Envolver en CryptoCarver
 
 1. Abre **Claves > AES Key Wrap**.
-2. En **Mode**, selecciona **RFC 3394 - AES Key Wrap**.
-3. Deja **Unwrap** desmarcado.
-4. Copia la KEK oficial en **KEK AES in hexadecimal**.
+2. En **Modo**, selecciona **RFC 3394 - AES Key Wrap**.
+3. Deja **Desenvolver** desmarcado.
+4. Copia la KEK oficial en **KEK AES en hexadecimal**.
 5. Copia el key data oficial en el segundo campo.
-6. Pulsa **Execute Key Wrap**.
+6. Pulsa **Ejecutar Key Wrap**.
 7. Comprueba `KEK: 128 bits`, `Input: 16 bytes` y `Output: 24 bytes`.
 8. Compara la salida completa, no solo el prefijo.
 
@@ -109,7 +109,7 @@ La salida puede separarse como `C[0] || C[1] || C[2]`:
 
 ## Caso 2: Desenvolver y verificar el round-trip
 
-1. Marca **Unwrap**.
+1. Marca **Desenvolver**.
 2. Mantén la misma KEK.
 3. Sustituye el segundo campo por los 24 bytes envueltos.
 4. Ejecuta la operación.
@@ -161,7 +161,7 @@ El segundo ejemplo del RFC usa 7 octetos, por lo que no puede procesarse con RFC
 En CryptoCarver:
 
 1. Selecciona **RFC 5649 - AES Key Wrap with Padding**.
-2. Deja **Unwrap** desmarcado.
+2. Deja **Desenvolver** desmarcado.
 3. Introduce la KEK de 192 bits y los 7 bytes de key data.
 4. Ejecuta y comprueba `Input: 7 bytes` y `Output: 16 bytes`.
 
@@ -180,7 +180,7 @@ Cambia solo el último nibble de la salida anterior:
 | Correcta | `AFBEB0F07DFBF5419200F2CCB50BB24F` |
 | Alterada | `AFBEB0F07DFBF5419200F2CCB50BB24E` |
 
-Marca **Unwrap**, conserva la KEK y ejecuta la entrada alterada. CryptoCarver responde `checksum failed` y no muestra key data recuperada.
+Marca **Desenvolver**, conserva la KEK y ejecuta la entrada alterada. CryptoCarver responde `checksum failed` y no muestra key data recuperada.
 
 ![Fallo de integridad al alterar un nibble](imagenes/cryptocarver-14-aes-wrap-integridad.jpeg)
 
@@ -214,13 +214,13 @@ En `AlgorithmIdentifier`, el campo de parámetros debe estar ausente. No debe co
 
 El vector RFC sirve para interoperabilidad, pero sus claves son públicas y nunca deben reutilizarse. Para practicar un flujo real:
 
-1. En **Claves > Key Generation**, genera una AES-256 y denomínala conceptualmente `KEK-LAB-01`.
+1. En **Claves > Generación de claves**, genera una AES-256 y denomínala conceptualmente `KEK-LAB-01`.
 2. Genera una segunda AES-256 independiente y denomínala `DEK-LAB-01`.
-3. En **Validation & KCV**, registra el KCV de ambas sin guardar las claves en el informe.
+3. En **Validación y KCV**, registra el KCV de ambas sin guardar las claves en el informe.
 4. Abre **AES Key Wrap** y selecciona RFC 3394: una DEK de 32 bytes cumple sus restricciones.
 5. Usa `KEK-LAB-01` como KEK y `DEK-LAB-01` como key data.
 6. La salida debe medir 40 bytes: 32 de entrada más 8.
-7. Marca **Unwrap**, recupera la DEK y vuelve a calcular su KCV.
+7. Marca **Desenvolver**, recupera la DEK y vuelve a calcular su KCV.
 8. El KCV recuperado debe coincidir con el KCV original.
 9. Repite con una KEK incorrecta y con un nibble alterado; ambas operaciones deben fallar.
 

@@ -245,7 +245,7 @@ class AuthenticationSignatureCharacterizationUITest {
         String joined = String.join("\n", transcript);
         Files.writeString(Path.of("target/authentication-signature-transcript.txt"), joined + "\n");
         assertTrue(violations.isEmpty(), String.join("\n", violations) + "\nTranscript:\n" + joined);
-        assertEquals("065c1d412afa5bca369b3834c186739913e645a7c1d35017b342b107d18ceaf8", digest(joined), joined);
+        assertEquals("3f3bfb35c52268b0228961a94631c7478526ef3806756ad92f3d42ccf5c6557a", digest(joined), joined);
         onFx(() -> {
             ModernMainController shell = shellRef.get();
             if (shell != null) shell.shutdown();

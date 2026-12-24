@@ -64,6 +64,7 @@ public final class ModuleHost extends VBox {
             ByteFields.install(root);
             MainAction.keepReadable(root);
             LocalizedChoices.installIn(root);
+            FieldLabels.install(root);
             if (onLoaded != null) onLoaded.accept(root);
             return root;
         } catch (java.io.IOException error) {

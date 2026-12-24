@@ -30,6 +30,7 @@ public final class InventoryMapper {
             SummaryKey key = column.summaryKey();
             if (key != null) row.set(column, result.code(key, InventoryRow.NONE));
         }
+        row.set(InventoryColumn.TR31_USAGES, result.tr31Export().code());
         String reliability = switch (row.get(InventoryColumn.EFFECTIVE_STRENGTH)) {
             case "SINGLE_LENGTH", "SINGLE", "DOUBLE", "TRIPLE" -> "CONFIRMED";
             case "UNRELIABLE_SINGLE", "UNRELIABLE_DOUBLE", "UNRELIABLE_TRIPLE" -> "UNVERIFIED";

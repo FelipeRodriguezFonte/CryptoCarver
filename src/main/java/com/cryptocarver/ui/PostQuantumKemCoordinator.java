@@ -45,7 +45,7 @@ final class PostQuantumKemCoordinator {
             if (selectedAlgorithm == null || !PostQuantumOperations.areAlgorithmsCompatible(selectedAlgorithm, keys.publicKey().getAlgorithm())) {
                 if (statusReporter != null) statusReporter.showError(
                         t("module.pqc.error.kemAlgorithmMismatchTitle"),
-                        t("module.pqc.error.kemAlgorithmMismatch", selectedAlgorithm, keys.publicKey().getAlgorithm()));
+                        t("module.pqc.error.kemAlgorithmMismatch", selectedAlgorithm, PostQuantumOperations.standardName(keys.publicKey().getAlgorithm())));
                 return;
             }
             PostQuantumOperations.KEMResult result = PostQuantumOperations.encapsulate(keys.publicKey(), selectedAlgorithm);

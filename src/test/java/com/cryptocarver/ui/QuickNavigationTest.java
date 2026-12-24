@@ -218,14 +218,18 @@ public class QuickNavigationTest {
 
                 // Test navigation and breadcrumbs update for multiple routes
                 controller.navigateToModule("Parse Certificate");
-                assertEquals("Certificates & CMS", sectionBtn.getText());
-                assertEquals("Parse Certificate", moduleBtn.getText());
+                assertEquals("Certificates", sectionBtn.getText());
+                assertFalse(moduleBtn.isManaged(), "The menu has no groups in this section");
                 assertEquals("Parse Certificate", opLabel.getText());
 
                 controller.navigateToModule("JWT (Signed)");
-                assertEquals("JOSE / JWT", sectionBtn.getText());
-                assertEquals("JOSE", moduleBtn.getText());
+                assertEquals("JOSE", sectionBtn.getText());
                 assertEquals("JWT (Signed)", opLabel.getText());
+
+                controller.navigateToModule("RSA Key Generation");
+                assertEquals("Keys", sectionBtn.getText());
+                assertTrue(moduleBtn.isManaged());
+                assertEquals("Asymmetric", moduleBtn.getText());
 
             } catch (Exception e) {
                 fail("Failed testing breadcrumbs across registered routes: " + e.getMessage());

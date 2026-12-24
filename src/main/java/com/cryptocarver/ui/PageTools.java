@@ -15,28 +15,37 @@ import java.util.List;
 final class PageTools {
     static final String STYLE_CLASS = "page-tools";
     static final String CLEARS_STYLE_CLASS = "page-clear";
+    /** The button of a page that has examples of its own. */
+    static final String EXAMPLE_STYLE_CLASS = "page-example";
     private static final String INITIAL_TEXT = "cryptocarver.initialText";
 
     private final Pane dock;
     private final Node ownClear;
+    private final Node ownExample;
     private List<LentNode> lent = List.of();
 
-    /** {@code ownClear} is the button of the shell, already inside {@code dock}. */
-    PageTools(Pane dock, Node ownClear) {
+    /** {@code ownExample} and {@code ownClear} are the buttons of the shell, already inside {@code dock}. */
+    PageTools(Pane dock, Node ownExample, Node ownClear) {
         this.dock = dock;
+        this.ownExample = ownExample;
         this.ownClear = ownClear;
     }
 
     /** Shows the tools of what is on screen in {@code place}; a page that returns a result can always be cleared. */
-    void follow(Node place, boolean returnsResult) {
+    void follow(Node place, boolean returnsResult, boolean hasExample) {
         lent.forEach(LentNode::back);
         lent = ShownNodes.matching(place, node -> node.getStyleClass().contains(STYLE_CLASS)).stream()
                 .map(LentNode::new).toList();
-        for (int at = 0; at < lent.size(); at++) lent.get(at).to(dock, at + 1);
-        boolean clears = lent.stream().anyMatch(row -> ShownNodes.first(row.node(),
-                node -> node.getStyleClass().contains(CLEARS_STYLE_CLASS)) != null);
-        show(ownClear, returnsResult && !clears);
-        show(dock, returnsResult || !lent.isEmpty());
+        for (int at = 0; at < lent.size(); at++) lent.get(at).to(dock, at + 2);
+        boolean example = hasExample && !lentHas(EXAMPLE_STYLE_CLASS);
+        show(ownExample, example);
+        show(ownClear, returnsResult && !lentHas(CLEARS_STYLE_CLASS));
+        show(dock, returnsResult || example || !lent.isEmpty());
+    }
+
+    private boolean lentHas(String styleClass) {
+        return lent.stream().anyMatch(row -> ShownNodes.first(row.node(),
+                node -> node.getStyleClass().contains(styleClass)) != null);
     }
 
     /** Keeps what each field of a module says before anybody writes in it. */

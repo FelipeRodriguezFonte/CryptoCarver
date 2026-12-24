@@ -124,6 +124,9 @@ final class CertificateCoordinator extends KeysCoordinatorSupport {
     }
 
     void handleIssueCertificateFromCsr() {
+        if (InlineValidationSupport.missing(reporter(), InlineValidationSupport.need(view().certIssueCsrArea(), "Paste the CSR to sign"),
+                InlineValidationSupport.need(view().certIssueCaCertArea(), "Paste the certificate of the CA"),
+                InlineValidationSupport.need(view().certIssueCaKeyArea(), "Paste the private key of the CA"))) return;
         try {
             String csrPem = view().certIssueCsrArea().getText().trim();
             String compact = csrPem.replaceAll("-----[^-]+-----|\\s", "");
@@ -172,6 +175,8 @@ final class CertificateCoordinator extends KeysCoordinatorSupport {
     }
 
     void handleGenerateCrl() {
+        if (InlineValidationSupport.missing(reporter(), InlineValidationSupport.need(view().crlIssuerCertArea(), "Paste the certificate of the issuer"),
+                InlineValidationSupport.need(view().crlIssuerKeyArea(), "Paste the private key of the issuer"))) return;
         try {
             var factory = java.security.cert.CertificateFactory.getInstance("X.509");
             var issuerCert = (X509Certificate) factory.generateCertificate(new java.io.ByteArrayInputStream(
@@ -196,6 +201,9 @@ final class CertificateCoordinator extends KeysCoordinatorSupport {
     }
 
     void handleRevokeCrl() {
+        if (InlineValidationSupport.missing(reporter(), InlineValidationSupport.need(view().crlIssuerCertArea(), "Paste the certificate of the issuer"),
+                InlineValidationSupport.need(view().crlIssuerKeyArea(), "Paste the private key of the issuer"),
+                InlineValidationSupport.need(view().crlRevokeSerialField(), "Enter the serial number of the certificate to revoke"))) return;
         try {
             var factory = java.security.cert.CertificateFactory.getInstance("X.509");
             var issuerCert = (X509Certificate) factory.generateCertificate(new java.io.ByteArrayInputStream(
@@ -249,6 +257,8 @@ final class CertificateCoordinator extends KeysCoordinatorSupport {
     }
 
     void handleCompareCertificates() {
+        if (InlineValidationSupport.missing(reporter(), InlineValidationSupport.need(view().certCompareLeftArea(), "Enter both certificates to compare"),
+                InlineValidationSupport.need(view().certCompareRightArea(), "Enter both certificates to compare"))) return;
         try {
             var factory = java.security.cert.CertificateFactory.getInstance("X.509");
             var left = (X509Certificate) factory.generateCertificate(new java.io.ByteArrayInputStream(

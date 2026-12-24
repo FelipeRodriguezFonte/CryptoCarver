@@ -41,6 +41,7 @@ public final class ParseResult {
     private int desComponentCount;
     private boolean desComponentsReliable;
     private boolean securityHistoryDegraded;
+    private Tr31Export.Analysis tr31Export = Tr31Export.Analysis.NOT_APPLICABLE;
 
     private ParseResult(boolean ok, TokenFamily tokenFamily, String error, int rawLength) {
         this.ok = ok;
@@ -244,5 +245,25 @@ public final class ParseResult {
     public ParseResult securityHistoryDegraded(boolean value) {
         this.securityHistoryDegraded = value;
         return this;
+    }
+
+    // --- TR-31 export -----------------------------------------------------
+
+    /** What TR-31 Translate can turn this token into, and why it cannot turn it into the rest. */
+    public Tr31Export.Analysis tr31Export() {
+        return tr31Export;
+    }
+
+    /** Records the analysis without showing it: for tokens TR-31 has nothing to do with. */
+    ParseResult tr31Export(Tr31Export.Analysis analysis) {
+        this.tr31Export = analysis;
+        return this;
+    }
+
+    /** Records the analysis and writes it on the card and in the report. */
+    ParseResult tr31Export(Tr31Export.Analysis analysis, int anchor) {
+        return tr31Export(analysis)
+                .summary(SummaryKey.TR31_USAGES, analysis.code(), analysis.summary())
+                .section(Tr31Export.section(analysis, anchor));
     }
 }

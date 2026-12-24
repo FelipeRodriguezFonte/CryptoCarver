@@ -2,10 +2,13 @@ package com.cryptocarver.ui;
 
 import javafx.beans.value.ChangeListener;
 import javafx.application.Platform;
+import javafx.css.PseudoClass;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
@@ -16,6 +19,7 @@ import javafx.scene.layout.HBox;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 /**
  * Presenter for the inline actionable error banner.
@@ -28,12 +32,32 @@ public class InlineErrorPresenter {
         void unregister();
     }
 
+    private static final PseudoClass MISSING = PseudoClass.getPseudoClass("missing");
+
     private final HBox errorBanner;
     private final Label errorBannerTitle;
     private final Label errorBannerRemedy;
     private final Button errorBannerGoToFieldBtn;
     private final Button errorBannerCopyDetailsBtn;
     private final Button errorBannerCloseBtn;
+
+    /**
+     * What follows the name of a parameter is hidden, unless it is the reason of the error: "token: The library was not
+     * found". A value is a single word or has no word that only sentences have.
+     */
+    private static final String VALUE = "\\s*(?!\\[REDACTED)\\S+";
+    private static final String VALUE_NOT_REASON = "\\s*(?!\\[REDACTED)(?!(?<=: )(?![0-9a-fA-F]+\\s)(?iu:\\p{L}+\\s+(?:\\p{L}+\\s+){0,3}?"
+            + "(?:is|are|was|were|not|must|could|cannot|the|a|an|to|of|for|no|se|el|la|los|las|un|una|de|del|que|debe|deben|es|son|está|en)\\s+\\p{L}))\\S+";
+    /** What is never the start of a reason, so whatever follows is hidden. */
+    private static final String SECRETS = "secret|secretkey|privatekey|iv|nonce|aad|password|passphrase|pass|pin|payload|plaintext";
+    private static final Pattern NAMED_SECRET = Pattern.compile("(?i)(" + SECRETS + ")[:=]" + VALUE);
+    private static final Pattern NAMED_VALUE = Pattern.compile("(?i)(key|publickey|tag|token|signature|cert|certificate|ciphertext)[:=]" + VALUE_NOT_REASON);
+    /** The same parameters in a translated message, where adjectives follow the noun ("clave privada RSA: ..."). */
+    private static final String ADJECTIVES = "(?:\\s+[\\p{L}\\p{N}()-]+){0,3}";
+    private static final Pattern SPANISH_SECRET = Pattern.compile("(?iu)\\b((?:secreto|contraseña|frase de paso|texto en claro)" + ADJECTIVES + ")\\s*[:=]" + VALUE);
+    private static final Pattern SPANISH_VALUE = Pattern.compile("(?iu)\\b((?:clave|etiqueta|firma|certificado|datos|texto cifrado)" + ADJECTIVES + ")\\s*[:=]" + VALUE_NOT_REASON);
+    /** 40 characters or more, unless they are the path of a file. */
+    private static final Pattern BASE64 = Pattern.compile("(?<!/(?=(?:Users|home|var|opt|usr|tmp|private|Library|Applications|Volumes|mnt|media|etc)/))\\b[A-Za-z0-9+/]{40,}={0,2}\\b");
 
     private UserFacingError currentError;
     private Node focusBeforeError;
@@ -95,46 +119,24 @@ public class InlineErrorPresenter {
             return;
         }
 
-        String safeTitle = safeAccessibleText(error.title() == null ? "Operation Error" : error.title());
-        if (errorBannerTitle != null) {
-            errorBannerTitle.setText(safeTitle);
-            errorBannerTitle.setAccessibleText(safeTitle);
-            errorBannerTitle.setAccessibleHelp(com.cryptocarver.service.I18nService.getInstance().text("a11y.errorTitle"));
+        String request = MissingInput.request(error);
+        Wording words = Wording.of(error, request);
+        show(errorBannerTitle, words.headline(), "a11y.errorTitle");
+        show(errorBannerRemedy, words.explanation(), "a11y.errorRemedy");
+        errorBanner.pseudoClassStateChanged(MISSING, request != null);
+        // An empty field needs neither an explanation nor a technical report.
+        for (Node extra : new Node[] {errorBannerCopyDetailsBtn, errorBanner.lookup("#errorBannerHelpBtn")}) {
+            if (extra == null) continue;
+            extra.setVisible(request == null);
+            extra.setManaged(request == null);
         }
 
-        String detailText = error.detail() == null ? "" : error.detail().trim();
-        String remedy = error.remedy() == null ? "" : error.remedy().trim();
-        // The banner must expose the specific, localized validation reason as
-        // well as the remedy. Showing only a generic remedy hides the useful
-        // controller feedback from users and assistive technology.
-        String remedyText = detailText.isBlank() ? remedy
-                : remedy.isBlank() || detailText.equals(remedy) ? detailText
-                : detailText + " " + remedy;
-        String safeRemedy = safeAccessibleText(remedyText);
-        if (errorBannerRemedy != null) {
-            errorBannerRemedy.setText(safeRemedy);
-            errorBannerRemedy.setAccessibleText(safeRemedy);
-            errorBannerRemedy.setAccessibleHelp(com.cryptocarver.service.I18nService.getInstance().text("a11y.errorRemedy"));
-        }
-
-        String fieldKey = error.fieldKey();
-        boolean hasField = fieldKey != null && !fieldKey.isBlank();
-
+        currentErrorTarget = target(activeSceneRoot, error.fieldKey(), request);
+        discardWithItsTab(activeSceneRoot);
+        if (currentErrorTarget != null) highlightNode(currentErrorTarget);
         if (errorBannerGoToFieldBtn != null) {
-            errorBannerGoToFieldBtn.setVisible(hasField);
-            errorBannerGoToFieldBtn.setManaged(hasField);
-        }
-
-        if (hasField && activeSceneRoot != null) {
-            Node fieldNode = findNodeByFieldKey(activeSceneRoot, fieldKey);
-            if (isFocusableTarget(fieldNode)) {
-                currentErrorTarget = fieldNode;
-                highlightNode(fieldNode);
-            } else {
-                currentErrorTarget = null;
-            }
-        } else {
-            currentErrorTarget = null;
+            errorBannerGoToFieldBtn.setVisible(currentErrorTarget != null);
+            errorBannerGoToFieldBtn.setManaged(currentErrorTarget != null);
         }
 
         errorBanner.setManaged(true);
@@ -157,12 +159,72 @@ public class InlineErrorPresenter {
     }
 
     public void goToField(Node activeSceneRoot) {
-        if (currentError == null || currentError.fieldKey() == null || activeSceneRoot == null) return;
-        Node target = findNodeByFieldKey(activeSceneRoot, currentError.fieldKey());
-        if (isFocusableTarget(target)) {
-            currentErrorTarget = target;
-            target.requestFocus();
+        if (currentError == null || activeSceneRoot == null) return;
+        if (!isFocusableTarget(currentErrorTarget)) {
+            currentErrorTarget = target(activeSceneRoot, currentError.fieldKey(), MissingInput.request(currentError));
         }
+        if (currentErrorTarget != null) currentErrorTarget.requestFocus();
+    }
+
+    /** The field the error names or, when it names none, the empty one its message talks about. */
+    private Node target(Node root, String fieldKey, String request) {
+        if (root == null) return null;
+        Node named = findNodeByFieldKey(root, fieldKey);
+        if (isFocusableTarget(named)) return named;
+        Node found = request != null ? MissingInput.field(page(root), request) : MissingInput.named(page(root), currentError.detail());
+        return isFocusableTarget(found) ? found : null;
+    }
+
+    /** An error belongs to the tab of the page it came from, and goes when another one is opened. */
+    private void discardWithItsTab(Node root) {
+        if (root == null) return;
+        ShownNodes.visit(page(root), node -> {
+            if (!(node instanceof TabPane tabs)) return;
+            ChangeListener<Tab> listener = (selected, before, now) -> discard();
+            tabs.getSelectionModel().selectedItemProperty().addListener(listener);
+            activeUnregisterers.add(() -> tabs.getSelectionModel().selectedItemProperty().removeListener(listener));
+        });
+    }
+
+    /** Where the operation is, without the menu, the search box or the inspector. */
+    private static Node page(Node root) {
+        Node content = root.lookup("#contentContainer");
+        return content == null ? root : content;
+    }
+
+    /** What the banner says: the reason first, and a title only when it adds something to it. */
+    record Wording(String headline, String explanation) {
+        private static final List<String> SAYS_NOTHING = List.of("error.failed", "error.wrap.fallback.title", "preflight.title",
+                "error.title.validation", "error.title.input");
+        private static final int ONE_LINE = 160;
+
+        static Wording of(UserFacingError error, String request) {
+            String title = error.title() == null ? "" : error.title().strip();
+            String detail = error.detail() == null ? "" : error.detail().strip();
+            String remedy = error.remedy() == null ? "" : error.remedy().strip();
+            if (request != null) return new Wording(closed(request), "");
+            if (remedy.equals(detail)) remedy = "";
+            var texts = com.cryptocarver.service.I18nService.getInstance();
+            boolean empty = title.isEmpty() || title.equals("Operation Error")
+                    || SAYS_NOTHING.stream().anyMatch(key -> title.equalsIgnoreCase(texts.text(key)));
+            if (!detail.isEmpty() && empty && detail.length() <= ONE_LINE && !detail.contains("\n")) return new Wording(closed(detail), remedy);
+            String explanation = detail.isEmpty() || remedy.isEmpty() ? detail + remedy : closed(detail) + " " + remedy;
+            return new Wording(title.isEmpty() ? texts.text("error.failed") : title, explanation);
+        }
+
+        private static String closed(String sentence) {
+            return sentence.matches("(?s).*[\\p{L}\\p{N})»\"'\\]]") ? sentence + "." : sentence;
+        }
+    }
+
+    private static void show(Label label, String text, String help) {
+        if (label == null) return;
+        String safe = safeAccessibleText(text);
+        label.setText(safe);
+        label.setAccessibleText(safe);
+        label.setAccessibleHelp(com.cryptocarver.service.I18nService.getInstance().text(help));
+        label.setVisible(!safe.isEmpty());
+        label.setManaged(!safe.isEmpty());
     }
 
     public void copyTechnicalDetails(StatusReporter reporter) {
@@ -218,6 +280,11 @@ public class InlineErrorPresenter {
 
     private static boolean isFocusableTarget(Node node) {
         return node != null && node.isVisible() && !node.isDisabled() && node.isFocusTraversable();
+    }
+
+    /** What the status bar says of an error: the same as the banner. */
+    static String headline(UserFacingError error) {
+        return Wording.of(error, MissingInput.request(error)).headline();
     }
 
     private static boolean isDescendantOf(Node ancestor, Node candidate) {
@@ -276,6 +343,9 @@ public class InlineErrorPresenter {
         // Complete the exact fx:id search before considering semantic aliases.
         // A recursive alias fallback can otherwise select an earlier "input" field
         // and prevent a later exact match from being reached.
+        // Two pages can have a field with the same id, and the one on screen is the one that failed.
+        Node shown = ShownNodes.first(root, node -> fieldKey.equals(node.getId()));
+        if (shown != null) return shown;
         Node exact = findNodeByExactId(root, fieldKey);
         if (exact != null) return exact;
 
@@ -295,7 +365,7 @@ public class InlineErrorPresenter {
     }
 
     private static Node findNodeByAlias(Node root, String alias) {
-        if (root == null) return null;
+        if (root == null || !root.isVisible()) return null;
         String id = root.getId() == null ? "" : root.getId().toLowerCase();
 
         if ((alias.contains("input") || alias.contains("data")) && (id.contains("input") || id.contains("data") || id.contains("message"))) {
@@ -361,12 +431,10 @@ public class InlineErrorPresenter {
         if (text == null) return "";
         // Redact PEM blocks: -----BEGIN ... -----END ...
         String redacted = text.replaceAll("-----BEGIN[^-]+-----[\\s\\S]*?-----END[^-]+-----", "[REDACTED_PEM_BLOCK]");
-        // Redact key/secret/iv/nonce/aad/password/pin/tag/token/payload parameter patterns
-        redacted = redacted.replaceAll("(?i)(key|secret|secretkey|privatekey|publickey|iv|nonce|aad|password|passphrase|pass|pin|tag|token|payload|signature|cert|certificate|plaintext|ciphertext)[:=]\\s*\\S+", "$1=[REDACTED]");
-        // The same parameters in a translated message, where adjectives follow the noun ("clave privada RSA: ...")
-        redacted = redacted.replaceAll("(?iu)\\b((?:clave|secreto|contraseña|frase de paso|etiqueta|firma|certificado|datos|texto en claro|texto cifrado)(?:\\s+[\\p{L}\\p{N}()-]+){0,3})\\s*[:=]\\s*(?!\\[REDACTED)\\S+", "$1=[REDACTED]");
-        // Redact long Base64 blocks (40+ chars of A-Za-z0-9+/=)
-        redacted = redacted.replaceAll("\\b[A-Za-z0-9+/]{40,}={0,2}\\b", "[REDACTED_BASE64]");
+        for (Pattern named : new Pattern[] {NAMED_SECRET, NAMED_VALUE, SPANISH_SECRET, SPANISH_VALUE}) {
+            redacted = named.matcher(redacted).replaceAll("$1=[REDACTED]");
+        }
+        redacted = BASE64.matcher(redacted).replaceAll("[REDACTED_BASE64]");
         // Redact long hexadecimal strings (32+ chars)
         redacted = redacted.replaceAll("\\b[0-9a-fA-F]{32,}\\b", "[REDACTED_HEX]");
         return redacted;

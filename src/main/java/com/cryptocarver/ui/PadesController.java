@@ -396,11 +396,11 @@ public final class PadesController {
         String fieldKey = fieldKeyForLabel(label);
         if (field == null || field.getText().isBlank()) throw new FieldValidationException(
                 com.cryptocarver.service.I18nService.getInstance()
-                        .text("module.pades.feedback.required", label), fieldKey);
+                        .text("module.pades.feedback.required", com.cryptocarver.service.ErrorWords.fieldName(label)), fieldKey);
         File file = new File(field.getText().trim());
         if (!file.isFile()) throw new FieldValidationException(
                 com.cryptocarver.service.I18nService.getInstance()
-                        .text("module.pades.feedback.fileMissing", label), fieldKey);
+                        .text("module.pades.feedback.fileMissing", com.cryptocarver.service.ErrorWords.fieldName(label)), fieldKey);
         return file;
     }
 
@@ -456,7 +456,7 @@ public final class PadesController {
     private static String text(TextField field, String label, String fieldKey) {
         if (field == null || field.getText() == null || field.getText().isBlank()) {
             throw new FieldValidationException(com.cryptocarver.service.I18nService.getInstance()
-                    .text("module.pades.feedback.required", label), fieldKey);
+                    .text("module.pades.feedback.required", com.cryptocarver.service.ErrorWords.fieldName(label)), fieldKey);
         }
         return field.getText().trim();
     }
@@ -470,10 +470,10 @@ public final class PadesController {
     private static File requireNewFile(TextField field, String label) {
         String fieldKey = fieldKeyForLabel(label);
         if (field == null || field.getText().isBlank()) throw new FieldValidationException(
-                com.cryptocarver.service.I18nService.getInstance().text("module.pades.feedback.required", label), fieldKey);
+                com.cryptocarver.service.I18nService.getInstance().text("module.pades.feedback.required", com.cryptocarver.service.ErrorWords.fieldName(label)), fieldKey);
         File file = new File(field.getText().trim());
         if (Files.exists(file.toPath())) throw new FieldValidationException(
-                com.cryptocarver.service.I18nService.getInstance().text("module.pades.feedback.outputExists", label), fieldKey);
+                com.cryptocarver.service.I18nService.getInstance().text("module.pades.feedback.outputExists", com.cryptocarver.service.ErrorWords.fieldName(label)), fieldKey);
         return file;
     }
 
@@ -481,7 +481,7 @@ public final class PadesController {
         if (field == null || field.getText().isBlank()) return null;
         File file = new File(field.getText().trim());
         if (!file.isFile()) throw new FieldValidationException(
-                com.cryptocarver.service.I18nService.getInstance().text("module.pades.feedback.fileMissing", label),
+                com.cryptocarver.service.I18nService.getInstance().text("module.pades.feedback.fileMissing", com.cryptocarver.service.ErrorWords.fieldName(label)),
                 fieldKeyForLabel(label));
         return file;
     }

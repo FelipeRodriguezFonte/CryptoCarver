@@ -231,7 +231,7 @@ class PostQuantumSignatureCharacterizationUITest {
                     String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                             .digest(joined.getBytes(StandardCharsets.UTF_8)));
                     assertTrue(violations.isEmpty(), String.join("\n", violations) + "\n" + joined);
-                    assertEquals("d622604c232a47c738c86f97b3d5f6a6579d21c88ea0098dea404cc3ba67138f",
+                    assertEquals("94af9e80616c21f6944dc4223737437477856cd2ed8a482f312086c7755d8b55",
                             digest, joined);
                 } catch (Throwable error) {
                     throw new AssertionError(error);
@@ -294,7 +294,7 @@ class PostQuantumSignatureCharacterizationUITest {
         return (language == LanguagePreference.EN
                 ? lower.contains("does not match")
                 : lower.contains("no coincide") || lower.contains("no coinciden"))
-                && lower.contains("ml-dsa-65") && lower.contains("dilithium2");
+                && lower.contains("ml-dsa-65") && lower.contains("ml-dsa-44");
     }
 
     private static boolean contains(String needle, String haystack) {

@@ -119,6 +119,14 @@ public final class DesControlVector {
             0b0010, "VISA-PVV", 0b0011, "INBK-PIN",
             0b0100, "GBP-PIN / GBP-PINO", 0b0101, "NL-PIN-1");
 
+    /** The calculation method of a PINGEN or PINVER vector, as {@code " (IBM-PIN / IBM-PINO)"}; else empty. */
+    static String pinMethod(byte[] cv) {
+        if ((cv[1] & 0xFE) != 0x22) return "";
+        int method = (cv[0] & 0xFF) >> 4;
+        return " (" + PIN_METHOD.getOrDefault(method, "X'" + Integer.toHexString(method).toUpperCase(
+                java.util.Locale.ROOT) + "'") + ")";
+    }
+
     /** Bits 18-22 of a cryptographic-variable CV (p. 1673). */
     private static final Map<Integer, String> CVAR_TYPE = Map.of(
             0b00000, "CVARPINE", 0b00001, "CVARDEC", 0b00010, "CVARXCVL",

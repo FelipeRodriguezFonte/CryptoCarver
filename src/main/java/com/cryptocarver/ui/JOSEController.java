@@ -746,7 +746,8 @@ public class JOSEController implements Initializable {
     }
 
     private void showValidation(String detail, String fieldKey) {
-        showValidation(detail, fieldKey, "preflight.remedy.input");
+        // What is wrong with the field already says what to do.
+        InlineValidationSupport.show(statusReporter, t("preflight.title"), detail, detail, fieldKey, null);
     }
 
     private void showValidation(String detail, String fieldKey, String remedyKey) {
@@ -919,6 +920,9 @@ public class JOSEController implements Initializable {
         jwaNameCol.setCellValueFactory(cell -> new javafx.beans.property.SimpleStringProperty(cell.getValue().name()));
         jwaTypeCol.setCellValueFactory(cell -> new javafx.beans.property.SimpleStringProperty(UiText.localize(cell.getValue().type())));
         jwaDescCol.setCellValueFactory(cell -> new javafx.beans.property.SimpleStringProperty(UiText.localize(cell.getValue().description())));
+        for (TableColumn<SimpleAlgo, String> column : List.of(jwaNameCol, jwaTypeCol, jwaDescCol)) {
+            column.setCellFactory(ignored -> new WrappingCell<>());
+        }
         jwaTable.setItems(javafx.collections.FXCollections.observableArrayList(
                 new SimpleAlgo("HS256 / HS384 / HS512", "Signature", "HMAC using SHA-2"),
                 new SimpleAlgo("RS256 / RS384 / RS512", "Signature", "RSASSA-PKCS1-v1_5 using SHA-2"),
@@ -935,6 +939,32 @@ public class JOSEController implements Initializable {
                 new SimpleAlgo("A128GCM / A192GCM / A256GCM", "Content Encryption", "AES GCM"),
                 new SimpleAlgo("A128CBC-HS256 / A192CBC-HS384 / A256CBC-HS512", "Content Encryption",
                         "AES CBC with HMAC SHA-2 authentication")));
+    }
+
+    /** A cell that takes the lines its text needs instead of cutting it. */
+    private static final class WrappingCell<R> extends javafx.scene.control.TableCell<R, String> {
+        private final javafx.scene.control.Label text = new javafx.scene.control.Label();
+
+        WrappingCell() {
+            text.setWrapText(true);
+            text.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+            setPrefHeight(javafx.scene.layout.Region.USE_COMPUTED_SIZE);
+        }
+
+        @Override
+        protected double computePrefHeight(double width) {
+            double sides = snappedLeftInset() + snappedRightInset();
+            double column = getTableColumn() == null ? width : getTableColumn().getWidth();
+            return Math.max(super.computePrefHeight(width),
+                    snappedTopInset() + snappedBottomInset() + text.prefHeight(Math.max(1, column - sides)));
+        }
+
+        @Override
+        protected void updateItem(String value, boolean empty) {
+            super.updateItem(value, empty);
+            text.setText(empty ? null : value);
+            setGraphic(empty ? null : text);
+        }
     }
 
     private record SimpleAlgo(String name, String type, String description) {

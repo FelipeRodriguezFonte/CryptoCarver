@@ -112,6 +112,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     private ScrollPane mainScrollPane;
     @FXML private VBox cipherActionDock;
     @FXML private HBox pageToolsDock;
+    @FXML private Button examplePageButton;
     @FXML private Button clearPageButton;
     @FXML private Label pageStatusLabel;
     @FXML
@@ -766,6 +767,8 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         installBracketNavigation();
         teachRunShortcut();
         refreshNavigationTrail();
+        LocalizedChoices.install(inputFormatCombo);
+        LocalizedChoices.install(outputFormatCombo);
         if (resultUseInButton != null && resultExplainButton != null && explanationContainer != null) {
             resultFollowUp = new ResultFollowUp(new ResultFollowUp.View(resultUseInButton, resultExplainButton,
                     explanationContainer, mainScrollPane, rootStackPane), this::shownResultText,
@@ -836,8 +839,8 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
             formatFlowBar.setVisible(formats);
         }
         if (pageToolsDock != null) {
-            if (pageTools == null) pageTools = new PageTools(pageToolsDock, clearPageButton);
-            pageTools.follow(contentContainer, surface != null);
+            if (pageTools == null) pageTools = new PageTools(pageToolsDock, examplePageButton, clearPageButton);
+            pageTools.follow(contentContainer, surface != null, PageExamples.shared().offers(contentContainer, operationIdOnScreen()));
         }
         showPageStatus();
         if (java.util.Objects.equals(surface, pageSurface) || resultUseInButton == null || explanationContainer == null) return;
@@ -912,6 +915,11 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
             toolbarOperationHelpButton.setAccessibleText(i18n.text("help.operation.open"));
             toolbarOperationHelpButton.setAccessibleHelp(i18n.text("help.control.shortcut"));
             toolbarOperationHelpButton.setTooltip(new Tooltip(i18n.text("help.operation.open") + "\n" + i18n.text("help.control.shortcut")));
+        }
+        if (examplePageButton != null) {
+            examplePageButton.setText(i18n.text("module.wallet.loadExample"));
+            examplePageButton.setTooltip(new Tooltip(i18n.text("page.example.help")));
+            examplePageButton.setAccessibleHelp(i18n.text("page.example.help"));
         }
         if (clearPageButton != null) {
             showPageStatus();
@@ -1945,6 +1953,14 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         if (!context.fieldId().isBlank()) focusControl(context.fieldId());
     }
 
+    /** What failed is explained where the help is already open; it is not opened over the work of the reader. */
+    private void refreshPreflightHelpContext(HelpContext context) {
+        boolean inWindow = contextualHelpWindowCoordinator != null && contextualHelpWindowCoordinator.isShowing();
+        boolean inInspector = inspectorPanel != null && inspectorPanel.isVisible() && inspectorTabs != null
+                && inspectorTabs.getSelectionModel().getSelectedItem() == inspectorHelpTab;
+        if (inWindow || inInspector) showPreflightHelpContext(context);
+    }
+
     private void showGenericErrorHelp() {
         HelpContext context = new HelpContext("aux_preflight_error", "details", "", i18n.getLocale(), "", java.util.Map.of());
         if (inlineErrorPresenter != null && inlineErrorPresenter.getCurrentError() != null) {
@@ -2203,8 +2219,31 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                 .resolveNavigation(operationOnScreen).map(com.cryptocarver.model.OperationDescriptor::getStatus).orElse(null);
         boolean unfinished = status != null && status != com.cryptocarver.model.OperationDescriptor.Status.STABLE;
         pageStatusLabel.setText(unfinished ? i18n.text("side.status." + status.name()) : "");
+        pageStatusLabel.setTooltip(unfinished ? new Tooltip(i18n.text("side.status.help")) : null);
         pageStatusLabel.setVisible(unfinished);
         pageStatusLabel.setManaged(unfinished);
+    }
+
+    private String operationIdOnScreen() {
+        return operationOnScreen == null ? null : com.cryptocarver.model.OperationRegistry.getInstance()
+                .resolveNavigation(operationOnScreen).map(com.cryptocarver.model.OperationDescriptor::getId).orElse(null);
+    }
+
+    @FXML
+    private void handleLoadPageExample() {
+        examplePageButton.setDisable(true);
+        updateStatus(i18n.text("page.example.loading"));
+        // Not only the page: the row beside it has the algorithm and the formats of some operations.
+        PageExamples.shared().load(mainContentArea, operationIdOnScreen(), () -> {
+            examplePageButton.setDisable(false);
+            if (inlineErrorPresenter != null) inlineErrorPresenter.discard();
+            updateStatus(MainAction.find(contentContainer)
+                    .map(button -> i18n.text("page.example.loaded.press", button.getText()))
+                    .orElseGet(() -> i18n.text("page.example.loaded")));
+        }, problem -> {
+            examplePageButton.setDisable(false);
+            showError(i18n.text("page.example.failed"), String.valueOf(problem.getMessage()));
+        });
     }
 
     /** For the pages that have no button of their own to clear them. */
@@ -2393,6 +2432,12 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
             if (button == null) continue;
             button.setManaged(!offered);
             button.setVisible(!offered);
+        }
+        if (resultUseInButton != null) {
+            boolean own = contentContainer != null && contentContainer.lookupAll(".result-actions .menu-button").stream()
+                    .anyMatch(node -> node != resultUseInButton && isShown(node) && node instanceof MenuButton menu && menu.getText().equals(resultUseInButton.getText()));
+            resultUseInButton.setManaged(!own);
+            resultUseInButton.setVisible(!own);
         }
         // Fewer buttons leave their room to what the bar says about the result.
         if (resultActions != null) resultActions.setPrefWrapLength(offered ? 290 : 400);
@@ -2781,7 +2826,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         if (inlineErrorPresenter != null) {
             UserFacingError localized = localizedError(error);
             hideResultSummary();
-            if (statusBarPresenter != null) statusBarPresenter.showError(localized.title());
+            if (statusBarPresenter != null) statusBarPresenter.showError(InlineErrorPresenter.headline(localized));
             inlineErrorPresenter.showError(localized, rootStackPane != null ? rootStackPane : mainPane);
             inlineErrorPresenter.goToField(rootStackPane != null ? rootStackPane : mainPane);
         }
@@ -3338,6 +3383,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                     this::focusControl,
                     this::showError,
                     this::showPreflightHelpContext,
+                    this::refreshPreflightHelpContext,
                     this::handleItemSelected);
         }
         return readinessPanelCoordinator;

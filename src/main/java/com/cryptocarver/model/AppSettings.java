@@ -14,6 +14,8 @@ import java.util.Objects;
 
 /** Small persistent settings store for non-secret user preferences. */
 public final class AppSettings {
+    /** Nobody has moved the divider between the menu and the page yet. */
+    public static final double USUAL_TREE_DIVIDER_POSITION = 0.17;
     private static final AppSettings INSTANCE = new AppSettings();
     private final Path file;
     private final Pkcs11ProfileRepository pkcs11ProfileRepository;
@@ -137,11 +139,11 @@ public final class AppSettings {
 
     /** Last user-selected workspace divider positions, expressed as normalized fractions. */
     public synchronized double getWorkspaceTreeDividerPosition() {
-        return clampDivider(data.workspaceTreeDividerPosition, 0.0, 1.0, 0.17);
+        return clampDivider(data.workspaceTreeDividerPosition, 0.0, 1.0, USUAL_TREE_DIVIDER_POSITION);
     }
 
     public synchronized void setWorkspaceTreeDividerPosition(double position) {
-        data.workspaceTreeDividerPosition = clampDivider(position, 0.0, 1.0, 0.17);
+        data.workspaceTreeDividerPosition = clampDivider(position, 0.0, 1.0, USUAL_TREE_DIVIDER_POSITION);
         save();
     }
 
@@ -381,7 +383,7 @@ public final class AppSettings {
         private boolean clearKeyCacheOnExit = true;
         private int networkTimeoutSeconds = 30;
         private String proxy = "";
-        private double workspaceTreeDividerPosition = 0.17;
+        private double workspaceTreeDividerPosition = USUAL_TREE_DIVIDER_POSITION;
         private double workspaceInspectorDividerPosition = 0.78;
         private List<String> favorites = new ArrayList<>();
         private String lastRoute = "";

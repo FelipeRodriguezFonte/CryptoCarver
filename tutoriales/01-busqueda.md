@@ -12,10 +12,10 @@ CryptoCarver busca en título, categoría, descripción y alias. Por eso **TR31*
 
 ### Quiero obtener el identificador que espera un servicio externo
 
-1. Pulsa la lupa o **Cmd+K**.
-2. Busca **SHA-256** y abre **Hashing**.
+1. Escribe en el buscador del menú lateral o pulsa **Cmd+K**.
+2. Busca **SHA-256** y abre **Hash y CRC32**.
 3. Calcula el hash de **CryptoCarver**.
-4. Busca **Manual Conversion**.
+4. Busca **Conversión manual**.
 5. Convierte el resultado hexadecimal a Base64 si el sistema receptor lo necesita.
 
 | Etapa | Entrada | Salida |
@@ -37,25 +37,25 @@ pueda repetirlo sin adivinar qué se transformó.
 
 Busca en este orden:
 
-1. **Key Generation** para crear AES-256.
-2. **Validation & KCV** para inspeccionar la clave.
-3. **Symmetric Ciphers** para cifrar.
-4. **History** para exportar la receta.
+1. **Generación de claves** para crear AES-256.
+2. **Validación y KCV** para inspeccionar la clave.
+3. **Cifrados simétricos** para cifrar.
+4. **Histórico** para exportar la receta.
 
 La búsqueda permite saltar de una categoría a otra sin perder la salida si antes la añades a **Clipboard Shelf**.
 
-En cada salto verifica las migas de pan y el inspector: la búsqueda puede
+En cada salto verifica la ruta de la cabecera y el Inspector: la búsqueda puede
 encontrar herramientas con nombres parecidos, como **AES Key Wrap** (protege
-una clave) y **Symmetric Ciphers** (protege datos). La salida que debe pasar de
+una clave) y **Cifrados simétricos** (protege datos). La salida que debe pasar de
 un paso a otro no siempre es texto; identifica si CryptoCarver la presenta como
 hexadecimal, Base64, PEM o binario antes de pegarla.
 
 ### Caso 3: Encontrar una operación por un estándar que no recuerdas
 
 1. Busca `RFC 3394` para abrir **AES Key Wrap**.
-2. Busca `X9.143` o `TR31` para abrir **TR-31 Key Blocks**.
+2. Busca `X9.143` o `TR31` para abrir **Bloques de claves TR-31**.
 3. Busca `XAdES` para llegar a la firma XML avanzada.
-4. Abre el inspector de cada resultado y confirma propósito, madurez y
+4. Abre el Inspector de cada resultado y confirma propósito, madurez y
    sensibilidad antes de ejecutarlo.
 
 Esta ruta es útil cuando recibes una especificación de integración en lugar de
@@ -64,23 +64,23 @@ operación decide si corresponde a tu caso de uso.
 
 ## Cómo leer un resultado
 
-- Confirma sección y operación en las migas de pan.
-- Revisa **Maturity**: STABLE, EXPERIMENTAL o PLANNED.
-- Revisa **Sensitivity** antes de pegar datos.
-- Comprueba **Expected input** y **Produces**.
+- Confirma sección y operación en la ruta de la cabecera.
+- Revisa **Madurez**: Estable, Experimental o Planificada.
+- Revisa **Sensibilidad** antes de pegar datos.
+- Comprueba **Entrada esperada** y **Qué produce**.
 - Lee los aliases para saber cómo encontrar la misma herramienta después.
 
-La etiqueta **EXPERIMENTAL** no significa que el botón no pueda ejecutarse: sí
+La etiqueta **Experimental** no significa que el botón no pueda ejecutarse: sí
 significa que debes contrastar el resultado con un vector o una implementación
-independiente antes de usarlo en un intercambio real. **PLANNED** indica que la
+independiente antes de usarlo en un intercambio real. **Planificada** indica que la
 operación se ha catalogado pero aún no ofrece una ejecución utilizable.
 
 ## Búsquedas útiles
 
 | Consulta | Herramientas esperadas |
 |---|---|
-| AES | Symmetric Ciphers, AES Key Wrap, DUKPT AES |
-| PEM | Key Material Inspector, Workbench, certificados |
+| AES | Cifrados simétricos, AES Key Wrap, DUKPT AES |
+| PEM | Inspector de material de clave, Formatos de claves y certificados, certificados |
 | JWT | JOSE / JWT, JWS, JWE, JWK |
 | SOAP | WS-Security, UsernameToken, XML Encryption |
 | PDF | PAdES |
@@ -91,17 +91,17 @@ operación se ha catalogado pero aún no ofrece una ejecución utilizable.
 ### Prueba negativa: una consulta sin coincidencias
 
 1. Pulsa **Cmd+K** y escribe `zzz-no-existe`. La lista de resultados debe quedar vacía o mostrar un estado "sin coincidencias"; nunca debe aparecer una herramienta no relacionada solo por rellenar la lista.
-2. Escribe ahora `tr-31` con guion y compáralo con `tr31` sin guion: ambos deben resolver a **TR-31 Key Blocks**. Si uno de los dos formatos deja de encontrar la operación, es un defecto de indexado a reportar, no una limitación que debas memorizar.
+2. Escribe ahora `tr-31` con guion y compáralo con `tr31` sin guion: ambos deben resolver a **Bloques de claves TR-31**. Si uno de los dos formatos deja de encontrar la operación, es un defecto de indexado a reportar, no una limitación que debas memorizar.
 3. Limpia con **Esc** entre cada prueba; una consulta previa no debe "contaminar" la siguiente.
 
-Prueba el nombre del estándar, el algoritmo y el formato por separado. Si una operación aparece **PLANNED**, no puede ejecutarse; si aparece **EXP**, trata los resultados como laboratorio.
+Prueba el nombre del estándar, el algoritmo y el formato por separado. Si una operación aparece **Planificada**, no puede ejecutarse; si aparece **EXP**, trata los resultados como laboratorio.
 
 ## Evidencia que conviene guardar
 
 | Elemento | Ejemplo |
 |---|---|
 | Consulta | `SHA-256` |
-| Operación elegida | `Generic → Hashing` |
+| Operación elegida | `Genérico → Hash y CRC32` |
 | Formato de entrada | UTF-8 |
 | Entrada no sensible | `CryptoCarver` |
 | Resultado | Digest hexadecimal de 32 bytes |

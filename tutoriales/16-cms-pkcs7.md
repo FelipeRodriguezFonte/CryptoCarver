@@ -17,7 +17,7 @@ no forma parte de ninguna captura ni receta exportable.
 | Firmar un fichero que ya se transporta por otro canal | SignedData detached | No | El CMS **y los bytes originales** |
 | Entregar un secreto a un certificado receptor | EnvelopedData | Cifrado | CMS y la clave privada receptora |
 | Probar identidad, integridad y confidencialidad | SignedData + EnvelopedData | Depende del orden | Perfil, claves, certificados y ambos objetos |
-| Auditar una estructura recibida | CMS Inspector + ASN.1 Decoder | No aplica | El artefacto exacto y, si procede, contenido detached |
+| Auditar una estructura recibida | Inspector CMS + Decodificar ASN.1 | No aplica | El artefacto exacto y, si procede, contenido detached |
 
 ## Anatomía mínima
 
@@ -45,7 +45,7 @@ identidad, cadena y revocación son comprobaciones separadas.
 
 ### Quiero enviar una orden firmada en un solo archivo
 
-En **Certificates → CMS/PKCS#7 Operations → Signature**, selecciona **Local
+En **Certificados → Operaciones CMS / PKCS#7 → Firma**, selecciona **Local
 PEM** y carga el certificado público y la privada de laboratorio. Como
 contenido UTF-8 usa exactamente estas tres líneas, sin añadir una línea final:
 
@@ -55,7 +55,7 @@ contenido UTF-8 usa exactamente estas tres líneas, sin añadir una línea final
 | 2 | `importe=100` |
 | 3 | `moneda=EUR` |
 
-Deja desmarcada **Detached Signature (Sign)** y pulsa **Sign**. La ejecución
+Deja desmarcada **Firma separada (al firmar)** y pulsa **Firmar**. La ejecución
 real produjo un `Encapsulated SignedData`: 31 bytes de entrada y 1.283 bytes de
 salida. El resultado se muestra como PEM `BEGIN PKCS7`; su representación PEM
 no es el contenido original, sino Base64 del DER CMS.
@@ -64,7 +64,7 @@ no es el contenido original, sino Base64 del DER CMS.
 
 ### Verificación correcta
 
-Pega el PKCS#7 en **CMS Inspector** y pulsa **Inspect CMS**. En este laboratorio
+Pega el PKCS#7 en **Inspector CMS** y pulsa **Inspeccionar CMS**. En este laboratorio
 el informe confirmó: contenido **ENCAPSULATED** de 31 bytes, un firmante,
 digest SHA-256 (`2.16.840.1.101.3.4.2.1`), firma válida y certificado válido en
 fecha. El informe también indicó correctamente que la cadena de confianza no
@@ -107,14 +107,14 @@ el token de tiempo y su cadena.
 
 ### Quiero que la firma viaje separada del fichero original
 
-Con los mismos tres renglones, marca **Detached Signature (Sign)** y pulsa
-**Sign**. CryptoCarver generó un `Detached SignedData` de 1.240 bytes. Es más
+Con los mismos tres renglones, marca **Firma separada (al firmar)** y pulsa
+**Firmar**. CryptoCarver generó un `Detached SignedData` de 1.240 bytes. Es más
 pequeño que el adjunto porque el contenedor no lleva los 31 bytes del payload.
 
 ![Firma CMS detached generada en CryptoCarver](imagenes/cryptocarver-16-cms-signed-detached.jpeg)
 
 Para verificar, pega el CMS en el área principal, proporciona exactamente el
-contenido original en **Detached Data** y usa **Verify** o **CMS Inspector**
+contenido original en **Datos separados** y usa **Verificar** o **Inspector CMS**
 con contenido detached. «Exactamente» significa mismos bytes: UTF-8 frente a
 Windows-1252, `LF` frente a `CRLF`, BOM o un salto final cambian el digest.
 
@@ -142,8 +142,8 @@ detached; para CMS se firman bytes, no una interpretación visual del documento.
 
 ### Quiero cifrar una orden para un destinatario con certificado
 
-Abre **Certificates → CMS/PKCS#7 Operations → Encryption (EnvelopedData)** y
-selecciona **Local PEM (Cert/Key)**. Como mensaje usa, sin salto final, estas
+Abre **Certificados → Operaciones CMS / PKCS#7 → Cifrado (EnvelopedData)** y
+selecciona **PEM local (certificado/clave)**. Como mensaje usa, sin salto final, estas
 tres líneas UTF-8:
 
 | Línea | Valor |
@@ -156,7 +156,7 @@ Pega solamente el certificado PEM público del destinatario en **Recipient
 Certificate (for Encrypt)** y pulsa **Encrypt**. En la ejecución de
 laboratorio, CryptoCarver recibió 31 bytes, produjo un `EnvelopedData` de 421
 bytes y publicó el resultado como `BEGIN PKCS7`. La ficha del resultado indica
-explícitamente **CMS Encrypt (EnvelopedData)**, fuente **Local PEM** y estado
+explícitamente **Cifrado CMS (EnvelopedData)**, fuente **PEM local** y estado
 correcto.
 
 ![EnvelopedData generado con 31 bytes de entrada y 421 bytes de salida](imagenes/cryptocarver-16-cms-envelopeddata.jpeg)
@@ -171,7 +171,7 @@ la privada asociada; el emisor no necesita ni debe disponer de ella.
 Copia el bloque `BEGIN PKCS7` de EnvelopedData al área Input Data / Content,
 pega la privada PEM correspondiente en Recipient Private Key (for Decrypt) y
 pulsa Decrypt. La privada no se guarda como resultado ni se incluye en el
-historial. Comprueba que la salida coincida, byte a byte, con las tres líneas
+histórico. Comprueba que la salida coincida, byte a byte, con las tres líneas
 de la tabla anterior.
 
 Si el sistema posterior consume binario, compara bytes o una huella SHA-256;
@@ -211,11 +211,11 @@ firma, identidad y reglas de negocio.
 
 ### Quiero producir una firma CAdES-BES comprobable
 
-CMS es la base de CAdES. En **CMS/PKCS#7 Operations → Signature**, usa el
-mismo mensaje de 31 bytes, desmarca **Detached Signature (Sign)** y activa
+CMS es la base de CAdES. En **Operaciones CMS / PKCS#7 → Firma**, usa el
+mismo mensaje de 31 bytes, desmarca **Firma separada (al firmar)** y activa
 **CAdES-BES**. Carga certificado y privada PEM de laboratorio y pulsa
-**Sign**. La ejecución produjo una firma encapsulada de 1.340 bytes. El panel
-de resultados la identifica como **CAdES-BES Sign**, con perfil **CAdES-BES**
+**Firmar**. La ejecución produjo una firma encapsulada de 1.340 bytes. El panel
+de resultados la identifica como **Firmar CAdES-BES**, con perfil **CAdES-BES**
 y la privada marcada como `[not persisted]`.
 
 ![Generación de una firma CAdES-BES encapsulada](imagenes/cryptocarver-16-cms-cades-bes.jpeg)
@@ -227,10 +227,10 @@ validación de cadena ni la comprobación de revocación.
 
 ### Quiero comprobar el perfil, no sólo la firma matemática
 
-Pega el PKCS#7 recién generado en **CMS Inspector** y pulsa **Inspect CMS**.
+Pega el PKCS#7 recién generado en **Inspector CMS** y pulsa **Inspeccionar CMS**.
 El informe de la ejecución confirmó `SIGNED_DATA`, contenido **ENCAPSULATED**
 de 31 bytes, un firmante y firma/certificado válidos en fecha. También marcó
-como válido **CAdES-BES Certificate Binding: signingCertificateV2 matches**.
+como válido **Certificado ligado (CAdES-BES)**.
 Como no se suministró truststore, confianza de cadena queda sin evaluar; no es
 un resultado de confianza positiva.
 
@@ -252,7 +252,7 @@ La evidencia LT/LTA añade certificados y estados de revocación para validar en
 el futuro. No sustituye la política: registra la fecha de validación y si se
 acepta revocación desconocida, ausente o caducada.
 
-Para **CAdES-LT**, parte de un CAdES-T válido y usa **Add LT Evidence…** para
+Para **CAdES-LT**, parte de un CAdES-T válido y usa **Añadir evidencias LT...** para
 seleccionar localmente al menos una CRL (y, opcionalmente, certificados). La
 aplicación no descubre ni descarga evidencia de revocación por su cuenta. Una
 CRL incorporada debe seguir verificándose por firma, periodo de validez y
@@ -263,8 +263,8 @@ adecuación a la política de la organización.
 ### Quiero entender qué contiene un PKCS#7, no sólo si valida
 
 Copia la firma CAdES-BES anterior, conservando su Base64, y abre
-Certificates → ASN.1 Decoder → Decode. Selecciona Base64 en Input Format,
-pega el contenido sin las cabeceras `BEGIN/END PKCS7` y pulsa Parse ASN.1.
+**ASN.1 → Decodificar ASN.1**. Selecciona Base64 como formato de entrada,
+pega el contenido sin las cabeceras `BEGIN/END PKCS7` y pulsa **Analizar ASN.1**.
 Expande `SEQUENCE → contentType → [0] EXPLICIT → SignedData`. Dentro de
 `SignedData`, revisa `digestAlgorithms`, `encapContentInfo`, `certificates` y
 `signerInfos`; en los atributos firmados localiza `signingCertificateV2` para
@@ -278,7 +278,7 @@ interoperabilidad; no implica por sí solo que la firma sea falsa.
 
 ![Árbol ASN.1 de la firma CAdES-BES analizada](imagenes/cryptocarver-16-cms-asn1.jpeg)
 
-Compara cada OID con el informe de **CMS Inspector**: el árbol enseña bytes y
+Compara cada OID con el informe de **Inspector CMS**: el árbol enseña bytes y
 estructura; el inspector realiza comprobaciones criptográficas y de perfil.
 Un `SEQUENCE` parseable no equivale a firma válida, cadena confiable ni
 autorización del firmante.

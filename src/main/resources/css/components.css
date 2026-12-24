@@ -345,20 +345,6 @@
     -fx-font-size: 12px;
 }
 
-/* History List */
-.history-item {
-    -fx-background-color: -color-bg-surface;
-    -fx-border-color: -color-border;
-    -fx-border-width: 1;
-    -fx-background-radius: 3;
-    -fx-padding: 6;
-}
-
-.history-item:hover {
-    -fx-background-color: -cc-bg-surface;
-    -fx-cursor: hand;
-}
-
 /* Status Bar */
 .status-bar {
     -fx-min-height: 26px;
@@ -459,10 +445,6 @@
     -fx-padding: 0 12;
 }
 
-.separator-dark {
-    -fx-background-color: -color-bg-header;
-}
-
 /* Structural Classes Replacing Inline Styles */
 
 .main-content-vbox {
@@ -511,22 +493,6 @@
     -fx-padding: 12;
 }
 
-.inspector-header {
-    -fx-padding: 0 0 12 0;
-}
-
-.inspector-title {
-    -fx-text-fill: -cc-on-chrome;
-    -fx-font-size: 15px;
-    -fx-font-weight: bold;
-}
-
-.inspector-close-btn {
-    -fx-background-color: transparent;
-    -fx-text-fill: -cc-on-chrome;
-    -fx-cursor: hand;
-}
-
 /* Inspector Labels */
 .inspector-label-small {
     -fx-text-fill: -color-text-subtle;
@@ -535,33 +501,6 @@
 
 .inspector-value {
     -fx-font-weight: bold;
-}
-
-.inspector-value-small {
-    -fx-text-fill: -cc-on-chrome;
-    -fx-font-size: 13px;
-}
-
-.security-header {
-    -fx-text-fill: -cc-on-chrome;
-    -fx-font-size: 13px;
-    -fx-font-weight: bold;
-}
-
-.security-text {
-    -fx-text-fill: -color-text-subtle;
-    -fx-font-size: 12px;
-}
-
-.history-header {
-    -fx-text-fill: -cc-on-chrome;
-    -fx-font-size: 13px;
-    -fx-font-weight: bold;
-}
-
-.history-text-empty {
-    -fx-text-fill: -color-text-muted;
-    -fx-font-size: 12px;
 }
 
 /* Status Bar Labels */
@@ -605,14 +544,14 @@
 
 /* Context Menu and Menu Items */
 .context-menu {
-    -fx-background-color: white;
+    -fx-background-color: -cc-bg-surface-raised;
     -fx-border-color: -cc-border-strong;
     -fx-border-width: 1;
     -fx-effect: dropshadow(gaussian, -cc-alpha-01, 8, 0, 0, 2);
 }
 
 .menu-item {
-    -fx-background-color: white;
+    -fx-background-color: -cc-bg-surface-raised;
     -fx-padding: 5 15 5 15;
 }
 
@@ -626,7 +565,7 @@
 }
 
 .menu-item:hover > .label {
-    -fx-text-fill: white;
+    -fx-text-fill: -cc-on-accent;
 }
 
 .menu-item:focused {
@@ -634,7 +573,7 @@
 }
 
 .menu-item:focused > .label {
-    -fx-text-fill: white;
+    -fx-text-fill: -cc-on-accent;
 }
 
 .radio-menu-item:checked > .label {
@@ -719,16 +658,6 @@
     -fx-padding: 5;
 }
 
-/* Operation Groups */
-.operation-group {
-    -fx-background-color: -cc-bg-surface;
-    -fx-border-color: -cc-border;
-    -fx-border-width: 1;
-    -fx-border-radius: 5;
-    -fx-background-radius: 5;
-    -fx-padding: 10;
-}
-
 /* The Inspector sits on the dark frame, so what it says needs its own page. */
 .inspector-panel .tab-pane,
 .inspector-panel .scroll-pane > .viewport {
@@ -795,11 +724,6 @@
     -fx-font-weight: 600;
 }
 
-.cipher-form-grid {
-    -fx-hgap: 12;
-    -fx-vgap: 10;
-}
-
 .cipher-field-label {
     -fx-font-weight: 600;
     -fx-padding: 0 2 0 0;
@@ -808,14 +732,6 @@
 .cipher-field {
     -fx-min-height: 32;
     -fx-pref-height: 32;
-}
-
-.cipher-action-row {
-    -fx-padding: 2 0 0 130;
-}
-
-.cipher-io-column {
-    -fx-min-width: 0;
 }
 
 .cipher-io-label {
@@ -827,10 +743,6 @@
 .cipher-io-area {
     -fx-min-height: 120;
     -fx-pref-height: 160;
-}
-
-.cipher-output-area {
-    -fx-control-inner-background: -cc-bg-surface;
 }
 
 /* Shared module system. New and migrated modules should use these instead of
@@ -892,6 +804,10 @@
     -fx-font-size: 12px;
     -fx-text-fill: -cc-text-secondary;
 }
+.error-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: -cc-danger-text;
+}
 
 .keys-module .titled-pane > .title {
     -fx-font-weight: 600;
@@ -937,23 +853,6 @@
     -fx-font-size: 12px;
     -fx-background-radius: 3;
     -fx-padding: 5;
-}
-
-/* Font Size Classes - Apply directly to TextArea */
-.text-area.font-small .content {
-    -fx-font-size: 12px;
-}
-
-.text-area.font-medium .content {
-    -fx-font-size: 13px;
-}
-
-.text-area.font-large .content {
-    -fx-font-size: 15px;
-}
-
-.text-area.font-extra-large .content {
-    -fx-font-size: 18px;
 }
 
 /* ============================================================
@@ -1037,6 +936,12 @@
     -fx-background-radius: 8px;
     -fx-padding: 8px 12px;
 }
+
+/* A datum still to give is not a failure */
+.inline-error-banner:missing { -fx-background-color: -cc-warning-bg; -fx-border-color: -cc-warning; }
+.inline-error-banner:missing .error-banner-title { -fx-text-fill: -cc-warning-text; }
+.inline-error-banner:missing .error-banner-btn-secondary { -fx-border-color: -cc-warning; -fx-text-fill: -cc-warning-text; }
+.inline-error-banner:missing .error-banner-btn-secondary:hover { -fx-background-color: -cc-warning-bg; }
 
 .error-banner-title {
     -fx-font-weight: bold;
@@ -1148,28 +1053,6 @@
    UX-11 VISUAL CONSOLIDATION & ACCESSIBILITY SYSTEM
    ============================================================ */
 
-/* Component Surfaces */
-.app-surface {
-    -fx-background-color: -cc-bg-surface;
-}
-
-.panel-surface {
-    -fx-background-color: -cc-bg-surface;
-    -fx-border-color: -cc-border;
-    -fx-border-width: 1px;
-    -fx-border-radius: 6px;
-    -fx-background-radius: 6px;
-}
-
-.elevated-surface {
-    -fx-background-color: -cc-bg-surface;
-    -fx-border-color: -cc-border;
-    -fx-border-width: 1px;
-    -fx-border-radius: 8px;
-    -fx-background-radius: 8px;
-    -fx-effect: dropshadow(gaussian, -cc-alpha-07, 6, 0, 0, 2);
-}
-
 /* Reusable Actions / Buttons */
 
 /* Result Summary Bar */
@@ -1231,9 +1114,6 @@
 }
 
 /* Text Hierarchy */
-.muted-text {
-    -fx-text-fill: -cc-text-secondary;
-}
 
 .subtle-text {
     -fx-text-fill: -cc-text-secondary;
@@ -1242,37 +1122,6 @@
 .heading-text {
     -fx-text-fill: -cc-text;
     -fx-font-weight: bold;
-}
-
-/* History Cards */
-.history-card {
-    -fx-background-color: -cc-chrome-bg;
-    -fx-padding: 10px 12px;
-    -fx-background-radius: 6px;
-    -fx-border-color: -cc-text;
-    -fx-border-width: 1px;
-    -fx-border-radius: 6px;
-}
-
-.history-card-title {
-    -fx-text-fill: -cc-on-chrome;
-    -fx-font-weight: bold;
-    -fx-font-size: 12px;
-}
-
-.history-card-time {
-    -fx-text-fill: -cc-border;
-    -fx-font-size: 12px;
-}
-
-/* Quick Start Cards */
-.quick-start-card {
-    -fx-background-color: -cc-bg-surface;
-    -fx-padding: 12px;
-    -fx-background-radius: 6px;
-    -fx-border-color: -cc-border;
-    -fx-border-width: 1px;
-    -fx-border-radius: 6px;
 }
 
 /* The whole card is the button. */
@@ -1460,8 +1309,7 @@
     -fx-background-radius: 4px;
 }
 
-.readiness-status-blocked,
-.readiness-status-error {
+.readiness-status-blocked {
     -fx-background-color: -cc-danger-bg;
     -fx-text-fill: -cc-secret;
     -fx-font-weight: bold;
@@ -1580,24 +1428,6 @@
     -fx-background-radius: 4px;
 }
 
-/* Step Status Badges & Action Buttons for UX-12 */
-
-.step-status-ready {
-    -fx-background-color: -cc-success-text;
-    -fx-text-fill: -cc-bg-surface;
-    -fx-font-weight: bold;
-    -fx-padding: 2px 6px;
-    -fx-background-radius: 4px;
-}
-
-.step-status-warning {
-    -fx-background-color: -cc-warning-bg;
-    -fx-text-fill: -cc-warning-text;
-    -fx-font-weight: bold;
-    -fx-padding: 2px 6px;
-    -fx-background-radius: 4px;
-}
-
 /* UX-16: keyboard focus and non-colour state cues. */
 .button:focused,
 .toggle-button:focused,
@@ -1650,30 +1480,6 @@
 .result-status-blocked { -fx-border-color: -cc-danger-text; }
 .result-status-incomplete { -fx-border-color: -cc-info; }
 
-.step-status-incomplete {
-    -fx-background-color: -cc-info-bg;
-    -fx-text-fill: -cc-info-text;
-    -fx-font-weight: bold;
-    -fx-padding: 2px 6px;
-    -fx-background-radius: 4px;
-}
-
-.step-status-blocked {
-    -fx-background-color: -cc-danger-bg;
-    -fx-text-fill: -cc-secret;
-    -fx-font-weight: bold;
-    -fx-padding: 2px 6px;
-    -fx-background-radius: 4px;
-}
-
-.step-status-na {
-    -fx-background-color: -cc-bg-sunken;
-    -fx-text-fill: -cc-text-secondary;
-    -fx-font-weight: bold;
-    -fx-padding: 2px 6px;
-    -fx-background-radius: 4px;
-}
-
 .responsive-action-bar {
     -fx-pref-wrap-length: 900px;
 }
@@ -1688,26 +1494,6 @@
     -fx-background-color: transparent; -fx-background: transparent;
 }
 
-.ux-inline-0665f452ba {
-    -fx-text-fill: -cc-palette-13; -fx-font-size: 13px;
-}
-
-.ux-inline-0667959a20 {
-    -fx-padding: 6 10; -fx-background-color: -cc-inline-alpha-accent-05; -fx-background-radius: 4;
-}
-
-.ux-inline-09fb9a43ce {
-    -fx-text-fill: -cc-inline-e67e22; -fx-font-style: italic; -fx-font-size: 12px;
-}
-
-.ux-inline-0a302aaada {
-    -fx-font-weight: bold; -fx-font-size: 15px; -fx-padding: 4 10; -fx-background-radius: 4;
-}
-
-.ux-inline-0b9797af4c {
-    -fx-font-size: 15px; -fx-text-fill: -cc-inline-7f8c8d;
-}
-
 .ux-inline-0ed0fa4650 {
     -fx-font-size: 12px; -fx-font-weight: bold;
 }
@@ -1716,52 +1502,12 @@
     -fx-padding: 2;
 }
 
-.ux-inline-1684f00703 {
-    -fx-padding: 8;
-}
-
-.ux-inline-17c9699888 {
-    -fx-padding: 0 0 0 10;
-}
-
-.ux-inline-1e140b70f7 {
-    -fx-text-fill: -cc-inline-7f8c8d;
-}
-
-.ux-inline-1f32407d12 {
-    -fx-padding: 6 10; -fx-background-color: -cc-inline-alpha-success-08; -fx-background-radius: 4;
-}
-
 .ux-inline-25e6beb3a5 {
     -fx-font-size: 12px; -fx-text-fill: -cc-inline-999;
 }
 
-.ux-inline-27dc3e33b0 {
-    -fx-padding: 6 10; -fx-background-color: -cc-inline-alpha-warning-08; -fx-background-radius: 4;
-}
-
 .ux-inline-283ebdf400 {
     -fx-padding: 0 0 5 0;
-}
-
-.ux-inline-28a1631d79 {
-    -fx-padding: 0;
-}
-
-.ux-inline-2b55dc6342 {
-    -fx-padding: 4 0 0 142;
-}
-
-.ux-inline-2ed34ee4bc {
-    -fx-font-weight: bold; -fx-text-fill: -cc-inline-b0bec5;
-}
-
-.ux-inline-31b3bfce5a {
-    -fx-padding: 10;
-}
-
-.ux-inline-3733110c09 {
-    -fx-padding: 10; -fx-background-color: -cc-inline-alpha-accent-08; -fx-background-radius: 6; -fx-border-color: -cc-inline-alpha-accent-30; -fx-border-radius: 6; -fx-border-width: 1;
 }
 
 .ux-inline-39414733db {
@@ -1772,10 +1518,6 @@
     -fx-padding: 6 0 0 0;
 }
 
-.ux-inline-3c07365239 {
-    -fx-font-style: italic; -fx-text-fill: gray;
-}
-
 .ux-inline-3f0c348f84 {
     -fx-text-fill: -cc-inline-c0392b; -fx-font-weight: bold;
 }
@@ -1784,39 +1526,19 @@
     -fx-font-weight: bold; -fx-font-size: 12px;
 }
 
-.ux-inline-45aaaa888d {
-    -fx-background-color: transparent;
-}
-
 .ux-inline-496ad89056 {
     -fx-font-size: 15px;
-}
-
-.ux-inline-5a7a75ee34 {
-    -fx-font-size: 15px; -fx-font-weight: bold;
 }
 
 .ux-inline-601a4c676b {
     -fx-font-weight: bold; -fx-font-size: 12px;
 }
 
-.ux-inline-66ce195191 {
-    -fx-padding: 6;
-}
-
 .ux-inline-689e8d50bc {
     -fx-font-weight: bold;
 }
 
-.ux-inline-74263851ef {
-    -fx-font-size: 12px;
-}
-
 .ux-inline-744623818d {
-    -fx-font-size: 12px;
-}
-
-.ux-inline-74c2908b8c {
     -fx-font-size: 12px;
 }
 
@@ -1832,24 +1554,12 @@
     -fx-text-fill: -cc-on-chrome; -fx-font-weight: bold;
 }
 
-.ux-inline-98d654c0fb {
-    -fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: -cc-palette-26;
-}
-
-.ux-inline-99c054f9a3 {
-    -fx-font-weight: bold; -fx-font-size: 15px;
-}
-
 .ux-inline-a0728ad430 {
     -fx-font-weight: bold; -fx-text-fill: -cc-palette-13;
 }
 
 .ux-inline-a0d56c7d79 {
     -fx-text-fill: -cc-warning; -fx-font-weight: bold;
-}
-
-.ux-inline-aaca1a5100 {
-    -fx-text-fill: -cc-inline-607d8b; -fx-font-size: 12px;
 }
 
 .ux-inline-ab4da656fa {
@@ -1872,16 +1582,8 @@
     -fx-font-size: 12px;
 }
 
-.ux-inline-bfa169e50b {
-    -fx-font-size: 15px;
-}
-
 .ux-inline-c7b1eebc45 {
     -fx-padding: 2 0 0 0;
-}
-
-.ux-inline-c7cf31c907 {
-    -fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: -cc-inline-37474f;
 }
 
 .ux-inline-c8be9b1739 {
@@ -1918,14 +1620,6 @@
 
 .ux-inline-db8d9d3e8f {
     -fx-padding: 4 0 0 0;
-}
-
-.ux-inline-e232d3c381 {
-    -fx-background-color: -cc-bg-sunken; -fx-border-color: -cc-border; -fx-border-radius: 4;
-}
-
-.ux-inline-e258d05449 {
-    -fx-font-size: 12px;
 }
 
 .ux-inline-e3394729d2 {
@@ -1983,15 +1677,6 @@
 .label.ux-inline-cb001c4862,
 .menu-bar > .container > .menu-button > .label {
     -fx-text-fill: -cc-on-chrome;
-}
-
-.label.ux-inline-0665f452ba,
-.label.ux-inline-98d654c0fb {
-    -fx-text-fill: -cc-text;
-}
-
-.label.ux-inline-0b9797af4c {
-    -fx-text-fill: -cc-text;
 }
 
 .dialog-pane .header-panel .label {
@@ -2097,12 +1782,6 @@
 
 .operation-pages > .titled-pane > .content > .module-pane-content {
     -fx-padding: 20;
-}
-
-.page-section-title {
-    -fx-font-weight: bold;
-    -fx-text-fill: -cc-text;
-    -fx-padding: 12 0 0 0;
 }
 
 .input-info {

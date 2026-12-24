@@ -78,7 +78,7 @@ class B052B1ProcessDesignerHelpUITest {
                         }
                         ContextualHelpTestSupport.shiftF1(ContextualHelpTestSupport.control(root, "contextHelp_op_gen_process_designer_edit_menu_canvas"));
                         assertEquals("edit_menu", state.current().actionId());
-                        assertRenderedContains(helpContent(shell, width), language == LanguagePreference.ES ? "Delete/Backspace" : "Delete/Backspace");
+                        assertRenderedContains(helpContent(shell, width), language == LanguagePreference.ES ? "Supr o Retroceso" : "Delete/Backspace");
                         assertRenderedContains(helpContent(shell, width), language == LanguagePreference.ES ? "atajo+Z" : "Shortcut+Z");
                         ContextualHelpTestSupport.shiftF1(ContextualHelpTestSupport.control(root, "contextHelp_op_gen_process_designer_presets_canvas"));
                         assertEquals("presets", state.current().actionId());
@@ -175,7 +175,7 @@ class B052B1ProcessDesignerHelpUITest {
                         ContextualHelpTestSupport.shiftF1(deleteHelp);
                         assertEquals("delete", state.current().actionId(), "Shift+F1 on the focused delete control shows its help without deleting");
                         assertRenderedContains(helpContent(shell, width), language == LanguagePreference.ES
-                                ? new String[]{"conexión seleccionada", "conexiones incidentes", "Undo"}
+                                ? new String[]{"conexión seleccionada", "conexiones incidentes", "Deshacer"}
                                 : new String[]{"selected connection", "incident connection", "Undo"});
                         assertEquals("B052B1_PROCESS_NAME_PRIVATE", processName.getText());
                         assertEquals("B052B1_RESULT_PRIVATE", executionTrace.getText());

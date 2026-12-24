@@ -632,7 +632,7 @@
         <TableView fx:id="jwaTable" styleClass="code-area" VBox.vgrow="ALWAYS" prefHeight="500">
             <columns>
                 <TableColumn fx:id="jwaNameCol" text="Algorithm" prefWidth="290"/>
-                <TableColumn fx:id="jwaTypeCol" text="Type" prefWidth="140"/>
+                <TableColumn fx:id="jwaTypeCol" text="Type" prefWidth="160"/>
                 <TableColumn fx:id="jwaDescCol" text="Description" prefWidth="350"/>
             </columns>
             <columnResizePolicy>

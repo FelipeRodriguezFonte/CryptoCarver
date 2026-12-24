@@ -131,6 +131,12 @@ public enum FindingCode {
                     + "the management fields; in PKA, by NO-XLATE. It matters when planning a migration "
                     + "by export: these keys do not leave."),
 
+    EXPORTABLE_SIN_TR31("EXPORTABLE-SIN-TR31", Severity.INFO,
+            "Exportable, but not in a TR-31 key block",
+            "The token allows export, yet TR-31 Translate will not take it: NOT31XPT, NOEX-SYM or NOEX-AES "
+                    + "is on, or no table translates this key type with these attributes. It can still "
+                    + "leave in a CCA external token. The TR-31 section of its card says which it is."),
+
     COMP_TAG("COMP-TAG", Severity.INFO,
             "Compliant-tagged key",
             "Use restricted to PCI-HSM compliant applications."),

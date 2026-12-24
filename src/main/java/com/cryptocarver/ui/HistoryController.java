@@ -83,6 +83,15 @@ public class HistoryController {
     private final ExpandedTextViewer expandedDetailViewer = new ExpandedTextViewer();
     private final ExpandedTableViewer expandedComparisonViewer = new ExpandedTableViewer();
 
+    /** What fits in a row of a table: a report shows how it begins, and "Open" has it whole. */
+    private static final int LINES_SHOWN = 4;
+
+    static String opening(String value) {
+        if (value == null || value.lines().count() <= LINES_SHOWN) return value;
+        java.util.List<String> written = value.lines().filter(line -> line.chars().anyMatch(Character::isLetterOrDigit)).toList();
+        return written.size() <= LINES_SHOWN ? String.join("\n", written) : String.join("\n", written.subList(0, LINES_SHOWN)) + "\n…";
+    }
+
     @FXML
     public void initialize() {
         moduleI18n = ModuleI18n.bind(mainHistoryContainer, ModuleTextCatalog.history());
@@ -135,11 +144,12 @@ public class HistoryController {
             @Override
             protected void updateItem(String value, boolean empty) {
                 super.updateItem(value, empty);
-                setText(empty ? null : value);
+                setText(empty ? null : opening(value));
                 setTooltip(empty || value == null || value.isBlank() ? null : new Tooltip(value));
             }
         });
-        classCol.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().classification().name()));
+        classCol.setCellValueFactory(data -> new SimpleStringProperty(
+                t("module.history.class." + data.getValue().classification().name())));
 
         // Selection Listener
         historyTable.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);

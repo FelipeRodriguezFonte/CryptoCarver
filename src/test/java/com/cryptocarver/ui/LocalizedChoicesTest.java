@@ -20,7 +20,7 @@ class LocalizedChoicesTest {
         }
         Set<String> missing = new TreeSet<>();
         for (String id : LocalizedChoices.PHRASES) {
-            if (!views.toString().contains("<ComboBox fx:id=\"" + id + "\"")) missing.add(id);
+            if (!views.toString().contains(" fx:id=\"" + id + "\"")) missing.add(id);
         }
         assertEquals(Set.of(), missing);
     }

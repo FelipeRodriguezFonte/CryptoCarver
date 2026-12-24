@@ -16,24 +16,24 @@ COSE ofrece funciones parecidas a JOSE, pero sobre CBOR y con identificadores co
 
 ### Quiero firmar un mensaje CBOR para un dispositivo con pocos bytes disponibles
 
-1. Genera Ed25519 en **Keys → EdDSA Key Generation**.
+1. Genera Ed25519 en **Claves → Generación de claves EdDSA**.
 2. Abre **COSE Sign1**.
 3. Usa payload UTF-8: **Hola COSE**.
 4. Selecciona EdDSA y firma.
 5. Conserva la salida CBOR hexadecimal.
 6. Verifica con la pública.
 
-**Ejecución reproducida.** Se generó un par Ed25519 dentro de **Claves → EdDSA Key Generation** y se firmó el payload UTF-8 `orden=42` con `alg=EdDSA`. CryptoCarver produjo un COSE_Sign1 de 82 bytes (entrada: 8 bytes) y muestra el CBOR resultante en hexadecimal. La clave privada de esta ejecución es exclusivamente de laboratorio y no debe reutilizarse.
+**Ejecución reproducida.** Se generó un par Ed25519 dentro de **Claves → Generación de claves EdDSA** y se firmó el payload UTF-8 `orden=42` con `alg=EdDSA`. CryptoCarver produjo un COSE_Sign1 de 82 bytes (entrada: 8 bytes) y muestra el CBOR resultante en hexadecimal. La clave privada de esta ejecución es exclusivamente de laboratorio y no debe reutilizarse.
 
 ![Caso 1: COSE Sign1 EdDSA con entrada, parámetros y CBOR de salida](imagenes/cryptocarver-10-cose-sign1-eddsa.jpeg)
 
 ### Receta reproducible
 
-En **COSE_Sign1 → Sign** selecciona EdDSA, pega una privada Ed25519 en PEM y, opcionalmente, su pública para una comprobación local. Firma el texto UTF-8 `Hola COSE` y conserva el CBOR en hexadecimal junto con algoritmo COSE, curva, protected headers y external AAD. En **Verify**, usa los mismos bytes de payload y AAD; un cambio de un byte debe invalidar el resultado.
+En **COSE_Sign1 → Firmar** selecciona EdDSA, pega una privada Ed25519 en PEM y, opcionalmente, su pública para una comprobación local. Firma el texto UTF-8 `Hola COSE` y conserva el CBOR en hexadecimal junto con algoritmo COSE, curva, protected headers y external AAD. En **Verificar**, usa los mismos bytes de payload y AAD; un cambio de un byte debe invalidar el resultado.
 
 ![Formulario COSE_Sign1 de CryptoCarver](imagenes/cryptocarver-10-cose.jpeg)
 
-La clave puede generarse en **Claves → EdDSA Key Generation** dentro de la
+La clave puede generarse en **Claves → Generación de claves EdDSA** dentro de la
 misma aplicación. Para esta práctica no reutilices una clave de producción ni
 copies la privada en un ticket, chat o repositorio: entrega al verificador sólo
 el PEM público. Al guardar el resultado apunta si el `kid` es parte de la

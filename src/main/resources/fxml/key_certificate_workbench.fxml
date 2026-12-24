@@ -15,7 +15,7 @@
         <FlowPane hgap="10" vgap="8" prefWrapLength="400">
             <Button text="Load from File..." onAction="#handleLoadFile" styleClass="secondary-button"/>
             <Button text="Load from Clipboard Shelf" onAction="#handleLoadFromShelf" styleClass="secondary-button"/>
-            <ComboBox styleClass="ux-inline-ba9ea6419e" fx:id="storeTypeCombo"/>
+            <ComboBox styleClass="ux-inline-ba9ea6419e" fx:id="storeTypeCombo" accessibleText="Keystore type"/>
             <PasswordField styleClass="ux-inline-ba9ea6419e" fx:id="workbenchPasswordField" prefWidth="200" promptText="Password (optional)"/>
             <Button text="Detect &amp; Parse" onAction="#handleParse" styleClass="primary-button" />
         </FlowPane>

@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.model.MenuPlace;
 import com.cryptocarver.model.OperationDescriptor;
 import com.cryptocarver.model.OperationRegistry;
 import com.cryptocarver.model.OperationTexts;
@@ -93,7 +94,7 @@ public class SidePanel extends VBox {
                     return;
                 }
                 boolean recent = item.historyCommand != null;
-                setText(item.descriptor == null || recent ? item.label : OperationTexts.title(item.descriptor));
+                setText(item.descriptor == null || recent ? item.label : OperationTexts.menuTitle(item.descriptor));
                 if (item.descriptor == null) return;
                 if (recent) {
                     setTooltip(new Tooltip(item.label + "\n" + item.historyCommand.getTimestamp()));
@@ -157,7 +158,7 @@ public class SidePanel extends VBox {
                 + "\n" + i18n.text("side.category", OperationTexts.category(operation));
         if (!operation.getAliases().isEmpty()) text += "\n" + i18n.text("side.aliases", String.join(", ", operation.getAliases()));
         if (operation.getStatus() != OperationDescriptor.Status.STABLE) {
-            text += " (" + i18n.text("side.status." + operation.getStatus().name()) + ")";
+            text += "\n" + i18n.text("side.status." + operation.getStatus().name()) + ": " + i18n.text("side.status.help");
         }
         return text;
     }
@@ -266,6 +267,13 @@ public class SidePanel extends VBox {
 
     /** Moves the rows only when the marked one is out of sight, and never when all of them fit. */
     private void revealSelected() {
+        revealNow();
+        // While the list changes its rows or its height, what it says is on screen is still what was there before.
+        javafx.application.Platform.runLater(this::revealNow);
+    }
+
+    private void revealNow() {
+        navigationTree.layout();
         int row = navigationTree.getSelectionModel().getSelectedIndex();
         int fitting = (int) (navigationTree.getHeight() / ROW_HEIGHT);
         if (row < 0 || fitting == 0) return;
@@ -383,9 +391,9 @@ public class SidePanel extends VBox {
     }
 
     private void buildKeysTree() {
-        TreeItem<OperationNode> symmetric = new TreeItem<>(new OperationNode(I18nService.getInstance().text("side.keys.symmetric")));
-        TreeItem<OperationNode> asymmetric = new TreeItem<>(new OperationNode(I18nService.getInstance().text("side.keys.asymmetric")));
-        TreeItem<OperationNode> tools = new TreeItem<>(new OperationNode(I18nService.getInstance().text("side.keys.tools")));
+        TreeItem<OperationNode> symmetric = new TreeItem<>(new OperationNode(I18nService.getInstance().text(MenuPlace.SYMMETRIC_KEYS)));
+        TreeItem<OperationNode> asymmetric = new TreeItem<>(new OperationNode(I18nService.getInstance().text(MenuPlace.ASYMMETRIC_KEYS)));
+        TreeItem<OperationNode> tools = new TreeItem<>(new OperationNode(I18nService.getInstance().text(MenuPlace.KEY_TOOLS)));
 
         List<OperationDescriptor> keysOps = OperationRegistry.getInstance().getAll().stream()
                 .filter(o -> "Keys".equals(o.getCategory()))
@@ -395,16 +403,12 @@ public class SidePanel extends VBox {
             if ("op_keys_atalla_akb".equals(op.getId())) {
                 continue;
             }
-            if (op.getId().startsWith("op_keys_rsa") || op.getId().startsWith("op_keys_ecdsa") ||
-                op.getId().startsWith("op_keys_dsa") || op.getId().startsWith("op_keys_eddsa") ||
-                op.getId().startsWith("op_keys_compare")) {
-                asymmetric.getChildren().add(new TreeItem<>(new OperationNode(op)));
-            } else if (op.getId().startsWith("op_keys_material") || op.getId().startsWith("op_keys_store")
-                    || op.getId().startsWith("op_keys_pkcs11") || op.getId().startsWith("op_keys_icsf")) {
-                tools.getChildren().add(new TreeItem<>(new OperationNode(op)));
-            } else {
-                symmetric.getChildren().add(new TreeItem<>(new OperationNode(op)));
-            }
+            TreeItem<OperationNode> group = switch (MenuPlace.of(op).groupKey()) {
+                case MenuPlace.ASYMMETRIC_KEYS -> asymmetric;
+                case MenuPlace.KEY_TOOLS -> tools;
+                default -> symmetric;
+            };
+            group.getChildren().add(new TreeItem<>(new OperationNode(op)));
         }
 
         // The Thales tools also appear under Payments. Reuse their descriptors here

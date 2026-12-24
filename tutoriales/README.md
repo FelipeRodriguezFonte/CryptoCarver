@@ -8,14 +8,16 @@ Las versiones maquetadas se generan dentro de [pdfs](pdfs/).
 
 ## Cómo orientarse
 
-1. **Barra superior:** formato del payload y de la salida.
-2. **Rail izquierdo:** 13 secciones principales.
-3. **Explorador:** operaciones y ejecuciones recientes.
-4. **Migas de pan:** sección, módulo y operación.
-5. **Área central:** parámetros, entrada y salida.
-6. **Inspector:** madurez, sensibilidad, tamaños y contexto.
+1. **Menú lateral:** la búsqueda, las secciones y, al abrir una, sus operaciones.
+2. **Inicio:** las operaciones recientes y las favoritas.
+3. **Cabecera de la página:** sección y operación, con **Limpiar**, **Restablecer** y **Cargar ejemplo**.
+4. **Columna izquierda:** lo que entra: datos, claves y parámetros.
+5. **Columna derecha:** el resultado, con sus botones de copiar, usar en otra operación y guardar.
+6. **Inspector:** madurez, sensibilidad, tamaños y contexto. Se abre cuando lo pides.
 
-El formato global se aplica al payload. Claves, IV, nonces, firmas y certificados tienen formatos propios.
+El formato se elige junto a cada dato. Claves, IV, nonces, firmas y certificados tienen formatos propios.
+
+> Los tutoriales usan los nombres de la aplicación en español. Las capturas son de una versión anterior: los valores son los mismos, pero la ventana ha cambiado de aspecto y algunos rótulos salen en inglés.
 
 ## Rutas de aprendizaje
 
@@ -33,7 +35,7 @@ El formato global se aplica al payload. Claves, IV, nonces, firmas y certificado
 
 ### Ruta de pagos
 
-[Generar y validar claves](05-claves.md) → [PIN/CVV/DUKPT/EMV](11-pagos.md) → [historial redactado](13-historial.md).
+[Generar y validar claves](05-claves.md) → [PIN/CVV/DUKPT/EMV](11-pagos.md) → [histórico sin secretos](13-historial.md).
 
 ## Tutoriales por sección
 
@@ -51,7 +53,7 @@ El formato global se aplica al payload. Claves, IV, nonces, firmas y certificado
 | 10 | COSE | [Sign1, Mac0 y Encrypt0](10-cose.md) |
 | 11 | Pagos | [PIN, CVV, DUKPT y EMV](11-pagos.md) |
 | 12 | ASN.1 | [Decodificar y construir DER](12-asn1.md) |
-| 13 | Historial | [Recetas, sesiones y evidencia](13-historial.md) |
+| 13 | Histórico | [Recetas, sesiones y evidencia](13-historial.md) |
 | 14 | AES Key Wrap | [RFC 3394, RFC 5649, vectores e integridad](14-aes-wrap-avanzado.md) |
 | 15 | TR-31 / X9.143 | [Bloques de clave, cabeceras y atributos](15-tr31-avanzado.md) |
 | 16 | CMS / PKCS#7 | [SignedData, EnvelopedData, CAdES e inspección ASN.1](16-cms-pkcs7.md) |

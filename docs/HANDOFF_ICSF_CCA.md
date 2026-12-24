@@ -191,7 +191,32 @@ original. Lo que se traduce es el título y la explicación.
 |---|---|
 | Alta | `ENTRADA-NO-RECONOCIDA`, `TVV-INVALIDO`, `DES-56-BITS`, `DES-FUERZA-SIMPLE`, `MATERIAL-EN-CLARO`, `CV-INVALIDO` |
 | Media | `DES-FUERZA-DOBLE`, `BYTE59-FUERA-DE-TABLA`, `BYTE59-INCOHERENTE`, `WRAP-ECB`, `NOCV`, `CV-CERO`, `MKVP-AUSENTE`, `HISTORIA-DEBIL`, `LONGITUD-INESPERADA`, `DUPLICADO`, `AVISOS-PARSER` |
-| Informativa | `WRAP-MEJORADO`, `ENH-ONLY`, `NO-EXPORTABLE`, `COMP-TAG`, `TVV-AUSENTE`, `PKA-EN-PRUEBAS` |
+| Informativa | `WRAP-MEJORADO`, `ENH-ONLY`, `NO-EXPORTABLE`, `EXPORTABLE-SIN-TR31`, `COMP-TAG`, `TVV-AUSENTE`, `PKA-EN-PRUEBAS` |
+
+### Exportable no quiere decir exportable como cualquier cosa
+
+`XPORT-OK` solo dice que la clave puede salir. **Como qué** puede salir en un bloque TR-31 lo
+deciden su tipo y sus atributos: TR-31 Translate (`CSNBT31X`) solo hace las traducciones de las
+Tablas 419-434 del *Application Programmer's Guide* (pp. 1040-1082) y rechaza el resto. Una `DATA`
+sale como `D0`, `C0`, `M0`, `M1`, `M3`, `M6`, `E3` o `F3`; nunca como clave de PIN (`P0`, `V0`, `V1`,
+`V2`), que pide `OPINENC`, `IPINENC`, `PINGEN` o `PINVER`. Exportar no cambia el tipo: hay que volver
+a cargarla desde su origen con el que toca.
+
+`Tr31Export` lee esas tablas y deja en el `ParseResult` un `Analysis`: las rutas (uso, modo,
+versiones del bloque y punto de control de acceso) o el motivo de que no haya ninguna. De ahí salen
+la fila «Usos TR-31» de la ficha, la sección del informe, la columna `TR31_USAGES` del inventario, el
+recuento por uso y el selector «¿Puede salir en TR-31 como…?» de las dos páginas. El lote no
+recalcula nada. `EXPORTABLE-SIN-TR31` marca la clave que es exportable y no tiene ninguna ruta.
+
+Tres cosas que conviene saber:
+
+- **`TR31_USAGES` no es una dimensión agregada.** Lleva varios valores en una celda, así que contar
+  celdas contaría combinaciones. Se cuenta uso a uso (`IcsfBatchReport.tr31Usages()`), y un token
+  suma en cada uno de los suyos.
+- **Un CV a cero se lee como la `DATA` por defecto** (nota de la Tabla 414, p. 1018, en el sentido
+  contrario). Es una inferencia y la respuesta lo dice.
+- **Lo que manda el rol no está en el token.** Cada ruta nombra su control de acceso; además hace
+  falta el de la versión del bloque. No se miran `ATTR-CV` ni las etiquetas de autorización.
 
 ### Cuidado con `BYTE59-FUERA-DE-TABLA`
 

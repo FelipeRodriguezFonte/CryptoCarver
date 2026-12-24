@@ -6,7 +6,7 @@ Este tutorial separa tres mecanismos que suelen confundirse. **TR-31** protege u
 
 | Necesidad | Operación | Confianza que aporta | No sustituye |
 |---|---|---|---|
-| Transportar una DEK a una clave pública conocida | RSA Key Exchange | Confidencialidad de destinatario | Autenticación del emisor si no se firma |
+| Transportar una DEK a una clave pública conocida | Intercambio de claves RSA | Confidencialidad de destinatario | Autenticación del emisor si no se firma |
 | Enviar una clave firmada y cifrada | TR-34 de laboratorio | Firma CMS, cifrado RSA y nonce opcional | Perfil TR-34 interoperable |
 | Cargar clave en un HSM de pagos real | TR-34 certificado con KDH/KRD | Política y formato del estándar implantado | El laboratorio de la aplicación |
 | Usar clave que no sale del dispositivo | PKCS#11 | Operaciones en token y mecanismos | Exportación de clave privada |
@@ -15,18 +15,18 @@ Este tutorial separa tres mecanismos que suelen confundirse. **TR-31** protege u
 
 ### Quiero demostrar la secuencia KDH → KRD sin exponer la clave privada
 
-En **Claves > TR-34 Key Distribution**, la pestaña **Distribute (Sender)** necesita estos elementos:
+En **Claves > Distribución de claves TR-34**, la pestaña **Distribuir (emisor)** necesita estos elementos:
 
 | Campo | Valor o procedencia |
 |---|---|
-| Sender Private Key | PEM de la entidad remitente (KDH) de laboratorio |
-| Sender Certificate | Certificado PEM correspondiente a esa clave |
-| Receiver Certificate | Certificado PEM de la entidad receptora (KRD) |
-| Key to Distribute | `0123456789ABCDEFFEDCBA9876543210` — 16 bytes de prueba |
-| Key ID | `lab-kek-2026` (recomendado para trazabilidad autenticada) |
-| Binding nonce | Vacío para el primer recorrido de una sola pasada |
+| Clave privada del emisor | PEM de la entidad remitente (KDH) de laboratorio |
+| Certificado del emisor | Certificado PEM correspondiente a esa clave |
+| Certificado del receptor | Certificado PEM de la entidad receptora (KRD) |
+| Clave que se distribuye | `0123456789ABCDEFFEDCBA9876543210` — 16 bytes de prueba |
+| ID de clave | `lab-kek-2026` (recomendado para trazabilidad autenticada) |
+| Nonce de vinculación | Vacío para el primer recorrido de una sola pasada |
 
-Pulsa **Distribute Key**. La ejecución real de laboratorio produjo un artefacto CMS de **2.236 bytes** a partir de **16 bytes**, con perfil `one-pass` y sin envolver antes la clave como Crypto Envelope. El contenido cambia en cada ejecución porque incorpora aleatoriedad de CMS/RSA: para repetir el caso vuelve a ejecutar la operación; no compares el Base64 completo como un vector determinista.
+Pulsa **Distribuir clave**. La ejecución real de laboratorio produjo un artefacto CMS de **2.236 bytes** a partir de **16 bytes**, con perfil `one-pass` y sin envolver antes la clave como Crypto Envelope. El contenido cambia en cada ejecución porque incorpora aleatoriedad de CMS/RSA: para repetir el caso vuelve a ejecutar la operación; no compares el Base64 completo como un vector determinista.
 
 ![Resultado seguro del laboratorio TR-34](imagenes/cryptocarver-19-tr34-distribucion.jpeg)
 
@@ -49,7 +49,7 @@ Un PEM exportado por ciertas herramientas puede empezar con líneas como `Bag At
 
 ### Quiero impedir que un mensaje válido se reutilice en otra sesión
 
-En la pestaña **Receive (Receiver)** genera primero un desafío. El KRD remite ese nonce al KDH por el canal de control autenticado. El KDH lo pega en **Binding Nonce** al distribuir; el KRD lo proporciona como desafío esperado al recibir.
+En la pestaña **Recibir (receptor)** genera primero un desafío. El KRD remite ese nonce al KDH por el canal de control autenticado. El KDH lo pega en **Nonce de vinculación** al distribuir; el KRD lo proporciona como desafío esperado al recibir.
 
 | Comprobación | Una pasada | Dos pasadas con nonce |
 |---|---|---|
@@ -58,7 +58,7 @@ En la pestaña **Receive (Receiver)** genera primero un desafío. El KRD remite 
 | Asociación a una sesión concreta | No necesariamente | Sí, si el nonce se compara |
 | Defensa ante reenvío de un mensaje antiguo | Limitada por política | Mejorada por desafío único y caducidad |
 
-En **Receive**, introduce la clave privada del KRD, el certificado esperado del KDH y el Base64 producido por **Distribute**. El resultado correcto debe indicar firma del remitente válida, clave recuperada y, si se solicitó, nonce coincidente. La clave recuperada es sensible: comprueba su KCV y destruye la representación exportada antes de registrarla en un HSM.
+En **Recibir (receptor)**, introduce la clave privada del KRD, el certificado esperado del KDH y el Base64 producido por **Distribuir (emisor)**. El resultado correcto debe indicar firma del remitente válida, clave recuperada y, si se solicitó, nonce coincidente. La clave recuperada es sensible: comprueba su KCV y destruye la representación exportada antes de registrarla en un HSM.
 
 Pruebas negativas:
 
@@ -70,7 +70,7 @@ Pruebas negativas:
 
 ### Quiero enviar una clave de datos a una aplicación, no cargar un HSM
 
-Abre **RSA Key Exchange**. La operación ofrece OAEP bruto, JWE o CMS. Para una DEK AES-128 de prueba usa `00112233445566778899AABBCCDDEEFF` y una clave pública RSA de laboratorio del destinatario.
+Abre **Intercambio de claves RSA**. La operación ofrece OAEP bruto, JWE o CMS. Para una DEK AES-128 de prueba usa `00112233445566778899AABBCCDDEEFF` y una clave pública RSA de laboratorio del destinatario.
 
 | Modo | Salida | Úsalo cuando | Revisa |
 |---|---|---|---|
@@ -84,15 +84,15 @@ RSA-OAEP no cifra datos arbitrarios. Para RSA-2048 y SHA-256, el máximo aproxim
 
 ### Quiero inspeccionar un token o HSM, no copiar sus claves privadas
 
-**PKCS#11 Profiles & Public Inventory** guarda sólo metadatos no secretos: nombre del perfil, ruta absoluta de la biblioteca nativa y `slotListIndex`. En un banco de pruebas con SoftHSM, por ejemplo:
+**Perfiles PKCS#11 e inventario público** guarda sólo metadatos no secretos: nombre del perfil, ruta absoluta de la biblioteca nativa y `slotListIndex`. En un banco de pruebas con SoftHSM, por ejemplo:
 
 | Campo | Ejemplo |
 |---|---|
-| Profile name | `softhsm-lab` |
-| Library path | Ruta de la biblioteca PKCS#11 instalada localmente |
+| Nombre del perfil | `softhsm-lab` |
+| Ruta de biblioteca | Ruta de la biblioteca PKCS#11 instalada localmente |
 | slotListIndex | `0` |
 
-Pulsa **Diagnose** para confirmar biblioteca y slot; después usa **Inventory** para enumerar mecanismos y objetos públicos. El perfil no contiene PIN, contraseña ni el valor de una clave. Introduce el PIN sólo durante la operación puntual que use el token y no lo guardes en sesiones, capturas ni scripts.
+Pulsa **Diagnosticar** para confirmar biblioteca y slot; después usa **Inventariar** para enumerar mecanismos y objetos públicos. El perfil no contiene PIN, contraseña ni el valor de una clave. Introduce el PIN sólo durante la operación puntual que use el token y no lo guardes en sesiones, capturas ni scripts.
 
 ![Perfil PKCS#11 con ruta de biblioteca, slot y sin secretos almacenados](imagenes/cryptocarver-19-pkcs11-perfiles.jpeg)
 

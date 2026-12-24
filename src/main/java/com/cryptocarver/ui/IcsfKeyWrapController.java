@@ -146,6 +146,8 @@ public final class IcsfKeyWrapController {
     // =====================================================================
     @FXML
     private void handleExport() {
+        if (InlineValidationSupport.missing(statusReporter, InlineValidationSupport.need(icsfExportKeyField, "Enter the key to export"),
+                InlineValidationSupport.need(icsfExportKekField, "Enter the key encryption key"))) return;
         show(IcsfKeyWrapService.export(new IcsfKeyWrapService.ExportRequest(
                 icsfExportKeyField.getText(), icsfExportKekField.getText(),
                 icsfExportTypeCombo.getValue(), icsfExportCvField.getText(),
@@ -156,6 +158,8 @@ public final class IcsfKeyWrapController {
 
     @FXML
     private void handleImport() {
+        if (InlineValidationSupport.missing(statusReporter, InlineValidationSupport.need(icsfImportInputField, "Enter the token or the cryptogram"),
+                InlineValidationSupport.need(icsfImportKekField, "Enter the key encryption key"))) return;
         show(IcsfKeyWrapService.importKey(new IcsfKeyWrapService.ImportRequest(
                 icsfImportInputField.getText(), icsfImportKekField.getText(),
                 icsfImportCvField.getText(), icsfImportTypeCombo.getValue(),
@@ -164,11 +168,14 @@ public final class IcsfKeyWrapController {
 
     @FXML
     private void handleInspect() {
+        if (InlineValidationSupport.missing(statusReporter, InlineValidationSupport.need(icsfInspectInputArea, "Enter the token to read"))) return;
         show(IcsfKeyWrapService.inspect(icsfInspectInputArea.getText()));
     }
 
     @FXML
     private void handleResolve() {
+        if (InlineValidationSupport.missing(statusReporter, InlineValidationSupport.need(icsfResolveInputField, "Enter the token or the cryptogram"),
+                InlineValidationSupport.need(icsfResolveKekField, "Enter the key encryption key"))) return;
         show(IcsfKeyWrapService.resolve(new IcsfKeyWrapService.ResolveRequest(
                 icsfResolveInputField.getText(), icsfResolveKekField.getText(),
                 icsfResolveExpectedKeyField.getText(), icsfResolveExpectedKcvField.getText(),
@@ -179,7 +186,10 @@ public final class IcsfKeyWrapController {
         lastResult = result;
         icsfKeyWrapReportArea.setText(KeyWrapReport.render(result, I18nService.getInstance().getLocale()));
         if (!result.ok()) {
-            feedback(t("icsf.keywrap.ui.failed", "The operation could not run; see the report."), true);
+            String failed = t("icsf.keywrap.ui.failed", "The operation could not run; see the report.");
+            feedback(failed, true);
+            if (statusReporter != null) statusReporter.showError(new UserFacingError("Operation Failed",
+                    KeyWrapReport.reason(result, I18nService.getInstance().getLocale()), ""));
             return;
         }
         String message = switch (result.operation()) {

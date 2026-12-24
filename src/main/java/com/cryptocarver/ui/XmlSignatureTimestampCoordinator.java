@@ -280,7 +280,7 @@ final class XmlSignatureTimestampCoordinator {
 
     String getTsaUrl() {
         String selected = view.xmlSignTsaUrlText().get().getEditor().getText().trim();
-        if (selected.isEmpty() || NO_TSA.equals(selected)) {
+        if (selected.isEmpty() || NO_TSA.equals(selected) || UiText.localize(NO_TSA).equals(selected)) {
             return null;
         }
         if (DIGICERT_TSA.equals(selected)) {

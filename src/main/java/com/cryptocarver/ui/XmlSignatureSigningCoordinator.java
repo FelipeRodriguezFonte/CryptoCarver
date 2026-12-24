@@ -56,6 +56,7 @@ final class XmlSignatureSigningCoordinator {
 
     private final View view;
     private final Supplier<StatusReporter> reporter;
+    private XMLSignatureOperations.VerificationResult lastVerification;
 
     XmlSignatureSigningCoordinator(View view, Supplier<StatusReporter> reporter) {
         this.view = view;
@@ -178,31 +179,43 @@ final class XmlSignatureSigningCoordinator {
                     .output(report.getBytes(java.nio.charset.StandardCharsets.UTF_8))
                     .details(details).status(status).build());
 
-            // Prompt to save detailed reports
+            lastVerification = result;
+
+        } catch (Exception e) {
+            reporter.get().showError("Verification Error", t("module.xml.operationFailed", "XML verification", e.getMessage()));
+            LOG.error("XAdES verification failed", e);
+        }
+    }
+
+    /** Only when asked for: the detailed reports can carry personal data of the certificates. */
+    void handleSaveXMLReports() {
+        if (lastVerification == null) {
+            view.validationErrors().show(t("module.xml.error.inputTitle"), t("module.xml.reportRequired"), "xmlVerifyInputArea");
+            return;
+        }
+        if (LabPrompt.XML_REPORT_EXPORT.shouldShow()) {
             javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.CONFIRMATION);
             alert.setTitle(t("module.xml.reportSaveTitle"));
             alert.setHeaderText(t("module.xml.reportSaveHeader"));
             alert.setContentText(AppSettings.isFullLab()
                     ? t("module.xml.reportSavePrompt")
                     : t("module.xml.reportSavePromptSensitive"));
-            java.util.Optional<javafx.scene.control.ButtonType> opt = LabPrompt.XML_REPORT_EXPORT.shouldShow()
-                    ? alert.showAndWait()
-                    : java.util.Optional.of(javafx.scene.control.ButtonType.OK);
-            if (opt.isPresent() && opt.get() == javafx.scene.control.ButtonType.OK) {
-                javafx.stage.DirectoryChooser dc = new javafx.stage.DirectoryChooser();
-                dc.setTitle(UiText.localize("Select folder to save reports"));
-                java.io.File dir = dc.showDialog(view.xmlVerifyReportArea().get().getScene().getWindow());
-                if (dir != null) {
-                    if (result.xmlSimpleReport() != null) Files.writeString(new File(dir, "SimpleReport.xml").toPath(), result.xmlSimpleReport());
-                    if (result.xmlDetailedReport() != null) Files.writeString(new File(dir, "DetailedReport.xml").toPath(), result.xmlDetailedReport());
-                    if (result.xmlEtsiReport() != null) Files.writeString(new File(dir, "ETSIReport.xml").toPath(), result.xmlEtsiReport());
-                    reporter.get().updateStatus("Saved 3 reports to " + dir.getAbsolutePath());
-                }
-            }
+            if (alert.showAndWait().orElse(null) != javafx.scene.control.ButtonType.OK) return;
+        }
+        javafx.stage.DirectoryChooser chooser = new javafx.stage.DirectoryChooser();
+        chooser.setTitle(UiText.localize("Select folder to save reports"));
+        File folder = chooser.showDialog(view.xmlVerifyReportArea().get().getScene().getWindow());
+        if (folder != null) saveReports(folder);
+    }
 
-        } catch (Exception e) {
-            reporter.get().showError("Verification Error", t("module.xml.operationFailed", "XML verification", e.getMessage()));
-            LOG.error("XAdES verification failed", e);
+    void saveReports(File folder) {
+        try {
+            if (lastVerification.xmlSimpleReport() != null) Files.writeString(new File(folder, "SimpleReport.xml").toPath(), lastVerification.xmlSimpleReport());
+            if (lastVerification.xmlDetailedReport() != null) Files.writeString(new File(folder, "DetailedReport.xml").toPath(), lastVerification.xmlDetailedReport());
+            if (lastVerification.xmlEtsiReport() != null) Files.writeString(new File(folder, "ETSIReport.xml").toPath(), lastVerification.xmlEtsiReport());
+            reporter.get().updateStatus(t("module.xml.reportSaved", folder.getAbsolutePath()));
+        } catch (java.io.IOException e) {
+            reporter.get().showError("Save Error", t("module.xml.reportSaveFailed", e.getMessage()));
         }
     }
 

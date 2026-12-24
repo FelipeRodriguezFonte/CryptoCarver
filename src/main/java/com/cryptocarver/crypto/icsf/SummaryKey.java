@@ -38,6 +38,8 @@ public enum SummaryKey {
     SECTIONS(false),
     RULE_ID(false),
     STRUCTURE(false),
+    /** What TR-31 Translate can turn the token into. Statistics count it usage by usage instead. */
+    TR31_USAGES(false),
     /** The standing caveat that PKA decoding has not been validated against a real PKDS token. */
     MATURITY(false);
 
@@ -80,6 +82,7 @@ public enum SummaryKey {
             case SECTIONS -> "Sections";
             case RULE_ID -> "Rule ID";
             case STRUCTURE -> "Structure";
+            case TR31_USAGES -> "TR-31 usages available";
             case MATURITY -> "Status of this decoding";
         };
     }

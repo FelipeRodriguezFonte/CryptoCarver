@@ -25,7 +25,7 @@ class ButtonAndTypeScaleTest {
     /** Parts of the frame of the application, each with one place and one look. */
     private static final Set<String> FRAME = Set.of("breadcrumb-button", "favorite-toggle-button",
             "error-banner-btn-secondary", "error-banner-btn-close", "status-context-button", "async-cancel-button");
-    private static final Set<String> MODIFIERS = Set.of("compact-button", "on-chrome", "use-in-button", "page-clear");
+    private static final Set<String> MODIFIERS = Set.of("compact-button", "on-chrome", "use-in-button", "page-clear", "page-example", "gives-way");
     /** Small, base, section and title. */
     private static final Set<String> SIZES = Set.of("12", "13", "15", "18");
 
