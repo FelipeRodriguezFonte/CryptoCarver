@@ -29,6 +29,8 @@ public final class ReadinessPanelCoordinator {
   private final Supplier<Object> genericController;
   private final Supplier<Object> authenticationController;
   private final Supplier<ComboBox<String>> inputFormatCombo;
+  private static final int FIRST_CHECKS = 3;
+  private static final double CHECK_HELP_WIDTH = 160;
   private final Supplier<HBox> readinessPanel;
   private final Supplier<Label> readinessStatusBadge;
   private final Supplier<Label> readinessSummaryLabel;
@@ -45,6 +47,7 @@ public final class ReadinessPanelCoordinator {
   private final Consumer<String> focusControl;
   private final Consumer<UserFacingError> showError;
   private final Consumer<HelpContext> showHelpContext;
+  private final Consumer<HelpContext> refreshHelpContext;
   private final Consumer<String> navigateToOperation;
   private boolean showDetails;
   private boolean panelActivated;
@@ -75,6 +78,7 @@ public final class ReadinessPanelCoordinator {
       Consumer<String> focusControl,
       Consumer<UserFacingError> showError,
       Consumer<HelpContext> showHelpContext,
+      Consumer<HelpContext> refreshHelpContext,
       Consumer<String> navigateToOperation) {
     this.activeOperation = Objects.requireNonNull(activeOperation);
     this.cipherController = Objects.requireNonNull(cipherController);
@@ -97,6 +101,7 @@ public final class ReadinessPanelCoordinator {
     this.focusControl = Objects.requireNonNull(focusControl);
     this.showError = Objects.requireNonNull(showError);
     this.showHelpContext = Objects.requireNonNull(showHelpContext);
+    this.refreshHelpContext = Objects.requireNonNull(refreshHelpContext);
     this.navigateToOperation = Objects.requireNonNull(navigateToOperation);
   }
 
@@ -125,12 +130,8 @@ public final class ReadinessPanelCoordinator {
     if (firstIssue != null && firstIssue.getTargetControlKey() != null) {
       focusControl.accept(firstIssue.getTargetControlKey());
     }
-    // The banner below already names the first issue. Repeating it in the checklist
-    // only pushes the form down, so the checklist appears when it adds something.
-    long issues = report.getChecks().stream()
-        .filter(check -> check.getStatus() != PreflightStatus.READY)
-        .count();
-    panelActivated = issues > 1 || explicitReadinessHelp;
+    // The banner names what to do first and marks the field. The checklist is for whoever asks for it.
+    panelActivated = explicitReadinessHelp;
     HBox panel = readinessPanel.get();
     if (panel != null) {
       panel.setManaged(panelActivated);
@@ -146,7 +147,7 @@ public final class ReadinessPanelCoordinator {
     showError.accept(new UserFacingError(
         i18n.text("preflight.title"), message, localizedPreflightRemedy(firstIssue),
         fieldKey, null, context));
-    showHelpContext.accept(context);
+    refreshHelpContext.accept(context);
     return false;
   }
 
@@ -179,10 +180,6 @@ public final class ReadinessPanelCoordinator {
 
   public void toggleReadinessDetails() {
     showDetails = !showDetails;
-    Button toggle = readinessToggleDetailsButton.get();
-    if (toggle != null) {
-      toggle.setText(UiText.localize(showDetails ? "Hide Details" : "Show Details"));
-    }
     updateReadinessPanelUI();
   }
 
@@ -221,7 +218,13 @@ public final class ReadinessPanelCoordinator {
     summary.setText(localizedPreflightSummary(report));
     checksContainer.getChildren().clear();
     List<PreflightCheck> checks = report.getChecks();
-    int maxVisible = showDetails ? checks.size() : Math.min(3, checks.size());
+    int maxVisible = showDetails ? checks.size() : Math.min(FIRST_CHECKS, checks.size());
+    Button toggle = readinessToggleDetailsButton.get();
+    if (toggle != null) {
+      toggle.setText(UiText.localize(showDetails ? "Hide Details" : "Show Details"));
+      toggle.setManaged(checks.size() > FIRST_CHECKS);
+      toggle.setVisible(checks.size() > FIRST_CHECKS);
+    }
     for (int index = 0; index < maxVisible; index++) {
       PreflightCheck check = checks.get(index);
       Button checkButton =
@@ -231,6 +234,10 @@ public final class ReadinessPanelCoordinator {
                   + ": "
                   + localizedPreflightMessage(check));
       checkButton.getStyleClass().addAll("quiet-button", "compact-button");
+      // A long message takes a second line instead of running out of the window.
+      checkButton.setWrapText(true);
+      checkButton.setAlignment(javafx.geometry.Pos.TOP_LEFT);
+      checkButton.maxWidthProperty().bind(checksContainer.widthProperty().subtract(CHECK_HELP_WIDTH));
       checkButton.setAccessibleHelp(I18nService.getInstance().text("readiness.check.focus.help"));
       checkButton.setOnAction(
           event -> {
@@ -240,6 +247,7 @@ public final class ReadinessPanelCoordinator {
           });
       Button helpButton = new Button(I18nService.getInstance().text("help.readiness.check"));
       helpButton.getStyleClass().addAll("quiet-button", "compact-button");
+      helpButton.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
       helpButton.setAccessibleText(I18nService.getInstance().text("help.readiness.check"));
       helpButton.setAccessibleHelp(I18nService.getInstance().text("help.readiness.check.help"));
       helpButton.setOnAction(event -> showHelpContext.accept(helpContextFor(check, check.getStatus())));
@@ -456,7 +464,10 @@ public final class ReadinessPanelCoordinator {
             : check.getTargetControlKey().toLowerCase(Locale.ROOT);
     if (lower.contains("empty") || lower.contains("required") || lower.contains("missing")) {
       if (target.contains("tag")) return i18n.text("preflight.tag.required");
-      if (target.contains("signature")) return i18n.text("preflight.signature.required");
+      if (target.contains("privatekey")) return i18n.text("preflight.privateKey.required");
+      if (target.contains("publickey")) return i18n.text("preflight.publicKey.required");
+      if (target.contains("macverify")) return i18n.text("preflight.mac.required");
+      if (target.contains("signatureverify")) return i18n.text("preflight.signature.required");
       if (target.contains("algorithm")) return i18n.text("preflight.algorithm.required");
       if (target.contains("mode")) return i18n.text("preflight.mode.required");
       if (target.contains("key")) return i18n.text("preflight.key.required");
@@ -494,10 +505,10 @@ public final class ReadinessPanelCoordinator {
 
   private void setBadge(Label badge, PreflightStatus status) {
     switch (status) {
-      case READY -> setBadge(badge, "✔ READY", "readiness-status-ready");
-      case WARNING -> setBadge(badge, "⚠️ WARNING", "readiness-status-warning");
-      case INCOMPLETE -> setBadge(badge, "❓ INCOMPLETE", "readiness-status-incomplete");
-      case BLOCKED -> setBadge(badge, "⛔ BLOCKED", "readiness-status-blocked");
+      case READY -> setBadge(badge, "READY", "readiness-status-ready");
+      case WARNING -> setBadge(badge, "WARNING", "readiness-status-warning");
+      case INCOMPLETE -> setBadge(badge, "INCOMPLETE", "readiness-status-incomplete");
+      case BLOCKED -> setBadge(badge, "BLOCKED", "readiness-status-blocked");
     }
   }
 
@@ -509,10 +520,10 @@ public final class ReadinessPanelCoordinator {
 
   private String checkIcon(PreflightStatus status) {
     return switch (status) {
-      case READY -> "✔ ";
-      case WARNING -> "⚠️ ";
-      case INCOMPLETE -> "❓ ";
-      case BLOCKED -> "⛔ ";
+      case READY -> "✓ ";
+      case WARNING -> "! ";
+      case INCOMPLETE -> "○ ";
+      case BLOCKED -> "✕ ";
     };
   }
 

@@ -452,6 +452,13 @@ final class ReportText {
         return before + (text.contains(" ") ? ReportWords.sentence(text) : text);
     }
 
+    /** A list of names and values that is shown as it is written, line by line. */
+    static String localizeLines(String text) {
+        return text.lines().map(line -> line.strip().endsWith(":") && !line.contains(": ")
+                ? line.substring(0, line.length() - line.stripLeading().length()) + ReportWords.name(line.strip().replaceFirst(":$", "")) + ":"
+                : localizeLine(line)).collect(Collectors.joining("\n"));
+    }
+
     static String name(Row row) { return ((Row) localize((Block) row)).name(); }
 
     /** A conclusion in one line; "Status" adds nothing to what it says. */

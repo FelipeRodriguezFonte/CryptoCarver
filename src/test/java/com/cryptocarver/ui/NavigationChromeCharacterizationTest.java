@@ -72,7 +72,7 @@ class NavigationChromeCharacterizationTest {
             for(String route:List.of("Hashing","Symmetric Ciphers","Key Generation","JWT (Signed)","PIN Generation")) {
                 runFx(() -> c.get().navigateToModule(route));
                 assertFalse(section.get().getText().isBlank()); assertFalse(op.get().getText().isBlank());
-                String sectionKey=switch(route) { case "Hashing" -> "bread.utilities"; case "Symmetric Ciphers" -> "bread.ciphers"; case "Key Generation" -> "bread.symmetricKeys"; case "JWT (Signed)" -> "bread.joseJwt"; default -> "bread.paymentCryptography"; };
+                String sectionKey=switch(route) { case "Hashing" -> "nav.generic"; case "Symmetric Ciphers" -> "nav.cipher"; case "Key Generation" -> "nav.keys"; case "JWT (Signed)" -> "nav.jose"; default -> "nav.payments"; };
                 assertEquals(i18n.text(sectionKey),section.get().getText(),"localized breadcrumb section in "+lang);
                 assertEquals(com.cryptocarver.model.OperationTexts.name(route),op.get().getText());
                 assertEquals(route, active(c.get()));

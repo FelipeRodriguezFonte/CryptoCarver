@@ -89,7 +89,7 @@ class InterfaceGapsUITest {
             Node quickStart = root.lookup("#quickStartContainer");
             assertTrue(quickStart.isVisible(), "Quick Start must be the first screen");
             List<String> texts = texts(quickStart);
-            assertTrue(texts.contains("Inicio rápido del laboratorio"), texts::toString);
+            assertTrue(texts.contains("Empieza por lo que tengas"), texts::toString);
             assertFalse(texts.contains("Start guided flow"), texts::toString);
         });
     }

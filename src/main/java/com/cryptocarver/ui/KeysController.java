@@ -221,7 +221,7 @@ public class KeysController {
                     () -> new KdfKeyWrapCoordinator.View(
                             kdfAlgorithmCombo, kdfInputFormatCombo, kdfSaltFormatCombo, kdfInfoFormatCombo,
                             kdfInputField, kdfSaltField, kdfInfoField, kdfIterationsField,
-                            kdfOutputLengthField, kdfResultArea, kdfInputHelpLabel, kdfValidationLabel,
+                            kdfOutputLengthField, kdfResultArea, kdfInputHelpLabel,
                             kdfIterationsLabel, kdfSaltBox, kdfInfoBox, kdfInputBadgeLabel, kdfSaltBadgeLabel,
                             kdfInfoBadgeLabel, keyWrapModeCombo, keyWrapUnwrapCheck, keyWrapKekField,
                             keyWrapDataField, keyWrapResultArea),
@@ -478,7 +478,6 @@ public class KeysController {
     @FXML private TextField kdfOutputLengthField;
     @FXML private TextArea kdfResultArea;
     @FXML private Label kdfInputHelpLabel;
-    @FXML private Label kdfValidationLabel;
     @FXML private Label kdfIterationsLabel;
     @FXML private VBox kdfSaltBox;
     @FXML private VBox kdfInfoBox;

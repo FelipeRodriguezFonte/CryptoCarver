@@ -225,7 +225,7 @@ class PostQuantumKemCharacterizationUITest {
                     String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                             .digest(joined.getBytes(StandardCharsets.UTF_8)));
                     assertTrue(violations.isEmpty(), String.join("\n", violations) + "\n" + joined);
-                    assertEquals("a3887b8dea0bce62dc6a4be1ad2b6d868d5e02d8c2600acf81dae0eb2829aab4",
+                    assertEquals("514fba6546bf8822f9d7aa1a77c7313d1d7b58a8e1430c70b8f5ec780065610c",
                             digest, joined);
                 } catch (Throwable error) { throw new AssertionError(error); }
             });

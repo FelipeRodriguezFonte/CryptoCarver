@@ -48,7 +48,7 @@ final class PostQuantumSignatureCoordinator {
             if (!PostQuantumOperations.areAlgorithmsCompatible(algo, keys.privateKey().getAlgorithm())) {
                 if (statusReporter != null) statusReporter.showError(
                         t("module.pqc.error.signatureAlgorithmMismatchTitle"),
-                        t("module.pqc.error.signatureAlgorithmMismatch", algo, keys.privateKey().getAlgorithm()));
+                        t("module.pqc.error.signatureAlgorithmMismatch", algo, PostQuantumOperations.standardName(keys.privateKey().getAlgorithm())));
                 return;
             }
 
@@ -94,7 +94,7 @@ final class PostQuantumSignatureCoordinator {
             if (!PostQuantumOperations.areAlgorithmsCompatible(algo, keys.publicKey().getAlgorithm())) {
                 if (statusReporter != null) statusReporter.showError(
                         t("module.pqc.error.signatureAlgorithmMismatchTitle"),
-                        t("module.pqc.error.signatureAlgorithmMismatch", algo, keys.publicKey().getAlgorithm()));
+                        t("module.pqc.error.signatureAlgorithmMismatch", algo, PostQuantumOperations.standardName(keys.publicKey().getAlgorithm())));
                 return;
             }
 

@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.UiText;
 import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.utils.OperationHistory;
 import javafx.stage.FileChooser;
@@ -155,6 +156,11 @@ public class XMLSignatureController {
         xmlSignLevelCombo.setValue("XAdES-BASELINE-B");
         xmlSignPackagingCombo.getItems().setAll("ENVELOPED", "ENVELOPING", "DETACHED");
         xmlSignPackagingCombo.setValue("ENVELOPED");
+        xmlSignTsaUrlText.setConverter(new javafx.util.StringConverter<>() {
+            @Override public String toString(String url) { return NO_TSA.equals(url) ? UiText.localize(url) : url; }
+
+            @Override public String fromString(String text) { return UiText.localize(NO_TSA).equals(text) ? NO_TSA : text; }
+        });
         xmlSignTsaUrlText.getItems().setAll(NO_TSA, DIGICERT_TSA, FREETSA_TSA);
         String customTsa = AppSettings.getInstance().getCustomTsaUrl();
         xmlSignTsaUrlText.setValue(customTsa.isBlank() ? NO_TSA : customTsa);
@@ -301,4 +307,7 @@ public class XMLSignatureController {
 
     @FXML
     public void handleSaveSignedXML() { signingCoordinator().handleSaveSignedXML(); }
+
+    @FXML
+    private void handleSaveXMLReports() { signingCoordinator().handleSaveXMLReports(); }
 }

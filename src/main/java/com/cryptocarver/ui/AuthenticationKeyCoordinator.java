@@ -10,8 +10,11 @@ import javafx.scene.control.MenuButton;
 import javafx.scene.control.TextArea;
 import javafx.stage.Window;
 
+import java.security.Key;
 import java.security.interfaces.ECKey;
 import java.security.interfaces.RSAKey;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Supplier;
 
 /** Loads and selects Authentication signature keys into the shared key cache. */
@@ -114,8 +117,7 @@ final class AuthenticationKeyCoordinator {
             }
 
             String keyType = keys.privateKey().getAlgorithm();
-            int keySize = getKeySize(keys.privateKey());
-            keyStatus.setText(UiText.localize(String.format("Private: %s %d bits", keyType, keySize)));
+            keyStatus.setText(loadedKeys(keys));
             keyStatus.setStyle("-fx-text-fill: -cc-success; -fx-font-size: 12px;");
             reporter().updateStatus("Private key loaded: " + keyType);
 
@@ -124,14 +126,9 @@ final class AuthenticationKeyCoordinator {
             keyStatus.setText(UiText.localize("Error loading private key"));
             keyStatus.setStyle("-fx-text-fill: -cc-danger; -fx-font-size: 12px;");
 
-            String help = "";
-            String selectedAlgo = algorithm.getValue();
-            if (selectedAlgo != null && selectedAlgo.contains("Ed25519")) {
-                help = "\n\nEnsure you are loading a valid Ed25519 PKCS#8 private key.";
-            } else if (e.getMessage().contains("RSA")) {
-                help = "\n\nHint: Ensure the selected algorithm matches the key type.";
-            }
-            reporter().showError("Key Error", "Error loading private key: " + e.getMessage() + help);
+            // Not the reason the library gives: it changes with the Java version and names no field.
+            reporter().showError("The private key cannot be read",
+                    "Check that it is complete, in PEM and of the kind {0} uses.".replace("{0}", String.valueOf(algorithm.getValue())));
         }
     }
 
@@ -152,14 +149,7 @@ final class AuthenticationKeyCoordinator {
             }
 
             String keyType = keys.publicKey().getAlgorithm();
-            int keySize = getKeySize(keys.publicKey());
-            String currentText = keyStatus.getText();
-            if (currentText.contains("Private")) {
-                keyStatus.setText(UiText.localize(String.format("%s | Public: %s %d bits",
-                        currentText, keyType, keySize)));
-            } else {
-                keyStatus.setText(UiText.localize(String.format("Public: %s %d bits", keyType, keySize)));
-            }
+            keyStatus.setText(loadedKeys(keys));
             keyStatus.setStyle("-fx-text-fill: -cc-success; -fx-font-size: 12px;");
             reporter().updateStatus("Public key loaded: " + keyType);
 
@@ -168,15 +158,23 @@ final class AuthenticationKeyCoordinator {
             keyStatus.setText(UiText.localize("Error loading public key"));
             keyStatus.setStyle("-fx-text-fill: -cc-danger; -fx-font-size: 12px;");
 
-            String help = "";
-            String selectedAlgo = algorithm.getValue();
-            if (selectedAlgo != null && selectedAlgo.contains("Ed25519")) {
-                help = "\n\nEnsure you are loading a valid Ed25519 public key.";
-            } else if (e.getMessage().contains("RSA")) {
-                help = "\n\nHint: Ensure the selected algorithm matches the key type.";
-            }
-            reporter().showError("Key Error", "Error loading public key: " + e.getMessage() + help);
+            // Not the reason the library gives: it changes with the Java version and names no field.
+            reporter().showError("The public key cannot be read",
+                    "Check that it is complete, in PEM and of the kind {0} uses.".replace("{0}", String.valueOf(algorithm.getValue())));
         }
+    }
+
+    /** Both keys, whichever was loaded last. */
+    private String loadedKeys(AuthenticationKeyState keys) {
+        List<String> loaded = new ArrayList<>();
+        if (keys.privateKey() != null) loaded.add(describe("Private", keys.privateKey()));
+        if (keys.publicKey() != null) loaded.add(describe("Public", keys.publicKey()));
+        return String.join(" | ", loaded);
+    }
+
+    private String describe(String half, Key key) {
+        int bits = getKeySize(key);
+        return UiText.localize(half + ": " + key.getAlgorithm() + (bits > 0 ? " " + bits + " bits" : ""));
     }
 
     private int getKeySize(Object key) {

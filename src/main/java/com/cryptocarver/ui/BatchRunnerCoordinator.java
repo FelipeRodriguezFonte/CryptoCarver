@@ -230,6 +230,7 @@ final class BatchRunnerCoordinator {
             if (reporter() != null) reporter().showError(t("module.batch.errorTitle"), t("module.batch.columnsRequired"));
             return;
         }
+        if (InlineValidationSupport.missing(reporter(), InlineValidationSupport.need(batchInputArea, "Enter the rows of the batch"))) return;
         try {
             rows = isCsvBatchFormat(batchInputFormatCombo.getValue())
                     ? com.cryptocarver.model.batch.BatchInputCodec.parseCsv(batchInputArea.getText())
@@ -380,6 +381,7 @@ final class BatchRunnerCoordinator {
         final String srcCol = batchColumnField != null ? batchColumnField.getText().trim() : "input";
         final String outCol = batchOutputColumnField != null ? batchOutputColumnField.getText().trim() : "result";
         String rawText = batchInputArea != null ? batchInputArea.getText() : "";
+        if (InlineValidationSupport.missing(reporter(), InlineValidationSupport.need(batchInputArea, "Enter the rows of the batch"))) return;
         try {
             rows = isCsvBatchFormat(batchInputFormatCombo != null ? batchInputFormatCombo.getValue() : "CSV")
                     ? com.cryptocarver.model.batch.BatchInputCodec.parseCsv(rawText)

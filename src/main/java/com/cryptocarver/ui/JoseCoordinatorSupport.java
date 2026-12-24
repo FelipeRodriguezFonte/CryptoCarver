@@ -79,7 +79,8 @@ abstract class JoseCoordinatorSupport {
     }
 
     protected void showValidation(String detail, String fieldKey) {
-        showValidation(detail, fieldKey, "preflight.remedy.input");
+        // What is wrong with the field already says what to do.
+        InlineValidationSupport.show(reporter(), t("preflight.title"), detail, detail, fieldKey, null);
     }
 
     protected void showValidation(String detail, String fieldKey, String remedyKey) {

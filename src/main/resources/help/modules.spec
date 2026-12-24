@@ -712,7 +712,7 @@ validate: help_handleValidateTimestampToken, help_handleBrowseTimestampTrustStor
 # module-help:op_xml_tsa end
 # module-help:op_xml_verify begin
 @op_xml_verify xml_security.fxml
-verify: help_handleVerifyXML -> input, truststore_profile, truststore, report
+verify: help_handleVerifyXML, help_handleSaveXMLReports -> input, truststore_profile, truststore, report
 truststore: help_handleLoadXMLTrustStoreProfile, help_handleBrowseXMLTrustStore -> truststore_profile, truststore
 .input: xmlVerifyInputArea
 .truststore_profile: xmlVerifyTrustStoreProfileCombo

@@ -252,13 +252,13 @@ public class InlineErrorBannerTest {
                 authController.handleGenerateMAC();
 
                 assertTrue(banner.isVisible(), "Banner must be visible when handleGenerateMAC fails");
-                assertEquals("Missing Input Data", titleLabel.getText(),
+                assertEquals("Please enter data to MAC.", titleLabel.getText(),
                         "Empty MAC input must reach the handler's explicit missing-input validation");
 
                 // Execute real MAC verify handler with missing verify value
                 authController.handleVerifyMAC();
                 assertTrue(banner.isVisible(), "Banner must be visible when handleVerifyMAC fails");
-                assertEquals("Missing MAC Verification Value", titleLabel.getText());
+                assertEquals("Please paste the MAC in the verification field.", titleLabel.getText());
 
             } catch (Exception e) {
                 fail("Failed testing AuthenticationController handlers: " + e.getMessage());
@@ -338,10 +338,9 @@ public class InlineErrorBannerTest {
                 keysController.handleParseCertificate();
 
                 assertTrue(banner.isVisible(), "Banner must be visible when certificate parsing fails");
-                assertEquals("Missing Certificate Input", titleLabel.getText());
+                assertEquals("Please paste a certificate in PEM format.", titleLabel.getText(), "What is missing is all there is to say");
                 Label remedyLabel = (Label) getPrivateField(controller, "errorBannerRemedy");
-                assertEquals("Please paste a certificate in PEM format. Provide X.509 PEM certificate data in the input area.",
-                        remedyLabel.getText());
+                assertEquals("", remedyLabel.getText());
 
             } catch (Exception e) {
                 fail("Failed testing KeysController certificate handlers: " + e.getMessage());

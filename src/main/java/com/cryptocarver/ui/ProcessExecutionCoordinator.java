@@ -14,6 +14,7 @@ import com.cryptocarver.model.process.ProcessValidator;
 import com.cryptocarver.model.process.Representation;
 import com.cryptocarver.model.process.handlers.SymmetricCipherSpec;
 import com.cryptocarver.service.ErrorWords;
+import com.cryptocarver.service.UiText;
 import javafx.application.Platform;
 import javafx.scene.control.Button;
 import javafx.scene.control.Control;
@@ -101,10 +102,10 @@ final class ProcessExecutionCoordinator {
         if (table == null) return;
         view.stepCol().get().setCellValueFactory(row -> new javafx.beans.property.SimpleStringProperty(row.getValue().getStep()));
         view.stepNameCol().get().setCellValueFactory(row -> new javafx.beans.property.SimpleStringProperty(row.getValue().getStepName()));
-        view.operationCol().get().setCellValueFactory(row -> new javafx.beans.property.SimpleStringProperty(row.getValue().getOperation()));
+        view.operationCol().get().setCellValueFactory(row -> new javafx.beans.property.SimpleStringProperty(typeName(row.getValue().getOperation())));
         view.inputCol().get().setCellValueFactory(row -> new javafx.beans.property.SimpleStringProperty(row.getValue().getInput()));
         view.outputCol().get().setCellValueFactory(row -> new javafx.beans.property.SimpleStringProperty(row.getValue().getOutput()));
-        view.statusCol().get().setCellValueFactory(row -> new javafx.beans.property.SimpleStringProperty(row.getValue().getStatus()));
+        view.statusCol().get().setCellValueFactory(row -> new javafx.beans.property.SimpleStringProperty(UiText.localize(row.getValue().getStatus())));
         view.durationCol().get().setCellValueFactory(row -> new javafx.beans.property.SimpleStringProperty(row.getValue().getDuration()));
 
         TableColumn<ProcessExecutionRow, Void> inspectCol = view.inspectCol().get();
@@ -335,19 +336,19 @@ final class ProcessExecutionCoordinator {
                 : ErrorWords.localize(view.text().format("module.process.feedback.failed", failure.getMessage())) + "\n");
         for (NodeExecutionEvent event : finalEvents.values()) {
             trace.append('\n').append('[').append(event.step()).append("] ")
-                    .append(event.nodeLabel().replace("\n", " ")).append(" · ").append(event.nodeType())
-                    .append(" — ").append(event.state().name()).append(" (").append(event.duration().toMillis()).append(" ms)\n");
-            if (event.inputRepresentation() != null) trace.append("  input:  ").append(formatFlow(event.inputRepresentation(), event.inputSize())).append('\n');
-            if (event.outputRepresentation() != null) trace.append("  output: ").append(formatFlow(event.outputRepresentation(), event.outputSize())).append('\n');
+                    .append(event.nodeLabel().replace("\n", " ")).append(" · ").append(typeName(event.nodeType()))
+                    .append(" — ").append(UiText.localize(event.state().name())).append(" (").append(event.duration().toMillis()).append(" ms)\n");
+            if (event.inputRepresentation() != null) trace.append(word("input:  ")).append(formatFlow(event.inputRepresentation(), event.inputSize())).append('\n');
+            if (event.outputRepresentation() != null) trace.append(word("output: ")).append(formatFlow(event.outputRepresentation(), event.outputSize())).append('\n');
             ProcessDefinition.Node node = definition.nodes.stream().filter(candidate -> candidate.id.equals(event.nodeId())).findFirst().orElse(null);
             boolean keyGeneration = node != null && com.cryptocarver.model.process.SecretOutputPolicy.isSecretMaterialOutput(node.type);
             if (result.containsKey(event.nodeId())) {
                 FlowValue value = result.get(event.nodeId());
                 if (keyGeneration) {
-                    if (profile == SecretVisibilityProfile.FULL_LAB) trace.append("  value: ").append(value.render()).append('\n');
-                    else if (profile == SecretVisibilityProfile.MASKED) trace.append("  value: ***MASKED***\n");
+                    if (profile == SecretVisibilityProfile.FULL_LAB) trace.append(word("value: ")).append(value.render()).append('\n');
+                    else if (profile == SecretVisibilityProfile.MASKED) trace.append(word("value: ") + "***MASKED***\n");
                 } else {
-                    trace.append("  value: ").append(value.render()).append('\n');
+                    trace.append(word("value: ")).append(value.render()).append('\n');
                 }
             }
             if (node != null && ("ENCRYPT".equals(node.type) || "DECRYPT".equals(node.type))) {
@@ -380,18 +381,18 @@ final class ProcessExecutionCoordinator {
             }
             if (keyGeneration && result.containsKey(node.id)) {
                 if (profile == SecretVisibilityProfile.FULL_LAB) {
-                    trace.append("  generated material (HEX): ").append(result.get(node.id).render()).append('\n');
+                    trace.append(word("generated material (HEX): ")).append(result.get(node.id).render()).append('\n');
                 } else if (profile == SecretVisibilityProfile.MASKED) {
-                    trace.append("  generated material (HEX): ***MASKED***\n");
+                    trace.append(word("generated material (HEX): ") + "***MASKED***\n");
                 }
             }
         }
         for (ProcessDefinition.Node node : definition.nodes) {
             if ("CONSOLE_OUTPUT".equals(node.type) && result.containsKey(node.id)) {
                 FlowValue value = result.get(node.id);
-                trace.append("\nConsole output · ").append(node.label.replace("\n", " ")).append('\n')
+                trace.append("\n" + UiText.localize("Console output") + " · ").append(node.label.replace("\n", " ")).append('\n')
                         .append("  ").append(formatFlow(value.representation(), value.bytes().length)).append('\n')
-                        .append("  value: ").append(value.render()).append('\n');
+                        .append(word("value: ")).append(value.render()).append('\n');
             }
         }
         ProcessDefinition.Node selected = view.selectedNode().get();
@@ -429,6 +430,21 @@ final class ProcessExecutionCoordinator {
 
     private static String formatFlow(Representation representation, int size) {
         if (representation == null) return "—";
-        return representation + " · " + size + (representation == Representation.BINARY ? " bytes" : " chars");
+        return UiText.localize(representation.name()) + " · " + UiText.localize(size + (representation == Representation.BINARY ? " bytes" : " chars"));
+    }
+
+    /** A line of the trace: what the program says goes in the language of the interface. */
+    private static String word(String name) {
+        String bare = name.substring(0, name.indexOf(": "));
+        String found = UiText.localize(bare);
+        return "  " + found + (found.equals(bare) ? name.substring(bare.length()) : ": ");
+    }
+
+    /** The name the palette gives to a kind of block; in English the trace keeps the one of the process file. */
+    private static String typeName(String type) {
+        com.cryptocarver.service.I18nService i18n = com.cryptocarver.service.I18nService.getInstance();
+        if (UiText.isEnglish(i18n)) return type;
+        return com.cryptocarver.model.process.NodeCatalog.getDescriptor(type).map(com.cryptocarver.model.process.NodeDescriptor::labelKey)
+                .filter(i18n.getBundle()::containsKey).map(key -> i18n.text(key)).orElse(type);
     }
 }

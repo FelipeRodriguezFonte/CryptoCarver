@@ -194,6 +194,36 @@ class LabelContrastUITest {
         });
     }
 
+    @Test void menusFollowTheTheme() throws Exception {
+        fx(() -> {
+            var item = new javafx.scene.control.MenuItem("Copy");
+            var menu = new javafx.scene.control.ContextMenu(item);
+            Label owner = new Label("owner");
+            owner.setContextMenu(menu);
+            Parent root = new javafx.scene.layout.VBox(owner);
+            Scene scene = new Scene(root, 400, 300);
+            Stage stage = new Stage();
+            stage.setScene(scene);
+            try {
+                stage.show();
+                for (String theme : List.of("theme-light.css", "theme-dark.css")) {
+                    useTheme(scene, theme);
+                    root.applyCss();
+                    menu.show(owner, javafx.geometry.Side.BOTTOM, 0, 0);
+                    Parent shown = menu.getScene().getRoot();
+                    shown.applyCss(); shown.layout();
+                    Label caption = (Label) descendants(shown).stream()
+                            .filter(node -> node instanceof Label l && "Copy".equals(l.getText())).findFirst().orElseThrow();
+                    Color background = effectiveBackground(caption);
+                    double ratio = contrast((Color) caption.getTextFill(), background);
+                    menu.hide();
+                    assertTrue(ratio >= 4.5, theme + " menu contrast " + ratio);
+                    assertTrue(luminance(background) < .2 == theme.contains("dark"), theme + " menu background " + background);
+                }
+            } finally { stage.close(); }
+        });
+    }
+
     private static void visitTabs(Node node, Consumer<TabPane> visit) {
         if (node instanceof TabPane tabs) {
             visit.accept(tabs);

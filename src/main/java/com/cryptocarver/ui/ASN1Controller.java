@@ -87,8 +87,9 @@ public class ASN1Controller {
     private final ChangeListener<Number> asn1Resized = (observable, before, height) -> fitTree();
 
     public void init(StatusReporter reporter) {
+        // The page is opened more than once, and what was chosen in it stays.
+        if (this.reporter == null) initializeASN1();
         this.reporter = reporter;
-        initializeASN1();
     }
 
     @FXML
@@ -118,7 +119,7 @@ public class ASN1Controller {
         }
 
         if (asn1EncodeTypeCombo != null) {
-            asn1EncodeTypeCombo.getItems().addAll(
+            asn1EncodeTypeCombo.getItems().setAll(
                     "INTEGER",
                     "OCTET STRING",
                     "BIT STRING",
@@ -132,7 +133,7 @@ public class ASN1Controller {
                     "SET (from Hex content)");
             asn1EncodeTypeCombo.setValue("UTF8String");
 
-            asn1EncodeInputFormatCombo.getItems().addAll("Text", "Hex", "Base64");
+            asn1EncodeInputFormatCombo.getItems().setAll("Text", "Hex", "Base64");
             asn1EncodeInputFormatCombo.setValue("Text");
 
             asn1EncodeTypeCombo.valueProperty().addListener((obs, oldVal, newVal) -> {

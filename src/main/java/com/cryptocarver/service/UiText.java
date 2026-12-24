@@ -79,6 +79,19 @@ public final class UiText {
             return text;
         }
 
+        /** A frame such as "Error: {0}" says nothing by itself; what fills it has to be known too. */
+        boolean knows(String text) {
+            if (keys.containsKey(text)) return true;
+            for (Template template : templates) {
+                Matcher matcher = template.pattern.matcher(text);
+                if (!matcher.matches()) continue;
+                boolean frame = matcher.group(matcher.groupCount()).length() > 0
+                        && text.substring(0, matcher.start(matcher.groupCount())).endsWith(": ");
+                return !frame || knows(matcher.group(matcher.groupCount()));
+            }
+            return false;
+        }
+
         /** The variable part of a message, which can be another message; {@code before} is what the translation says up to it. */
         String part(String value, String before, I18nService i18n) { return localize(value, i18n); }
 

@@ -100,9 +100,8 @@ final class Tr31Logic {
         String keyBlock = blockText.trim().replaceAll("\\s+", "");
 
         // Validate inputs
-        if (kbpk.isEmpty() || keyBlock.isEmpty()) {
-            throw new KeyDistributionValidation("module.keys.tr31.keyBlockRequired", kbpk.isEmpty() ? "tr31KbpkImportField" : "tr31KeyBlockField");
-        }
+        if (keyBlock.isEmpty()) throw new KeyDistributionValidation("module.keys.tr31.keyBlockRequired", "tr31KeyBlockField");
+        if (kbpk.isEmpty()) throw new KeyDistributionValidation("module.keys.tr31.kbpkRequired", "tr31KbpkImportField");
 
         // Parse header
         TR31Operations.TR31Header header = TR31Operations.TR31Header.parse(keyBlock);

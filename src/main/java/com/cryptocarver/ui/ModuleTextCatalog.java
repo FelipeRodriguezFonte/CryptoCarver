@@ -514,6 +514,7 @@ public final class ModuleTextCatalog {
         map.put("Hide inspector", "module.process.hideInspector");
         map.put("Show inspector", "module.process.showInspector");
         map.put("Presets", "module.process.presets");
+        map.put("Edit", "menu.edit");
         map.put("Save…", "module.common.save");
         map.put("Open…", "module.common.open");
         map.put("Inputs", "module.process.inputs");

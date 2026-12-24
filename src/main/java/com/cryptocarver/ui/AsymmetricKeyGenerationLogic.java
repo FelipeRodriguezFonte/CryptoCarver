@@ -13,36 +13,29 @@ final class AsymmetricKeyGenerationLogic {
         String privatePem = AsymmetricKeyOperations.exportPrivateKeyPEM(pair.getPrivate());
         String publicInfo;
         String privateInfo;
-        String heading;
         switch (algorithm) {
             case "RSA" -> {
                 publicInfo = AsymmetricKeyOperations.getRSAPublicKeyInfo(pair.getPublic());
                 privateInfo = AsymmetricKeyOperations.getRSAPrivateKeyInfo(pair.getPrivate());
-                heading = "RSA";
             }
             case "DSA" -> {
                 publicInfo = AsymmetricKeyOperations.getDSAKeyInfo(pair.getPublic());
                 privateInfo = AsymmetricKeyOperations.getDSAKeyInfo(pair.getPrivate());
-                heading = "DSA";
             }
             case "ECDSA" -> {
-                publicInfo = AsymmetricKeyOperations.getECKeyInfo(pair.getPublic());
-                privateInfo = AsymmetricKeyOperations.getECKeyInfo(pair.getPrivate());
-                return new Material(publicPem, privatePem,
-                        "=== ECDSA F(p) PUBLIC KEY ===\nCurve: " + parameter + "\n\n" + publicInfo + "\n\n=== PEM FORMAT ===\n" + publicPem,
-                        "=== ECDSA F(p) PRIVATE KEY ===\nCurve: " + parameter + "\n\n" + privateInfo + "\n\n=== PEM FORMAT ===\n" + privatePem);
+                publicInfo = "Curve: " + parameter + "\n\n" + AsymmetricKeyOperations.getECKeyInfo(pair.getPublic());
+                privateInfo = "Curve: " + parameter + "\n\n" + AsymmetricKeyOperations.getECKeyInfo(pair.getPrivate());
             }
-            case "Ed25519" -> {
-                String info = "Algorithm: Ed25519 (255-bit curve)\nUse: Digital signatures (fast, secure)\n\n=== PEM FORMAT ===\n";
-                return new Material(publicPem, privatePem,
-                        "=== Ed25519 PUBLIC KEY ===\n" + info + publicPem,
-                        "=== Ed25519 PRIVATE KEY ===\n" + info + privatePem);
-            }
+            // Its key is a string of bytes, which the PEM already has whole.
+            case "Ed25519" -> publicInfo = privateInfo = "";
             default -> throw new IllegalArgumentException("Unsupported generation algorithm");
         }
-        return new Material(publicPem, privatePem,
-                "=== " + heading + " PUBLIC KEY ===\n\n" + publicInfo + "\n\n=== PEM FORMAT ===\n" + publicPem,
-                "=== " + heading + " PRIVATE KEY ===\n\n" + privateInfo + "\n\n=== PEM FORMAT ===\n" + privatePem);
+        return new Material(publicPem, privatePem, report(publicPem, publicInfo), report(privatePem, privateInfo));
+    }
+
+    /** The PEM first, which is what one comes for, and the numbers it holds behind it. */
+    private static String report(String pem, String numbers) {
+        return numbers.isEmpty() ? pem : pem.strip() + "\n\n" + ReportText.localizeLines(numbers.strip());
     }
 
     static String renderGeneratedKeyPair(String publicKeyPem, String privateKeyPem) {

@@ -544,14 +544,14 @@
 
 /* Context Menu and Menu Items */
 .context-menu {
-    -fx-background-color: white;
+    -fx-background-color: -cc-bg-surface-raised;
     -fx-border-color: -cc-border-strong;
     -fx-border-width: 1;
     -fx-effect: dropshadow(gaussian, -cc-alpha-01, 8, 0, 0, 2);
 }
 
 .menu-item {
-    -fx-background-color: white;
+    -fx-background-color: -cc-bg-surface-raised;
     -fx-padding: 5 15 5 15;
 }
 
@@ -565,7 +565,7 @@
 }
 
 .menu-item:hover > .label {
-    -fx-text-fill: white;
+    -fx-text-fill: -cc-on-accent;
 }
 
 .menu-item:focused {
@@ -573,7 +573,7 @@
 }
 
 .menu-item:focused > .label {
-    -fx-text-fill: white;
+    -fx-text-fill: -cc-on-accent;
 }
 
 .radio-menu-item:checked > .label {
@@ -936,6 +936,12 @@
     -fx-background-radius: 8px;
     -fx-padding: 8px 12px;
 }
+
+/* A datum still to give is not a failure */
+.inline-error-banner:missing { -fx-background-color: -cc-warning-bg; -fx-border-color: -cc-warning; }
+.inline-error-banner:missing .error-banner-title { -fx-text-fill: -cc-warning-text; }
+.inline-error-banner:missing .error-banner-btn-secondary { -fx-border-color: -cc-warning; -fx-text-fill: -cc-warning-text; }
+.inline-error-banner:missing .error-banner-btn-secondary:hover { -fx-background-color: -cc-warning-bg; }
 
 .error-banner-title {
     -fx-font-weight: bold;
@@ -1502,10 +1508,6 @@
 
 .ux-inline-283ebdf400 {
     -fx-padding: 0 0 5 0;
-}
-
-.ux-inline-3733110c09 {
-    -fx-padding: 10; -fx-background-color: -cc-inline-alpha-accent-08; -fx-background-radius: 6; -fx-border-color: -cc-inline-alpha-accent-30; -fx-border-radius: 6; -fx-border-width: 1;
 }
 
 .ux-inline-39414733db {

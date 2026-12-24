@@ -478,34 +478,11 @@ public class WalletController implements Initializable {
      *  a key has to be generated in the Keys module and pasted. */
     @FXML
     private void handleLoadExample() {
-        setText(sdJwtClaimsArea, """
-                {
-                  "iss": "https://issuer.lab.invalid",
-                  "given_name": "John",
-                  "family_name": "Doe",
-                  "birthdate": "1940-01-01",
-                  "address": { "locality": "Vigo", "country": "ES" },
-                  "nationalities": ["ES", "PT"]
-                }""");
-        setText(sdJwtDisclosableArea, "given_name\nfamily_name\nbirthdate\naddress.locality\nnationalities[]");
-        setText(sdJwtVctField, "urn:eudi:pid:1");
-        setText(mdocClaimsArea, """
-                {"org.iso.18013.5.1": {
-                  "family_name": "Doe",
-                  "given_name": "John",
-                  "document_number": "ES-1234567",
-                  "issuing_country": "ES"
-                }}""");
-        setText(statusListStatusesArea, "0,0,1,0,2,0,0,0");
-        // One of them is a 2, which takes two bits.
-        if (statusListBitsCombo != null) statusListBitsCombo.setValue("2");
-        setText(statusListUriField, "https://issuer.lab.invalid/statuslists/1");
-        setText(statusListIndexField, "2");
-        setText(cborInputArea, "a26161016162820203");
-        setText(scaPayloadArea, "{\"amount\": \"123.45\", \"currency\": \"EUR\", \"payee\": \"Example Shop\"}");
-        setText(scaCredentialIdsField, "sca");
-        setText(cborJsonArea, "{\"a\": 1, \"b\": [2, 3]}");
-        updateStatus(t("module.wallet.status.exampleLoaded"));
+        PageExamples examples = PageExamples.shared();
+        updateStatus(t("page.example.loading"));
+        examples.load(walletContainer, examples.offered(walletContainer, "op_wallet_"),
+                () -> updateStatus(t("module.wallet.status.exampleLoaded")),
+                problem -> updateStatus(t("page.example.failed")));
     }
 
     // --------------------------------------------------------------- helpers

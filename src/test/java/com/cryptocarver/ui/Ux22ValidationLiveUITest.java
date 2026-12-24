@@ -109,12 +109,12 @@ class Ux22ValidationLiveUITest {
         fx(() -> Ux22ValidationLiveUITestHolder.presenter.showError(new UserFacingError(
                 service.text("preflight.title"), service.text("preflight.input.required"),
                 service.text("preflight.remedy.input"), "cipherInputArea"), root[0]));
-        assertEquals("Validation required before execution", title[0].getText());
+        assertEquals("Enter the input data.", title[0].getText());
         service.setPreference(LanguagePreference.ES);
         fx(() -> Ux22ValidationLiveUITestHolder.presenter.showError(new UserFacingError(
                 service.text("preflight.title"), service.text("preflight.input.required"),
                 service.text("preflight.remedy.input"), "cipherInputArea"), root[0]));
-        assertEquals("Validación necesaria antes de ejecutar", title[0].getText());
+        assertEquals("Introduce los datos de entrada.", title[0].getText());
     }
 
     private static final class Ux22ValidationLiveUITestHolder {

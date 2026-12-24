@@ -630,6 +630,7 @@ class ContextualHelpRegressionUITest {
 
                 assertFalse(shell.checkPreflightReadiness("Symmetric Ciphers", true));
                 HelpContextState state = field(shell, "contextualHelpState");
+                ((Button) field(shell, "errorBannerHelpBtn")).fire();
                 assertEquals("aux_preflight_error", state.current().operationId());
                 assertEquals("preflight.input_format.blocked", state.current().selections().get(HelpContext.Selection.RULE_ID).code());
                 assertEquals("cipherInputArea", state.current().fieldId());
@@ -792,7 +793,7 @@ class ContextualHelpRegressionUITest {
                 javafx.scene.layout.HBox selectedRow = checkRows.getChildren().stream()
                         .filter(javafx.scene.layout.HBox.class::isInstance)
                         .map(javafx.scene.layout.HBox.class::cast)
-                        .filter(row -> !warning || ((Button) row.getChildren().get(0)).getText().startsWith("⚠️"))
+                        .filter(row -> !warning || ((Button) row.getChildren().get(0)).getText().startsWith("!"))
                         .findFirst().orElseThrow();
                 ((Button) selectedRow.getChildren().get(1)).fire();
                 assertEquals(expectedRule, state.current().selections().get(HelpContext.Selection.RULE_ID).code());

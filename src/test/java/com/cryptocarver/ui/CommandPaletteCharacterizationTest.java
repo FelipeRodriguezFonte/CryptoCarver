@@ -273,7 +273,7 @@ class CommandPaletteCharacterizationTest {
             coordinator.setup();
             lab.set(menuBar.getMenus().get(0));
             assertEquals("Laboratorio", lab.get().getText());
-            assertEquals("Inicio rápido", lab.get().getItems().get(0).getText());
+            assertEquals("Inicio", lab.get().getItems().get(0).getText());
             for (javafx.scene.control.MenuItem item : lab.get().getItems()) {
                 if (item instanceof Menu profileMenu) {
                     assertEquals("Cargar datos", profileMenu.getItems().get(0).getText());
@@ -299,7 +299,7 @@ class CommandPaletteCharacterizationTest {
             I18nService.getInstance().setPreference(LanguagePreference.ES);
         });
         assertEquals("Laboratorio", lab.get().getText());
-        assertEquals("Inicio rápido", lab.get().getItems().get(0).getText());
+        assertEquals("Inicio", lab.get().getItems().get(0).getText());
         runFx(() -> controller.handleOpenCommandPalette());
         assertTrue(results.get().getItems().stream().map(item -> ((com.cryptocarver.model.CommandItem) item).getTitle()).anyMatch(title -> title.contains("Hash")));
     }

@@ -17,9 +17,17 @@ class AsymmetricKeyGenerationLogicTest {
             default -> AsymmetricKeyOperations.generateEd25519KeyPair();
         };
         var result = AsymmetricKeyGenerationLogic.material(pair, algorithm, "secp256r1");
-        assertTrue(result.publicReport().contains(result.publicPem()));
-        assertTrue(result.privateReport().contains(result.privatePem()));
-        assertTrue(result.publicReport().startsWith("=== " + (algorithm.equals("ECDSA") ? "ECDSA F(p)" : algorithm) + " PUBLIC KEY ==="));
+        assertTrue(result.publicReport().startsWith(result.publicPem().strip()), "The PEM is what one comes for");
+        assertTrue(result.privateReport().startsWith(result.privatePem().strip()));
+        String behind = result.publicReport().substring(result.publicPem().strip().length()).strip();
+        assertEquals(algorithm.equals("Ed25519"), behind.isEmpty(), behind);
+        String number = switch (algorithm) {
+            case "RSA" -> "Modulus (n):";
+            case "DSA" -> "Public Key (y):";
+            case "ECDSA" -> "Curve: secp256r1";
+            default -> "";
+        };
+        assertTrue(behind.startsWith(number), behind);
         assertArrayEquals(pair.getPublic().getEncoded(), AsymmetricKeyOperations.importPublicKeyPEMAuto(result.publicPem()).getEncoded());
         assertArrayEquals(pair.getPrivate().getEncoded(), AsymmetricKeyOperations.importPrivateKeyPEMAuto(result.privatePem()).getEncoded());
         String report = AsymmetricKeyGenerationLogic.renderGeneratedKeyPair(result.publicPem(), result.privatePem());

@@ -167,7 +167,7 @@ final class ProcessCanvasRenderer {
         StackPane.setMargin(label, new Insets(6, 0, 0, 0));
 
         // What kind of block it is and, once it is connected, what comes out of it.
-        Label produces = new Label(rep == null ? "" : rep.name().replace('_', ' '));
+        Label produces = new Label(rep == null ? "" : UiText.localize(rep.name()).replace('_', ' '));
         produces.setGraphic(IconRegistry.processCategory(NodeCatalog.descriptor(node.type)
                 .map(NodeDescriptor::category).orElse("")));
         produces.getStyleClass().add("process-block-output");
@@ -191,8 +191,8 @@ final class ProcessCanvasRenderer {
             inHandle.setUserData(new PortHandleData(node, port));
 
             String representations = port.acceptedRepresentations() == null || port.acceptedRepresentations().isEmpty()
-                    ? "any"
-                    : port.acceptedRepresentations().stream().map(Enum::name).collect(Collectors.joining(", "));
+                    ? UiText.localize("any")
+                    : port.acceptedRepresentations().stream().map(accepted -> UiText.localize(accepted.name())).collect(Collectors.joining(", "));
             Tooltip.install(inHandle, new Tooltip(view.portLabel().apply(port.name()) + " (" + representations + ")"));
 
             inHandle.addEventHandler(MouseEvent.MOUSE_PRESSED, event -> {

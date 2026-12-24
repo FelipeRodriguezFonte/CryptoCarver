@@ -138,6 +138,35 @@ class PageHeaderUITest {
     }
 
     @Test
+    void inANarrowWindowTheHeaderGivesWayBeforeTheNameIsSplitInsideAWord() throws Exception {
+        fx(() -> stage.setWidth(1000));
+        for (String page : new String[] {"ICSF / CCA Key Export / Import", "Digital Signatures", "Hashing"}) {
+            open(page);
+            fx(() -> { });
+            fx(() -> {
+                Label name = (Label) node("breadcrumbOperationLabel");
+                javafx.scene.text.Text word = new javafx.scene.text.Text();
+                word.setFont(name.getFont());
+                for (String part : name.getText().split("\\s+")) {
+                    word.setText(part);
+                    assertTrue(word.getLayoutBounds().getWidth() <= name.getWidth(), page + ": " + part);
+                }
+                javafx.scene.layout.HBox header = (javafx.scene.layout.HBox) node("breadcrumbContainer").getParent();
+                for (Node child : header.getChildren()) {
+                    if (child.isManaged()) assertTrue(child.getBoundsInParent().getMaxX() <= header.getWidth() + 1, page + ": " + child);
+                }
+            });
+        }
+        fx(() -> stage.setWidth(1400));
+        fx(() -> { });
+        fx(() -> {
+            root.applyCss();
+            root.layout();
+        });
+        fx(() -> assertTrue(shown("toolbarSaveSessionButton"), "It comes back when there is room"));
+    }
+
+    @Test
     void thePathGivesWayBeforeTheNameOfThePageTakesTwoLines() throws Exception {
         open("Key Material Inspector");
         fx(() -> assertTrue(shown("breadcrumbSectionBtn")));

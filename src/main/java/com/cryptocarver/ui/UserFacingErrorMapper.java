@@ -1,5 +1,7 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.ErrorWords;
+
 import java.io.IOException;
 import java.net.SocketTimeoutException;
 import java.security.InvalidKeyException;
@@ -24,6 +26,14 @@ public final class UserFacingErrorMapper {
         String rootMsg = root.getMessage() == null ? "" : root.getMessage().trim();
         String causeMsg = cause.getMessage() == null ? "" : cause.getMessage().trim();
         String combined = (causeMsg + " " + rootMsg).toLowerCase();
+
+        // The message of the program itself says more than any classification of it.
+        String own = cleanMessage(causeMsg.isEmpty() ? rootMsg : causeMsg);
+        boolean verification = isAny(cause, root, AEADBadTagException.class) || isAny(cause, root, BadPaddingException.class);
+        if (!verification && ErrorWords.knows(own)) {
+            return new UserFacingError(
+                    contextTitle != null && !contextTitle.isBlank() ? contextTitle : "Operation Failed", own, "", fieldKey, cause);
+        }
 
         // 1. AEAD Bad Tag Verification Failure
         if (cause instanceof AEADBadTagException
@@ -152,6 +162,10 @@ public final class UserFacingErrorMapper {
         String safeMsg = message == null ? "" : message.trim();
         String combined = (safeTitle + " " + safeMsg).toLowerCase();
 
+        if (ErrorWords.knows(cleanMessage(safeMsg))) {
+            return new UserFacingError(safeTitle, cleanMessage(safeMsg), "", fieldKey);
+        }
+
         if (combined.contains("aead") || combined.contains("tag mismatch") || combined.contains("gcm tag")) {
             return new UserFacingError(
                     "Authentication Tag Verification Failed",
@@ -203,6 +217,10 @@ public final class UserFacingErrorMapper {
                 "Review the parameters and technical details to correct the error.",
                 fieldKey
         );
+    }
+
+    private static boolean isAny(Throwable cause, Throwable root, Class<? extends Throwable> type) {
+        return type.isInstance(cause) || type.isInstance(root);
     }
 
     private static Throwable getRootCause(Throwable t) {

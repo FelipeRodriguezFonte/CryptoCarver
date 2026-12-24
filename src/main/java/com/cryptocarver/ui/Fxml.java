@@ -22,6 +22,9 @@ public final class Fxml {
     /** Loader for {@code location} with the active localization bundle already attached. */
     public static FXMLLoader loader(URL location) {
         FXMLLoader loader = new FXMLLoader(location);
+        // Never the one of the thread: on macOS the JavaFX thread loses it once a library starts AWT,
+        // for example to validate a signed PDF, and from then on no new page could be opened.
+        loader.setClassLoader(Fxml.class.getClassLoader());
         loader.setResources(bundle());
         return loader;
     }

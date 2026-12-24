@@ -23,7 +23,7 @@
             <Button styleClass="quiet-button" text="Open Copy Window" onAction="#handleOpenClipboardWindow"/>
             <Button fx:id="clearShelfBtn" text="Clear Shelf" onAction="#handleClearShelf" styleClass="danger-button"/>
         </FlowPane>
-        <TableView fx:id="shelfTable" prefHeight="250" VBox.vgrow="ALWAYS">
+        <TableView fx:id="shelfTable" accessibleText="Shelf entries" prefHeight="250" VBox.vgrow="ALWAYS">
             <placeholder>
                 <Label styleClass="table-placeholder-cta" text="No saved laboratory results yet"/>
             </placeholder>

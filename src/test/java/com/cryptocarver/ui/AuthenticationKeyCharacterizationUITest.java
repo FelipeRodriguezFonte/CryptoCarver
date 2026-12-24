@@ -190,7 +190,7 @@ class AuthenticationKeyCharacterizationUITest {
                     assertEquals(com.cryptocarver.service.UiText.localize("Error loading private key"), keyStatus.getText());
                     String privateError = errorText(root);
                     assertFalse(privateError.isBlank(), "Malformed private key must show a readable error in " + language);
-                    transcript.add(language + " malformed-private=" + jdkNeutral(concise(privateError)));
+                    transcript.add(language + " malformed-private=" + concise(privateError));
 
                     keys.setPublicKey(null);
                     publicArea.clear();
@@ -204,7 +204,7 @@ class AuthenticationKeyCharacterizationUITest {
                     assertEquals(com.cryptocarver.service.UiText.localize("Error loading public key"), keyStatus.getText());
                     String publicError = errorText(root);
                     assertFalse(publicError.isBlank(), "Malformed public key must show a readable error in " + language);
-                    transcript.add(language + " malformed-public=" + jdkNeutral(concise(publicError)));
+                    transcript.add(language + " malformed-public=" + concise(publicError));
                 }
 
                 KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
@@ -230,7 +230,7 @@ class AuthenticationKeyCharacterizationUITest {
                 assertArrayEquals(pair.getPublic().getEncoded(), keys.publicKey().getEncoded());
                 assertEquals(privatePem.get(), privateArea.getText());
                 assertEquals(publicKeyPem, publicArea.getText());
-                assertEquals(com.cryptocarver.service.UiText.localize("Public: RSA 1024 bits"), keyStatus.getText());
+                assertEquals(com.cryptocarver.service.UiText.localize("Private: RSA 1024 bits") + " | " + com.cryptocarver.service.UiText.localize("Public: RSA 1024 bits"), keyStatus.getText());
                 transcript.add("FULL_LAB shelf-selection=private/public cache=private/public status=" + keyStatus.getText());
 
                 keys.setPrivateKey(null); keys.setPublicKey(null);
@@ -242,7 +242,7 @@ class AuthenticationKeyCharacterizationUITest {
                 assertEquals(1, privateShelf.getItems().size());
                 privateShelf.getItems().get(0).fire();
                 assertNotNull(keys.privateKey()); assertNotNull(keys.publicKey());
-                assertEquals(com.cryptocarver.service.UiText.localize("Private: RSA 1024 bits"), keyStatus.getText());
+                assertEquals(com.cryptocarver.service.UiText.localize("Private: RSA 1024 bits") + " | " + com.cryptocarver.service.UiText.localize("Public: RSA 1024 bits"), keyStatus.getText());
                 transcript.add("FULL_LAB shelf-selection=public/private cache=private/public status=" + keyStatus.getText());
                 shelf.clear();
                 runSignatureAndVerify(controller, shell, input, verifyField, signatures);
@@ -291,7 +291,7 @@ class AuthenticationKeyCharacterizationUITest {
         assertTrue(violations.isEmpty(), String.join("\n", violations) + "\nTranscript:\n" + joined);
         String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                 .digest(joined.getBytes(StandardCharsets.UTF_8)));
-        assertEquals("b0b3eb159f422095e769eaaa67c604b5a3a505bfd92ea23280c0c791ed1885f1", digest, joined);
+        assertEquals("f439612770ee7456dc98f432214864f4c87b456b2889d9f6f15a9d672eb1b26c", digest, joined);
         onFx(() -> {
             ModernMainController shell = shellRef.get();
             if (shell != null) shell.shutdown();
@@ -385,11 +385,6 @@ class AuthenticationKeyCharacterizationUITest {
             for (Node child : parent.getChildrenUnmodifiable()) own += "\n" + nodeText(child);
         }
         return own;
-    }
-
-    /** The JDK/BouncyCastle exception text between the redacted marker and the localized hint varies by JDK build. */
-    private static String jdkNeutral(String text) {
-        return text.replaceAll("=\\[REDACTED\\] .*? (Review the parameters|Revisa los par)", "=[REDACTED] <jdk-exception> $1");
     }
 
     private static String concise(String text) { return text.replace('\n', ' ').replaceAll("\\s+", " ").trim(); }

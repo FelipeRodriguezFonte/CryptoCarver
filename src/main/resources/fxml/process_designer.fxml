@@ -21,7 +21,7 @@
             <HBox spacing="6" alignment="CENTER_LEFT">
                 <Button fx:id="openProcessButton" text="Open…" onAction="#handleLoadProcess" styleClass="secondary-button"/>
                 <Button fx:id="saveProcessButton" text="Save…" onAction="#handleSaveProcess" styleClass="secondary-button"/>
-                <MenuButton fx:id="editMenuButton" text="Edición" styleClass="secondary-button">
+                <MenuButton fx:id="editMenuButton" text="Edit" styleClass="secondary-button">
                     <items>
                         <MenuItem text="Undo" onAction="#handleUndo"/>
                         <MenuItem text="Redo" onAction="#handleRedo"/>

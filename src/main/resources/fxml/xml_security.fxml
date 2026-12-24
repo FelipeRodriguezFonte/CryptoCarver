@@ -237,6 +237,9 @@
                         <output>
                             <TextArea fx:id="xmlVerifyReportArea" styleClass="cipher-io-area,cipher-monospace,result-report"/>
                         </output>
+                        <extraActions>
+                            <Button id="help_handleSaveXMLReports" text="Save Reports…" onAction="#handleSaveXMLReports" styleClass="quiet-button"/>
+                        </extraActions>
                     </ResultCard>
                 </ResponsiveColumns>
             </TitledPane>

@@ -48,7 +48,7 @@ el paquete resultante.
 Cada dato lleva su formato al lado: el de entrada, junto a la entrada, y el de salida, junto al
 resultado. No hay un formato común a toda la aplicación ni conversiones implícitas.
 
-En **Genérico → Conversión manual** el resultado cambia mientras se escribe. **Convertir datos**
+En **Utilidades → Conversión manual** el resultado cambia mientras se escribe. **Convertir datos**
 hace lo mismo y además lo guarda en el histórico.
 
 ### EBCDIC
@@ -78,7 +78,7 @@ En **Seguridad XML → Firmar XML (XAdES)**:
 
 Las TSA de la lista son DigiCert y FreeTSA. Si la suya pide usuario o token, indíquelo en **Autenticación TSA**: no se guarda, tampoco en los perfiles de TSA, que solo tienen nombre y URL.
 
-En **Seguridad XML → Verificar XML (XAdES)** pegue el XML firmado y pulse **Verificar XML**. Para comprobar también la confianza de la cadena, indique un truststore PKCS#12 o JKS. **Sello de tiempo RFC 3161**, en la misma sección, pide y valida sellos sueltos.
+En **Seguridad XML → Verificar XML (XAdES)** pegue el XML firmado y pulse **Verificar XML**. Para comprobar también la confianza de la cadena, indique un truststore PKCS#12 o JKS. **Guardar informes…** deja los informes de la validación en la carpeta que elija. **Sello de tiempo RFC 3161**, en la misma sección, pide y valida sellos sueltos.
 
 ## Histórico, sesiones y secretos
 
@@ -108,7 +108,7 @@ Tras conectar, CryptoCarver muestra únicamente metadatos de objetos. Las claves
 - **Certificados**: muestra o actualiza la cadena PEM de un certificado.
 - **Envolver claves**: envuelve y desenvuelve claves dentro del token, si la clave lo permite.
 
-Con el token conectado, sus claves también sirven en otras páginas: una clave secreta, en **Autenticación → Códigos de autenticación de mensajes**, eligiendo **Token PKCS#11** como origen de la clave; una clave privada, al firmar XML, PDF (PAdES), contenedores ASiC y CMS. **Cifrados simétricos** no admite claves del token: solo claves escritas o del Laboratorio de claves.
+Con el token conectado, sus claves también sirven en otras páginas: una clave secreta, en **Firmas y MAC → Códigos de autenticación (MAC)**, eligiendo **Token PKCS#11** como origen de la clave; una clave privada, al firmar XML, PDF (PAdES), contenedores ASiC y CMS. **Cifrados simétricos** no admite claves del token: solo claves escritas o del Laboratorio de claves.
 
 Ninguna de estas operaciones convierte la clave privada en PEM ni la escribe en el histórico.
 

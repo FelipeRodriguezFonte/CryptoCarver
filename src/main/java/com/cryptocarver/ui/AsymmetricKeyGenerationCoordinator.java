@@ -294,11 +294,11 @@ final class AsymmetricKeyGenerationCoordinator extends KeysCoordinatorSupport {
 
             KeyPair keyPair = AsymmetricKeyOperations.generateEd25519KeyPair();
 
-            GeneratedAsymmetricKeySummary summary = new GeneratedAsymmetricKeySummary(keyPair, "Ed25519", "Ed25519 (255-bit curve)");
+            GeneratedAsymmetricKeySummary summary = new GeneratedAsymmetricKeySummary(keyPair, "Ed25519", "255 bits");
             state.accept(new StateUpdate(keyPair, "Ed25519", summary));
             updateAsymmetricSummaryCard(view().eddsaSummaryCard(), view().eddsaSummaryAlgoLabel(), view().eddsaSummaryFingerprintLabel(), view().eddsaSummaryPubLenLabel(), view().eddsaSummaryPrivLenLabel(), view().eddsaSummaryCreatedLabel(), view().eddsaSummarySavedStatusLabel(), summary);
 
-            var material = AsymmetricKeyGenerationLogic.material(keyPair, "Ed25519", "Ed25519 (255-bit curve)");
+            var material = AsymmetricKeyGenerationLogic.material(keyPair, "Ed25519", "255 bits");
             view().ed25519PublicKeyArea().setText(material.publicReport());
             view().ed25519PrivateKeyArea().setText(material.privateReport());
 

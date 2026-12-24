@@ -192,6 +192,7 @@ final class KeyStoreCoordinator extends KeysCoordinatorSupport {
     }
 
     void connectPkcs11() {
+        if (InlineValidationSupport.missing(reporter(), InlineValidationSupport.need(view().pkcs11LibraryField(), "Select the PKCS#11 library of the token"))) return;
         char[] pin = view().pkcs11PinField() == null ? new char[0] : view().pkcs11PinField().getText().toCharArray();
         try {
             int slot = Integer.parseInt(view().pkcs11SlotField().getText().trim());
@@ -735,6 +736,7 @@ final class KeyStoreCoordinator extends KeysCoordinatorSupport {
     }
 
     void handleInspectKeyStore() {
+        if (InlineValidationSupport.missing(reporter(), InlineValidationSupport.need(view().keyStorePathField(), "Select the keystore file"))) return;
         char[] password = view().keyStorePasswordField().getText().toCharArray();
         try {
             boolean unsafe = view().keyStoreUnsafeExtractCheck().isSelected();

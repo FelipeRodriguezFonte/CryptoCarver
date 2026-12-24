@@ -10,7 +10,10 @@ como aparecen en su documentación técnica.
 | Session log | Registro de sesión | Pasos que el usuario decide guardar para un informe. |
 | Clipboard Shelf | Clipboard Shelf, o Shelf | Colección temporal de valores copiados entre herramientas. Es el nombre de la página. |
 | Inspector | Inspector | Panel de detalles de la operación activa. |
-| Quick Start | Inicio rápido | Panel inicial con accesos guiados. |
+| Quick Start | Inicio | La página que se abre al arrancar. |
+| Utilities | Utilidades | Sección de conversiones, hash, lotes y Clipboard Shelf. Antes, «Genérico». |
+| Signatures & MAC | Firmas y MAC | Sección de firmas digitales y MAC. Antes, «Autenticación». |
+| Load example | Cargar ejemplo | Botón de la cabecera; rellena la página con datos de laboratorio. |
 | Key Check Value (KCV) | Key Check Value (KCV) | Término técnico de criptografía; se conserva. |
 | HMAC, CMAC, AES, TR-31, PKCS#11, JOSE, COSE | Sin traducir | Nombres propios de algoritmos, estándares o formatos. |
 | Experimental | Experimental | Estado de una operación disponible pero aún en evaluación. |

@@ -124,7 +124,7 @@ class ModernMainShellLocalizationCharacterizationTest {
           I18nService.getInstance().setPreference(LanguagePreference.ES);
         });
     assertEquals("Laboratorio", laboratory.get().getText());
-    assertEquals("Inicio rápido", laboratory.get().getItems().get(0).getText());
+    assertEquals("Inicio", laboratory.get().getItems().get(0).getText());
   }
 
   @Test

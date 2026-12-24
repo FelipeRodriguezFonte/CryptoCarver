@@ -62,7 +62,7 @@
             <Label styleClass="form-group-title" text="Operation Details" />
             <TableView fx:id="detailsTable" prefHeight="420">
                 <columns>
-                    <TableColumn fx:id="nameCol" text="Property" minWidth="110" />
+                    <TableColumn fx:id="nameCol" text="Property" minWidth="110" maxWidth="140" />
                     <TableColumn fx:id="valCol" text="Value" minWidth="150" />
                     <TableColumn fx:id="classCol" minWidth="80" maxWidth="90.0" text="Class" />
                 </columns>

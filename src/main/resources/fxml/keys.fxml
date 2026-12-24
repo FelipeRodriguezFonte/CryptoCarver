@@ -191,7 +191,7 @@
                                     disable="true" styleClass="secondary-button"/>
                         </FlowPane>
 
-                        <VBox fx:id="generatedKeySummaryCard" visible="false" managed="false" spacing="8" styleClass="summary-card,info-card,ux-inline-3733110c09">
+                        <VBox fx:id="generatedKeySummaryCard" visible="false" managed="false" spacing="8" styleClass="summary-card,form-group-box">
                             <HBox alignment="CENTER_LEFT" spacing="10">
                                 <Label styleClass="ux-inline-ad77a4257f" text="Generated Key Summary" minWidth="-Infinity"/>
                                 <Label styleClass="ux-inline-d7b7368de8" fx:id="summarySavedStatusLabel" text=""/>
@@ -607,8 +607,6 @@
                             <Label fx:id="kdfInfoBadgeLabel" styleClass="material-field-badge" managed="true" visible="true"/>
                         </VBox>
                         <Button id="help_handleDeriveKey" text="Derive Key" onAction="#handleDeriveKey" styleClass="primary-button" minWidth="-Infinity"/>
-                        <Label fx:id="kdfValidationLabel" visible="false" managed="false" wrapText="true"
-                               styleClass="helper-text,field-error" minHeight="-Infinity"/>
                     </VBox>
                     <ResultCard>
                         <output>
@@ -1288,7 +1286,7 @@
                         <VBox spacing="12" minWidth="0">
                             <VBox styleClass="form-group-box">
                                 <Label styleClass="form-group-title" text="Ed25519 (EdDSA) Workbench" wrapText="true" minHeight="-Infinity"/>
-                                <Label text="✨ High-performance, modern signature algorithm operating on Curve25519 (fixed 255-bit key size). (Not RSA encryption)." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+                                <Label text="High-performance, modern signature algorithm operating on Curve25519 (fixed 255-bit key size). (Not RSA encryption)." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
                                 <FlowPane hgap="10" vgap="8" rowValignment="CENTER">
                                     <Label text="Curve: Ed25519 (fixed 255-bit)" styleClass="form-label"/>
                                     <Button minWidth="-Infinity" id="help_handleGenerateEdDSA" text="Generate EdDSA Key Pair" onAction="#handleGenerateEdDSA" styleClass="primary-button"/>

@@ -453,12 +453,11 @@ final class PostQuantumKeyCoordinator {
     }
 
     private String formatDetails(List<OperationDetail> details) {
-        StringBuilder result = new StringBuilder("PQC KEY PAIR DETAILS\n\n");
+        StringBuilder result = new StringBuilder();
         for (OperationDetail detail : details) {
             result.append(detail.name()).append(": ").append(detail.value()).append('\n');
         }
-        result.append("\nSecurity note: export a private key only to protected storage.");
-        return result.toString();
+        return ReportText.localizeLines(result.toString()) + "\n\n" + UiText.localize("Export a private key only to protected storage.");
     }
 
     private List<OperationDetail> detailsWithPublicKeyMaterial(List<OperationDetail> details) {

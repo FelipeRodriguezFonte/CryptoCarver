@@ -68,6 +68,21 @@ final class InlineValidationSupport {
         return text.isEmpty() ? text : Character.toUpperCase(text.charAt(0)) + text.substring(1);
     }
 
+    /** A field the operation cannot do without, and what to ask for when it is empty. */
+    record Needed(TextInputControl field, String request) { }
+
+    static Needed need(TextInputControl field, String request) { return new Needed(field, request); }
+
+    /** Asks for the first of these that is empty, on the field itself; false when they all have something. */
+    static boolean missing(StatusReporter reporter, Needed... needed) {
+        for (Needed one : needed) {
+            if (one.field() == null || one.field().getText() != null && !one.field().getText().isBlank()) continue;
+            if (reporter != null) reporter.showError(new UserFacingError("Validation Error", one.request(), one.request(), one.field().getId()));
+            return true;
+        }
+        return false;
+    }
+
     /** The first of these the reader left empty, which is where to go; the first one when none is. */
     static String firstEmpty(TextInputControl... fields) {
         for (TextInputControl field : fields) if (field != null && (field.getText() == null || field.getText().isBlank())) return field.getId();

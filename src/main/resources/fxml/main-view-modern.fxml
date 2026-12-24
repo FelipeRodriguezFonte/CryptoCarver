@@ -5,6 +5,7 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.TextFlow?>
 <?import com.cryptocarver.ui.NavigationRail?>
+<?import com.cryptocarver.ui.PageHeader?>
 <?import com.cryptocarver.ui.SidePanel?>
 <?import com.cryptocarver.ui.ResponsiveWorkspaceSplitPane?>
 <?import com.cryptocarver.ui.ModuleHost?>
@@ -137,7 +138,7 @@
                 <VBox fx:id="mainContentArea" minWidth="560" styleClass="main-content-vbox">
 
                 <!-- Content Header with Breadcrumbs & Favorite Star Toggle -->
-                <HBox styleClass="content-header" alignment="CENTER_LEFT" spacing="10">
+                <PageHeader styleClass="content-header" alignment="CENTER_LEFT" spacing="10">
                     <HBox alignment="CENTER_LEFT" minWidth="-Infinity">
                         <Button text="☰" minWidth="-Infinity" onAction="#handleToggleSidePanel" styleClass="quiet-button,on-chrome" accessibleText="Toggle side panel"/>
                         <Button fx:id="navigateBackBtn" text="←" onAction="#handleNavigateBack" styleClass="quiet-button,on-chrome" accessibleText="Go back" minWidth="-Infinity"/>
@@ -155,13 +156,14 @@
                     <Label fx:id="contentSubtitleLabel" text="Key Derivation (KDF)" styleClass="content-subtitle-label" managed="false" visible="false" wrapText="true" minHeight="-Infinity"/>
                     <!-- What acts on the whole page: its own tools come here while it is open -->
                     <HBox fx:id="pageToolsDock" alignment="CENTER_LEFT" minWidth="-Infinity" managed="false" visible="false" styleClass="page-tools-dock">
+                        <Button fx:id="examplePageButton" text="Load example" onAction="#handleLoadPageExample" styleClass="quiet-button,on-chrome" minWidth="-Infinity"/>
                         <Button fx:id="clearPageButton" text="Clear" onAction="#handleClearPage" styleClass="quiet-button,on-chrome" minWidth="-Infinity"/>
                     </HBox>
                     <Button fx:id="favoriteToggleBtn" text="☆" onAction="#handleToggleFavorite" styleClass="favorite-toggle-button" accessibleText="Toggle Favorite for current operation" minWidth="-Infinity"/>
                     <Button fx:id="toolbarOperationHelpButton" text="?" minWidth="-Infinity" onAction="#handleShowOperationHelp" styleClass="quiet-button,on-chrome" accessibleText="Open local help for the current operation"/>
-                    <Button fx:id="toolbarSaveSessionButton" minWidth="-Infinity" text="Save Session" onAction="#handleSaveSession" styleClass="quiet-button,on-chrome"/>
-                    <Button text="Inspector" minWidth="-Infinity" onAction="#handleToggleInspector" styleClass="quiet-button,on-chrome" accessibleText="Toggle inspector"/>
-                </HBox>
+                    <Button fx:id="toolbarSaveSessionButton" minWidth="-Infinity" text="Save Session" onAction="#handleSaveSession" styleClass="quiet-button,on-chrome,gives-way"/>
+                    <Button text="Inspector" minWidth="-Infinity" onAction="#handleToggleInspector" styleClass="quiet-button,on-chrome,gives-way" accessibleText="Toggle inspector"/>
+                </PageHeader>
 
                 <!-- What the open page keeps above its form: the recipe and its buttons -->
                 <VBox fx:id="cipherActionDock" managed="false" visible="false"/>
@@ -226,7 +228,7 @@
 
                 <!-- Execution Readiness Panel (reusable compact card) -->
                 <HBox fx:id="readinessPanel" spacing="12" alignment="CENTER_LEFT" managed="false" visible="false" styleClass="readiness-panel">
-                    <Label fx:id="readinessStatusBadge" minWidth="-Infinity" text="✔ READY" styleClass="readiness-status-ready"/>
+                    <Label fx:id="readinessStatusBadge" minWidth="-Infinity" text="READY" styleClass="readiness-status-ready"/>
                     <VBox spacing="2" HBox.hgrow="ALWAYS">
                         <Label styleClass="readiness-title" fx:id="readinessSummaryLabel" text="Execution Readiness Checklist"/>
                         <FlowPane fx:id="readinessChecksContainer" hgap="10" vgap="4"/>

@@ -98,7 +98,7 @@ class SidePanelTest {
             SidePanel panel = new SidePanel();
             panel.updateContent(NavigationRail.Section.GENERIC);
             TreeView<?> tree = getTree(panel);
-            assertEquals("Generic", tree.getRoot().getValue().toString());
+            assertEquals("Utilities", tree.getRoot().getValue().toString());
             assertTrue(containsLabel(tree.getRoot(), "Clipboard Shelf"),
                     "Clipboard Shelf must be directly discoverable in the generic tools section");
         });

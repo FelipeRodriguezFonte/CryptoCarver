@@ -2,6 +2,7 @@ package com.cryptocarver.ui;
 
 import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.model.FormatProfilePolicy;
+import com.cryptocarver.model.MenuPlace;
 import com.cryptocarver.model.OperationDescriptor;
 import com.cryptocarver.model.OperationFormatProfile;
 import com.cryptocarver.model.OperationFormatRegistry;
@@ -38,7 +39,7 @@ final class NavigationChromeCoordinator {
     private boolean applyingFormatProfile;
     /** The spacing of the path, as written in the stylesheet. */
     private static final double BREADCRUMB_GAP = 6;
-    private boolean pathToModule, pathToOperation;
+    private boolean pathToSection, pathToModule, pathToOperation;
 
     NavigationChromeCoordinator(ComboBox<String> input, ComboBox<String> output, Label inputLabel,
             Label contractLabel, Label title, Label subtitle, HBox breadcrumb, Button sectionButton,
@@ -117,13 +118,17 @@ final class NavigationChromeCoordinator {
         if (path.sectionKey()==null) sectionLabel=i18n.text("bread.section");
         else if (path.resolvedRoute()) sectionLabel=i18n.text(path.sectionKey());
         else sectionLabel=descriptorCategory==null?i18n.text("bread.section"):localizedSectionText(descriptorCategory);
+        // The names of the side menu, when it lists the page.
+        MenuPlace place=OperationRegistry.getInstance().resolveNavigation(name).map(MenuPlace::of).orElseGet(() -> route.map(NavigationChromeCoordinator::placeOf).orElse(null));
+        if (place!=null) sectionLabel=i18n.text(place.sectionKey());
         String moduleLabel=path.moduleLabel()==null?i18n.text("bread.module"):path.moduleLabel();
         String operationLabel=OperationTexts.name(path.operationLabel());
         if(sectionButton!=null) { sectionButton.setText(sectionLabel); sectionButton.setUserData(route.isPresent()?route.get().module():sectionLabel); sectionButton.setAccessibleText(i18n.text("bread.navigateSection",sectionLabel)); sectionButton.setTooltip(new Tooltip(i18n.text("bread.navigateSection",sectionLabel))); }
-        String localized=localizedModuleText(moduleLabel);
-        boolean showModule=route.isPresent() && route.get().section()!=null && !route.get().section().isBlank() && !localized.equalsIgnoreCase(sectionLabel) && !localized.equalsIgnoreCase(operationLabel);
+        String group=place==null?null:place.groupKey();
+        String localized=group==null?localizedModuleText(moduleLabel):i18n.text(group);
+        boolean showModule=group!=null;
         boolean showOperation=!operationLabel.equalsIgnoreCase(sectionLabel);
-        if(moduleButton!=null) { moduleButton.setText(localized); moduleButton.setUserData(path.modulePath()); moduleButton.setAccessibleText(i18n.text("bread.navigateModule",localized)); moduleButton.setTooltip(new Tooltip(i18n.text("bread.navigateModule",localized))); moduleButton.setVisible(showModule); moduleButton.setManaged(showModule); }
+        if(moduleButton!=null) { moduleButton.setText(localized); moduleButton.setUserData(group==null?path.modulePath():MenuPlace.firstOf(group).getNavigationPath()); moduleButton.setAccessibleText(i18n.text("bread.navigateModule",localized)); moduleButton.setTooltip(new Tooltip(i18n.text("bread.navigateModule",localized))); moduleButton.setVisible(showModule); moduleButton.setManaged(showModule); }
         if(operation!=null) { operation.setText(operationLabel); operation.setVisible(showOperation); operation.setManaged(showOperation); }
         if (sectionButton != null) {
             sectionButton.getStyleClass().remove("breadcrumb-current");
@@ -131,17 +136,32 @@ final class NavigationChromeCoordinator {
         }
         if(sep1!=null) { boolean show=showModule||showOperation; sep1.setVisible(show); sep1.setManaged(show); }
         if(sep2!=null) { sep2.setVisible(showModule&&showOperation); sep2.setManaged(showModule&&showOperation); }
+        // The start page hangs from nothing.
+        pathToSection = place != null || path.sectionKey() != null;
+        if(!pathToSection && sep1!=null) { sep1.setVisible(false); sep1.setManaged(false); }
         pathToModule = showModule;
         pathToOperation = showOperation;
-        if (sectionButton != null) show(true, sectionButton);
+        if (sectionButton != null) show(pathToSection, sectionButton);
         fitBreadcrumb();
         if (breadcrumb.getScene() != null) javafx.application.Platform.runLater(this::fitBreadcrumb);
+    }
+
+    /** Names kept from other versions, such as those in the history, are not in the menu but open a page that is. */
+    private static MenuPlace placeOf(UiNavigationRegistry.Route alias) {
+        MenuPlace sameModule = null;
+        for (var listed : OperationRegistry.getInstance().getAll()) {
+            var page = UiNavigationRegistry.resolve(listed.getNavigationPath()).orElse(null);
+            if (page == null || page.module() != alias.module()) continue;
+            if (java.util.Objects.equals(page.section(), alias.section())) return MenuPlace.of(listed);
+            if (sameModule == null) sameModule = MenuPlace.of(listed);
+        }
+        return sameModule;
     }
 
     /** In a narrow window the path gives way, section first, so that the name of the page stays in one line. */
     private void fitBreadcrumb() {
         double room = breadcrumb.getWidth();
-        if (!pathToOperation || room <= 0 || operation == null || sectionButton == null || sep1 == null) return;
+        if (!pathToSection || !pathToOperation || room <= 0 || operation == null || sectionButton == null || sep1 == null) return;
         double title = operation.prefWidth(-1);
         for (Node node : breadcrumb.getChildrenUnmodifiable()) {
             if (node.isManaged() && node != sectionButton && node != sep1 && node != moduleButton && node != sep2

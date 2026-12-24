@@ -70,7 +70,8 @@ final class ResultPublicationCoordinator {
         String algo = null;
         for (OperationDetail detail : result.getDetails()) if ("Algorithm".equalsIgnoreCase(detail.name()) || "Type".equalsIgnoreCase(detail.name())) { algo = detail.value(); break; }
         write(algorithm, algo);
-        if (size != null) size.setText(i18n.text("result.size", length(result.getInput()), length(result.getOutput())));
+        if (size != null) size.setText(length(result.getInput()) == 0 ? i18n.text("result.size.output", length(result.getOutput()))
+                : i18n.text("result.size", length(result.getInput()), length(result.getOutput())));
         write(format, outputFormat.get());
         if (badge != null) { badge.setText(i18n.text("result.success")); badge.getStyleClass().setAll("result-status-success"); badge.setStyle(""); badge.setAccessibleText(i18n.text("a11y.resultStatus", badge.getText())); }
     }

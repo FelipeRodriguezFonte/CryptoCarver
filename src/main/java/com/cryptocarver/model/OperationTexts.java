@@ -25,8 +25,16 @@ public final class OperationTexts {
         return end < 0 ? purpose : purpose.substring(0, end + 1);
     }
 
+    /** The title in the side menu, shorter when the whole one does not fit in its column. */
+    public static String menuTitle(OperationDescriptor operation) {
+        I18nService i18n = I18nService.getInstance();
+        String key = "side.short." + operation.getId();
+        return i18n.getBundle().containsKey(key) ? i18n.text(key) : title(operation);
+    }
+
     public static String category(OperationDescriptor operation) {
-        return UiText.localize(operation.getCategory());
+        MenuPlace place = MenuPlace.of(operation);
+        return place == null ? UiText.localize(operation.getCategory()) : I18nService.getInstance().text(place.sectionKey());
     }
 
     /** Translates an operation name or path; any other text is looked up as interface text. */

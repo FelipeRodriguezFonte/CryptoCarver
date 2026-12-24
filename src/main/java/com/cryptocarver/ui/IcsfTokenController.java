@@ -169,7 +169,8 @@ public final class IcsfTokenController {
     private void handleAnalyze() {
         String raw = icsfTokenInputArea.getText();
         if (raw == null || raw.isBlank()) {
-            feedback(t("icsf.token.inputRequired", "Paste a key token first."), true);
+            String request = t("icsf.token.inputRequired", "Paste a key token first.");
+            if (!InlineValidationSupport.missing(statusReporter, InlineValidationSupport.need(icsfTokenInputArea, request)) || statusReporter == null) feedback(request, true);
             return;
         }
         byte[] token;
@@ -180,6 +181,7 @@ public final class IcsfTokenController {
         } catch (IllegalArgumentException exception) {
             clearResult();
             feedback(exception.getMessage(), true);
+            if (statusReporter != null) statusReporter.showError("Operation Failed", exception.getMessage(), icsfTokenInputArea.getId());
             return;
         }
 
