@@ -53,7 +53,7 @@ public class RecipeUIHelperTest {
             "AES-256-GCM", false, null, false, null, "AABBCC", "112233445566778899001122", null
         );
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> RecipeUIHelper.buildRecipeForExport(state));
-        assertTrue(ex.getMessage().contains("el tagRef es obligatorio"));
+        assertEquals("The tag file is missing. Whole-file AEAD mode needs it.", ex.getMessage());
     }
 
     @Test

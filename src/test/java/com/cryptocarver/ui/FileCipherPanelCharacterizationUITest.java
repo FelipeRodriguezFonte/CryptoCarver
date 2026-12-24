@@ -219,8 +219,8 @@ class FileCipherPanelCharacterizationUITest {
                     Platform.runLater(() -> closeDialog(told));
                     panel.controller().handleExportFileCipherRecipe();
                     assertEquals(language == LanguagePreference.ES
-                            ? List.of("Error de exportación", "No se pudo exportar la receta")
-                            : List.of("Export failed", "The recipe could not be exported"), told);
+                            ? List.of("Error de exportación", "No se pudo exportar la receta\n\nFalta el archivo de la etiqueta. El modo de archivo completo con AEAD lo necesita.")
+                            : List.of("Export failed", "The recipe could not be exported\n\nThe tag file is missing. Whole-file AEAD mode needs it."), told);
                 }
             } finally {
                 i18n.setPreference(previous);
@@ -246,12 +246,12 @@ class FileCipherPanelCharacterizationUITest {
         }
     }
 
-    /** Notes the title and the first line of the dialog on screen, and accepts it. */
+    /** Notes the title and the text of the dialog on screen, and accepts it. */
     private static void closeDialog(List<String> told) {
         for (Window window : List.copyOf(Window.getWindows())) {
             if (window.isShowing() && window.getScene().getRoot() instanceof DialogPane pane) {
                 told.add(((Stage) window).getTitle());
-                told.add(pane.getContentText().lines().findFirst().orElse(""));
+                told.add(pane.getContentText());
                 ((Button) pane.lookupButton(ButtonType.OK)).fire();
             }
         }

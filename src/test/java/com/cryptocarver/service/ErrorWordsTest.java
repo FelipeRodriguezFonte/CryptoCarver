@@ -62,8 +62,6 @@ class ErrorWordsTest {
     /** The same in both languages. */
     private static final Set<String> SAME = Set.of("Clipboard Shelf", "Key Lab", "AES Key Wrap", "PKCS#11 CMS", "PKCS#11 JWT",
             "ASiC-S PKCS#11", "PAdES PKCS#11", "CAdES-T TSA", "Error: {0}",
-            // Already in Spanish in the source.
-            "El tagRef debe ser un nombre de fichero simple.", "En modo fichero completo AEAD, el tagRef es obligatorio.",
             // TR31Operations joins the block and what is wrong with it; each complaint has its entry.
             "{0} data {1}");
 
