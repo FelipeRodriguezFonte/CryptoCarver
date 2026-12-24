@@ -2,11 +2,16 @@ package com.cryptocarver.service;
 
 import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.model.LanguagePreference;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -45,6 +50,23 @@ class I18nServiceTest {
         service.setPreference(LanguagePreference.ES);
         assertEquals("No se guardó 1 campo con secretos.", service.text("savedSessions.redactedCount", 1L));
         assertEquals("No se guardaron 12 campos con secretos.", service.text("savedSessions.redactedCount", 12L));
+    }
+
+    /**
+     * The service calls its listeners on the FX thread already. Queueing the work again shows the old language until the
+     * queue moves on, and a closed screen that nobody has collected yet comes back to life in that queue: in the UI
+     * tests that was up to 1.7 GB of closed shells, and one test ran out of time collecting them.
+     */
+    @Test
+    void noScreenPutsItsNewLanguageInAQueue() throws Exception {
+        Pattern queued = Pattern.compile("locale\\s*->\\s*\\{?\\s*(?:javafx\\.application\\.)?Platform\\.runLater");
+        try (Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
+            List<String> found = new ArrayList<>();
+            for (Path file : files.filter(path -> path.toString().endsWith(".java")).toList()) {
+                if (queued.matcher(Files.readString(file)).find()) found.add(file.getFileName().toString());
+            }
+            assertEquals(List.of(), found);
+        }
     }
 
     @Test
