@@ -17,12 +17,17 @@ una clave, una firma o datos cifrados.
 | Base58Check | Base58 con checksum; útil para representaciones tipo Bitcoin. |
 | Binary | Bits `0`/`1`, agrupados opcionalmente por espacios. |
 | Decimal | Bytes decimales separados por espacio, coma o salto de línea. |
+| URL | Campo de formulario en una URL: `+` es un espacio y `%XX`, un byte. |
+| BCD | Número sin signo empaquetado, dos dígitos por byte; si son impares se antepone un cero. |
+| COMP-3 | Entero con signo de COBOL; el último nibble es el signo (`C`, `D` o `F`). |
 | Text (UTF-8) | Texto UTF-8 validado estrictamente. |
 | Text (ASCII) | Sólo caracteres ASCII de 7 bits. |
 | Text (ISO-8859-1) | Texto Latin-1, sin sustitución silenciosa de caracteres. |
 
 El conversor rechaza entradas no válidas en vez de corregirlas silenciosamente.
-En particular, Base64URL y UTF-8 se validan de forma estricta.
+En particular, Base64URL y UTF-8 se validan de forma estricta. La excepción es
+**Conversión manual** al mostrar bytes como texto: los que no son UTF-8 se ven
+como `�`, la página lo avisa y no deja usar ese texto como entrada.
 
 ## Charsets de ficheros
 

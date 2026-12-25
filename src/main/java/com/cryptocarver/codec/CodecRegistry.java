@@ -19,6 +19,9 @@ public class CodecRegistry {
         codecs.put(ByteFormat.BASE58_CHECK, new Base58CheckCodec());
         codecs.put(ByteFormat.BINARY, new BinaryCodec());
         codecs.put(ByteFormat.DECIMAL, new DecimalCodec());
+        codecs.put(ByteFormat.URL, new UrlCodec());
+        codecs.put(ByteFormat.BCD, new PackedDecimalCodec(ByteFormat.BCD));
+        codecs.put(ByteFormat.COMP3, new PackedDecimalCodec(ByteFormat.COMP3));
 
         codecs.put(ByteFormat.TEXT_UTF8, new Utf8Codec());
         codecs.put(ByteFormat.TEXT_ASCII, new AsciiCodec());

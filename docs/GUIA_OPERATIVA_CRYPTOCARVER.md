@@ -89,7 +89,16 @@ Cada dato lleva su formato al lado: el de entrada, junto a la entrada, y el de s
 resultado. No hay un formato común a toda la aplicación ni conversiones implícitas.
 
 En **Utilidades → Conversión manual** el resultado cambia mientras se escribe. **Convertir datos**
-hace lo mismo y además lo guarda en el histórico.
+hace lo mismo y además lo guarda en el histórico. **Intercambiar** pasa el resultado a la entrada y
+cambia los dos formatos de lado, para deshacer una conversión o comprobarla.
+
+Los dos selectores tienen los mismos formatos: Texto (UTF-8), Hexadecimal, Base64, Base64URL, Base32,
+Base94, URL, Binario, Decimal, BCD y COMP-3. Para empaquetar un número, elija **BCD** o **COMP-3** en la
+entrada y **Hexadecimal** en la salida; para leerlo, al revés. Si los bytes no se pueden escribir en el
+formato elegido, la página lo dice debajo de la entrada.
+
+**Transformar los bytes**, debajo, invierte el orden de los bytes por palabra, comprime y descomprime,
+desplaza bits (la entrada, siempre en hexadecimal) y extrae el hexadecimal de una traza.
 
 ### EBCDIC
 
@@ -104,7 +113,7 @@ La conversión EBCDIC no se activa sola aunque los bytes lo parezcan. Así no se
 
 ### Base64URL
 
-En la misma página, **Otras conversiones** tiene **UTF-8 → Base64URL** y **Base64URL → UTF-8**. Usan RFC 4648 sin padding (`=`), el formato esperado por JOSE/JWT/JWE. La decodificación acepta tanto valores con padding como sin él; si el resultado no es UTF-8 válido, informa el error en lugar de sustituir bytes silenciosamente.
+En la misma página, elija **Base64URL** como formato de entrada o de salida. Usa RFC 4648 sin padding (`=`), el formato esperado por JOSE/JWT/JWE. La decodificación acepta tanto valores con padding como sin él. Si el resultado se muestra como texto y hay bytes que no son UTF-8, se ven como `�` y la página lo avisa; elija **Hexadecimal** o **Base64** para no perderlos.
 
 ## XAdES y TSA
 

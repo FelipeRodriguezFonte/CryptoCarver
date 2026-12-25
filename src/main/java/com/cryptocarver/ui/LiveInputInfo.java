@@ -21,6 +21,11 @@ final class LiveInputInfo {
         show(info, UiText.localize("Not valid as " + format + " yet"), true);
     }
 
+    /** The data is right, but not every value can be written in every format: BCD only has digits. */
+    static void notWritable(Label info, int count, String format) {
+        show(info, (count == 1 ? "1 byte" : count + " bytes") + " · " + UiText.localize("Cannot be written as " + format), true);
+    }
+
     static void tooLong(Label info) {
         show(info, UiText.localize("Too long for a live result: press the button to calculate it"), false);
     }

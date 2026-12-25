@@ -7,6 +7,10 @@ import java.util.*;
  */
 public class OperationFormatRegistry {
 
+    /** Every way Manual Conversion reads and writes bytes: what is common first, then the encodings and the packed numbers. */
+    private static final List<String> MANUAL_FORMATS = List.of("Text (UTF-8)", "Hexadecimal", "Base64", "Base64URL",
+            "Base32", "Base94", "URL", "Binary", "Decimal", "BCD", "COMP-3");
+
     private static final OperationFormatRegistry INSTANCE = new OperationFormatRegistry();
 
     private final Map<String, OperationFormatProfile> profiles = new LinkedHashMap<>();
@@ -36,8 +40,8 @@ public class OperationFormatRegistry {
 
         // Manual Conversion
         register(new OperationFormatProfile("Manual Conversion",
-                List.of("Text (UTF-8)", "Hexadecimal", "Base64", "Base64URL", "Base94", "Binary", "Decimal"),
-                List.of("Text (UTF-8)", "Hexadecimal", "Base64", "Base64URL", "Base94", "Binary", "Decimal"),
+                MANUAL_FORMATS,
+                MANUAL_FORMATS,
                 "Text (UTF-8)", "Hexadecimal",
                 DataType.BYTES, DataType.BYTES, "Manually decodes and encodes bytes using specific text representations."));
 

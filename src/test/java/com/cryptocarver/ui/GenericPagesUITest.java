@@ -172,7 +172,15 @@ class GenericPagesUITest {
             combo("manualOutputFormatCombo").setValue("Base64");
         });
         settle();
-        fx(() -> assertEquals("w7E=", area("manualOutputArea").getText()));
+        fx(() -> {
+            assertEquals("w7E=", area("manualOutputArea").getText());
+            combo("manualOutputFormatCombo").setValue("BCD");
+        });
+        settle();
+        fx(() -> {
+            assertEquals("", area("manualOutputArea").getText());
+            assertTrue(label("manualInputInfoLabel").getText().startsWith("2 bytes · "), "an empty result says why");
+        });
     }
 
     @Test

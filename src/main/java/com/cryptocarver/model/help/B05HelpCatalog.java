@@ -34,7 +34,7 @@ public final class B05HelpCatalog {
     private record Spec(String id, String reference, List<String> fields, List<String> actions) { }
     private static final List<Spec> SPECS = List.of(
             spec("op_gen_hash", "hashing", "algorithm,output_length,input,input_format,output,output_format,template", "calculate,select_algorithm,apply_template,manage_templates"),
-            spec("op_gen_manual", "manual.conversion", "input,input_format,output,output_format,ebcdic_conversion,ebcdic_direction,code_page,word_size,compression,shift,template", "convert,base64url_encode,base64url_decode,base32_encode,base32_decode,endian,url_encode,url_decode,compress,decompress,bcd_encode,bcd_decode,comp3_encode,comp3_decode,shift_left,shift_right,extract_trace_hex,manage_templates"),
+            spec("op_gen_manual", "manual.conversion", "input,input_format,output,output_format,ebcdic_conversion,ebcdic_direction,code_page,word_size,compression,shift,template", "convert,swap,endian,compress,decompress,shift_left,shift_right,extract_trace_hex,manage_templates"),
             spec("op_gen_compressed_hex", "compressed.hex", "input,output", "expand,compress,clear"),
             spec("op_gen_batch", "batch.runner", "input_format,source_column,destination_column,operation,algorithm,record_encoding,key,iv_nonce,aad,charset,stop_on_error,compact,input,dry_run,progress,status,results,export_format", "load_input,dry_run,run,cancel,reset,export,select_operation"),
             spec("op_gen_process_designer", "process.designer", "process_name,process_file,node_name,palette,canvas,node,ports,target_port,connection,selection,clear_canvas,parameters,run_mode,progress,status,status_summary,result,validation,zoom,snap_to_grid,inspector,focus_mode", "run,dry_run,cancel,load,save,undo,redo,duplicate,layout,delete,clear,reset,reverse_connection,connect,create_node,configure_node,edit_menu,presets,sha256_preset,base64_preset,aes_gcm_preset,aes_cmac_preset,zoom_in,zoom_out,zoom_reset,zoom_fit,snap_to_grid,toggle_inspector,focus_mode,open_results,expand_results,open_window,save_node_settings,search_palette"),
@@ -211,8 +211,7 @@ public final class B05HelpCatalog {
                 case "compress", "decompress" -> List.of("input", "input_format", "compression", "output", "output_format");
                 case "shift_left", "shift_right" -> List.of("input", "shift", "output");
                 case "extract_trace_hex" -> List.of("input", "output");
-                case "bcd_encode", "bcd_decode", "comp3_encode", "comp3_decode" -> List.of("input", "output");
-                case "base64url_encode", "base64url_decode", "base32_encode", "base32_decode", "url_encode", "url_decode" -> List.of("input", "output");
+                case "swap" -> List.of("input", "input_format", "output", "output_format");
                 default -> List.of("input", "output");
             };
             case "op_gen_compressed_hex" -> List.of("input", "output");

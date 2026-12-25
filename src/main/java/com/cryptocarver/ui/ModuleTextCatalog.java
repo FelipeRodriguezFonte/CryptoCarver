@@ -479,7 +479,7 @@ public final class ModuleTextCatalog {
         map.put("Convert Data", "module.generic.convertData");
         map.put("Compress", "module.generic.compress");
         map.put("Decompress", "module.generic.decompress");
-        map.put("Bit shift:", "module.generic.bitShift");
+        map.put("Bit shift (hex):", "module.generic.bitShift");
         map.put("Shift left", "module.generic.shiftLeft");
         map.put("Shift right", "module.generic.shiftRight");
         map.put("Extract trace hex", "module.generic.extractTraceHex");
