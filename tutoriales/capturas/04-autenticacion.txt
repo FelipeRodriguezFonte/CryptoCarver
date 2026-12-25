@@ -1,0 +1,41 @@
+# Imágenes de 04-autenticacion.md. Las órdenes se explican en TutorialCaptureTool.
+size 1400 900
+page Firmas digitales
+full 04-autenticacion
+
+size 1200 1500
+# Caso 1
+page Generar claves RSA
+press Generar par de claves RSA
+press Usar en firmas digitales
+page Firmas digitales
+set #signatureAlgorithmCombo = RSA-SHA256-PKCS1
+set #inputFormatCombo = Texto (UTF-8)
+set #outputFormatCombo = Hexadecimal
+set #authInputArea = Documento de laboratorio v1
+press Firmar
+expect 256 bytes
+keep firma = #authOutputArea
+set #signatureVerifyField = ${firma}
+press Verificar
+expect VÁLIDA
+shot 04-rsa-firma-verificada
+set #authInputArea = Documento de laboratorio v2
+press Verificar
+expect NO VÁLIDA
+
+# Caso 3
+page Códigos de autenticación (MAC)
+set #authMacAlgorithmCombo = HMAC-SHA256
+set #authMacKeyField = 000102030405060708090A0B0C0D0E0F
+set #inputFormatCombo = Texto (UTF-8)
+set #authInputArea = orden=42&importe=100
+press Generar MAC
+expect 5A170BFA477ACD0EA7C78A536651BFDA5C89915F65B7433CBE2704C305361533
+shot 04-hmac-sha256
+
+# Caso 4
+set #authMacAlgorithmCombo = CMAC-AES
+press Generar MAC
+expect 87D6C756BC87C08FA50D857FDB2E07C3
+shot 04-aes-cmac

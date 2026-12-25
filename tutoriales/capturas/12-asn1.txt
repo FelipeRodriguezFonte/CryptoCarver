@@ -1,0 +1,46 @@
+# Imágenes de 12-asn1.md. Las órdenes se explican en TutorialCaptureTool.
+size 1400 900
+page Decodificar ASN.1
+full 12-asn1
+
+size 1200 1500
+# Caso 1
+set #asn1InputFormatCombo = Hexadecimal
+set #asn1InputArea = 300A02012A0C0548656C6C6F
+press Analizar ASN.1
+expect SEQUENCE
+shot 12-asn1-simple-sequence
+
+# Caso 2
+page Codificar ASN.1
+set #asn1EncodeTypeCombo = SEQUENCE (from Hex content)
+set #asn1EncodeInputArea = 02012A0C0548656C6C6F
+press Codificar
+expect 300A02012A0C0548656C6C6F
+shot 12-asn1-codificar
+
+# Caso 3
+page Decodificar ASN.1
+set #asn1InputFormatCombo = Base64 (PEM)
+set #asn1InputArea = @tutoriales/datos/clave-publica-laboratorio.pem
+press Analizar ASN.1
+shot 12-asn1-rsa-public-key
+
+# Caso 5: el PKCS#7 se firma antes con un certificado hecho para esto
+page Generar certificado
+set #certCNField = lab-cms
+press Generar certificado
+keep certificado = #certOutputArea ~ -----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----
+keep clave = #certOutputArea ~ -----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----
+page Operaciones CMS / PKCS#7
+set #cmsInputArea = orden=42;importe=100
+set #cmsSignCertArea = ${certificado}
+set #cmsSignKeyArea = ${clave}
+set #cmsCadesBesCheck = sí
+press Firmar
+keep cms = #cmsOutputArea ~ -----BEGIN PKCS7-----.*?-----END PKCS7-----
+page Decodificar ASN.1
+set #asn1InputFormatCombo = Base64 (PEM)
+set #asn1InputArea = ${cms}
+press Analizar ASN.1
+shot 12-asn1-pkcs7

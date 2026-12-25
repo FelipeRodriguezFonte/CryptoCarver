@@ -27,13 +27,22 @@ descifrado o la verificación, no necesariamente el ciphertext literal.
 
 | Acción | Uso |
 |---|---|
-| Exportar… → Las seleccionadas… | Las operaciones elegidas, en informe, JSON o CSV, para leerlas o para tratarlas con un programa |
+| Exportar… → Las seleccionadas… | Las operaciones elegidas, en informe HTML, JSON o CSV |
 | Exportar… → Todas las que se ven… | Lo mismo, con todas las que muestran los filtros |
 | Exportar… → Copiar informe como Markdown | Pegado rápido en una incidencia |
 | Exportar… → Receta para repetirla… | Parámetros para reproducir |
 
-Las tres primeras respetan la visibilidad elegida en **Valores**. Al exportar, **Incluir claves en claro** decide
-si salen las claves.
+Las dos primeras abren esta ventana, donde puedes marcar varios formatos a la vez:
+
+![Formatos de exportación del histórico](imagenes/cryptocarver-13-exportar.jpeg)
+
+- **Informe para leer o imprimir (HTML):** cada paso con su entrada, su resultado y de dónde sale cada valor.
+- **Datos para programas (JSON):** el mismo contenido, con nombres que no cambian con el idioma.
+- **Hoja de cálculo (CSV):** un dato en cada fila.
+
+Con **Incluir claves en claro** desmarcado, el archivo dice dónde había una clave, pero no su valor. Las tres primeras acciones respetan además la visibilidad elegida en **Valores**.
+
+Para llevarte toda la sesión, con lo que hay en las páginas además del histórico, usa **Guardar sesión** en la cabecera o el menú **Archivo**.
 
 ## Caso 2: Receta segura
 
@@ -41,7 +50,7 @@ si salen las claves.
 
 1. Selecciona una operación sin secretos, como Hash y CRC32.
 2. Pulsa **Exportar… → Receta para repetirla…**.
-3. Importa la receta.
+3. Tráela de vuelta con **Importar receta**.
 4. Comprueba que algoritmo y formatos se restauran.
 5. Ejecuta y compara la salida.
 

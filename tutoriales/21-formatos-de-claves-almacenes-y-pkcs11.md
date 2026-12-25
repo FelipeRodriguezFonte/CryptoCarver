@@ -20,8 +20,8 @@ Este laboratorio responde a una pregunta habitual: «tengo una clave o un certif
 
 **Objetivo.** Identificar un certificado sin abrirlo con un editor ni asumir que el bloque Base64 es una clave.
 
-1. Abre **Genérico → Formatos de claves y certificados**.
-2. Pega este certificado de laboratorio y deja el selector en `Auto`:
+1. Abre **Utilidades → Formatos clave y certificado**.
+2. Pega este certificado de laboratorio y deja el selector en **Automático**:
 
 `-----BEGIN CERTIFICATE-----`  
 `MIICvTCCAaWgAwIBAgIEa88uhzANBgkqhkiG9w0BAQsFADAPMQ0wCwYDVQQDEwRU`  
@@ -43,7 +43,7 @@ Este laboratorio responde a una pregunta habitual: «tengo una clave o un certif
 
 3. Pulsa **Detectar y analizar**.
 
-**Resultado reproducido.** El banco detecta `PEM Certificate`, algoritmo `RSA`, tamaño `2048 bits`, `Contains Private Key: No`, sujeto `CN=Test`, la huella SHA-256 y el intervalo de validez. Esos campos permiten identificar el artefacto antes de convertirlo o incluirlo en un flujo CMS/XAdES.
+**Resultado reproducido.** El resultado es **Formato detectado** `PEM Certificate`, **Algoritmo** `RSA`, **Tamaño de clave** 2048 bits, **Contiene clave privada** No, sujeto `CN=Test`, la huella SHA-256 y el intervalo de validez. Esos campos permiten identificar el artefacto antes de convertirlo o incluirlo en un flujo CMS/XAdES.
 
 ![Caso 1: detección de certificado PEM](imagenes/cryptocarver-21-workbench-cert-inspect.jpeg)
 
@@ -57,22 +57,22 @@ Este laboratorio responde a una pregunta habitual: «tengo una clave o un certif
 2. En **Convertir a**, selecciona `DER (Hex)`.
 3. Pulsa **Convertir**.
 
-**Salida reproducida.** CryptoCarver informa de una conversión correcta, con entrada de `1,008 bytes` y salida de `1,410` caracteres hexadecimales. La salida comienza por `308202BD…`: `30` es el `SEQUENCE` ASN.1 exterior del certificado DER. El número de caracteres hexadecimales es el doble de los bytes DER; no es un nuevo certificado ni una clave.
+**Salida reproducida.** La salida tiene 1.410 caracteres hexadecimales y comienza por `308202BD…`: `30` es el `SEQUENCE` ASN.1 exterior del certificado DER. El número de caracteres hexadecimales es el doble de los bytes DER; no es un nuevo certificado ni una clave.
 
 ![Caso 2: PEM a DER hexadecimal](imagenes/cryptocarver-21-workbench-convert-der.jpeg)
 
-**Validación de vuelta.** Pega esa salida en el mismo banco, selecciona la entrada hexadecimal si no se detecta automáticamente y analiza de nuevo. Deben coincidir algoritmo, sujeto, periodo y huella SHA-256. Si cambia la huella, no se ha hecho una conversión de codificación: se ha cambiado el artefacto.
+**Validación de vuelta.** Pega esa salida como entrada y pulsa de nuevo **Detectar y analizar**. Deben coincidir algoritmo, sujeto, periodo y huella SHA-256. Si cambia la huella, no se ha hecho una conversión de codificación: se ha cambiado el artefacto.
 
 ## Caso 3. Quiero inventariar un PKCS#12 sin exponer material secreto
 
 **Objetivo.** Ver alias, tipo de entrada, certificado y metadatos de un `.p12` sin exportar la privada.
 
 1. Abre **Claves → Inspector de keystore**.
-2. Tipo: `Auto`.
-3. Fichero: `src/test/resources/testks.p12`.
+2. En **Archivo del keystore**, `src/test/resources/testks.p12`.
+3. En **Tipo**, deja **Automático**.
 4. Introduce la contraseña de laboratorio `storepass` y pulsa **Inspeccionar keystore**.
 
-**Resultado reproducido.** El informe identifica `Type: PKCS12`, `Entries: 1`, alias `myalias`, `Type: Key entry`, algoritmo `RSA` y `Subject: CN=Test`. La interfaz declara expresamente que lista metadatos y no exporta privadas ni secretas. Mantén desmarcada la casilla de extracción insegura: solo se justifica para una práctica local controlada.
+**Resultado reproducido.** El informe indica **Tipo** `PKCS12`, una entrada, alias `myalias` de tipo `Entrada de clave`, algoritmo `RSA` y titular `CN=Test`. La interfaz declara expresamente que lista metadatos y no exporta privadas ni secretas. Mantén desmarcada la casilla de extracción insegura: solo se justifica para una práctica local controlada.
 
 ![Caso 3: inventario no exportable de PKCS#12](imagenes/cryptocarver-21-keystore-pkcs12-inspect.jpeg)
 
@@ -93,10 +93,10 @@ El primer PIN administra el token; el PIN de usuario abre una sesión de operaci
 ## Caso 5. Quiero conectar CryptoCarver y obtener un inventario del token
 
 1. Abre **Claves → Token PKCS#11**.
-2. Introduce nombre `CC-PKCS11-APP-LAB`, `Slot index: 0` y la ruta del módulo `libsofthsm2`.
+2. Escribe `CC-PKCS11-APP-LAB` en **Nombre del perfil**, la ruta del módulo `libsofthsm2` en **Biblioteca** y `0` en **Índice del slot**.
 3. Introduce el PIN de usuario solo para la sesión actual y pulsa **Conectar e inspeccionar**.
 
-**Resultado reproducido.** CryptoCarver conectó el proveedor `SunPKCS11-CC-PKCS11-APP-LAB`, informó del slot 0 y encontró tres objetos. El informe lista alias, tipo, algoritmo y formato, pero para las claves residentes muestra `Fingerprint: Not exported`. También separa la compatibilidad JCA de la lista de mecanismos: que el proveedor anuncie un algoritmo no garantiza que cualquier objeto tenga sus atributos de uso.
+**Resultado reproducido.** CryptoCarver conecta el proveedor `SunPKCS11-CC-PKCS11-APP-LAB`, informa del slot 0 y encuentra un objeto, la clave privada `cc-app-signing`. El informe da su alias, tipo, algoritmo y formato, pero no su huella: `No se exporta`. También separa la compatibilidad JCA de la lista de mecanismos: que el proveedor anuncie un algoritmo no garantiza que cualquier objeto tenga sus atributos de uso.
 
 ![Caso 5: conexión e inventario PKCS#11](imagenes/cryptocarver-21-pkcs11-token-inventory.jpeg)
 
@@ -107,12 +107,12 @@ El primer PIN administra el token; el PIN de usuario abre una sesión de operaci
 | Biblioteca | `/opt/homebrew/opt/softhsm/lib/softhsm/libsofthsm2.so` | CryptoCarver carga el proveedor SunPKCS11 contra ese módulo. |
 | `slotListIndex` | `0` | Selecciona la posición de la lista de slots, no el número hexadecimal visible en otra herramienta. |
 | Etiqueta de token | `CC-PKCS11-APP-LAB` | Comprobación humana ante tokens conectados simultáneamente. |
-| Alias / `CKA_ID` | `cryptocarver-rsa-target` / identificador del objeto | El alias facilita el uso; `CKA_ID` es el identificador estable de interoperabilidad. |
+| Alias / `CKA_ID` | `cc-app-signing` / `02` | El alias facilita el uso; `CKA_ID` es el identificador estable de interoperabilidad. |
 | Atributos | `CKA_SIGN`, `CKA_DECRYPT`, `CKA_WRAP`, `CKA_EXTRACTABLE` | Determinan qué puede hacer la clave y si el token permite sacarla envuelta. |
 
 ## Caso 6. Quiero firmar, verificar y conservar la clave dentro del token
 
-En la misma sesión se seleccionó el alias privado `cryptocarver-rsa-target`, el algoritmo `SHA256withRSA` y la entrada hexadecimal `504B4353233131206669726D61206465206C61626F7261746F72696F` (`PKCS#11 firma de laboratorio`). Tras **Firmar datos**, CryptoCarver produjo una firma de 256 bytes. El panel identifica el alias y el algoritmo, pero no revela el material de clave.
+En la misma sesión, dentro de **Qué hacer con el token → Firmar**, elige la clave privada `cc-app-signing`, el algoritmo `SHA256withRSA` y la entrada hexadecimal `504B4353233131206669726D61206465206C61626F7261746F72696F` (`PKCS#11 firma de laboratorio`). Pulsa **Firmar datos**: la firma mide 256 bytes y la clave no sale del token.
 
 ![Caso 6: firma con clave privada residente](imagenes/cryptocarver-21-pkcs11-signature.jpeg)
 
@@ -120,7 +120,7 @@ Pulsa **Verificar firma** con la misma entrada y firma para la prueba positiva. 
 
 ## Caso 7. Quiero reutilizar la clave residente en JWT, CMS y certificados
 
-Tras conectar el token, CryptoCarver mantiene el alias activo para varias operaciones. Estas son sus fronteras y entradas:
+Tras conectar el token, la clave elegida sirve en las pestañas **JWT**, **CMS** y **Certificados**, y en otras páginas de firma. Estas son sus fronteras y entradas:
 
 | Operativa | Entrada reproducible | Resultado que se valida | Punto de control |
 |---|---|---|---|
@@ -128,13 +128,13 @@ Tras conectar el token, CryptoCarver mantiene el alias activo para varias operac
 | CMS SignedData | `504B435323313120434D53206465206C61626F7261746F72696F` | CMS Base64 attached o detached | Inspecciona con el tutorial CMS y verifica contenido/firmante. |
 | Cadena pública | Alias de certificado y **Mostrar cadena PEM** | PEM de certificado y cadena, nunca privada | Comprueba sujeto, emisor y huella antes de usarla. |
 | CSR | Alias activo de PKCS#11 y datos de sujeto | CSR cuya prueba de posesión se firma en token | Valida que la clave pública de CSR corresponde al objeto seleccionado. |
-| XAdES / PAdES / ASiC | Fuente `Connected PKCS#11 Token` | Firma de documento/XML con la misma clave residente | Valida firma y política de confianza por separado. |
+| XAdES / PAdES / ASiC | Origen de la firma **Token PKCS#11** | Firma de documento/XML con la misma clave residente | Valida firma y política de confianza por separado. |
 
 Para CMS detached, conserva el contenido original exactamente: el CMS no lo incluye, por lo que el verificador necesita ambos artefactos. Para JWT, `iat` es una política de aplicación; no convierte por sí solo un token en válido para siempre ni reemplaza la validación de `iss`, `aud`, expiración y algoritmo permitido.
 
 ## Caso 8. Quiero envolver o recuperar una clave sin enseñarla a la JVM
 
-La sección **Envolver / desenvolver objetos de clave** permite que un objeto de clave sea procesado dentro del token. Selecciona una clave pública de envoltura, una clave destino y una transformación compatible; el resultado será material envuelto hexadecimal. Para recuperar, selecciona la parte privada correspondiente, pega el blob, indica algoritmo y tipo del objeto de salida.
+La pestaña **Envolver claves** permite que un objeto de clave sea procesado dentro del token. Selecciona una clave pública de envoltura, una clave destino y una transformación compatible; el resultado será material envuelto hexadecimal. Para recuperar, selecciona la parte privada correspondiente, pega el blob, indica algoritmo y tipo del objeto de salida.
 
 La política manda sobre la interfaz: si el objeto destino no tiene `CKA_EXTRACTABLE=true`, una operación de envoltura puede ser rechazada. Ese rechazo es una protección correcta, no un error a sortear. En producción se recomienda crear la clave destino directamente en el token y usar una KEK o mecanismo de transporte aprobado, en lugar de habilitar exportación para «hacer que funcione».
 

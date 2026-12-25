@@ -98,7 +98,7 @@ Analizar la cabecera no equivale a confiar en ella. Antes de verificar el autent
 
 AWS Payment Cryptography, por ejemplo, exporta con B cuando la clave de envoltura es TDES y con D cuando es AES; acepta A y C solo para importación. Esto es una política de producto coherente con la retirada de los métodos por variantes, no una prueba de compatibilidad universal.
 
-La versión describe cómo se protege el bloque y qué familia tiene la KBPK. El campo **Algorithm** describe la clave que viaja dentro. No confundas ambos:
+La versión describe cómo se protege el bloque y qué familia tiene la KBPK. El campo **Algoritmo** describe la clave que viaja dentro. No confundas ambos:
 
 - Versión `D` significa KBPK y derivación basadas en AES.
 - Algoritmo `A` significa que la clave transportada es AES.
@@ -218,7 +218,7 @@ Separación mostrada por la aplicación:
 1. Abre la pestaña **Importar (desenvolver)**.
 2. Introduce la misma KBPK.
 3. Pega el bloque completo de 80 caracteres.
-4. Pulsa **Analizar cabecera**: debe informar “No structural warnings detected”.
+4. Pulsa **Analizar cabecera**: muestra los campos y recuerda que «el MAC no se verifica sin la KBPK».
 5. Pulsa **Desenvolver clave**.
 6. Compara la salida completa con la clave original.
 
@@ -321,11 +321,11 @@ Bloque alterado completo:
 
 `B0080B0TB00E0000389DDEB7C45C256B4229F28EEAD2C0533EFCF6A252424914A3A11555F9839E1E`
 
-CryptoCarver muestra `MAC verification failed` y no produce una nueva clave recuperada.
+Pulsa **Limpiar**, pega la KBPK y el bloque alterado y pulsa **Desenvolver clave**. CryptoCarver muestra «La verificación del MAC ha fallado» y no produce una nueva clave recuperada.
 
 ![Rechazo del bloque TR-31 tras alterar un nibble del MAC](imagenes/cryptocarver-15-tr31-integridad.jpeg)
 
-El área de salida puede conservar visualmente el resultado de la ejecución válida anterior. La evidencia decisiva es el aviso de validación y que la ejecución fallida no entregue material nuevo. En automatización, trata la excepción o el estado de error como único resultado válido; nunca reutilices un buffer anterior.
+Si no limpias antes, la clave de la ejecución válida anterior sigue en pantalla, pero marcada como «Resultado anterior al error»: no es la respuesta a este bloque. En automatización, trata la excepción o el estado de error como único resultado válido; nunca reutilices un buffer anterior.
 
 Repite la prueba cambiando un carácter de cada zona:
 
@@ -403,9 +403,9 @@ El KCV detecta que ambos dominios poseen la misma clave; no sustituye la autenti
 | Síntoma | Causa probable | Comprobación |
 |---|---|---|
 | Longitud declarada distinta de la real | Bloque truncado, espacios o copia incompleta | Cuenta caracteres ASCII del bloque normalizado |
-| `MAC verification failed` | KBPK incorrecta, bloque alterado o versión errónea | Verifica KBPK, versión y bloque completo |
+| «La verificación del MAC ha fallado» | KBPK incorrecta, bloque alterado o versión errónea | Verifica KBPK, versión y bloque completo |
 | Cabecera válida pero importación falla | La estructura no prueba autenticidad | Ejecuta *unwrap* con la KBPK correcta |
-| Algoritmo incompatible | Campo `Algorithm` y longitud de clave no concuerdan | Revisa `A`, `T`, `H` y tamaño recuperado |
+| Algoritmo incompatible | Campo **Algoritmo** y longitud de clave no concuerdan | Revisa `A`, `T`, `H` y tamaño recuperado |
 | Bloques opcionales truncados | `NN`, `LL` o datos no coinciden | Cuenta bytes y caracteres hexadecimales |
 | Otro HSM rechaza el bloque | Perfil o edición distintos | Compara matrices y bloques opcionales admitidos |
 | Se muestra una salida antigua tras un error | El panel conserva la ejecución previa | Usa estado de error; no reutilices la salida visible |

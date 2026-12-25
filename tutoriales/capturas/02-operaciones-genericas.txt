@@ -1,0 +1,99 @@
+# Imágenes de 02-operaciones-genericas.md. Las órdenes se explican en TutorialCaptureTool.
+size 1400 900
+page Hash y CRC32
+full 02-genericas
+
+size 1200 1500
+# Caso 1
+set #hashAlgorithmCombo = SHA-256
+set #inputFormatCombo = Texto (UTF-8)
+set #hashInputArea = CryptoCarver
+press Calcular hash
+expect BE3FCD24F9B18B05701A7A57D8A7F365F367775D032CD7EE734C943658873D79
+shot 02-sha256
+
+# Caso 2
+page Conversión manual
+set #manualInputFormatCombo = Texto (UTF-8)
+set #manualOutputFormatCombo = Hexadecimal
+set #manualInputArea = CryptoCarver
+press Convertir datos
+expect 43727970746F436172766572
+shot 02-conversion-hex
+
+# Caso 3
+page Hex comprimido
+set #compressedHexInputArea = AFD12\nCA123
+press Dos filas → Hex
+expect ACFAD11223
+shot 02-compressed-hex
+
+# Caso 4
+page Ejecución por lotes
+set #batchInputArea = input\nCryptoCarver\norden=42
+press Simulación
+shot 02-batch-dry-run
+
+# Caso 5
+size 1500 1000
+page Diseñador de procesos
+set Valor = CryptoCarver
+press Guardar configuración del bloque
+press Simulación
+shot 02-process-dry-run
+
+# Caso 6
+size 1200 1500
+page Conversión de archivos
+set Archivo de origen = tutoriales/datos/archivo-laboratorio.txt
+press Hash SHA-256 del archivo (por bloques)
+expect B8AF7868261163F054B94F1A167F80EBF0D4177F47C6E3D754B5557B96E6F2D0
+shot 02-file-hash
+
+# Caso 7
+page Generador de UUID
+press Generar UUID
+shot 02-uuid-v4
+
+# Caso 8
+page Generador aleatorio
+set Cantidad de bytes = 32
+press Generar aleatorio
+shot 02-random-32
+
+# Caso 9
+page Dígitos de control
+set #checkDigitAlgorithmCombo = Luhn (Mod 10)
+set #checkDigitInput = 7992739871
+press Calcular
+expect 79927398713
+shot 02-luhn-calculado
+
+# Caso 10
+page Aritmética modular
+set #modOperationCombo = Exponentiation (a^b) mod m
+set Operando A (Hex) = 11
+set Operando B (Hex) = 17
+set Módulo (Hex) = 61
+press Calcular
+expect 7
+shot 02-modular-exponentiation
+
+# Caso 11
+press Shelf
+page Clipboard Shelf
+shot 02-clipboard-shelf
+
+# Caso 12
+page Formatos clave y certificado
+set #workbenchInputArea = @tutoriales/datos/clave-publica-laboratorio.pem
+press Detectar y analizar
+expect 2048
+shot 02-workbench-pem
+
+# Caso 13
+page Inspector de Crypto Envelope
+set #envelopeInputArea = {\n  "envVersion": "CCE-1",\n  "alg": "RSA-OAEP-256",\n  "kid": "lab-recipient-01",\n  "keyVersion": 1,\n  "kcv": "A1B2C3",\n  "createdAt": "2024-01-01T00:00:00Z",\n  "ivNonceHex": "A1B2C3D4E5F60708",\n  "aadHex": "54455354",\n  "ciphertextB64": "AQIDBAUGBwgJCgsMDQ4PEA==",\n  "extensions": {"purpose": "generic-tutorial"}\n}
+press Inspeccionar
+expect lab-recipient-01
+shot 02-envelope-inspector

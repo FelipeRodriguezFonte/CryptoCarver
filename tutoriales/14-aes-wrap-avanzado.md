@@ -89,10 +89,10 @@ El RFC envuelve 128 bits de key data con una KEK AES-128:
 1. Abre **Claves > AES Key Wrap**.
 2. En **Modo**, selecciona **RFC 3394 - AES Key Wrap**.
 3. Deja **Desenvolver** desmarcado.
-4. Copia la KEK oficial en **KEK AES en hexadecimal**.
-5. Copia el key data oficial en el segundo campo.
+4. Copia la KEK oficial en **KEK (hex)**.
+5. Copia el key data oficial en **Datos (hex)**.
 6. Pulsa **Ejecutar Key Wrap**.
-7. Comprueba `KEK: 128 bits`, `Input: 16 bytes` y `Output: 24 bytes`.
+7. Comprueba **KEK** 128 bits, **Entrada** 16 bytes y **Salida** 24 bytes.
 8. Compara la salida completa, no solo el prefijo.
 
 CryptoCarver produce exactamente:
@@ -111,7 +111,7 @@ La salida puede separarse como `C[0] || C[1] || C[2]`:
 
 1. Marca **Desenvolver**.
 2. Mantén la misma KEK.
-3. Sustituye el segundo campo por los 24 bytes envueltos.
+3. Sustituye **Datos (hex)** por los 24 bytes envueltos.
 4. Ejecuta la operación.
 5. Exige que la salida coincida byte a byte con el key data original.
 
@@ -160,10 +160,10 @@ El segundo ejemplo del RFC usa 7 octetos, por lo que no puede procesarse con RFC
 
 En CryptoCarver:
 
-1. Selecciona **RFC 5649 - AES Key Wrap with Padding**.
+1. Selecciona **RFC 5649 - AES Key Wrap con padding**.
 2. Deja **Desenvolver** desmarcado.
 3. Introduce la KEK de 192 bits y los 7 bytes de key data.
-4. Ejecuta y comprueba `Input: 7 bytes` y `Output: 16 bytes`.
+4. Ejecuta y comprueba **Entrada** 7 bytes y **Salida** 16 bytes.
 
 ![Vector oficial RFC 5649 ejecutado en CryptoCarver](imagenes/cryptocarver-14-aes-wrap-rfc5649.jpeg)
 
@@ -180,7 +180,7 @@ Cambia solo el último nibble de la salida anterior:
 | Correcta | `AFBEB0F07DFBF5419200F2CCB50BB24F` |
 | Alterada | `AFBEB0F07DFBF5419200F2CCB50BB24E` |
 
-Marca **Desenvolver**, conserva la KEK y ejecuta la entrada alterada. CryptoCarver responde `checksum failed` y no muestra key data recuperada.
+Pulsa **Limpiar**: si no, lo que hubiera en pantalla se queda, marcado como «Resultado anterior al error». Marca **Desenvolver**, vuelve a escribir la KEK y ejecuta la entrada alterada. CryptoCarver responde «No se puede ejecutar la operación: la comprobación de integridad ha fallado» y no muestra key data recuperada.
 
 ![Fallo de integridad al alterar un nibble](imagenes/cryptocarver-14-aes-wrap-integridad.jpeg)
 
@@ -245,7 +245,7 @@ Empieza por confirmar la variante, las longitudes en bytes y la KEK antes de atr
 | Síntoma | Causa probable | Comprobación |
 |---|---|---|
 | Longitud inválida en RFC 3394 | Entrada menor de 16 bytes o no múltiplo de 8 | Cuenta octetos, no caracteres hexadecimales |
-| `checksum failed` | KEK incorrecta, variante incorrecta o blob alterado | Verifica KEK, modo y valor completo |
+| La comprobación de integridad ha fallado | KEK incorrecta, variante incorrecta o blob alterado | Verifica KEK, modo y valor completo |
 | La salida difiere del RFC | Espacios, prefijo `0x`, formato o valor mal copiado | Usa hexadecimal continuo |
 | KW no desenvuelve una salida KWP | IV/AIV distintos | Selecciona RFC 5649 |
 | KWP pierde longitud original | MLI o padding inválidos | El *unwrap* debe rechazar, no adivinar |

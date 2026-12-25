@@ -64,26 +64,26 @@ La privada no sale del token en ningún paso: la CA solo firma la clave pública
 ## Caso 3. Conectar e inventariar desde CryptoCarver
 
 1. Abre **Claves → Token PKCS#11**.
-2. En *Token profile name*, escribe `CC-PKCS11-APP-LAB`.
-3. En *Slot index*, escribe `0`.
-4. En *User PIN*, usa únicamente el PIN de la sesión de laboratorio.
-5. En *Native PKCS#11 library*, selecciona la ruta de `libsofthsm2`.
+2. En **Nombre del perfil**, escribe `CC-PKCS11-APP-LAB`.
+3. En **Biblioteca**, selecciona la ruta de `libsofthsm2`.
+4. En **Índice del slot**, escribe `0`.
+5. En **PIN de usuario**, usa únicamente el PIN de la sesión de laboratorio.
 6. Pulsa **Conectar e inspeccionar**.
 
 La ejecución reproducida conecta el proveedor `SunPKCS11-CC-PKCS11-APP-LAB`, muestra el slot y el número de objetos, y expone solamente metadatos. Las privadas residentes se anuncian como `Token-resident` y su huella como `Not exported`.
 
-![Caso 3: conexión e inventario de token PKCS#11](imagenes/cryptocarver-22-pkcs11-token-inventory.jpeg)
+![Caso 3: conexión e inventario de token PKCS#11](imagenes/cryptocarver-21-pkcs11-token-inventory.jpeg)
 
 **Lectura correcta del informe.** La sección de servicios JCA informa de compatibilidad del proveedor, no de una garantía por objeto. Antes de usar `SHA256withRSA`, AES-GCM o RSA-OAEP, comprueba que el objeto tiene el atributo correspondiente y que el mecanismo está soportado por el token.
 
 ## Caso 4. Firmar y verificar sin exportar la privada
 
-1. Selecciona el alias privado ofrecido por el token y `SHA256withRSA`.
-2. Introduce el mensaje hexadecimal `504B4353233131206669726D61206465206C61626F7261746F72696F`.
+1. En **Qué hacer con el token → Firmar**, selecciona la clave privada `cc-app-signing` y `SHA256withRSA`.
+2. En **Datos (hex)**, introduce `504B4353233131206669726D61206465206C61626F7261746F72696F`.
 3. Pulsa **Firmar datos**. Son los 28 bytes de `PKCS#11 firma de laboratorio`.
 4. Pulsa **Verificar firma** sin modificar ni entrada ni firma.
 
-**Resultado reproducido.** CryptoCarver generó una firma RSA de 256 bytes. El resultado muestra el alias y el algoritmo; la clave privada nunca se presenta como PEM, DER ni hexadecimal.
+**Resultado reproducido.** CryptoCarver genera una firma RSA de 256 bytes. La clave privada nunca se presenta como PEM, DER ni hexadecimal.
 
 ![Caso 4: firma con clave privada residente](imagenes/cryptocarver-21-pkcs11-signature.jpeg)
 
@@ -93,12 +93,12 @@ La ejecución reproducida conecta el proveedor `SunPKCS11-CC-PKCS11-APP-LAB`, mu
 
 | Necesidad | Operativa de CryptoCarver | Entrada | Evidencia correcta |
 |---|---|---|---|
-| Emitir un JWS | **Crear JWT firmado** | `{"sub":"laboratorio","scope":"firma","iat":1760000000}` | JWS compacto verificable con la pública del token. |
-| Firmar CMS | **Crear CMS SignedData** | Contenido hexadecimal; marca *Detached* cuando el contrato lo exija | CMS Base64 y validación posterior con el inspector CMS. |
-| Publicar cadena | **Mostrar cadena PEM** | Alias de certificado | PEM público y huellas; no claves privadas. |
+| Emitir un JWS | Pestaña **JWT** → **Crear JWT firmado** | `{"sub":"laboratorio","scope":"firma","iat":1760000000}` | JWS compacto verificable con la pública del token. |
+| Firmar CMS | Pestaña **CMS** → **Crear CMS SignedData** | Contenido hexadecimal; marca *Detached* cuando el contrato lo exija | CMS Base64 y validación posterior con el inspector CMS. |
+| Publicar cadena | Pestaña **Certificados** → **Mostrar cadena PEM** | Alias de certificado | PEM público y huellas; no claves privadas. |
 | Solicitar certificado | CSR con fuente PKCS#11 | Sujeto y alias activo | La CSR demuestra posesión mediante firma de token. |
 | Firmar XML/PDF/ASiC | Fuente **Token PKCS#11 conectado** | Documento y política correspondiente | Firma válida y cadena de confianza comprobada. |
-| Transportar una clave | **Envolver / desenvolver objetos de clave** | Clave envolvente, objeto destino y mecanismo | Blob envuelto o resumen de unwrap; nunca la clave en claro. |
+| Transportar una clave | Pestaña **Envolver claves** | Clave envolvente, objeto destino y mecanismo | Blob envuelto o resumen de unwrap; nunca la clave en claro. |
 
 CMS detached exige guardar exactamente el contenido original, porque no queda embebido. Para JWT, verificar la firma no basta: también valida `iss`, `aud`, fechas y la lista permitida de algoritmos.
 
@@ -106,7 +106,7 @@ CMS detached exige guardar exactamente el contenido original, porque no queda em
 
 | Síntoma | Causa habitual | Corrección |
 |---|---|---|
-| `Connect & Inspect` falla al cargar la biblioteca | Ruta, arquitectura o dependencias incorrectas | Usa la ruta absoluta de la biblioteca del sistema actual. |
+| **Conectar e inspeccionar** falla al cargar la biblioteca | Ruta, arquitectura o dependencias incorrectas | Usa la ruta absoluta de la biblioteca del sistema actual. |
 | Token equivocado | Se usó ID numérico en lugar del índice de lista | Confirma etiqueta y usa `slotListIndex`. |
 | Login fallido | PIN de usuario incorrecto o token bloqueado | Verifica estado del token; no pruebes PINes de producción. |
 | No aparece el alias | Certificado con el mismo `CKA_ID`, etiqueta, clase u objetos de otro slot | Inventaría con `pkcs11-tool` y compara identificadores. |

@@ -1,8 +1,8 @@
-# Tutorial: Operaciones Genéricas, Formatos y Flujos Reproducibles
+# Tutorial: Utilidades, Formatos y Flujos Reproducibles
 
-![Sección de operaciones genéricas de CryptoCarver](imagenes/cryptocarver-02-genericas.jpeg)
+![Sección Utilidades de CryptoCarver](imagenes/cryptocarver-02-genericas.jpeg)
 
-Las operaciones genéricas son el banco de trabajo de CryptoCarver: preparan bytes, validan representaciones, conservan evidencias y permiten inspeccionar artefactos antes de llevarlos a una operación criptográfica. Este tutorial está organizado por intención: qué quieres hacer, con qué entrada verificable y qué resultado debe aparecer.
+Las utilidades son el banco de trabajo de CryptoCarver: preparan bytes, validan representaciones, conservan evidencias y permiten inspeccionar artefactos antes de llevarlos a una operación criptográfica. Este tutorial está organizado por intención: qué quieres hacer, con qué entrada verificable y qué resultado debe aparecer.
 
 > Trabaja con datos de laboratorio. El histórico y Clipboard Shelf pueden conservar valores. No pegues claves privadas, PIN, credenciales ni información de producción.
 
@@ -14,14 +14,14 @@ Las operaciones genéricas son el banco de trabajo de CryptoCarver: preparan byt
 | Cambiar de representación | Conversión manual | Round-trip y longitud de bytes |
 | Intercalar un hexadecimal de dos filas | Hex comprimido | Filas y valor intercalado |
 | Procesar varias entradas | Ejecución por lotes | Recuento y error por fila |
-| Diseñar un flujo seguro | Diseñador de procesos | Dry Run y contrato de cada nodo |
+| Diseñar un flujo seguro | Diseñador de procesos | Simulación y contrato de cada nodo |
 | Tratar un archivo sin cargarlo entero | Conversión de archivos | Tamaño y hash streaming |
 | Crear un identificador público | Generador de UUID | UUID v4 con formato correcto |
 | Obtener bytes de entropía | Generador aleatorio | Longitud solicitada y finalidad |
 | Detectar errores de captura | Dígitos de control | Dígito y número completo |
 | Verificar un cálculo de protocolo | Aritmética modular | Operación, operandos y módulo |
 | Reutilizar evidencia de sesión | Clipboard Shelf | Clasificación, origen y formato |
-| Entender un PEM, DER o JWK | Formatos de claves y certificados | Tipo, algoritmo y fingerprint |
+| Entender un PEM, DER o JWK | Formatos clave y certificado | Tipo, algoritmo y fingerprint |
 | Leer metadatos de un contenedor | Inspector de Crypto Envelope | Algoritmo, receptor, KCV y tamaño |
 | Convertir un timestamp Unix a fecha legible | Conversor de Epoch | Instante UTC en formato ISO-8601 |
 | Formatear o validar la sintaxis de un JSON | Formateador JSON | JSON indentado o mensaje de error de parseo |
@@ -43,7 +43,7 @@ El **Formato del payload**, junto a los datos, se aplica al contenido ordinario;
 
 | Parámetro | Valor |
 |---|---|
-| Operación | **Genérico > Hash y CRC32** |
+| Operación | **Utilidades > Hash y CRC32** |
 | Formato del payload | `Texto (UTF-8)` |
 | Algoritmo | `SHA-256` |
 | Entrada | `CryptoCarver` |
@@ -54,8 +54,6 @@ El **Formato del payload**, junto a los datos, se aplica al contenido ordinario;
 3. Compara los 64 caracteres del resultado, no solo su prefijo.
 
 ![Hash SHA-256 reproducible de CryptoCarver](imagenes/cryptocarver-02-sha256.jpeg)
-
-![Evidencia del caso 1: hash SHA-256 reproducible de CryptoCarver](imagenes/cryptocarver-02-sha256.jpeg)
 
 Como prueba negativa, añade un espacio final: el hash debe cambiar por completo. Un hash detecta diferencias cuando el digest de referencia es confiable; no cifra ni autentica por sí solo a un emisor y no sustituye una KDF de contraseñas.
 
@@ -70,8 +68,8 @@ Como prueba negativa, añade un espacio final: el hash debe cambiar por completo
 | Base64 | `Q3J5cHRvQ2FydmVy` |
 | Base64URL | `Q3J5cHRvQ2FydmVy` |
 
-1. Abre **Genérico > Conversión manual**.
-2. Elige `Text (UTF-8)` como entrada y `Hexadecimal` como salida.
+1. Abre **Utilidades > Conversión manual**.
+2. Elige `Texto (UTF-8)` como entrada y `Hexadecimal` como salida.
 3. Introduce `CryptoCarver` y pulsa **Convertir datos**.
 4. Invierte el recorrido: hexadecimal a UTF-8. Debe recuperarse exactamente el texto original.
 
@@ -92,7 +90,7 @@ Algunos equipos host muestran los nibbles de un campo en dos filas. **Hex compri
 | Operación | **Dos filas → Hex** |
 | Salida esperada | `ACFAD11223` |
 
-1. Abre **Genérico > Hex comprimido**.
+1. Abre **Utilidades > Hex comprimido**.
 2. Pega `AFD12` en la primera línea y `CA123` en la segunda.
 3. Pulsa **Dos filas → Hex** y conserva las filas junto al valor resultado para poder revisar la conversión.
 
@@ -102,14 +100,14 @@ La operación inversa, **Hex → dos filas**, es una comprobación excelente: al
 
 ## Caso 4: Quiero preparar un lote de mensajes para verificar su integridad
 
-El objetivo no es “procesar mucho”, sino no perder el vínculo entre cada entrada y su salida. En **Ejecución por lotes**, el laboratorio de la captura usa dos filas de texto y un **Simular** de `SHA-256 (UTF-8 → Hex)`.
+El objetivo no es “procesar mucho”, sino no perder el vínculo entre cada entrada y su salida. En **Ejecución por lotes**, el laboratorio de la captura usa dos filas de texto y una **Simulación** de `SHA-256 (UTF-8 → Hex)`.
 
-1. Abre **Genérico > Ejecución por lotes** y pega o carga un CSV/JSONL con una entrada por registro.
+1. Abre **Utilidades > Ejecución por lotes** y pega o carga un CSV/JSONL con una entrada por registro.
 2. Declara el formato común de la columna antes de elegir el algoritmo.
-3. Ejecuta **Simular**: debe indicar cuántas filas están listas y cuántas están bloqueadas, sin efectuar operaciones criptográficas ni crear archivos.
-4. Con datos aprobados, ejecuta y exporta JSONL; conserva identificador, orden, estado y digest por fila.
+3. Pulsa **Simulación**: debe indicar cuántas filas están listas y cuántas están bloqueadas, sin efectuar operaciones criptográficas ni crear archivos.
+4. Con datos aprobados, pulsa **Ejecutar lote** y usa **Exportar resultados…**; conserva identificador, orden, estado y digest por fila.
 
-![Dry Run de un lote SHA-256 con dos filas listas](imagenes/cryptocarver-02-batch-dry-run.jpeg)
+![Simulación de un lote SHA-256 con dos filas listas](imagenes/cryptocarver-02-batch-dry-run.jpeg)
 
 | Validación | Resultado esperado |
 |---|---|
@@ -122,16 +120,16 @@ Añade deliberadamente una fila malformada antes de usar un lote real: el inform
 
 ## Caso 5: Quiero repetir una secuencia y entender cada transformación
 
-**Diseñador de procesos** sirve para ver el contrato entre nodos. La captura muestra el flujo inicial **Entrada de consola → SHA-256 → Salida de consola**, validado con **Simular** para la entrada `CryptoCarver`.
+**Diseñador de procesos** sirve para ver el contrato entre nodos. La captura muestra el flujo inicial **Entrada de consola → SHA-256 → Salida de consola**, validado con **Simulación** para la entrada `CryptoCarver`.
 
-1. Abre **Genérico > Diseñador de procesos**.
+1. Abre **Diseñador de procesos** en el menú lateral.
 2. Comprueba que cada enlace conecta formatos compatibles; por ejemplo, texto UTF-8 con un nodo que espere bytes.
-3. Escribe una entrada de laboratorio y ejecuta **Simular**. Revisa nodos listos, bloqueados y el número de acciones reales: debe ser cero.
+3. Escribe una entrada de laboratorio y pulsa **Simulación**. Revisa nodos listos, bloqueados y el número de acciones reales: debe ser cero.
 4. Cuando el flujo básico esté estable, añade explícitamente una salida Base64 si quieres `Texto → SHA-256 → Base64`; no supongas que una vista hexadecimal es una codificación Base64.
 
-![Diseñador de procesos con Dry Run del flujo de hash](imagenes/cryptocarver-02-process-dry-run.jpeg)
+![Simulación del flujo de hash en el Diseñador de procesos](imagenes/cryptocarver-02-process-dry-run.jpeg)
 
-Un Dry Run valida estructura y parámetros, no sustituye un vector de prueba. Guarda al menos una pareja entrada/salida y la versión de cada nodo antes de automatizar.
+Una simulación valida estructura y parámetros, no sustituye un vector de prueba. Guarda al menos una pareja entrada/salida y la versión de cada nodo antes de automatizar.
 
 ## Caso 6: Quiero calcular el hash de un archivo sin cargarlo entero
 
@@ -144,7 +142,7 @@ Un Dry Run valida estructura y parámetros, no sustituye un vector de prueba. Gu
 | Tamaño | `52` bytes |
 | SHA-256 esperado | `B8AF7868261163F054B94F1A167F80EBF0D4177F47C6E3D754B5557B96E6F2D0` |
 
-1. Abre **Genérico > Conversión de archivos** e indica la ruta del archivo de laboratorio como **Origen**.
+1. Abre **Utilidades > Conversión de archivos** e indica la ruta del archivo de laboratorio como **Origen**.
 2. Pulsa **Hash SHA-256 del archivo (por bloques)**.
 3. Verifica simultáneamente digest y tamaño. Si el texto cambia, aunque solo sea el salto de línea final, cambiará el digest.
 
@@ -154,7 +152,7 @@ Para convertir, establece también un destino y los formatos de origen/destino; 
 
 ## Caso 7: Quiero crear un identificador público, no una clave
 
-En **Generador de UUID**, **Generar UUID** crea un UUID v4. El valor mostrado en la captura (`618a8b17-1508-420d-a00a-3da6101bc166`) es una evidencia de formato, no un vector repetible: cada ejecución debe producir otro UUID.
+En **Generador de UUID**, **Generar UUID** crea un UUID v4. El valor de la captura es una evidencia de formato, no un vector repetible: cada ejecución debe producir otro UUID, con un `4` al empezar el tercer grupo.
 
 ![UUID v4 generado en CryptoCarver](imagenes/cryptocarver-02-uuid-v4.jpeg)
 
@@ -162,7 +160,7 @@ Usa UUID para correlación, nombres de artefactos o identificadores públicos. N
 
 ## Caso 8: Quiero generar bytes aleatorios para un laboratorio
 
-En **Genérico > Generador aleatorio**, pide una longitud de bytes, no “un número grande”. La captura genera 32 bytes en hexadecimal; su contenido es necesariamente no reproducible y solo acredita la longitud y la interfaz.
+En **Utilidades > Generador aleatorio**, pide una longitud de bytes, no “un número grande”. La captura genera 32 bytes en hexadecimal; su contenido es necesariamente no reproducible y solo acredita la longitud y la interfaz.
 
 | Quiero generar | Longitud habitual | Regla de seguridad |
 |---|---:|---|
@@ -177,7 +175,7 @@ Etiqueta cada valor por finalidad y entorno. Una clave no debe reutilizarse como
 
 ## Caso 9: Quiero validar una captura, no proteger datos
 
-En **Genérico > Dígitos de control**, usa Luhn para la base `7992739871`.
+En **Utilidades > Dígitos de control**, usa Luhn para la base `7992739871`.
 
 | Campo | Resultado |
 |---|---|
@@ -187,7 +185,7 @@ En **Genérico > Dígitos de control**, usa Luhn para la base `7992739871`.
 
 1. Selecciona `Luhn (Mod 10)`.
 2. Introduce `7992739871` y pulsa **Calcular**.
-3. La salida debe leerse `Check Digit: 3 - Complete: 79927398713`.
+3. El resultado debe mostrar **Número completo** `79927398713` y **Dígito de control** `3`.
 4. Usa **Validar** con el número completo; cambiar un dígito debe invalidarlo.
 
 ![Cálculo Luhn de 7992739871 y resultado 79927398713](imagenes/cryptocarver-02-luhn-calculado.jpeg)
@@ -200,7 +198,7 @@ Los campos de **Aritmética modular** se introducen en hexadecimal. Para verific
 
 | Campo | Valor hexadecimal | Valor decimal |
 |---|---:|---:|
-| Operación | Exponentiation `(a^b) mod m` | — |
+| Operación | Potencia `(a^b) mod m` | — |
 | A | `11` | 17 |
 | B | `17` | 23 |
 | Módulo | `61` | 97 |
@@ -212,13 +210,13 @@ Conserva operación, base numérica, operandos y módulo. Un número decimal int
 
 ## Caso 11: Quiero reutilizar una evidencia sin perder su contexto
 
-**Clipboard Shelf** funciona como cuaderno de laboratorio de la sesión. En la captura se añadió el resultado público de la aritmética modular: aparece con origen, formato `TEXT`, clasificación `PUBLIC`, tamaño y la vista previa del cálculo.
+**Clipboard Shelf** funciona como cuaderno de laboratorio de la sesión. En la captura se guardó la aritmética modular del caso anterior: el informe, de clase **Público**, y por separado los dos operandos y el módulo, de clase **Sensible**, cada uno con su etiqueta, su origen, su formato y su vista previa.
 
 ![Clipboard Shelf con el resultado modular clasificado y contextualizado](imagenes/cryptocarver-02-clipboard-shelf.jpeg)
 
-1. Ejecuta una operación de salida pública y pulsa **Añadir el resultado actual a Clipboard Shelf**.
-2. Abre **Genérico > Clipboard Shelf**.
-3. Verifica **Origen**, **Formato**, **Clase**, tamaño y vista previa antes de reutilizar el elemento con **Usar el resultado seleccionado en una operación**.
+1. Ejecuta una operación y pulsa **Shelf** debajo del resultado: se guardan el resultado y sus valores.
+2. Abre **Shelf** en la cabecera, o **Utilidades > Clipboard Shelf** para ver la tabla completa.
+3. Comprueba **Origen**, **Formato**, **Clase** y vista previa. Para reutilizar un valor, ve a la operación de destino y elígelo en **Usar desde Shelf**, junto al campo.
 4. Añade etiquetas y notas que describan propósito y entorno; no copies secretos a una entrada pública.
 
 El Shelf puede contener datos de sesiones anteriores. Revisa la clasificación antes de exportar, compartir, comparar o pegar un valor en otro módulo.
@@ -227,18 +225,18 @@ El Shelf puede contener datos de sesiones anteriores. Revisa la clasificación a
 
 Esta herramienta entiende PEM, DER, JWK, OpenSSH y PKCS#12. Para este tutorial se incluye una [clave pública PEM de laboratorio](datos/clave-publica-laboratorio.pem); no contiene parte privada.
 
-1. Abre **Genérico > Formatos de claves y certificados**.
+1. Abre **Utilidades > Formatos clave y certificado**.
 2. Pega el contenido del PEM y pulsa **Detectar y analizar**.
 3. Comprueba los resultados de la detección: `PEM SPKI Public Key`, `RSA`, `2048 bits`, sin clave privada, y el fingerprint SHA-256.
 4. Si conviertes a DER o JWK, vuelve a detectar el resultado y verifica que representa la misma clave pública antes de usarlo en otra operación.
 
-![Formatos de claves y certificados: análisis de una clave pública RSA PEM de 2048 bits](imagenes/cryptocarver-02-workbench-pem.jpeg)
+![Formatos clave y certificado: análisis de una clave pública RSA PEM de 2048 bits](imagenes/cryptocarver-02-workbench-pem.jpeg)
 
 `-----BEGIN PUBLIC KEY-----` suele contener SubjectPublicKeyInfo; `-----BEGIN PRIVATE KEY-----` suele ser PKCS#8. La cabecera orienta, pero el análisis estructural determina el tipo real. Nunca conviertas una clave privada a JWK o texto plano sin confirmar el destino y la política de exposición.
 
 ## Caso 13: Quiero inspeccionar un sobre criptográfico antes de intentar abrirlo
 
-El **Inspector de Crypto Envelope** no consume un PEM directamente: su contrato es un sobre CryptoCarver `CCE-1` en JSON o forma compacta `CCE1.…`. Por ello el PEM se usa en el Workbench del caso anterior y aquí se usa un CCE-1 válido, reproducible y sin secreto.
+El **Inspector de Crypto Envelope** no consume un PEM directamente: su contrato es un sobre CryptoCarver `CCE-1` en JSON o forma compacta `CCE1.…`. Por ello el PEM se usa en la herramienta del caso anterior y aquí se usa un CCE-1 válido, reproducible y sin secreto.
 
 ```json
 {
@@ -255,7 +253,7 @@ El **Inspector de Crypto Envelope** no consume un PEM directamente: su contrato 
 }
 ```
 
-1. Abre **Genérico > Inspector de Crypto Envelope** y pega el JSON.
+1. Abre **Utilidades > Inspector de Crypto Envelope** y pega el JSON.
 2. Pulsa **Inspeccionar**, sin aportar aún una clave privada.
 3. Verifica versión, algoritmo `RSA-OAEP-256`, `kid`, versión de clave, KCV, nonce, AAD y tamaño de ciphertext (`16 bytes`).
 4. Solo después de validar receptor, perfil y algoritmo debe considerarse **Desenvolver** con la clave privada correcta. El sobre de este caso es estructural y no pretende poder desenvolverse.
@@ -268,9 +266,9 @@ Inspeccionar primero permite rechazar algoritmos, destinatarios o versiones ines
 
 **Conversor de Epoch** y **Formateador JSON** son utilidades rápidas de ventana emergente: no participan en una operación criptográfica, pero ayudan a preparar o revisar entradas (por ejemplo, un `exp`/`iat` de un JWT del [tutorial de JOSE](09-jose.md), o el cuerpo de una petición antes de firmarla).
 
-1. Abre **Genérico > Conversor de Epoch**. Se abre ya con el instante actual (segundos desde epoch) convertido a UTC ISO-8601.
+1. Abre **Herramientas > Conversor de Epoch** en la barra de menús. Se abre ya con el instante actual (segundos desde epoch) convertido a UTC ISO-8601.
 2. Escribe `1700000000` en **Marca de tiempo Unix (segundos)** y pulsa **Convertir**. El resultado debe ser `2023-11-14T22:13:20Z`.
-3. Abre **Genérico > Formateador JSON** y pega:
+3. Abre **Herramientas > Formateador JSON** y pega:
 
 ```json
 {"kid":"lab-01","alg":"HS256","exp":1700000000}

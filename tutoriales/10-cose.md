@@ -16,25 +16,24 @@ COSE ofrece funciones parecidas a JOSE, pero sobre CBOR y con identificadores co
 
 ### Quiero firmar un mensaje CBOR para un dispositivo con pocos bytes disponibles
 
-1. Genera Ed25519 en **Claves → Generación de claves EdDSA**.
-2. Abre **COSE Sign1**.
-3. Usa payload UTF-8: **Hola COSE**.
-4. Selecciona EdDSA y firma.
+1. Genera Ed25519 en **Claves → Generar claves EdDSA**.
+2. Abre **COSE_Sign1 → Firmar** y elige `EDDSA`.
+3. Pega la clave privada en PEM y, para comprobar el par, también la pública.
+4. Escribe `orden=42` en **Datos** y pulsa **Firmar (COSE_Sign1)**.
 5. Conserva la salida CBOR hexadecimal.
-6. Verifica con la pública.
+6. En **Verificar**, pega la clave pública y el mensaje.
 
-**Ejecución reproducida.** Se generó un par Ed25519 dentro de **Claves → Generación de claves EdDSA** y se firmó el payload UTF-8 `orden=42` con `alg=EdDSA`. CryptoCarver produjo un COSE_Sign1 de 82 bytes (entrada: 8 bytes) y muestra el CBOR resultante en hexadecimal. La clave privada de esta ejecución es exclusivamente de laboratorio y no debe reutilizarse.
+El COSE_Sign1 de los 8 bytes de `orden=42` ocupa siempre 82 bytes. Los bytes dependen de la clave, que en la captura es de laboratorio y no debe reutilizarse.
 
 ![Caso 1: COSE Sign1 EdDSA con entrada, parámetros y CBOR de salida](imagenes/cryptocarver-10-cose-sign1-eddsa.jpeg)
 
-### Receta reproducible
+### Verificar el mensaje
 
-En **COSE_Sign1 → Firmar** selecciona EdDSA, pega una privada Ed25519 en PEM y, opcionalmente, su pública para una comprobación local. Firma el texto UTF-8 `Hola COSE` y conserva el CBOR en hexadecimal junto con algoritmo COSE, curva, protected headers y external AAD. En **Verificar**, usa los mismos bytes de payload y AAD; un cambio de un byte debe invalidar el resultado.
+En **Verificar**, el resultado debe devolver el contenido `orden=42` y **Firma verificada: Sí**. Cambia un byte del mensaje: la verificación debe fallar.
 
-![Formulario COSE_Sign1 de CryptoCarver](imagenes/cryptocarver-10-cose.jpeg)
+![COSE_Sign1 verificado con la clave pública](imagenes/cryptocarver-10-cose-sign1-verificado.jpeg)
 
-La clave puede generarse en **Claves → Generación de claves EdDSA** dentro de la
-misma aplicación. Para esta práctica no reutilices una clave de producción ni
+Guarda el CBOR junto con el algoritmo COSE y la curva. Para esta práctica no reutilices una clave de producción ni
 copies la privada en un ticket, chat o repositorio: entrega al verificador sólo
 el PEM público. Al guardar el resultado apunta si el `kid` es parte de la
 cabecera protegida; dos Sign1 idénticos en apariencia pueden firmar bytes
@@ -55,7 +54,7 @@ Una clave `kid` sin protección puede localizar material, pero no debe decidir a
 
 Mac0 no oculta el payload. Cualquier poseedor de la clave puede producir un MAC.
 
-**Resultado comprobable.** Para el texto `orden=42`, guarda el CBOR hexadecimal, el algoritmo COSE elegido y los bytes de AAD. Repite con `orden=43` y la misma clave: la verificación debe rechazarlo. Si ambas verificaciones pasan, no se está verificando el mismo artefacto que se autenticó.
+**Resultado comprobable.** Para el texto `orden=42`, guarda el CBOR hexadecimal, de 50 bytes con HS256, y el algoritmo COSE elegido. Repite con `orden=43` y la misma clave: la verificación debe rechazarlo. Si ambas verificaciones pasan, no se está verificando el mismo artefacto que se autenticó.
 
 Usa una clave simétrica distinta por entorno y asocia el propósito al contexto externo. Conserva el MAC y sustituye `orden=42` por `orden=43`: la verificación debe fallar. No reutilices una clave Mac0 como clave de cifrado AES-GCM.
 
@@ -63,20 +62,17 @@ Usa una clave simétrica distinta por entorno y asocia el propósito al contexto
 
 ## Caso 3: Encrypt0
 
-1. Genera AES-256.
-2. Selecciona AES-GCM y un nonce nuevo.
-3. Cifra el payload.
-4. Descifra con clave y nonce.
-5. Modifica un byte: la autenticación debe fallar.
+1. Selecciona `A256GCM` y pulsa **Generar clave**.
+2. Escribe `orden=42` en **Datos** y pulsa **Cifrar (COSE_Encrypt0)**. CryptoCarver crea un nonce nuevo y lo pone en la cabecera protegida del mensaje.
+3. En **Descifrar**, pega el mensaje y la clave.
+4. Modifica un byte: la autenticación debe fallar.
 
 ### Datos de entrada y resultado que hay que conservar
 
-Para reproducir un Encrypt0 almacena fuera del mensaje la clave AES, el nonce
-por mensaje y los bytes de external AAD. El objeto COSE contiene ciphertext y
-tag, pero no convierte automáticamente cualquier texto de contexto en AAD.
-Para un laboratorio, etiqueta el contexto como `cose-lab|v1|sensor-7`; emisor y
-receptor deben usar exactamente esos bytes UTF-8. Repetir un nonce con la misma
-clave AES-GCM invalida la seguridad aunque el descifrado parezca funcionar.
+Fuera del mensaje solo hay que guardar la clave AES. El objeto COSE ya lleva el
+nonce, el ciphertext y el tag: 47 bytes para los 8 de `orden=42`. Repetir un
+nonce con la misma clave AES-GCM invalida la seguridad aunque el descifrado
+parezca funcionar; por eso CryptoCarver genera uno en cada cifrado.
 
 Una salida Encrypt0 correcta se acepta solo si el tag GCM se valida. No hay «descifrado parcial» útil: cualquier alteración del ciphertext, nonce, protected headers o external AAD debe producir un único rechazo de autenticación.
 
@@ -84,7 +80,7 @@ Una salida Encrypt0 correcta se acepta solo si el tag GCM se valida. No hay «de
 
 ## Datos externos
 
-External AAD no se incluye en el objeto, pero participa en la autenticación. Emisor y receptor deben construir exactamente los mismos bytes.
+External AAD no se incluye en el objeto, pero participa en la autenticación. Emisor y receptor deben construir exactamente los mismos bytes. CryptoCarver la deja vacía: si el otro extremo la usa, sus mensajes no se verificarán aquí.
 
 Una receta útil es serializar en AAD un identificador de protocolo, versión, emisor y receptor. No uses JSON libre si el otro extremo espera una codificación CBOR concreta: documenta los bytes exactos.
 

@@ -1,0 +1,5 @@
+# Imágenes de 01-busqueda.md. Las órdenes se explican en TutorialCaptureTool.
+size 1400 900
+press #commandPaletteMenuItem
+set #commandSearchField = pkcs7
+full 01-busqueda

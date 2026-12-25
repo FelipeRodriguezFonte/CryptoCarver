@@ -86,9 +86,9 @@ Este vector usa clave, nonce y texto plano nulos y coincide con un vector de AES
 ### Cómo lo hago en la aplicación
 
 1. Elige **AES-256** y **GCM**. El padding pasa a **NoPadding** y aparecen los campos **Nonce**, **Etiqueta de autenticación AEAD** y **AAD**.
-2. Selecciona **Hexadecimal** en la barra de formatos; introduce la clave, el nonce y el plaintext de la tabla. Deja AAD vacío.
+2. Selecciona **Hexadecimal** como formato de los datos y de la salida; introduce la clave, el nonce y el plaintext de la tabla. Deja AAD vacío.
 3. Pulsa **Cifrar**. En el resultado se muestran tres valores: ciphertext, tag y la concatenación ciphertext + tag.
-4. Verifica que CryptoCarver entrega exactamente los dos valores de la tabla. El pantallazo anterior registra esa ejecución y la separación de 16 bytes de ciphertext y 16 bytes de tag.
+4. Verifica que CryptoCarver entrega exactamente los dos valores de la tabla. La captura anterior registra esa ejecución y la separación de 16 bytes de ciphertext y 16 bytes de tag.
 
 ### Descifrado y prueba de integridad
 
@@ -128,17 +128,17 @@ No reutilices esta receta como base de un sistema nuevo. Prioriza migrar a AES-G
 | Campo | Valor de laboratorio |
 |---|---|
 | Algoritmo | AES-256-GCM |
-| Origen | Un fichero de prueba, por ejemplo `archivo-laboratorio.txt` de [Operaciones Genéricas](02-operaciones-genericas.md) |
+| Origen | Un fichero de prueba, por ejemplo `archivo-laboratorio.txt` de [Utilidades](02-operaciones-genericas.md) |
 | Destino | Un nombre nuevo, por ejemplo `archivo-laboratorio.enc` |
 | Clave | La clave AES-256 de Laboratorio de claves o una clave hexadecimal de 32 bytes |
 | Nonce | 12 bytes recién generados |
 | AAD | `46494C452D4C41422D3031` (`FILE-LAB-01` en hexadecimal), si tu protocolo la necesita |
 
-1. Despliega **Cifrado de archivos (Streaming)** y elige **AES-256-GCM**.
+1. Abre **Cifrado de archivos (Streaming)** y elige **AES-256-GCM**.
 2. Selecciona origen y un destino distinto. Nunca sobrescribas el original durante una primera validación.
 3. Introduce la clave, genera un nonce nuevo e indica AAD solo si también se conservará para descifrar.
 4. Cifra. Registra en la receta el nonce, el tag producido, AAD y el algoritmo.
-5. Cambia a descifrado, usa un destino nuevo y verifica el hash del fichero recuperado contra el original con **Genérico → Hash de archivo**.
+5. Cambia a descifrado, usa un destino nuevo y verifica el hash del fichero recuperado contra el original con **Utilidades → Conversión de archivos → Hash SHA-256 del archivo (por bloques)**.
 
 El tag no es opcional durante el descifrado GCM. Si falta o no coincide, la aplicación debe abortar la recuperación del fichero.
 
@@ -151,7 +151,7 @@ El tag no es opcional durante el descifrado GCM. Si falta o no coincide, la apli
 ### Flujo de laboratorio
 
 1. Genera o importa claves OpenPGP de prueba en un entorno aislado.
-2. Despliega **Laboratorio OpenPGP / GPG**, selecciona cifrado y proporciona el material del destinatario.
+2. Abre **Laboratorio OpenPGP / GPG**, ve a la pestaña **Mensaje** y proporciona el material del destinatario.
 3. Introduce el texto `Mensaje OpenPGP de laboratorio` y pide salida armada (`-----BEGIN PGP MESSAGE-----`).
 4. Guarda el bloque completo, incluidos encabezados, saltos de línea y el bloque final. Es el artefacto que se entrega al receptor.
 5. En el recorrido inverso usa la clave privada correspondiente y compara el texto recuperado con el original.
@@ -166,10 +166,10 @@ RSA-OAEP sirve para encapsular secretos pequeños, no para cifrar ficheros compl
 
 ### Datos y pasos
 
-1. Genera un par RSA-2048 de laboratorio desde [Claves y Material Criptográfico](05-claves.md) y carga la pública en **Cifrados asimétricos (RSA)**.
+1. Genera un par RSA-2048 de laboratorio desde [Claves y Material Criptográfico](05-claves.md) y elige **Usar en… → Usar en cifrado RSA**: la pública y la privada llegan a **Cifrados asimétricos (RSA)**.
 2. Selecciona **RSA/ECB/OAEPWithSHA-256AndMGF1Padding**.
 3. Usa entrada UTF-8 con `CryptoCarver RSA-OAEP demo` y cifra. Con RSA-2048 el resultado ocupa 256 bytes, o 512 caracteres hexadecimales.
-4. Cambia la entrada a hexadecimal y la salida a texto; carga la privada y pulsa **Descifrar**.
+4. Cambia la entrada a hexadecimal y la salida a texto, pega el resultado como entrada y pulsa **Descifrar**.
 5. Comprueba que reaparece el mensaje original.
 
 El ciphertext OAEP cambia cada vez aunque clave y texto sean iguales: OAEP incorpora aleatoriedad deliberadamente. La comprobación correcta es el descifrado, no comparar ciphertexts. Si aparece **RSA data too long**, reduce el payload a una clave de sesión o adopta el esquema híbrido.

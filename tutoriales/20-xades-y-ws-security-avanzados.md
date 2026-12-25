@@ -40,12 +40,12 @@ de 238 bytes. Configura estos campos:
 | Campo | Valor reproducible |
 |---|---|
 | Archivo XML que firmar | `tutoriales/ejemplos/xml-security/xades-orden.xml` |
-| KeyStore | `src/test/resources/testks.p12` |
+| Keystore PKCS#12 / JKS / PEM | `src/test/resources/testks.p12` |
 | Contraseña del keystore | `storepass` (sólo laboratorio) |
-| Alias de la clave | `myalias (Test)` tras **Cargar claves** |
+| Alias de clave | `myalias (Test)` tras **Cargar claves** |
 | Nivel de firma | `XAdES-BASELINE-B` |
-| Empaquetado de firma | `ENVELOPED` |
-| TSA | `No TSA (XAdES-BASELINE-B)` |
+| Empaquetado de firma | Envuelta en el documento (enveloped) |
+| TSA | Sin TSA (XAdES-BASELINE-B) |
 
 Pulsa **Firmar XML**. La salida observada fue de 3.979 bytes. No se compara por
 igualdad entre ejecuciones: cambian identificadores y firma. En cambio, deben
@@ -53,10 +53,9 @@ existir `ds:Signature`, una referencia al documento, otra a
 `xades:SignedProperties`, `SigningTime`, `SigningCertificateV2` y el
 certificado X.509 embebido.
 
-![Firma XAdES Baseline-B con salida e inspector](imagenes/cryptocarver-20-xades-baseline-b.jpeg)
+![Firma XAdES Baseline-B con su salida](imagenes/cryptocarver-20-xades-baseline-b.jpeg)
 
-La captura muestra el perfil `ENVELOPED`, nivel Baseline-B, 238 bytes de
-entrada y 3.979 de salida. En una integración, guarda el XML de salida y el
+En una integración, guarda el XML de salida y el
 identificador de política junto con el documento original; no guardes la
 contraseña ni exportes la clave privada.
 
@@ -94,19 +93,19 @@ malicioso.
 Para evitar caracteres no ASCII durante el pegado, la segunda muestra es
 [`xades-orden-ascii.xml`](ejemplos/xml-security/xades-orden-ascii.xml). Fírmala
 como en el caso 1 y pega la salida en **Verificar XML (XAdES)**. Sin truststore,
-pulsa **Verificar XML** y cierra el diálogo opcional de guardado de informes si no
-quieres persistir diagnóstico con datos del certificado.
+pulsa **Verificar XML**. Los informes DSS solo se guardan si pulsas **Guardar
+informes…**.
 
 ![Validación XAdES sin truststore](imagenes/cryptocarver-20-xades-verify-integrity.jpeg)
 
-La ejecución produce `INDETERMINATE / NO_CERTIFICATE_CHAIN_FOUND` bajo la
-política «integrity only». Es la respuesta correcta: el XML conserva una firma
+El resultado es **Indeterminada**, con subindicación
+`NO_CERTIFICATE_CHAIN_FOUND` y política **Sin truststore (solo integridad)**. Es la respuesta correcta: el XML conserva una firma
 analizable, pero no hay ancla de confianza para construir una cadena. No lo
-conviertas en `VALID` por una regla de negocio.
+conviertas en válida por una regla de negocio.
 
 | Situación | Resultado esperado | Acción |
 |---|---|---|
-| Firma intacta, sin truststore | `INDETERMINATE` | Aportar CA raíz/intermedias autorizadas |
+| Firma intacta, sin truststore | Indeterminada | Aportar CA raíz/intermedias autorizadas |
 | Cadena confiable pero sin evidencia suficiente | Estado de revocación no concluyente | Añadir CRL/OCSP o ajustar la política |
 | Se cambia `100.00` por `999.00` | Firma inválida | Rechazar; no «reparar» el XML |
 | Se añade una TSA corporativa y nivel T/LT/LTA | Debe haber token RFC 3161 | Validar TSA y cadena del token |
@@ -121,7 +120,7 @@ evidencia de validación como un conjunto, no como archivos aislados.
 
 ### Quiero autenticar un cliente SOAP sin enviar la contraseña en texto
 
-Abre **Seguridad WSS > Añadir UsernameToken (WSS)** y usa el SOAP de
+Abre **Seguridad XML > Añadir UsernameToken** y usa el SOAP de
 [`soap-orden.xml`](ejemplos/xml-security/soap-orden.xml), o pega la entrada
 siguiente en una línea:
 
@@ -146,7 +145,7 @@ La compatibilidad histórica del perfil no convierte SHA-1 en un algoritmo de
 firma recomendado; úsalo sólo cuando lo exija el interlocutor y protégelo con
 TLS autenticado. `PasswordText` expone el secreto dentro del mensaje y sólo es
 aceptable, si una política lo permite, sobre TLS autenticado. Después de crear
-el token, compruébalo con **Verificar UsernameToken (WSS)** usando el nombre,
+el token, compruébalo con **Verificar UsernameToken** usando el nombre,
 secreto y edad máxima esperados; prueba una contraseña incorrecta y un token
 caducado.
 
@@ -159,13 +158,14 @@ Abre **Firmar SOAP (WSS)** y usa el mismo SOAP. Configura:
 | Campo | Valor reproducible |
 |---|---|
 | Algoritmo de firma | `RSA_SHA256` |
-| Add `wsu:Timestamp` | Activado |
-| Validez | `5` minutos |
+| Añadir wsu:Timestamp | Activado |
+| Validez (min) | `5` |
 | Proteger marca de tiempo | Activado |
-| KeyStore | `src/test/resources/testks.p12` |
-| Password / Alias | `storepass` / `myalias` |
+| Keystore (JKS/PKCS12) | `src/test/resources/testks.p12` |
+| Contraseña del keystore | `storepass` |
+| Alias de la clave | `myalias` tras **Cargar claves** |
 
-Pulsa **Firmar cuerpo SOAP**. CryptoCarver inserta un `wsse:BinarySecurityToken`,
+Pulsa **Firmar SOAP Body**. CryptoCarver inserta un `wsse:BinarySecurityToken`,
 un `wsu:Timestamp`, una firma XMLDSig y una `SecurityTokenReference`. La firma
 del ejemplo referencia tanto `soap:Body` como el timestamp; de ese modo, un
 atacante no puede extender la ventana de validez sin invalidar la firma.
@@ -182,12 +182,11 @@ ventana.
 
 ## Cifrado SOAP: diseño de un intercambio completo
 
-Cuando el requisito incluye confidencialidad, encadena **Encrypt SOAP Body
-(WSS)** después de construir el mensaje. En la ejecución de laboratorio se usó
-el SOAP del caso 5, un certificado X.509 del destinatario derivado del almacén
-de prueba, `AES-256-GCM` y `RSA-OAEP SHA-256`. El informe confirma que se cifró
-el contenido de `SOAP Body`, que GCM aporta autenticación y que el receptor fue
-`CN=Test`.
+Cuando el requisito incluye confidencialidad, encadena **Cifrar SOAP Body
+(WSS)** después de construir el mensaje. Usa el SOAP del caso 5, el certificado
+X.509 del destinatario, `AES-256-GCM` y `RSA-OAEP SHA-256`, y pulsa **Cifrar
+SOAP Body**. El **Informe de cifrado** confirma que se cifró el contenido de
+`SOAP Body` con cifrado autenticado e indica el destinatario.
 
 ![Cifrado SOAP correcto con AES-256-GCM y transporte RSA-OAEP SHA-256](imagenes/cryptocarver-20-wss-encrypt-report.jpeg)
 

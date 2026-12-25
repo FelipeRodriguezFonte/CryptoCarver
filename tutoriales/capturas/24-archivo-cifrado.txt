@@ -1,0 +1,48 @@
+# Imágenes de 24-analizar-un-archivo-cifrado.md. Las órdenes se explican en TutorialCaptureTool.
+size 1200 1010
+copy tutoriales/datos/analisis-ciphertext-aesgcm.bin
+copy tutoriales/datos/analisis-ciphertext-aesgcm.hex
+copy tutoriales/datos/analisis-ciphertext-aesgcm.b64
+copy tutoriales/datos/analisis-ciphertext-aesgcm.tag
+copy tutoriales/datos/analisis-ciphertext-aescbc.bin
+# Caso 1
+page Cifrado de archivos (Streaming)
+set #fileCipherSourceField = target/capturas/analisis-ciphertext-aesgcm.bin
+set #fileCipherTagField = target/capturas/analisis-ciphertext-aesgcm.tag
+set #fileCipherKeyField = 000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F
+set #fileCipherNonceField = 101112131415161718191A1B
+set #fileCipherAadField = 43432D46494C452D5631
+press Analizar archivo cifrado
+expect AES-256/GCM/NoPadding
+shot 24-caso1-aesgcm
+
+# Caso 2
+set #fileCipherSourceField = target/capturas/analisis-ciphertext-aesgcm.hex
+press Analizar archivo cifrado
+expect HEX
+shot 24-caso2-hexadecimal
+
+# Caso 3
+set #fileCipherSourceField = target/capturas/analisis-ciphertext-aesgcm.b64
+press Analizar archivo cifrado
+expect BASE64
+shot 24-caso3-base64
+
+# Caso 4
+set #fileCipherSourceField = target/capturas/analisis-ciphertext-aescbc.bin
+set #fileCipherTagField =
+set #fileCipherNonceField = 000102030405060708090A0B0C0D0E0F
+set #fileCipherAadField =
+press Analizar archivo cifrado
+expect AES-256/CBC/PKCS5Padding
+shot 24-caso4-aescbc
+
+# Caso 5
+set #fileCipherSourceField = target/capturas/analisis-ciphertext-aesgcm.bin
+set #fileCipherTagField = target/capturas/analisis-ciphertext-aesgcm.tag
+set #fileCipherKeyField = 000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E00
+set #fileCipherNonceField = 101112131415161718191A1B
+set #fileCipherAadField = 43432D46494C452D5631
+press Analizar archivo cifrado
+expect ChaCha20/STREAM/NoPadding
+shot 24-caso5-clave-incorrecta

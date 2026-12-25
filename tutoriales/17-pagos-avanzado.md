@@ -22,7 +22,7 @@ Derivación EMV: `IMK + PAN + PSN + ATC → clave EMV de sesión → ARQC → AR
 
 ### Quiero enviar un PIN block al host sin enviar el PIN
 
-Abre **Pagos > Bloques PIN protegidos**, conserva `Format 0 (ISO-0)` e introduce
+Abre **Pagos > Bloques PIN protegidos**, conserva **Formato 0 (ISO-0)** e introduce
 estos valores de laboratorio:
 
 | Campo | Valor |
@@ -37,15 +37,14 @@ laboratorio es `7F16830E5B55F041`.
 
 ![PIN block ISO-0 cifrado bajo TDES](imagenes/cryptocarver-17-pin-cifrado.jpeg)
 
-La captura también evidencia el control que interesa en una auditoría: el
-inspector persiste el PAN enmascarado y no persiste el PIN. En producción, la
+En producción, la
 clave no debe aparecer en una pantalla, fichero ni evidencia exportada: este
 valor es una clave pública de laboratorio.
 
 ### Verificación y fallo útil
 
-En la mitad **Decodificar**, pega `7F16830E5B55F041`, el mismo PAN y la misma clave.
-El resultado debe recuperar `1234`. Repite con el último dígito del PAN como
+En **Bloque PIN cifrado (Hex)**, pega `7F16830E5B55F041`, repite el PAN y la
+clave y pulsa **Decodificar**. El resultado debe recuperar `1234`. Repite con el último dígito del PAN como
 `...9995`: si el formato participa en el XOR (ISO-0), el descifrado deja de ser
 una prueba válida del PIN. Registra formato, longitud de PAN, algoritmo y KCV
 de la clave, no el PIN ni la clave.
@@ -54,7 +53,7 @@ de la clave, no el PIN ni la clave.
 
 ### Quiero almacenar un verificador de PIN, no el PIN
 
-En **Utilidades de PIN (Offset y PVV) > Generar PVV (VISA)** usa:
+En **Pagos > Utilidades de PIN (Offset y PVV)**, bloque **Generar PVV (VISA)**, usa:
 
 | Campo | Valor |
 |---|---|
@@ -63,8 +62,8 @@ En **Utilidades de PIN (Offset y PVV) > Generar PVV (VISA)** usa:
 | PIN | `1234` |
 | Índice PVK | vacío (equivale a `0`) |
 
-Pulsa **Generar PVV**. El resultado reproducible es `5717`, con `Key Index:
-0`.
+Pulsa **Generar PVV**. El resultado reproducible es `5717`, con **Índice de
+clave** `0`.
 
 ![PVV VISA generado con entradas de laboratorio](imagenes/cryptocarver-17-pvv-visa.jpeg)
 
@@ -91,8 +90,8 @@ aplicando el perfil seleccionado.
 
 ### Quiero comprobar que terminal y host derivan la misma clave
 
-Abre **DUKPT TDES / AES**, selecciona **TDES (antiguo, KSN de 10 bytes)** y el uso
-**Cifrado de PIN**. Introduce:
+Abre **DUKPT TDES / AES**, selecciona **TDES (antiguo, KSN de 10 bytes)** y la
+finalidad **Cifrado de PIN**. Introduce:
 
 | Campo | Valor |
 |---|---|
@@ -112,7 +111,7 @@ Pulsa **Inspeccionar KSN / derivar clave**. La evidencia de CryptoCarver muestra
 El árbol separa la clave intermedia de las variantes PIN, MAC y datos. Esa
 separación no es decorativa: una clave derivada para MAC no debe cifrar un PIN.
 En una integración guarda KSN, uso y KCV/huella de la clave de trabajo; no
-guarde la clave derivada.
+guardes la clave derivada.
 
 ### Prueba negativa
 
@@ -125,7 +124,7 @@ KSN, detén el flujo: es un problema de sincronización, no un PIN incorrecto.
 ### Quiero migrar del KSN TDES al formato AES
 
 Selecciona **AES (X9.24-3, KSN de 12 bytes)**, **AES-128** y, para el ejemplo,
-`Data encryption (encrypt)`. Introduce:
+**Cifrado de datos (cifrar)**. Introduce:
 
 | Campo | Valor |
 |---|---|
@@ -153,7 +152,7 @@ En **Operaciones EMV > Derivación de clave de sesión** introduce:
 |---|---|
 | IMK | `0123456789ABCDEFFEDCBA9876543210` |
 | PAN | `4512345678901234` |
-| PAN sequence number | `01` |
+| Secuencia PAN | `01` |
 | ATC | `0001` |
 
 CryptoCarver obtiene la clave maestra de tarjeta
@@ -162,15 +161,16 @@ CryptoCarver obtiene la clave maestra de tarjeta
 
 ![Derivación de clave maestra y de sesión EMV](imagenes/cryptocarver-17-emv-sesion.jpeg)
 
-Después abre **Generación de ARQC** y usa la clave de sesión anterior. Para evitar
-ambigüedad de campos individuales, pega como **Datos de terminal (sin procesar)**:
+Después abre **Generación ARQC** y usa la clave de sesión anterior. Para evitar
+ambigüedad de campos individuales, pega en **Datos de terminal (sin procesar)**,
+que sustituye a los campos sueltos:
 
 `0000000010000000000000000724000000000009781911220012345678`
 
 Son 29 bytes, en este orden: importe (6), otro importe (6), país `0724` (2),
 TVR (5), moneda `0978` (2), fecha (3), tipo (1) y número impredecible (4).
 
-Con padding **Método 1 (ISO 9797-1)**, la salida es:
+Con relleno **Método 1 (ISO 9797-1)**, la salida es:
 
 `ARQC = 886200CFB7976AB4`
 
@@ -199,9 +199,7 @@ cadena BER-TLV y confirma tags y longitudes; por ejemplo:
 Aquí `9F02` declara seis bytes de importe (`000000000100`) y `5F2A` dos bytes
 para la moneda `0978` (EUR). La prueba negativa útil consiste en declarar
 `9F0207` sin añadir un byte: el analizador debe rechazar el valor truncado.
-Si una versión de la interfaz muestra un error de formato con un valor que has
-copiado literalmente, elimina espacios invisibles y vuelve a pegarlo; el
-parser exige hexadecimal de longitud par.
+El parser exige hexadecimal de longitud par.
 
 Para **Datos Track 2**, recuerda que el equivalente EMV usa BCD y separador `D`
 en vez de `=`. El parser puede explicar PAN, caducidad, service code y datos

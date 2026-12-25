@@ -1,0 +1,109 @@
+# Imágenes de 11-pagos.md. Las órdenes se explican en TutorialCaptureTool.
+size 1400 900
+page Bloques PIN en claro
+full 11-pagos
+
+size 1200 1500
+# Caso 1
+page Utilidades de PIN (Offset y PVV)
+set #genOffsetPvkField = 0123456789ABCDEFFEDCBA9876543210
+set #genOffsetPanField = 4992739871649996
+set #genOffsetPinField = 1234
+press Generar offset
+expect 6110
+shot 11-caso1-offset
+
+# Caso 2
+press Restablecer
+set #genPvvPvkField = 0123456789ABCDEFFEDCBA9876543210
+set #genPvvPanField = 4992739871649996
+set #genPvvPinField = 1234
+set #genPvvKeyIndexField = 0
+press Generar PVV
+expect 5717
+shot 11-caso2-pvv
+
+# Caso 3
+press Restablecer
+set #derivePvvPvkField = 0123456789ABCDEFFEDCBA9876543210
+set #derivePvvPanField = 4992739871649996
+set #derivePvvTargetPvvField = 5717
+set #derivePvvKeyIndexField = 0
+press Buscar PIN
+expect 1234
+shot 11-caso3-buscar-pin
+
+# Casos 4 a 8
+page Bloques PIN en claro
+set #pinField = 1234
+set #panFieldEncode = 4992739871649996
+set #pinBlockFormatCombo = Format 0 (ISO-0)
+press Codificar bloque PIN
+expect 041213C678E9B666
+shot 11-caso4-iso0
+set #pinBlockField = 041213C678E9B666
+set #panFieldDecode = 4992739871649996
+press Decodificar bloque PIN
+expect 1234
+set #pinBlockField =
+set #panFieldDecode =
+set #pinBlockFormatCombo = Format 1 (ISO-1)
+press Codificar bloque PIN
+expect 141234
+shot 11-caso5-iso1
+set #pinBlockFormatCombo = Format 2 (ISO-2)
+press Codificar bloque PIN
+expect 241234FFFFFFFFFF
+shot 11-caso6-iso2
+set #pinBlockFormatCombo = Format 3 (ISO-3)
+press Codificar bloque PIN
+expect 341213
+shot 11-caso7-iso3
+set #pinBlockFormatCombo = Format 4 (ISO-4)
+press Codificar bloque PIN
+expect 441234AAAAAAAAAA
+expect 44992739871649996000000000000000
+shot 11-caso8-iso4
+
+# Casos 9 a 12
+page Operaciones CVV
+set #cvkAField = 0123456789ABCDEF
+set #cvkBField = FEDCBA9876543210
+set #panFieldCvv = 4992739871649996
+set #expiryDateField = 2512
+set #serviceCodeField = 101
+set #cvvTypeCombo = CVV (Magnetic Stripe)
+press Generar CVV
+expect 813
+shot 11-caso9-cvv
+set #cvvTypeCombo = CVV2 (Card Printed)
+press Generar CVV
+expect 110
+shot 11-caso10-cvv2
+set #cvvTypeCombo = iCVV (Chip)
+press Generar CVV
+expect 501
+shot 11-caso11-icvv
+set #cvvTypeCombo = dCVV (Dynamic)
+set #atcField = 001
+press Generar CVV
+expect 232
+shot 11-caso12-dcvv
+set #atcField = 002
+press Generar CVV
+expect 241
+
+# Caso 13
+page Bloques PIN protegidos
+set #encPinBlockFormatCombo = Format 0 (ISO-0)
+set #encPinField = 1234
+set #encPanFieldEncode = 4992739871649996
+set #encPinBlockKeyField = 0123456789ABCDEFFEDCBA9876543210
+press Codificar
+expect 7F16830E5B55F041
+shot 11-caso13-iso0-cifrado
+set #encPinBlockFieldDecode = 7F16830E5B55F041
+set #encPanFieldDecode = 4992739871649996
+set #encPinBlockKeyFieldDecode = 0123456789ABCDEFFEDCBA9876543210
+press Decodificar
+expect 1234

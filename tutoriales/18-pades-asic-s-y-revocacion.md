@@ -19,16 +19,17 @@ revocación o preservación a largo plazo.
 
 ### Quiero firmar sin sobrescribir el documento de origen
 
-Abre **Certificados > Firmas PDF PAdES**. El ejemplo usa deliberadamente
-un PDF y PKCS#12 de laboratorio:
+Abre **Certificados > Firmas PDF PAdES**. El ejemplo usa un PDF y un PKCS#12
+de laboratorio. Las rutas parten de la carpeta del proyecto; puedes escribirlas
+o elegir los archivos con los botones:
 
 | Campo | Valor |
 |---|---|
 | PDF de entrada | `output/pdf/CryptoCarver_Roadmap_Evolucion.pdf` |
-| PDF de salida | `/private/tmp/cryptocarver-pades-lab-signed.pdf` |
-| PKCS#12 | `src/test/resources/testks.p12` |
-| Contraseña de laboratorio | `storepass` |
-| Perfil | PAdES Baseline-B (sin sello de tiempo) |
+| PDF de salida | `target/capturas/roadmap-firmado.pdf` |
+| Archivo PKCS#12 | `src/test/resources/testks.p12` |
+| Contraseña del PKCS#12 | `storepass` |
+| Añadir marca de firma RFC 3161 (PAdES-T) | Sin marcar: Baseline-B |
 
 Pulsa **Firmar PDF**. La salida confirma que se ha escrito un fichero nuevo y
 que el PDF contiene un diccionario de firma. No sobrescribas el original:
@@ -36,19 +37,22 @@ conservar ambos es imprescindible para comparación forense.
 
 ![Firma incremental PAdES Baseline-B](imagenes/cryptocarver-18-pades-baseline-b.jpeg)
 
-La evidencia obtenida muestra una firma PDF, pero también declara cero
-certificados, CRL y OCSP embebidos. Esto es normal para un Baseline-B de
+El resultado muestra **Diccionarios de firma del PDF** 1, y en **Evidencias
+incluidas** cero certificados, CRL y OCSP. Esto es normal para un Baseline-B de
 laboratorio: prueba integridad y autoría criptográfica, no confianza ni
 revocación histórica.
 
 ### Inspección, validación y prueba negativa
 
-- Sitúa el PDF firmado como entrada y pulsa **Inspeccionar firmas**. Debe
-  aparecer al menos una firma con `ByteRange` que cubra el documento.
+- Pon el PDF firmado como entrada y pulsa **Inspeccionar firmas**. Debe
+  aparecer una firma con `ByteRangeCoversDocument=true`: cubre el documento
+  entero.
 - Pulsa **Validar PDF** sin truststore: espera una firma criptográfica
   analizable, pero confianza no configurada y revocación no evaluada.
 - Como prueba negativa, modifica una copia del PDF después de firmarla;
   `ByteRangeCoversDocument` o la integridad debe fallar.
+
+![Inspección de la firma: el ByteRange cubre el documento](imagenes/cryptocarver-18-pades-inspeccion.jpeg)
 
 Una validación completa necesita ancla de confianza local y, si corresponde,
 evidencia CRL/OCSP disponible. «Firma válida» y «certificado confiable en el
@@ -80,19 +84,19 @@ La colección incluye el payload reproducible
 | Campo | Valor |
 |---|---|
 | Archivo de entrada | `tutoriales/fixtures/asic-payload-laboratorio.txt` |
-| Archivo de salida | `/private/tmp/cryptocarver-asic-lab.asics` |
-| PKCS#12 | `src/test/resources/testks.p12` |
-| Contraseña | `storepass` |
+| Archivo de salida | `target/capturas/laboratorio.asics` |
+| Archivo PKCS#12 | `src/test/resources/testks.p12` |
+| Contraseña del PKCS#12 | `storepass` |
+| Formato de firma / Nivel Baseline | `CAdES` / `Baseline-B` |
 
 Pulsa **Crear ASiC-S**. CryptoCarver escribe un contenedor con el payload y
-una firma CAdES-BES detached; la ejecución informa de `CAdES signature: VALID`
-y `Certificate binding: VALID`.
+una firma CAdES separada; el resultado indica **Firma** válida y **Formato DSS**
+`CAdES-BASELINE-B`.
 
 ![Contenedor ASiC-S y firma CAdES-BES](imagenes/cryptocarver-18-asic-s.jpeg)
 
-La validación estructural comprobada significa que el contenedor, el payload y
-la firma son coherentes. La misma pantalla advierte correctamente que la
-confianza de certificado y LTV no se evalúan durante la creación.
+Eso significa que el contenedor, el payload y la firma son coherentes. La
+confianza en el certificado no se evalúa al crear el contenedor.
 
 ### Verificación y fallo útil
 
@@ -111,12 +115,13 @@ supongas que un ZIP con varios ficheros es ASiC-E por el nombre.
 ### Quiero que un firmante tenga un certificado emitido por una CA de laboratorio
 
 - En **Generar certificado**, genera una CSR con el sujeto y SAN de prueba.
-- Crea una CA raíz de laboratorio activando `CA:TRUE, keyCertSign`.
-- En **Emitir certificado desde CSR (CA de laboratorio)** pega la CSR y los
+- Crea una CA raíz marcando **Generar como CA raíz de laboratorio (CA:TRUE,
+  keyCertSign)**.
+- En **Emitir certificado desde CSR** pega la CSR y los
   materiales de la CA de laboratorio.
 - Emite un certificado de firmante con la extensión de uso apropiada.
-- En **Validar cadena**, aporta el certificado del firmante, intermedias y la
-  ancla de confianza de esa CA.
+- En **Cadena de certificados**, aporta el certificado del firmante, intermedias y la
+  ancla de confianza de esa CA, y pulsa **Validar cadena**.
 
 La CSR demuestra la posesión de una clave al solicitar el certificado; no
 convierte al solicitante en confiable. La confianza nace de la política de la

@@ -1,0 +1,46 @@
+# Imágenes de 19-tr-34-pkcs11-y-transporte-rsa.md. Las órdenes se explican en TutorialCaptureTool.
+# El último caso necesita el token de laboratorio de 22-generar-un-token-pkcs11.md.
+size 1200 1500
+page Generar certificado
+set #certCNField = lab-kdh
+press Generar certificado
+keep emisor = #certOutputArea ~ -----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----
+keep claveEmisor = #certOutputArea ~ -----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----
+set #certCNField = lab-krd
+press Generar certificado
+expect lab-krd
+keep receptor = #certOutputArea ~ -----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----
+keep claveReceptor = #certOutputArea ~ -----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----
+
+# Caso 1
+size 1200 1000
+page Distribución con TR-34
+set #tr34SenderPrivateKeyArea = ${claveEmisor}
+set #tr34SenderCertArea = ${emisor}
+set #tr34ReceiverCertArea = ${receptor}
+set #tr34KeyToDistributeField = 0123456789ABCDEFFEDCBA9876543210
+set #tr34KeyIdField = lab-kek-2026
+press Distribuir clave
+expect 16 bytes
+shot 19-tr34-distribucion
+keep sobre = #tr34DistributeResultArea ~ [A-Za-z0-9+/=]{200,}
+
+# Caso 2
+tab Recibir (receptor)
+set #tr34ReceiverPrivateKeyArea = ${claveReceptor}
+set #tr34ExpectedSenderCertArea = ${emisor}
+set #tr34DistributedDataArea = ${sobre}
+press Recibir clave
+expect 0123456789ABCDEFFEDCBA9876543210
+shot 19-tr34-recepcion
+
+# Caso 4
+page Token PKCS#11
+press Perfiles PKCS#11 e inventario público
+set #pkcs11ProfileNameField = softhsm-lab
+set #pkcs11LibraryPathField = /opt/homebrew/opt/softhsm/lib/softhsm/libsofthsm2.so
+set #pkcs11SlotListIndexField = 0
+press Guardar perfil
+press Diagnosticar
+expect Diagnóstico correcto
+shot 19-pkcs11-perfiles

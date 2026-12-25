@@ -1,0 +1,36 @@
+# Imágenes de 06-post-cuantica.md. Las órdenes se explican en TutorialCaptureTool.
+size 1400 900
+page Generación de claves PQC
+full 06-post-cuantica
+
+size 1200 1500
+# Caso 1
+set #pqcAlgorithmCombo = ML-KEM-512
+press Generar par de claves
+tab Detalles de la clave
+shot 06-mlkem-generacion
+
+# Caso 2
+page Demo educativa de KEM
+set #pqcKemAlgoCombo = ML-KEM-512
+press Bob: encapsular secreto compartido
+shot 06-mlkem-encapsulacion
+press Alice: desencapsular texto cifrado
+expect COINCIDE
+shot 06-mlkem-decapsulacion
+
+# Caso 4
+page Generación de claves PQC
+set #pqcAlgorithmCombo = ML-DSA-44
+press Generar par de claves
+page Firma y verificación PQC
+set #pqcSignAlgoCombo = ML-DSA-44
+set #pqcSignInputArea = orden=42&importe=100.00&moneda=EUR
+press Firmar datos
+keep firma = #pqcSignOutputArea
+set #pqcVerifySignatureField = ${firma}
+press Verificar firma
+shot 06-mldsa-firma
+set #pqcSignInputArea = orden=42&importe=100.01&moneda=EUR
+press Verificar firma
+expect NO

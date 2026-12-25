@@ -1,0 +1,206 @@
+# Imágenes y vídeo de 25-jose-jwe-y-jwk-referencia-completa.md. Las órdenes se explican en TutorialCaptureTool.
+size 1400 900
+page JWE (cifrado)
+full 25-jose
+
+size 1200 1500
+# Parte 3: JWK
+page JWK (claves)
+frame jwk-herramientas | JWK (claves) tiene dos vistas: Herramientas JWK y Conjunto de claves JWK (JWKS).
+set #jwkKeyTypeCombo = RSA
+set #jwkKeyIdField = rsa-2026-01
+set #jwkUseCombo = enc
+set #jwkKeyOpsField = wrapKey, unwrapKey
+set #jwkInputArea = @tutoriales/datos/clave-publica-laboratorio.pem
+press PEM → JWK
+expect kTnWcRPLLePOgTMIlsajJGeJYiO_JpQJyStC7q_GMM8
+step jwk-pem-a-jwk | PEM → JWK: la clave pública con su kid, use y key_ops, y el thumbprint SHA-256.
+keep publica = #jwkOutputArea ~ \{.*\}
+set #jwkInputArea = ${publica}
+press Calcular thumbprint
+expect kTnWcRPLLePOgTMIlsajJGeJYiO_JpQJyStC7q_GMM8
+step jwk-thumbprint | Calcular thumbprint: huella RFC 7638, que no depende de kid, use ni key_ops.
+press Inspeccionar metadatos
+step jwk-metadatos | Inspeccionar metadatos: kty, kid, use y key_ops, sin material de clave.
+
+set #jwkKeyTypeCombo = OCT
+set #jwkKeyIdField =
+set #jwkKeyOpsField =
+set #jwkUseCombo = sig
+set #jwkSecretFormatCombo = Hex
+set #jwkInputArea = 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+press #pemToJwkBtn
+expect WqjPPRvAP8oYbAqCwMErhzTg-Quaz-vLx_cef07yhOs
+step jwk-oct-a-jwk | Con el tipo OCT, el formato del secreto decide cómo se lee; el thumbprint es siempre el mismo.
+keep simetrica = #jwkOutputArea ~ \{.*\}
+set #jwkInputArea = ${simetrica}
+press #jwkToPemBtn
+expect AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8
+step jwk-oct-a-secreto | De JWK a secreto: el mismo valor en Hex, Base64 y Base64URL.
+
+press Conjunto de claves JWK (JWKS)
+press Nuevo JWKS
+set #jwksRotateAlgoCombo = RSA-OAEP
+press Añadir clave nueva al conjunto
+expect RSA-OAEP
+step jwks-rsa | Conjunto de claves: RSA-OAEP genera un par RSA de 2048 bits con kid aleatorio y use=enc.
+keep rsa = #jwksSecretArea ~ \{[^{}]*"RSA"[^{}]*\}
+set #jwksRotateAlgoCombo = ES256
+press Añadir clave nueva al conjunto
+expect P-256
+keep ec = #jwksSecretArea ~ \{[^{}]*"P-256"[^{}]*\}
+set #jwksRotateAlgoCombo = ECDH-ES
+press Añadir clave nueva al conjunto
+expect X25519
+step jwks-okp | ES256 añade un par EC P-256 y ECDH-ES un par OKP X25519: el conjunto ya tiene tres claves.
+
+press Herramientas JWK
+set #jwkKeyTypeCombo = RSA
+set #jwkInputArea = ${rsa}
+press #jwkToPemBtn
+expect PRIVATE KEY
+step jwk-a-pem | JWK → PEM: el par RSA generado, como PUBLIC KEY y PRIVATE KEY.
+
+# Laboratorio A
+page JWE (cifrado)
+set #jweKeyAlgoCombo = RSA-OAEP-256
+set #jweContentAlgoCombo = A256GCM
+set #jwePublicKeyArea = @tutoriales/datos/clave-publica-laboratorio-comparacion.pem
+set #jwePayloadArea = pedido=42;importe=125.00
+press Cifrar y generar JWE
+expect eyJlbmMiOiJBMjU2R0NNIiwiYWxnIjoiUlNBLU9BRVAtMjU2In0
+step jwe-a-resultado | Laboratorio A: RSA-OAEP-256 y A256GCM con la clave pública; sale un token de cinco segmentos.
+keep tokenA = #jweOutputArea ~ eyJ[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]*){4}
+press Descifrar
+set #jweInputArea = ${tokenA}
+set #jwePrivateKeyArea = @tutoriales/datos/clave-privada-laboratorio-comparacion.pem
+press Descifrar JWE
+expect pedido=42;importe=125.00
+step jwe-a-descifrado | Descifrar: con la clave privada se recuperan la cabecera y el contenido.
+size 1200 2000
+open Desglose visual (capa 6)
+look #jweDecryptedKeyArea
+step jwe-a-desglose | Desglose visual: cabecera, clave cifrada, IV, texto cifrado y tag, cada pieza por separado.
+look
+size 1200 1500
+
+# Laboratorio B
+press Cifrar
+set #jweKeyAlgoCombo = A256KW
+set #jweKeyFormatCombo = Hex
+set #jwePublicKeyArea = 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+press Cifrar y generar JWE
+step jwe-b-a256kw | Laboratorio B: A256KW con un secreto de 256 bits leído como Hex.
+
+# Laboratorio C
+set #jweKeyAlgoCombo = dir
+press Cifrar y generar JWE
+expect ..
+step jwe-c-dir | Laboratorio C: cifrado directo; el segmento de la clave cifrada queda vacío (..).
+
+# Laboratorio D
+set #jweKeyAlgoCombo = PBES2-HS256+A128KW
+set #jweKeyFormatCombo = UTF-8
+set #jwePublicKeyArea = correct horse battery staple
+press Cifrar y generar JWE
+step jwe-d-pbes2 | Laboratorio D: PBES2 con contraseña y 600000 iteraciones PBKDF2.
+
+# Laboratorio E
+size 1200 1900
+set #jweKeyAlgoCombo = ECDH-ES+A256KW
+set #jwePublicKeyArea = ${ec}
+open Parámetros de cabecera (opcional)
+set #jweApuField = Alice
+set #jweApvField = Bob
+press Cifrar y generar JWE
+look #jweApuField
+step jwe-e-resultado | Laboratorio E: ECDH-ES+A256KW con la clave EC generada; apu y apv van en los parámetros de cabecera.
+look
+keep tokenE = #jweOutputArea ~ eyJ[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]*){4}
+set #jweApuField =
+set #jweApvField =
+close Parámetros de cabecera (opcional)
+size 1200 1500
+page Inspector de tokens
+set #inspectorInputArea = ${tokenE}
+press Analizar token
+expect epk
+step inspector-jwe | Inspector de tokens: sin clave se leen epk, apu y apv.
+
+# Laboratorio F
+page JWE (cifrado)
+set #jweKeyAlgoCombo = RSA-OAEP-256
+set #jwePublicKeyArea = @tutoriales/datos/clave-publica-laboratorio-comparacion.pem
+set #jweSerializationCombo = Flattened JSON
+set #jweAadField = pedido-42
+press Cifrar y generar JWE
+expect cGVkaWRvLTQy
+step jwe-f-aad | Laboratorio F: Flattened JSON con AAD; el miembro aad va autenticado.
+
+# Laboratorio G
+page JWK (claves)
+press Conjunto de claves JWK (JWKS)
+press Nuevo JWKS
+set #jwksRotateAlgoCombo = RSA-OAEP
+press Añadir clave nueva al conjunto
+set #jwksRotateAlgoCombo = ECDH-ES+A256KW
+press Añadir clave nueva al conjunto
+set #jwksRotateAlgoCombo = A256KW
+press Añadir clave nueva al conjunto
+expect A256KW
+step jwks-destinatarios | Laboratorio G: tres claves (RSA, X25519 y oct); cada una declara su alg.
+keep destinatarios = #jwksSecretArea
+keep okp = #jwksSecretArea ~ \{[^{}]*"X25519"[^{}]*\}
+page JWE (cifrado)
+set #jwePublicKeyArea = ${destinatarios}
+set #jweAadField =
+set #jweSerializationCombo = General JSON
+press Cifrar y generar JWE
+expect recipients
+step jwe-g-resultado | General JSON: una entrada en recipients por destinatario y un solo texto cifrado.
+keep tokenG = #jweOutputArea ~ \{.*\}
+press Descifrar
+set #jweInputArea = ${tokenG}
+set #jwePrivateKeyArea = ${okp}
+press Descifrar JWE
+expect 2/3
+step jwe-g-descifrado | Cada destinatario descifra con su clave; el estado dice cuál encajó (destinatario 2/3).
+
+# Anidado
+press Anidado (firmar + cifrar)
+set #nestedSignAlgoCombo = HS256
+set #nestedSigningKeyArea = 0123456789abcdef0123456789abcdef
+set #nestedPayloadArea = {"sub":"cliente-42"}
+set #nestedKeyAlgoCombo = RSA-OAEP-256
+set #nestedContentAlgoCombo = A256GCM
+set #nestedEncryptionKeyArea = @tutoriales/datos/clave-publica-laboratorio-comparacion.pem
+press Generar JWT anidado
+step nested-generar | Anidado: se firma con HS256 y el JWS que sale se cifra con RSA-OAEP-256.
+set #nestedEncryptionKeyArea = @tutoriales/datos/clave-privada-laboratorio-comparacion.pem
+press Descifrar y verificar JWT anidado
+expect cliente-42
+step nested-verificar | Descifrar y verificar: primero se descifra y después se comprueba la firma interior.
+
+# Parte 4: JWT y JWA
+page JWT (firmado)
+set #jwtAlgoCombo = HS256
+set #jwtKeyArea = 0123456789abcdef0123456789abcdef
+set #jwtPayloadArea = {"sub":"laboratorio","iss":"cryptocarver","aud":"demo","exp":1893456000}
+press Generar JWT firmado
+expect eyJ
+step jwt-generar | JWT (firmado): un token HS256 de tres segmentos a partir de los claims.
+keep jwt = #jwtOutputArea ~ eyJ[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]*){2}
+press Decodificar / validar JWT
+set #jwtValidateTokenArea = ${jwt}
+set #jwtValidateKeyArea = 0123456789abcdef0123456789abcdef
+size 1200 1900
+open Configuración avanzada de validación
+set #jwtExpectedIssField = cryptocarver
+set #jwtExpectedAudField = demo
+press Verificar y decodificar
+look #jwtExpectedIssField
+step jwt-validar | Verificar y decodificar: la firma y los claims se comprueban por separado.
+look
+size 1200 900
+page JWA (algoritmos)
+step jwa | JWA (algoritmos): los de firma, gestión de clave y contenido.

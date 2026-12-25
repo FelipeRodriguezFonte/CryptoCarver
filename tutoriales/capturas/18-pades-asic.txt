@@ -1,0 +1,23 @@
+# Imágenes de 18-pades-asic-s-y-revocacion.md. Las órdenes se explican en TutorialCaptureTool.
+size 1200 1500
+# Caso 1
+page Firmas PDF PAdES
+set #padesInputPathField = output/pdf/CryptoCarver_Roadmap_Evolucion.pdf
+set #padesOutputPathField = target/capturas/roadmap-firmado.pdf
+set #padesPkcs12PathField = src/test/resources/testks.p12
+set #padesPasswordField = storepass
+press Firmar PDF
+shot 18-pades-baseline-b
+set #padesInputPathField = target/capturas/roadmap-firmado.pdf
+press Inspeccionar firmas
+shot 18-pades-inspeccion
+press Validar PDF
+
+# Caso 3
+page Contenedores ASiC
+set #asicInputPathField = tutoriales/fixtures/asic-payload-laboratorio.txt
+set #asicOutputPathField = target/capturas/laboratorio.asics
+set #asicPkcs12PathField = src/test/resources/testks.p12
+set #asicPasswordField = storepass
+press Crear ASiC-S
+shot 18-asic-s

@@ -80,7 +80,7 @@ operación se ha catalogado pero aún no ofrece una ejecución utilizable.
 | Consulta | Herramientas esperadas |
 |---|---|
 | AES | Cifrados simétricos, AES Key Wrap, DUKPT AES |
-| PEM | Inspector de material de clave, Formatos de claves y certificados, certificados |
+| PEM | Inspector de material de clave, Formatos clave y certificado, certificados |
 | JWT | JOSE / JWT, JWS, JWE, JWK |
 | SOAP | WS-Security, UsernameToken, XML Encryption |
 | PDF | PAdES |
@@ -94,14 +94,14 @@ operación se ha catalogado pero aún no ofrece una ejecución utilizable.
 2. Escribe ahora `tr-31` con guion y compáralo con `tr31` sin guion: ambos deben resolver a **Bloques de claves TR-31**. Si uno de los dos formatos deja de encontrar la operación, es un defecto de indexado a reportar, no una limitación que debas memorizar.
 3. Limpia con **Esc** entre cada prueba; una consulta previa no debe "contaminar" la siguiente.
 
-Prueba el nombre del estándar, el algoritmo y el formato por separado. Si una operación aparece **Planificada**, no puede ejecutarse; si aparece **EXP**, trata los resultados como laboratorio.
+Prueba el nombre del estándar, el algoritmo y el formato por separado. Si una operación aparece **Planificada**, no puede ejecutarse; si aparece **Experimental**, trata los resultados como laboratorio.
 
 ## Evidencia que conviene guardar
 
 | Elemento | Ejemplo |
 |---|---|
 | Consulta | `SHA-256` |
-| Operación elegida | `Genérico → Hash y CRC32` |
+| Operación elegida | `Utilidades → Hash y CRC32` |
 | Formato de entrada | UTF-8 |
 | Entrada no sensible | `CryptoCarver` |
 | Resultado | Digest hexadecimal de 32 bytes |

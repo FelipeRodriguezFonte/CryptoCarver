@@ -15,22 +15,22 @@ Este tutorial separa tres mecanismos que suelen confundirse. **TR-31** protege u
 
 ### Quiero demostrar la secuencia KDH → KRD sin exponer la clave privada
 
-En **Claves > Distribución de claves TR-34**, la pestaña **Distribuir (emisor)** necesita estos elementos:
+En **Claves > Distribución con TR-34**, la pestaña **Distribuir (emisor)** necesita estos elementos. Los dos pares se crean en **Certificados > Generar certificado**, con `CN=lab-kdh` y `CN=lab-krd`:
 
 | Campo | Valor o procedencia |
 |---|---|
 | Clave privada del emisor | PEM de la entidad remitente (KDH) de laboratorio |
 | Certificado del emisor | Certificado PEM correspondiente a esa clave |
 | Certificado del receptor | Certificado PEM de la entidad receptora (KRD) |
-| Clave que se distribuye | `0123456789ABCDEFFEDCBA9876543210` — 16 bytes de prueba |
-| ID de clave | `lab-kek-2026` (recomendado para trazabilidad autenticada) |
+| Clave que se distribuye (hex) | `0123456789ABCDEFFEDCBA9876543210` — 16 bytes de prueba |
+| ID de clave (opcional, autenticado) | `lab-kek-2026` (recomendado para trazabilidad) |
 | Nonce de vinculación | Vacío para el primer recorrido de una sola pasada |
 
-Pulsa **Distribuir clave**. La ejecución real de laboratorio produjo un artefacto CMS de **2.236 bytes** a partir de **16 bytes**, con perfil `one-pass` y sin envolver antes la clave como Crypto Envelope. El contenido cambia en cada ejecución porque incorpora aleatoriedad de CMS/RSA: para repetir el caso vuelve a ejecutar la operación; no compares el Base64 completo como un vector determinista.
+Deja sin marcar **Envolver la clave como Crypto Envelope antes de distribuir** y pulsa **Distribuir clave**. El resultado es un CMS en Base64 que contiene los 16 bytes firmados y cifrados. Cambia en cada ejecución porque incorpora aleatoriedad de CMS/RSA: no lo compares como un vector determinista.
 
-![Resultado seguro del laboratorio TR-34](imagenes/cryptocarver-19-tr34-distribucion.jpeg)
+![Clave distribuida: firmada por el emisor y cifrada para el receptor](imagenes/cryptocarver-19-tr34-distribucion.jpeg)
 
-La evidencia visual conserva el estado `SUCCESS`, los tamaños de entrada y salida, el perfil y el rastro de ejecución; los campos PEM se limpiaron antes de guardarla. En un expediente real, registra huellas SHA-256 de certificados, identidad KDH/KRD, perfil y KCV de la clave, nunca la clave ni PEM privado.
+La captura muestra claves de laboratorio creadas para ella. En un expediente real, registra huellas SHA-256 de certificados, identidad KDH/KRD, perfil y KCV de la clave, nunca la clave ni PEM privado.
 
 ### Qué sucede criptográficamente
 
@@ -49,7 +49,7 @@ Un PEM exportado por ciertas herramientas puede empezar con líneas como `Bag At
 
 ### Quiero impedir que un mensaje válido se reutilice en otra sesión
 
-En la pestaña **Recibir (receptor)** genera primero un desafío. El KRD remite ese nonce al KDH por el canal de control autenticado. El KDH lo pega en **Nonce de vinculación** al distribuir; el KRD lo proporciona como desafío esperado al recibir.
+En la pestaña **Recibir (receptor)** pulsa primero **Generar reto**. El KRD remite ese nonce al KDH por el canal de control autenticado. El KDH lo pega en **Nonce de vinculación** al distribuir; el KRD lo conserva en **Nonce de reto** al recibir.
 
 | Comprobación | Una pasada | Dos pasadas con nonce |
 |---|---|---|
@@ -58,13 +58,17 @@ En la pestaña **Recibir (receptor)** genera primero un desafío. El KRD remite 
 | Asociación a una sesión concreta | No necesariamente | Sí, si el nonce se compara |
 | Defensa ante reenvío de un mensaje antiguo | Limitada por política | Mejorada por desafío único y caducidad |
 
-En **Recibir (receptor)**, introduce la clave privada del KRD, el certificado esperado del KDH y el Base64 producido por **Distribuir (emisor)**. El resultado correcto debe indicar firma del remitente válida, clave recuperada y, si se solicitó, nonce coincidente. La clave recuperada es sensible: comprueba su KCV y destruye la representación exportada antes de registrarla en un HSM.
+En **Recibir (receptor)**, introduce la clave privada del KRD, el certificado esperado del KDH y, en **Datos distribuidos**, el Base64 producido por **Distribuir (emisor)**. Pulsa **Recibir clave**: el resultado debe ser la clave `0123456789ABCDEFFEDCBA9876543210`, con **Firma verificada** Sí y el ID `lab-kek-2026`.
+
+![Clave recuperada tras descifrar y verificar la firma del emisor](imagenes/cryptocarver-19-tr34-recepcion.jpeg)
+
+La clave recuperada es sensible: comprueba su KCV y destruye la representación exportada antes de registrarla en un HSM.
 
 Pruebas negativas:
 
 - Cambia un carácter del Base64: el descifrado o la verificación CMS debe fallar.
 - Usa otro certificado esperado de KDH: la identidad no debe ser aceptada.
-- Reutiliza un nonce distinto: debe marcarse `nonce mismatch` y no promoverse la clave a uso operativo.
+- Usa un nonce distinto del acordado: la aplicación avisa de que «el nonce de vinculación NO coincide — posible repetición». No uses esa clave.
 
 ## Caso 3: Transporte RSA sin afirmar que es TR-34
 
@@ -84,7 +88,7 @@ RSA-OAEP no cifra datos arbitrarios. Para RSA-2048 y SHA-256, el máximo aproxim
 
 ### Quiero inspeccionar un token o HSM, no copiar sus claves privadas
 
-**Perfiles PKCS#11 e inventario público** guarda sólo metadatos no secretos: nombre del perfil, ruta absoluta de la biblioteca nativa y `slotListIndex`. En un banco de pruebas con SoftHSM, por ejemplo:
+En **Claves > Token PKCS#11**, la vista **Perfiles PKCS#11 e inventario público** guarda sólo metadatos no secretos: nombre del perfil, ruta absoluta de la biblioteca nativa y `slotListIndex`. En un banco de pruebas con SoftHSM, por ejemplo:
 
 | Campo | Ejemplo |
 |---|---|
@@ -92,7 +96,7 @@ RSA-OAEP no cifra datos arbitrarios. Para RSA-2048 y SHA-256, el máximo aproxim
 | Ruta de biblioteca | Ruta de la biblioteca PKCS#11 instalada localmente |
 | slotListIndex | `0` |
 
-Pulsa **Diagnosticar** para confirmar biblioteca y slot; después usa **Inventariar** para enumerar mecanismos y objetos públicos. El perfil no contiene PIN, contraseña ni el valor de una clave. Introduce el PIN sólo durante la operación puntual que use el token y no lo guardes en sesiones, capturas ni scripts.
+Pulsa **Guardar perfil** y después **Diagnosticar** para confirmar que la biblioteca carga, sin PIN. **Inventariar** enumera slots, tokens y mecanismos públicos, también con la biblioteca ya cargada por el diagnóstico o por una sesión abierta. El perfil no contiene PIN, contraseña ni el valor de una clave. Introduce el PIN sólo durante la operación puntual que use el token y no lo guardes en sesiones, capturas ni scripts.
 
 ![Perfil PKCS#11 con ruta de biblioteca, slot y sin secretos almacenados](imagenes/cryptocarver-19-pkcs11-perfiles.jpeg)
 

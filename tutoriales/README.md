@@ -17,7 +17,7 @@ Las versiones maquetadas se generan dentro de [pdfs](pdfs/).
 
 El formato se elige junto a cada dato. Claves, IV, nonces, firmas y certificados tienen formatos propios.
 
-> Los tutoriales usan los nombres de la aplicación en español. Las capturas son de una versión anterior: los valores son los mismos, pero la ventana ha cambiado de aspecto y algunos rótulos salen en inglés.
+> Los tutoriales usan los nombres de la aplicación en español. En las capturas, lo que se genera al azar (claves, IV, firmas, identificadores) será distinto en tu equipo; lo que el texto da como resultado esperado, no.
 
 ## Rutas de aprendizaje
 
@@ -42,9 +42,9 @@ El formato se elige junto a cada dato. Claves, IV, nonces, firmas y certificados
 | # | Sección | Tutorial |
 |---|---|---|
 | 1 | Búsqueda | [Localizar y encadenar operaciones](01-busqueda.md) |
-| 2 | Genéricas | [Transformaciones y utilidades](02-operaciones-genericas.md) |
+| 2 | Utilidades | [Transformaciones y utilidades](02-operaciones-genericas.md) |
 | 3 | Cifrado | [AES, 3DES y RSA-OAEP](03-cifrado.md) |
-| 4 | Autenticación | [Firmas digitales, HMAC y CMAC](04-autenticacion.md) |
+| 4 | Firmas y MAC | [Firmas digitales, HMAC y CMAC](04-autenticacion.md) |
 | 5 | Claves | [Generación, validación y uso](05-claves.md) |
 | 6 | Post-cuántica | [KEM y firmas PQC](06-post-cuantica.md) |
 | 7 | Seguridad XML | [XAdES, TSA y WS-Security](07-seguridad-xml.md) |
@@ -87,4 +87,14 @@ El formato se elige junto a cada dato. Claves, IV, nonces, firmas y certificados
 - Revisa bytes y formato antes de comparar salidas.
 - Ejecuta siempre la prueba positiva y al menos una negativa.
 - Los resultados aleatorios no se comparan por igualdad: se valida tamaño, estructura y round-trip.
-- Las insignias **EXP** indican funciones experimentales.
+- La insignia **Experimental** junto al título marca las funciones que hay que contrastar con otra implementación.
+
+## Rehacer las capturas
+
+Las hace la propia aplicación a partir de los guiones de [capturas](capturas/): cada guion rellena los campos, pulsa los botones, comprueba los valores que cita el texto y guarda las imágenes. Si un valor o un rótulo cambia, el guion falla.
+
+```bash
+mvn test -Dtest=TutorialCaptureTool -DtutorialShots=all
+```
+
+Para rehacer solo algunos, escribe sus números: `-DtutorialShots=03,11`. Los guiones 19 y 21 necesitan el token del [tutorial 22](22-generar-un-token-pkcs11.md).

@@ -9,7 +9,7 @@
 | Crear identidad de prueba | Generar certificado / Generar CSR | Subject, SAN, clave, algoritmo y huella |
 | Emitir una identidad | Emitir certificado desde CSR | CSR, emisor, serie, extensiones y periodo |
 | Aceptar un certificado externo | Validar certificado / Cadena de certificados | Cadena, trust anchor, fecha, usos y revocación |
-| Confirmar que dos certificados son el mismo | Comparar certificados | Diff de sujeto, serie, validez, SAN y huella de la clave pública |
+| Confirmar que dos certificados son el mismo | Comparar certificados | Diferencias de sujeto, serie, validez, SAN y huella de la clave pública |
 | Firmar o cifrar un archivo | Operaciones CMS / PKCS#7 | Perfil, contenido, destinatario y resultado de validación |
 
 Un certificado no es una cuenta de usuario ni una autorización completa: es una declaración firmada sobre una clave. La política de confianza decide cuándo se acepta.
@@ -39,21 +39,23 @@ Autofirmado significa que sujeto y emisor son el mismo; no significa confianza a
 
 En la aplicación, usa CN `lab.cryptocarver.local`, RSA-2048, SHA256withRSA y SAN DNS `lab.cryptocarver.local`. Después de escribir los campos, pulsa **Generar certificado**. Para ensayar una solicitud en vez de un certificado, pulsa **Generar CSR**: se obtiene una PKCS#10 y una clave privada de laboratorio; la privada no se debe pegar en documentación ni entregar a la CA.
 
-![Generación de CSR con clave RSA de laboratorio](imagenes/cryptocarver-08-certificado-generado.jpeg)
+![Certificado autofirmado de laboratorio](imagenes/cryptocarver-08-certificado-generado.jpeg)
+
+![Generación de CSR con clave RSA de laboratorio](imagenes/cryptocarver-08-csr-generado.jpeg)
 
 Comprueba en **Analizar certificado** que el SAN contiene el nombre usado por el cliente. En TLS moderno, el CN por sí solo no sustituye el SAN.
 
 ## Caso 2: CSR y emisión
 
-1. Genera el par en [Claves](05-claves.md) y pulsa **Usar para certificado / CSR**.
-2. Crea un CSR con SAN y usos requeridos.
-3. En **Emitir certificado desde CSR**, usa una CA de laboratorio.
+1. En **Generar certificado**, pulsa **Generar CSR** con el SAN del servidor. Si ya tienes un par en [Claves](05-claves.md), llévalo con **Usar en… → Usar para certificado / CSR**.
+2. Crea la CA: otro certificado autofirmado con **Generar como CA raíz de laboratorio (CA:TRUE, keyCertSign)** marcado.
+3. En **Emitir certificado desde CSR**, pega el CSR, el certificado de la CA y su clave, elige el perfil **Servidor TLS** y pulsa **Emitir certificado de laboratorio**.
 4. Comprueba que la pública del certificado coincide con la del CSR.
 5. Verifica BasicConstraints y KeyUsage del emisor y del emitido.
 
 La CA debe ser CA:TRUE y keyCertSign. Un certificado final normalmente es CA:FALSE.
 
-![Caso 2: emisión y datos de certificado de laboratorio](imagenes/cryptocarver-08-certificado-generado.jpeg)
+![Caso 2: certificado emitido por la CA de laboratorio a partir del CSR](imagenes/cryptocarver-08-certificado-emitido.jpeg)
 
 ### Cómo decidir las extensiones
 
@@ -67,16 +69,18 @@ No conviertas un certificado final en CA ni uses una CA para autenticación de s
 
 ## Caso 3: Validar una cadena
 
-1. Introduce certificado final, intermedios y trust anchor.
-2. Define fecha de validación.
-3. Ejecuta **Cadena de certificados**.
-4. Revisa firma de cada enlace, validez, restricciones, usos, nombre y revocación.
+1. Abre **Cadena de certificados** y pega, uno tras otro, el certificado final, los intermedios y la raíz.
+2. Si tienes CRL, pégalas en **CRL opcionales (secuencia PEM)**.
+3. Pulsa **Validar cadena**.
+4. Revisa el ancla de confianza, la longitud de la ruta y la revocación, que sin CRL queda **Sin evaluar**.
+
+![Caso 3: cadena válida del certificado emitido hasta la CA de laboratorio](imagenes/cryptocarver-08-cadena-validada.jpeg)
 
 Un certificado puede tener firma válida y aun así fallar por expiración, nombre, uso o raíz no confiable.
 
 ### Pruebas negativas
 
-1. Cambia la fecha de validación fuera del periodo `notBefore/notAfter`: debe fallar por tiempo.
+1. Usa un certificado fuera del periodo `notBefore/notAfter`, como el caducado del caso 4: debe fallar por tiempo.
 2. Elimina un intermedio: la ruta debe quedar incompleta.
 3. Usa un trust anchor distinto: puede verificar una firma individual y fallar la confianza de cadena.
 4. Solicita un nombre SAN no incluido: la identidad de servidor debe resultar no válida.
@@ -84,25 +88,29 @@ Un certificado puede tener firma válida y aun así fallar por expiración, nomb
 
 ## Caso 4: Comparar dos certificados campo a campo
 
-**Comparar certificados** decodifica dos PEM X.509 y produce un diff estructurado (`[DIFF] campo`, valor izquierdo, valor derecho) de sujeto, emisor, serie, `notBefore`/`notAfter`, algoritmo de firma, huella SHA-256 de la clave pública, `BasicConstraints`, `KeyUsage` y SAN. Úsalo para responder "¿es exactamente este certificado el que se emitió?" antes de aceptar un reemplazo, una renovación o un archivo que dice ser el mismo que ya conocías.
+**Comparar certificados** decodifica dos PEM X.509 y lista cada diferencia («Distinto: campo», con el valor del primero y del segundo) de titular, emisor, serie, `notBefore`/`notAfter`, algoritmo de firma, huella SHA-256 de la clave pública, `BasicConstraints`, `KeyUsage` y SAN. Úsalo para responder "¿es exactamente este certificado el que se emitió?" antes de aceptar un reemplazo, una renovación o un archivo que dice ser el mismo que ya conocías.
 
 Para el ejercicio hay dos certificados autofirmados de laboratorio en [datos/](datos/): [certificado-laboratorio-comparacion-a.pem](datos/certificado-laboratorio-comparacion-a.pem) y [certificado-laboratorio-comparacion-b.pem](datos/certificado-laboratorio-comparacion-b.pem). Comparten emisor tipo (CN de laboratorio, misma O y C) pero tienen sujeto, clave, serie y periodo de validez distintos. El A es válido hasta el 1 de diciembre de 2036 y el B, hasta el 15 de diciembre de 2037.
 
 Hay un tercero, [certificado-laboratorio-caducado.pem](datos/certificado-laboratorio-caducado.pem), que venció el 9 de septiembre de 2026. Es la versión anterior del A, con la misma clave: sirve para ver un rechazo por fechas y para reconocer una renovación.
 
 1. Abre **Certificados > Comparar certificados**.
-2. Pega `certificado-laboratorio-comparacion-a.pem` en el campo izquierdo y `certificado-laboratorio-comparacion-b.pem` en el derecho.
-3. Pulsa **Comparar**. El informe debe listar como mínimo `[DIFF] Subject`, `[DIFF] Serial`, `[DIFF] Not Before`, `[DIFF] Not After`, `[DIFF] Public Key SHA-256` y `[DIFF] Subject Alternative Names`, además del SHA-256 completo de cada certificado codificado (`Left SHA-256` / `Right SHA-256`).
+2. Pega `certificado-laboratorio-comparacion-a.pem` en **Primer certificado (PEM)** y `certificado-laboratorio-comparacion-b.pem` en **Segundo certificado (PEM)**.
+3. Pulsa **Comparar certificados**. El informe debe listar como mínimo **Distinto: Titular**, **Número de serie**, **Válido desde**, **Válido hasta**, **SHA-256 de la clave pública** y **Nombres alternativos**, además del SHA-256 completo de cada certificado.
+
+![Caso 4: diferencias entre dos certificados de laboratorio](imagenes/cryptocarver-08-comparar-certificados.jpeg)
 
 ### Prueba negativa
 
-Copia el mismo archivo (`certificado-laboratorio-comparacion-a.pem`) en ambos campos y pulsa **Comparar**: el informe debe cambiar a `✓ No differences in the inspected certificate fields.`, sin listar ningún `[DIFF]`. Si ves diferencias con el mismo archivo pegado dos veces, revisa que no haya un salto de línea o espacio final distinto entre los dos pegados: el comparador trabaja sobre los campos decodificados, no sobre el texto PEM, así que un resultado idéntico exige que ambos PEM decodifiquen a la misma estructura.
+Copia el mismo archivo (`certificado-laboratorio-comparacion-a.pem`) en ambos campos y pulsa **Comparar certificados**: el informe debe cambiar a «Sin diferencias en los campos revisados.», sin listar ninguna. Si ves diferencias con el mismo archivo pegado dos veces, revisa que no haya un salto de línea o espacio final distinto entre los dos pegados: el comparador trabaja sobre los campos decodificados, no sobre el texto PEM, así que un resultado idéntico exige que ambos PEM decodifiquen a la misma estructura.
 
 ### Reconocer una renovación y un certificado caducado
 
-1. Compara `certificado-laboratorio-caducado.pem` con `certificado-laboratorio-comparacion-a.pem`: solo deben salir `[DIFF] Serial`, `[DIFF] Not Before` y `[DIFF] Not After`. Mismo sujeto y misma clave: es una renovación.
-2. En **Validar certificado**, pega el caducado en **Certificado (PEM)** y también en **Certificado del emisor**, porque es autofirmado. Debe dar `INVALID` con motivo `Expired`, aunque la firma salga como `VERIFIED`.
-3. Repite con el A en los dos campos: el resultado pasa a `VALID`.
+1. Compara `certificado-laboratorio-caducado.pem` con `certificado-laboratorio-comparacion-a.pem`: solo deben cambiar el número de serie y las dos fechas de validez. Mismo sujeto y misma clave: es una renovación.
+2. En **Validar certificado**, pega el caducado en **Certificado (PEM)** y también en **Certificado emisor (opcional)**, porque es autofirmado. Debe dar **No válido** por caducado, aunque la firma salga como **Verificada**.
+3. Repite con el A en los dos campos: el resultado pasa a **Válido**.
+
+![Caso 4: certificado caducado con la firma correcta](imagenes/cryptocarver-08-certificado-caducado.jpeg)
 
 ## Caso 5: CMS SignedData
 

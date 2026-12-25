@@ -1,0 +1,60 @@
+# Imágenes de 17-pagos-avanzado.md. Las órdenes se explican en TutorialCaptureTool.
+size 1200 1300
+# Caso 1
+page Bloques PIN protegidos
+set #encPinField = 1234
+set #encPanFieldEncode = 4992739871649996
+set #encPinBlockKeyField = 0123456789ABCDEFFEDCBA9876543210
+press Codificar
+expect 7F16830E5B55F041
+shot 17-pin-cifrado
+set #encPinBlockFieldDecode = 7F16830E5B55F041
+set #encPanFieldDecode = 4992739871649996
+set #encPinBlockKeyFieldDecode = 0123456789ABCDEFFEDCBA9876543210
+press Decodificar
+expect 1234
+
+# Caso 2
+page Utilidades de PIN (Offset y PVV)
+set #genPvvPvkField = 0123456789ABCDEFFEDCBA9876543210
+set #genPvvPanField = 4992739871649996
+set #genPvvPinField = 1234
+press Generar PVV
+expect 5717
+shot 17-pvv-visa
+
+# Caso 3
+page DUKPT TDES / AES
+set #dukptBdkField = 0123456789ABCDEFFEDCBA9876543210
+set #dukptKsnField = FFFF9876543210E00008
+press Inspeccionar KSN / derivar clave
+expect 27F66D5244FF621EAA6F6120EDEB427F
+expect 6AC292FAA1315B4D858AB3A3D7D5933A
+expect FFFF9876543210E00009
+shot 17-dukpt-tdes
+
+# Caso 4
+set #dukptSchemeCombo = AES (X9.24-3, 12-byte KSN)
+set #dukptBdkField = 0123456789ABCDEFFEDCBA9876543210
+set #dukptKsnField = 123456789012345600000005
+press Inspeccionar KSN / derivar clave
+expect 943A1AACEBB4B636C472A4AB37929A09
+shot 17-dukpt-aes
+
+# Caso 5
+page Operaciones EMV
+press Derivación de clave de sesión
+set #imkField = 0123456789ABCDEFFEDCBA9876543210
+set #panFieldSession = 4512345678901234
+set #panSeqFieldSession = 01
+set #emvAtcField = 0001
+press Derivar claves
+expect D942A14951D1F58D1762D692E7977977
+expect 46E5C745FBFE70E919FE762A3B40BCE9
+shot 17-emv-sesion
+press Generación ARQC
+set #skARQCField = 46E5C745FBFE70E919FE762A3B40BCE9
+set #arqcTerminalDataField = 0000000010000000000000000724000000000009781911220012345678
+press Generar ARQC
+expect 886200CFB7976AB4
+shot 17-emv-arqc

@@ -1,0 +1,59 @@
+# Imágenes de 20-xades-y-ws-security-avanzados.md. Las órdenes se explican en TutorialCaptureTool.
+size 1200 1500
+# Caso 1
+page Firmar XML (XAdES)
+set #xmlSignInputPathField = tutoriales/ejemplos/xml-security/xades-orden.xml
+set #xmlSignKeyPathField = src/test/resources/testks.p12
+set #xmlSignKeyPasswordField = storepass
+press Cargar claves
+press Firmar XML
+expect ds:Signature
+shot 20-xades-baseline-b
+keep firmado = #xmlSignOutputArea
+
+# Caso 2
+page Inspeccionar XML firmado
+set #xmlInspectInputArea = ${firmado}
+press Inspeccionar XML firmado
+shot 20-xades-inspector
+
+# Caso 3
+page Firmar XML (XAdES)
+set #xmlSignInputPathField = tutoriales/ejemplos/xml-security/xades-orden-ascii.xml
+press Firmar XML
+expect ds:Signature
+keep ascii = #xmlSignOutputArea
+page Verificar XML (XAdES)
+set #xmlVerifyInputArea = ${ascii}
+press Verificar XML
+expect NO_CERTIFICATE_CHAIN_FOUND
+shot 20-xades-verify-integrity
+
+# Caso 4
+page Añadir UsernameToken
+set #wssUsernameCreateInputArea = @tutoriales/ejemplos/xml-security/soap-orden.xml
+set #wssUsernameCreateNameField = demo-api
+set #wssUsernameCreatePasswordField = DemoPassword-2026
+set #wssUsernamePasswordTypeCombo = PasswordDigest
+press Añadir UsernameToken
+expect wsu:Created
+shot 20-wss-username-token
+
+# Caso 5
+page Firmar SOAP (WSS)
+set #wssSignInputArea = @tutoriales/ejemplos/xml-security/soap-orden.xml
+set #wssIncludeTimestampCheck = sí
+set #wssSignKeyPathField = src/test/resources/testks.p12
+set #wssSignKeyPasswordField = storepass
+press Cargar claves
+press Firmar SOAP Body
+expect wsse:BinarySecurityToken
+shot 20-wss-sign-timestamp
+
+# Cifrado
+page Cifrar SOAP Body (WSS)
+set #wssEncryptInputArea = @tutoriales/ejemplos/xml-security/soap-orden.xml
+set #wssEncryptCertificatePathField = src/test/resources/testcert.pem
+press Cifrar SOAP Body
+expect xenc:EncryptedData
+shot 20-wss-encrypt-report
