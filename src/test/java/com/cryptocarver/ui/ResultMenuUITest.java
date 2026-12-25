@@ -94,9 +94,9 @@ class ResultMenuUITest {
 
     @Test
     void theMenuDoesTheSameAsTheButtonsOnAPublishedResult() throws Exception {
-        TextArea area = show("Hashing", "68656C6C6F");
+        TextArea area = show("Modular Arithmetic", "68656C6C6F");
         fx(() -> {
-            shell.publish(OperationResult.forOperation("Hashing").output("hello".getBytes(), OperationDetail.Classification.PUBLIC).build());
+            shell.publish(OperationResult.forOperation("Modular Arithmetic").output("hello".getBytes(), OperationDetail.Classification.PUBLIC).build());
             return null;
         });
         assertEquals("68656C6C6F", copied(() -> shell.handleCopyOutput()));
@@ -122,10 +122,10 @@ class ResultMenuUITest {
 
     @Test
     void whatTheVisibilityHidesIsNotTakenOutByTheMenu() throws Exception {
-        TextArea area = show("Hashing", "SECRET-VALUE");
+        TextArea area = show("Modular Arithmetic", "SECRET-VALUE");
         fx(() -> {
             // Details and no value: the case in which what is kept is what the page shows.
-            shell.publish(OperationResult.forOperation("Hashing").detail(OperationDetail.secretDetail("Key", "SECRET-VALUE")).build());
+            shell.publish(OperationResult.forOperation("Modular Arithmetic").detail(OperationDetail.secretDetail("Key", "SECRET-VALUE")).build());
             return null;
         });
         assertEquals("SECRET-VALUE", kept(() -> press(area, SHELF)).getValue());
@@ -139,7 +139,7 @@ class ResultMenuUITest {
         }
     }
 
-    /** Opens a page as the user does and writes in its result. */
+    /** Opens a page as the user does and writes in its result; one that does not calculate by itself while typing. */
     private TextArea show(String page, String text) throws Exception {
         fx(() -> { shell.navigateToModule(page); return null; });
         fx(() -> null);
