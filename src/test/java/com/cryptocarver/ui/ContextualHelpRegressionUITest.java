@@ -372,11 +372,6 @@ class ContextualHelpRegressionUITest {
                     input.setText("?Q");
                     generic.handleManualConvert();
                     assertEquals("", output.getText(), language + " / invalid Base64URL must not produce output");
-
-                    // The dedicated Base64URL decode action goes through the strict shared codec.
-                    input.setText("Q Q==");
-                    generic.handleDecodeBase64Url();
-                    assertEquals("", output.getText(), language + " / strict codec action rejects whitespace");
                     shell.shutdown(); owner.close(); owner.setScene(null);
                     UiTestLifecycleExtension.runPending();
                 }

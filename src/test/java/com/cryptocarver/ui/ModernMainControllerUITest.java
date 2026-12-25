@@ -1749,8 +1749,8 @@ class ModernMainControllerUITest {
                 assertEquals("Text (UTF-8)", toolbarInputFormat.getValue());
                 assertEquals("Text (UTF-8)", toolbarOutputFormat.getValue());
 
-                genericController.handleEncodeBase64Url();
-                assertNotNull(manualOutput.getText());
+                genericController.handleManualConvert();
+                assertEquals("Test data", manualOutput.getText());
 
                 // Compressed Hex
                 CompressedHexController compressedHexController = getField(genericController, "compressedHexPaneController");

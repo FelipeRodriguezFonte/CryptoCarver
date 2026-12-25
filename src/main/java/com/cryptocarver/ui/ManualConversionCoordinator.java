@@ -1,11 +1,13 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.I18nService;
 import com.cryptocarver.service.UiText;
 import com.cryptocarver.crypto.BitShifter;
 import com.cryptocarver.crypto.CompressionCodec;
 import com.cryptocarver.crypto.EBCDICConverter;
 import com.cryptocarver.crypto.TraceHexExtractor;
 import com.cryptocarver.codec.ByteFormat;
+import com.cryptocarver.codec.CodecException;
 import com.cryptocarver.codec.CodecRegistry;
 import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.model.OperationResult;
@@ -23,9 +25,9 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * The Manual Conversion pane: converts between text, hex, Base64, Base64URL, Base94, binary and
- * decimal, with EBCDIC code pages, Base32, URL encoding, endian swaps, compression, packed
- * decimal, bit shifts, trace-hex extraction and the manual conversion templates.
+ * The Manual Conversion pane: reads bytes in one format and writes them in another, with EBCDIC code
+ * pages if asked, and transforms them with endian swaps, compression, bit shifts and trace-hex
+ * extraction. It also has the manual conversion templates.
  */
 final class ManualConversionCoordinator {
 
@@ -59,6 +61,10 @@ final class ManualConversionCoordinator {
     private final Label manualInputInfoLabel;
     private final ResultCard resultCard;
     private final LivePreview preview = new LivePreview(this::showPreview);
+    /** What the value on screen is written in, when the action did not go by the output selector. */
+    private String shownFormat;
+    /** Whether the text on screen has a sign in the place of bytes that are not text. */
+    private boolean bytesReplaced;
     private final Supplier<StatusReporter> reporter;
     /** The shell toolbar's format selectors, handed to the controller after the panes load. */
     private final Supplier<ComboBox<String>> toolbarInput;
@@ -93,6 +99,12 @@ final class ManualConversionCoordinator {
     /** Fills the pane's choices and its template list. */
     void configure() {
         if (resultCard != null) resultCard.connectTo(reporter, this::useResultAsInput);
+        if (manualOutputArea != null) {
+            manualOutputArea.textProperty().addListener((observable, previous, shown) -> {
+                shownFormat = null;
+                bytesReplaced = false;
+            });
+        }
         if (ebcdicCodePageCombo != null) {
             ebcdicCodePageCombo.getItems().setAll(EBCDICConverter.supportedCodePages().keySet());
             AppSettings settings = AppSettings.getInstance();
@@ -158,17 +170,57 @@ final class ManualConversionCoordinator {
                     : new Converted("Manual Conversion", data, encode(data, outputFormat));
             manualOutputArea.setText(converted.text());
             if (resultCard != null) resultCard.published(data.length, converted.bytes().length, null);
+            noteReplacedBytes(converted.bytes(), outputFormat);
         } catch (Exception unavailable) {
+            LiveInputInfo.notWritable(manualInputInfoLabel, data.length, outputFormat);
             manualOutputArea.clear();
         }
     }
 
+    /** Text with bytes that are not UTF-8 shows a sign in their place, and copying it would lose them. */
+    private void noteReplacedBytes(byte[] data, String outputFormat) {
+        bytesReplaced = "Text (UTF-8)".equals(outputFormat)
+                && !java.util.Arrays.equals(data, encode(data, outputFormat).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        if (resultCard == null) return;
+        String key = bytesReplaced ? "resultCard.bytesReplaced" : null;
+        resultCard.addFact(() -> key == null ? "" : I18nService.getInstance().text(key));
+    }
+
     private void useResultAsInput() {
+        preview.catchUp();
         String shown = manualOutputArea.getText();
         if (shown == null || shown.isEmpty()) return;
-        String format = manualOutputFormatCombo.getValue();
+        if (losesBytes()) return;
+        String format = formatOfResult();
         manualInputArea.setText(shown);
         if (manualInputFormatCombo.getItems().contains(format)) manualInputFormatCombo.setValue(format);
+    }
+
+    private String formatOfResult() {
+        return shownFormat != null ? shownFormat : manualOutputFormatCombo.getValue();
+    }
+
+    private boolean losesBytes() {
+        if (bytesReplaced) {
+            reporter().showError("Format Error", "The result as text has lost bytes that are not UTF-8. Choose Hexadecimal or Base64 to use it as input.");
+        }
+        return bytesReplaced;
+    }
+
+    /** Goes back the way it came: the result is what is read now, and the formats change places. */
+    void handleSwapFormats() {
+        preview.catchUp();
+        if (losesBytes()) return;
+        String shown = manualOutputArea.getText();
+        String read = manualInputFormatCombo.getValue();
+        String written = formatOfResult();
+        if (shown != null && !shown.isEmpty()) manualInputArea.setText(shown);
+        manualInputFormatCombo.setValue(written);
+        manualOutputFormatCombo.setValue(read);
+        if (ebcdicConversionCheck.isSelected()) {
+            ebcdicDirectionCombo.getItems().stream().filter(direction -> !direction.equals(ebcdicDirectionCombo.getValue()))
+                    .findFirst().ifPresent(ebcdicDirectionCombo::setValue);
+        }
     }
 
     private StatusReporter reporter() {
@@ -201,10 +253,6 @@ final class ManualConversionCoordinator {
         }
     }
 
-    void handleEncodeBase64Url() { preview.cancel(); convertBase64Url(manualInputArea.getText(), true, manualOutputArea); }
-    void handleDecodeBase64Url() { preview.cancel(); convertBase64Url(manualInputArea.getText(), false, manualOutputArea); }
-    void handleEncodeBase32() { preview.cancel(); convertBase32(manualInputArea.getText(), true, manualOutputArea); }
-    void handleDecodeBase32() { preview.cancel(); convertBase32(manualInputArea.getText(), false, manualOutputArea); }
     void handleConvertEndian() {
         preview.cancel();
         int wordSize = 4;
@@ -217,14 +265,8 @@ final class ManualConversionCoordinator {
         }
         convertEndian(manualInputArea.getText(), getManualInputFormat(), getManualOutputFormat(), wordSize, manualOutputArea);
     }
-    void handleEncodeUrl() { preview.cancel(); convertUrlEncoding(manualInputArea.getText(), true, manualOutputArea); }
-    void handleDecodeUrl() { preview.cancel(); convertUrlEncoding(manualInputArea.getText(), false, manualOutputArea); }
     void handleCompressData() { preview.cancel(); convertCompression(manualInputArea.getText(), getManualInputFormat(), getManualOutputFormat(), compressionFormatCombo.getValue(), true, manualOutputArea); }
     void handleDecompressData() { preview.cancel(); convertCompression(manualInputArea.getText(), getManualInputFormat(), getManualOutputFormat(), compressionFormatCombo.getValue(), false, manualOutputArea); }
-    void handleEncodeBcd() { preview.cancel(); convertPackedDecimal(manualInputArea.getText(), false, true, manualOutputArea); }
-    void handleDecodeBcd() { preview.cancel(); convertPackedDecimal(manualInputArea.getText(), false, false, manualOutputArea); }
-    void handleEncodeComp3() { preview.cancel(); convertPackedDecimal(manualInputArea.getText(), true, true, manualOutputArea); }
-    void handleDecodeComp3() { preview.cancel(); convertPackedDecimal(manualInputArea.getText(), true, false, manualOutputArea); }
     void handleShiftLeft() { shiftManualBits(true); }
     void handleShiftRight() { shiftManualBits(false); }
     void handleExtractTraceHex() {
@@ -233,6 +275,7 @@ final class ManualConversionCoordinator {
         try {
             TraceHexExtractor.Extraction result = TraceHexExtractor.extract(manualInputArea.getText());
             manualOutputArea.setText(result.hex());
+            shownFormat = "Hexadecimal";
             if (reporter() != null) reporter().updateStatus("Extracted " + result.byteCount() + " trace bytes");
         } catch (IllegalArgumentException e) {
             InlineValidationSupport.noResult(reporter(), manualOutputArea, e.getMessage(), manualInputArea.getId(), e);
@@ -245,6 +288,7 @@ final class ManualConversionCoordinator {
             int bits = Integer.parseInt(bitShiftBitsField == null ? "1" : bitShiftBitsField.getText().trim());
             byte[] input = DataConverter.hexToBytes(manualInputArea.getText().replaceAll("\\s+", ""));
             manualOutputArea.setText(DataConverter.bytesToHex(left ? BitShifter.left(input, bits) : BitShifter.right(input, bits)));
+            shownFormat = "Hexadecimal";
         } catch (IllegalArgumentException e) {
             InlineValidationSupport.noResult(reporter(), manualOutputArea, e.getMessage(), manualInputArea.getId(), e);
         }
@@ -325,12 +369,13 @@ final class ManualConversionCoordinator {
 
     void handleResetManualDefaults() {
         manualInputFormatCombo.setValue("Text (UTF-8)");
-        manualOutputFormatCombo.setValue("Text (UTF-8)");
+        manualOutputFormatCombo.setValue("Hexadecimal");
+        if (ebcdicConversionCheck != null) ebcdicConversionCheck.setSelected(false);
         manualInputArea.setText("");
         manualOutputArea.setText("");
         if (reporter() != null) {
             reporter().setInputFormat("Text (UTF-8)");
-            reporter().setOutputFormat("Text (UTF-8)");
+            reporter().setOutputFormat("Hexadecimal");
             reporter().updateStatus("Manual conversion form reset to default");
         }
     }
@@ -353,6 +398,12 @@ final class ManualConversionCoordinator {
             ebcdicDirectionCombo.valueProperty().addListener((observable, previous, selected) -> settings.setEBCDICDirection(selected));
             ebcdicDirectionCombo.disableProperty().bind(ebcdicConversionCheck.selectedProperty().not());
             ebcdicCodePageCombo.disableProperty().bind(ebcdicConversionCheck.selectedProperty().not());
+            // They only take room when they have something to say.
+            javafx.scene.Node choices = ebcdicDirectionCombo.getParent();
+            if (choices != null) {
+                choices.visibleProperty().bind(ebcdicConversionCheck.selectedProperty());
+                choices.managedProperty().bind(ebcdicConversionCheck.selectedProperty());
+            }
         }
     }
 
@@ -399,61 +450,6 @@ final class ManualConversionCoordinator {
                 text ? decoded : GenericController.formatBytes(bytes, outputFormat));
     }
 
-    /** Explicit Base64URL text conversion for JOSE-style payloads. */
-    void convertBase64Url(String input, boolean encode, TextInputControl targetOutputArea) {
-        // A failed conversion must not leave the previous result on screen.
-        targetOutputArea.clear();
-        try {
-            byte[] inputBytes;
-            byte[] outputBytes;
-            String output;
-            if (encode) {
-                inputBytes = CodecRegistry.getInstance().decode(input, ByteFormat.TEXT_UTF8);
-                output = CodecRegistry.getInstance().encode(inputBytes, ByteFormat.BASE64_URL);
-                outputBytes = CodecRegistry.getInstance().decode(output, ByteFormat.TEXT_ASCII);
-            } else {
-                inputBytes = CodecRegistry.getInstance().decode(input, ByteFormat.BASE64_URL);
-                output = CodecRegistry.getInstance().encode(inputBytes, ByteFormat.TEXT_UTF8);
-                outputBytes = inputBytes;
-            }
-            targetOutputArea.setText(output);
-            String operation = encode ? "UTF-8 → Base64URL" : "Base64URL → UTF-8";
-            reporter().publish(OperationResult.forOperation(operation)
-                    .input(encode ? inputBytes : input.getBytes(java.nio.charset.StandardCharsets.US_ASCII))
-                    .output(outputBytes).detail("Padding", "None (RFC 4648 / JOSE)")
-                    .status(operation + " conversion completed").build());
-        } catch (Exception e) {
-            reporter().showError("Base64URL Conversion Error", e.getMessage());
-        }
-    }
-
-    /** Explicit Base32 conversion for RFC 4648 interoperability. */
-    void convertBase32(String input, boolean encode, TextInputControl targetOutputArea) {
-        // A failed conversion must not leave the previous result on screen.
-        targetOutputArea.clear();
-        try {
-            byte[] decoded;
-            String output;
-            if (encode) {
-                decoded = CodecRegistry.getInstance().decode(input, ByteFormat.TEXT_UTF8);
-                output = CodecRegistry.getInstance().encode(decoded, ByteFormat.BASE32);
-            } else {
-                decoded = CodecRegistry.getInstance().decode(input, ByteFormat.BASE32);
-                output = CodecRegistry.getInstance().encode(decoded, ByteFormat.TEXT_UTF8);
-            }
-            targetOutputArea.setText(output);
-            String operation = encode ? "UTF-8 → Base32" : "Base32 → UTF-8";
-            reporter().publish(OperationResult.forOperation(operation)
-                    .input(encode ? input.getBytes(java.nio.charset.StandardCharsets.UTF_8)
-                            : input.getBytes(java.nio.charset.StandardCharsets.US_ASCII))
-                    .output(encode ? output.getBytes(java.nio.charset.StandardCharsets.US_ASCII) : decoded)
-                    .detail("Standard", "RFC 4648 Base32")
-                    .status(operation + " conversion completed").build());
-        } catch (Exception e) {
-            reporter().showError("Base32 Conversion Error", e.getMessage());
-        }
-    }
-
     /** Reverses byte order inside each fixed-width integer (16/32/64/128 bits). */
     void convertEndian(String input, String inputFormat, String outputFormat, int wordBytes,
                               TextInputControl targetOutputArea) {
@@ -489,24 +485,6 @@ final class ManualConversionCoordinator {
         }
     }
 
-    void convertUrlEncoding(String input, boolean encode, TextInputControl targetOutputArea) {
-        // A failed conversion must not leave the previous result on screen.
-        targetOutputArea.clear();
-        try {
-            String result = encode
-                    ? java.net.URLEncoder.encode(input, java.nio.charset.StandardCharsets.UTF_8)
-                    : java.net.URLDecoder.decode(input, java.nio.charset.StandardCharsets.UTF_8);
-            targetOutputArea.setText(result);
-            String operation = encode ? "UTF-8 → URL Encoding" : "URL Encoding → UTF-8";
-            reporter().publish(OperationResult.forOperation(operation)
-                    .input(input.getBytes(java.nio.charset.StandardCharsets.UTF_8))
-                    .output(result.getBytes(java.nio.charset.StandardCharsets.UTF_8))
-                    .status(operation + " completed").build());
-        } catch (Exception e) {
-            reporter().showError("URL Encoding Error", e.getMessage());
-        }
-    }
-
     void convertCompression(String input, String inputFormat, String outputFormat, String format, boolean compress,
                                   TextInputControl targetOutputArea) {
         // A failed conversion must not leave the previous result on screen.
@@ -525,29 +503,6 @@ final class ManualConversionCoordinator {
         } catch (Exception e) {
             reporter().showError("Compression Error", e.getMessage());
         }
-    }
-
-    void convertPackedDecimal(String input, boolean comp3, boolean encode, TextInputControl targetOutputArea) {
-        // A failed conversion must not leave the previous result on screen.
-        targetOutputArea.clear();
-        try {
-            byte[] bytes;
-            String output;
-            if (encode) {
-                bytes = comp3 ? DataConverter.decimalToComp3(input) : DataConverter.decimalToPackedBcd(input);
-                output = DataConverter.bytesToHex(bytes);
-            } else {
-                bytes = DataConverter.hexToBytes(input);
-                output = comp3 ? DataConverter.comp3ToDecimal(bytes) : DataConverter.packedBcdToDecimal(bytes);
-            }
-            targetOutputArea.setText(output);
-            String name = comp3 ? "COMP-3" : "Packed BCD";
-            String operation = encode ? "Decimal → " + name : name + " → Decimal";
-            reporter().publish(OperationResult.forOperation(operation)
-                    .input(encode ? input.getBytes(java.nio.charset.StandardCharsets.US_ASCII) : bytes)
-                    .output(encode ? bytes : output.getBytes(java.nio.charset.StandardCharsets.US_ASCII))
-                    .status(operation + " conversion completed").build());
-        } catch (Exception e) { reporter().showError("Packed Decimal Error", e.getMessage()); }
     }
 
     /**
@@ -621,6 +576,7 @@ final class ManualConversionCoordinator {
                     .input(inputData).output(inputData)
                     .detail("Input Format", inputFormat).detail("Output Format", outputFormat)
                     .status(String.format("Converted from %s to %s", inputFormat, outputFormat)).build());
+            if (targetOutputArea == manualOutputArea) noteReplacedBytes(inputData, outputFormat);
 
         } catch (Exception e) {
             reporter().showError("Conversion Error", "Error converting data: " + e.getMessage());
@@ -663,6 +619,12 @@ final class ManualConversionCoordinator {
                 return DataConverter.decimalToBytes(input);
             case "Base94":
                 return GenericController.parseInput(input, "Base94");
+            case "Base32", "URL", "BCD", "COMP-3":
+                try {
+                    return CodecRegistry.getInstance().decode(input, ByteFormat.fromDisplayName(inputFormat));
+                } catch (CodecException e) {
+                    throw new UnreadableInput("Input Error", e.getMessage());
+                }
             default:
                 throw new UnreadableInput("Format Error", "Unsupported input format: " + inputFormat);
         }
@@ -685,6 +647,12 @@ final class ManualConversionCoordinator {
                 return DataConverter.bytesToDecimal(data);
             case "Base94":
                 return GenericController.formatBytes(data, "Base94");
+            case "Base32", "URL", "BCD", "COMP-3":
+                try {
+                    return CodecRegistry.getInstance().encode(data, ByteFormat.fromDisplayName(outputFormat));
+                } catch (CodecException e) {
+                    throw new UnreadableInput("Format Error", e.getMessage());
+                }
             default:
                 throw new UnreadableInput("Format Error", "Unsupported output format: " + outputFormat);
         }

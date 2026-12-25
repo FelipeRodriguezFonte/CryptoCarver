@@ -10,6 +10,9 @@ public enum ByteFormat {
     BASE58_CHECK("Base58Check"),
     BINARY("Binary"),
     DECIMAL("Decimal"),
+    URL("URL"),
+    BCD("BCD"),
+    COMP3("COMP-3"),
 
     // Text encodings
     TEXT_UTF8("Text (UTF-8)"),

@@ -71,11 +71,11 @@ Como prueba negativa, añade un espacio final: el hash debe cambiar por completo
 1. Abre **Utilidades > Conversión manual**.
 2. Elige `Texto (UTF-8)` como entrada y `Hexadecimal` como salida.
 3. Introduce `CryptoCarver` y pulsa **Convertir datos**.
-4. Invierte el recorrido: hexadecimal a UTF-8. Debe recuperarse exactamente el texto original.
+4. Pulsa **Intercambiar** para invertir el recorrido: hexadecimal a UTF-8. Debe recuperarse exactamente el texto original.
 
 ![Conversión de UTF-8 a hexadecimal realizada en CryptoCarver](imagenes/cryptocarver-02-conversion-hex.jpeg)
 
-La conversión no cifra: hexadecimal y Base64 son formas de representar bytes. La misma pantalla permite UTF-8 ↔ URL, Base64URL, EBCDIC, orden de bytes por palabra, gzip y formatos numéricos heredados como BCD o COMP-3. Declara siempre página de códigos, tamaño de palabra, signo y escala cuando intervengan sistemas legados.
+La conversión no cifra: hexadecimal y Base64 son formas de representar bytes. Los mismos selectores tienen Base64URL, Base32, URL y los formatos numéricos heredados BCD y COMP-3; la misma pantalla permite además EBCDIC, orden de bytes por palabra y gzip. Declara siempre página de códigos, tamaño de palabra, signo y escala cuando intervengan sistemas legados.
 
 Pruebas negativas útiles: `437` debe fallar por longitud hexadecimal impar; `é` en UTF-8 debe producir `C3A9`; y un Base64URL que incluya `-` o `_` no debe procesarse como Base64 ordinario.
 

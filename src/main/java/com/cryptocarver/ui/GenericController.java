@@ -157,19 +157,10 @@ public class GenericController {
     @FXML private javafx.scene.control.Button help_handleApplyManualTemplate;
     @FXML private javafx.scene.control.Button help_handleResetManualDefaults;
     @FXML private javafx.scene.control.Button help_handleManualConvert;
-    @FXML private javafx.scene.control.Button help_handleEncodeBase64Url;
-    @FXML private javafx.scene.control.Button help_handleDecodeBase64Url;
-    @FXML private javafx.scene.control.Button help_handleEncodeBase32;
-    @FXML private javafx.scene.control.Button help_handleDecodeBase32;
+    @FXML private javafx.scene.control.Button help_handleSwapManualFormats;
     @FXML private javafx.scene.control.Button help_handleConvertEndian;
-    @FXML private javafx.scene.control.Button help_handleEncodeUrl;
-    @FXML private javafx.scene.control.Button help_handleDecodeUrl;
     @FXML private javafx.scene.control.Button help_handleCompressData;
     @FXML private javafx.scene.control.Button help_handleDecompressData;
-    @FXML private javafx.scene.control.Button help_handleEncodeBcd;
-    @FXML private javafx.scene.control.Button help_handleDecodeBcd;
-    @FXML private javafx.scene.control.Button help_handleEncodeComp3;
-    @FXML private javafx.scene.control.Button help_handleDecodeComp3;
     @FXML private javafx.scene.control.Button help_handleShiftLeft;
     @FXML private javafx.scene.control.Button help_handleShiftRight;
     @FXML private javafx.scene.control.Button help_handleExtractTraceHex;
@@ -226,19 +217,10 @@ public class GenericController {
         bindGenericHelpById("op_gen_manual", "manage_templates", "template", "help_handleApplyManualTemplate");
         bindGenericHelpById("op_gen_manual", "manage_templates", "template", "help_handleResetManualDefaults");
         bindGenericHelpById("op_gen_manual", "convert", "", "help_handleManualConvert");
-        bindGenericHelpById("op_gen_manual", "base64url_encode", "input", "help_handleEncodeBase64Url");
-        bindGenericHelpById("op_gen_manual", "base64url_decode", "input", "help_handleDecodeBase64Url");
-        bindGenericHelpById("op_gen_manual", "base32_encode", "input", "help_handleEncodeBase32");
-        bindGenericHelpById("op_gen_manual", "base32_decode", "input", "help_handleDecodeBase32");
+        bindGenericHelpById("op_gen_manual", "swap", "input", "help_handleSwapManualFormats");
         bindGenericHelpById("op_gen_manual", "endian", "input", "help_handleConvertEndian");
-        bindGenericHelpById("op_gen_manual", "url_encode", "input", "help_handleEncodeUrl");
-        bindGenericHelpById("op_gen_manual", "url_decode", "input", "help_handleDecodeUrl");
         bindGenericHelpById("op_gen_manual", "compress", "input", "help_handleCompressData");
         bindGenericHelpById("op_gen_manual", "decompress", "input", "help_handleDecompressData");
-        bindGenericHelpById("op_gen_manual", "bcd_encode", "input", "help_handleEncodeBcd");
-        bindGenericHelpById("op_gen_manual", "bcd_decode", "input", "help_handleDecodeBcd");
-        bindGenericHelpById("op_gen_manual", "comp3_encode", "input", "help_handleEncodeComp3");
-        bindGenericHelpById("op_gen_manual", "comp3_decode", "input", "help_handleDecodeComp3");
         bindGenericHelpById("op_gen_manual", "shift_left", "input", "help_handleShiftLeft");
         bindGenericHelpById("op_gen_manual", "shift_right", "input", "help_handleShiftRight");
         bindGenericHelpById("op_gen_manual", "extract_trace_hex", "input", "help_handleExtractTraceHex");
@@ -346,19 +328,10 @@ public class GenericController {
             case "help_handleApplyManualTemplate" -> help_handleApplyManualTemplate;
             case "help_handleResetManualDefaults" -> help_handleResetManualDefaults;
             case "help_handleManualConvert" -> help_handleManualConvert;
-            case "help_handleEncodeBase64Url" -> help_handleEncodeBase64Url;
-            case "help_handleDecodeBase64Url" -> help_handleDecodeBase64Url;
-            case "help_handleEncodeBase32" -> help_handleEncodeBase32;
-            case "help_handleDecodeBase32" -> help_handleDecodeBase32;
+            case "help_handleSwapManualFormats" -> help_handleSwapManualFormats;
             case "help_handleConvertEndian" -> help_handleConvertEndian;
-            case "help_handleEncodeUrl" -> help_handleEncodeUrl;
-            case "help_handleDecodeUrl" -> help_handleDecodeUrl;
             case "help_handleCompressData" -> help_handleCompressData;
             case "help_handleDecompressData" -> help_handleDecompressData;
-            case "help_handleEncodeBcd" -> help_handleEncodeBcd;
-            case "help_handleDecodeBcd" -> help_handleDecodeBcd;
-            case "help_handleEncodeComp3" -> help_handleEncodeComp3;
-            case "help_handleDecodeComp3" -> help_handleDecodeComp3;
             case "help_handleShiftLeft" -> help_handleShiftLeft;
             case "help_handleShiftRight" -> help_handleShiftRight;
             case "help_handleExtractTraceHex" -> help_handleExtractTraceHex;
@@ -615,31 +588,13 @@ public class GenericController {
 
     @FXML public void handleManualConvert() { recordContextualAction("op_gen_manual", "convert"); manualConversion().handleManualConvert(); }
 
-    @FXML public void handleEncodeBase64Url() { recordContextualAction("op_gen_manual", "base64url_encode"); manualConversion().handleEncodeBase64Url(); }
-
-    @FXML public void handleDecodeBase64Url() { recordContextualAction("op_gen_manual", "base64url_decode"); manualConversion().handleDecodeBase64Url(); }
-
-    @FXML public void handleEncodeBase32() { recordContextualAction("op_gen_manual", "base32_encode"); manualConversion().handleEncodeBase32(); }
-
-    @FXML public void handleDecodeBase32() { recordContextualAction("op_gen_manual", "base32_decode"); manualConversion().handleDecodeBase32(); }
+    @FXML public void handleSwapManualFormats() { recordContextualAction("op_gen_manual", "swap"); manualConversion().handleSwapFormats(); }
 
     @FXML public void handleConvertEndian() { recordContextualAction("op_gen_manual", "endian"); manualConversion().handleConvertEndian(); }
-
-    @FXML public void handleEncodeUrl() { recordContextualAction("op_gen_manual", "url_encode"); manualConversion().handleEncodeUrl(); }
-
-    @FXML public void handleDecodeUrl() { recordContextualAction("op_gen_manual", "url_decode"); manualConversion().handleDecodeUrl(); }
 
     @FXML public void handleCompressData() { recordContextualAction("op_gen_manual", "compress"); manualConversion().handleCompressData(); }
 
     @FXML public void handleDecompressData() { recordContextualAction("op_gen_manual", "decompress"); manualConversion().handleDecompressData(); }
-
-    @FXML public void handleEncodeBcd() { recordContextualAction("op_gen_manual", "bcd_encode"); manualConversion().handleEncodeBcd(); }
-
-    @FXML public void handleDecodeBcd() { recordContextualAction("op_gen_manual", "bcd_decode"); manualConversion().handleDecodeBcd(); }
-
-    @FXML public void handleEncodeComp3() { recordContextualAction("op_gen_manual", "comp3_encode"); manualConversion().handleEncodeComp3(); }
-
-    @FXML public void handleDecodeComp3() { recordContextualAction("op_gen_manual", "comp3_decode"); manualConversion().handleDecodeComp3(); }
 
     @FXML public void handleShiftLeft() { recordContextualAction("op_gen_manual", "shift_left"); manualConversion().handleShiftLeft(); }
 

@@ -155,17 +155,9 @@ class GenericConversionCharacterizationUITest {
 
             panel.combo("manualInputFormatCombo").setValue("Text (UTF-8)");
             panel.combo("manualOutputFormatCombo").setValue("Hexadecimal");
-            String[][] tools = {{"handleEncodeBase64Url", "hello?>"}, {"handleDecodeBase64Url", "aGVsbG8_Pg"},
-                    {"handleEncodeBase32", "hello"}, {"handleDecodeBase32", "NBSWY3DP"},
-                    {"handleEncodeUrl", "a b&c=d/é"}, {"handleDecodeUrl", "a+b%26c%3Dd%2F%C3%A9"},
-                    {"handleEncodeBcd", "12345"}, {"handleDecodeBcd", "012345"}, {"handleEncodeComp3", "-123"},
-                    {"handleDecodeComp3", "123D"}, {"handleExtractTraceHex", "0000: 48 65 6C 6C 6F  Hello"},
-                    {"handleDecodeBase32", "!!"}, {"handleDecodeBcd", "1A"}};
-            for (String[] tool : tools) {
-                panel.set("manualInputArea", tool[1]);
-                panel.invoke(tool[0]);
-                transcript.add(panel.step(tool[0] + " '" + tool[1] + "'", "manualOutputArea"));
-            }
+            panel.set("manualInputArea", "0000: 48 65 6C 6C 6F  Hello");
+            panel.invoke("handleExtractTraceHex");
+            transcript.add(panel.step("trace", "manualOutputArea"));
             panel.combo("manualInputFormatCombo").setValue("Hexadecimal");
             for (String size : panel.combo("endianWordSizeCombo").getItems()) {
                 panel.combo("endianWordSizeCombo").setValue(size);
@@ -195,7 +187,7 @@ class GenericConversionCharacterizationUITest {
                 panel.combo("manualInputFormatCombo").setValue("Text (UTF-8)");
             }
         });
-        assertEquals("3d59392a928a24e177ebc206613dee73fb20b212905ee10f9da28b49a9636d8c", digest(transcript), String.join("\n", transcript));
+        assertEquals("e8b39d32815b16db43ca3e12d8553ffc81f8b9878417cf6a1d6df3310cf427f6", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
@@ -251,7 +243,7 @@ class GenericConversionCharacterizationUITest {
             panel.controller().fillHashInput("616263", com.cryptocarver.model.ClipboardEntry.Format.HEX);
             transcript.add("fill hash " + panel.text("hashInputArea") + "\n" + panel.reporter().drain());
         });
-        assertEquals("b676cf999968fb1fc5d6d6bf028b78b68c5a68975c09c037ae995d1054e17cfc", digest(transcript), String.join("\n", transcript));
+        assertEquals("99bac82c5e4186476a02c2ee8091411198f9c9e90239e606c364983b58059f59", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
@@ -267,6 +259,95 @@ class GenericConversionCharacterizationUITest {
             panel.set("manualInputArea", encoded);
             panel.controller().handleManualConvert();
             assertEquals("Hi there", panel.text("manualOutputArea"), panel.reporter().drain());
+        });
+    }
+
+    /** What ten buttons of their own used to do, with the values they gave. */
+    @Test
+    void encodingsAndPackedNumbersAreFormatsOfTheSelectors() throws Exception {
+        withPanel(panel -> {
+            String text = "Text (UTF-8)", hex = "Hexadecimal";
+            String[][] cases = {{text, "hello?>", "Base64URL", "aGVsbG8_Pg"}, {text, "hello", "Base32", "NBSWY3DP"},
+                    {text, "A", "Base32", "IE======"}, {text, "a b&c=d/é", "URL", "a+b%26c%3Dd%2F%C3%A9"},
+                    {"BCD", "012345", hex, "012345"}, {"COMP-3", "-123", hex, "123D"}, {"COMP-3", "-12345", hex, "12345D"}};
+            for (String[] each : cases) {
+                assertEquals(each[3], panel.convert(each[0], each[1], each[2]), String.join(" ", each));
+                assertEquals(each[1], panel.convert(each[2], each[3], each[0]), String.join(" ", each));
+            }
+            assertEquals("012345", panel.convert("BCD", "12345", hex), "an odd number of digits gets a leading zero");
+            assertEquals("FF00", panel.convert("URL", "%FF%00", hex), "any byte can be escaped");
+            assertEquals("%FF%00", panel.convert(hex, "FF00", "URL"));
+
+            panel.reporter().drain();
+            String[][] wrong = {{"Base32", "!!", text}, {"URL", "%2", text}, {"BCD", "12A", hex}, {"COMP-3", "1.5", hex},
+                    {hex, "1A", "BCD"}, {hex, "1234", "COMP-3"}};
+            for (String[] each : wrong) {
+                assertEquals("", panel.convert(each[0], each[1], each[2]), String.join(" ", each));
+                assertTrue(panel.reporter().drain().startsWith("error "), String.join(" ", each));
+            }
+        });
+    }
+
+    @Test
+    void swapGoesBackTheWayItCame() throws Exception {
+        withPanel(panel -> {
+            panel.convert("Text (UTF-8)", "AB", "Hexadecimal");
+            panel.controller().handleSwapManualFormats();
+            assertEquals("4142", panel.text("manualInputArea"));
+            assertEquals("Hexadecimal", panel.combo("manualInputFormatCombo").getValue());
+            assertEquals("Text (UTF-8)", panel.combo("manualOutputFormatCombo").getValue());
+            panel.controller().handleManualConvert();
+            assertEquals("AB", panel.text("manualOutputArea"));
+
+            // Right after typing, before the live result has caught up.
+            panel.set("manualInputArea", "4344");
+            panel.controller().handleSwapManualFormats();
+            assertEquals("CD", panel.text("manualInputArea"));
+            panel.controller().handleSwapManualFormats();
+
+            // The shift always writes hexadecimal, whatever the selector says.
+            panel.set("manualInputArea", "12");
+            panel.controller().handleShiftLeft();
+            panel.controller().handleSwapManualFormats();
+            assertEquals("24", panel.text("manualInputArea"));
+            assertEquals("Hexadecimal", panel.combo("manualInputFormatCombo").getValue());
+
+            ((CheckBox) panel.node("ebcdicConversionCheck")).setSelected(true);
+            panel.combo("ebcdicDirectionCombo").setValue("Decode EBCDIC → UTF-8");
+            assertEquals("AB", panel.convert("Hexadecimal", "C1C2", "Text (UTF-8)"));
+            panel.controller().handleSwapManualFormats();
+            panel.controller().handleManualConvert();
+            assertEquals("C1C2", panel.text("manualOutputArea"), "the direction is reversed too");
+        });
+    }
+
+    @Test
+    void textThatLostBytesIsNotUsedAsInput() throws Exception {
+        withPanel(panel -> {
+            assertEquals("A\uFFFD", panel.convert("Hexadecimal", "41FF", "Text (UTF-8)"));
+            panel.reporter().drain();
+            panel.controller().handleSwapManualFormats();
+            assertTrue(panel.reporter().drain().startsWith("error Format Error"));
+            assertEquals("41FF", panel.text("manualInputArea"));
+            assertEquals("A\uFFFD", panel.convert("Hexadecimal", "41EFBFBD", "Text (UTF-8)"), "the sign itself is text");
+            panel.controller().handleSwapManualFormats();
+            assertEquals("A\uFFFD", panel.text("manualInputArea"));
+        });
+    }
+
+    @Test
+    void ebcdicChoicesOnlyShowWhenTheyAreUsed() throws Exception {
+        withPanel(panel -> {
+            for (String id : List.of("ebcdicDirectionCombo", "ebcdicCodePageCombo")) {
+                assertFalse(panel.combo(id).getParent().isVisible() || panel.combo(id).getParent().isManaged(), id);
+            }
+            ((CheckBox) panel.node("ebcdicConversionCheck")).setSelected(true);
+            for (String id : List.of("ebcdicDirectionCombo", "ebcdicCodePageCombo")) {
+                assertTrue(panel.combo(id).getParent().isVisible() && panel.combo(id).getParent().isManaged()
+                        && !panel.combo(id).isDisabled(), id);
+            }
+            panel.invoke("handleResetManualDefaults");
+            assertFalse(panel.combo("ebcdicCodePageCombo").getParent().isVisible(), "the page goes back to how it opens");
         });
     }
 
@@ -309,6 +390,14 @@ class GenericConversionCharacterizationUITest {
         ComboBox<String> combo(String id) { return (ComboBox<String>) node(id); }
         void set(String id, String value) { ((TextInputControl) node(id)).setText(value); }
         String text(String id) { return ((TextInputControl) node(id)).getText(); }
+
+        String convert(String from, String value, String to) {
+            combo("manualInputFormatCombo").setValue(from);
+            combo("manualOutputFormatCombo").setValue(to);
+            set("manualInputArea", value);
+            controller.handleManualConvert();
+            return text("manualOutputArea");
+        }
 
         void toolbar(String in, String out) {
             input.setValue(in);

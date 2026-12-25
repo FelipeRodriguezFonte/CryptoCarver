@@ -227,28 +227,26 @@
                     <Button fx:id="help_handleResetManualDefaults" onAction="#handleResetManualDefaults" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
                 </HBox>
                  <ResponsiveColumns minHeight="-Infinity">
-                     <VBox spacing="12" minWidth="0">
-                         <VBox spacing="7" minWidth="0" styleClass="form-group-box">
-                             <HBox spacing="8" alignment="CENTER_LEFT">
-                                 <Label text="Input data" styleClass="form-group-title" minWidth="-Infinity"/>
-                                 <Region HBox.hgrow="ALWAYS"/>
-                                 <ComboBox fx:id="manualInputFormatCombo" prefWidth="150" styleClass="form-field"/>
-                             </HBox>
-                             <TextArea fx:id="manualInputArea" prefRowCount="6" wrapText="true" styleClass="monospace-field"/>
-                             <Label fx:id="manualInputInfoLabel" styleClass="input-info"/>
-                             <HBox spacing="8" alignment="CENTER_LEFT">
-                                 <Button text="Convert Data" fx:id="help_handleManualConvert" onAction="#handleManualConvert" minWidth="-Infinity"
-                                         styleClass="primary-button"/>
-                                 <Label text="The result follows what you type. Convert also saves it in the history." wrapText="true" styleClass="helper-text"/>
-                             </HBox>
-                         </VBox>
-                         <VBox styleClass="form-group-box">
-                             <CheckBox fx:id="ebcdicConversionCheck" text="Enable EBCDIC conversion" wrapText="true" minHeight="-Infinity"/>
-                             <FlowPane hgap="8" vgap="6" rowValignment="CENTER">
-                                 <ComboBox fx:id="ebcdicDirectionCombo" prefWidth="190" disable="true" styleClass="form-field"/>
-                                 <ComboBox fx:id="ebcdicCodePageCombo" prefWidth="205" disable="true" accessibleText="Code page:" styleClass="form-field"/>
-                             </FlowPane>
-                         </VBox>
+                     <VBox spacing="7" minWidth="0" styleClass="form-group-box">
+                         <HBox spacing="8" alignment="CENTER_LEFT">
+                             <Label text="Input data" styleClass="form-group-title" minWidth="-Infinity"/>
+                             <Region HBox.hgrow="ALWAYS"/>
+                             <ComboBox fx:id="manualInputFormatCombo" prefWidth="150" styleClass="form-field"/>
+                         </HBox>
+                         <TextArea fx:id="manualInputArea" prefRowCount="6" wrapText="true" styleClass="monospace-field"/>
+                         <Label fx:id="manualInputInfoLabel" styleClass="input-info"/>
+                         <CheckBox fx:id="ebcdicConversionCheck" text="Enable EBCDIC conversion" wrapText="true" minHeight="-Infinity"/>
+                         <FlowPane hgap="8" vgap="6" rowValignment="CENTER">
+                             <ComboBox fx:id="ebcdicDirectionCombo" prefWidth="235" accessibleText="EBCDIC direction" styleClass="form-field"/>
+                             <ComboBox fx:id="ebcdicCodePageCombo" prefWidth="205" accessibleText="Code page:" styleClass="form-field"/>
+                         </FlowPane>
+                         <HBox spacing="8" alignment="CENTER_LEFT">
+                             <Button text="Convert Data" fx:id="help_handleManualConvert" onAction="#handleManualConvert" minWidth="-Infinity"
+                                     styleClass="primary-button"/>
+                             <Button text="Swap" fx:id="help_handleSwapManualFormats" onAction="#handleSwapManualFormats" minWidth="-Infinity"
+                                     styleClass="secondary-button"><tooltip><Tooltip text="Put the result in the input and swap the two formats"/></tooltip></Button>
+                             <Label text="The result follows what you type. Convert also saves it in the history." wrapText="true" styleClass="helper-text"/>
+                         </HBox>
                      </VBox>
                      <ResultCard fx:id="manualResultCard">
                          <format>
@@ -260,47 +258,31 @@
                      </ResultCard>
                  </ResponsiveColumns>
                  <VBox styleClass="form-group-box">
-                     <Label text="Other conversions" styleClass="form-group-title"/>
+                     <Label text="Transform the bytes" styleClass="form-group-title"/>
                      <GridPane hgap="10" vgap="6">
                          <columnConstraints>
                              <ColumnConstraints minWidth="-Infinity"/>
                              <ColumnConstraints minWidth="0" hgrow="ALWAYS"/>
                          </columnConstraints>
-                         <Label text="Text:" styleClass="form-label" GridPane.rowIndex="0"/>
+                         <Label text="Byte order:" styleClass="form-label" GridPane.rowIndex="0"/>
                          <FlowPane hgap="4" vgap="4" rowValignment="CENTER" GridPane.rowIndex="0" GridPane.columnIndex="1">
-                             <Button text="UTF-8 → Base64URL" fx:id="help_handleEncodeBase64Url" onAction="#handleEncodeBase64Url" styleClass="quiet-button"/>
-                             <Button text="Base64URL → UTF-8" fx:id="help_handleDecodeBase64Url" onAction="#handleDecodeBase64Url" styleClass="quiet-button"/>
-                             <Button text="UTF-8 → Base32" fx:id="help_handleEncodeBase32" onAction="#handleEncodeBase32" styleClass="quiet-button"/>
-                             <Button text="Base32 → UTF-8" fx:id="help_handleDecodeBase32" onAction="#handleDecodeBase32" styleClass="quiet-button"/>
-                             <Button text="UTF-8 → URL" fx:id="help_handleEncodeUrl" onAction="#handleEncodeUrl" styleClass="quiet-button"/>
-                             <Button text="URL → UTF-8" fx:id="help_handleDecodeUrl" onAction="#handleDecodeUrl" styleClass="quiet-button"/>
-                         </FlowPane>
-                         <Label text="Numbers:" styleClass="form-label" GridPane.rowIndex="1"/>
-                         <FlowPane hgap="4" vgap="4" rowValignment="CENTER" GridPane.rowIndex="1" GridPane.columnIndex="1">
-                             <Button text="Decimal → BCD" fx:id="help_handleEncodeBcd" onAction="#handleEncodeBcd" styleClass="quiet-button"/>
-                             <Button text="BCD → Decimal" fx:id="help_handleDecodeBcd" onAction="#handleDecodeBcd" styleClass="quiet-button"/>
-                             <Button text="Decimal → COMP-3" fx:id="help_handleEncodeComp3" onAction="#handleEncodeComp3" styleClass="quiet-button"/>
-                             <Button text="COMP-3 → Decimal" fx:id="help_handleDecodeComp3" onAction="#handleDecodeComp3" styleClass="quiet-button"/>
-                         </FlowPane>
-                         <Label text="Endian word:" styleClass="form-label" GridPane.rowIndex="2"/>
-                         <FlowPane hgap="4" vgap="4" rowValignment="CENTER" GridPane.rowIndex="2" GridPane.columnIndex="1">
                              <ComboBox fx:id="endianWordSizeCombo" prefWidth="150" styleClass="form-field"/>
                              <Button text="Reverse byte order" fx:id="help_handleConvertEndian" onAction="#handleConvertEndian" styleClass="quiet-button"/>
                          </FlowPane>
-                         <Label text="Compression:" styleClass="form-label" GridPane.rowIndex="3"/>
-                         <FlowPane hgap="4" vgap="4" rowValignment="CENTER" GridPane.rowIndex="3" GridPane.columnIndex="1">
+                         <Label text="Compression:" styleClass="form-label" GridPane.rowIndex="1"/>
+                         <FlowPane hgap="4" vgap="4" rowValignment="CENTER" GridPane.rowIndex="1" GridPane.columnIndex="1">
                              <ComboBox fx:id="compressionFormatCombo" prefWidth="150" styleClass="form-field"/>
                              <Button text="Compress" fx:id="help_handleCompressData" onAction="#handleCompressData" styleClass="quiet-button"/>
                              <Button text="Decompress" fx:id="help_handleDecompressData" onAction="#handleDecompressData" styleClass="quiet-button"/>
                          </FlowPane>
-                         <Label text="Bit shift:" styleClass="form-label" GridPane.rowIndex="4"/>
-                         <FlowPane hgap="4" vgap="4" rowValignment="CENTER" GridPane.rowIndex="4" GridPane.columnIndex="1">
+                         <Label text="Bit shift (hex):" styleClass="form-label" GridPane.rowIndex="2"/>
+                         <FlowPane hgap="4" vgap="4" rowValignment="CENTER" GridPane.rowIndex="2" GridPane.columnIndex="1">
                              <TextField fx:id="bitShiftBitsField" text="1" prefWidth="60" styleClass="form-field"/>
                              <Button text="Shift left" fx:id="help_handleShiftLeft" onAction="#handleShiftLeft" styleClass="quiet-button"/>
                              <Button text="Shift right" fx:id="help_handleShiftRight" onAction="#handleShiftRight" styleClass="quiet-button"/>
                          </FlowPane>
-                         <Label text="Trace:" styleClass="form-label" GridPane.rowIndex="5"/>
-                         <FlowPane hgap="4" vgap="4" rowValignment="CENTER" GridPane.rowIndex="5" GridPane.columnIndex="1">
+                         <Label text="Trace:" styleClass="form-label" GridPane.rowIndex="3"/>
+                         <FlowPane hgap="4" vgap="4" rowValignment="CENTER" GridPane.rowIndex="3" GridPane.columnIndex="1">
                              <Button text="Extract trace hex" fx:id="help_handleExtractTraceHex" onAction="#handleExtractTraceHex" styleClass="quiet-button"/>
                          </FlowPane>
                      </GridPane>
