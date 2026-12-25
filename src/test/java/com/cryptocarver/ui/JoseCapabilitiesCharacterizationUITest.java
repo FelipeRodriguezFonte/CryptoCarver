@@ -157,7 +157,7 @@ class JoseCapabilitiesCharacterizationUITest {
                         "Compact", false, "{\"kid\":\"phase2-test\"}",
                         control(loader, "jwtOutputArea", TextArea.class));
                 String enMetadataWarning = published.get().getDetails().stream()
-                        .filter(detail -> detail.name().equals("Security warning")).findFirst().orElseThrow().value();
+                        .filter(detail -> detail.name().equals("JWK metadata")).findFirst().orElseThrow().value();
                 lines.add("EN_JWK_METADATA_WARNING=" + enMetadataWarning);
                 jws.setValue("HS256");
                 key.setText("short");
@@ -179,7 +179,7 @@ class JoseCapabilitiesCharacterizationUITest {
                         "Compact", false, "{\"kid\":\"phase2-test\"}",
                         control(loader, "jwtOutputArea", TextArea.class));
                 String esMetadataWarning = published.get().getDetails().stream()
-                        .filter(detail -> detail.name().equals("Security warning")).findFirst().orElseThrow().value();
+                        .filter(detail -> detail.name().equals("JWK metadata")).findFirst().orElseThrow().value();
                 lines.add("ES_JWK_METADATA_WARNING=" + esMetadataWarning);
                 jws.setValue("none");
                 lines.add("ES_NONE=" + jwsWarning.getText());
@@ -225,7 +225,7 @@ class JoseCapabilitiesCharacterizationUITest {
             String joined = String.join("\n", transcript);
             String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                     .digest(joined.getBytes(StandardCharsets.UTF_8)));
-            assertEquals("bc36301eed279b7a7c7a83ac29214da2dcd1fc9e79eb3a52e034261dea5e64db", digest, joined);
+            assertEquals("3141f8b267bd9ff074c300e7e0f59feca5a9fbaf37a0f3f598d59244cd3adeff", digest, joined);
             assertTrue(joined.contains("EN_NONE=" + EN_NONE));
             assertTrue(joined.contains("EN_RESULT_WARNING=" + EN_NONE));
             assertTrue(joined.contains("EN_RESULT_WARNING_PUBLIC=PUBLIC"));
@@ -239,7 +239,7 @@ class JoseCapabilitiesCharacterizationUITest {
             assertTrue(joined.contains("EN_ALLOWED_ALGORITHMS_LABEL=Allowed JWS algorithms (comma-separated):"));
             assertTrue(joined.contains("ES_ALLOWED_ALGORITHMS_LABEL=Algoritmos JWS permitidos (separados por comas):"));
             assertTrue(joined.contains("EN_JWK_METADATA_WARNING=JWK metadata mismatch: use=enc for sig operation; key_ops does not include sign."));
-            assertTrue(joined.contains("ES_JWK_METADATA_WARNING=Metadatos JWK incompatibles: use=enc for sig operation; key_ops does not include sign."));
+            assertTrue(joined.contains("ES_JWK_METADATA_WARNING=Metadatos JWK incompatibles: use=enc en una operación sig; key_ops no incluye sign."));
             assertTrue(joined.contains("EN_JWK_USE_OPTIONS=sig,enc"));
             assertTrue(joined.contains("EN_JWK_KEY_OPS_LABEL=key_ops:"));
             assertTrue(joined.contains("READABLE_ERROR=true"));

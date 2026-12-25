@@ -41,6 +41,7 @@ public final class ByteInspectorWindow {
         output.getStyleClass().add("cipher-monospace");
         ComboBox<String> format = new ComboBox<>();
         format.getItems().addAll("Hexadecimal", "Base64", "Base64URL", "Text (UTF-8)", "Binary", "Decimal");
+        LocalizedChoices.install(format);
         format.setValue("Hexadecimal");
         ComboBox<String> codePage = new ComboBox<>();
         codePage.getItems().addAll(EBCDICConverter.supportedCodePages().keySet());
@@ -65,17 +66,18 @@ public final class ByteInspectorWindow {
             int offset = parse(viewOffset, 0), length = parse(viewLength, bytes.length);
             int selectedOffset = selectionOffset.getText().isBlank() ? -1 : parse(selectionOffset, -1);
             int selectedLength = parse(selectionLength, 0);
-            return HexInspector.render(bytes, offset, length, selectedOffset, selectedLength);
+            return hexView(HexInspector.render(bytes, offset, length, selectedOffset, selectedLength));
         }));
         Button charsets = action(UiText.localize("Charsets"), input, format, output, problem,
-                bytes -> CharsetInspector.compare(bytes, codePage.getValue()));
-        Button stats = action(UiText.localize("Statistics"), input, format, output, problem, ByteStatistics::analyze);
+                bytes -> charsets(CharsetInspector.compare(bytes, codePage.getValue())));
+        Button stats = action(UiText.localize("Statistics"), input, format, output, problem,
+                bytes -> ReportText.localizeLines(ByteStatistics.analyze(bytes)));
         Button controls = action(UiText.localize("Controls"), input, format, output, problem, DataConverter::visualizeBytes);
         Button xor = new Button("XOR");
         xor.setOnAction(event -> InlineValidationSupport.attempt(output, problem, () -> {
             byte[] left = GenericController.parseInput(input.getText(), format.getValue());
             byte[] right = GenericController.parseInput(secondInput.getText(), format.getValue());
-            return HexInspector.render(DataConverter.xor(left, right), 0, left.length);
+            return hexView(HexInspector.render(DataConverter.xor(left, right), 0, left.length));
         }));
         Button compare = new Button(UiText.localize("Compare"));
         compare.setOnAction(event -> InlineValidationSupport.attempt(output, problem, () -> {
@@ -131,6 +133,18 @@ public final class ByteInspectorWindow {
             stage.setOnHidden(event -> help.close());
         }
         stage.show();
+    }
+
+    /** The lines of bytes are data, also when they happen to say something. */
+    private static String hexView(String view) {
+        return view.lines().map(line -> line.matches("[0-9A-F]{8} .*") ? line : com.cryptocarver.service.ReportWords.sentence(line))
+                .collect(java.util.stream.Collectors.joining("\n"));
+    }
+
+    /** What is said of the bytes; what each charset reads in them stays as it is. */
+    private static String charsets(String report) {
+        int read = report.indexOf("\nUTF-8: ");
+        return read < 0 ? ReportText.localizeLines(report) : ReportText.localizeLines(report.substring(0, read)) + "\n" + report.substring(read);
     }
 
     private static Label label(String text) {

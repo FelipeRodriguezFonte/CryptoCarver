@@ -1,0 +1,43 @@
+# Imágenes de 10-cose.md. Las órdenes se explican en TutorialCaptureTool.
+size 1400 900
+page COSE_Sign1
+full 10-cose
+
+size 1200 1500
+# Caso 1
+page Generar claves EdDSA
+press Generar par de claves EdDSA
+keep publica = #eddsaPublicKeyArea
+tab Clave privada (PEM)
+keep privada = #eddsaPrivateKeyArea
+page COSE_Sign1
+set #sign1AlgoCombo = EDDSA
+set #sign1PrivateKeyArea = ${privada}
+set #sign1PublicKeyArea = ${publica}
+set #sign1PayloadArea = orden=42
+press Firmar (COSE__Sign1)
+expect 82 bytes
+shot 10-cose-sign1-eddsa
+keep mensaje = #sign1OutputArea
+press Verificar
+set #verify1PublicKeyArea = ${publica}
+set #verify1MessageArea = ${mensaje}
+press Verificar (COSE__Sign1)
+expect orden=42
+shot 10-cose-sign1-verificado
+
+# Caso 2
+page COSE_Mac0
+set #mac0AlgoCombo = HS256
+press Generar clave
+set #mac0PayloadArea = orden=42
+press Crear (COSE__Mac0)
+shot 10-cose-mac0
+
+# Caso 3
+page COSE_Encrypt0
+set #encrypt0AlgoCombo = A256GCM
+press Generar clave
+set #encrypt0PayloadArea = orden=42
+press Cifrar (COSE__Encrypt0)
+shot 10-cose-encrypt0

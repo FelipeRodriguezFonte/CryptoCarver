@@ -98,6 +98,8 @@ class ErrorWordsTest {
 
     @Test
     void translatesTheReasonInsideAFrame() {
+        assertEquals("No se puede ejecutar la operación: la comprobación de integridad ha fallado",
+                ErrorWords.localize("Cannot execute operation: checksum failed", spanish));
         for (String frame : List.of("module.wss.error.generic", "module.keys.tr31.operation", "module.wallet.operation")) {
             String told = spanish.text(frame, "Username is required.");
             assertEquals(spanish.text(frame, "Falta el nombre de usuario."), ErrorWords.localize(told, spanish));

@@ -4,21 +4,19 @@ Este tutorial amplía [JWT, JWS, JWE y JWK](09-jose.md). Aquel explica el modelo
 
 > Laboratorio educativo. Todas las claves y secretos de este documento son públicos: no los uses fuera de las pruebas.
 
-Las etiquetas se citan en inglés, igual que en el tutorial 09. Con la interfaz en español verás el equivalente traducido (por ejemplo **Gestión de claves** → *Gestión de claves*, **Formato del secreto** → *Formato del secreto*).
-
-![Panel Cifrar de JWE (cifrado) con RSA-OAEP-256 y A256GCM](imagenes/cryptocarver-25-jwe-a-parametros.jpeg)
+![La sección JOSE, con la página JWE (cifrado) abierta](imagenes/cryptocarver-25-jose.jpeg)
 
 ## Mapa de la sección
 
-| Módulo del explorador | Paneles | Para qué |
+| Página | Vistas | Para qué |
 |---|---|---|
 | **JWT (firmado)** | Generar JWT · Decodificar / validar JWT · JWS detached | Firmar, validar firma y claims, payload externo |
-| **JWE (cifrado)** | Cifrar · Descifrar · JWT anidado (firmar y cifrar) | Cifrar, descifrar, firmar y después cifrar |
-| **JWK (claves)** | JWK Tools · JWK Set (JWKS) | Convertir claves, thumbprint, metadatos, conjuntos y rotación |
+| **JWE (cifrado)** | Cifrar · Descifrar · Anidado (firmar + cifrar) | Cifrar, descifrar, firmar y después cifrar |
+| **JWK (claves)** | Herramientas JWK · Conjunto de claves JWK (JWKS) | Convertir claves, thumbprint, metadatos, conjuntos y rotación |
 | **JWA (algoritmos)** | Tabla | Registro de algoritmos disponibles |
 | **Inspector de tokens** | Analizar token | Desglosar cualquier JWS/JWE sin clave |
 
-Arriba a la derecha, **Limpiar** vacía todos los campos del módulo y **Restablecer valores predeterminados** además devuelve los selectores a sus valores seguros.
+Arriba a la derecha, **Limpiar** vacía todos los campos de la página y **Restablecer** además devuelve los selectores a sus valores seguros.
 
 ## Material de laboratorio
 
@@ -53,7 +51,7 @@ Todos los campos de clave del módulo aceptan los mismos formatos. Entenderlos u
 | Certificado X.509 | `-----BEGIN CERTIFICATE-----` | Se extrae la pública |
 | DER en Base64 sin cabeceras | `MIIBIjANBg…` | PKCS#8 o SubjectPublicKeyInfo |
 | JWK | `{"kty":"RSA",…}` | Pública o privada |
-| JWKS de **una** clave | `{"keys":[{…}]}` | Con más de una clave: *The JWKS holds N keys; paste the single JWK to use* |
+| JWKS de **una** clave | `{"keys":[{…}]}` | Con más de una clave: *El JWKS tiene N claves. Pega solo el JWK que quieras usar.* |
 
 Reglas que conviene recordar:
 
@@ -74,7 +72,7 @@ Los algoritmos simétricos (`A*KW`, `A*GCMKW`, `dir`, `PBES2-*`, `HS*`) leen el 
 Dos trampas frecuentes:
 
 1. **El formato cambia la longitud.** `0123456789abcdef` en `UTF-8` son 16 bytes (válido para A128KW); en `Hex` son 8 bytes (inválido).
-2. **Una JWK `oct` no es un secreto.** Pegar `{"kty":"oct","k":"…"}` en un campo de secreto no extrae `k`: con AES-KW falla por longitud y con PBES2 se usa *todo el JSON* como contraseña. Convierte primero con **JWK → Secret** (Parte 3) y pega el valor Hex o Base64.
+2. **Una JWK `oct` no es un secreto.** Pegar `{"kty":"oct","k":"…"}` en un campo de secreto no extrae `k`: con AES-KW falla por longitud y con PBES2 se usa *todo el JSON* como contraseña. Convierte primero con **JWK → secreto** (Parte 3) y pega el valor Hex o Base64.
 
 Cada panel tiene su propio selector: el de **Cifrar** no afecta a **Descifrar**. Si cifras en `Hex` y descifras en `UTF-8`, fallará.
 
@@ -101,29 +99,29 @@ Un JWE combina dos decisiones independientes:
 | **Serialización** | `Compact`, `Flattened JSON` o `General JSON` (2.5) |
 | **AAD** | Datos autenticados adicionales, en texto UTF-8. Solo en serializaciones JSON |
 | **Parámetros de cabecera (opcional)** | `kid`, `typ`, `cty`, `apu`, `apv` y parámetros propios (2.4) |
-| **Cifrar y generar JWE** | Ejecuta y escribe el resultado en **Salida (JWE)** |
+| **Cifrar y generar JWE** | Ejecuta y escribe el token en **Resultado de salida** |
 
 Junto a **Gestión de claves** aparece un aviso cuando eliges un algoritmo débil. En el desplegable, `RSA1_5` y `RSA-OAEP` llevan el sufijo *Aviso: inseguro*.
 
 ## 2.2 Algoritmos de gestión de clave (`alg`)
 
-| `alg` | Recipient Key | Segmento `encrypted_key` | Vista previa de CEK | Observaciones |
-|---|---|---|---|---|
-| `RSA1_5` | Pública RSA | 256 bytes con RSA-2048 | Sí | **Inseguro**: oráculo de relleno (Bleichenbacher). Solo para interoperar con sistemas heredados |
-| `RSA-OAEP` | Pública RSA | Igual | Sí | OAEP con SHA-1; desaconsejado en diseños nuevos |
-| `RSA-OAEP-256` / `-384` / `-512` | Pública RSA | Igual | Sí | Opción RSA recomendada |
-| `ECDH-ES` | Pública EC (P-256/384/521) u OKP (X25519/X448) | **Vacío** | Sí con EC, no con OKP | Acuerdo directo: la CEK se deriva, no se transporta |
-| `ECDH-ES+A128KW` / `+A192KW` / `+A256KW` | Igual | CEK envuelta | Sí con EC, no con OKP | Acuerdo + AES Key Wrap |
-| `A128KW` / `A192KW` / `A256KW` | Secreto de 16 / 24 / 32 bytes | CEK envuelta | Sí | El tamaño debe ser exacto |
-| `A128GCMKW` / `A192GCMKW` / `A256GCMKW` | Secreto de 16 / 24 / 32 bytes | CEK envuelta | No | Añade `iv` y `tag` a la cabecera |
-| `PBES2-HS256+A128KW` / `-HS384+A192KW` / `-HS512+A256KW` | Contraseña | CEK envuelta | Sí | Añade `p2s` (sal de 16 bytes) y `p2c` (iteraciones) |
-| `dir` | Secreto del tamaño que exige `enc` | **Vacío** | No, deliberadamente | El secreto *es* la CEK |
+| `alg` | Clave del receptor | Segmento `encrypted_key` | Observaciones |
+|---|---|---|---|
+| `RSA1_5` | Pública RSA | 256 bytes con RSA-2048 | **Inseguro**: oráculo de relleno (Bleichenbacher). Solo para interoperar con sistemas heredados |
+| `RSA-OAEP` | Pública RSA | Igual | OAEP con SHA-1; desaconsejado en diseños nuevos |
+| `RSA-OAEP-256` / `-384` / `-512` | Pública RSA | Igual | Opción RSA recomendada |
+| `ECDH-ES` | Pública EC (P-256/384/521) u OKP (X25519/X448) | **Vacío** | Acuerdo directo: la CEK se deriva, no se transporta |
+| `ECDH-ES+A128KW` / `+A192KW` / `+A256KW` | Igual | CEK envuelta | Acuerdo + AES Key Wrap |
+| `A128KW` / `A192KW` / `A256KW` | Secreto de 16 / 24 / 32 bytes | CEK envuelta | El tamaño debe ser exacto |
+| `A128GCMKW` / `A192GCMKW` / `A256GCMKW` | Secreto de 16 / 24 / 32 bytes | CEK envuelta | Añade `iv` y `tag` a la cabecera |
+| `PBES2-HS256+A128KW` / `-HS384+A192KW` / `-HS512+A256KW` | Contraseña | CEK envuelta | Añade `p2s` (sal de 16 bytes) y `p2c` (iteraciones) |
+| `dir` | Secreto del tamaño que exige `enc` | **Vacío** | El secreto *es* la CEK |
 
 Si el secreto no mide lo que pide el algoritmo, el mensaje lo dice con precisión:
 
-    A128KW needs a 128-bit key (16 bytes); the supplied secret has 32 bytes. Check the key format (UTF-8 / Hex / Base64).
+    A128KW necesita una clave de 128 bits (16 bytes), y el secreto indicado tiene 32 bytes. Revisa el formato de la clave (UTF-8 / Hex / Base64).
 
-Con una clave de tipo equivocado (por ejemplo EC en `RSA-OAEP-256`): *The supplied key is not an RSA key.*
+Con una clave de tipo equivocado (por ejemplo EC en `RSA-OAEP-256`): *La clave indicada no es RSA.*
 
 ## 2.3 Algoritmos de contenido (`enc`)
 
@@ -154,7 +152,7 @@ Despliega **Parámetros de cabecera (opcional)**. Los campos vacíos no se emite
 Detalles de comportamiento:
 
 - `apu` y `apv` entran en la derivación Concat KDF de `ECDH-ES*`: si cambian, cambia la clave. Con otros algoritmos se escriben en la cabecera pero no afectan a la criptografía.
-- **Parámetros propios** no puede fijar `alg`, `enc`, `zip`, `epk`, `iv`, `tag`, `p2s` ni `p2c`; los eligen los campos de algoritmo. El intento se rechaza: *Custom header parameters cannot set 'enc'; it is chosen by the algorithm fields.*
+- **Parámetros propios** no puede fijar `alg`, `enc`, `zip`, `epk`, `iv`, `tag`, `p2s` ni `p2c`; los eligen los campos de algoritmo. El intento se rechaza: *Los parámetros propios no pueden fijar «enc»: lo deciden los campos del algoritmo.*
 - Sí admite `crit`, `x5t#S256`, `iss`, `aud` y cualquier nombre propio. Si repite un nombre que ya rellenaste arriba (`kid`, `typ`, `cty`), gana el JSON.
 - En serialización compacta toda la cabecera es **protegida**: va autenticada por el tag.
 
@@ -166,13 +164,13 @@ Ejemplo de parámetros propios:
 
 ## 2.5 Serializaciones y AAD
 
-| Serialization | Forma | AAD | Destinatarios |
+| Serialización | Forma | AAD | Destinatarios |
 |---|---|---|---|
 | `Compact` | `protected.encrypted_key.iv.ciphertext.tag` | No | Uno |
 | `Flattened JSON` | Objeto con `protected`, `encrypted_key`, `iv`, `ciphertext`, `tag` | Sí | Uno |
 | `General JSON` | Igual, con un array `recipients` | Sí | Uno o varios |
 
-El campo **AAD** es texto UTF-8; en el JSON aparece como miembro `aad` en Base64URL (`ctx` → `Y3R4`). El tag autentica `protected + "." + aad`, de modo que alterar el AAD invalida el descifrado aunque el ciphertext esté intacto. Con `Compact` y AAD relleno la operación se rechaza: *AAD needs a JSON serialization; compact JWE has no 'aad' member.*
+El campo **AAD** es texto UTF-8; en el JSON aparece como miembro `aad` en Base64URL (`ctx` → `Y3R4`). El tag autentica `protected + "." + aad`, de modo que alterar el AAD invalida el descifrado aunque el ciphertext esté intacto. Con `Compact` y AAD relleno la operación se rechaza: *Los AAD necesitan una serialización JSON: el JWE compacto no tiene el campo «aad».*
 
 Dónde viajan los parámetros que añade el propio algoritmo (`epk`, `p2s`/`p2c`, `iv`/`tag` de GCMKW) depende del AAD:
 
@@ -210,9 +208,9 @@ La cabecera protegida solo lleva `enc`; el `alg` vive en la cabecera de cada des
 
 | Situación | Resultado |
 |---|---|
-| Alguna JWK sin `alg` | *Each recipient JWK needs an 'alg' member (key rsa-1).* |
-| `kid`, `apu` o `apv` rellenos | *kid, apu and apv are per recipient; with several recipients they come from each JWK.* |
-| JWKS de varias claves con `Compact` o `Flattened JSON` | *The JWKS holds 2 keys; paste the single JWK to use.* |
+| Alguna JWK sin `alg` | *A cada JWK destinatario le hace falta el campo «alg» (clave rsa-1).* |
+| `kid`, `apu` o `apv` rellenos | *kid, apu y apv son de cada destinatario. Si hay varios, se toman de cada JWK.* |
+| JWKS de varias claves con `Compact` o `Flattened JSON` | *El JWKS tiene 2 claves. Pega solo el JWK que quieras usar.* |
 | Destinatarios RSA, EC (P-256/384/521), OKP (X25519/X448) y `oct` mezclados | Funciona |
 | Algún destinatario con `alg: ECDH-ES` a secas | Se rechaza: deriva su propia CEK y no puede compartirla; usa `ECDH-ES+A*KW` |
 | Un destinatario `oct` con `alg: dir` | Funciona: su clave es la CEK y los demás la reciben envuelta. Solo puede haber uno |
@@ -226,11 +224,11 @@ Para construir el JWKS puedes usar **Conjunto de claves JWK (JWKS)** (Parte 3): 
 | **Token JWE** | Compacto o JSON. Se detecta solo: si empieza por `{` se trata como JSON |
 | **Clave privada / secreto** | Privada RSA/EC/OKP, secreto o contraseña |
 | **Formato del secreto** | Independiente del de **Cifrar**. Debe coincidir con el usado al cifrar |
-| **Descifrar JWE** | Ejecuta. El estado muestra *DESCIFRADO CORRECTO* o *DESCIFRADO FALLIDO* |
-| **Cabecera decodificada** / **Payload decodificado** | Cabecera efectiva y texto recuperado |
+| **Descifrar JWE** | Ejecuta. El estado muestra *DESCIFRADO CORRECTO* o *EL DESCIFRADO HA FALLADO* |
+| **Payload decodificado** / **Cabecera decodificada** | Pestañas del resultado: texto recuperado y cabecera efectiva |
 | **Desglose visual (capa 6)** | Las piezas del token por separado |
 
-No hay que elegir algoritmo: se lee de la cabecera. Con JSON de varios destinatarios se prueba cada uno con tu clave, sin necesidad de que el `kid` coincida, y el estado indica cuál encajó: *DESCIFRADO CORRECTO (recipient 2/2)*.
+No hay que elegir algoritmo: se lee de la cabecera. Con JSON de varios destinatarios se prueba cada uno con tu clave, sin necesidad de que el `kid` coincida, y el estado indica cuál encajó: *DESCIFRADO CORRECTO (destinatario 2/2)*.
 
 ### Desglose visual
 
@@ -238,30 +236,22 @@ No hay que elegir algoritmo: se lee de la cabecera. Con JSON de varios destinata
 |---|---|
 | **Cabecera protegida** | JSON de la cabecera |
 | **Clave cifrada** | CEK envuelta en Base64URL. Vacío con `dir` y `ECDH-ES` |
-| **CEK descifrada (Hex)** | La CEK recuperada, cuando está disponible |
+| **Estado de la CEK** | Un aviso: la CEK no se muestra |
 | **Vector de inicialización (IV)** | Base64URL y Hex |
-| **Texto cifrado** | Base64URL |
+| **Texto cifrado (truncado)** | Base64URL |
 | **Etiqueta de autenticación** | Base64URL y Hex |
 
-![Visual Breakdown: cabecera, clave cifrada, CEK en claro, IV, ciphertext y tag](imagenes/cryptocarver-25-jwe-a-desglose.jpeg)
+![Desglose visual: cabecera, clave cifrada, IV, ciphertext y tag](imagenes/cryptocarver-25-jwe-a-desglose.jpeg)
 
-La CEK en claro permite comprobar a mano el cifrado de contenido en [Cifrado](03-cifrado.md): con `A256GCM`, la clave es la CEK, el nonce es el IV y el AAD son los bytes ASCII del primer segmento del token. No siempre se muestra:
+La CEK abre el contenido del token sin la clave privada; por eso la aplicación no la enseña ni la guarda. Para comprobar a mano el cifrado de contenido usa el modo `dir`, donde la CEK es el secreto que tú eliges. En [Cifrado](03-cifrado.md), con `A256GCM`, la clave es ese secreto, el nonce es el IV y el AAD son los bytes ASCII del primer segmento del token.
 
-| Caso | Lo que verás |
-|---|---|
-| `RSA*`, `A*KW`, `PBES2-*`, `ECDH-ES*` con clave EC | CEK en hexadecimal |
-| `dir` | *Direct encryption: the CEK is the supplied direct key and is not displayed automatically.* |
-| `A*GCMKW` | *Manual CEK preview is not available for A256GCMKW.* |
-| `ECDH-ES*` con X25519/X448 | *Manual CEK preview error: The supplied private key is incompatible…* (el descifrado sí funciona) |
-| Serialización JSON | *Manual CEK preview is only available for compact serialization.* |
-
-La CEK se muestra solo en pantalla: no pasa al histórico, a los informes ni a los registros. El payload descifrado se clasifica como secreto en [Histórico](13-historial.md).
+El payload descifrado se clasifica como secreto en [Histórico](13-historial.md).
 
 ### Errores de descifrado
 
 Cualquier fallo criptográfico produce el mismo mensaje, sin distinguir la causa:
 
-    JWE authentication failed for RSA-OAEP-256: the supplied key may be incorrect/incompatible or the JWE header/ciphertext may be corrupt.
+    La autenticación del JWE ha fallado con RSA-OAEP-256. La clave puede no ser la correcta, o la cabecera o el texto cifrado pueden estar dañados.
 
 Es intencionado: diferenciar "clave incorrecta" de "tag incorrecto" ante quien envía el token facilita oráculos de descifrado.
 
@@ -275,13 +265,13 @@ Todos usan el payload `pedido=42;importe=125.00`. Como IV, CEK y claves efímera
 2. **Clave del receptor**: [clave-publica-laboratorio-comparacion.pem](datos/clave-publica-laboratorio-comparacion.pem).
 3. Cifra. Resultado: cinco segmentos, 467 caracteres.
 4. **Descifrar**: pega el token y [clave-privada-laboratorio-comparacion.pem](datos/clave-privada-laboratorio-comparacion.pem).
-5. Comprueba el payload y que **CEK descifrada (Hex)** tiene 64 dígitos (32 bytes).
+5. Comprueba el payload y abre **Desglose visual (capa 6)**: el IV mide 12 bytes y la etiqueta, 16.
 
 ![Cifrar y generar JWE: token compacto de cinco segmentos](imagenes/cryptocarver-25-jwe-a-resultado.jpeg)
 
 ![Descifrar: con la privada RSA se recuperan cabecera y payload](imagenes/cryptocarver-25-jwe-a-descifrado.jpeg)
 
-Repite con `Compress (DEF)`: la cabecera gana `"zip":"DEF"`. Con un payload tan corto el token crece (486 caracteres); la compresión compensa con textos largos y repetitivos.
+Repite con **Comprimir (DEF)**: la cabecera gana `"zip":"DEF"`. Con un payload tan corto el token crece (486 caracteres); la compresión compensa con textos largos y repetitivos.
 
 ### Laboratorio B — AES Key Wrap con secreto en hexadecimal
 
@@ -292,7 +282,7 @@ Repite con `Compress (DEF)`: la cabecera gana `"zip":"DEF"`. Con un payload tan 
 
 ![Laboratorio B: A256KW con un secreto de 256 bits leído como Hex](imagenes/cryptocarver-25-jwe-b-a256kw.jpeg)
 
-Prueba negativa: cambia `Formato del secreto` a `UTF-8` en **Descifrar**. El secreto pasa a medir 64 bytes y se rechaza por tamaño.
+Prueba negativa: cambia `Formato del secreto` a `UTF-8` en **Descifrar**. El secreto pasa a medir 64 bytes y se rechaza por su tamaño.
 
 ### Laboratorio C — Cifrado directo (`dir`)
 
@@ -335,11 +325,9 @@ Las iteraciones encarecen cada intento de adivinar la contraseña. Menos de 1000
 
 5. Descifra con la misma JWK.
 
-La clave generada lleva `use: sig`, así que el resultado anota el aviso *use=sig for enc operation* (sección 3.2): es informativo y no impide la operación.
+La clave generada lleva `use: sig`, así que el resultado lleva un aviso (sección 3.2): es informativo y no impide la operación.
 
-![Laboratorio E: ECDH-ES+A256KW con la clave EC generada; apu y apv en Parámetros de cabecera](imagenes/cryptocarver-25-jwe-e-cabeceras.jpeg)
-
-![El token lleva la clave efímera del emisor (epk) en la cabecera protegida](imagenes/cryptocarver-25-jwe-e-resultado.jpeg)
+![Laboratorio E: ECDH-ES+A256KW con la clave EC generada; apu y apv en Parámetros de cabecera](imagenes/cryptocarver-25-jwe-e-resultado.jpeg)
 
 Repite con `ECDH-ES` a secas: el segundo segmento queda vacío, porque la CEK se deriva directamente del acuerdo. Para X25519, genera la clave con `ECDH-ES` en la rotación de JWKS (crea una OKP X25519) y úsala igual; `epk` pasa a ser `{"kty":"OKP","crv":"X25519","x":"…"}`.
 
@@ -357,7 +345,7 @@ Repite con `ECDH-ES` a secas: el segundo segmento queda vacío, porque la CEK se
 1. En **Conjunto de claves JWK (JWKS)**: **Nuevo JWKS** y añade tres claves: `RSA-OAEP`, `ECDH-ES+A256KW` (genera una X25519) y `A256KW` (acepta el aviso de clave simétrica).
 2. Copia el JWKS completo a **Clave del receptor**, con `Serialización = General JSON`. Las claves generadas ya declaran su `alg`.
 3. Cifra. El resultado tiene tres entradas en `recipients`.
-4. Descifra con cada clave por separado: la JWK RSA privada, la JWK X25519 privada y el secreto `oct` (pásalo antes por **JWK → Secret** y usa `Formato del secreto = Hex`). El estado indica *recipient 1/3*, *2/3* y *3/3*.
+4. Descifra con cada clave por separado: la JWK RSA privada, la JWK X25519 privada y el secreto `oct` (pásalo antes por **JWK → secreto** y usa `Formato del secreto = Hex`). El estado indica *destinatario 1/3*, *2/3* y *3/3*.
 
 En la rotación elige `ECDH-ES+A256KW` y no `ECDH-ES` a secas: el acuerdo directo no puede compartir la CEK con otros destinatarios.
 
@@ -365,27 +353,27 @@ En la rotación elige `ECDH-ES+A256KW` y no `ECDH-ES` a secas: el acuerdo direct
 
 ![General JSON: una entrada por destinatario en recipients y un solo ciphertext](imagenes/cryptocarver-25-jwe-g-resultado.jpeg)
 
-![Cada destinatario descifra con su clave: el estado indica cuál encajó (recipient 2/3)](imagenes/cryptocarver-25-jwe-g-descifrado.jpeg)
+![Cada destinatario descifra con su clave: el estado indica cuál encajó (destinatario 2/3)](imagenes/cryptocarver-25-jwe-g-descifrado.jpeg)
 
-## 2.9 JWT anidado (firmar y cifrar)
+## 2.9 Anidado (firmar + cifrar)
 
 Firma primero y cifra después. El resultado es un JWE compacto con `cty: JWT` cuyo contenido es un JWS.
 
 | Bloque | Controles |
 |---|---|
-| **1. Token interno (firmado)** | **Alg. de firma** (los mismos quince que JWT), **Valor de la clave de firma**, **Payload** (JSON de claims), **Formato del secreto** |
+| **1. Token interno (firmado)** | **Alg. de firma** (los mismos quince que JWT), **Valor de la clave de firma**, **Datos** (JSON de claims), **Formato del secreto** |
 | **2. Token externo (cifrado)** | **Alg. de clave**, **Alg. de contenido**, **Comprimir (DEF)**, **Clave pública del receptor** |
 | Acciones | **Generar JWT anidado** · **Descifrar y verificar JWT anidado** |
 | Salidas | **Token (entrada/salida)** · **Payload interno (salida)** |
 
-- **Alg. de clave** lista los diecinueve algoritmos, pero aquí solo funcionan `RSA*`, `ECDH-ES*` y `dir`. El resto devuelve *Unsupported JWE algorithm for Nested JWT*.
+- **Alg. de clave** lista los diecinueve algoritmos, pero aquí solo funcionan `RSA*`, `ECDH-ES*` y `dir`. El resto devuelve *No se admite el algoritmo JWE «A256KW» para un JWT anidado*.
 - **Formato del secreto** se aplica a la vez al secreto HMAC de firma y a la clave `dir`.
 - Para **verificar**, el mismo formulario cambia de papel: el campo de clave de cifrado debe contener la **privada** del destinatario (o el secreto `dir`), y el de firma, la clave de verificación. Sirve la privada del firmante: se deriva la pública.
-- El orden de comprobación es fijo: primero descifrar, después verificar la firma interior. Si la firma falla: *Nested JWT decrypted, but inner signature verification failed.*
+- El orden de comprobación es fijo: primero descifrar, después verificar la firma interior. Si la firma falla: *El JWT anidado se descifró, pero la verificación de su firma interior ha fallado.*
 
 Perfil reproducible: `HS256` con el secreto `0123456789abcdef0123456789abcdef` (UTF-8), `RSA-OAEP-256` + `A256GCM`, payload `{"sub":"cliente-42"}`.
 
-![Nested: se firma con HS256 y el JWS resultante se cifra con RSA-OAEP-256](imagenes/cryptocarver-25-nested-generar.jpeg)
+![Anidado: se firma con HS256 y el JWS resultante se cifra con RSA-OAEP-256](imagenes/cryptocarver-25-nested-generar.jpeg)
 
 ![Descifrar y verificar: primero se descifra y después se verifica la firma interior](imagenes/cryptocarver-25-nested-verificar.jpeg)
 
@@ -404,7 +392,7 @@ Perfil reproducible: `HS256` con el secreto `0123456789abcdef0123456789abcdef` (
 
 Metadatos comunes: `kid` (identificador), `use` (`sig` o `enc`), `key_ops` (operaciones permitidas) y `alg` (algoritmo previsto).
 
-## 3.2 Panel JWK Tools
+## 3.2 Vista Herramientas JWK
 
 | Control | Qué hace |
 |---|---|
@@ -414,15 +402,13 @@ Metadatos comunes: `kid` (identificador), `use` (`sig` o `enc`), `key_ops` (oper
 | **use** | `sig` o `enc` |
 | **key_ops** | Lista separada por comas |
 | **Formato del secreto** | `UTF-8`, `Hex` o `Base64 / Base64URL`. Solo activo con `OCT`; por defecto Base64 |
-| **Input** | PEM, JWK o, con `OCT`, el secreto |
+| **Entrada** | PEM, JWK o, con `OCT`, el secreto |
 | **PEM → JWK** | Convierte a JWK |
 | **JWK → PEM** | Convierte a PEM |
 | **Calcular thumbprint** | Thumbprint SHA-256 según RFC 7638 |
 | **Inspeccionar metadatos** | Resume `kty`, `kid`, `use`, `key_ops`, `alg` |
 
-Al elegir `OCT`, las etiquetas cambian: **Input** pasa a pedir un secreto y los botones se llaman **Secret → JWK** y **JWK → Secret**.
-
-![JWK Tools con una clave pública PEM y sus metadatos: kid, use y key_ops](imagenes/cryptocarver-25-jwk-pem-entrada.jpeg)
+Al elegir `OCT`, las etiquetas cambian: **Entrada** pasa a pedir un secreto y los botones se llaman **Secreto → JWK** y **JWK → secreto**.
 
 ### PEM → JWK
 
@@ -460,9 +446,9 @@ Ambos deben ser coherentes (RFC 7517 §4.3):
 
 Para una clave de destinatario JWE elige `use = enc`. Para ECDH-ES lo natural es `key_ops = deriveKey, deriveBits`; para RSA-OAEP, `wrapKey, unwrapKey`.
 
-Estos metadatos son **informativos**: CryptoCarver no bloquea una operación porque contradiga `use` o `key_ops`, pero lo anota en el resultado como *Security warning*. Si cifras con una JWK marcada `use: sig` y `key_ops: ["verify"]` verás:
+Estos metadatos son **informativos**: CryptoCarver no bloquea una operación porque contradiga `use` o `key_ops`, pero lo avisa junto al resultado y lo anota en **Histórico**. Si cifras con una JWK marcada `use: sig` y `key_ops: ["verify"]` verás:
 
-    Metadatos JWK incompatibles: use=sig for enc operation; key_ops does not include encrypt.
+    Metadatos JWK incompatibles: use=sig en una operación enc; key_ops no incluye encrypt.
 
 Un verificador o un HSM en producción sí puede rechazarla.
 
@@ -478,9 +464,9 @@ El selector de curva no transforma la clave que pegas —la curva se detecta sol
 
 Recuerda la separación de funciones: las curvas Ed firman y las X acuerdan claves. Una clave Ed25519 no sirve como destinatario de `ECDH-ES`.
 
-### Secret → JWK (tipo OCT)
+### Secreto → JWK (tipo OCT)
 
-Elige **Formato del secreto**, pega el secreto y pulsa **Secret → JWK**. Con el secreto de 256 bits del laboratorio —en `Hex` o en `Base64 / Base64URL`, cada uno con su formato seleccionado—, `use = sig` y `kid` vacío:
+Elige **Formato del secreto**, pega el secreto y pulsa **Secreto → JWK**. Con el secreto de 256 bits del laboratorio —en `Hex` o en `Base64 / Base64URL`, cada uno con su formato seleccionado—, `use = sig` y `kid` vacío:
 
 ```json
 {"kty":"oct","use":"sig","kid":"WqjPPRvAP8oYbAqCwMErhzTg-Quaz-vLx_cef07yhOs","k":"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"}
@@ -488,13 +474,13 @@ Elige **Formato del secreto**, pega el secreto y pulsa **Secret → JWK**. Con e
 
 El thumbprint `WqjPPRvAP8oYbAqCwMErhzTg-Quaz-vLx_cef07yhOs` es determinista: debe salirte exactamente ese.
 
-![Secret → JWK: clave simétrica oct; el thumbprint es determinista](imagenes/cryptocarver-25-jwk-oct-a-jwk.jpeg)
+![Secreto → JWK: clave simétrica oct; el thumbprint es determinista](imagenes/cryptocarver-25-jwk-oct-a-jwk.jpeg)
 
 El formato nunca se adivina: se aplica el seleccionado. Es la misma regla que en JWE, con una diferencia: aquí el valor por defecto es `Base64 / Base64URL`, la forma en que una JWK guarda su `k`. Prueba negativa: pega el valor hexadecimal dejando Base64 seleccionado. Se acepta sin error —los dígitos hexadecimales también son caracteres Base64 válidos— pero el thumbprint ya no coincide, porque es otra clave. Con `Hex` y un texto que no sea hexadecimal, la conversión se rechaza.
 
 Toda JWK `oct` es material secreto: se trata como privada a efectos de visibilidad.
 
-### JWK → PEM y JWK → Secret
+### JWK → PEM y JWK → secreto
 
 | Entrada | Salida |
 |---|---|
@@ -504,11 +490,11 @@ Toda JWK `oct` es material secreto: se trata como privada a efectos de visibilid
 
 Incluye `secp256k1` (ES256K) y las cuatro curvas OKP. La salida `oct` en Hex es la forma cómoda de llevar el secreto a un campo con `Formato del secreto = Hex`.
 
-![JWK → Secret: el mismo secreto en Hex, Base64 y Base64URL](imagenes/cryptocarver-25-jwk-oct-a-secreto.jpeg)
+![JWK → secreto: el mismo secreto en Hex, Base64 y Base64URL](imagenes/cryptocarver-25-jwk-oct-a-secreto.jpeg)
 
 ![JWK → PEM: el par RSA generado, exportado como PUBLIC KEY y PRIVATE KEY](imagenes/cryptocarver-25-jwk-a-pem.jpeg)
 
-### Calc Thumbprint
+### Calcular thumbprint
 
 Acepta una JWK o un PEM. El thumbprint RFC 7638 se calcula solo sobre los parámetros públicos obligatorios, en orden canónico, de modo que:
 
@@ -516,9 +502,9 @@ Acepta una JWK o un PEM. El thumbprint RFC 7638 se calcula solo sobre los parám
 - es el mismo para la pública y para su privada;
 - coincide con el valor `jkt` que usa DPoP en el claim `cnf`.
 
-![Calc Thumbprint: huella RFC 7638, independiente de kid, use y key_ops](imagenes/cryptocarver-25-jwk-thumbprint.jpeg)
+![Calcular thumbprint: huella RFC 7638, independiente de kid, use y key_ops](imagenes/cryptocarver-25-jwk-thumbprint.jpeg)
 
-### Inspect Metadata
+### Inspeccionar metadatos
 
 Solo con JWK en JSON. Devuelve un resumen sin material de clave, útil para revisar una clave antes de usarla:
 
@@ -526,9 +512,9 @@ Solo con JWK en JSON. Devuelve un resumen sin material de clave, útil para revi
 {"kty":"RSA","kid":"rsa-2026-01","use":"enc","key_ops":["unwrapKey","wrapKey"],"alg":"RSA-OAEP-256"}
 ```
 
-![Inspect Metadata: resumen de kty, kid, use y key_ops sin material de clave](imagenes/cryptocarver-25-jwk-metadatos.jpeg)
+![Inspeccionar metadatos: resumen de kty, kid, use y key_ops sin material de clave](imagenes/cryptocarver-25-jwk-metadatos.jpeg)
 
-## 3.3 Panel JWK Set (JWKS)
+## 3.3 Vista Conjunto de claves JWK (JWKS)
 
 | Control | Qué hace |
 |---|---|
@@ -541,9 +527,9 @@ Solo con JWK en JSON. Devuelve un resumen sin material de clave, útil para revi
 
 ### Qué genera cada algoritmo
 
-Cada clave nueva recibe un `kid` UUID aleatorio, su `alg` y un `use` deducido del algoritmo. Si el campo **key_ops** de *JWK Tools* está relleno, también se aplica.
+Cada clave nueva recibe un `kid` UUID aleatorio, su `alg` y un `use` deducido del algoritmo. Si el campo **key_ops** de **Herramientas JWK** está relleno, también se aplica.
 
-![Add New Key to Set con RSA-OAEP: genera un par RSA-2048 con kid aleatorio y use=enc](imagenes/cryptocarver-25-jwks-rsa.jpeg)
+![Añadir clave nueva al conjunto con RSA-OAEP: genera un par RSA-2048 con kid aleatorio y use=enc](imagenes/cryptocarver-25-jwks-rsa.jpeg)
 
 | Algoritmo elegido | Clave generada | `use` |
 |---|---|---|
@@ -580,9 +566,9 @@ Las salidas que contienen privadas respetan el perfil de visibilidad de secretos
 
 | Perfil | Lo que muestra |
 |---|---|
-| Laboratorio completo | El material íntegro |
+| Laboratorio inseguro | El material íntegro |
 | Enmascarado | `***MASKED***` |
-| Redactado | Un aviso de que está oculto |
+| Oculto | Un aviso de que está oculto |
 
 Fuera del perfil de laboratorio, copiar, cortar y el menú contextual quedan bloqueados en esas áreas. El JWKS real se conserva en memoria aunque no se muestre: **Añadir clave nueva al conjunto** y **Mostrar solo JWKS público** siguen funcionando.
 
@@ -596,7 +582,7 @@ Objetivo: rotar la clave de cifrado de un servicio sin interrumpir a los emisore
 4. Vuelve al JWKS y añade una segunda `RSA-OAEP`: la clave nueva. Ahora hay dos.
 5. Cifra un segundo token con la clave nueva y su `kid`.
 6. En **Inspector de tokens**, lee el `kid` de cada token: te dice qué privada necesita.
-7. Descifra cada uno copiando al campo de clave **solo la JWK privada correspondiente**. Si pegas el JWKS entero: *The JWKS holds 2 keys; paste the single JWK to use.*
+7. Descifra cada uno copiando al campo de clave **solo la JWK privada correspondiente**. Si pegas el JWKS entero: *El JWKS tiene 2 claves. Pega solo el JWK que quieras usar.*
 8. Cuando ya no circulen tokens con la clave antigua, bórrala del área de texto.
 
 Durante la ventana de coexistencia el receptor conserva ambas privadas y elige por `kid`. El `kid` es un selector, no una prueba de confianza: nunca aceptes un JWKS, `jku` o `x5u` que venga indicado por el propio token.
@@ -609,8 +595,8 @@ Durante la ventana de coexistencia el receptor conserva ambas privadas y elige p
 
 | Control | Opciones |
 |---|---|
-| **Algorithm** | `HS256/384/512`, `RS256/384/512`, `ES256`, `ES256K`, `ES384`, `ES512`, `PS256/384/512`, `EdDSA`, `none` |
-| **Plantilla** | *OAuth2 Access Token (JWT)*, *OIDC ID Token*, *DPoP Proof*, *Custom (Empty)*. Rellena el payload con `iat`/`exp` actuales |
+| **Algoritmo** | `HS256/384/512`, `RS256/384/512`, `ES256`, `ES256K`, `ES384`, `ES512`, `PS256/384/512`, `EdDSA`, `none` |
+| **Plantilla** | *OAuth2 Access Token (JWT)*, *OIDC ID Token*, *DPoP Proof*, *Personalizada (vacía)*. Rellena el payload con `iat`/`exp` actuales |
 | **Serialización** | `Compact`, `Flattened JSON`, `General JSON` |
 | **Payload sin codificar (b64=false)** | RFC 7797: firma el payload sin Base64URL y añade `b64:false` y `crit:["b64"]`. El resultado sale con payload separado |
 | **Clave de firma 1** + **Formato del secreto** | Secreto HMAC, o privada en cualquier formato de la Parte 1 |
@@ -625,7 +611,7 @@ Avisos automáticos junto al algoritmo: `none` no firma nada, y un secreto HMAC 
 
 ![JWT (firmado): token HS256 de tres segmentos a partir de los claims](imagenes/cryptocarver-25-jwt-generar.jpeg)
 
-## 4.2 Validate & Decode JWT
+## 4.2 Decodificar / validar JWT
 
 **Clave de verificación** acepta secreto, PEM, certificado, JWK o un **JWKS de varias claves**: se busca por el `kid` del token; si no hay `kid`, por `alg`; y si no, se usa la primera.
 
@@ -633,7 +619,7 @@ Opciones de **Configuración avanzada de validación**:
 
 | Control | Efecto |
 |---|---|
-| **Emisor y audiencia esperados** | Coincidencia exacta de `iss`; `aud` debe contener el valor |
+| **Emisor esperado (iss)** / **Audiencia esperada (aud)** | Coincidencia exacta de `iss`; `aud` debe contener el valor |
 | **Desfase de reloj (seg)** | Tolerancia de reloj. Por defecto 60 |
 | **Comprobar expiración** | Valida `exp`, `nbf` e `iat` |
 | **Perfil OIDC estricto** | Exige `exp`, `iat`, `iss` y `aud` |
@@ -653,7 +639,7 @@ Las comprobaciones de perfil están en el mismo formulario, dentro del desplegab
 | *Ignorar crit desconocido (inseguro)* | Lo degrada a aviso |
 | *Exigir perfil de token de acceso RFC 9068* | Exige `iss`, `exp`, `aud`, `sub`, `client_id`, `iat`, `jti` y `typ: at+jwt` |
 
-Para tokens con `x5c`: **Anclas de confianza x5c (PEM)** recibe las raíces de confianza y **Certificate validation date** fija la fecha de evaluación (ISO-8601; vacío = ahora). El resultado detalla cada comprobación PKIX. No hay consulta de revocación ni acceso a red.
+Para tokens con `x5c`: **Anclas de confianza x5c (PEM)** recibe las raíces de confianza y **Fecha de validación del certificado** fija la fecha de evaluación (ISO-8601; vacío = ahora). El resultado detalla cada comprobación PKIX. No hay consulta de revocación ni acceso a red.
 
 Tres estados posibles, que conviene no confundir:
 
@@ -665,9 +651,9 @@ Tres estados posibles, que conviene no confundir:
 
 Usar una pública RSA como secreto de un token `HS*` se detecta como confusión de algoritmos y se rechaza con aviso.
 
-![Validate & Decode: firma y claims se comprueban por separado](imagenes/cryptocarver-25-jwt-validar.jpeg)
+![Verificar y decodificar: firma y claims se comprueban por separado](imagenes/cryptocarver-25-jwt-validar.jpeg)
 
-## 4.3 JWS Detached
+## 4.3 JWS detached (payload externo)
 
 Firma un payload que viaja aparte. La salida compacta tiene la forma `cabecera..firma`.
 
@@ -692,7 +678,7 @@ Si el payload de un JWS es a su vez un token, lo desglosa de forma recursiva. En
 
 ## 4.5 JWA (algoritmos)
 
-Tabla de consulta con los algoritmos del módulo agrupados en *Signature*, *Key Management* y *Content Encryption*. No lista los marcados como inseguros (`RSA1_5`, `RSA-OAEP`, `none`) ni `ES256K`, aunque estén disponibles en los selectores.
+Tabla de consulta con los algoritmos del módulo agrupados en *Firma*, *Gestión de claves* y *Cifrado del contenido*. No lista los marcados como inseguros (`RSA1_5`, `RSA-OAEP`, `none`) ni `ES256K`, aunque estén disponibles en los selectores.
 
 ![JWA (algoritmos): registro de algoritmos de firma, gestión de clave y contenido](imagenes/cryptocarver-25-jwa.jpeg)
 
@@ -717,22 +703,21 @@ Para ECDH-ES, AES-KW, PBES2, AAD o varios destinatarios usa la sección interact
 
 | Área | Limitación | Alternativa |
 |---|---|---|
-| Nested | Solo `RSA*`, `ECDH-ES*` y `dir`; solo compacto | Firma en **JWT** y cifra el resultado en **JWE → Cifrar** con `cty = JWT` |
-| Vista de CEK | No disponible con `dir`, `A*GCMKW`, OKP ni JSON | — |
+| Anidado | Solo `RSA*`, `ECDH-ES*` y `dir`; solo compacto | Firma en **JWT** y cifra el resultado en **JWE → Cifrar** con `cty = JWT` |
 | PEM cifrados | No se admiten | Descifra la clave antes |
 
 ## Incidencias frecuentes
 
 | Síntoma | Causa probable | Qué hacer |
 |---|---|---|
-| *needs a 128-bit key (16 bytes); the supplied secret has N bytes* | **Formato del secreto** equivocado o secreto de otro tamaño | Ajusta el formato; revisa la tabla 2.2 |
-| *The … encryption method or key size is not supported* con `dir` | El secreto no mide lo que exige `enc` | Tabla 2.3: CBC-HS pide el doble |
-| *The supplied key is not an RSA key* | Clave EC/OKP con algoritmo RSA, o al revés | Cambia **Gestión de claves** o la clave |
-| *The JWKS holds N keys* | JWKS de varias claves donde se espera una | Pega solo la JWK; el multi-destinatario exige `General JSON` |
-| *Each recipient JWK needs an 'alg' member* | JWK sin `alg` en multi-destinatario | Añade `alg` a cada clave |
-| *A symmetric algorithm needs a shared secret, not a PEM key* | PEM en un algoritmo simétrico | Usa el secreto o cambia de algoritmo |
-| *JWE authentication failed…* | Clave incorrecta, token alterado, AAD distinto o formato de secreto distinto | Revisa los cuatro; el mensaje no distingue a propósito |
-| Descifra con PBES2 pero en otra herramienta no | Se pegó una JWK `oct` como contraseña | Extrae el secreto con **JWK → Secret** |
+| *A128KW necesita una clave de 128 bits (16 bytes), y el secreto indicado tiene N bytes* | **Formato del secreto** equivocado o secreto de otro tamaño | Ajusta el formato; revisa la tabla 2.2 |
+| *A256GCM necesita una clave de 256 bits (32 bytes), y el secreto indicado tiene N bytes* con `dir` | El secreto no mide lo que exige `enc` | Tabla 2.3: CBC-HS pide el doble |
+| *La clave indicada no es RSA* | Clave EC/OKP con algoritmo RSA, o al revés | Cambia **Gestión de claves** o la clave |
+| *El JWKS tiene N claves* | JWKS de varias claves donde se espera una | Pega solo la JWK; el multi-destinatario exige `General JSON` |
+| *A cada JWK destinatario le hace falta el campo «alg»* | JWK sin `alg` en multi-destinatario | Añade `alg` a cada clave |
+| *Un algoritmo simétrico necesita un secreto compartido, no una clave PEM ni un certificado* | PEM en un algoritmo simétrico | Usa el secreto o cambia de algoritmo |
+| *La autenticación del JWE ha fallado…* | Clave incorrecta, token alterado, AAD distinto o formato de secreto distinto | Revisa los cuatro; el mensaje no distingue a propósito |
+| Descifra con PBES2 pero en otra herramienta no | Se pegó una JWK `oct` como contraseña | Extrae el secreto con **JWK → secreto** |
 | *Material de clave no válido o no compatible* | **Tipo de clave** distinto del real, `use`/`key_ops` incoherentes o `key_ops` desconocido | Revisa los tres selectores |
 | El thumbprint no coincide con otra herramienta | Se copió la línea `// Thumbprint` o se comparan claves distintas | Compara solo la JWK; el thumbprint ignora los metadatos |
 | La salida muestra `***MASKED***` | Perfil de visibilidad restrictivo | Cambia al perfil de laboratorio si necesitas ver la privada |

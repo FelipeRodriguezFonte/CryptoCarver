@@ -174,12 +174,9 @@ public class ClipboardShelfController {
             return new SimpleStringProperty(entry.getAlgorithm() != null ? entry.getAlgorithm() : "—");
         });
         formatCol.setCellValueFactory(cellData -> new SimpleStringProperty(
-                cellData.getValue().isSessionOnlyPrivateKey()
-                        ? "SESSION_ONLY_PRIVATE_KEY/" + cellData.getValue().getFormat().name()
-                : cellData.getValue().getEntryKind() == ClipboardEntry.EntryKind.STRUCTURED
-                        ? "PACKAGE/" + cellData.getValue().getFormat().name()
-                        : cellData.getValue().getFormat().name()));
-        classCol.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getClassification().name()));
+                cellData.getValue().isSessionOnlyPrivateKey() || cellData.getValue().getEntryKind() == ClipboardEntry.EntryKind.STRUCTURED
+                        ? kind(cellData.getValue()) + " · " + format(cellData.getValue()) : format(cellData.getValue())));
+        classCol.setCellValueFactory(cellData -> new SimpleStringProperty(classification(cellData.getValue())));
         tagsCol.setCellValueFactory(cellData -> new SimpleStringProperty(String.join(", ", cellData.getValue().getTags())));
         previewCol.setCellValueFactory(cellData -> new SimpleStringProperty(getMaskedValue(cellData.getValue(), true)));
 
@@ -310,6 +307,12 @@ public class ClipboardShelfController {
     }
 
     /** What the entry is called, in the language of the interface unless somebody has renamed it. */
+    private String format(ClipboardEntry entry) { return t("module.shelf.format." + entry.getFormat().name()); }
+
+    private String kind(ClipboardEntry entry) { return t("module.shelf.kind." + entry.getEntryKind().name()); }
+
+    private String classification(ClipboardEntry entry) { return t("module.history.class." + entry.getClassification().name()); }
+
     static String name(ClipboardEntry entry) { return com.cryptocarver.service.FactNames.shown(entry.getLabel()); }
 
     /** The operation a result came from, in the language of the interface. */
@@ -377,16 +380,16 @@ public class ClipboardShelfController {
         sb.append(t("module.shelf.detail.label", name(entry))).append("\n");
         sb.append(t("module.shelf.detail.source", source(entry))).append("\n");
         sb.append(t("module.shelf.detail.algorithm", entry.getAlgorithm() != null ? entry.getAlgorithm() : "—")).append("\n");
-        sb.append(t("module.shelf.detail.format", entry.getFormat(),
+        sb.append(t("module.shelf.detail.format", format(entry),
                 entry.getByteLength() != null ? entry.getByteLength() + " bytes" : "—")).append("\n");
-        sb.append(t("module.shelf.detail.contract", entry.getEntryKind()));
+        sb.append(t("module.shelf.detail.contract", kind(entry)));
         if (entry.isSessionOnlyPrivateKey()) {
-            sb.append(" · SESSION_ONLY_PRIVATE_KEY · session-only in memory; disappears when the application closes");
+            sb.append(" · ").append(t("module.shelf.detail.sessionOnly"));
         }
-        if (entry.getShelfPackage() != null) sb.append(" · ").append(entry.getShelfPackage().displaySummary());
+        if (entry.getShelfPackage() != null) sb.append(" · ").append(com.cryptocarver.service.UiText.localize(entry.getShelfPackage().displaySummary()));
         if (entry.getNonReusableReason() != null) sb.append(" · ").append(entry.getNonReusableReason());
         sb.append("\n");
-        sb.append(t("module.shelf.detail.classification", entry.getClassification())).append("\n");
+        sb.append(t("module.shelf.detail.classification", classification(entry))).append("\n");
         sb.append(t("module.shelf.detail.pinned", t(entry.isPinned() ? "module.shelf.yes" : "module.shelf.no"))).append("\n");
         if (!entry.getTags().isEmpty()) {
             sb.append(t("module.shelf.detail.tags", projectAnnotation(String.join(", ", entry.getTags()), visibility, isSensitive))).append("\n");
@@ -428,7 +431,7 @@ public class ClipboardShelfController {
 
     private void showComparisonSummary(ClipboardEntry e1, ClipboardEntry e2) {
         if (e1.isSessionOnlyPrivateKey() || e2.isSessionOnlyPrivateKey()) {
-            detailsArea.setText("Comparison blocked: session-only private-key entries cannot be compared or exported.");
+            detailsArea.setText(UiText.localize("Comparison blocked: session-only private-key entries cannot be compared or exported."));
             warningLabel.setVisible(true);
             warningLabel.setText(UiText.localize("Session-only private keys are excluded from comparison and reports."));
             warningLabel.setGraphic(IconRegistry.icon("cipher"));
@@ -440,7 +443,7 @@ public class ClipboardShelfController {
             setActionAvailability(renameBtn, false, "Rename entry", "Select one entry to rename it");
             setActionAvailability(deleteBtn, true, "Delete selected entries", "Select an entry to delete it");
             compareBtn.setDisable(true);
-            compareBtn.setTooltip(new Tooltip("Session-only private keys cannot be compared or exported"));
+            compareBtn.setTooltip(new Tooltip(UiText.localize("Session-only private keys cannot be compared or exported")));
             return;
         }
         SecretVisibilityProfile profile = AppSettings.getInstance().getSecretVisibilityProfile();
@@ -448,8 +451,8 @@ public class ClipboardShelfController {
 
         StringBuilder sb = new StringBuilder();
         sb.append(t("module.shelf.detail.comparing")).append("\n");
-        sb.append("1) ").append(name(e1)).append(" (").append(e1.getFormat()).append(")\n");
-        sb.append("2) ").append(name(e2)).append(" (").append(e2.getFormat()).append(")\n");
+        sb.append("1) ").append(name(e1)).append(" (").append(format(e1)).append(")\n");
+        sb.append("2) ").append(name(e2)).append(" (").append(format(e2)).append(")\n");
         sb.append("----------------------------------------\n");
         sb.append(t("module.shelf.detail.status", com.cryptocarver.service.UiText.localize(details.status().getLabel()))).append("\n");
         sb.append(t("module.shelf.detail.summary", com.cryptocarver.service.UiText.localize(details.summary()))).append("\n");
@@ -631,7 +634,7 @@ public class ClipboardShelfController {
 
         if (selected != null && selected.isSessionOnlyPrivateKey()) {
             if (!AppSettings.isFullLab()) return;
-            MenuItem workbench = new MenuItem("Use in Key & Certificate Workbench");
+            MenuItem workbench = new MenuItem(UiText.localize("Use in Key & Certificate Workbench"));
             workbench.setOnAction(e -> useInTarget("KEY_CERTIFICATE_WORKBENCH", "KEY_CERTIFICATE_WORKBENCH"));
             useInMenu.getItems().add(workbench);
             return;
@@ -722,6 +725,6 @@ public class ClipboardShelfController {
 
         navigator.navigateTo(operationId);
         mainController.fillClipboardTarget(targetType, val, entry.getFormat(), entry.getShelfPackage());
-        navigator.updateStatus(t("module.shelf.injected", entry.getFormat().name()));
+        navigator.updateStatus(t("module.shelf.injected", format(entry)));
     }
 }

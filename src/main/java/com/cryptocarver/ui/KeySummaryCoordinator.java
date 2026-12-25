@@ -314,7 +314,7 @@ final class KeySummaryCoordinator extends KeysCoordinatorSupport {
         FileChooser fc = new FileChooser();
         fc.setTitle(UiText.localize("Export Public Key PEM"));
         fc.setInitialFileName(defaultFilename);
-        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("PEM Files (*.pem, *.pub)", "*.pem", "*.pub"));
+        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("PEM Files (*.pem, *.pub)"), "*.pem", "*.pub"));
         java.io.File file = fc.showSaveDialog(null);
         if (file != null) {
             try {
@@ -341,7 +341,7 @@ final class KeySummaryCoordinator extends KeysCoordinatorSupport {
         FileChooser fc = new FileChooser();
         fc.setTitle(UiText.localize("Export Private Key PEM"));
         fc.setInitialFileName(defaultFilename);
-        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("PEM Files (*.pem, *.key)", "*.pem", "*.key"));
+        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("PEM Files (*.pem, *.key)"), "*.pem", "*.key"));
         java.io.File file = fc.showSaveDialog(null);
         if (file != null) {
             try {

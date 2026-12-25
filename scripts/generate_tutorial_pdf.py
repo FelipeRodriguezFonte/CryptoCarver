@@ -13,6 +13,7 @@ import re
 import sys
 from pathlib import Path
 
+from reportlab import rl_config
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
@@ -20,8 +21,8 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import (Image, KeepTogether, PageBreak, Paragraph, Preformatted, SimpleDocTemplate,
-                                Spacer, Table, TableStyle)
+from reportlab.platypus import (Flowable, PageBreak, Paragraph, Preformatted, SimpleDocTemplate, Spacer, Table,
+                                TableStyle)
 
 FONTS = Path("/System/Library/Fonts/Supplemental")
 NAVY = colors.HexColor("#1B2E4B")
@@ -30,8 +31,11 @@ INK = colors.HexColor("#2B3A4A")
 MUTED = colors.HexColor("#6B7C8F")
 RULE = colors.HexColor("#C9D6E2")
 TINT = colors.HexColor("#F3F7FA")
+rl_config.useA85 = 0  # pictures as they are, not as text a quarter larger
 MARGIN = 57
 WIDTH = A4[0] - 2 * MARGIN
+TALLEST = 600  # what a picture may take of the 724 points of a page
+SMALLEST = 0.75  # how far it may shrink to stay on the page of its text
 
 for name, file in (("Body", "Arial.ttf"), ("Body-Bold", "Arial Bold.ttf"), ("Body-Italic", "Arial Italic.ttf")):
     pdfmetrics.registerFont(TTFont(name, str(FONTS / file)))
@@ -50,10 +54,10 @@ def style(name, **kwargs):
 BODY = style("body")
 KICKER = style("kicker", fontName="Body-Bold", fontSize=9.5, textColor=BLUE, spaceAfter=10)
 TITLE = style("title", fontName="Body-Bold", fontSize=25, leading=30, textColor=NAVY, spaceAfter=14)
-PART = style("part", fontName="Body-Bold", fontSize=21, leading=26, textColor=NAVY, spaceBefore=4, spaceAfter=12)
-H2 = style("h2", fontName="Body-Bold", fontSize=16, leading=20, textColor=NAVY, spaceBefore=12, spaceAfter=8)
-H3 = style("h3", fontName="Body-Bold", fontSize=12.5, leading=16, textColor=BLUE, spaceBefore=8, spaceAfter=6)
-ITEM = style("item", leftIndent=22, spaceAfter=4)
+PART = style("part", fontName="Body-Bold", fontSize=21, leading=26, textColor=NAVY, spaceBefore=4, spaceAfter=12, keepWithNext=1)
+H2 = style("h2", fontName="Body-Bold", fontSize=16, leading=20, textColor=NAVY, spaceBefore=12, spaceAfter=8, keepWithNext=1)
+H3 = style("h3", fontName="Body-Bold", fontSize=12.5, leading=16, textColor=BLUE, spaceBefore=8, spaceAfter=6, keepWithNext=1)
+ITEM = style("item", leftIndent=22, spaceAfter=4, bulletFontName="Body")
 NUMBER = style("number", fontName="Body-Bold", fontSize=11.5, textColor=BLUE, spaceAfter=4)
 CELL = style("cell", fontSize=8, leading=10.5, spaceAfter=0)
 HEAD = style("head", fontName="Body-Bold", fontSize=8, leading=10.5, textColor=colors.white, spaceAfter=0)
@@ -85,8 +89,10 @@ def code_block(lines):
     wrapped = []
     for line in lines:
         while len(line) > CODE_COLUMNS:
-            wrapped.append(line[:CODE_COLUMNS])
-            line = line[CODE_COLUMNS:]
+            space = line.rfind(" ", CODE_COLUMNS // 2, CODE_COLUMNS)
+            cut = space + 1 if space > 0 else CODE_COLUMNS  # between words when there is a space to use
+            wrapped.append(line[:cut])
+            line = line[cut:]
         wrapped.append(line)
     box = Table([[Preformatted("\n".join(wrapped), CODE)]], colWidths=[WIDTH])
     box.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), TINT), ("BOX", (0, 0), (-1, -1), 0.5, RULE),
@@ -138,12 +144,37 @@ def table_block(rows):
     return [table, Spacer(1, 10)]
 
 
+class Picture(Flowable):
+    """A picture with its caption, a little smaller when that keeps it on the page."""
+
+    def __init__(self, path, caption):
+        super().__init__()
+        self.path = str(path)
+        self.size = ImageReader(self.path).getSize()
+        self.caption = Paragraph(inline(caption), CAPTION) if caption else None
+
+    def wrap(self, width, height):
+        below = self.caption.wrap(width, height)[1] + CAPTION.spaceBefore if self.caption else 0
+        scale = min(width / self.size[0], TALLEST / self.size[1])
+        fitting = (height - below) / self.size[1]
+        if scale * SMALLEST <= fitting < scale:
+            scale = fitting
+        self.drawn = self.size[0] * scale, self.size[1] * scale
+        self.below = below
+        self.width, self.height = width, self.drawn[1] + below
+        return self.width, self.height
+
+    def draw(self):
+        self.canv.drawImage(self.path, (self.width - self.drawn[0]) / 2, self.below, *self.drawn)
+        if self.caption:
+            self.caption.drawOn(self.canv, 0, 0)
+
+    def getSpaceAfter(self):
+        return CAPTION.spaceAfter
+
+
 def image_block(base, alt, target, caption=True):
-    path = (base / target).resolve()
-    width, height = ImageReader(str(path)).getSize()
-    flowables = [Image(str(path), width=WIDTH, height=WIDTH * height / width)]
-    flowables.append(Paragraph(inline(alt), CAPTION) if caption and alt else Spacer(1, 10))
-    return [KeepTogether(flowables)]
+    return [Picture((base / target).resolve(), alt if caption else "")]
 
 
 def numbered(number, text):
@@ -183,7 +214,7 @@ def build(markdown, base):
             text = stripped[2:]
             if title is None:
                 title = re.sub(r"^Tutorial:\s*", "", text)
-                story += [Paragraph("CRYPTOCARVER / GUIA VISUAL", KICKER), Paragraph(inline(title), TITLE)]
+                story += [Paragraph("CRYPTOCARVER / GUÍA VISUAL", KICKER), Paragraph(inline(title), TITLE)]
             else:
                 story += [PageBreak(), Paragraph(inline(text), PART)]
             index += 1
@@ -227,7 +258,8 @@ def build(markdown, base):
                         and not lines[index].strip().startswith("- "):
                     text += " " + lines[index].strip()
                     index += 1
-                story.append(Paragraph(inline(text), ITEM, bulletText="•"))
+                pending = text.startswith("[ ] ")
+                story.append(Paragraph(inline(text[4:] if pending else text), ITEM, bulletText="□" if pending else "•"))
             story.append(Spacer(1, 4))
         else:
             block = []
@@ -247,7 +279,7 @@ def footer(canvas, document):
     canvas.setFont("Body", 9)
     canvas.setFillColor(MUTED)
     canvas.drawString(MARGIN, 30, "CryptoCarver - Tutorial visual")
-    canvas.drawRightString(A4[0] - MARGIN, 30, "Pagina %d" % document.page)
+    canvas.drawRightString(A4[0] - MARGIN, 30, "Página %d" % document.page)
     canvas.restoreState()
 
 

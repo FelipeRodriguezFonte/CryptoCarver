@@ -19,6 +19,7 @@ final class ResultCaptureCoordinator {
     private final Consumer<String> status;
     private final BiConsumer<String, String> info;
     private final BiConsumer<TextArea, String> secureShelf;
+    private Supplier<TextArea> card = () -> null;
 
     ResultCaptureCoordinator(
             Supplier<KeysController> keysController,
@@ -47,6 +48,12 @@ final class ResultCaptureCoordinator {
         this.secureShelf = secureShelf;
     }
 
+    /** Where the result of the page is, for the pages that show one and publish no value. */
+    ResultCaptureCoordinator withCard(Supplier<TextArea> shown) {
+        card = shown;
+        return this;
+    }
+
     void handleAddCurrentOutputToShelf() {
         if (keysController.get() != null && isActiveAsymmetricKeyGeneration()) {
             keysController.get().handleGlobalAsymmetricShelfAction(currentActiveOperation.get());
@@ -70,6 +77,11 @@ final class ResultCaptureCoordinator {
         }
         String content = resolveShelfCaptureText(area);
         if (content == null || content.isBlank()) {
+            TextArea shown = card.get();
+            if (shown != null && !shown.getText().isBlank() && !hasPayload(shelfSnapshot())) {
+                secureShelf.accept(shown, null);
+                return;
+            }
             status.accept(isShelfCaptureBlockedByVisibility(area)
                     ? "Action blocked: output hidden by visibility policy."
                     : "No current output available.");
@@ -101,12 +113,13 @@ final class ResultCaptureCoordinator {
         return resultAreaTracker.get().preferred(mainPane.get(), hasPublishedPayload());
     }
 
-    boolean hasPublishedPayload() {
-        if (lastPublishedResultSnapshot.get() == null) return false;
-        if (lastPublishedResultSnapshot.get().getEnrichedOutput() != null
-                && !lastPublishedResultSnapshot.get().getEnrichedOutput().isBlank()) return true;
-        byte[] output = lastPublishedResultSnapshot.get().getOutput();
-        return output != null && output.length > 0;
+    boolean hasPublishedPayload() { return hasPayload(lastPublishedResultSnapshot.get()); }
+
+    /** Whether the operation returned something of its own, and not only details about what it did. */
+    static boolean hasPayload(com.cryptocarver.model.OperationResult result) {
+        if (result == null) return false;
+        return (result.getEnrichedOutput() != null && !result.getEnrichedOutput().isBlank())
+                || (result.getOutput() != null && result.getOutput().length > 0);
     }
 
     String resolveResultText(TextArea requestedArea) {
@@ -143,12 +156,7 @@ final class ResultCaptureCoordinator {
             return visible;
         }
         com.cryptocarver.model.OperationResult snapshot = shelfSnapshot();
-        if (snapshot == null) return "";
-        boolean hasArtifact = (snapshot.getEnrichedOutput() != null
-                && !snapshot.getEnrichedOutput().isBlank())
-                || (snapshot.getOutput() != null
-                && snapshot.getOutput().length > 0);
-        return hasArtifact ? renderCapturePublishedResult(snapshot) : "";
+        return hasPayload(snapshot) ? renderCapturePublishedResult(snapshot) : "";
     }
 
     com.cryptocarver.model.OperationResult shelfSnapshot() {

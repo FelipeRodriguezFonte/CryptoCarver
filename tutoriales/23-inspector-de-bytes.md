@@ -21,7 +21,7 @@ El **Inspector de bytes** no transforma un mensaje para enviarlo: permite compro
 
 1. Selecciona **Hexadecimal**.
 2. Pega `486F6C6120C3B1`.
-3. Escribe `5` en **Inicio de la selección** y `2` en **Longitud de la selección**.
+3. Escribe `5` en **Resaltar desde el byte** y `2` en la **Longitud** que está a su lado.
 4. Pulsa **Vista Hex**.
 
 | Dato | Valor |
@@ -64,7 +64,7 @@ El diagnóstico es heurístico: “parece UTF-8” no reemplaza el contrato del 
 
 1. Selecciona **Base64URL**.
 2. Pega `eyJhbGciOiJIUzI1NiJ9`.
-3. Usa **Inicio de la selección** `0` y **Longitud de la selección** `15`.
+3. Usa **Resaltar desde el byte** `0` y **Longitud** `15`.
 4. Pulsa **Vista Hex**.
 
 El resultado es el UTF-8 `{"alg":"HS256"}`, cuyos 15 bytes empiezan por `7B 22 61 6C 67`. La captura deja visible tanto la representación Base64URL como los bytes inspeccionados.
@@ -93,7 +93,9 @@ Este caso evita errores de firma y MAC muy habituales: `Hi` (dos bytes) no es ig
 
 Selecciona **Decimal** e introduce `72 105 10`. La misma secuencia debe aparecer en **Vista Hex** como `48 69 0A` y en **Caracteres de control** como `Hi<LF>`. El formato decimal admite espacios o comas, pero cada valor debe estar entre 0 y 255; `256` y `-1` deben ser rechazados.
 
-Para localizar una modificación concreta, deja el primer buffer como `48 69 0A`, introduce `48 68 0A` en **Segundo búfer** y pulsa **Comparar**. El resultado esperado es una primera diferencia en el offset `1` (`0x1`): `69` (`i`) frente a `68` (`h`). Esto es más rápido y menos ambiguo que comparar cadenas ya decodificadas.
+Para localizar una modificación concreta, deja el primer buffer como `48 69 0A`, introduce `48 68 0A` en **Segundo búfer (opcional)** y pulsa **Comparar**. El resultado es «Primera diferencia: posición 1 (0x1)»: `69` (`i`) frente a `68` (`h`). Esto es más rápido y menos ambiguo que comparar cadenas ya decodificadas.
+
+![Primera diferencia entre dos buffers](imagenes/cryptocarver-23-byte-inspector-comparar.jpeg)
 
 ### XOR: solo con buffers alineados
 
@@ -101,7 +103,7 @@ Con formato hexadecimal, usa como primer buffer `A1B2C3` y como segundo `010203`
 
 ## Estadísticas, posiciones y límites
 
-**Estadísticas** resume tamaño, distribución y entropía aproximada; es útil para sospechar de compresión, texto o material aleatorio, pero no clasifica de forma criptográficamente concluyente. **View offset** y **Longitud de la vista** limitan lo que se dibuja sin modificar los bytes. Úsalos para revisar un campo en un blob grande, manteniendo siempre anotados el offset base cero y la longitud en bytes.
+**Estadísticas** resume tamaño, distribución y entropía aproximada; es útil para sospechar de compresión, texto o material aleatorio, pero no clasifica de forma criptográficamente concluyente. **Ver desde el byte** y la **Longitud** que está a su lado limitan lo que se dibuja sin modificar los bytes. Úsalos para revisar un campo en un blob grande, manteniendo siempre anotados el offset base cero y la longitud en bytes.
 
 ## Checklist antes de comparar resultados criptográficos
 

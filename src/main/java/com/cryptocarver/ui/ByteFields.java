@@ -49,6 +49,13 @@ final class ByteFields {
     /** Fields read in the format that a selector on the same screen says. */
     private static final Map<String, String> BY_SELECTOR = Map.of(
             "asn1InputArea", "asn1InputFormatCombo");
+    /** Fields that take a key in any form or a shared secret, and what says how the secret is written. */
+    private static final Map<String, String> SECRET_FORMAT = Map.of(
+            "jwtKeyArea", "jwtSecretFormatCombo", "jwtKeyArea2", "jwtSecretFormatCombo",
+            "jwtValidateKeyArea", "jwtValidateSecretFormatCombo",
+            "detachedSigningKeyArea", "detachedSecretFormatCombo", "detachedVerificationKeyArea", "detachedSecretFormatCombo",
+            "nestedSigningKeyArea", "nestedSecretFormatCombo", "jwkInputArea", "jwkSecretFormatCombo",
+            "jwePublicKeyArea", "jweKeyFormatCombo", "jwePrivateKeyArea", "jweDecryptKeyFormatCombo");
 
     static {
         // Payments
@@ -147,6 +154,11 @@ final class ByteFields {
         nodes.forEach((id, found) -> {
             for (Node node : found) {
                 if (!(node instanceof TextInputControl field)) continue;
+                if (SECRET_FORMAT.containsKey(id) && nodes.containsKey(SECRET_FORMAT.get(id))
+                        && nodes.get(SECRET_FORMAT.get(id)).get(0) instanceof ComboBox<?> format) {
+                    attach(field, text -> secretOrKey(text, format.isDisabled() ? null : format.getValue()),
+                            format.valueProperty(), format.disabledProperty());
+                }
                 Function<String, ByteReading> reading = CATALOGUE.get(id);
                 if (reading != null) attach(field, reading);
                 String selector = BY_SELECTOR.get(id);
@@ -261,6 +273,26 @@ final class ByteFields {
         MaterialDetectionResult found = CryptoMaterialDetector.detect(value);
         if (found.getType() == MaterialType.TEXT_UNKNOWN) return ByteReading.text(value);
         return new ByteReading(State.READY, 0, found.describe(UiText.localize(found.getStatusLabelText())));
+    }
+
+    /** A key says what it is by itself; anything else is a secret, written in the format that was chosen. */
+    static ByteReading secretOrKey(String text, Object format) {
+        ByteReading found = material(text);
+        if (format == null || found.state() != State.READY) return found;
+        String value = text.strip();
+        MaterialType type = CryptoMaterialDetector.detect(value).getType();
+        boolean unnamed = type == MaterialType.HEX || type == MaterialType.TEXT_UNKNOWN || type == MaterialType.BASE64 && !isDer(value);
+        return unnamed ? ByteReading.of(value, format.toString()) : found;
+    }
+
+    /** A key without the lines of the PEM: one structure from the first byte to the last. */
+    private static boolean isDer(String base64) {
+        try {
+            return org.bouncycastle.asn1.ASN1Primitive.fromByteArray(java.util.Base64.getMimeDecoder().decode(base64))
+                    instanceof org.bouncycastle.asn1.ASN1Sequence;
+        } catch (java.io.IOException | IllegalArgumentException notOne) {
+            return false;
+        }
     }
 
     private static int[] lengths(int... bytes) {

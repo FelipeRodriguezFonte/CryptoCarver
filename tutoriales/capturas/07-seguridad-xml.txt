@@ -1,0 +1,16 @@
+# Imágenes de 07-seguridad-xml.md; las 20-* son de 20-xml-security-avanzado.txt. Las órdenes se explican en TutorialCaptureTool.
+size 1400 900
+page Firmar XML (XAdES)
+full 07-seguridad-xml
+
+size 1200 1000
+# Caso 1
+set #xmlSignInputPathField = src/test/resources/soap_test.xml
+set #xmlSignKeyPathField = src/test/resources/testks.p12
+set #xmlSignKeyPasswordField = storepass
+press Cargar claves
+set #xmlSignLevelCombo = XAdES-BASELINE-B
+set #xmlSignPackagingCombo = ENVELOPED
+press Firmar XML
+expect SignatureValue
+shot 07-xades-baseline-b

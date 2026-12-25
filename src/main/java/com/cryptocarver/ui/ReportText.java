@@ -39,8 +39,10 @@ final class ReportText {
 
     record Note(String text, Tone tone) implements Block { }
 
-    /** A tree, a PEM block or anything else whose blanks mean something. */
-    record Layout(String text) implements Block { }
+    /** A tree, a PEM block or anything else whose blanks mean something. When it is carried, its words are not those of the program. */
+    record Layout(String text, boolean carried) implements Block {
+        Layout(String text) { this(text, false); }
+    }
 
     /** From here on it is not a summary to read, and drawing it piece by piece would be slow. */
     private static final int LONGEST = 500;
@@ -64,6 +66,9 @@ final class ReportText {
     /** A value and whether it is the one expected. */
     private static final Pattern COMPARED = Pattern.compile("([0-9A-Fa-f]{4,})\\s{2,}(MATCHES|DOES NOT MATCH)");
     private static final Pattern HEX = Pattern.compile("(?:[0-9A-Fa-f]{2}\\s*)+");
+    /** Under these goes a message of the user, which can look like a report and is not one. */
+    private static final Pattern CARRIED = Pattern.compile("(Content|Payload|PLAINTEXT \\(\\d+ bytes\\)):");
+    private static final String AFTER_CARRIED = "✅ TAG VERIFIED";
     /** What {@link java.util.Date#toString()} writes, which no language uses. */
     private static final Pattern JAVA_DATE = Pattern.compile("(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\\d{2}) (\\d{2}:\\d{2}:\\d{2}) (\\S+) (\\d{4})");
     private static final String MONTHS = "JanFebMarAprMayJunJulAugSepOctNovDec";
@@ -79,7 +84,7 @@ final class ReportText {
         String[] lines = text.replace("\r", "").replace("\t", "    ").split("\n");
         if (lines.length > LONGEST) return List.of();
         List<Block> blocks = new Reader(lines).read();
-        long said = blocks.stream().filter(block -> block instanceof Row || block instanceof Claim).count();
+        long said = blocks.stream().filter(block -> block instanceof Row || block instanceof Claim || block instanceof Layout layout && layout.carried()).count();
         long headings = blocks.stream().filter(block -> block instanceof Heading).count();
         return said > 1 || said + headings > 1 || said == 1 && blocks.size() > 1 ? blocks : List.of();
     }
@@ -95,13 +100,27 @@ final class ReportText {
             for (at = 0; at < lines.length; at++) {
                 String line = lines[at];
                 if (line.isBlank() || RULE.matcher(line).matches()) continue;
-                if (pem() || json() || tree() || heading() || boxed()) continue;
+                if (carried() || pem() || json() || table() || tree() || heading() || boxed()) continue;
                 line(line);
             }
             return withoutEmptyHeadings();
         }
 
         private String next(int ahead) { return at + ahead < lines.length ? lines[at + ahead] : ""; }
+
+        /** What was signed or encrypted, to the end: as it came, except an object, which is read by its members. */
+        private boolean carried() {
+            Matcher name = CARRIED.matcher(lines[at]);
+            if (!name.matches() || at > 0 && !lines[at - 1].isBlank() || next(1).strip().startsWith("{")) return false;
+            int end = lines.length;
+            for (int i = at + 1; i < lines.length; i++) if (lines[i].startsWith(AFTER_CARRIED)) end = i;
+            String text = String.join("\n", List.of(lines).subList(at + 1, end)).stripTrailing();
+            if (text.isBlank() || MATERIAL.matcher(text).matches()) return false;
+            blocks.add(new Heading(name.group(1)));
+            blocks.add(new Layout(text, true));
+            at = end - 1;
+            return true;
+        }
 
         private boolean pem() {
             if (!lines[at].strip().startsWith("-----BEGIN")) return false;
@@ -125,6 +144,16 @@ final class ReportText {
                 return true;
             }
             return false;
+        }
+
+        /** Columns under their names and a rule: they are only read when they are straight. */
+        private boolean table() {
+            if (!lines[at].contains(" | ") || !next(1).contains("-+-") || !TABLE_RULE.matcher(next(1)).matches()) return false;
+            int end = at + 2;
+            while (end < lines.length && (lines[end].contains(" | ") || lines[end].endsWith(" |"))) end++;
+            blocks.add(new Layout(String.join("\n", List.of(lines).subList(at, end))));
+            at = end - 1;
+            return true;
         }
 
         /** Lines at three or more depths, or joined by drawn branches, are read by their place on the page. */
@@ -360,7 +389,8 @@ final class ReportText {
 
     /** Without the marks that say with a drawing what is now said with a colour. */
     private static String bare(String text) {
-        return text.replaceAll("[❌✗✘✖⚠✅✓✔ℹ➜→\\uFE0F]", "").replaceAll("^\\s*[•·]\\s+", "").strip();
+        // An arrow in the middle goes from one thing to another: "UTF-8 → Hex".
+        return text.replaceAll("[❌✗✘✖⚠✅✓✔ℹ\\uFE0F]", "").replaceAll("^\\s*[➜→]+|[➜→]+\\s*$", "").replaceAll("^\\s*[•·]\\s+", "").strip();
     }
 
     // ---- Yes or no ---------------------------------------------------------------------------
@@ -430,11 +460,15 @@ final class ReportText {
     private static Block localize(Block block) {
         if (block instanceof Heading heading) return new Heading(calm(ReportWords.name(heading.text())));
         if (block instanceof Row row) {
-            return new Row(capital(calm(ReportWords.name(row.name()))), dates(ReportWords.value(row.name(), row.value())), row.tone(), row.marked());
+            String name = ReportWords.name(row.name());
+            if (name.equals(row.name())) name = ReportWords.name(capital(row.name()));
+            return new Row(capital(calm(name)), dates(ReportWords.value(row.name(), row.value())), row.tone(), row.marked());
         }
         if (block instanceof Claim) return block;
         if (block instanceof Note note) return new Note(dates(ReportWords.sentence(note.text())), note.tone());
-        return new Layout(((Layout) block).text().lines().map(ReportText::localizeLine).collect(Collectors.joining("\n")));
+        if (((Layout) block).carried()) return block;
+        String text = ((Layout) block).text();
+        return new Layout(isTable(text) ? localizeTable(text) : dates(localizeLines(text)));
     }
 
     /** Some reports write their names in small letters; what is written so because it is a parameter stays. */
@@ -443,10 +477,41 @@ final class ReportText {
                 ? name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1) : name;
     }
 
-    /** A line of a tree keeps its place; what it says goes like the rest. */
+    private static final Pattern TABLE_RULE = Pattern.compile("[-+\\s]{6,}");
+
+    private static boolean isTable(String text) {
+        return text.contains(" | ") && text.contains("-+-")
+                && text.lines().allMatch(line -> line.contains(" | ") || line.endsWith(" |") || TABLE_RULE.matcher(line).matches());
+    }
+
+    /** What the cells say goes in the language of the interface, and the columns take the room that it needs. */
+    private static String localizeTable(String text) {
+        List<String[]> rows = text.lines().map(line -> TABLE_RULE.matcher(line).matches() ? null
+                : java.util.Arrays.stream(line.split("\\s\\|(?:\\s|$)", -1)).map(String::strip).map(ReportText::cell).toArray(String[]::new)).toList();
+        int[] widths = new int[rows.stream().filter(java.util.Objects::nonNull).mapToInt(row -> row.length).max().orElse(0)];
+        for (String[] row : rows) for (int i = 0; row != null && i < row.length; i++) widths[i] = Math.max(widths[i], row[i].length());
+        StringBuilder out = new StringBuilder();
+        for (String[] row : rows) {
+            StringBuilder line = new StringBuilder();
+            for (int i = 0; i < widths.length; i++) {
+                String cell = row == null ? "-".repeat(widths[i]) : i < row.length ? row[i] : "";
+                line.append(i == 0 ? "" : row == null ? "-+-" : " | ").append(cell).append(" ".repeat(widths[i] - cell.length()));
+            }
+            out.append(out.isEmpty() ? "" : "\n").append(line.toString().stripTrailing());
+        }
+        return out.toString();
+    }
+
+    private static String cell(String text) {
+        String found = ReportWords.value("", text);
+        return found.equals(text) ? ReportWords.name(text) : found;
+    }
+
+    /** A line of a tree keeps its place and its bullet; what it says goes like the rest. */
     private static String localizeLine(String line) {
-        String text = line.stripLeading();
+        String text = line.stripLeading().replaceFirst("^[-*•] (?=\\S)", "");
         String before = line.substring(0, line.length() - text.length());
+        if (text.endsWith(":") && !text.contains(": ")) return before + ReportWords.name(text.substring(0, text.length() - 1)) + ":";
         Matcher row = ROW.matcher(text);
         if (row.matches()) return before + ReportWords.name(row.group(1)) + ": " + ReportWords.value(row.group(1), row.group(2));
         return before + (text.contains(" ") ? ReportWords.sentence(text) : text);
@@ -454,9 +519,7 @@ final class ReportText {
 
     /** A list of names and values that is shown as it is written, line by line. */
     static String localizeLines(String text) {
-        return text.lines().map(line -> line.strip().endsWith(":") && !line.contains(": ")
-                ? line.substring(0, line.length() - line.stripLeading().length()) + ReportWords.name(line.strip().replaceFirst(":$", "")) + ":"
-                : localizeLine(line)).collect(Collectors.joining("\n"));
+        return text.lines().map(ReportText::localizeLine).collect(Collectors.joining("\n"));
     }
 
     static String name(Row row) { return ((Row) localize((Block) row)).name(); }

@@ -1,0 +1,19 @@
+# Imágenes de 13-historial.md. Las órdenes se explican en TutorialCaptureTool.
+size 1400 900
+page Hash y CRC32
+set #hashInputArea = CryptoCarver
+press Calcular hash
+page Cifrados simétricos
+set #symmetricKeyField = 000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F
+set #ivField = 101112131415161718191A1B1C1D1E1F
+set #cipherInputArea = CryptoCarver AES demo
+press Cifrar
+expect 1561F11F27EAD89344682F9D94695DDF72BE301A986DB5B1F79F3B661D41E827
+page Códigos de autenticación (MAC)
+set #authMacKeyField = 000102030405060708090A0B0C0D0E0F
+set #authInputArea = orden=42&importe=100
+press Generar MAC
+page Operaciones recientes
+full 13-historial
+press Todas las que se ven…
+window 13-exportar

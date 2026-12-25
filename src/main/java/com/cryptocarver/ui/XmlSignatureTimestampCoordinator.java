@@ -221,7 +221,7 @@ final class XmlSignatureTimestampCoordinator {
     void handleSaveTimestampToken() {
         if (lastTimestampToken == null) { reporter.get().showError("Save Timestamp", t("module.xml.feedback.timestampTokenRequired")); return; }
         FileChooser chooser = new FileChooser(); chooser.setTitle(UiText.localize("Save RFC 3161 Timestamp Token")); chooser.setInitialFileName("timestamp.tsr");
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Timestamp response", "*.tsr", "*.tst"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("Timestamp response"), "*.tsr", "*.tst"));
         File file = chooser.showSaveDialog(null); if (file == null) return;
         try { Files.write(file.toPath(), lastTimestampToken); reporter.get().updateStatus(t("module.xml.feedback.timestampSaved", file.getName())); }
         catch (Exception e) { reporter.get().showError("Save Timestamp", t("module.xml.operationFailed", "Timestamp save", e.getMessage())); }

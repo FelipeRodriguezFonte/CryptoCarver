@@ -1,0 +1,67 @@
+# Imágenes de 16-cms-pkcs7.md. Las órdenes se explican en TutorialCaptureTool.
+size 1200 1500
+# El certificado y la clave se hacen para esto
+page Generar certificado
+set #certCNField = lab-cms
+press Generar certificado
+keep certificado = #certOutputArea ~ -----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----
+keep clave = #certOutputArea ~ -----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----
+
+# Caso 1
+page Operaciones CMS / PKCS#7
+set #cmsInputArea = orden=42\nimporte=100\nmoneda=EUR
+set #cmsSignCertArea = ${certificado}
+set #cmsSignKeyArea = ${clave}
+press Firmar
+expect 31 bytes
+shot 16-cms-signed-attached
+keep adjunto = #cmsOutputArea ~ -----BEGIN PKCS7-----.*?-----END PKCS7-----
+page Inspector CMS
+set #cmsInputArea = ${adjunto}
+press Inspeccionar CMS
+shot 16-cms-inspector-signeddata
+
+# Caso 2
+page Operaciones CMS / PKCS#7
+set #cmsDetachedCheck = sí
+press Firmar
+shot 16-cms-signed-detached
+keep separado = #cmsOutputArea ~ -----BEGIN PKCS7-----.*?-----END PKCS7-----
+set #cmsInputArea = ${separado}
+set #cmsVerifyDataArea = orden=42\nimporte=100\nmoneda=EUR
+press Verificar
+shot 16-cms-detached-verificado
+
+# Caso 3
+tab Cifrado (EnvelopedData)
+set #cmsInputArea = orden=42\nimporte=100\nmoneda=EUR
+set #cmsEncryptCertArea = ${certificado}
+press Cifrar
+shot 16-cms-envelopeddata
+keep cifrado = #cmsOutputArea ~ -----BEGIN PKCS7-----.*?-----END PKCS7-----
+set #cmsInputArea = ${cifrado}
+set #cmsDecryptKeyArea = ${clave}
+press Descifrar
+expect orden=42
+
+# Caso 4
+tab Firma (firmar/verificar)
+set #cmsInputArea = orden=42\nimporte=100\nmoneda=EUR
+set #cmsVerifyDataArea =
+set #cmsDetachedCheck = no
+set #cmsCadesBesCheck = sí
+press Firmar
+shot 16-cms-cades-bes
+keep cades = #cmsOutputArea ~ -----BEGIN PKCS7-----.*?-----END PKCS7-----
+page Inspector CMS
+set #cmsInputArea = ${cades}
+press Inspeccionar CMS
+shot 16-cms-inspector-cades-bes
+
+# Caso 5
+page Decodificar ASN.1
+set #asn1InputFormatCombo = Base64 (PEM)
+set #asn1InputArea = ${cades}
+press Analizar ASN.1
+expect signedData
+shot 16-cms-asn1

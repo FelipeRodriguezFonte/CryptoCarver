@@ -9,6 +9,8 @@ import java.util.Set;
 
 /** The one warning a result deserves because of what it was made with, or none. */
 record SecurityAdvice(String key, String subject) {
+    /** The detail that says that a JWK declares another use; it is already a sentence. */
+    static final String JWK_METADATA = "JWK metadata";
     /** Without integrity, and repeating the IV gives away the content. */
     private static final Set<String> STREAM_MODES = Set.of("CTR", "CFB", "OFB");
     private static final Set<String> STREAM_CIPHERS = Set.of("CHACHA20", "SALSA20");
@@ -17,6 +19,8 @@ record SecurityAdvice(String key, String subject) {
 
     static SecurityAdvice of(String operation, List<OperationDetail> details) {
         if (operation == null || details == null) return null;
+        String declared = value(details, JWK_METADATA);
+        if (!declared.isEmpty()) return new SecurityAdvice(null, declared);
         String algorithm = value(details, "Algorithm");
         String name = algorithm.toUpperCase(Locale.ROOT);
         if (operation.startsWith("Hashing")) {
@@ -32,7 +36,7 @@ record SecurityAdvice(String key, String subject) {
         return name.contains("POLY1305") ? new SecurityAdvice("advice.aead", algorithm) : null;
     }
 
-    String text() { return I18nService.getInstance().text(key, subject); }
+    String text() { return key == null ? subject : I18nService.getInstance().text(key, subject); }
 
     private static String value(List<OperationDetail> details, String name) {
         return details.stream().filter(detail -> name.equalsIgnoreCase(detail.name()) && detail.value() != null)

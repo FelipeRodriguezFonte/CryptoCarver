@@ -217,7 +217,7 @@ public final class IcsfKeyWrapController {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(t("icsf.keywrap.ui.saveTitle", "Save key wrapping report"));
         chooser.setInitialFileName("icsf-keywrap-report.txt");
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Text", "*.txt"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(com.cryptocarver.service.UiText.localize("Text"), "*.txt"));
         File file = chooser.showSaveDialog(icsfKeyWrapPane.getScene() == null
                 ? null : icsfKeyWrapPane.getScene().getWindow());
         if (file == null) return;

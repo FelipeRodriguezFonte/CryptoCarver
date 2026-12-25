@@ -261,7 +261,8 @@ final class KeyStoreCoordinator extends KeysCoordinatorSupport {
         boolean wasConnected = com.cryptocarver.crypto.hsm.Pkcs11SessionManager.getInstance().isConnected();
         disconnectPkcs11Internal();
         if (view().pkcs11ReportArea() != null) {
-            view().pkcs11ReportArea().setText(wasConnected ? "PKCS#11 session closed. Token keys remain on the token." : "No PKCS#11 session is open.");
+            view().pkcs11ReportArea().setText(com.cryptocarver.service.ReportWords.sentence(
+                    wasConnected ? "PKCS#11 session closed. Token keys remain on the token." : "No PKCS#11 session is open."));
         }
         updateStatus(com.cryptocarver.service.I18nService.getInstance().text(
                 wasConnected ? "module.keys.pkcs11Closed" : "module.keys.pkcs11NotOpen"));
@@ -274,8 +275,8 @@ final class KeyStoreCoordinator extends KeysCoordinatorSupport {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(UiText.localize("Select PKCS#11 native library"));
         chooser.getExtensionFilters().addAll(
-                new FileChooser.ExtensionFilter("PKCS#11 libraries", "*.dylib", "*.so", "*.dll"),
-                new FileChooser.ExtensionFilter("All files", "*"));
+                new FileChooser.ExtensionFilter(UiText.localize("PKCS#11 libraries"), "*.dylib", "*.so", "*.dll"),
+                new FileChooser.ExtensionFilter(UiText.localize("All files"), "*"));
         java.io.File selected = chooser.showOpenDialog(null);
         if (selected != null && view().pkcs11LibraryField() != null) view().pkcs11LibraryField().setText(selected.getAbsolutePath());
     }
@@ -773,8 +774,8 @@ final class KeyStoreCoordinator extends KeysCoordinatorSupport {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(UiText.localize("Select PKCS#12, JKS or JCEKS KeyStore"));
         chooser.getExtensionFilters().addAll(
-                new FileChooser.ExtensionFilter("KeyStores", "*.p12", "*.pfx", "*.jks", "*.jceks"),
-                new FileChooser.ExtensionFilter("All files", "*"));
+                new FileChooser.ExtensionFilter(UiText.localize("KeyStores"), "*.p12", "*.pfx", "*.jks", "*.jceks"),
+                new FileChooser.ExtensionFilter(UiText.localize("All files"), "*"));
         java.io.File selected = chooser.showOpenDialog(null);
         if (selected != null) view().keyStorePathField().setText(selected.getAbsolutePath());
     }

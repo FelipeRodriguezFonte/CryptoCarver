@@ -379,7 +379,7 @@ public class ASN1Controller {
 
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle(UiText.localize("Save ASN.1 Tree"));
-        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Text Files", "*.txt"));
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("Text Files"), "*.txt"));
         fileChooser.setInitialFileName("asn1_tree.txt");
 
         File file = fileChooser.showSaveDialog(null);
@@ -410,7 +410,7 @@ public class ASN1Controller {
     private void handleLoadASN1OidRegistry() {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(UiText.localize("Load ASN.1 OID Registry"));
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON Files", "*.json"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("JSON Files"), "*.json"));
         File file = chooser.showOpenDialog(null);
         if (file == null) return;
         try {

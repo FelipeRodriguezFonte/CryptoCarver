@@ -353,7 +353,7 @@ public class KeyCertificateWorkbenchController {
                 lblSubject.setText(result.subject != null ? result.subject : UiText.localize("N/A"));
                 lblKeySize.setText(result.keySize > 0 ? result.keySize + " bits" : UiText.localize("N/A"));
                 lblFingerprint.setText(result.sha256Fingerprint != null ? result.sha256Fingerprint : UiText.localize("N/A"));
-                lblValidity.setText((result.notBefore != null && result.notAfter != null) ? (result.notBefore + " – " + result.notAfter) : UiText.localize("N/A"));
+                lblValidity.setText((result.notBefore != null && result.notAfter != null) ? ReportText.dates(result.notBefore + " – " + result.notAfter) : UiText.localize("N/A"));
             }
 
             if (statusReporter != null) {
@@ -498,13 +498,13 @@ public class KeyCertificateWorkbenchController {
         boolean isValid = formatService.validatePair(lastParsedResult.rawBytes, secondaryBytes);
 
         if (isValid) {
-            workbenchOutputArea.setText("VALID PAIR: The public key (or certificate) matches the private key.");
+            workbenchOutputArea.setText(UiText.localize("VALID PAIR: The public key (or certificate) matches the private key."));
             publishResult("Validate Key Pair", "Valid Match");
             if (statusReporter != null) {
                 statusReporter.showInfo("Validation", "Keys match successfully.");
             }
         } else {
-            workbenchOutputArea.setText("INVALID PAIR: The provided keys do not match, or could not be processed as a pair.");
+            workbenchOutputArea.setText(UiText.localize("INVALID PAIR: The provided keys do not match, or could not be processed as a pair."));
             publishResult("Validate Key Pair", "Invalid / No Match");
             if (statusReporter != null) {
                 statusReporter.showError("Validation", "Keys do NOT match or error parsing inputs.");

@@ -453,6 +453,7 @@ public class JOSEService {
         // 2. Encrypt
         JWEAlgorithm jweAlgo = JWEAlgorithm.parse(keyAlgoStr);
         EncryptionMethod encMethod = EncryptionMethod.parse(encAlgoStr);
+        if (JWEAlgorithm.DIR.equals(jweAlgo)) JweComposer.requireContentKey(encMethod, JoseKeyMaterial.secret(encKey, secretEncoding));
         JWEEncrypter encrypter = JWEAlgorithm.DIR.equals(jweAlgo)
                 ? new DirectEncrypter(JoseKeyMaterial.secret(encKey, secretEncoding))
                 : createEncrypter(jweAlgo, encKey);
@@ -483,7 +484,7 @@ public class JOSEService {
                 && !JWEAlgorithm.DIR.equals(alg)) {
             throw new IllegalArgumentException("Unsupported decryption algorithm: " + alg.getName());
         }
-        jweObject.decrypt(JweComposer.decrypter(alg, decryptionKeyPEM, secretEncoding, new JweComposer.LoadedKey()));
+        jweObject.decrypt(JweComposer.decrypter(jweObject.getHeader(), decryptionKeyPEM, secretEncoding, new JweComposer.LoadedKey()));
         SignedJWT signedJWT = jweObject.getPayload().toSignedJWT();
         if (signedJWT == null) {
             throw new IllegalArgumentException("The decrypted payload is not a valid Signed JWT.");

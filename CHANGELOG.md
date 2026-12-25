@@ -30,6 +30,12 @@
 - **La comparación de resultados, en el idioma elegido,** también en el informe que se guarda.
 - **Las claves salen del registro solo si se quiere.** La exportación respeta la visibilidad elegida y «Incluir
   claves en claro» es una casilla. Antes salían siempre.
+- **El menú del resultado, en todas las páginas.** El botón derecho sobre un resultado lo amplía, lo guarda en el
+  Shelf o lo copia, igual que los botones, y sobre una tabla la amplía. Antes faltaba en casi todas.
+- **«Shelf» guarda siempre lo que se ve.** En dieciocho páginas que enseñan un resultado sin publicar un valor, como
+  FPE, WSS o la envoltura de claves, no guardaba nada; en varias tampoco funcionaba «Ampliar».
+- **Lo que quedaba en inglés.** Los informes del Shelf, de «Ver como texto» y de «Ampliar», los tipos de archivo y los
+  avisos sueltos salen en el idioma elegido. Un mensaje descifrado se enseña tal cual, sin traducir.
 
 # 2.5.0 — 2026-12-24
 

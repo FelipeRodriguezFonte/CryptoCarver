@@ -1,0 +1,65 @@
+# Imágenes de 05-claves.md. Las órdenes se explican en TutorialCaptureTool.
+size 1400 900
+page Generación de claves
+full 05-claves
+
+size 1200 1500
+# Caso 1
+set #useFourByteKcvCheck = no
+set #keyTypeCombo = AES-256
+press Generar clave
+expect 32 bytes
+shot 05-aes256-generada
+
+# Caso 3
+page Generar claves RSA
+press Generar par de claves RSA
+expect SHA-256
+shot 05-rsa-generada
+
+# Caso 5
+page Validación y KCV
+set #useFourByteKcvCheck = no
+set #keyInputField = 857222E62F415369659E30D610E88BACC2EEF7B269D31FF6143B0D0659664ABF
+press Validar y calcular KCV
+expect 7CEF52
+expect 0B814B
+expect 249B3B
+shot 05-validacion-kcv
+
+# Caso 7
+page Derivación de claves (KDF)
+set #kdfAlgorithmCombo = HKDF-SHA256
+set #kdfInputFormatCombo = Hex
+set #kdfInputField = 0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B0B
+set #kdfSaltFormatCombo = Hex
+set #kdfSaltField = 000102030405060708090A0B0C
+set #kdfInfoFormatCombo = Hex
+set #kdfInfoField = F0F1F2F3F4F5F6F7F8F9
+set #kdfOutputLengthField = 42
+press Derivar clave
+expect 3CB25F25FAACD57A90434F64D0362F2A
+shot 05-hkdf-rfc5869
+
+# Caso 8
+page Comparar par de claves
+set #keyComparePublicArea = @tutoriales/datos/clave-publica-laboratorio-comparacion.pem
+set #keyComparePrivateArea = @tutoriales/datos/clave-privada-laboratorio-comparacion.pem
+press Comparar par
+expect Coinciden
+shot 05-comparar-par
+set #keyComparePrivateArea = @tutoriales/datos/clave-privada-laboratorio-comparacion-otra.pem
+press Comparar par
+expect No coinciden
+
+# Laboratorio de claves
+page Laboratorio de claves
+set Nombre = lab-aes-kek-transporte-v2
+press Generar clave
+set #keyLabNewNameField = lab-3des-legado-v1
+set #keyLabNewAlgoCombo = 3DES
+press Generar clave
+set #keyLabNewNameField = lab-aes-gcm-api-v1
+set #keyLabNewAlgoCombo = AES
+press Generar clave
+shot 05-key-lab

@@ -276,6 +276,30 @@ class ByteFieldsUITest {
         });
     }
 
+    @Test
+    void aSecretIsReadInTheFormatThatWasChosen() throws Exception {
+        fx(() -> {
+            @SuppressWarnings("unchecked")
+            ComboBox<String> format = (ComboBox<String>) ModuleHelpInstaller.nodesById(root).get("jweKeyFormatCombo").get(0);
+            TextInputControl field = field("jwePublicKeyArea");
+            Label info = ByteFields.infoOf(field);
+            field.setText("0123456789abcdef0123456789abcdef");
+            format.setValue("UTF-8");
+            assertEquals("Texto (UTF-8) · 32 bytes", info.getText());
+            format.setValue("Hex");
+            assertEquals("Hexadecimal · 16 bytes", info.getText());
+            format.setValue("Base64 / Base64URL");
+            assertEquals("Base64 · 24 bytes", info.getText());
+            field.setText("AAECAwQFBgcICQoLDA0OD_8");
+            assertEquals("Base64URL · 17 bytes", info.getText());
+            // What says by itself that it is a key does not depend on how a secret would be written.
+            field.setText("{\"kty\":\"oct\",\"k\":\"AAAA\"}");
+            assertEquals("JWK (oct)", info.getText());
+            field.setText("MCowBQYDK2VwAyEAGb9ECWmEzf6FQbrBZ9w7lshQhqowtrbLDFw4rXAxZuE=");
+            assertTrue(info.getText().startsWith("Base64 · ~45"), info.getText());
+        });
+    }
+
     private TextInputControl field(String id) {
         return ModuleHelpInstaller.nodesById(root).get(id).stream()
                 .filter(TextInputControl.class::isInstance).map(TextInputControl.class::cast).findFirst().orElseThrow();

@@ -1,0 +1,46 @@
+# Imágenes de 09-jose.md. Las órdenes se explican en TutorialCaptureTool.
+size 1400 900
+page JWT (firmado)
+full 09-jose
+
+size 1200 1500
+# Caso 1
+set #jwtAlgoCombo = HS256
+set #jwsSerializationCombo = Compact
+set #jwtKeyArea = 0123456789abcdef0123456789abcdef
+set #jwtPayloadArea = {"sub":"laboratorio","iss":"cryptocarver","aud":"demo","exp":1893456000}
+press Generar JWT firmado
+expect eyJ
+shot 09-jwt-hs256-evidencia
+
+# Validación por capas
+size 1200 2000
+press Decodificar / validar JWT
+set #jwtScenarioCombo = wrongAudience
+press Cargar escenario
+press Verificar y decodificar
+expect FALLA
+shot 09-jwt-capas
+
+# Caso 3
+size 1200 1500
+page JWE (cifrado)
+set #jweKeyAlgoCombo = RSA-OAEP-256
+set #jweContentAlgoCombo = A256GCM
+set #jwePublicKeyArea = @tutoriales/datos/clave-publica-laboratorio.pem
+set #jwePayloadArea = pedido=42;importe=125.00
+press Cifrar y generar JWE
+expect eyJlbmMiOiJBMjU2R0NNIiwiYWxnIjoiUlNBLU9BRVAtMjU2In0
+shot 09-jwe-rsa-oaep-256
+
+# Caso JWK
+page JWK (claves)
+set #jwkKeyTypeCombo = RSA
+set #jwkKeyIdField = rsa-2026-01
+set #jwkInputArea = @tutoriales/datos/clave-publica-laboratorio.pem
+press PEM → JWK
+expect rsa-2026-01
+expect AQAB
+shot 09-jwk-rsa-public
+press Calcular thumbprint
+expect kTnWcRPLLePOgTMIlsajJGeJYiO_JpQJyStC7q_GMM8

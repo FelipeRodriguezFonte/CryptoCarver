@@ -189,8 +189,10 @@ final class KdfKeyWrapLogic {
         }
         if (info != null && info.length > 0) {
             result.append("Info (").append(info.length).append(" bytes):\n");
-            result.append(new String(info, java.nio.charset.StandardCharsets.UTF_8)).append("\n");
-            result.append("(hex: ").append(DataConverter.bytesToHex(info)).append(")\n\n");
+            // Bytes that are not text are only said once, as what they are.
+            boolean text = com.cryptocarver.model.ResultPresentationPolicy.isPrintableUtf8(info);
+            if (text) result.append(new String(info, java.nio.charset.StandardCharsets.UTF_8)).append("\n(hex: ");
+            result.append(DataConverter.bytesToHex(info)).append(text ? ")\n\n" : "\n\n");
         }
         result.append("Output Length: ").append(outputLength).append(" bytes\n\n");
         result.append("DERIVED KEY:\n");

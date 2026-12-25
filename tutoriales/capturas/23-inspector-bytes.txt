@@ -1,0 +1,54 @@
+# Imágenes de 23-inspector-de-bytes.md. Las órdenes se explican en TutorialCaptureTool.
+# Caso 1
+press Inspector de bytes
+front
+set Formato de entrada = Hexadecimal
+set Entrada = 486F6C6120C3B1
+set Resaltar desde el byte = 5
+set Longitud[2] = 2
+press Vista Hex
+expect C3
+window 23-byte-inspector-hex-utf8
+
+# Caso 2
+press Inspector de bytes
+front
+set Formato de entrada = Base64
+set Entrada = SG9sYSDDsQ==
+press Juegos de caracteres
+expect Hola ñ
+window 23-byte-inspector-base64
+
+# Caso 3
+press Inspector de bytes
+front
+set Formato de entrada = Base64URL
+set Entrada = eyJhbGciOiJIUzI1NiJ9
+set Resaltar desde el byte = 0
+set Longitud[2] = 15
+press Vista Hex
+expect 7B
+window 23-byte-inspector-base64url
+
+# Caso 4
+press Inspector de bytes
+front
+set Formato de entrada = Binario
+set Entrada = 010010000110100100001010
+press Caracteres de control
+expect <LF>
+window 23-byte-inspector-binary-controls
+
+# Caso 5
+press Inspector de bytes
+front
+set Formato de entrada = Decimal
+set Entrada = 72 105 10
+press Caracteres de control
+expect Hi<LF>
+set Formato de entrada = Hexadecimal
+set Entrada = 48 69 0A
+set Segundo búfer (opcional) = 48 68 0A
+press Comparar
+expect 0x1
+window 23-byte-inspector-comparar

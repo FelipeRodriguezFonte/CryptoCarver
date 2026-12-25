@@ -225,7 +225,7 @@ public final class OpenPgpController {
         try {
             OpenPgpOperations.DecryptionResult result = OpenPgpOperations.decrypt(
                     openPgpInputArea.getText(), openPgpSecretKeyArea.getText(), passphrase);
-            openPgpOutputArea.setText(new String(result.plaintext(), StandardCharsets.UTF_8));
+            ResultCard.showData(openPgpOutputArea, new String(result.plaintext(), StandardCharsets.UTF_8));
             publish("OpenPGP Decrypt", openPgpInputArea.getText().getBytes(StandardCharsets.UTF_8), result.plaintext(),
                     "Recipient Key ID", result.recipientKeyId());
         } catch (Exception error) {
@@ -242,7 +242,7 @@ public final class OpenPgpController {
             byte[] input = requireInput();
             String signature = OpenPgpOperations.signDetached(input, openPgpSecretKeyArea.getText(), passphrase);
             openPgpSignatureArea.setText(signature);
-            openPgpOutputArea.setText("Detached OpenPGP signature generated.");
+            openPgpOutputArea.setText(UiText.localize("Detached OpenPGP signature generated."));
             publish("OpenPGP Sign Detached", input, signature.getBytes(StandardCharsets.UTF_8), "Encoding", "ASCII armor");
         } catch (Exception error) {
             showError("OpenPGP signing", error.getMessage());
@@ -317,7 +317,7 @@ public final class OpenPgpController {
             byte[] input = requireInput();
             OpenPgpOperations.VerificationResult result = OpenPgpOperations.verifyDetached(
                     new String(input, StandardCharsets.UTF_8), openPgpSignatureArea.getText(), openPgpPublicKeyArea.getText());
-            openPgpOutputArea.setText(result.valid() ? "VALID OpenPGP detached signature" : "INVALID OpenPGP detached signature");
+            openPgpOutputArea.setText(com.cryptocarver.service.ReportWords.sentence(result.valid() ? "VALID OpenPGP detached signature" : "INVALID OpenPGP detached signature"));
             publish("OpenPGP Verify Detached", input, null, "Result", result.valid() ? "VALID" : "INVALID");
         } catch (Exception error) {
             showError("OpenPGP verification", error.getMessage());
@@ -368,8 +368,8 @@ public final class OpenPgpController {
             byte[] armored = OpenPgpOperations.encrypt(input, openPgpPublicKeyArea.getText())
                     .getBytes(StandardCharsets.UTF_8);
             writeNew(destination, armored);
-            openPgpOutputArea.setText("Encrypted " + input.length + " bytes to " + destination.getName()
-                    + " (ASCII-armored OpenPGP).");
+            openPgpOutputArea.setText(UiText.localize("Encrypted " + input.length + " bytes to " + destination.getName()
+                    + " (ASCII-armored OpenPGP)."));
             publish("OpenPGP Encrypt File", input, armored, "Destination", destination.getName());
         } catch (Exception error) {
             showError("OpenPGP file encryption", error.getMessage());
@@ -390,8 +390,8 @@ public final class OpenPgpController {
             OpenPgpOperations.DecryptionResult result = OpenPgpOperations.decrypt(
                     new String(encrypted, StandardCharsets.UTF_8), openPgpSecretKeyArea.getText(), passphrase);
             writeNew(destination, result.plaintext());
-            openPgpOutputArea.setText("Decrypted " + result.plaintext().length + " bytes to " + destination.getName()
-                    + " (integrity protected: " + result.integrityProtected() + ").");
+            openPgpOutputArea.setText(UiText.localize("Decrypted " + result.plaintext().length + " bytes to " + destination.getName()
+                    + (result.integrityProtected() ? " (integrity protected)." : " (without integrity protection).")));
             publish("OpenPGP Decrypt File", encrypted, result.plaintext(), "Destination", destination.getName());
         } catch (Exception error) {
             showError("OpenPGP file decryption", error.getMessage());
@@ -414,7 +414,7 @@ public final class OpenPgpController {
             byte[] signature = OpenPgpOperations.signDetached(input, openPgpSecretKeyArea.getText(), passphrase)
                     .getBytes(StandardCharsets.UTF_8);
             writeNew(destination, signature);
-            openPgpOutputArea.setText("Detached signature for " + source.getName() + " saved as " + destination.getName() + ".");
+            openPgpOutputArea.setText(UiText.localize("Detached signature for " + source.getName() + " saved as " + destination.getName() + "."));
             publish("OpenPGP Sign File Detached", input, signature, "Signature", destination.getName());
         } catch (Exception error) {
             showError("OpenPGP file signing", error.getMessage());
@@ -452,7 +452,7 @@ public final class OpenPgpController {
         String message = status.available()
                 ? "GnuPG available: " + status.version() + " (" + status.executable() + ")"
                 : status.message();
-        openPgpGnuPgStatusLabel.setText(message);
+        openPgpGnuPgStatusLabel.setText(UiText.localize(message));
         if (statusReporter != null) statusReporter.updateStatus(message);
     }
 
@@ -490,7 +490,7 @@ public final class OpenPgpController {
                 return;
             }
             String status = result.successful() ? "SUCCESS" : "FAILED";
-            openPgpGnuPgStatusLabel.setText(t("module.pgp.gpgStatus", status));
+            openPgpGnuPgStatusLabel.setText(t("module.pgp.gpgStatus", com.cryptocarver.service.ReportWords.value("Status", status)));
             openPgpOutputArea.setText("GnuPG / CryptoCarver interoperability: " + status + "\n" + result.message()
                     + "\n\nThe isolated GnuPG home has been removed. Trust is not evaluated.");
             publish("OpenPGP GnuPG Interoperability", data, null, "Result", status);
@@ -523,7 +523,7 @@ public final class OpenPgpController {
                 return;
             }
             String message = result.cryptographicallyValid() ? "VALID" : "INVALID";
-            openPgpGnuPgStatusLabel.setText(result.message());
+            openPgpGnuPgStatusLabel.setText(com.cryptocarver.service.ReportWords.sentence(result.message()));
             openPgpOutputArea.setText("GnuPG detached signature: " + message + "\n" + result.message());
             publish("OpenPGP Verify Detached (GnuPG)", data, null, "Result", message);
         }));
@@ -607,7 +607,7 @@ public final class OpenPgpController {
     private File chooseInputFile(String title) {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(title);
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("All files", "*.*"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("All files"), "*.*"));
         return chooser.showOpenDialog(openPgpOutputArea.getScene() == null ? null : openPgpOutputArea.getScene().getWindow());
     }
 
@@ -676,7 +676,7 @@ public final class OpenPgpController {
             FileChooser chooser = new FileChooser();
             chooser.setTitle(UiText.localize("Load " + description));
             chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(description, patterns));
-            chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("All files", "*"));
+            chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("All files"), "*"));
             File file = chooser.showOpenDialog(destination.getScene() == null ? null : destination.getScene().getWindow());
             if (file == null) return;
             if (Files.size(file.toPath()) > MAX_TEXT_FILE_BYTES) {
@@ -699,7 +699,7 @@ public final class OpenPgpController {
             FileChooser chooser = new FileChooser();
             chooser.setTitle(UiText.localize("Save " + description));
             chooser.setInitialFileName(filename);
-            chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("ASCII-armored OpenPGP", "*.asc"));
+            chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("ASCII-armored OpenPGP"), "*.asc"));
             File file = chooser.showSaveDialog(openPgpOutputArea.getScene() == null ? null : openPgpOutputArea.getScene().getWindow());
             if (file == null) return;
             Files.writeString(file.toPath(), text, StandardCharsets.UTF_8);

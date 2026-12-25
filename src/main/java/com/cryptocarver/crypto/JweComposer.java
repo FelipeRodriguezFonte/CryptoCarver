@@ -145,6 +145,7 @@ public final class JweComposer {
 
         JWEAlgorithm alg = JWEAlgorithm.parse(keyAlgorithm);
         JWEHeader header = header(alg, enc, compress, headerOptions);
+        if (JWEAlgorithm.DIR.equals(alg)) requireContentKey(enc, JoseKeyMaterial.secret(keyInput, secretEncoding));
         JWEEncrypter encrypter = encrypter(alg, keyInput, secretEncoding, pbes2Iterations);
         if (form == Serialization.COMPACT || !present(aad)) {
             JWEObject object = new JWEObject(header, new Payload(payload));
@@ -331,8 +332,9 @@ public final class JweComposer {
      * Resolves a decrypter; {@code loaded} receives the parsed private key or
      * secret so the caller can preview the CEK without parsing twice.
      */
-    public static JWEDecrypter decrypter(JWEAlgorithm alg, String keyInput, SecretEncoding secretEncoding,
+    public static JWEDecrypter decrypter(JWEHeader header, String keyInput, SecretEncoding secretEncoding,
             LoadedKey loaded) throws Exception {
+        JWEAlgorithm alg = header.getAlgorithm();
         if (JWEAlgorithm.Family.RSA.contains(alg)) {
             loaded.privateKey = JoseKeyMaterial.rsaPrivateKey(keyInput);
             return new RSADecrypter(loaded.privateKey);
@@ -348,7 +350,10 @@ public final class JweComposer {
             return new AESDecrypter(requireAesKey(alg, loaded.secret));
         }
         if (JWEAlgorithm.Family.PBES2.contains(alg)) return new PasswordBasedDecrypter(loaded.secret);
-        if (JWEAlgorithm.DIR.equals(alg)) return new DirectDecrypter(loaded.secret);
+        if (JWEAlgorithm.DIR.equals(alg)) {
+            requireContentKey(header.getEncryptionMethod(), loaded.secret);
+            return new DirectDecrypter(loaded.secret);
+        }
         throw new IllegalArgumentException("Unsupported JWE key-management algorithm: " + alg.getName());
     }
 
@@ -407,7 +412,7 @@ public final class JweComposer {
             JWEHeader header = JWEHeader.parse(merged);
             Base64URL encryptedKey = JSONObjectUtils.getBase64URL(recipient, "encrypted_key");
             try {
-                JWEDecrypter decrypter = decrypter(header.getAlgorithm(), keyInput, secretEncoding, new LoadedKey());
+                JWEDecrypter decrypter = decrypter(header, keyInput, secretEncoding, new LoadedKey());
                 byte[] plaintext = decrypter.decrypt(header, encryptedKey, iv, cipherText, tag, aad);
                 return new JsonDecryption(new String(plaintext, StandardCharsets.UTF_8), merged, i,
                         recipients.size(), aadB64 == null ? null : new Base64URL(aadB64).decodeToString(),
@@ -428,13 +433,21 @@ public final class JweComposer {
     }
 
     private static byte[] requireAesKey(JWEAlgorithm alg, byte[] key) {
-        int expected = alg.getName().contains("128") ? 16 : alg.getName().contains("192") ? 24 : 32;
+        requireSize(alg.getName(), alg.getName().contains("128") ? 16 : alg.getName().contains("192") ? 24 : 32, key);
+        return key;
+    }
+
+    /** With "dir" the secret is the content key itself, so its size is the one the content algorithm asks for. */
+    static void requireContentKey(EncryptionMethod enc, byte[] key) {
+        if (enc.cekBitLength() > 0) requireSize(enc.getName(), enc.cekBitLength() / 8, key);
+    }
+
+    private static void requireSize(String algorithm, int expected, byte[] key) {
         if (key.length != expected) {
-            throw new IllegalArgumentException(alg.getName() + " needs a " + (expected * 8) + "-bit key ("
+            throw new IllegalArgumentException(algorithm + " needs a " + (expected * 8) + "-bit key ("
                     + expected + " bytes); the supplied secret has " + key.length
                     + " bytes. Check the key format (UTF-8 / Hex / Base64).");
         }
-        return key;
     }
 
     private static boolean present(String value) {

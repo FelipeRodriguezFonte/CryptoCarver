@@ -1,0 +1,56 @@
+# Imágenes de 08-certificados.md; las 16-* y 18-* son de esos dos guiones. Las órdenes se explican en TutorialCaptureTool.
+size 1400 900
+page Generar certificado
+full 08-certificados
+
+size 1200 900
+# Caso 1
+set #certCNField = lab.cryptocarver.local
+set #certOrgField = CryptoCarver Lab
+set #certCountryField = ES
+set #certValidityField = 30
+set #certKeyTypeCombo = RSA-2048
+set #certSignAlgoCombo = SHA256withRSA
+set #certSanDnsField = lab.cryptocarver.local
+press Generar certificado
+expect lab.cryptocarver.local
+shot 08-certificado-generado
+press Generar CSR
+shot 08-csr-generado
+keep csr = #certOutputArea ~ -----BEGIN (NEW )?CERTIFICATE REQUEST-----.*?-----END (NEW )?CERTIFICATE REQUEST-----
+
+# Caso 2: la CA de laboratorio y lo que emite
+set #certCNField = CA de laboratorio
+set #certValidityField = 365
+set #certSanDnsField =
+set #certRootCaCheck = sí
+press Generar certificado
+keep ca = #certOutputArea ~ -----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----
+keep clave = #certOutputArea ~ -----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----
+page Emitir certificado desde CSR
+set #certIssueCsrArea = ${csr}
+set #certIssueCaCertArea = ${ca}
+set #certIssueCaKeyArea = ${clave}
+set #certIssueProfileCombo = TLS_SERVER
+press Emitir certificado de laboratorio
+keep emitido = #certIssueResultArea ~ -----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----
+shot 08-certificado-emitido
+
+# Caso 3
+size 1200 1500
+page Cadena de certificados
+set #chainInputArea = ${emitido}\n${ca}
+press Validar cadena
+shot 08-cadena-validada
+
+# Caso 4
+page Comparar certificados
+set #certCompareLeftArea = @tutoriales/datos/certificado-laboratorio-comparacion-a.pem
+set #certCompareRightArea = @tutoriales/datos/certificado-laboratorio-comparacion-b.pem
+press Comparar certificados
+shot 08-comparar-certificados
+page Validar certificado
+set #valCertInput = @tutoriales/datos/certificado-laboratorio-caducado.pem
+set #valIssuerInput = @tutoriales/datos/certificado-laboratorio-caducado.pem
+press Validar certificado
+shot 08-certificado-caducado

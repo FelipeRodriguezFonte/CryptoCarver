@@ -19,14 +19,15 @@ final class LocalizedChoices {
      */
     static final Set<String> PHRASES = Set.of("fpeOperationCombo", "modOperationCombo", "cborViewCombo",
             "dukptSchemeCombo", "dukptTdesUsageCombo", "dukptAesUsageCombo", "dukptAesPinOperationCombo",
-            "cvvTypeCombo", "asn1TypeCombo", "asn1EncodeTypeCombo", "authMacTruncationCombo",
+            "cvvTypeCombo", "arqcPaddingMethodCombo", "asn1TypeCombo", "asn1EncodeTypeCombo", "authMacTruncationCombo",
             "ebcdicDirectionCombo", "batchOperationCombo", "endianWordSizeCombo", "asn1EncodeInputFormatCombo",
             "crlRevokeReasonCombo", "certKeyTypeCombo", "certIssueProfileCombo", "fpeAlphabetPresetCombo",
             "fileInputFormatCombo", "fileOutputFormatCombo", "manualInputFormatCombo", "manualOutputFormatCombo",
             "storeTypeCombo", "keyStoreTypeCombo", "convertToCombo", "keyWrapModeCombo", "pinBlockFormatCombo",
             "pinBlockFormatDecodeCombo", "encPinBlockFormatCombo", "iso8583BitmapEncodingCombo", "wssEncryptKeyTransportCombo",
             "xmlSignTsaAuthTypeCombo", "xmlSignPackagingCombo", "tr31VersionCombo", "tr31UsageCombo", "tr31AlgorithmCombo",
-            "tr31ModeCombo", "tr31ExportabilityCombo", "tr31OptionalBlockCombo");
+            "tr31ModeCombo", "tr31ExportabilityCombo", "tr31OptionalBlockCombo", "pqcAlgorithmCombo", "randomFormatCombo",
+            "keyLabNewSizeCombo");
 
     /** Those that also hold names the user chose: only what the program brought is translated. */
     static final Set<String> TEMPLATES = Set.of("signatureTemplateCombo", "certTemplateCombo", "hashTemplateCombo",

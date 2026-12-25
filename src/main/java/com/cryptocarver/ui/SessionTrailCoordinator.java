@@ -131,7 +131,7 @@ public final class SessionTrailCoordinator {
     }
 
     /** The name the user gave it, or the operation in the language of the interface. */
-    private static String nameOf(SessionOperationStep step) {
+    static String nameOf(SessionOperationStep step) {
         return step.getTitle() == null || step.getTitle().equals(step.getOperation())
                 ? com.cryptocarver.model.OperationTexts.record(step.getOperation()) : step.getTitle();
     }

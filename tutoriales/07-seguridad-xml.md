@@ -18,17 +18,17 @@ XML Security firma referencias y bytes canonicalizados, no el aspecto que muestr
 
 Usa el XML reproducible de laboratorio:
 
-    /Users/feliperodriguez/Developer/CryptoCarver/src/test/resources/soap_test.xml
+    src/test/resources/soap_test.xml
 
 Y el almacén PKCS#12 de pruebas:
 
-    /Users/feliperodriguez/Developer/CryptoCarver/src/test/resources/testks.p12
+    src/test/resources/testks.p12
 
-En **Firmar XML (XAdES)** introduce ambos caminos, contraseña storepass, carga las claves y selecciona el alias myalias (Test). Elige **XAdES-BASELINE-B**, empaquetado **ENVELOPED** y deja TSA en No TSA.
+En **Firmar XML (XAdES)** introduce ambas rutas y la contraseña `storepass`, pulsa **Cargar claves** y selecciona el alias `myalias (Test)`. Elige **XAdES-BASELINE-B**, el empaquetado **Envuelta en el documento (enveloped)** y deja la TSA en **Sin TSA (XAdES-BASELINE-B)**.
 
 ![Firma XAdES Baseline-B ejecutada en CryptoCarver](imagenes/cryptocarver-07-xades-baseline-b.jpeg)
 
-La ejecución firmó 289 bytes y produjo 4.069 bytes. La salida contiene Signature, SignedInfo y SignatureValue, canonicalización exclusiva, firma RSA-SHA256, digest SHA-256, una referencia al documento que excluye Signature y una segunda referencia a SignedProperties. Además incorpora SigningTime y SigningCertificateV2.
+La salida contiene Signature, SignedInfo y SignatureValue, canonicalización exclusiva, firma RSA-SHA256, digest SHA-256, una referencia al documento que excluye Signature y una segunda referencia a SignedProperties. Además incorpora SigningTime y SigningCertificateV2.
 
 No reutilices este almacén ni esta contraseña fuera del laboratorio.
 
@@ -105,7 +105,7 @@ En **Verificar SOAP (WSS)** verifica el Body y confirma que la lógica de negoci
 
 ## Caso 7: Quiero usar UsernameToken sin abrir la puerta al replay
 
-**PasswordText** expone el secreto dentro del SOAP; requiere TLS extremo a extremo. **PasswordDigest** combina nonce, Created y contraseña según el perfil WSS. En **Añadir UsernameToken (WSS)** usa PasswordDigest y, en **Verificar UsernameToken (WSS)**, fija una ventana de frescura corta.
+**PasswordText** expone el secreto dentro del SOAP; requiere TLS extremo a extremo. **PasswordDigest** combina nonce, Created y contraseña según el perfil WSS. En **Añadir UsernameToken** usa PasswordDigest y, en **Verificar UsernameToken**, fija una ventana de frescura corta.
 
 El receptor debe rechazar Created fuera de ventana y almacenar los nonces vistos durante la ventana de replay. El digest por sí solo no impide que un atacante reenvíe el mismo token.
 
@@ -117,9 +117,7 @@ El receptor debe rechazar Created fuera de ventana y almacenar los nonces vistos
 
 Verifica además de descifrar: algoritmo de transporte permitido, identidad del destinatario, tamaño de clave, integridad autenticada y que EncryptedData corresponde al Body esperado. No aceptes una clave RSA de prueba como identidad de producción.
 
-![Caso 8: cifrado SOAP AES-GCM con RSA-OAEP](imagenes/cryptocarver-20-wss-encrypt-aes-gcm-rsa-oaep.jpeg)
-
-![Caso 8: informe del sobre cifrado SOAP](imagenes/cryptocarver-20-wss-encrypt-report.jpeg)
+![Caso 8: cifrado SOAP AES-GCM con RSA-OAEP y su informe](imagenes/cryptocarver-20-wss-encrypt-report.jpeg)
 
 ## Checklist de entrega
 

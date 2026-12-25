@@ -291,6 +291,67 @@ class ResultCardUITest {
     }
 
     @Test
+    void aReportAsTextOrInTheShelfIsInTheLanguageOfTheInterface() throws Exception {
+        page("Clear PIN Blocks", Map.of("pinField", "1234", "panFieldEncode", "4123456789012345"));
+        run("paymentsContainerController", "handleEncodePinBlock");
+        com.cryptocarver.model.ClipboardShelfManager shelf = com.cryptocarver.model.ClipboardShelfManager.getInstance();
+        fx(() -> {
+            shelf.clear();
+            javafx.scene.control.TextArea area = card().getOutput();
+            String spanish = ReportText.readable(area.getText());
+            assertFalse(spanish.equals(area.getText()));
+            area.setContextMenu(new ResultViewerCoordinator(new ResultAreaTracker(), null, null, null, null, null, null, null, null, null,
+                    null, null, null, null, null).createContextMenu(area));
+            this.<CheckBox>style(".result-as-text").setSelected(true);
+            javafx.scene.control.TextArea read = card().lookupAll(".text-area").stream().map(javafx.scene.control.TextArea.class::cast)
+                    .filter(one -> one != area && shown(one)).findFirst().orElseThrow();
+            assertEquals(spanish, read.getText());
+            assertSame(area.getContextMenu(), read.getContextMenu());
+            assertEquals(List.of("Abrir en el visor ampliado", "Guardar en el Shelf", "Copiar todo", "Copiar", "Seleccionar todo"),
+                    read.getContextMenu().getItems().stream().map(javafx.scene.control.MenuItem::getText).filter(java.util.Objects::nonNull).toList());
+            read.selectRange(0, 5);
+            assertEquals(spanish.substring(0, 5), card().selectedIn(area), "What is saved or copied of it is what is seen");
+        });
+        page("Modular Arithmetic", Map.of("modOperandAField", "0B", "modOperandBField", "11", "modModulusField", "3D"));
+        run("genericContainerController", "handleModularCalculate");
+        fx(() -> {
+            String written = card().getOutput().getText();
+            String spanish = ReportText.readable(written);
+            assertTrue(written.startsWith("Operation: ") && spanish.startsWith("Operación: "), written + spanish);
+            controller.handleAddCurrentOutputToShelf();
+            List<String> saved = shelf.getEntries().stream().map(com.cryptocarver.model.ClipboardEntry::getValue).toList();
+            assertTrue(saved.contains(spanish) && !saved.contains(written), saved.toString());
+            controller.handleAddCurrentOutputToShelf();
+            assertEquals(saved.size(), shelf.getEntries().size(), "It is the same one");
+        });
+        page("Clipboard Shelf", Map.of());
+        fx(() -> {
+            javafx.scene.control.TableView<?> table = node("shelfTable");
+            List<String> cells = new java.util.ArrayList<>();
+            for (int row = 0; row < table.getItems().size(); row++) {
+                for (var column : table.getColumns()) cells.add(String.valueOf(column.getCellData(row)));
+            }
+            assertTrue(cells.containsAll(List.of("Informe", "Texto", "Público", "Sensible")), cells.toString());
+            shelf.clear();
+        });
+    }
+
+    @Test
+    void aDecryptedMessageIsNeverTakenForAReport() throws Exception {
+        page("Clear PIN Blocks", Map.of());
+        fx(() -> {
+            String message = "Status: Valid\nName: Ana";
+            ResultCard.showData(card().getOutput(), message);
+            assertFalse(shown(this.style(".result-as-text")));
+            assertFalse(shown(card().lookup(".report-view")));
+            assertTrue(card().getOutput().getParent().isManaged());
+            assertEquals(message, controller.shownResultText());
+            card().getOutput().setText("Status: Valid\nName: Ana\nKey: 00");
+            assertTrue(shown(card().lookup(".report-view")), "and what an operation writes after it is one again");
+        });
+    }
+
+    @Test
     void whatAReportConcludesIsSaidAboveIt() throws Exception {
         page("Check Digits", Map.of("checkDigitInput", "79927398713"));
         run("genericContainerController", "handleValidateCheckDigit");
@@ -469,7 +530,42 @@ class ResultCardUITest {
         });
     }
 
+    @Test
+    void aResultFromBeforeAnErrorSaysSo() throws Exception {
+        page("AES Key Wrap", Map.of("keyWrapKekField", "000102030405060708090A0B0C0D0E0F",
+                "keyWrapDataField", "00112233445566778899AABBCCDDEEFF"));
+        press();
+        String[] wrapped = new String[1];
+        fx(() -> {
+            wrapped[0] = card().getOutput().getText();
+            assertFalse(wrapped[0].isBlank());
+            assertFalse(saysEarlier());
+            visible("keyWrapKekField").setText("00");
+        });
+        press();
+        fx(() -> {
+            assertTrue(node("errorBanner").isVisible());
+            assertEquals(wrapped[0], card().getOutput().getText());
+            assertTrue(saysEarlier());
+            visible("keyWrapKekField").setText("000102030405060708090A0B0C0D0E0F");
+        });
+        // The same value again: nothing changes in the text, and it is of this operation all the same.
+        press();
+        fx(() -> {
+            assertEquals(wrapped[0], card().getOutput().getText());
+            assertFalse(saysEarlier());
+        });
+    }
+
     // ---- Helpers -----------------------------------------------------------------------------
+
+    private boolean saysEarlier() { return card().lookup(".result-earlier").isVisible(); }
+
+    /** The button of the page, as the user presses it. */
+    private void press() throws Exception {
+        fx(() -> MainAction.find(node("mainContentArea")).orElseThrow().fire());
+        settle();
+    }
 
     private void assertMarked(String id) {
         TextInputControl field = visible(id);

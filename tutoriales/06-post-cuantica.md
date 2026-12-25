@@ -16,17 +16,17 @@ Un KEM **no cifra el documento directamente**: entrega un secreto que debe alime
 
 ## Caso 1: Quiero crear y auditar un par ML-KEM-512
 
-En **Generación de claves PQC**, selecciona ML-KEM-512 y pulsa **Generar par de claves**. La aplicación muestra la pública en PEM, conserva la privada en memoria y muestra en el inspector los datos que debes registrar.
+En **Generación de claves PQC**, selecciona ML-KEM-512 y pulsa **Generar par de claves**. La aplicación muestra la pública en PEM, conserva la privada en memoria y muestra en **Detalles de la clave** los datos que debes registrar.
 
 ![Generación real de un par ML-KEM-512](imagenes/cryptocarver-06-mlkem-generacion.jpeg)
 
-En esta ejecución la pública X.509 mide **824 bytes** y la privada PKCS#8 **1.662 bytes**; la huella pública empieza por C1984BB593D845E2…. Los bytes cambian por la aleatoriedad segura: se reproduce el parámetro, formato y validación de tamaño, no el PEM concreto.
+La pública X.509 mide **824 bytes** y la privada PKCS#8 **1.662 bytes**. Los bytes y la huella cambian en cada ejecución por la aleatoriedad segura: se reproducen el parámetro, el formato y el tamaño, no el PEM concreto.
 
-Antes de exportar, verifica que la finalidad sea **Key encapsulation (ML-KEM)**, que el selector KEM use el mismo parámetro y que la privada sólo se guarde en almacenamiento protegido. Para más margen, repite el ensayo con ML-KEM-768 o ML-KEM-1024, anotando los tamaños resultantes.
+Antes de exportar, verifica que la finalidad sea **Encapsulado de claves (ML-KEM)**, que el selector KEM use el mismo parámetro y que la privada sólo se guarde en almacenamiento protegido. Para más margen, repite el ensayo con ML-KEM-768 o ML-KEM-1024, anotando los tamaños resultantes.
 
 ## Caso 2: Quiero que Bob entregue a Alice una clave simétrica nueva
 
-En **Demo educativa de KEM (Alice & Bob)**:
+En **Demo educativa de KEM**:
 
 1. Alice genera ML-KEM-512 y distribuye sólo el PEM público.
 2. Bob selecciona el mismo parámetro y pulsa **Bob: encapsular secreto compartido**.
@@ -36,17 +36,15 @@ En **Demo educativa de KEM (Alice & Bob)**:
 
 ![Bob encapsula: ciphertext de 768 bytes y secreto de 32 bytes](imagenes/cryptocarver-06-mlkem-encapsulacion.jpeg)
 
-La ejecución produjo una encapsulación de **768 bytes** y el secreto de Bob:
-
-    859B7DD92537803A4A84D07A8817458E361E90139F85D5942EEABA6B068D389D
+La encapsulación ocupa **768 bytes** y el secreto de Bob, 32. Ambos cambian en cada ejecución.
 
 ![Alice recupera el mismo secreto: coincidencia verificada](imagenes/cryptocarver-06-mlkem-decapsulacion.jpeg)
 
-Alice recuperó el mismo valor y la pantalla confirmó **¡COINCIDE! Alice y Bob comparten el mismo secreto.** El ciphertext es público; el secreto no. Transporta la encapsulación con un identificador inequívoco del parámetro ML-KEM y del perfil del mensaje.
+Alice recupera el mismo valor y la pantalla confirma **¡COINCIDE! Alice y Bob comparten el mismo secreto.** El ciphertext es público; el secreto no. Transporta la encapsulación con un identificador inequívoco del parámetro ML-KEM y del perfil del mensaje.
 
 ### Prueba negativa imprescindible
 
-Copia la encapsulación y altera un nibble, por ejemplo el primer 72 por 73. En una integración, un resultado derivado de ciphertext no autenticado no es suficiente para continuar: usa el secreto para proteger el primer mensaje con AEAD y rechaza su etiqueta si no valida.
+Copia la encapsulación y altera un nibble. En una integración, un resultado derivado de ciphertext no autenticado no es suficiente para continuar: usa el secreto para proteger el primer mensaje con AEAD y rechaza su etiqueta si no valida.
 
 ## Caso 3: Quiero cifrar datos después de ML-KEM
 
@@ -70,7 +68,11 @@ No reutilices el nonce GCM con la misma clave derivada. Para varios mensajes, de
 2. En **Firma y verificación PQC** elige el mismo parámetro.
 3. Firma en UTF-8: orden=42&importe=100.00&moneda=EUR.
 4. Conserva firma hexadecimal, clave pública, algoritmo y bytes exactos de entrada.
-5. Verifica la firma y modifica después 100.00 por 100.01: debe resultar inválida.
+5. Pega la firma en **Verificar firma (pegar Hex)** y pulsa **Verificar firma**. Modifica después 100.00 por 100.01: debe resultar inválida.
+
+![Firma ML-DSA-44 verificada](imagenes/cryptocarver-06-mldsa-firma.jpeg)
+
+La firma ML-DSA-44 ocupa siempre 2.420 bytes.
 
 No firmes una representación “parecida” del negocio. Fija canonicidad, UTF-8, orden de campos y versión antes de implantar la firma.
 
@@ -86,7 +88,7 @@ Elige según el perfil de interoperabilidad, no por una única medición. El ver
 
 ## Benchmark y migración
 
-Ejecuta el benchmark varias veces y separa generación, encapsulación/firma, desencapsulación/verificación y tamaño serializado. Registra versión de CryptoCarver/proveedor, plataforma, parámetro, iteraciones y tamaños; descarta la primera ronda si mide calentamiento de JVM.
+Ejecuta **Benchmark y rendimiento** varias veces y separa generación, encapsulación/firma, desencapsulación/verificación y tamaño serializado. Registra versión de CryptoCarver/proveedor, plataforma, parámetro, iteraciones y tamaños; descarta la primera ronda si mide calentamiento de JVM.
 
 Para migrar: inventaría claves y contenedores, añade identificadores explícitos de algoritmo y formato, prueba tamaños PQC en APIs y bases de datos, y define una fase híbrida clásica + PQC cuando haga falta interoperabilidad. Una firma PQC válida no convierte por sí sola una clave en confiable.
 

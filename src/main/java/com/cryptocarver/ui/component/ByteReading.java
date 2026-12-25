@@ -80,6 +80,8 @@ public record ByteReading(State state, int bytes, String message) {
             case "Hexadecimal", "Hex" -> hex(value, Separators.SPACES);
             case "Base64" -> decoded(format, value, () -> Base64.getDecoder().decode(value.replaceAll("\\s", "")).length);
             case "Base64URL" -> decoded(format, value, () -> Base64.getUrlDecoder().decode(value.replaceAll("\\s", "")).length);
+            case "Base64 / Base64URL" -> decoded(value.matches("(?s).*[-_].*") ? "Base64URL" : "Base64", value,
+                    () -> DataConverter.decodeBase64Flexible(value.replaceAll("\\s", "")).length);
             case "Base64 (PEM)" -> decoded(format, value, () -> DataConverter.decodeBase64Flexible(value).length);
             case "Binary" -> decoded(format, value, () -> DataConverter.binaryToBytes(value).length);
             case "Text (UTF-8)", "UTF-8", "Text" -> text(value);

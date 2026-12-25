@@ -2,7 +2,6 @@ package com.cryptocarver.crypto.hsm;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.sun.jna.Native;
 import com.sun.jna.NativeLong;
@@ -45,7 +44,7 @@ class JnaPkcs11NativeBridgeTest {
     }
 
     @Test
-    void alreadyInitializedDoesNotCreateSessionOrFinalizeForeignInitialization() {
+    void aModuleInitializedElsewhereIsQueriedAndNotFinalized() throws Exception {
         List<String> calls = new ArrayList<>();
         FunctionTableFixture table = new FunctionTableFixture(calls);
         table.initializeReturnCode = Pkcs11NativeConstants.CKR_CRYPTOKI_ALREADY_INITIALIZED;
@@ -54,13 +53,11 @@ class JnaPkcs11NativeBridgeTest {
             return table;
         });
 
-        Pkcs11NativeException failure = assertThrows(Pkcs11NativeException.class,
-                () -> bridge.initialize(Path.of("fixture-module")));
+        Pkcs11NativeBridge.NativeSession session = bridge.initialize(Path.of("fixture-module"));
+        assertFalse(session.ownsInitialization());
+        session.close();
 
-        assertEquals("C_Initialize", failure.operation());
-        assertTrueAlreadyInitialized(failure);
         assertEquals(List.of("C_GetFunctionList", "C_Initialize"), calls);
-        assertFalse(calls.contains("C_Finalize"));
     }
 
     @Test
@@ -106,12 +103,6 @@ class JnaPkcs11NativeBridgeTest {
     private static int align(int value, int alignment) {
         int remainder = value % alignment;
         return remainder == 0 ? value : value + alignment - remainder;
-    }
-
-    private static void assertTrueAlreadyInitialized(Pkcs11NativeException failure) {
-        if (!failure.isAlreadyInitialized()) {
-            throw new AssertionError("Expected CKR_CRYPTOKI_ALREADY_INITIALIZED");
-        }
     }
 
     private static final class FunctionTableFixture implements JnaPkcs11NativeBridge.FunctionTable {

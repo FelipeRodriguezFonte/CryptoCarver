@@ -1,0 +1,57 @@
+# Imágenes de 15-tr31-avanzado.md. Las órdenes se explican en TutorialCaptureTool.
+size 1200 1500
+page Bloques de claves TR-31
+# Laboratorio 1
+set #tr31KbpkExportField = 0123456789ABCDEFFEDCBA98765432100011223344556677
+set #tr31KeyToWrapField = 89ABCDEF012345670123456789ABCDEF
+set #tr31VersionCombo = B *
+set #tr31UsageCombo = B0 *
+set #tr31AlgorithmCombo = T *
+set #tr31ModeCombo = B *
+set #tr31ExportabilityCombo = E *
+press Envolver clave (exportar)
+expect B0080B0TB00E0000389DDEB7C45C256B4229F28EEAD2C0533EFCF6A252424914A3A11555F9839E1F
+shot 15-tr31-export-b
+tab Importar (desenvolver)
+set #tr31KbpkImportField = 0123456789ABCDEFFEDCBA98765432100011223344556677
+set #tr31KeyBlockField = B0080B0TB00E0000389DDEB7C45C256B4229F28EEAD2C0533EFCF6A252424914A3A11555F9839E1F
+set #tr31KeyLengthField = 16
+press Analizar cabecera
+expect el MAC no se verifica sin la KBPK
+press Desenvolver clave
+expect 89ABCDEF012345670123456789ABCDEF
+shot 15-tr31-import-b
+
+# Laboratorio 2
+tab Exportar (envolver)
+set #tr31KbpkExportField = 000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F
+set #tr31KeyToWrapField = 00112233445566778899AABBCCDDEEFF
+set #tr31VersionCombo = D *
+set #tr31UsageCombo = D0 *
+set #tr31AlgorithmCombo = A *
+press Envolver clave (exportar)
+expect D0112D0AB00E00006B56802EC18EEA4114313FE87D051339F04BDB2D0990E419F25E97C81F88EAF0FFA42437F9DEB56EACE32B939BACB421
+shot 15-tr31-export-d
+tab Importar (desenvolver)
+set #tr31KbpkImportField = 000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F
+set #tr31KeyBlockField = D0112D0AB00E00006B56802EC18EEA4114313FE87D051339F04BDB2D0990E419F25E97C81F88EAF0FFA42437F9DEB56EACE32B939BACB421
+set #tr31KeyLengthField = 16
+press Desenvolver clave
+expect 00112233445566778899AABBCCDDEEFF
+shot 15-tr31-import-d
+
+# Laboratorio 3
+tab Exportar (envolver)
+set #tr31OptionalBlocksField = 0100KS08ABCD
+press Envolver clave (exportar)
+expect D0120D0AB00E0100KS08ABCDE77478AA8877805A9CCED2AFD1E9E9CEB5A2D9A14C851ECF9E995CB85B29F511F08B43EE00E0CA2F1DBC1F0B8206371C
+shot 15-tr31-bloque-opcional
+
+# Laboratorio 4
+tab Importar (desenvolver)
+press Limpiar
+set #tr31KbpkImportField = 0123456789ABCDEFFEDCBA98765432100011223344556677
+set #tr31KeyBlockField = B0080B0TB00E0000389DDEB7C45C256B4229F28EEAD2C0533EFCF6A252424914A3A11555F9839E1E
+press Desenvolver clave
+expect La verificación del MAC ha fallado
+shot 15-tr31-integridad

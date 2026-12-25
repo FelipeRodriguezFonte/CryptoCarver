@@ -1,0 +1,43 @@
+# Imágenes de 21-formatos-de-claves-almacenes-y-pkcs11.md. Las órdenes se explican en TutorialCaptureTool.
+# Los casos 5 y 6 necesitan el token de laboratorio de 22-generar-un-token-pkcs11.md.
+size 1200 1500
+# Caso 1
+page Formatos clave y certificado
+set #workbenchInputArea = @src/test/resources/testcert.pem
+press Detectar y analizar
+expect CN=Test
+shot 21-workbench-cert-inspect
+
+# Caso 2
+set #convertToCombo = DER (Hex)
+press Convertir
+expect 308202BD
+shot 21-workbench-convert-der
+
+# Caso 3
+page Inspector de keystore
+set #keyStorePathField = src/test/resources/testks.p12
+set #keyStorePasswordField = storepass
+press Inspeccionar keystore
+expect myalias
+shot 21-keystore-pkcs12-inspect
+
+# Caso 5
+size 1200 1000
+page Token PKCS#11
+set #pkcs11NameField = CC-PKCS11-APP-LAB
+set #pkcs11LibraryField = /opt/homebrew/opt/softhsm/lib/softhsm/libsofthsm2.so
+set #pkcs11SlotField = 0
+set #pkcs11PinField = 123456
+press Conectar e inspeccionar
+expect cc-app-signing
+shot 21-pkcs11-token-inventory
+
+# Caso 6
+tab Firmar
+set #pkcs11DataArea = 504B4353233131206669726D61206465206C61626F7261746F72696F
+press Firmar datos
+expect SHA256withRSA
+shot 21-pkcs11-signature
+press Verificar firma
+press Desconectar

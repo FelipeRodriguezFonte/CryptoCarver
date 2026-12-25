@@ -233,8 +233,8 @@ public class CmsInspectorController {
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle(UiText.localize("Save Report"));
         fileChooser.getExtensionFilters().addAll(
-            new FileChooser.ExtensionFilter("JSON Files", "*.json"),
-            new FileChooser.ExtensionFilter("Markdown Files", "*.md")
+            new FileChooser.ExtensionFilter(UiText.localize("JSON Files"), "*.json"),
+            new FileChooser.ExtensionFilter(UiText.localize("Markdown Files"), "*.md")
         );
         File file = fileChooser.showSaveDialog(window);
 

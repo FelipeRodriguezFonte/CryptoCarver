@@ -1,0 +1,92 @@
+# Imágenes de 03-cifrado.md. Las órdenes se explican en TutorialCaptureTool.
+size 1400 900
+page Cifrados simétricos
+full 03-cifrado
+
+size 1200 1500
+# Caso 1
+set #symmetricAlgorithmCombo = AES-256
+set #cipherModeCombo = CBC
+set #paddingCombo = PKCS7Padding
+set #symmetricKeyField = 000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F
+set #ivField = 101112131415161718191A1B1C1D1E1F
+set #inputFormatCombo = Texto (UTF-8)
+set #outputFormatCombo = Hexadecimal
+set #cipherInputArea = CryptoCarver AES demo
+press Cifrar
+expect 1561F11F27EAD89344682F9D94695DDF72BE301A986DB5B1F79F3B661D41E827
+shot 03-aes-cbc-resultado
+# La vuelta del caso 1
+set #inputFormatCombo = Hexadecimal
+set #outputFormatCombo = Texto (UTF-8)
+set #cipherInputArea = 1561F11F27EAD89344682F9D94695DDF72BE301A986DB5B1F79F3B661D41E827
+press Descifrar
+expect CryptoCarver AES demo
+
+# Caso 2
+press Limpiar
+set #cipherModeCombo = GCM
+set #symmetricKeyField = 0000000000000000000000000000000000000000000000000000000000000000
+set #ivField = 000000000000000000000000
+set #inputFormatCombo = Hexadecimal
+set #outputFormatCombo = Hexadecimal
+set #cipherInputArea = 00000000000000000000000000000000
+press Cifrar
+expect CEA7403D4D606B6E074EC5D3BAF39D18
+expect D0D1C8A799996BF0265B98B5D48AB919
+shot 03-aes-gcm-nist
+
+# Caso 3
+press Limpiar
+set #symmetricAlgorithmCombo = 3DES (Triple DES)
+set #cipherModeCombo = CBC
+set #paddingCombo = PKCS7Padding
+set #symmetricKeyField = 0123456789ABCDEFFEDCBA98765432100011223344556677
+set #ivField = 1234567890ABCDEF
+set #inputFormatCombo = Texto (UTF-8)
+set #outputFormatCombo = Hexadecimal
+set #cipherInputArea = CryptoCarver 3DES demo
+press Cifrar
+expect 4DC417B300E8A9E438D4CFC2C961232F7BBDE3B0D3F12A7D
+shot 03-3des-cbc-resultado
+
+# Caso 4
+page Cifrado de archivos (Streaming)
+set Archivo de origen = tutoriales/datos/archivo-laboratorio.txt
+set Archivo de destino = target/capturas/archivo-laboratorio.enc
+set #fileCipherTagField = target/capturas/archivo-laboratorio.tag
+set #fileCipherKeyField = 000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F
+press Generar
+set #fileCipherAadField = 46494C452D4C41422D3031
+press Cifrar archivo
+shot 03-file-cipher
+
+# Caso 5
+page Laboratorio OpenPGP / GPG
+set #openPgpUserIdField = Laboratorio CryptoCarver
+set #openPgpPassphraseField = frase-de-laboratorio
+press Generar par de claves RSA
+tab Mensaje
+set #openPgpInputArea = Mensaje OpenPGP de laboratorio
+press Cifrar
+expect -----BEGIN PGP MESSAGE-----
+shot 03-openpgp
+
+# Caso 6
+page Generar claves RSA
+press Generar par de claves RSA
+press Usar en cifrado RSA
+page Cifrados asimétricos (RSA)
+set #rsaPaddingCombo = RSA/ECB/OAEPWithSHA-256AndMGF1Padding
+set #inputFormatCombo = Texto (UTF-8)
+set #outputFormatCombo = Hexadecimal
+set #cipherInputArea = CryptoCarver RSA-OAEP demo
+press Cifrar
+expect 256 bytes
+shot 03-rsa-oaep-resultado
+keep cifrado = #cipherOutputArea
+set #inputFormatCombo = Hexadecimal
+set #outputFormatCombo = Texto (UTF-8)
+set #cipherInputArea = ${cifrado}
+press Descifrar
+expect CryptoCarver RSA-OAEP demo

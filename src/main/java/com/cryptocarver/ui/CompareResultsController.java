@@ -139,8 +139,8 @@ public class CompareResultsController {
         chooser.setTitle(t("module.compare.exportTitle"));
         chooser.setInitialFileName("comparison-report.md");
         chooser.getExtensionFilters().addAll(
-                new FileChooser.ExtensionFilter("Markdown (*.md)", "*.md"),
-                new FileChooser.ExtensionFilter("JSON (*.json)", "*.json")
+                new FileChooser.ExtensionFilter(UiText.localize("Markdown (*.md)"), "*.md"),
+                new FileChooser.ExtensionFilter(UiText.localize("JSON (*.json)"), "*.json")
         );
 
         Stage stage = (Stage) statusBadgeLabel.getScene().getWindow();

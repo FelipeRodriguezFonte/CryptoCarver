@@ -53,7 +53,7 @@ Para entender el formato sin distribuir una clave privada, en **Generar JWT** se
 
 ![JWT HS256 generado con la clave y los claims de laboratorio visibles](imagenes/cryptocarver-09-jwt-hs256-evidencia.jpeg)
 
-La ejecución generó 236 bytes, con algoritmo HS256 y payload de 72 bytes. La captura muestra el secreto, los claims y la salida producida por CryptoCarver; el secreto es público y no sirve para producción. El resultado debe tener tres segmentos compactos si el perfil pide JWS Compact; antes de transmitirlo, valida firma, `iss`, `aud`, `exp`, `nbf` e `iat` con valores de política.
+HS256 es determinista: con estos valores CryptoCarver produce siempre el mismo token, de 177 caracteres, que termina en `TYYPNsoMZL3kwc3d7AQz-EbveV2o_wjDDqbvN9aNnOc`. El secreto es público y no sirve para producción. El resultado debe tener tres segmentos compactos si el perfil pide JWS Compact; antes de transmitirlo, valida firma, `iss`, `aud`, `exp`, `nbf` e `iat` con valores de política.
 
 En **Inspector de tokens** se puede leer el header y el payload sin la clave. Esa
 lectura es sólo diagnóstico: no marques el usuario como autenticado hasta que
@@ -100,7 +100,7 @@ tipo de clave admisible para cada `kid`.
 
 El protected header se autentica. Para RSA usa OAEP-SHA-256; para contenido usa AES-GCM cuando sea interoperable.
 
-**Ejecución reproducida.** En la aplicación se ha cifrado `pedido=42;importe=125.00` con la clave pública RSA de [clave-publica-laboratorio.pem](datos/clave-publica-laboratorio.pem), `alg=RSA-OAEP-256` y `enc=A256GCM`. El resultado fue un JWE compacto de 467 bytes y se muestra completo en el cuadro de salida.
+**Ejecución reproducida.** En la aplicación se ha cifrado `pedido=42;importe=125.00` con la clave pública RSA de [clave-publica-laboratorio.pem](datos/clave-publica-laboratorio.pem), `alg=RSA-OAEP-256` y `enc=A256GCM`. El resultado es un JWE compacto de 467 bytes, distinto en cada ejecución.
 
 ![Caso 3: JWE RSA-OAEP-256 y A256GCM generado en CryptoCarver](imagenes/cryptocarver-09-jwe-rsa-oaep-256.jpeg)
 
@@ -145,12 +145,13 @@ Para una rotación comprobable conserva dos claves públicas durante la ventana 
 
 ### Caso JWK reproducible: publicar una RSA sin publicar su privada
 
-En **JWK (claves) → Herramientas JWK**, selecciona `RSA`, escribe `rsa-2026-01` como `kid` y pega la clave pública PEM de [clave-publica-laboratorio.pem](datos/clave-publica-laboratorio.pem). Pulsa **PEM → JWK**. La ejecución devuelve una JWK pública con esta forma:
+En **JWK (claves) → Herramientas JWK**, selecciona `RSA`, escribe `rsa-2026-01` en **ID de clave (kid)** y pega la clave pública PEM de [clave-publica-laboratorio.pem](datos/clave-publica-laboratorio.pem). Pulsa **PEM → JWK**. La ejecución devuelve una JWK pública con esta forma:
 
 ```json
 {
   "kty": "RSA",
   "kid": "rsa-2026-01",
+  "use": "sig",
   "e": "AQAB",
   "n": "…módulo RSA codificado en Base64URL…"
 }
@@ -186,6 +187,8 @@ Usa **Inspector de tokens** para identificar JWS/JWE, serialización y algoritmo
 ## Validación explicada por capas
 
 En **Decodificar / validar JWT**, el desplegable **Escenarios didácticos** y el botón **Cargar escenario** rellenan el token, la clave o el JWKS local y la política (emisor, audiencia, tolerancia, comprobaciones). Todo es sintético y offline: dominios `example.test`, una clave pública de enseñanza y ninguna petición de red. Pulsa **Verificar y decodificar** y lee el bloque **Explicación por capas**.
+
+![Firma correcta, pero el token es para otra API](imagenes/cryptocarver-09-jwt-capas.jpeg)
 
 Cada capa muestra un estado: **CORRECTO**, **FALLA**, **AVISO** o **SIN COMPROBAR**. Una capa sin política configurada nunca se marca como correcta, aparece como SIN COMPROBAR (por ejemplo, sin audiencia esperada cualquier audiencia pasaría).
 

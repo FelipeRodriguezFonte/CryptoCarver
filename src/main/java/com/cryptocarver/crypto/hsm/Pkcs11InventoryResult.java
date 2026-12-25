@@ -49,7 +49,6 @@ public record Pkcs11InventoryResult(
         OK,
         LIBRARY_NOT_VALIDATED,
         LIBRARY_NOT_LOADABLE,
-        LIBRARY_ALREADY_INITIALIZED,
         NO_SLOTS,
         SLOTS_WITHOUT_TOKEN,
         MECHANISMS_NOT_AVAILABLE,

@@ -1,6 +1,6 @@
 # Tutorial: Firmas Digitales y MAC
 
-![Sección de autenticación](imagenes/cryptocarver-04-autenticacion.jpeg)
+![Sección Firmas y MAC](imagenes/cryptocarver-04-autenticacion.jpeg)
 
 Esta sección demuestra integridad y autenticidad. Una firma usa clave privada y se verifica con clave pública; un MAC usa el mismo secreto en ambos extremos.
 
@@ -21,10 +21,10 @@ Una firma permite que un tercero con la clave pública compruebe el mensaje. Un 
 
 ### 1. Generar y transferir las claves
 
-1. Ve a **Claves → Generación de claves RSA**.
+1. Ve a **Claves → Generar claves RSA**.
 2. Selecciona 2048 bits y pulsa **Generar par de claves RSA**.
 3. Revisa fingerprint, tamaños y origen.
-4. Pulsa **Usar en firmas digitales**. CryptoCarver carga la privada y la pública en sus pestañas correspondientes.
+4. Elige **Usar en… → Usar en firmas digitales**. CryptoCarver carga la privada y la pública en sus campos de **Firmas y MAC → Firmas digitales**.
 
 ### 2. Firmar
 
@@ -42,10 +42,10 @@ Pulsa **Firmar**. La firma concreta depende del par RSA generado; su longitud de
 ### 3. Verificar
 
 1. Conserva exactamente el mismo mensaje y formato.
-2. Cambia a la pestaña **Clave pública** y confirma que contiene la pública del par.
-3. Pega la firma en **Firma indicada**.
-4. Pulsa **Verificar firma**.
-5. El resultado esperado es **La firma es VÁLIDA**.
+2. Confirma que **Clave pública, para verificar** contiene la pública del par.
+3. Pega la firma en **Firma que comprobar, solo para verificar**.
+4. Pulsa **Verificar**.
+5. El resultado esperado es **Correcto: corresponde a los datos y a la clave.**
 
 ### 4. Prueba negativa obligatoria
 
@@ -57,8 +57,8 @@ Para un protocolo nuevo, RSA-PSS suele ser preferible. Debes acordar hash, MGF1 
 
 ## Caso 2: Quiero firmar con ECDSA P-256
 
-1. Genera una clave P-256 en **Claves → Generación de claves ECDSA**.
-2. Usa **Usar en firmas digitales**.
+1. Genera una clave P-256 en **Claves → Generar claves ECDSA**.
+2. Elige **Usar en… → Usar en firmas digitales**.
 3. Selecciona ECDSA con SHA-256.
 4. Firma el mismo mensaje y verifica con la pública.
 
@@ -68,7 +68,7 @@ La firma ECDSA suele codificarse como una secuencia DER con los enteros `r` y `s
 
 ![HMAC-SHA-256 generado y mostrado por CryptoCarver](imagenes/cryptocarver-04-hmac-sha256.jpeg)
 
-Abre **Códigos de autenticación de mensajes (MAC)**.
+Abre **Firmas y MAC → Códigos de autenticación (MAC)**.
 
 | Parámetro | Ejemplo |
 |---|---|
@@ -79,8 +79,8 @@ Abre **Códigos de autenticación de mensajes (MAC)**.
 | Salida esperada | `5A170BFA477ACD0EA7C78A536651BFDA5C89915F65B7433CBE2704C305361533` |
 
 1. Selecciona **HMAC-SHA256** con salida completa de 32 bytes, deja **Texto (UTF-8)** como formato y pega los valores de la tabla.
-2. Pulsa **Generar MAC**. El pantallazo evidencia los 20 bytes de entrada, los 32 bytes de salida y el valor esperado.
-3. Pega el resultado en **Pega el MAC esperado** y ejecuta **Verificar** para comprobar el ciclo completo.
+2. Pulsa **Generar MAC**. La captura muestra los 20 bytes de entrada, los 32 bytes de salida y el valor esperado.
+3. Pega el resultado en **MAC que comprobar, solo para verificar** y pulsa **Verificar** para comprobar el ciclo completo.
 4. Cambia `importe=100` por `importe=101` sin recalcular: la verificación debe fallar.
 
 Emisor y receptor deben serializar el mensaje exactamente igual. Un espacio, cambio de orden, normalización Unicode o salto de línea modifica el MAC: son bytes diferentes, no un fallo del algoritmo.
@@ -99,7 +99,7 @@ CMAC es útil cuando el ecosistema ya gestiona claves AES y el protocolo indica 
 | Mensaje | `orden=42&importe=100` |
 | CMAC esperado | `87D6C756BC87C08FA50D857FDB2E07C3` |
 
-Selecciona **CMAC-AES**, introduce la clave y pulsa **Generar MAC**. CryptoCarver muestra una etiqueta de 16 bytes; el pantallazo registra la ejecución y su resultado. Pégala en el campo de MAC esperado y usa **Verificar**. No reutilices una clave de cifrado como clave MAC salvo que el protocolo lo defina y derive subclaves separadas.
+Selecciona **CMAC-AES**, introduce la clave y pulsa **Generar MAC**. CryptoCarver muestra una etiqueta de 16 bytes. Pégala en **MAC que comprobar, solo para verificar** y pulsa **Verificar**. No reutilices una clave de cifrado como clave MAC salvo que el protocolo lo defina y derive subclaves separadas.
 
 ## Qué se firma realmente
 

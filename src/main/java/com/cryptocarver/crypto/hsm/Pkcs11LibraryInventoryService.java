@@ -142,10 +142,7 @@ public final class Pkcs11LibraryInventoryService {
                 }
             }
         } catch (Pkcs11NativeException failure) {
-            if ("C_Initialize".equals(failure.operation()) && failure.isAlreadyInitialized()) {
-                status = Pkcs11InventoryResult.Status.LIBRARY_ALREADY_INITIALIZED;
-                message = "El módulo PKCS#11 ya estaba inicializado por otra instancia; no se ha finalizado esa inicialización.";
-            } else if ("C_Initialize".equals(failure.operation())
+            if ("C_Initialize".equals(failure.operation())
                     || "C_GetFunctionList".equals(failure.operation())) {
                 status = Pkcs11InventoryResult.Status.LIBRARY_NOT_LOADABLE;
                 message = "La biblioteca PKCS#11 no se pudo cargar localmente.";
@@ -161,10 +158,10 @@ public final class Pkcs11LibraryInventoryService {
             message = "No se pudo consultar el inventario público del módulo PKCS#11.";
         } finally {
             if (session != null) {
-                finalizationAttempted = true;
+                finalizationAttempted = session.ownsInitialization();
                 try {
                     session.close();
-                    finalizationSucceeded = true;
+                    finalizationSucceeded = finalizationAttempted;
                 } catch (Pkcs11NativeException failure) {
                     status = Pkcs11InventoryResult.Status.QUERY_ERROR;
                     message = "El módulo PKCS#11 no pudo finalizarse de forma segura.";

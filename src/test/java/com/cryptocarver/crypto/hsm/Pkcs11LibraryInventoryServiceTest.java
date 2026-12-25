@@ -145,18 +145,21 @@ class Pkcs11LibraryInventoryServiceTest {
     }
 
     @Test
-    void distinguishesForeignInitializationWithoutFinalizingIt() throws IOException {
+    void inventoriesAModuleInitializedElsewhereWithoutReportingItsFinalization() throws IOException {
         RecordingBridge bridge = new RecordingBridge();
-        bridge.initializeFailure = new Pkcs11NativeException(
-                "C_Initialize", Pkcs11NativeConstants.CKR_CRYPTOKI_ALREADY_INITIALIZED);
+        bridge.ownsInitialization = false;
+        bridge.slots = List.of(new Pkcs11NativeBridge.NativeSlot(0, 7, true));
+        bridge.tokens.put(7L, new Pkcs11NativeBridge.NativeToken("LAB", "Fixture", 0));
+        bridge.mechanisms.put(7L, List.of(1L));
+        bridge.mechanismInfo.put(key(7, 1), new Pkcs11NativeBridge.NativeMechanism(1024, 4096, 0));
 
         Pkcs11InventoryResult result = new Pkcs11LibraryInventoryService(bridge)
                 .inventory(validated(fixtureLibrary()));
 
-        assertEquals(Pkcs11InventoryResult.Status.LIBRARY_ALREADY_INITIALIZED, result.status());
+        assertEquals(Pkcs11InventoryResult.Status.OK, result.status());
+        assertEquals("LAB", result.slots().get(0).token().label());
         assertFalse(result.finalizationAttempted());
         assertFalse(result.finalizationSucceeded());
-        assertTrue(result.message().contains("otra instancia"));
     }
 
     @Test
@@ -230,7 +233,7 @@ class Pkcs11LibraryInventoryServiceTest {
         private final Map<Long, List<Long>> mechanisms = new HashMap<>();
         private final Map<String, NativeMechanism> mechanismInfo = new HashMap<>();
         private Exception slotsFailure;
-        private Pkcs11NativeException initializeFailure;
+        private boolean ownsInitialization = true;
         private boolean closeFailure;
         private boolean initialized;
         private boolean finalized;
@@ -239,7 +242,6 @@ class Pkcs11LibraryInventoryServiceTest {
         @Override
         public NativeSession initialize(Path library) throws Pkcs11NativeException {
             initialized = true;
-            if (initializeFailure != null) throw initializeFailure;
             return new NativeSession() {
                 @Override
                 public List<NativeSlot> slots() throws Pkcs11NativeException {
@@ -261,6 +263,11 @@ class Pkcs11LibraryInventoryServiceTest {
                 @Override
                 public NativeMechanism mechanism(long slotId, long mechanismId) {
                     return mechanismInfo.get(key(slotId, mechanismId));
+                }
+
+                @Override
+                public boolean ownsInitialization() {
+                    return ownsInitialization;
                 }
 
                 @Override

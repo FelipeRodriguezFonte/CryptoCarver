@@ -653,7 +653,7 @@ public final class IcsfBatchController {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(t("icsf.batch.saveHistory", "Save History (.json)…"));
         chooser.setInitialFileName("icsf-batch-history.json");
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON", "*.json"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(com.cryptocarver.service.UiText.localize("JSON"), "*.json"));
         File target = chooser.showSaveDialog(window());
         if (target == null) return;
         IcsfBatchReport current = report;

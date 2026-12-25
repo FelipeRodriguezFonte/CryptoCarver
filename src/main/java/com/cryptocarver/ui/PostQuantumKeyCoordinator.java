@@ -136,7 +136,7 @@ final class PostQuantumKeyCoordinator {
         chooser.setTitle(UiText.localize("Select PQC public and/or private PEM/DER keys"));
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(
                 "PQC key files (PEM/DER)", "*.pem", "*.der", "*.pub", "*.key"));
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("All files", "*.*"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("All files"), "*.*"));
         List<File> files = chooser.showOpenMultipleDialog(null);
         if (files == null || files.isEmpty()) return;
 
@@ -396,7 +396,7 @@ final class PostQuantumKeyCoordinator {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(UiText.localize("Export PQC " + pemType));
         chooser.setInitialFileName(filename);
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("PEM files", "*.pem"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("PEM files"), "*.pem"));
         File file = chooser.showSaveDialog(null);
         if (file == null) return;
         try {

@@ -17,6 +17,7 @@ import com.cryptocarver.model.ClipboardEntry;
 import com.cryptocarver.model.ClipboardShelfManager;
 import com.cryptocarver.model.OperationResult;
 import com.cryptocarver.model.ShelfPackage;
+import com.cryptocarver.service.UiText;
 
 /** Coordinates result-area menus and expanded table viewers. */
 final class ResultViewerCoordinator {
@@ -64,6 +65,8 @@ final class ResultViewerCoordinator {
         ClipboardShelfManager manager();
         boolean isPrimaryCipherOutput(TextArea area);
         ShelfPackage createCipherPackage();
+        /** A report in the language of the interface; any other text, as it is. */
+        default String readable(String text) { return text; }
         /** What the operation of the snapshot worked with, to keep it beside its result. */
         default java.util.List<com.cryptocarver.model.OperationFact> facts() { return java.util.List.of(); }
     }
@@ -102,13 +105,15 @@ final class ResultViewerCoordinator {
         }
         String sourceOp = snapshot != null ? snapshot.getOperation() : (shelfServices.activeOperation() != null ? shelfServices.activeOperation() : "Unknown");
         String algorithm = algorithm(snapshot);
+        String asWritten = text;
+        if (selectedText == null && format == ClipboardEntry.Format.TEXT) text = shelfServices.readable(text);
         java.util.Optional<ClipboardEntry> duplicate = shelfServices.manager().findDuplicate(text, sourceOp);
         if (duplicate.isPresent()) { revealShelfEntry.accept(duplicate.get()); status.accept("Item already in Clipboard Shelf: " + com.cryptocarver.service.FactNames.shown(duplicate.get().getLabel())); return; }
         java.util.List<com.cryptocarver.model.OperationFact> facts = selectedText != null || snapshot == null ? java.util.List.of() : shelfServices.facts();
         String group = facts.isEmpty() ? null : ShelfCapture.newGroup();
         ShelfPackage packageData = selectedText == null && shelfServices.isPrimaryCipherOutput(area) ? shelfServices.createCipherPackage() : null;
-        if (packageData != null) { text = packageData.artifact("ciphertext"); format = ClipboardEntry.Format.inferFormat(text); }
-        String name = selectedText != null ? "Selected text" : ShelfCapture.nameOf(text, facts, sourceOp);
+        if (packageData != null) { asWritten = text = packageData.artifact("ciphertext"); format = ClipboardEntry.Format.inferFormat(text); }
+        String name = selectedText != null ? "Selected text" : ShelfCapture.nameOf(asWritten, facts, sourceOp);
         ClipboardEntry entry = new ClipboardEntry(name, text, format, cls, sourceOp, algorithm).inGroup(group);
         if (packageData != null) entry = entry.withShelfPackage(packageData);
         java.util.List<ClipboardEntry> saved = new java.util.ArrayList<>(java.util.List.of(entry));
@@ -133,10 +138,11 @@ final class ResultViewerCoordinator {
             String content = resolveResultText.apply(area);
             if (content == null || content.isEmpty()) { status.accept("Action blocked: No current output available to copy."); return; }
             if (content.equals("***MASKED***")) { status.accept("Action blocked: Secret cannot be copied in current visibility mode."); return; }
-            clipboard.accept(content); return;
+            clipboard.accept(shelfServices == null ? content : shelfServices.readable(content)); return;
         }
         if (textToCopy == null || textToCopy.isEmpty()) return;
-        if (!tracker.isCurrentSelection(area, hasPublishedSnapshot.getAsBoolean())) {
+        if (!tracker.isCurrentSelection(area, hasPublishedSnapshot.getAsBoolean())
+                && (shelfServices == null || !shelfServices.isCurrentSelection(area))) {
             status.accept("Action blocked: Cannot securely copy selection from old or unknown result."); return;
         }
         OperationDetail.Classification cls = classification.apply(area);
@@ -147,16 +153,42 @@ final class ResultViewerCoordinator {
     }
 
     ContextMenu createContextMenu(TextArea area) {
-        MenuItem expand = new MenuItem("Open in Expanded Viewer");
+        MenuItem expand = item("Open in Expanded Viewer");
         expand.setOnAction(event -> { tracker.focus(area); expandResult.accept(area); });
-        MenuItem shelf = new MenuItem("Add to Clipboard Shelf");
+        MenuItem shelf = item("Add to Clipboard Shelf");
         shelf.setOnAction(event -> { tracker.focus(area); addToShelf.accept(area); });
-        MenuItem copySystem = new MenuItem("Copy to System Clipboard");
+        MenuItem copySystem = item("Copy to System Clipboard");
         copySystem.setOnAction(event -> { tracker.focus(area); copyAll.accept(area); });
-        MenuItem copy = new MenuItem("Copy");
+        MenuItem copy = item("Copy");
         copy.setOnAction(event -> { tracker.focus(area); copySelection.accept(area); });
-        MenuItem selectAll = new MenuItem("Select All"); selectAll.setOnAction(event -> area.selectAll());
-        return new ContextMenu(expand, shelf, copySystem, new SeparatorMenuItem(), copy, selectAll);
+        MenuItem selectAll = item("Select All");
+        ContextMenu menu = inTheLanguageOfTheInterface(new ContextMenu(expand, shelf, copySystem, new SeparatorMenuItem(), copy, selectAll));
+        // The value can be drawn by another area over its own: what is selected is what is seen.
+        TextArea[] seen = {area};
+        menu.addEventHandler(javafx.stage.WindowEvent.WINDOW_SHOWING, event -> seen[0] = menu.getOwnerNode() instanceof TextArea over ? over : area);
+        selectAll.setOnAction(event -> seen[0].selectAll());
+        return menu;
+    }
+
+    /** The words are written in English and said in the language there is when the menu opens. */
+    private static MenuItem item(String english) {
+        MenuItem item = new MenuItem(UiText.localize(english));
+        item.setUserData(english);
+        return item;
+    }
+
+    private static ContextMenu inTheLanguageOfTheInterface(ContextMenu menu) {
+        menu.addEventHandler(javafx.stage.WindowEvent.WINDOW_SHOWING, event -> menu.getItems().stream()
+                .filter(item -> item.getUserData() instanceof String).forEach(item -> item.setText(UiText.localize((String) item.getUserData()))));
+        return menu;
+    }
+
+    /** Pages are loaded when they are first opened: each one gets the menus of its results and its tables then. */
+    void installOn(Node page) {
+        MainAction.visit(page, node -> {
+            if (node instanceof ResultCard card) card.areas().forEach(area -> area.setContextMenu(createContextMenu(area)));
+            else if (node instanceof TableView<?> table) attachTable(table);
+        });
     }
 
     void installTables(Pane mainPane) {
@@ -165,10 +197,11 @@ final class ResultViewerCoordinator {
     }
 
     private void attachTable(TableView<?> table) {
+        if (table.getContextMenu() != null) return;
         table.focusedProperty().addListener((observable, wasFocused, isFocused) -> { if (isFocused) lastFocusedTable = table; });
-        MenuItem expand = new MenuItem("Open table in expanded viewer");
+        MenuItem expand = item("Open table in expanded viewer");
         expand.setOnAction(event -> openExpandedTable(table));
-        table.setContextMenu(new ContextMenu(expand));
+        table.setContextMenu(inTheLanguageOfTheInterface(new ContextMenu(expand)));
     }
 
     boolean hasFocusedTable() { return lastFocusedTable != null; }
@@ -177,6 +210,7 @@ final class ResultViewerCoordinator {
     private void openExpandedTable(TableView<?> table) {
         lastFocusedTable = table;
         Window owner = table.getScene() == null ? null : table.getScene().getWindow();
-        tableViewer.show(owner, "Expanded Table — " + operation.get(), table);
+        tableViewer.show(owner, com.cryptocarver.service.I18nService.getInstance().text("resultViewer.tableTitle",
+                com.cryptocarver.model.OperationTexts.record(operation.get())), table);
     }
 }

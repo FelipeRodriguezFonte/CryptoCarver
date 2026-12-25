@@ -1,0 +1,36 @@
+# Imágenes de 14-aes-wrap-avanzado.md. Las órdenes se explican en TutorialCaptureTool.
+size 1200 1300
+page AES Key Wrap
+# Caso 1
+set #keyWrapModeCombo = RFC 3394 - AES Key Wrap
+set #keyWrapKekField = 000102030405060708090A0B0C0D0E0F
+set #keyWrapDataField = 00112233445566778899AABBCCDDEEFF
+press Ejecutar Key Wrap
+expect 1FA68B0A8112B447AEF34BD8FB5A7B829D3E862371D2CFE5
+shot 14-aes-wrap-rfc3394
+
+# Caso 2
+set #keyWrapUnwrapCheck = sí
+set #keyWrapDataField = 1FA68B0A8112B447AEF34BD8FB5A7B829D3E862371D2CFE5
+press Ejecutar Key Wrap
+expect 00112233445566778899AABBCCDDEEFF
+shot 14-aes-unwrap-rfc3394
+
+# Caso 3
+set #keyWrapUnwrapCheck = no
+set #keyWrapModeCombo = RFC 5649 - AES Key Wrap with Padding
+set #keyWrapKekField = 5840DF6E29B02AF1AB493B705BF16EA1AE8338F4DCC176A8
+set #keyWrapDataField = 466F7250617369
+press Ejecutar Key Wrap
+expect AFBEB0F07DFBF5419200F2CCB50BB24F
+shot 14-aes-wrap-rfc5649
+
+# Caso 4
+press Limpiar
+set #keyWrapModeCombo = RFC 5649 - AES Key Wrap with Padding
+set #keyWrapUnwrapCheck = sí
+set #keyWrapKekField = 5840DF6E29B02AF1AB493B705BF16EA1AE8338F4DCC176A8
+set #keyWrapDataField = AFBEB0F07DFBF5419200F2CCB50BB24E
+press Ejecutar Key Wrap
+expect la comprobación de integridad ha fallado
+shot 14-aes-wrap-integridad

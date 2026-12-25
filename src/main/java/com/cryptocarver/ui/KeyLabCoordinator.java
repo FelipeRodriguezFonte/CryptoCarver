@@ -453,11 +453,11 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
 
         if (view().keyLabUseCipherBtn() != null) {
             view().keyLabUseCipherBtn().setDisable(!canCipher);
-            view().keyLabUseCipherBtn().setTooltip(new Tooltip(keyLabActionReason(km, canCipher, "ENCRYPT or DECRYPT")));
+            view().keyLabUseCipherBtn().setTooltip(new Tooltip(UiText.localize(keyLabActionReason(km, canCipher, "ENCRYPT or DECRYPT"))));
         }
         if (view().keyLabUseMacBtn() != null) {
             view().keyLabUseMacBtn().setDisable(!canMac);
-            view().keyLabUseMacBtn().setTooltip(new Tooltip(keyLabActionReason(km, canMac, "MAC")));
+            view().keyLabUseMacBtn().setTooltip(new Tooltip(UiText.localize(keyLabActionReason(km, canMac, "MAC"))));
         }
     }
 
@@ -742,8 +742,8 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
                 ? dialogService.show(Alert.AlertType.CONFIRMATION,
                 view().keyLabTable().getScene().getWindow(), "Confirm " + (willArchive ? "Archive" : "Restore"),
                 (willArchive ? "Archive" : "Restore") + " Key: " + km.getName(),
-                new Label("Are you sure you want to " + actionText + " this key? "
-                        + (willArchive ? "Archived keys are hidden from standard operations but kept in history." : "This key will be active again.")),
+                new Label(UiText.localize("Are you sure you want to " + actionText + " this key? "
+                        + (willArchive ? "Archived keys are hidden from standard operations but kept in history." : "This key will be active again."))),
                 ButtonType.CANCEL, ButtonType.OK)
                 : java.util.Optional.of(ButtonType.OK);
         if (result.isPresent() && result.get() == ButtonType.OK) {
@@ -763,7 +763,7 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
 
         java.util.Optional<ButtonType> result = dialogService.show(Alert.AlertType.CONFIRMATION,
                 view().keyLabTable().getScene().getWindow(), "Confirm Deletion", "Delete Key: " + km.getName(),
-                new Label("Are you sure you want to permanently delete this key from the Lab? This action cannot be undone."),
+                new Label(UiText.localize("Are you sure you want to permanently delete this key from the Lab? This action cannot be undone.")),
                 ButtonType.CANCEL, ButtonType.OK);
         if (result.isPresent() && result.get() == ButtonType.OK) {
             com.cryptocarver.crypto.hsm.SimulatedHsmProvider.getInstance().deleteKey(km.getId());
@@ -779,7 +779,7 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
     void handleImportKeyLabMetadata() {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(UiText.localize("Import Key Lab Metadata Manifest"));
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON Files", "*.json"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("JSON Files"), "*.json"));
         java.io.File file = chooser.showOpenDialog(view().keyLabTable().getScene().getWindow());
         if (file != null) {
             try {
@@ -799,7 +799,7 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(UiText.localize("Export Key Lab Metadata Manifest (No Secrets)"));
         chooser.setInitialFileName("key-lab-metadata.json");
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON Files", "*.json"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("JSON Files"), "*.json"));
         java.io.File file = chooser.showSaveDialog(view().keyLabTable().getScene().getWindow());
         if (file != null) {
             try {

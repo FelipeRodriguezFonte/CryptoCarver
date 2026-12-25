@@ -214,7 +214,7 @@ final class ExpandedTableViewer {
     private void saveCsv() {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(UiText.localize("Save expanded table"));
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV files", "*.csv"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("CSV files"), "*.csv"));
         File selected = chooser.showSaveDialog(stage);
         if (selected == null) {
             return;
@@ -229,7 +229,7 @@ final class ExpandedTableViewer {
     private void saveJson() {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(UiText.localize("Save expanded table as JSON"));
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON files", "*.json"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("JSON files"), "*.json"));
         File selected = chooser.showSaveDialog(stage);
         if (selected == null) {
             return;

@@ -171,7 +171,7 @@ final class JoseJweCoordinator extends JoseCoordinatorSupport {
             }
             addSecurityWarning(result, jweSecurityWarning(keyAlgo));
             String metadataWarning = metadataWarning(keyMaterial, JoseJwkPolicy.Operation.ENCRYPT);
-            if (metadataWarning != null) result.detail("Security warning", metadataWarning);
+            if (metadataWarning != null) result.detail(SecurityAdvice.JWK_METADATA, metadataWarning);
             reporter().publish(result.status(status).build());
 
         } catch (Exception e) {
@@ -209,8 +209,8 @@ final class JoseJweCoordinator extends JoseCoordinatorSupport {
                 jweCiphertextArea.setText(result.cipherText().toString());
                 jweAuthTagArea.setText(result.authTag() == null ? "" : result.authTag() + " \n[Hex: "
                         + DataConverter.bytesToHex(result.authTag().decode()) + "]");
-                statusLabel.setText(t("module.jose.decryptionSuccessful") + " (recipient "
-                        + (result.recipientIndex() + 1) + "/" + result.recipientCount() + ")");
+                statusLabel.setText(t("module.jose.decryptionSuccessful") + " ("
+                        + t("module.jose.jwe.recipientIndex", result.recipientIndex() + 1, result.recipientCount()) + ")");
                 statusLabel.setStyle("-fx-text-fill: -cc-success;");
                 OperationResult.Builder published = OperationResult.forOperation("JWE Decryption")
                         .input(jweString.getBytes(StandardCharsets.UTF_8))
@@ -241,7 +241,7 @@ final class JoseJweCoordinator extends JoseCoordinatorSupport {
             JWEDecrypter decrypter;
             JweComposer.LoadedKey loaded = new JweComposer.LoadedKey();
             try {
-                decrypter = JweComposer.decrypter(alg, privateKeyPEM.trim(), secretEncoding, loaded);
+                decrypter = JweComposer.decrypter(jweObject.getHeader(), privateKeyPEM.trim(), secretEncoding, loaded);
             } catch (IllegalArgumentException e) {
                 throw e;
             } catch (Exception e) {
@@ -319,7 +319,7 @@ final class JoseJweCoordinator extends JoseCoordinatorSupport {
                 ;
         addSecurityWarning(result, jweSecurityWarning(jweObject.getHeader().getAlgorithm().getName()));
         String metadataWarning = metadataWarning(keyMaterial, JoseJwkPolicy.Operation.DECRYPT);
-        if (metadataWarning != null) result.detail("Security warning", metadataWarning);
+        if (metadataWarning != null) result.detail(SecurityAdvice.JWK_METADATA, metadataWarning);
         return result.status(t("module.jose.feedback.statusJweDecrypted")).build();
     }
 

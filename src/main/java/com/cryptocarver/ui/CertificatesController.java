@@ -141,7 +141,7 @@ public class CertificatesController {
                 for(var c:java.security.cert.CertificateFactory.getInstance("X.509").generateCRLs(in)) crls.add((java.security.cert.X509CRL)c);
             }
             String markdown=com.cryptocarver.service.PkiChainReportExporter.export(chain,null,crls,java.util.List.of(),false);
-            javafx.stage.FileChooser chooser=new javafx.stage.FileChooser(); chooser.setTitle(com.cryptocarver.service.I18nService.getInstance().text("module.cert.exportChainMarkdown")); chooser.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("Markdown", "*.md"));
+            javafx.stage.FileChooser chooser=new javafx.stage.FileChooser(); chooser.setTitle(com.cryptocarver.service.I18nService.getInstance().text("module.cert.exportChainMarkdown")); chooser.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter(UiText.localize("Markdown"), "*.md"));
             var file=chooser.showSaveDialog(certificatesContainer.getScene().getWindow());
             if(file!=null) java.nio.file.Files.writeString(file.toPath(),markdown,java.nio.charset.StandardCharsets.UTF_8);
         } catch(Exception e) { new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.ERROR,

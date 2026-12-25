@@ -292,8 +292,8 @@ final class CmsCoordinator extends KeysCoordinatorSupport {
             FileChooser chooser = new FileChooser();
             chooser.setTitle(UiText.localize("Select CAdES-LT Evidence (CRL required; certificates optional)"));
             chooser.getExtensionFilters().addAll(
-                    new FileChooser.ExtensionFilter("CRL or certificate evidence", "*.crl", "*.cer", "*.crt", "*.der", "*.pem"),
-                    new FileChooser.ExtensionFilter("All files", "*.*"));
+                    new FileChooser.ExtensionFilter(UiText.localize("CRL or certificate evidence"), "*.crl", "*.cer", "*.crt", "*.der", "*.pem"),
+                    new FileChooser.ExtensionFilter(UiText.localize("All files"), "*.*"));
             java.util.List<java.io.File> files = chooser.showOpenMultipleDialog(view().cmsOutputArea().getScene().getWindow());
             if (files == null || files.isEmpty()) return;
 
@@ -416,7 +416,7 @@ final class CmsCoordinator extends KeysCoordinatorSupport {
                 decrypted = CmsLogic.decryptLocal(pkcs7Bytes, keyStr);
             }
 
-            view().cmsOutputArea().setText(new String(decrypted, java.nio.charset.StandardCharsets.UTF_8));
+            ResultCard.showData(view().cmsOutputArea(), new String(decrypted, java.nio.charset.StandardCharsets.UTF_8));
             updateStatus("CMS Decrypted successfully");
             String sourceStr = usePkcs11 ? ("PKCS#11 Token (alias: " + alias + ")") : "Local PEM";
             reporter().publish(com.cryptocarver.model.OperationResult.forOperation("CMS Decrypt (EnvelopedData)")

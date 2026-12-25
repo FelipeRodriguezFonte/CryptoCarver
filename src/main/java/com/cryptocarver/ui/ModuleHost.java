@@ -37,8 +37,11 @@ public final class ModuleHost extends VBox {
     public void setResource(String resource) { this.resource = resource; }
     public String getResource() { return resource; }
 
-    /** What the window does to each module when it appears, such as giving it the size of text in use. */
-    void setOnLoaded(Consumer<Parent> action) { onLoaded = action; }
+    /** What the window does to each module when it appears, such as giving it the size of text in use; now, to one already there. */
+    void setOnLoaded(Consumer<Parent> action) {
+        onLoaded = action;
+        if (root != null) action.accept(root);
+    }
 
     /** Loads this host synchronously on the FX thread, once, and caches its root/controller. */
     public Parent loadNow() {

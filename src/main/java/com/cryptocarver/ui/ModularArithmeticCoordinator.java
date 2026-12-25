@@ -223,7 +223,7 @@ final class ModularArithmeticCoordinator {
                         break;
 
                     default:
-                        modResultArea.setText("Unknown operation");
+                        modResultArea.setText(com.cryptocarver.service.UiText.localize("Unknown operation"));
                 }
 
                 reporter().publish(OperationResult.forOperation("Modular Arithmetic")
