@@ -1,3 +1,5 @@
 # Clipboard Shelf
 
-Shelf entries are in-session items with format, operation, classification, pin state and optional note. Search and filters only narrow display. Compare, copy, open and use-in-operation are separate actions. Help never copies preview, payload or note values. Respect restricted/secret entry policy when choosing a target.
+The Shelf keeps values to be used in another operation. The Shelf button of a result saves the whole operation: the key, the IV, the ciphertext and the tag, each with its name. It does not save passwords. Private keys only last until the application is closed.
+
+The Shelf panel opens beside the operation. Click a field and then a value to write it there: the ones that fit come first. This page is for comparing two values, adding notes and seeing the detail of each one. A name is changed in the table itself, and what is deleted can be undone.

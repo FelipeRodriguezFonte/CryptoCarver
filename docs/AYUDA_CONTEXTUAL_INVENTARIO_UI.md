@@ -350,10 +350,6 @@ Controller declarado: `com.cryptocarver.ui.ClipboardShelfController`.
 
 **General**
 - `searchField` — **TextField**, entrada; etiqueta/prompt: “Search label, operation, tag, note...”; `onAction`: `—`.
-- `pinnedFilterCombo` — **ComboBox**, entrada; etiqueta/prompt: “All (Pinned & Unpinned)”; `onAction`: `—`.
-- `sourceFilterCombo` — **ComboBox**, entrada; etiqueta/prompt: “All Operations”; `onAction`: `—`.
-- `formatFilterCombo` — **ComboBox**, entrada; etiqueta/prompt: “Any Format”; `onAction`: `—`.
-- `classFilterCombo` — **ComboBox**, entrada; etiqueta/prompt: “Any Classification”; `onAction`: `—`.
 - `—` — **Button**, acción; etiqueta/prompt: “Open Copy Window”; `onAction`: `#handleOpenClipboardWindow`.
 - `—` — **Button**, acción; etiqueta/prompt: “Clear Shelf”; `onAction`: `#handleClearShelf`.
 - `shelfTable` — **TableView**, entrada; etiqueta/prompt: “shelfTable”; `onAction`: `—`.
@@ -760,11 +756,10 @@ Controller declarado: `com.cryptocarver.ui.HistoryController`.
 - `openHistoryDetailBtn` — **Button**, acción; etiqueta/prompt: “Open Selected Value”; `onAction`: `#openSelectedHistoryDetail`.
 - `addHistoryToShelfBtn` — **Button**, acción; etiqueta/prompt: “Add Output to Shelf”; `onAction`: `#handleAddSelectedHistoryToShelf`.
 - `copyHistoryDetailBtn` — **Button**, acción; etiqueta/prompt: “Copy Selected Value”; `onAction`: `#copySelectedHistoryDetail`.
-- `exportJsonRecordBtn` — **Button**, acción; etiqueta/prompt: “Export JSON Record”; `onAction`: `#exportSelectedHistoryRecord`.
-- `exportVisibleJsonBtn` — **Button**, acción; etiqueta/prompt: “Export Visible JSON”; `onAction`: `#exportVisibleHistoryRecords`.
-- `exportReportBtn` — **Button**, acción; etiqueta/prompt: “Export Markdown Report”; `onAction`: `#exportSelectedHistoryReport`.
-- `copyReportBtn` — **Button**, acción; etiqueta/prompt: “Copy Markdown Report”; `onAction`: `#copySelectedHistoryReport`.
-- `exportRecipeBtn` — **Button**, acción; etiqueta/prompt: “Export JSON Recipe”; `onAction`: `#exportSelectedHistoryRecipe`.
+- `exportSelectedBtn` — **MenuItem**, acción; etiqueta/prompt: “The selected ones…”; `onAction`: `#exportSelectedHistory`.
+- `exportVisibleBtn` — **MenuItem**, acción; etiqueta/prompt: “All the ones shown…”; `onAction`: `#exportVisibleHistory`.
+- `copyReportBtn` — **MenuItem**, acción; etiqueta/prompt: “Copy report as Markdown”; `onAction`: `#copySelectedHistoryReport`.
+- `exportRecipeBtn` — **MenuItem**, acción; etiqueta/prompt: “Recipe to run it again…”; `onAction`: `#exportSelectedHistoryRecipe`.
 - `historyTable` — **TableView**, entrada; etiqueta/prompt: “historyTable”; `onAction`: `—`.
 - `detailsTable` — **TableView**, entrada; etiqueta/prompt: “Operation Details”; `onAction`: `—`.
 
@@ -1366,12 +1361,13 @@ Controller declarado: `com.cryptocarver.ui.ModernMainController`.
 - `exportScreenMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Export Screen Configuration...”; `onAction`: `#handleExportScreenConfiguration`.
 - `importScreenMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Import Screen Configuration...”; `onAction`: `#handleImportScreenConfiguration`.
 - `saveSessionMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Save Session”; `onAction`: `#handleSaveSession`.
-- `exportSessionTrailMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Export Session Trail...”; `onAction`: `#handleExportSessionTrail`.
+- `exportSessionTrailMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Export Session...”; `onAction`: `#handleExportSessionTrail`.
 - `exportHistoryMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Export History...”; `onAction`: `#handleExportHistory`.
 - `exitMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Exit”; `onAction`: `#handleExit`.
 - `clearInputMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Clear Input”; `onAction`: `#handleClearInput`.
 - `clearOutputMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Clear Output”; `onAction`: `#handleClearOutput`.
 - `copyOutputMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Copy Output”; `onAction`: `#handleCopyOutput`.
+- `copyAsShownMenuItem` — **CheckMenuItem**, acción; etiqueta/prompt: “Copy with the Spaces Shown”; `onAction`: `#handleToggleCopyAsShown`.
 - `addToShelfMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Add Output to Clipboard Shelf”; `onAction`: `#handleAddCurrentOutputToShelf`.
 - `clipboardShelfMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Open Clipboard Shelf”; `onAction`: `#handleOpenClipboardShelf`.
 - `quickStartMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Quick Start”; `onAction`: `#handleQuickStart`.
@@ -1386,9 +1382,6 @@ Controller declarado: `com.cryptocarver.ui.ModernMainController`.
 - `languageSystemMenuItem` — **RadioMenuItem**, acción; etiqueta/prompt: “System”; `onAction`: `#handleLanguageSystem`.
 - `languageEsMenuItem` — **RadioMenuItem**, acción; etiqueta/prompt: “Español”; `onAction`: `#handleLanguageEs`.
 - `languageEnMenuItem` — **RadioMenuItem**, acción; etiqueta/prompt: “English”; `onAction`: `#handleLanguageEn`.
-- `themeSystemMenuItem` — **RadioMenuItem**, acción; etiqueta/prompt: “System”; `onAction`: `#handleThemeSystem`.
-- `themeLightMenuItem` — **RadioMenuItem**, acción; etiqueta/prompt: “Light”; `onAction`: `#handleThemeLight`.
-- `themeDarkMenuItem` — **RadioMenuItem**, acción; etiqueta/prompt: “Dark”; `onAction`: `#handleThemeDark`.
 - `laboratoryQuickStartMenuItem` — **MenuItem**, acción; etiqueta/prompt: “%menu.quickStart”; `onAction`: `#handleQuickStart`.
 - `epochMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Epoch Converter”; `onAction`: `#handleEpochConverter`.
 - `jsonMenuItem` — **MenuItem**, acción; etiqueta/prompt: “JSON Formatter”; `onAction`: `#handleJsonFormatter`.
@@ -1433,6 +1426,7 @@ Controller declarado: `com.cryptocarver.ui.ModernMainController`.
 - `inspectorPreviousSessionStepButton` — **Button**, acción; etiqueta/prompt: “‹”; `onAction`: `#handlePreviousSessionStep`.
 - `inspectorNextSessionStepButton` — **Button**, acción; etiqueta/prompt: “›”; `onAction`: `#handleNextSessionStep`.
 - `inspectorOpenSessionStepButton` — **Button**, acción; etiqueta/prompt: “View data”; `onAction`: `#handleOpenSelectedSessionStep`.
+- `sessionStepOptions` — **MenuButton**, acción; nombre y etiquetas del paso, y quitarlo del registro.
 - `asyncCancelBtn` — **Button**, acción; etiqueta/prompt: “Cancel”; `onAction`: `#handleCancelAsyncOperation`.
 - `statusVisibilityButton` — **Button**, acción; etiqueta/prompt: “Full visibility”; `onAction`: `#handleOpenSecurityMenu`.
 - `commandSearchField` — **TextField**, entrada; etiqueta/prompt: “Type a command or search (e.g. aes, hash, jwt, shelf, cert)...”; `onAction`: `—`.

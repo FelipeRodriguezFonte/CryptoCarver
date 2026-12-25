@@ -163,8 +163,11 @@ class PageHeaderUITest {
 
     @Test
     void thePathGivesWayBeforeTheNameOfThePageTakesTwoLines() throws Exception {
+        // Wide enough for the path next to all the buttons of the header, also with those fonts.
+        resize(1800);
         open("Key Material Inspector");
-        fx(() -> assertTrue(shown("breadcrumbSectionBtn")));
+        fx(() -> { });
+        fx(() -> assertTrue(shown("breadcrumbSectionBtn"), "With room the path is there"));
         // With the wider fonts of some systems the name needs two lines before it does here: hence the second width.
         for (int width : new int[] {1024, 760}) {
             resize(width);

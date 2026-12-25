@@ -204,7 +204,7 @@ public class KeyCertificateWorkbenchController {
             java.util.Map<String, ClipboardEntry> map = new java.util.LinkedHashMap<>();
             for (int i = 0; i < entries.size(); i++) {
                 ClipboardEntry e = entries.get(i);
-                map.put(String.format("%d. %s (%s)", i+1, e.getLabel(), e.getFormat()), e);
+                map.put(String.format("%d. %s (%s)", i+1, ClipboardShelfController.name(e), e.getFormat()), e);
             }
             java.util.List<String> choices = new java.util.ArrayList<>(map.keySet());
 
@@ -226,7 +226,7 @@ public class KeyCertificateWorkbenchController {
 
                 workbenchInputArea.setText(selected.getValue());
                 if (statusReporter != null) {
-                    statusReporter.updateStatus("Loaded item from Shelf: " + selected.getLabel());
+                    statusReporter.updateStatus("Loaded item from Shelf: " + ClipboardShelfController.name(selected));
                 }
                 handleParse(null);
             }
@@ -581,7 +581,7 @@ public class KeyCertificateWorkbenchController {
 
         try {
             ClipboardEntry entry = new ClipboardEntry(
-                    "Workbench Public Key Material",
+                    "Public Key",
                     material.text(),
                     ClipboardEntry.Format.inferFormat(material.text()),
                     OperationDetail.Classification.PUBLIC,

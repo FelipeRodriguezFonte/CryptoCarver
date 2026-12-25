@@ -46,6 +46,18 @@ Necesitas `jpackage`, incluido en JDK 17+, y las herramientas de macOS `sips` e
 `iconutil` si no hay un icono ICNS. Cada arquitectura se empaqueta en su propio Mac.
 La aplicación no está firmada: la primera vez ábrela con **clic derecho → Abrir**.
 
+## La versión anterior
+
+La interfaz de antes del rediseño está en la etiqueta `interfaz-clasica-2.4.0`: es la 2.4.0 con las operaciones
+añadidas hasta el 22 de diciembre de 2026. Se conserva tal cual, sin cambios nuevos; todo lo demás sigue en `main`.
+
+```bash
+git switch --detach interfaz-clasica-2.4.0
+mvn clean package -DskipTests && ./run.sh
+```
+
+Lo guardado con ella se abre en la versión actual.
+
 ## Identificar la compilación
 
 `Acerca de` → **Copiar versión técnica** (o `--version` en la CLI) da una sola

@@ -62,8 +62,8 @@ public final class ShellHistoryCoordinator {
     public void initialize() { historyCoordinator().initialize(); }
     public void refresh() { historyCoordinator().refresh(); }
     public void refreshNavigation() { historyCoordinator().refreshNavigation(); }
-    public void addToHistory(String operation, List<OperationDetail> details, String navigation) {
-        historyCoordinator().addToHistory(operation, details, navigation);
+    public HistoryCommand addToHistory(String operation, List<OperationDetail> details, String navigation) {
+        return historyCoordinator().addToHistory(operation, details, navigation);
     }
     public void restoreOperationState(Map<String, Object> state, String operation) {
         historyCoordinator().restoreOperationState(state, operation);

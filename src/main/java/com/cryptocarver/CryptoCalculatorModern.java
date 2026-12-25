@@ -56,8 +56,7 @@ public class CryptoCalculatorModern extends Application {
             // Load CSS
             scene.getStylesheets().add(getClass().getResource("/css/styles.css").toExternalForm());
             com.cryptocarver.ui.Monospace.install(scene.getStylesheets());
-            scene.getStylesheets().add(themeUrl(com.cryptocarver.ui.SystemAppearance.resolve(
-                    com.cryptocarver.model.AppSettings.getInstance().getThemePreference())));
+            scene.getStylesheets().addAll(com.cryptocarver.ui.Themes.current());
 
             // Setup stage
             String profile = com.cryptocarver.utils.AppPaths.profile();
@@ -131,11 +130,6 @@ public class CryptoCalculatorModern extends Application {
         } catch (Exception e) {
             LOG.error("Error launching modern UI", e);
         }
-    }
-
-    private static String themeUrl(com.cryptocarver.model.ThemePreference preference) {
-        String file = preference == com.cryptocarver.model.ThemePreference.DARK ? "theme-dark.css" : "theme-light.css";
-        return CryptoCalculatorModern.class.getResource("/css/" + file).toExternalForm();
     }
 
     private static void saveWindowState(Stage stage, WindowStateStore store) {

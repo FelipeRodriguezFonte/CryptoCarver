@@ -1,3 +1,36 @@
+# Pendiente de publicación — evolución posterior a 2.5.0
+
+### Interfaz
+
+- **El Shelf, al lado de la operación.** El botón **Shelf** de la cabecera (`⌘⇧V`) abre un panel. Se pulsa un
+  campo, se pulsa un valor y queda escrito, con su formato. Arriba sale lo que encaja en el campo y del tamaño
+  que pide el algoritmo. Copiar es un clic en cada fila.
+- **«Shelf» guarda la operación entera.** La clave, el IV, el texto cifrado y la etiqueta quedan juntos y con su
+  nombre, en vez de un «Result» suelto. No guarda contraseñas.
+- **La página del Shelf, más corta.** Se han quitado cuatro filtros; queda la búsqueda. El nombre se cambia en la
+  propia fila y lo eliminado se puede deshacer.
+- **Un bloque TR-31 vuelve a ser un bloque TR-31.** El Shelf lo tomaba por Base64 y «Usar en…» no dejaba llevarlo a
+  su página.
+- **Exportar sesión, en tres formatos.** Un informe HTML para leer o imprimir, un JSON con nombres estables para
+  programas y un CSV con un dato por fila. Cada paso dice qué entró, qué salió y de qué paso anterior viene cada
+  valor. Sustituye al archivo de texto, que repetía los datos y los mezclaba con nombres internos.
+- **Varios formatos de una vez.** Al exportar se marcan los que hagan falta y se elige una carpeta: salen juntos y con
+  el mismo nombre, sin pisar lo que ya hubiera.
+- **Ocho temas.** Además de Sistema, Claro y Oscuro: Papel, Cielo, Medianoche, Violeta, Terminal y Alto contraste. Se
+  eligen en **Ver → Apariencia**, cada uno con su muestra, y cambian al momento en todas las ventanas.
+- **El histórico, sin «Más…».** Lo que se hace con las operaciones elegidas está debajo de la lista (exportar, añadir
+  al Shelf, comparar, etiquetar y eliminar). Lo que afecta a todo, arriba, junto al número de operaciones.
+- **El histórico se exporta igual.** Se eligen las operaciones y salen con sus datos y sus nombres en los mismos tres
+  formatos, o copiadas como Markdown. Sustituye al JSON y al Markdown anteriores, que mezclaban idiomas y no tenían
+  ni la clave ni el IV. **Añadir al Shelf** guarda también la operación entera.
+- **Guardar en el registro es un clic.** Ya no pregunta título ni etiquetas, y se puede deshacer. El nombre se pone
+  después, en el menú **⋯** del Inspector. Con los valores ocultos sigue pidiendo confirmación.
+- **Copiar con espacios, si se quiere.** «Editar → Copiar con los espacios que se ven» hace que «Copiar» respete lo que
+  hay en pantalla. Viene apagado, y al copiar sin ellos la barra de estado lo dice.
+- **La comparación de resultados, en el idioma elegido,** también en el informe que se guarda.
+- **Las claves salen del registro solo si se quiere.** La exportación respeta la visibilidad elegida y «Incluir
+  claves en claro» es una casilla. Antes salían siempre.
+
 # 2.5.0 — 2026-12-24
 
 Rediseña la interfaz —una operación por página, entrada a la izquierda y resultado a la derecha, en

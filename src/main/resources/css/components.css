@@ -705,7 +705,7 @@
 
 .check-box .box {
     -fx-background-color: -cc-bg-surface;
-    -fx-border-color: -cc-border;
+    -fx-border-color: -cc-border-strong;
     -fx-border-width: 1;
     -fx-border-radius: 3;
     -fx-background-radius: 3;
@@ -2117,8 +2117,8 @@
 /* The sheet shows the grid the blocks snap to, every second line. */
 .process-canvas-area {
     -fx-background-color: -cc-bg-sunken,
-        linear-gradient(from 0px 0px to 20px 0px, repeat, -cc-border 0%, -cc-border 5%, transparent 5%, transparent 100%),
-        linear-gradient(from 0px 0px to 0px 20px, repeat, -cc-border 0%, -cc-border 5%, transparent 5%, transparent 100%);
+        linear-gradient(from 0px 0px to 20px 0px, repeat, -cc-grid 0%, -cc-grid 5%, transparent 5%, transparent 100%),
+        linear-gradient(from 0px 0px to 0px 20px, repeat, -cc-grid 0%, -cc-grid 5%, transparent 5%, transparent 100%);
     -fx-background-insets: 0;
 }
 .process-block {
@@ -2143,3 +2143,108 @@
     -fx-background-radius: 3;
     -fx-padding: 0 4 0 4;
 }
+
+/* --- The Shelf beside the page --- */
+.shelf-panel {
+    -fx-background-color: -cc-bg-surface;
+    -fx-padding: 10;
+}
+
+.shelf-panel-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.label.shelf-target {
+    -fx-text-fill: -cc-text;
+    -fx-font-weight: bold;
+}
+
+.label.shelf-target-missing {
+    -fx-text-fill: -cc-warning-text;
+}
+
+.shelf-group,
+.shelf-suits {
+    -fx-padding: 10 0 2 0;
+}
+
+.label.shelf-group-title {
+    -fx-text-fill: -cc-text-secondary;
+    -fx-font-size: 12px;
+}
+
+.shelf-suits .label.shelf-group-title {
+    -fx-text-fill: -cc-accent;
+    -fx-font-weight: bold;
+}
+
+.button.shelf-value {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-padding: 5 6 5 6;
+    -fx-cursor: hand;
+}
+
+.button.shelf-value:hover,
+.button.shelf-value:focus-visible {
+    -fx-background-color: -cc-bg-sunken;
+    -fx-border-color: -color-border;
+}
+
+.shelf-row-suits .button.shelf-value {
+    -fx-background-color: -cc-bg-surface-raised;
+    -fx-border-color: -cc-accent;
+}
+
+.label.shelf-value-name {
+    -fx-text-fill: -cc-text;
+    -fx-font-weight: bold;
+}
+
+.label.shelf-value-size {
+    -fx-text-fill: -cc-text-secondary;
+    -fx-font-size: 12px;
+}
+
+.label.shelf-value-preview {
+    -fx-text-fill: -cc-text-secondary;
+    -fx-font-family: "JetBrains Mono", "Menlo", "Consolas", monospace;
+    -fx-font-size: 12px;
+}
+
+.more-button .arrow-button {
+    -fx-padding: 0;
+    -fx-pref-width: 0;
+}
+
+.more-button .arrow {
+    -fx-padding: 0;
+}
+
+/* A notice over the page that goes away by itself, with what takes back what has just been done. */
+.cc-toast {
+    -fx-background-color: -cc-text;
+    -fx-background-radius: 8;
+    -fx-padding: 8 10 8 16;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.28), 14, 0, 0, 4);
+}
+
+.cc-toast > .label { -fx-text-fill: -cc-bg-surface; }
+
+.button.cc-toast-action {
+    -fx-background-color: transparent;
+    -fx-border-color: -cc-bg-surface;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 4 10 4 10;
+}
+
+.button.cc-toast-action,
+.button.cc-toast-action > .text { -fx-text-fill: -cc-bg-surface; -fx-fill: -cc-bg-surface; }
+
+.button.cc-toast-action:hover,
+.button.cc-toast-action:focus-visible { -fx-background-color: -cc-text-secondary; }

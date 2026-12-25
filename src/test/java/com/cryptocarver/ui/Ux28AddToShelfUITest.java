@@ -101,7 +101,7 @@ class Ux28AddToShelfUITest {
         assertEquals(OperationDetail.Classification.PUBLIC, added.getClassification());
         assertTrue(shelfControllerRef.get().shelfTable.getSelectionModel().getSelectedItems().contains(added),
                 "The integrated Shelf must reveal and select a newly-created entry even with an active filter");
-        assertTrue(status(controllerRef.get()).contains("Added public output"));
+        assertTrue(status(controllerRef.get()).contains("Saved in the Shelf"));
     }
 
     @Test
@@ -139,7 +139,7 @@ class Ux28AddToShelfUITest {
         assertNotNull(added, "A real snapshot payload must be the Shelf fallback when no area is current");
         assertTrue(shelfControllerRef.get().shelfTable.getSelectionModel().getSelectedItems().contains(added),
                 "The fallback entry must also be revealed and selected while filters remain active");
-        assertTrue(status(controllerRef.get()).contains("Added public output"));
+        assertTrue(status(controllerRef.get()).contains("Saved in the Shelf"));
     }
 
     @Test
@@ -310,7 +310,7 @@ class Ux28AddToShelfUITest {
         assertNotNull(added, "A KDF-derived (SECRET, non-private-key) result must reach the Clipboard Shelf");
         assertEquals(OperationDetail.Classification.SECRET, added.getClassification());
         assertFalse(added.isSessionOnlyPrivateKey(), "Non-private-key SECRET results use the normal persistent entry path");
-        assertTrue(status(controllerRef.get()).contains("Added public output"));
+        assertTrue(status(controllerRef.get()).contains("Saved in the Shelf"));
     }
 
     private static String status(ModernMainController controller) throws Exception {

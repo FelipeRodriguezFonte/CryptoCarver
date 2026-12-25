@@ -39,7 +39,8 @@ public final class ResultPresentationPolicy {
         return classification;
     }
 
-    private static OperationDetail.Classification max(OperationDetail.Classification a, OperationDetail.Classification b) {
+    /** The stricter of the two. */
+    static OperationDetail.Classification max(OperationDetail.Classification a, OperationDetail.Classification b) {
         if (a == OperationDetail.Classification.SECRET || b == OperationDetail.Classification.SECRET) return OperationDetail.Classification.SECRET;
         if (a == OperationDetail.Classification.SENSITIVE || b == OperationDetail.Classification.SENSITIVE) return OperationDetail.Classification.SENSITIVE;
         return OperationDetail.Classification.PUBLIC;

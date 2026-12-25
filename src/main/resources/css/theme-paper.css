@@ -1,0 +1,24 @@
+/* Papel: claro y cálido. Va encima de theme-light.css. */
+.root, #rootStackPane, .cc-dialog-pane {
+    -cc-bg-app: #f2eadb;
+    -cc-bg-surface: #fbf6ec;
+    -cc-bg-surface-raised: #fffcf5;
+    -cc-bg-sunken: #eae0cd;
+    -cc-border: #d9ccb4;
+    -cc-border-strong: #ab9b7d;
+    -cc-text: #2b2418;
+    -cc-text-secondary: #5f543f;
+    -cc-text-disabled: #6f6350;
+    -cc-accent: #8c3f14;
+    -cc-accent-hover: #6f300d;
+    -cc-on-accent: #ffffff;
+    -cc-selection: #e3d3b6;
+    -cc-navigation-text-background: #5f543f;
+    -cc-chrome-bg: #eae0cd;
+    -cc-chrome-hover: #e3d3b6;
+    -cc-chrome-header: #f2eadb;
+    -cc-on-chrome: #2b2418;
+    -cc-on-chrome-muted: #5f543f;
+    -cc-alpha-03: rgba(140,63,20,0.10);
+    -cc-role-data: #5f543f;
+}

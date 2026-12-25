@@ -1,12 +1,14 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.model.AppSettings;
 import javafx.scene.control.TextArea;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 
 /**
- * Hexadecimal drawn in blocks of four bytes. The blanks are only drawn: what is selected or copied
- * is always the value itself, which {@link #valueArea} goes on holding.
+ * Hexadecimal drawn in blocks of four bytes. The blanks are only drawn: what is selected is always the
+ * value itself, which {@link #valueArea} goes on holding, and so is what is copied unless the user
+ * asked to copy it as it is shown.
  */
 final class GroupedHexArea extends TextArea {
     private static final int BLOCK = 8;
@@ -33,8 +35,10 @@ final class GroupedHexArea extends TextArea {
         return value != null && value.length() > SMALLEST && value.length() % 2 == 0 && value.matches("[0-9A-Fa-f]+");
     }
 
+    static String group(String value) { return ResultPanel.groupHex(value, BLOCK); }
+
     void refresh() {
-        setText(canGroup(valueArea.getText()) ? ResultPanel.groupHex(valueArea.getText(), BLOCK) : "");
+        setText(canGroup(valueArea.getText()) ? group(valueArea.getText()) : "");
     }
 
     private int positionInValue(int position) {
@@ -50,7 +54,7 @@ final class GroupedHexArea extends TextArea {
     public void copy() {
         if (selectedValue().isEmpty()) return;
         ClipboardContent content = new ClipboardContent();
-        content.putString(selectedValue());
+        content.putString(AppSettings.getInstance().isCopyResultAsShown() ? getSelectedText().strip() : selectedValue());
         Clipboard.getSystemClipboard().setContent(content);
     }
 }

@@ -1,0 +1,27 @@
+/* Medianoche: oscuro y azul. Va encima de theme-dark.css. */
+.root, #rootStackPane, .cc-dialog-pane {
+    -cc-bg-app: #0c1220;
+    -cc-bg-surface: #131b2e;
+    -cc-bg-surface-raised: #1c2740;
+    -cc-bg-sunken: #182138;
+    -cc-border: #2c3a58;
+    -cc-border-strong: #56698f;
+    -cc-text: #e6ecf8;
+    -cc-text-secondary: #a5b3cf;
+    -cc-text-disabled: #8996b3;
+    -cc-accent: #8ab8ff;
+    -cc-accent-hover: #aaccff;
+    -cc-on-accent: #07152e;
+    -cc-focus-ring: #f0bd6a;
+    -cc-selection: #22335a;
+    -cc-chrome-bg: #101729;
+    -cc-chrome-hover: #1f2d4d;
+    -cc-chrome-header: #0c1220;
+    -cc-on-chrome: #e6ecf8;
+    -cc-on-chrome-muted: #a5b3cf;
+    -cc-role-data: #a5b3cf;
+    -fx-base: #1c2740;
+    -fx-control-inner-background: #131b2e;
+    -fx-selection-bar-non-focused: #22335a;
+    -cc-alpha-03: rgba(138,184,255,0.12);
+}

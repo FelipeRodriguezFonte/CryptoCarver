@@ -612,11 +612,10 @@ public final class ModuleTextCatalog {
         map.put("Open Selected Value", "module.history.openValue");
         map.put("Add Output to Shelf", "module.history.addShelf");
         map.put("Copy Selected Value", "module.history.copyValue");
-        map.put("Export JSON Record", "module.history.exportJson");
-        map.put("Export Visible JSON", "module.history.exportVisibleJson");
-        map.put("Export Markdown Report", "module.history.exportReport");
-        map.put("Copy Markdown Report", "module.history.copyReport");
-        map.put("Export JSON Recipe", "module.history.exportRecipe");
+        map.put("The selected ones…", "module.history.exportSelected");
+        map.put("All the ones shown…", "module.history.exportVisible");
+        map.put("Copy report as Markdown", "module.history.copyReport");
+        map.put("Recipe to run it again…", "module.history.exportRecipe");
         map.put("Time", "module.history.time");
         map.put("Operation", "module.history.operation");
         map.put("Action", "module.history.action");
@@ -631,10 +630,6 @@ public final class ModuleTextCatalog {
         Map<String, String> map = common();
         map.put("Stores, tags, annotates and compares results generated or copied during this session.", "module.shelf.help");
         map.put("Search label, operation, tag, note...", "module.shelf.searchPrompt");
-        map.put("All (Pinned & Unpinned)", "module.shelf.allPinned");
-        map.put("All Operations", "module.shelf.allOperations");
-        map.put("Any Format", "module.shelf.anyFormat");
-        map.put("Any Classification", "module.shelf.anyClassification");
         map.put("Open Copy Window", "module.shelf.openCopy");
         map.put("Clear Shelf", "module.shelf.clear");
         map.put("No saved laboratory results yet", "module.shelf.empty");

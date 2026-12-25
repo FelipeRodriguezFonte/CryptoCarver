@@ -43,8 +43,6 @@ public class ClipboardShelfController {
         if (state == null || contextualHelpButtons != null) return;
         contextualHelpButtons = new ContextualHelpButtonBinder(state, opener);
         contextualHelpButtons.bind("op_gen_clipboard", "op_gen_clipboard", "search", "search", searchField);
-        contextualHelpButtons.bind("op_gen_clipboard", "op_gen_clipboard", "filter", "pin", pinnedFilterCombo);
-        contextualHelpButtons.bind("op_gen_clipboard", "op_gen_clipboard", "filter", "format", formatFilterCombo);
         contextualHelpButtons.bind("op_gen_clipboard", "op_gen_clipboard", "use", "entry", useInMenu);
         contextualHelpButtons.bind("op_gen_clipboard", "op_gen_clipboard", "compare", "comparison", compareBtn);
         contextualHelpButtons.bind("op_gen_clipboard", "op_gen_clipboard", "copy", "entry", copyBtn);
@@ -58,11 +56,10 @@ public class ClipboardShelfController {
         contextualHelpButtons.setEnabled(enabled && com.cryptocarver.model.AppSettings.getInstance().isContextualHelpEnabled());
     }
 
+    private static final double ROOM_FOR_TAGS = 780;
+    private static final double ROOM_FOR_CLASS = 680;
+
     @FXML private TextField searchField;
-    @FXML private ComboBox<String> pinnedFilterCombo;
-    @FXML private ComboBox<String> sourceFilterCombo;
-    @FXML private ComboBox<ClipboardEntry.Format> formatFilterCombo;
-    @FXML private ComboBox<OperationDetail.Classification> classFilterCombo;
     @FXML private Label itemCountLabel;
     @FXML private Pane shelfFilters;
     @FXML private Button clearShelfBtn;
@@ -116,8 +113,6 @@ public class ClipboardShelfController {
         moduleI18n = ModuleI18n.bind(clipboardShelfRoot, ModuleTextCatalog.clipboardShelf());
         localeChangeListener = locale -> {
             if (disposed) return;
-            pinnedFilterCombo.getItems().setAll(t("module.shelf.allPinned"), t("module.shelf.pinnedOnly"), t("module.shelf.unpinnedOnly"));
-            pinnedFilterCombo.setValue(t("module.shelf.allPinned"));
             populateUseInMenu();
             refresh();
         };
@@ -145,21 +140,6 @@ public class ClipboardShelfController {
         clipboardShelfRoot.sceneProperty().addListener(shelfSceneListener);
         if (clipboardShelfRoot.getScene() != null) attachShelfScene(clipboardShelfRoot.getScene());
 
-        pinnedFilterCombo.getItems().setAll(t("module.shelf.allPinned"), t("module.shelf.pinnedOnly"), t("module.shelf.unpinnedOnly"));
-        pinnedFilterCombo.setValue(t("module.shelf.allPinned"));
-
-        sourceFilterCombo.setConverter(new javafx.util.StringConverter<>() {
-            @Override public String toString(String operation) {
-                return operation == null ? "" : com.cryptocarver.model.OperationTexts.record(operation);
-            }
-            @Override public String fromString(String shown) { return shown; }
-        });
-        formatFilterCombo.getItems().add(null);
-        formatFilterCombo.getItems().addAll(ClipboardEntry.Format.values());
-
-        classFilterCombo.getItems().add(null);
-        classFilterCombo.getItems().addAll(OperationDetail.Classification.values());
-
         shelfTable.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
 
         pinCol.setGraphic(IconRegistry.icon("pin"));
@@ -174,7 +154,16 @@ public class ClipboardShelfController {
             }
         });
         dateCol.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getCreatedAt().format(TIME_FORMATTER)));
-        labelCol.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getLabel()));
+        labelCol.setCellValueFactory(cellData -> new SimpleStringProperty(name(cellData.getValue())));
+        labelCol.setCellFactory(javafx.scene.control.cell.TextFieldTableCell.forTableColumn());
+        // In a narrow window the name and the value stay; the rest is in the detail of the entry.
+        shelfTable.widthProperty().addListener((observable, before, width) -> {
+            tagsCol.setVisible(width.doubleValue() >= ROOM_FOR_TAGS);
+            algCol.setVisible(width.doubleValue() >= ROOM_FOR_CLASS);
+            classCol.setVisible(width.doubleValue() >= ROOM_FOR_CLASS);
+        });
+        labelCol.setOnEditCommit(edit -> rename(edit.getRowValue(), edit.getNewValue()));
+        for (TableColumn<ClipboardEntry, ?> column : shelfTable.getColumns()) if (column != labelCol) column.setEditable(false);
         sourceCol.setCellValueFactory(cellData -> new SimpleStringProperty(source(cellData.getValue())));
         algCol.setCellValueFactory(cellData -> {
             ClipboardEntry entry = cellData.getValue();
@@ -203,10 +192,6 @@ public class ClipboardShelfController {
         }
 
         searchField.textProperty().addListener((obs, oldVal, newVal) -> refresh());
-        pinnedFilterCombo.valueProperty().addListener((obs, oldVal, newVal) -> refresh());
-        sourceFilterCombo.valueProperty().addListener((obs, oldVal, newVal) -> refresh());
-        formatFilterCombo.valueProperty().addListener((obs, oldVal, newVal) -> refresh());
-        classFilterCombo.valueProperty().addListener((obs, oldVal, newVal) -> refresh());
 
         populateUseInMenu();
         refresh();
@@ -271,27 +256,14 @@ public class ClipboardShelfController {
 
     public void refresh() {
         String query = searchField.getText();
-        String pinnedSelection = pinnedFilterCombo.getValue();
-        Boolean pinnedFilter = null;
-        if (t("module.shelf.pinnedOnly").equalsIgnoreCase(pinnedSelection)) pinnedFilter = true;
-        else if (t("module.shelf.unpinnedOnly").equalsIgnoreCase(pinnedSelection)) pinnedFilter = false;
-
-        String sourceFilter = sourceFilterCombo.getValue();
-        if (t("module.shelf.allOperations").equalsIgnoreCase(sourceFilter) || "All".equalsIgnoreCase(sourceFilter)) {
-            sourceFilter = null;
-        }
-        ClipboardEntry.Format fmt = formatFilterCombo.getValue();
-        OperationDetail.Classification cls = classFilterCombo.getValue();
-
         List<ClipboardEntry> allEntries = manager.getEntries();
-        refreshSourceFilterOptions(allEntries);
         shelfFilters.setVisible(!allEntries.isEmpty());
         clearShelfBtn.setVisible(!allEntries.isEmpty());
         if (shelfTable.getPlaceholder() instanceof Label nothing) {
             nothing.setText(t(allEntries.isEmpty() ? "module.shelf.empty" : "module.shelf.noMatch"));
         }
 
-        List<ClipboardEntry> filtered = manager.search(query, pinnedFilter, sourceFilter, fmt, cls);
+        List<ClipboardEntry> filtered = manager.search(query, null, null, null, null);
         tableData.setAll(filtered);
 
         UUID requestedReveal = entryToReveal;
@@ -310,7 +282,7 @@ public class ClipboardShelfController {
         // Clearing it merely because the Shelf is visible lets a filter refresh
         // immediately discard the freshly-added row and its selection.
         entryToReveal = entryToSelect != null ? requestedReveal : null;
-        itemCountLabel.setText(t("module.shelf.itemCount", tableData.size()));
+        itemCountLabel.setText(t("module.shelf.itemCount", String.valueOf(tableData.size())));
 
         updateSelectionUi();
         if (entryToSelect != null) {
@@ -337,26 +309,8 @@ public class ClipboardShelfController {
         return true;
     }
 
-    private void refreshSourceFilterOptions(List<ClipboardEntry> entries) {
-        String current = sourceFilterCombo.getValue();
-        List<String> sources = new ArrayList<>();
-        sources.add(t("module.shelf.allOperations"));
-        entries.stream()
-                .map(ClipboardEntry::getSourceOperation)
-                .filter(s -> s != null && !s.isBlank())
-                .distinct()
-                .sorted()
-                .forEach(sources::add);
-
-        if (!sourceFilterCombo.getItems().equals(sources)) {
-            sourceFilterCombo.getItems().setAll(sources);
-            if (current != null && sources.contains(current)) {
-                sourceFilterCombo.setValue(current);
-            } else {
-                sourceFilterCombo.setValue(t("module.shelf.allOperations"));
-            }
-        }
-    }
+    /** What the entry is called, in the language of the interface unless somebody has renamed it. */
+    static String name(ClipboardEntry entry) { return com.cryptocarver.service.FactNames.shown(entry.getLabel()); }
 
     /** The operation a result came from, in the language of the interface. */
     private static String source(ClipboardEntry entry) {
@@ -420,7 +374,7 @@ public class ClipboardShelfController {
                 : canCopy;
 
         StringBuilder sb = new StringBuilder();
-        sb.append(t("module.shelf.detail.label", entry.getLabel())).append("\n");
+        sb.append(t("module.shelf.detail.label", name(entry))).append("\n");
         sb.append(t("module.shelf.detail.source", source(entry))).append("\n");
         sb.append(t("module.shelf.detail.algorithm", entry.getAlgorithm() != null ? entry.getAlgorithm() : "—")).append("\n");
         sb.append(t("module.shelf.detail.format", entry.getFormat(),
@@ -494,8 +448,8 @@ public class ClipboardShelfController {
 
         StringBuilder sb = new StringBuilder();
         sb.append(t("module.shelf.detail.comparing")).append("\n");
-        sb.append("1) ").append(e1.getLabel()).append(" (").append(e1.getFormat()).append(")\n");
-        sb.append("2) ").append(e2.getLabel()).append(" (").append(e2.getFormat()).append(")\n");
+        sb.append("1) ").append(name(e1)).append(" (").append(e1.getFormat()).append(")\n");
+        sb.append("2) ").append(name(e2)).append(" (").append(e2.getFormat()).append(")\n");
         sb.append("----------------------------------------\n");
         sb.append(t("module.shelf.detail.status", com.cryptocarver.service.UiText.localize(details.status().getLabel()))).append("\n");
         sb.append(t("module.shelf.detail.summary", com.cryptocarver.service.UiText.localize(details.summary()))).append("\n");
@@ -642,7 +596,7 @@ public class ClipboardShelfController {
             String val = getMaskedValue(entry, false);
             if (!val.equals("[REDACTED]")) {
                 ExpandedTextViewer viewer = new ExpandedTextViewer();
-                viewer.show(null, entry.getLabel(), val);
+                viewer.show(null, name(entry), val);
             }
         }
     }
@@ -650,27 +604,22 @@ public class ClipboardShelfController {
     @FXML
     private void handleRename() {
         ClipboardEntry entry = shelfTable.getSelectionModel().getSelectedItem();
-        if (entry != null) {
-            TextInputDialog dialog = new TextInputDialog(entry.getLabel());
-            dialog.setTitle(t("module.shelf.renameTitle"));
-            dialog.setHeaderText(t("module.shelf.renamePrompt"));
-            Optional<String> result = dialog.showAndWait();
-            result.ifPresent(newLabel -> {
-                manager.renameEntry(entry.getId(), newLabel);
-                refresh();
-            });
-        }
+        if (entry != null) shelfTable.edit(shelfTable.getSelectionModel().getSelectedIndex(), labelCol);
+    }
+
+    private void rename(ClipboardEntry entry, String called) {
+        String wanted = called == null ? "" : called.strip();
+        if (!wanted.isEmpty() && !wanted.equals(name(entry))) manager.renameEntry(entry.getId(), wanted);
+        refresh();
     }
 
     @FXML
     private void handleDelete() {
         List<ClipboardEntry> selected = new ArrayList<>(shelfTable.getSelectionModel().getSelectedItems());
-        if (!selected.isEmpty()) {
-            for (ClipboardEntry e : selected) {
-                manager.removeEntry(e.getId());
-            }
-            refresh();
-        }
+        if (selected.isEmpty()) return;
+        List<ClipboardEntry> removed = manager.removeEntries(selected.stream().map(ClipboardEntry::getId).toList());
+        refresh();
+        ShelfPanel.announce(shelfTable, manager, removed);
     }
 
     private void populateUseInMenu() {
@@ -691,30 +640,34 @@ public class ClipboardShelfController {
         boolean structured = selected != null && selected.getShelfPackage() != null;
 
         if (!structured) {
-            MenuItem manualConv = new MenuItem(t("module.shelf.manualInput"));
-            manualConv.setOnAction(e -> useInTarget("op_gen_manual", "MANUAL_CONVERSION"));
-            useInMenu.getItems().add(manualConv);
-
-            MenuItem hashInput = new MenuItem(t("module.shelf.hashInput"));
-            hashInput.setOnAction(e -> useInTarget("op_gen_hash", "HASHING"));
-            useInMenu.getItems().add(hashInput);
-
-            MenuItem xml = new MenuItem(t("module.shelf.xmlInput"));
-            xml.setOnAction(e -> useInTarget("XML Security", "XML_SECURITY"));
-            MenuItem wss = new MenuItem(t("module.shelf.wssInput"));
-            wss.setOnAction(e -> useInTarget("WSS Security", "WSS_SECURITY"));
-            MenuItem payments = new MenuItem(t("module.shelf.paymentsInput"));
-            payments.setOnAction(e -> useInTarget("Payments", "PAYMENTS"));
-            MenuItem tr31 = new MenuItem(t("module.shelf.tr31Input"));
-            tr31.setOnAction(e -> useInTarget("TR-31 Key Blocks", "TR31"));
-            MenuItem josePayload = new MenuItem("JOSE Payload (JWT)");
-            josePayload.setOnAction(e -> useInTarget("op_jose_jwt", "JOSE_JWT"));
-            useInMenu.getItems().addAll(xml, wss, payments, tr31, josePayload);
+            addTarget(selected, t("module.shelf.manualInput"), "op_gen_manual", "MANUAL_CONVERSION");
+            addTarget(selected, t("module.shelf.hashInput"), "op_gen_hash", "HASHING");
+            addTarget(selected, t("module.shelf.xmlInput"), "XML Security", "XML_SECURITY");
+            addTarget(selected, t("module.shelf.wssInput"), "WSS Security", "WSS_SECURITY");
+            addTarget(selected, t("module.shelf.paymentsInput"), "Payments", "PAYMENTS");
+            addTarget(selected, t("module.shelf.tr31Input"), "TR-31 Key Blocks", "TR31");
+            addTarget(selected, "JOSE Payload (JWT)", "op_jose_jwt", "JOSE_JWT");
         }
 
-        MenuItem symCipher = new MenuItem(t("module.shelf.cipherInput"));
-        symCipher.setOnAction(e -> useInTarget("op_sym_ciphers", "SYMMETRIC_CIPHER"));
-        useInMenu.getItems().add(symCipher);
+        addTarget(structured ? null : selected, t("module.shelf.cipherInput"), "op_sym_ciphers", "SYMMETRIC_CIPHER");
+    }
+
+    /** A page that would refuse the value is not offered; without a value yet, all are. */
+    private void addTarget(ClipboardEntry selected, String text, String operationId, String targetType) {
+        if (selected != null && !accepts(selected, targetType)) return;
+        MenuItem item = new MenuItem(text);
+        item.setOnAction(event -> useInTarget(operationId, targetType));
+        useInMenu.getItems().add(item);
+    }
+
+    static boolean accepts(ClipboardEntry entry, String targetType) {
+        if (!supportsTarget(entry.getFormat(), targetType)) return false;
+        return switch (targetType) {
+            case "XML_SECURITY", "WSS_SECURITY" -> entry.getValue().stripLeading().startsWith("<");
+            case "TR31" -> ShelfFit.roleOf(entry.getLabel(), entry.getValue()) == ShelfFit.Role.KEY_BLOCK
+                    || ClipboardEntry.Format.isKeyBlock(entry.getValue());
+            default -> true;
+        };
     }
 
     static boolean supportsTarget(ClipboardEntry.Format format, String targetType) {

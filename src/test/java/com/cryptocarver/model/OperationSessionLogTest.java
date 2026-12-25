@@ -46,7 +46,6 @@ class OperationSessionLogTest {
         SessionOperationStep step = log.add(result, "MAC", List.of(), Map.of(
                 "AuthenticationController.authMacKeyField", "00112233445566778899AABBCCDDEEFF",
                 "AuthenticationController.authInputArea", "raw message"));
-        String export = log.toText();
 
         assertEquals("HMAC-SHA256", step.getDetails().get(0).value());
         assertEquals("SENSITIVE-KEY-VALUE", step.getDetails().get(1).value());
@@ -54,18 +53,9 @@ class OperationSessionLogTest {
         assertEquals("RAW-SECRET-KEY", step.getInputText());
         assertEquals("RAW-SECRET-MAC", step.getOutputText());
         assertEquals("FULL-ENRICHED-SECRET", step.getEnrichedOutput());
-        assertTrue(export.contains("WARNING: UNSAFE CLEAR-TEXT LABORATORY RECORD"));
-        assertTrue(export.contains("UTF-8: RAW-SECRET-KEY"));
-        assertTrue(export.contains("UTF-8: RAW-SECRET-MAC"));
-        assertTrue(export.contains("SENSITIVE-KEY-VALUE"));
-        assertTrue(export.contains("TOP-SECRET-VALUE"));
-        assertTrue(export.contains("FULL-ENRICHED-SECRET"));
-        assertTrue(export.contains("00112233445566778899AABBCCDDEEFF"));
-        assertTrue(export.contains("raw message"));
+        assertTrue(log.verifyChain());
         assertEquals("00112233445566778899AABBCCDDEEFF",
                 step.getParameters().get("AuthenticationController.authMacKeyField"));
-        assertTrue(export.contains("Output [SECRET]"));
-        assertTrue(export.contains("Chain: VALID"));
     }
 
     @Test
@@ -135,13 +125,12 @@ class OperationSessionLogTest {
     }
 
     @Test
-    void copiesAreIndependentAndTextOutputIsStable() {
+    void copiesAreIndependent() {
         OperationSessionLog original = new OperationSessionLog();
         original.add(result("Hash", "payload"), "Hash payload", List.of("review"));
         OperationSessionLog copy = original.copy();
 
-        String firstExport = copy.toText();
-        assertEquals(firstExport, copy.toText());
+        assertEquals(original.getSteps().get(0).getEntryHash(), copy.getSteps().get(0).getEntryHash());
         copy.clear();
 
         assertEquals(1, original.size());
@@ -155,5 +144,19 @@ class OperationSessionLogTest {
                 .detail("Algorithm", "TEST")
                 .status("Completed")
                 .build();
+    }
+
+    @Test
+    void aStepCanBeRenamedAndTheChainStillProvesTheRest() {
+        OperationSessionLog log = new OperationSessionLog();
+        OperationResult result = OperationResult.forOperation("Hashing").output(new byte[] {1}).build();
+        SessionOperationStep first = log.add(result, "Hashing", List.of());
+        log.add(result, "Second", List.of());
+        assertTrue(log.rename(first.getId(), "  With a name ", List.of("lab")));
+        assertEquals("With a name", log.getSteps().get(0).getTitle());
+        assertEquals(List.of("lab"), log.getSteps().get(0).getTags());
+        assertEquals("Second", log.getSteps().get(1).getTitle());
+        assertTrue(log.verifyChain());
+        assertFalse(log.rename("nobody", "Name", List.of()));
     }
 }

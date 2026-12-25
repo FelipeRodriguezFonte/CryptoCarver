@@ -132,12 +132,12 @@ class Ux16AccessibilityLiveUITest {
             alert.set(LocalizedDialogSupport.alert(Alert.AlertType.ERROR,
                     "dialog.validation.title", null, technical, ButtonType.OK));
             chooser.set(LocalizedDialogSupport.fileChooser(
-                    "dialog.file.load", "dialog.exportHistory.filter", "JSON Files", "*.json"));
+                    "dialog.file.load", "sessionExport.files.json", "JSON", "*.json"));
         });
         assertEquals("Error de validación", alert.get().getTitle());
         assertEquals("AEADBadTagException: Tag mismatch", alert.get().getContentText());
         assertEquals("Cargar archivo", chooser.get().getTitle());
-        assertEquals("Archivos JSON", chooser.get().getExtensionFilters().get(0).getDescription());
+        assertEquals("Datos JSON", chooser.get().getExtensionFilters().get(0).getDescription());
     }
 
     private static void runAndWait(Runnable action) throws Exception {

@@ -173,7 +173,8 @@ class SymmetricOutputClassificationCharacterizationUITest {
             assertEquals(OperationDetail.Classification.PUBLIC, encrypted.getOutputClassification());
             String ciphertext = fxValue(() -> textArea("cipherOutputArea").getText());
             assertFullLabCaptureWorks(ciphertext);
-            assertEquals(1, ClipboardShelfManager.getInstance().getEntries().size());
+            // The key, the IV and the message go with the result: it is the operation that is saved.
+            assertEquals(java.util.Set.of(ciphertext, KEY_128, IV_16, MESSAGE), savedValues());
             assertEquals(ciphertext, ClipboardShelfManager.getInstance().getEntries().get(0).getValue());
 
             String ciphertextHex = DataConverter.bytesToHex(encrypted.getOutput());
@@ -189,7 +190,7 @@ class SymmetricOutputClassificationCharacterizationUITest {
             assertNotNull(decrypted);
             assertEquals(OperationDetail.Classification.SENSITIVE, decrypted.getOutputClassification());
             assertFullLabCaptureWorks(MESSAGE);
-            assertEquals(1, ClipboardShelfManager.getInstance().getEntries().size());
+            assertEquals(java.util.Set.of(ciphertextHex, KEY_128, IV_16, MESSAGE), savedValues());
             assertEquals(MESSAGE, ClipboardShelfManager.getInstance().getEntries().get(0).getValue());
             assertEquals(OperationDetail.Classification.SENSITIVE,
                     ClipboardShelfManager.getInstance().getEntries().get(0).getClassification());
@@ -526,4 +527,9 @@ class SymmetricOutputClassificationCharacterizationUITest {
 
     @FunctionalInterface private interface FxAction { void run() throws Exception; }
     @FunctionalInterface private interface FxSupplier<T> { T get() throws Exception; }
+
+    private static java.util.Set<String> savedValues() {
+        return ClipboardShelfManager.getInstance().getEntries().stream().map(com.cryptocarver.model.ClipboardEntry::getValue)
+                .collect(java.util.stream.Collectors.toSet());
+    }
 }

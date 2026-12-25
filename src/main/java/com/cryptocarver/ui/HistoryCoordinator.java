@@ -7,17 +7,14 @@ import com.cryptocarver.model.OperationDetail;
 import com.cryptocarver.model.OperationRegistry;
 import com.cryptocarver.model.SecretVisibilityProfile;
 import com.cryptocarver.service.I18nService;
+import com.cryptocarver.service.SessionExport;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
-import javafx.stage.FileChooser;
 import javafx.stage.Window;
 
-import java.io.File;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -96,13 +93,20 @@ public final class HistoryCoordinator {
         if (panel != null) panel.updateContent(panel.getCurrentSection());
     }
 
-    public void addToHistory(String operation, List<OperationDetail> details, String navigationCandidate) {
+    public HistoryCommand addToHistory(String operation, List<OperationDetail> details, String navigationCandidate) {
         List<OperationDetail> safeDetails = details == null ? List.of() : visibleDetails.apply(details);
         HistoryCommand item = HistoryCommandPolicy.create(operation, safeDetails, recipe.get(),
                 inputFormat.get(), outputFormat.get(), navigationCandidate,
                 candidate -> OperationRegistry.getInstance().resolveNavigation(candidate).isPresent());
         historyManager().addHistoryItem(item);
         refresh();
+        return item;
+    }
+
+    /** Gives a run its data with names, as far as the visibility lets them be kept. */
+    public void describe(HistoryCommand item, List<com.cryptocarver.model.OperationFact> facts) {
+        historyManager().describe(item.getId(), com.cryptocarver.model.OperationFacts.forHistory(item, facts,
+                com.cryptocarver.model.AppSettings.getInstance().getSecretVisibilityProfile()));
     }
 
     public void restoreOperationState(Map<String, Object> state, String operation) {
@@ -146,27 +150,17 @@ public final class HistoryCoordinator {
             alert.showAndWait();
             return;
         }
-        FileChooser chooser = LocalizedDialogSupport.fileChooser(
-                "dialog.exportHistory.title", "dialog.exportHistory.filter", "JSON Files", "*.json");
-        chooser.setInitialFileName("cryptocarver-history-export.json");
-        File file = chooser.showSaveDialog(owner.get());
-        if (file == null) return;
-        SecretVisibilityProfile visibility = com.cryptocarver.model.AppSettings.getInstance()
-                .getSecretVisibilityProfile();
-        try {
-            exportTo(file.toPath(), visibility);
-            dialogs.info(owner.get(), i18n.text("dialog.exportHistory.success"),
-                    "History successfully exported using " + visibility + " policy to:\n" + file.getAbsolutePath());
-        } catch (IOException error) {
-            dialogs.error(owner.get(), i18n.text("dialog.exportHistory.failure"),
-                    i18n.text("dialog.exportHistory.saveFailure") + "\n" + error.getMessage());
-        }
+        export(history.getHistoryItems(), "dialog.exportHistory.title", com.cryptocarver.model.AppSettings.getInstance().getSecretVisibilityProfile());
+    }
+
+    /** Takes some runs out, given as the history has them, the last one first. */
+    public void export(List<HistoryCommand> runs, String title, SecretVisibilityProfile visibility) {
+        SessionExportDialog.show(owner.get(), title, visibility, (scope, now) -> SessionExport.of(runs, scope, now), status,
+                (header, message) -> dialogs.error(owner.get(), header, message));
     }
 
     public void exportTo(Path target, SecretVisibilityProfile visibility) throws IOException {
         Objects.requireNonNull(target, "target");
-        String json = com.cryptocarver.utils.HistoryRecordExporter.toJson(
-                historyManager().getHistoryItems(), visibility);
-        Files.writeString(target, json, StandardCharsets.UTF_8);
+        SessionExportDialog.write(target, visibility, (scope, now) -> SessionExport.of(historyManager().getHistoryItems(), scope, now));
     }
 }

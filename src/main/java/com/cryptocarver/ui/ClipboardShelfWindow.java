@@ -59,7 +59,7 @@ public final class ClipboardShelfWindow {
                     return;
                 }
                 String lock = isCopyAllowed(entry, currentVisibility()) ? "" : " 🔒";
-                setText(entry.getLabel() + "  [" + entry.getFormat() + ", "
+                setText(ClipboardShelfController.name(entry) + "  [" + entry.getFormat() + ", "
                         + entry.getClassification() + "]" + lock);
             }
         });
@@ -122,7 +122,7 @@ public final class ClipboardShelfWindow {
         }
         return entries.stream()
                 .filter(entry -> isCopyAllowed(entry, visibility))
-                .map(entry -> "--- " + entry.getLabel() + " [" + entry.getFormat() + "] ---\n"
+                .map(entry -> "--- " + ClipboardShelfController.name(entry) + " [" + entry.getFormat() + "] ---\n"
                         + entry.getValue())
                 .collect(Collectors.joining("\n\n"));
     }

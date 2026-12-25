@@ -1,0 +1,26 @@
+/* Terminal: verde sobre negro. Va encima de theme-dark.css. */
+.root, #rootStackPane, .cc-dialog-pane {
+    -cc-bg-app: #050805;
+    -cc-bg-surface: #0a100b;
+    -cc-bg-surface-raised: #111b13;
+    -cc-bg-sunken: #0e170f;
+    -cc-border: #1f3a26;
+    -cc-border-strong: #427552;
+    -cc-text: #c8f5d0;
+    -cc-text-secondary: #8cc79a;
+    -cc-text-disabled: #76a883;
+    -cc-accent: #4ade80;
+    -cc-accent-hover: #86efac;
+    -cc-on-accent: #04170a;
+    -cc-selection: #123a1f;
+    -cc-chrome-bg: #080d09;
+    -cc-chrome-hover: #12301a;
+    -cc-chrome-header: #050805;
+    -cc-on-chrome: #c8f5d0;
+    -cc-on-chrome-muted: #8cc79a;
+    -cc-role-data: #8cc79a;
+    -fx-base: #111b13;
+    -fx-control-inner-background: #0a100b;
+    -fx-selection-bar-non-focused: #123a1f;
+    -cc-alpha-03: rgba(74,222,128,0.12);
+}

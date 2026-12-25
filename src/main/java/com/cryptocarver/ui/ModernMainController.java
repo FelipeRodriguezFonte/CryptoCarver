@@ -88,6 +88,8 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
      */
     private String lastPublishedOperation = "";
     private com.cryptocarver.model.OperationResult lastPublishedResultSnapshot;
+    private final PublishedFacts publishedFacts = new PublishedFacts(
+            () -> java.util.Objects.equals(this.lastPublishedScreen, this.currentActiveOperation) ? resultCard() : null);
     /** Screen that was active when {@link #lastPublishedResultSnapshot} was published. */
     private String lastPublishedScreen;
 
@@ -177,7 +179,8 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML private Button inspectorAddSessionStepButton;
     @FXML private Button inspectorExportSessionTrailButton;
     @FXML private Button inspectorClearSessionTrailButton;
-    @FXML private HBox sessionTrailNavigation;
+    @FXML private VBox sessionTrailNavigation;
+    @FXML private MenuButton sessionStepOptions;
     @FXML private Button inspectorPreviousSessionStepButton;
     @FXML private Button inspectorNextSessionStepButton;
     @FXML private Button inspectorOpenSessionStepButton;
@@ -340,10 +343,6 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML private RadioMenuItem languageEsMenuItem;
     @FXML private RadioMenuItem languageEnMenuItem;
     @FXML private ToggleGroup languagePreferenceGroup;
-    @FXML private ToggleGroup themePreferenceGroup;
-    @FXML private RadioMenuItem themeSystemMenuItem;
-    @FXML private RadioMenuItem themeLightMenuItem;
-    @FXML private RadioMenuItem themeDarkMenuItem;
     @FXML private MenuItem importKeyMenuItem;
     @FXML private MenuItem exportScreenMenuItem;
     @FXML private MenuItem importScreenMenuItem;
@@ -358,6 +357,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML private MenuItem clearInputMenuItem;
     @FXML private MenuItem clearOutputMenuItem;
     @FXML private MenuItem copyOutputMenuItem;
+    @FXML private CheckMenuItem copyAsShownMenuItem;
     @FXML private MenuItem addToShelfMenuItem;
     @FXML private MenuItem quickStartMenuItem;
     @FXML private MenuItem clipboardShelfMenuItem;
@@ -404,6 +404,9 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML private Label inspectorTitleLabel;
     @FXML private TabPane inspectorTabs;
     @FXML private Tab inspectorResultTab;
+    @FXML private Tab inspectorShelfTab;
+    @FXML private Button toolbarShelfPanelButton;
+    private ShelfPanel shelfPanel;
     @FXML private Tab inspectorHelpTab;
     @FXML private VBox contextualHelpContent;
     @FXML private MenuItem operationHelpMenuItem;
@@ -696,6 +699,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
             if (clipboardShelfController != null) {
                 clipboardShelfController.dispose();
             }
+            if (shelfPanel != null) shelfPanel.dispose();
             if (operationExecutor != null) {
                 operationExecutor.shutdown();
             }
@@ -775,7 +779,15 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                     this::openSuggestion, this::updateStatus);
         }
         if (rootStackPane != null && quickStartContainer != null) startPage().acceptDropsOn(rootStackPane, this::showQuickStart);
-        if (contentContainer != null) contentContainer.addEventHandler(OperationPages.SHOWN, event -> placeSharedParts(operationOnScreen));
+        if (contentContainer != null) contentContainer.addEventHandler(OperationPages.SHOWN, event -> {
+            publishedFacts.left();
+            placeSharedParts(operationOnScreen);
+            if (shelfPanel != null) shelfPanel.refresh();
+        });
+        if (mainContentArea != null) mainContentArea.addEventFilter(javafx.event.ActionEvent.ACTION, event -> {
+            if (event.getTarget() instanceof javafx.scene.Node started) publishedFacts.started(started, contentContainer);
+        });
+        installShelfPanel();
         for (ModuleHost host : moduleHosts()) if (host != null) host.setOnLoaded(this::prepareModule);
         InspectorChrome.showSessionLogWhenUsable(sessionTrailCountLabel, inspectorAddSessionStepButton,
                 inspectorExportSessionTrailButton, inspectorClearSessionTrailButton);
@@ -906,6 +918,10 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         bindShellTexts();
         shellLocalizationCoordinator.applyLocalization(localizationView(), localizationState);
         if (operationHelpMenuItem != null) operationHelpMenuItem.setText(i18n.text("help.operation.open"));
+        if (copyAsShownMenuItem != null) {
+            copyAsShownMenuItem.setText(i18n.text("menu.copyAsShown"));
+            copyAsShownMenuItem.setSelected(AppSettings.getInstance().isCopyResultAsShown());
+        }
         if (contextualHelpModeMenuItem != null) {
             contextualHelpModeMenuItem.setText(i18n.text("help.mode"));
             contextualHelpModeMenuItem.setSelected(AppSettings.getInstance().isContextualHelpEnabled());
@@ -929,6 +945,12 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         }
         if (inspectorResultTab != null) inspectorResultTab.setText(i18n.text("help.tab.result"));
         if (inspectorHelpTab != null) inspectorHelpTab.setText(i18n.text("help.tab.help"));
+        if (toolbarShelfPanelButton != null) {
+            toolbarShelfPanelButton.setText(i18n.text("shelf.panel.tab"));
+            toolbarShelfPanelButton.setAccessibleText(i18n.text("shelf.panel.toggle"));
+            toolbarShelfPanelButton.setTooltip(new Tooltip(i18n.text("shelf.panel.toggle")
+                    + (clipboardShelfMenuItem == null ? "" : "  " + clipboardShelfMenuItem.getAccelerator().getDisplayText())));
+        }
         if (errorBannerHelpBtn != null) {
             errorBannerHelpBtn.setText(i18n.text("help.aux.preflight.open"));
             errorBannerHelpBtn.setAccessibleText(i18n.text("help.aux.preflight.open"));
@@ -1027,7 +1049,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                 visibilityRedactedMenuItem, epochMenuItem, jsonMenuItem, byteInspectorMenuItem,
                 clearKeyCacheMenuItem, shortcutsMenuItem, diagnosticsMenuItem, aboutMenuItem,
                 laboratoryQuickStartMenuItem, languageSystemMenuItem, languageEsMenuItem, languageEnMenuItem,
-                themeSystemMenuItem, themeLightMenuItem, themeDarkMenuItem, toolbarSaveSessionButton,
+                toolbarSaveSessionButton,
                 toolbarClearButton, toolbarExpandButton, toolbarShelfButton, toolbarCopyButton,
                 inputFormatLabel, outputFormatLabel, resultSaveStepButton, inspectorSessionTrailTitle,
                 inspectorAddSessionStepButton, inspectorExportSessionTrailButton, inspectorClearSessionTrailButton, inspectorOpenSessionStepButton,
@@ -1061,19 +1083,6 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML private void handleLanguageSystem() { shellLocalizationCoordinator.setLanguage(LanguagePreference.SYSTEM); }
     @FXML private void handleLanguageEs() { shellLocalizationCoordinator.setLanguage(LanguagePreference.ES); }
     @FXML private void handleLanguageEn() { shellLocalizationCoordinator.setLanguage(LanguagePreference.EN); }
-    @FXML private void handleThemeSystem() { setTheme(com.cryptocarver.model.ThemePreference.SYSTEM); }
-    @FXML private void handleThemeLight() { setTheme(com.cryptocarver.model.ThemePreference.LIGHT); }
-    @FXML private void handleThemeDark() { setTheme(com.cryptocarver.model.ThemePreference.DARK); }
-
-    private void setTheme(com.cryptocarver.model.ThemePreference theme) {
-        com.cryptocarver.model.AppSettings.getInstance().setThemePreference(theme);
-        if (mainPane == null || mainPane.getScene() == null) return;
-        String light = getClass().getResource("/css/theme-light.css").toExternalForm();
-        String dark = getClass().getResource("/css/theme-dark.css").toExternalForm();
-        mainPane.getScene().getStylesheets().removeAll(light, dark);
-        mainPane.getScene().getStylesheets().add(SystemAppearance.resolve(theme)
-                == com.cryptocarver.model.ThemePreference.DARK ? dark : light);
-    }
 
     @FXML
     private void handleOpenSecurityMenu() {
@@ -1081,6 +1090,8 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     }
 
     private void refreshStatusBarContext() {
+        // What can be seen has changed, and the Shelf shows values too.
+        if (shelfPanel != null) shelfPanel.refresh();
         if (statusBarPresenter != null) {
             statusBarPresenter.refreshContext(com.cryptocarver.model.AppSettings.getInstance().getSecretVisibilityProfile());
         }
@@ -1255,6 +1266,41 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         navigateToModule("Clipboard Shelf");
     }
 
+    /** The Shelf beside the page, to fill it in without leaving it. */
+    @FXML
+    public void handleToggleShelfPanel() {
+        if (inspectorTabs == null || inspectorShelfTab == null) return;
+        boolean open = inspectorPanel.isVisible() && inspectorTabs.getSelectionModel().getSelectedItem() == inspectorShelfTab;
+        inspectorPanel.setVisible(!open);
+        inspectorPanel.setManaged(!open);
+        inspectorHiddenForCompactLayout = false;
+        if (!open) inspectorTabs.getSelectionModel().select(inspectorShelfTab);
+    }
+
+    private void installShelfPanel() {
+        if (inspectorTabs == null || inspectorShelfTab == null) return;
+        shelfPanel = new ShelfPanel(com.cryptocarver.model.ClipboardShelfManager.getInstance(), new ShelfPanel.Host() {
+            public javafx.scene.Node page() { return mainContentArea; }
+            public void status(String message) { updateStatus(message); }
+            public void copy(String value) { copyToClipboard(value); }
+            public void use(com.cryptocarver.service.InputRecognizer.Suggestion suggestion) { openSuggestion(suggestion); }
+            public void usePackage(com.cryptocarver.model.ClipboardEntry entry) {
+                fillClipboardTarget("SYMMETRIC_CIPHER", entry.getValue(), entry.getFormat(), entry.getShelfPackage());
+            }
+            public void usePrivateKey(com.cryptocarver.model.ClipboardEntry entry) { loadSessionOnlyPrivateKey(entry); }
+            public void manage() { handleOpenClipboardShelf(); }
+            public void counted(int entries) {
+                inspectorShelfTab.setText(entries == 0 ? i18n.text("shelf.panel.tab") : i18n.text("shelf.panel.tabCount", String.valueOf(entries)));
+            }
+        });
+        inspectorShelfTab.setContent(shelfPanel.node());
+        Runnable show = () -> shelfPanel.setShowing(inspectorPanel.isVisible()
+                && inspectorTabs.getSelectionModel().getSelectedItem() == inspectorShelfTab);
+        inspectorPanel.visibleProperty().addListener(observable -> show.run());
+        inspectorTabs.getSelectionModel().selectedItemProperty().addListener(observable -> show.run());
+        show.run();
+    }
+
     /** Uses a session-only private-key entry without exposing it to other targets. */
     public void loadSessionOnlyPrivateKey(com.cryptocarver.model.ClipboardEntry entry) {
         if (entry == null || !entry.isSessionOnlyPrivateKey()) {
@@ -1335,7 +1381,8 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
             String pinOperationId = pinHelpOperationId(itemName);
             if (!pinOperationId.isBlank()) restorePinBlockHelpContext(pinOperationId, currentHelp);
         }
-        if (AppSettings.getInstance().isContextualHelpEnabled() && inspectorTabs != null) {
+        if (AppSettings.getInstance().isContextualHelpEnabled() && inspectorTabs != null
+                && inspectorTabs.getSelectionModel().getSelectedItem() != inspectorShelfTab) {
             inspectorTabs.getSelectionModel().select(inspectorHelpTab);
             if (mainPane != null && mainPane.getWidth() >= COMPACT_LAYOUT_WIDTH && inspectorPanel != null) {
                 inspectorPanel.setVisible(true);
@@ -1358,6 +1405,8 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         installModuleHelp(itemName);
 
         updateStatus("Loaded: " + com.cryptocarver.model.OperationTexts.name(itemName));
+        // The field that was chosen can have gone with its page.
+        if (shelfPanel != null) shelfPanel.refresh();
         // An untouched form is naturally incomplete. Do not make that the
         // first thing users see; reveal the checklist after an edit, a real
         // warning, or an attempted execution.
@@ -2095,9 +2144,16 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         shellHistoryCoordinator().addToHistory(operation, details, currentActiveOperation);
     }
 
-    private void addToHistory(String operation, java.util.List<com.cryptocarver.model.OperationDetail> details,
-                              String navigationOperation) {
-        shellHistoryCoordinator().addToHistory(operation, details, navigationOperation);
+    /** The history has the details of the operation at once, and its data with names when the page has written them. */
+    private void recordInHistory(com.cryptocarver.model.OperationResult result, java.util.List<com.cryptocarver.model.OperationDetail> details) {
+        HistoryCoordinator history = shellHistoryCoordinator().historyCoordinator();
+        com.cryptocarver.model.HistoryCommand run = history.addToHistory(result.getOperation(), details, currentActiveOperation);
+        publishedFacts.whenSettled(facts -> history.describe(run, facts));
+    }
+
+    @Override
+    public void exportHistory(java.util.List<com.cryptocarver.model.HistoryCommand> runs, com.cryptocarver.model.SecretVisibilityProfile visibility) {
+        shellHistoryCoordinator().historyCoordinator().export(runs, "module.history.exportTitle", visibility);
     }
 
     /** Exposes the shared history store to the FXML history module. */
@@ -2302,8 +2358,17 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
             updateStatus(i18n.text("status.secretBlocked"));
             return;
         }
-        copyToClipboard(content);
-        updateStatus(i18n.text("status.outputCopied"));
+        ResultCard card = resultCard();
+        String copied = card == null ? content : card.toCopy(content);
+        copyToClipboard(copied);
+        // The spaces are seen and are not in what is pasted: whoever misses them is told where to ask for them.
+        updateStatus(i18n.text(card != null && card.isGrouped(content) && copied.equals(content) ? "status.outputCopiedJoined" : "status.outputCopied"));
+    }
+
+    @FXML
+    public void handleToggleCopyAsShown() {
+        AppSettings.getInstance().setCopyResultAsShown(copyAsShownMenuItem.isSelected());
+        updateStatus(i18n.text(copyAsShownMenuItem.isSelected() ? "status.copyAsShown.on" : "status.copyAsShown.off"));
     }
 
     /** The value to reuse: what the page shows, or the value alone when the page shows a report around it. */
@@ -2402,11 +2467,12 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     private ResultPublicationCoordinator resultPublicationCoordinator() {
         if (resultPublicationCoordinator == null) resultPublicationCoordinator = new ResultPublicationCoordinator(
                 result -> { lastPublishedOperation = result.getOperation(); lastPublishedResultSnapshot = result; lastPublishedScreen = currentActiveOperation;
+                        publishedFacts.published(result, contentContainer);
                         offerResultActions();
                         if (resultFollowUp != null) resultFollowUp.published(result); },
                 result -> updateInspector(result.getOperation(), result.getInput(), result.getOutput(), result.getDetails()),
                 () -> { evidenceSessionCoordinator().recordPublishedResult(); refreshSessionTrailNavigation(); },
-                (result, details) -> addToHistory(result.getOperation(), details, currentActiveOperation),
+                this::recordInHistory,
                 this::updateStatus, inspectorAddSessionStepButton, resultSummaryBar, resultOpLabel, resultAlgoLabel,
                 resultSizeLabel, resultFormatLabel, resultStatusBadge, this::resultTitle, this::resultFormat, i18n, sessionTrailState, this::resultCard);
         return resultPublicationCoordinator;
@@ -2462,6 +2528,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     private void clearPublishedResultSnapshot() {
         lastPublishedOperation = "";
         lastPublishedResultSnapshot = null;
+        publishedFacts.cleared();
         sessionTrailState.clearPublishedResult();
         refreshSessionTrailNavigation();
         resultAreaTracker.clearSelection();
@@ -2496,8 +2563,13 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                     area -> { String selected = area.getSelectedText(); boolean hasSelection = selected != null && !selected.isEmpty(); handleCopySecure(area, hasSelection ? selected : null, hasSelection); },
                     () -> currentActiveOperation, () -> lastPublishedResultSnapshot != null,
                     this::resolveResultText, this::classificationForResultArea, AppSettings::isFullLab,
-                    this::updateStatus, this::copyToClipboard,
-                    entry -> { if (entry != null && clipboardShelfController != null) clipboardShelfController.refreshAndReveal(entry.getId()); },
+                    this::updateStatus, value -> copyToClipboard(resultCard() == null ? value : resultCard().toCopy(value)),
+                    entry -> {
+                        if (entry == null) return;
+                        if (clipboardShelfController != null) clipboardShelfController.refreshAndReveal(entry.getId());
+                        // Who saves something with the panel at hand wants to see it there.
+                        if (shelfPanel != null && inspectorPanel.isVisible()) inspectorTabs.getSelectionModel().select(inspectorShelfTab);
+                    },
                     new ResultViewerCoordinator.ShelfServices() {
                         public String capture(TextArea area) { return resolveShelfCaptureText(area); }
                         public boolean blockedByVisibility(TextArea area) { return isShelfCaptureBlockedByVisibility(area); }
@@ -2507,6 +2579,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                         public com.cryptocarver.model.ClipboardShelfManager manager() { return com.cryptocarver.model.ClipboardShelfManager.getInstance(); }
                         public boolean isPrimaryCipherOutput(TextArea area) { return cipherController != null && cipherController.isPrimaryOutput(area); }
                         public com.cryptocarver.model.ShelfPackage createCipherPackage() { return cipherController == null ? null : cipherController.createAuthenticatedCipherShelfPackage(); }
+                        public java.util.List<com.cryptocarver.model.OperationFact> facts() { return publishedFacts.of(shelfSnapshot()); }
                     });
         }
         return resultViewerCoordinator;
@@ -3116,9 +3189,9 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     private SessionTrailCoordinator sessionTrailCoordinator() {
         if (sessionTrailCoordinator == null) sessionTrailCoordinator = new SessionTrailCoordinator(
                 sessionTrailState, sessionTrailCountLabel, sessionTrailPositionLabel, inspectorExportSessionTrailButton, inspectorClearSessionTrailButton,
-                inspectorPreviousSessionStepButton, inspectorNextSessionStepButton, inspectorOpenSessionStepButton,
+                inspectorPreviousSessionStepButton, inspectorNextSessionStepButton, inspectorOpenSessionStepButton, sessionStepOptions,
                 sessionTrailNavigation, dialogService, sessionStepViewer, () -> mainPane,
-                () -> lastPublishedResultSnapshot, this::captureActiveScreenConfiguration, this::captureUIState,
+                () -> lastPublishedResultSnapshot, publishedFacts::of, this::captureActiveScreenConfiguration, this::captureUIState,
                 step -> inspectorPresenter().presentSavedStep(step, visibleOperationDetails(step.getDetails())),
                 result -> inspectorPresenter().present(result.getOperation(), result.getInput(), result.getOutput(), result.getDetails()),
                 () -> updateInspector(currentActiveOperation),

@@ -10,33 +10,29 @@
     <Label text="Stores, tags, annotates and compares results generated or copied during this session." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
 
     <FlowPane fx:id="shelfFilters" hgap="8" vgap="8" rowValignment="CENTER" styleClass="responsive-action-bar">
-        <TextField fx:id="searchField" promptText="Search label, operation, tag, note..." prefWidth="260"/>
-        <ComboBox fx:id="pinnedFilterCombo" promptText="All (Pinned &amp; Unpinned)" prefWidth="200"/>
-        <ComboBox fx:id="sourceFilterCombo" promptText="All Operations" prefWidth="180"/>
-        <ComboBox fx:id="formatFilterCombo" promptText="Any Format" prefWidth="150"/>
-        <ComboBox fx:id="classFilterCombo" promptText="Any Classification" prefWidth="180"/>
+        <TextField fx:id="searchField" promptText="Search label, operation, tag, note..." prefWidth="420"/>
     </FlowPane>
 
     <VBox VBox.vgrow="ALWAYS" styleClass="form-group-box">
         <FlowPane hgap="8" vgap="6" rowValignment="CENTER" styleClass="responsive-action-bar">
-            <Label styleClass="helper-text" fx:id="itemCountLabel" text="0 / 100 items" minWidth="-Infinity"/>
+            <Label styleClass="helper-text" fx:id="itemCountLabel" text="0 items" minWidth="-Infinity"/>
             <Button styleClass="quiet-button" text="Open Copy Window" onAction="#handleOpenClipboardWindow"/>
             <Button fx:id="clearShelfBtn" text="Clear Shelf" onAction="#handleClearShelf" styleClass="danger-button"/>
         </FlowPane>
-        <TableView fx:id="shelfTable" accessibleText="Shelf entries" prefHeight="250" VBox.vgrow="ALWAYS">
+        <TableView fx:id="shelfTable" editable="true" accessibleText="Shelf entries" prefHeight="250" VBox.vgrow="ALWAYS">
             <placeholder>
                 <Label styleClass="table-placeholder-cta" text="No saved laboratory results yet"/>
             </placeholder>
             <columns>
                 <TableColumn fx:id="pinCol" minWidth="34" maxWidth="34"/>
                 <TableColumn fx:id="dateCol" text="Time" minWidth="76" prefWidth="80"/>
-                <TableColumn fx:id="labelCol" text="Label" prefWidth="160"/>
-                <TableColumn fx:id="sourceCol" text="Source" prefWidth="140"/>
+                <TableColumn fx:id="labelCol" text="Label" minWidth="130" prefWidth="170"/>
+                <TableColumn fx:id="sourceCol" text="Source" minWidth="90" prefWidth="140"/>
                 <TableColumn fx:id="algCol" text="Algorithm" minWidth="70" prefWidth="105"/>
                 <TableColumn fx:id="formatCol" text="Format" minWidth="72" prefWidth="85"/>
                 <TableColumn fx:id="classCol" text="Class" minWidth="88" prefWidth="90"/>
                 <TableColumn fx:id="tagsCol" text="Tags" minWidth="80" prefWidth="100"/>
-                <TableColumn fx:id="previewCol" text="Preview" prefWidth="250"/>
+                <TableColumn fx:id="previewCol" text="Preview" minWidth="90" prefWidth="250"/>
             </columns>
             <columnResizePolicy>
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />

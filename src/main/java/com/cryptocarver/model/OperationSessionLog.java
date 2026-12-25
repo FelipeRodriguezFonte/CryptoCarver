@@ -59,11 +59,16 @@ public final class OperationSessionLog implements Serializable {
 
     public synchronized SessionOperationStep add(OperationResult result, String title, List<String> tags,
                                                  Map<String, ?> parameters) {
+        return add(result, title, tags, parameters, List.of());
+    }
+
+    public synchronized SessionOperationStep add(OperationResult result, String title, List<String> tags,
+                                                 Map<String, ?> parameters, List<OperationFact> facts) {
         ensureSteps();
         String previousHash = steps.isEmpty()
                 ? SessionOperationStep.GENESIS_HASH
                 : steps.get(steps.size() - 1).getEntryHash();
-        SessionOperationStep step = SessionOperationStep.capture(result, title, tags, parameters, previousHash);
+        SessionOperationStep step = SessionOperationStep.capture(result, title, tags, parameters, facts, previousHash);
         steps.add(step);
         return SessionOperationStep.copyOf(step);
     }
@@ -75,6 +80,18 @@ public final class OperationSessionLog implements Serializable {
         String previous = steps.isEmpty() ? SessionOperationStep.GENESIS_HASH
                 : steps.get(steps.size() - 1).getEntryHash();
         steps.add(captured.relink(previous));
+    }
+
+    /** Gives a step another name. The name is part of what the hashes prove, so the ones after it are made again. */
+    public synchronized boolean rename(String stepId, String title, List<String> tags) {
+        ensureSteps();
+        for (int index = 0; index < steps.size(); index++) {
+            if (steps.get(index) == null || !steps.get(index).getId().equals(stepId)) continue;
+            steps.set(index, steps.get(index).renamed(title, tags));
+            relink();
+            return true;
+        }
+        return false;
     }
 
     public synchronized boolean remove(String stepId) {
@@ -122,80 +139,8 @@ public final class OperationSessionLog implements Serializable {
         return new OperationSessionLog(this);
     }
 
-    public synchronized String toText() {
-        ensureSteps();
-        StringBuilder report = new StringBuilder();
-        report.append("CRYPTOCARVER SESSION OPERATION TRAIL\n")
-                .append("*** WARNING: UNSAFE CLEAR-TEXT LABORATORY RECORD ***\n")
-                .append("This file can contain keys, PINs, passwords, payloads and cryptographic results in clear text.\n")
-                .append("Protect it as secret material.\n\n")
-                .append("Session ID: ").append(id).append('\n')
-                .append("Created: ").append(createdAt).append('\n')
-                .append("Steps: ").append(steps.size()).append('\n')
-                .append("Chain: ").append(verifyChain() ? "VALID" : "INVALID").append("\n\n");
-
-        for (int index = 0; index < steps.size(); index++) {
-            SessionOperationStep step = steps.get(index);
-            report.append('[').append(index + 1).append("] ").append(step.getTitle()).append('\n')
-                    .append("Timestamp: ").append(step.getTimestamp()).append('\n')
-                    .append("Operation: ").append(step.getOperation()).append('\n');
-            if (!step.getTags().isEmpty()) {
-                report.append("Tags: ").append(String.join(", ", step.getTags())).append('\n');
-            }
-            if (step.getStatus() != null && !step.getStatus().isBlank()) {
-                report.append("Status: ").append(step.getStatus()).append('\n');
-            }
-            appendPayload(report, "Input", step.isInputPresent(), step.getInputLength(),
-                    step.getInputHex(), step.getInputText(), step.getInputFingerprint(), null);
-            appendPayload(report, "Output", step.isOutputPresent(), step.getOutputLength(),
-                    step.getOutputHex(), step.getOutputText(), step.getOutputFingerprint(),
-                    step.getOutputClassification());
-            if (step.getEnrichedOutput() != null) {
-                report.append("Enriched output [")
-                        .append(step.getEnrichedOutputClassification()).append("]:\n")
-                        .append(step.getEnrichedOutput()).append('\n')
-                        .append("Enriched output SHA-256: ")
-                        .append(step.getEnrichedOutputFingerprint()).append('\n');
-            }
-            if (!step.getDetails().isEmpty()) {
-                report.append("Details:\n");
-                for (OperationDetail detail : step.getDetails()) {
-                    report.append("  - ").append(detail.name()).append(" [")
-                            .append(detail.classification()).append("]:\n")
-                            .append(detail.value() == null ? "" : detail.value()).append('\n');
-                }
-            }
-            if (!step.getParameters().isEmpty()) {
-                report.append("Screen parameters (clear text):\n");
-                step.getParameters().forEach((name, value) -> report.append("  - ")
-                        .append(name).append(":\n").append(value).append('\n'));
-            }
-            report.append("Previous hash: ").append(step.getPreviousHash()).append('\n')
-                    .append("Step hash: ").append(step.getEntryHash()).append("\n\n");
-        }
-        return report.toString();
-    }
-
     public String getId() { return id; }
     public String getCreatedAt() { return createdAt; }
-
-    private static void appendPayload(StringBuilder report, String label, boolean present, int length,
-                                      String hex, String text, String fingerprint,
-                                      OperationDetail.Classification classification) {
-        report.append(label);
-        if (classification != null) report.append(" [").append(classification).append(']');
-        report.append(": ");
-        if (!present) {
-            report.append("(not present)\n");
-            return;
-        }
-        report.append(length).append(" bytes\n")
-                .append("  HEX: ").append(hex == null ? "" : hex).append('\n');
-        if (text != null) {
-            report.append("  UTF-8: ").append(text).append('\n');
-        }
-        report.append("  SHA-256: ").append(fingerprint).append('\n');
-    }
 
     private void ensureSteps() {
         if (steps == null) steps = new ArrayList<>();

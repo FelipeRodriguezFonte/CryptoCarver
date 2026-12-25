@@ -145,7 +145,7 @@ public final class ResultCard extends VBox {
         HBox.setHgrow(mainValue, Priority.ALWAYS);
         mainCopy.getStyleClass().addAll("quiet-button", "compact-button");
         mainCopy.setMinWidth(Region.USE_PREF_SIZE);
-        mainCopy.setOnAction(event -> ReportView.copy(returned));
+        mainCopy.setOnAction(event -> ReportView.copy(toCopy(returned)));
         getChildren().addAll(header, outputTabs, verdict, mainRow, value, facts, parts, actions, extraActions, advice, report, explanation);
         I18nService.getInstance().addLocaleChangeListener(localeListener);
         localize();
@@ -304,6 +304,8 @@ public final class ResultCard extends VBox {
         show(parts, !values.isEmpty());
     }
 
+    List<Part> parts() { return shownParts; }
+
     void published(int inputBytes, int outputBytes, SecurityAdvice found) {
         sizes = new int[] {inputBytes, outputBytes};
         shownAdvice = found;
@@ -403,12 +405,26 @@ public final class ResultCard extends VBox {
         show(verdict, valid != null || outcome != null);
     }
 
+    /** Whether this value is on screen in groups. */
+    boolean isGrouped(String value) {
+        return group.isVisible() && group.isSelected() && GroupedHexArea.canGroup(value)
+                && (value.equals(returned) || output != null && value.equals(output.getText()));
+    }
+
+    /** The value, or the part of it that is selected, as the user wants it copied: joined, or with the spaces that are on screen. */
+    String toCopy(String value) {
+        if (!AppSettings.getInstance().isCopyResultAsShown()) return value;
+        GroupedHexArea drawnValue = areas.get(output);
+        if (drawnValue != null && drawnValue.isVisible() && value.equals(drawnValue.selectedValue())) return drawnValue.getSelectedText().strip();
+        return isGrouped(value) ? GroupedHexArea.group(value) : value;
+    }
+
     private void drawValue() {
         if (output == null) return;
         drawReport();
         boolean possible = !drawn ? GroupedHexArea.canGroup(output.getText()) : GroupedHexArea.canGroup(returned);
         show(group, possible);
-        if (returned != null) mainValue.setText(possible && group.isSelected() ? ResultPanel.groupHex(returned, 8) : returned);
+        if (returned != null) mainValue.setText(possible && group.isSelected() ? GroupedHexArea.group(returned) : returned);
         boolean on = !drawn && possible && group.isSelected();
         areas.forEach((area, grouped) -> {
             if (on && area == output) grouped.refresh();

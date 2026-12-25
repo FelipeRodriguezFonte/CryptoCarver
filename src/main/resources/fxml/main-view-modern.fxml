@@ -51,8 +51,9 @@
                     <MenuItem fx:id="clearInputMenuItem" text="Clear Input" onAction="#handleClearInput" />
                     <MenuItem fx:id="clearOutputMenuItem" text="Clear Output" onAction="#handleClearOutput" accelerator="Shortcut+Shift+O" />
                     <MenuItem fx:id="copyOutputMenuItem" text="Copy Output" onAction="#handleCopyOutput" accelerator="Shortcut+Shift+C" />
+                    <CheckMenuItem fx:id="copyAsShownMenuItem" text="Copy with the Spaces Shown" onAction="#handleToggleCopyAsShown" />
                     <MenuItem fx:id="addToShelfMenuItem" text="Add Output to Clipboard Shelf" onAction="#handleAddCurrentOutputToShelf" />
-                    <MenuItem fx:id="clipboardShelfMenuItem" text="Open Clipboard Shelf" onAction="#handleOpenClipboardShelf" accelerator="Shortcut+Shift+V" />
+                    <MenuItem fx:id="clipboardShelfMenuItem" text="Open Clipboard Shelf" onAction="#handleToggleShelfPanel" accelerator="Shortcut+Shift+V" />
                 </Menu>
 
                 <Menu fx:id="viewMenu" text="View">
@@ -79,12 +80,8 @@
                         <RadioMenuItem fx:id="languageEsMenuItem" text="Español" userData="ES" toggleGroup="$languagePreferenceGroup" onAction="#handleLanguageEs"/>
                         <RadioMenuItem fx:id="languageEnMenuItem" text="English" userData="EN" toggleGroup="$languagePreferenceGroup" onAction="#handleLanguageEn"/>
                     </Menu>
-                    <Menu fx:id="appearanceMenu" text="Appearance">
-                        <fx:define><ToggleGroup fx:id="themePreferenceGroup"/></fx:define>
-                        <RadioMenuItem fx:id="themeSystemMenuItem" text="System" toggleGroup="$themePreferenceGroup" onAction="#handleThemeSystem"/>
-                        <RadioMenuItem fx:id="themeLightMenuItem" text="Light" toggleGroup="$themePreferenceGroup" onAction="#handleThemeLight"/>
-                        <RadioMenuItem fx:id="themeDarkMenuItem" text="Dark" toggleGroup="$themePreferenceGroup" onAction="#handleThemeDark"/>
-                    </Menu>
+                    <!-- Themes.fill puts the themes in it. -->
+                    <Menu fx:id="appearanceMenu" text="Appearance"/>
                 </Menu>
 
                 <Menu fx:id="laboratoryMenu" text="%menu.laboratory" userData="laboratory">
@@ -162,6 +159,7 @@
                     <Button fx:id="favoriteToggleBtn" text="☆" onAction="#handleToggleFavorite" styleClass="favorite-toggle-button" accessibleText="Toggle Favorite for current operation" minWidth="-Infinity"/>
                     <Button fx:id="toolbarOperationHelpButton" text="?" minWidth="-Infinity" onAction="#handleShowOperationHelp" styleClass="quiet-button,on-chrome" accessibleText="Open local help for the current operation"/>
                     <Button fx:id="toolbarSaveSessionButton" minWidth="-Infinity" text="Save Session" onAction="#handleSaveSession" styleClass="quiet-button,on-chrome,gives-way"/>
+                    <Button fx:id="toolbarShelfPanelButton" text="Shelf" minWidth="-Infinity" onAction="#handleToggleShelfPanel" styleClass="quiet-button,on-chrome,gives-way"/>
                     <Button text="Inspector" minWidth="-Infinity" onAction="#handleToggleInspector" styleClass="quiet-button,on-chrome,gives-way" accessibleText="Toggle inspector"/>
                 </PageHeader>
 
@@ -375,12 +373,15 @@
                     <Button styleClass="secondary-button,compact-button" fx:id="inspectorClearSessionTrailButton" text="Clear" onAction="#handleClearSessionTrail" disable="true" accessibleText="Clear the session log"/>
                 </HBox>
 
-                <HBox fx:id="sessionTrailNavigation" spacing="6" alignment="CENTER_LEFT" styleClass="inspector-section-header" managed="false" visible="false">
+                <VBox fx:id="sessionTrailNavigation" spacing="4" styleClass="inspector-section-header" managed="false" visible="false">
+                    <Label fx:id="sessionTrailPositionLabel" text="" minWidth="0" maxWidth="Infinity" styleClass="inspector-section-title"/>
+                    <HBox spacing="6" alignment="CENTER_LEFT">
                     <Button fx:id="inspectorPreviousSessionStepButton" styleClass="secondary-button,compact-button" text="‹" onAction="#handlePreviousSessionStep" accessibleText="Previous session step"/>
-                    <Label fx:id="sessionTrailPositionLabel" text="" minWidth="0" prefWidth="0" maxWidth="Infinity" HBox.hgrow="ALWAYS" styleClass="inspector-section-title"/>
                     <Button fx:id="inspectorNextSessionStepButton" styleClass="secondary-button,compact-button" text="›" onAction="#handleNextSessionStep" accessibleText="Next session step"/>
                     <Button fx:id="inspectorOpenSessionStepButton" styleClass="secondary-button,compact-button" text="View data" onAction="#handleOpenSelectedSessionStep" accessibleText="View saved operation data"/>
-                </HBox>
+                    <MenuButton fx:id="sessionStepOptions" styleClass="quiet-button,compact-button,more-button" accessibleText="Options of the saved operation"/>
+                    </HBox>
+                </VBox>
 
                 <TabPane fx:id="inspectorTabs" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
                 <tabs>
@@ -432,6 +433,7 @@
                     </VBox>
                 </ScrollPane>
                 </Tab>
+                <Tab fx:id="inspectorShelfTab"/>
                 <Tab fx:id="inspectorHelpTab" text="Help">
                     <ScrollPane fitToWidth="true"><VBox fx:id="contextualHelpContent" spacing="10"/></ScrollPane>
                 </Tab>

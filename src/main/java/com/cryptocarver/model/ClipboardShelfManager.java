@@ -30,7 +30,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public class ClipboardShelfManager {
     private static final Logger LOG = LoggerFactory.getLogger(ClipboardShelfManager.class);
     private static final String SHELF_FILE = "shelf.json";
-    private static final int MAX_ENTRIES = 100;
+    private static final int MAX_ENTRIES = 500;
 
     private final Path shelfPath;
     private final Gson gson;
@@ -38,6 +38,9 @@ public class ClipboardShelfManager {
     /** Session-only private keys never participate in shelf serialization. */
     private final LinkedList<ClipboardEntry> sessionOnlyPrivateKeys = new LinkedList<>();
     private final CopyOnWriteArrayList<Runnable> changeListeners = new CopyOnWriteArrayList<>();
+
+    private static final java.util.Comparator<ClipboardEntry> NEWEST_FIRST = java.util.Comparator.comparing(
+            (ClipboardEntry entry) -> entry.getCreatedAt() == null ? LocalDateTime.MIN : entry.getCreatedAt()).reversed();
 
     private static final ClipboardShelfManager INSTANCE = new ClipboardShelfManager();
 
@@ -99,11 +102,53 @@ public class ClipboardShelfManager {
             return;
         }
         entries.addFirst(entry);
-        if (entries.size() > MAX_ENTRIES) {
-            entries.removeLast();
-        }
+        makeRoom();
         saveShelf();
         notifyChanged();
+    }
+
+    /** Adds several values at once, the first one on top. */
+    public synchronized void addEntries(List<ClipboardEntry> added) {
+        if (added == null || added.isEmpty()) return;
+        for (int index = added.size() - 1; index >= 0; index--) {
+            ClipboardEntry entry = added.get(index);
+            if (entry != null && !entry.isSessionOnlyPrivateKey()) entries.addFirst(entry);
+        }
+        makeRoom();
+        saveShelf();
+        notifyChanged();
+    }
+
+    /** Removes several values at once and returns them, to be able to put them back. */
+    public synchronized List<ClipboardEntry> removeEntries(java.util.Collection<UUID> ids) {
+        List<ClipboardEntry> removed = allEntries().stream().filter(entry -> ids.contains(entry.getId())).toList();
+        if (removed.isEmpty()) return removed;
+        boolean saved = entries.removeIf(entry -> ids.contains(entry.getId()));
+        sessionOnlyPrivateKeys.removeIf(entry -> ids.contains(entry.getId()));
+        if (saved) saveShelf();
+        notifyChanged();
+        return removed;
+    }
+
+    /** Puts back what {@link #removeEntries} took out. Its place comes from the time it was saved. */
+    public synchronized void restoreEntries(List<ClipboardEntry> removed) {
+        if (removed == null || removed.isEmpty()) return;
+        List<UUID> present = allEntries().stream().map(ClipboardEntry::getId).toList();
+        for (ClipboardEntry entry : removed) {
+            if (present.contains(entry.getId())) continue;
+            if (!entry.isSessionOnlyPrivateKey()) entries.addFirst(entry);
+            else if (AppSettings.isFullLab()) sessionOnlyPrivateKeys.addFirst(entry);
+        }
+        entries.sort(NEWEST_FIRST);
+        sessionOnlyPrivateKeys.sort(NEWEST_FIRST);
+        saveShelf();
+        notifyChanged();
+    }
+
+    /** The oldest go first, and never one the user has pinned. */
+    private void makeRoom() {
+        java.util.Iterator<ClipboardEntry> oldest = entries.descendingIterator();
+        while (entries.size() > MAX_ENTRIES && oldest.hasNext()) if (!oldest.next().isPinned()) oldest.remove();
     }
 
     /**
@@ -282,20 +327,19 @@ public class ClipboardShelfManager {
                     if (classification != null && e.getClassification() != classification) {
                         return false;
                     }
-                    if (query != null && !query.isBlank()) {
-                        String q = query.toLowerCase(java.util.Locale.ROOT);
-                        boolean matchesLabel = e.getLabel() != null && e.getLabel().toLowerCase(java.util.Locale.ROOT).contains(q);
-                        boolean matchesSource = e.getSourceOperation() != null && e.getSourceOperation().toLowerCase(java.util.Locale.ROOT).contains(q);
-                        boolean matchesAlg = e.getAlgorithm() != null && e.getAlgorithm().toLowerCase(java.util.Locale.ROOT).contains(q);
-                        boolean matchesNote = e.getNote() != null && e.getNote().toLowerCase(java.util.Locale.ROOT).contains(q);
-                        boolean matchesTag = e.getTags().stream().anyMatch(t -> t.toLowerCase(java.util.Locale.ROOT).contains(q));
-                        if (!matchesLabel && !matchesSource && !matchesAlg && !matchesNote && !matchesTag) {
-                            return false;
-                        }
-                    }
-                    return true;
+                    return query == null || query.isBlank() || matches(e, query.strip().toLowerCase(java.util.Locale.ROOT));
                 })
                 .toList();
+    }
+
+    /** Looks in what the reader sees, which is in the language of the interface, and in what was recorded. */
+    private static boolean matches(ClipboardEntry entry, String query) {
+        List<String> texts = new ArrayList<>(entry.getTags());
+        Collections.addAll(texts, entry.getLabel(), com.cryptocarver.service.FactNames.shown(entry.getLabel()),
+                entry.getSourceOperation(), OperationTexts.record(entry.getSourceOperation()), entry.getAlgorithm(), entry.getNote());
+        // Finding a hidden value by typing it would be a way of reading it.
+        if (AppSettings.isFullLab() || entry.getClassification() == OperationDetail.Classification.PUBLIC) texts.add(entry.getValue());
+        return texts.stream().anyMatch(text -> text != null && text.toLowerCase(java.util.Locale.ROOT).contains(query));
     }
 
     /** Legacy search overload for backward compatibility. */

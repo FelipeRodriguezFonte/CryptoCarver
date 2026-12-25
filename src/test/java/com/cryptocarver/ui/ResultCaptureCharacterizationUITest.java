@@ -109,7 +109,7 @@ class ResultCaptureCharacterizationUITest {
         assertFalse(joined.contains("4000001234567899"));
         Files.createDirectories(Path.of("target"));
         Files.writeString(Path.of("target/result-capture-transcript.txt"), joined + "\n");
-        assertEquals("bfc9dc289167f2d99a03b8945f8cfaceb095ee86766cc5b63b90577c71caa7ed", sha(joined));
+        assertEquals("ed6289ccb79353bbb83ef6116e1a688bd30bfa5672fceb49397122e112b8c2e2", sha(joined));
     }
 
     /** Runs the actual production module handlers inside the loaded modern shell. */

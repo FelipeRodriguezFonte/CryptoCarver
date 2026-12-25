@@ -7,12 +7,15 @@ import com.cryptocarver.model.ClipboardShelfManager;
 import com.cryptocarver.model.HistoryCommand;
 import com.cryptocarver.model.HistoryManager;
 import com.cryptocarver.model.OperationDetail;
+import com.cryptocarver.model.OperationFact;
+import com.cryptocarver.model.OperationFacts;
 import com.cryptocarver.model.OperationRegistry;
 import com.cryptocarver.model.OperationRecipe;
 import com.cryptocarver.model.RecipeVariables;
 import com.cryptocarver.model.SecretVisibilityProfile;
 import com.cryptocarver.utils.HistoryComparator;
 import com.cryptocarver.service.I18nService;
+import com.cryptocarver.service.SessionExport;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.event.ActionEvent;
@@ -52,7 +55,6 @@ public class HistoryController {
     @FXML private Button compareBtn;
     @FXML private Button editLabelBtn;
     @FXML private Button deleteSelectedBtn;
-    @FXML private MenuItem exportReportBtn;
     @FXML private MenuItem copyReportBtn;
     @FXML private MenuItem exportRecipeBtn;
     @FXML private Button openHistoryDetailBtn;
@@ -60,10 +62,10 @@ public class HistoryController {
     @FXML private Button addHistoryToShelfBtn;
     @FXML private Button clearHistoryFilterBtn;
     @FXML private MenuButton historyExportMenu;
-    @FXML private MenuItem clearHistoryBtn;
+    @FXML private Button clearHistoryBtn;
     @FXML private VBox historyDetailCard;
-    @FXML private MenuItem exportJsonRecordBtn;
-    @FXML private MenuItem exportVisibleJsonBtn;
+    @FXML private MenuItem exportSelectedBtn;
+    @FXML private MenuItem exportVisibleBtn;
     @FXML private TableView<HistoryCommand> historyTable;
     @FXML private TableColumn<HistoryCommand, String> timeCol;
     @FXML private TableColumn<HistoryCommand, String> opCol;
@@ -163,22 +165,11 @@ public class HistoryController {
             historyTable.getSelectionModel().getSelectedItems()
         ));
 
-        exportReportBtn.disableProperty().bind(Bindings.createBooleanBinding(
-            () -> historyTable.getSelectionModel().getSelectedItems().size() != 1,
-            historyTable.getSelectionModel().getSelectedItems()
-        ));
+        exportSelectedBtn.disableProperty().bind(Bindings.isEmpty(historyTable.getSelectionModel().getSelectedItems()));
 
-        copyReportBtn.disableProperty().bind(Bindings.createBooleanBinding(
-            () -> historyTable.getSelectionModel().getSelectedItems().size() != 1,
-            historyTable.getSelectionModel().getSelectedItems()
-        ));
+        copyReportBtn.disableProperty().bind(Bindings.isEmpty(historyTable.getSelectionModel().getSelectedItems()));
 
-        exportJsonRecordBtn.disableProperty().bind(Bindings.createBooleanBinding(
-            () -> historyTable.getSelectionModel().getSelectedItems().size() != 1,
-            historyTable.getSelectionModel().getSelectedItems()
-        ));
-
-        exportVisibleJsonBtn.disableProperty().bind(Bindings.isEmpty(historyTable.getItems()));
+        exportVisibleBtn.disableProperty().bind(Bindings.isEmpty(historyTable.getItems()));
 
         compareBtn.disableProperty().bind(Bindings.createBooleanBinding(
             () -> historyTable.getSelectionModel().getSelectedItems().size() != 2,
@@ -492,53 +483,18 @@ public class HistoryController {
     }
 
     @FXML
-    private void exportSelectedHistoryRecord(ActionEvent event) {
-        if (historyTable == null || historyTable.getSelectionModel().getSelectedItem() == null) {
-            showError("JSON Record Export", "Select a history entry first.");
-            return;
-        }
-        SecretVisibilityProfile visibility = selectedVisibility();
-        String record = com.cryptocarver.utils.HistoryRecordExporter.toJson(
-                historyTable.getSelectionModel().getSelectedItem(), visibility);
-        FileChooser chooser = new FileChooser();
-        chooser.setTitle(UiText.localize("Export History Record"));
-        chooser.setInitialFileName("cryptocarver-history-record.json");
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON", "*.json"));
-        File file = chooser.showSaveDialog(mainHistoryContainer == null || mainHistoryContainer.getScene() == null
-                ? null : mainHistoryContainer.getScene().getWindow());
-        if (file == null) return;
-        try {
-            Files.writeString(file.toPath(), record, StandardCharsets.UTF_8);
-            if (navigator != null) navigator.updateStatus("JSON record exported: " + file.getName());
-        } catch (Exception e) {
-            showError("JSON Record Export", "Unable to write record: " + e.getMessage());
-        }
-    }
+    private void exportSelectedHistory(ActionEvent event) { export(selectedInOrder()); }
 
     @FXML
-    private void exportVisibleHistoryRecords(ActionEvent event) {
-        if (historyTable == null || historyTable.getItems().isEmpty()) {
-            showError("Visible History Export", "No visible history entries to export.");
-            return;
-        }
-        SecretVisibilityProfile visibility = selectedVisibility();
-        String record = com.cryptocarver.utils.HistoryRecordExporter.toJson(
-                new java.util.ArrayList<>(historyTable.getItems()), visibility);
-        FileChooser chooser = new FileChooser();
-        chooser.setTitle(UiText.localize("Export Visible History Records"));
-        chooser.setInitialFileName("cryptocarver-visible-history.json");
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON", "*.json"));
-        File file = chooser.showSaveDialog(mainHistoryContainer == null || mainHistoryContainer.getScene() == null
-                ? null : mainHistoryContainer.getScene().getWindow());
-        if (file == null) return;
-        try {
-            Files.writeString(file.toPath(), record, StandardCharsets.UTF_8);
-            if (navigator != null) {
-                navigator.updateStatus("Exported " + historyTable.getItems().size() + " visible history records");
-            }
-        } catch (Exception e) {
-            showError("Visible History Export", "Unable to write records: " + e.getMessage());
-        }
+    private void exportVisibleHistory(ActionEvent event) { export(List.copyOf(historyTable.getItems())); }
+
+    private void export(List<HistoryCommand> runs) {
+        if (navigator != null && !runs.isEmpty()) navigator.exportHistory(runs, selectedVisibility());
+    }
+
+    /** As they are in the table, whatever the order in which they were chosen. */
+    private List<HistoryCommand> selectedInOrder() {
+        return historyTable.getSelectionModel().getSelectedIndices().stream().sorted().map(historyTable.getItems()::get).toList();
     }
 
     @FXML
@@ -672,111 +628,65 @@ public class HistoryController {
     }
 
     @FXML
-    private void exportSelectedHistoryReport(ActionEvent event) {
-        if (historyTable == null || historyTable.getSelectionModel().getSelectedItem() == null) {
-            showError("Report Export", "Select a history entry first.");
-            return;
-        }
-        HistoryCommand item = historyTable.getSelectionModel().getSelectedItem();
-        SecretVisibilityProfile visibility = selectedVisibility();
-        String report = com.cryptocarver.utils.HistoryReportExporter.toMarkdown(item, visibility);
-
-        FileChooser chooser = new FileChooser();
-        chooser.setTitle(UiText.localize("Export Operation Report"));
-        chooser.setInitialFileName("cryptocarver-operation-report.md");
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Markdown", "*.md"));
-        File file = chooser.showSaveDialog(mainHistoryContainer == null || mainHistoryContainer.getScene() == null
-                ? null : mainHistoryContainer.getScene().getWindow());
-        if (file == null) return;
-        try {
-            Files.writeString(file.toPath(), report, StandardCharsets.UTF_8);
-            if (navigator != null) navigator.updateStatus("Report exported: " + file.getName());
-        } catch (Exception e) {
-            showError("Report Export", "Unable to write report: " + e.getMessage());
-        }
-    }
-
-    @FXML
     private void copySelectedHistoryReport(ActionEvent event) {
-        if (historyTable == null || historyTable.getSelectionModel().getSelectedItem() == null) {
-            showError("Report Copy", "Select a history entry first.");
-            return;
-        }
-        SecretVisibilityProfile visibility = selectedVisibility();
-        String report = com.cryptocarver.utils.HistoryReportExporter.toMarkdown(
-                historyTable.getSelectionModel().getSelectedItem(), visibility);
+        List<HistoryCommand> runs = selectedInOrder();
+        if (runs.isEmpty()) return;
         ClipboardContent content = new ClipboardContent();
-        content.putString(report);
+        content.putString(report(runs));
         Clipboard.getSystemClipboard().setContent(content);
         if (navigator != null) navigator.updateStatus("Operation report copied to clipboard");
     }
 
+    String report(List<HistoryCommand> runs) {
+        return SessionExport.of(runs, SessionExport.Scope.of(selectedVisibility(), true), "").markdown();
+    }
+
+    /** The result with its key, its IV and the rest of its data, as when it is saved from its page. */
     @FXML
     private void handleAddSelectedHistoryToShelf(ActionEvent event) {
         HistoryCommand selected = historyTable == null ? null : historyTable.getSelectionModel().getSelectedItem();
         if (selected == null) return;
-
-        OperationDetail output = selected.getStructuredDetails() == null ? null
-                : selected.getStructuredDetails().stream()
-                    .filter(java.util.Objects::nonNull)
-                    .filter(detail -> detail.name() != null && detail.name().startsWith("Output"))
-                    .findFirst().orElse(null);
-        if (output == null || output.value() == null || output.value().isBlank()) {
+        List<OperationFact> facts = OperationFacts.of(selected);
+        OperationFact output = facts.stream().filter(fact -> fact.kind() == OperationFact.Kind.OUTPUT)
+                .min(java.util.Comparator.comparingInt(HistoryController::isTheResult)).orElse(null);
+        if (output == null) {
             showError("Clipboard Shelf", "The selected operation has no published output to save.");
             return;
         }
-
-        SecretVisibilityProfile visibility = selectedVisibility();
-        if (output.classification() == OperationDetail.Classification.SECRET) {
-            showError("Clipboard Shelf", "SECRET material is never stored in Clipboard Shelf.");
-            return;
-        }
-        boolean sensitive = output.classification() == OperationDetail.Classification.SECRET
-                || output.classification() == OperationDetail.Classification.SENSITIVE;
-        if (sensitive && visibility != SecretVisibilityProfile.FULL_LAB) {
+        boolean everything = selectedVisibility() == SecretVisibilityProfile.FULL_LAB;
+        if (!everything && output.classification() != OperationDetail.Classification.PUBLIC) {
             showError("Clipboard Shelf", "The selected output is hidden by the active visibility profile.");
             return;
         }
-        if (output.value().contains("[REDACTED]") || output.value().contains("***MASKED***")) {
+        if (OperationFacts.isHidden(output.value())) {
             showError("Clipboard Shelf", "The selected output is not available under the active visibility profile.");
             return;
         }
-
-        ClipboardEntry.Format format = formatFromHistory(output.format(), output.value());
-        String algorithm = selected.getStructuredDetails().stream()
-                .filter(java.util.Objects::nonNull)
-                .filter(detail -> "Algorithm".equalsIgnoreCase(detail.name()) || "Type".equalsIgnoreCase(detail.name()))
-                .map(OperationDetail::value)
-                .filter(java.util.Objects::nonNull)
-                .findFirst().orElse(null);
         ClipboardShelfManager shelf = ClipboardShelfManager.getInstance();
         if (shelf.findDuplicate(output.value(), selected.getOperation()).isPresent()) {
             if (navigator != null) navigator.updateStatus("The selected output is already in Clipboard Shelf.");
             return;
         }
-        shelf.addEntry(new ClipboardEntry(
-                "Output from " + selected.getOperation(), output.value(), format,
-                output.classification(), selected.getOperation(), algorithm));
-        if (navigator != null) navigator.updateStatus("Published output added to Clipboard Shelf.");
+        String algorithm = facts.stream().filter(fact -> fact.name().equals("Algorithm") || fact.name().equals("Type"))
+                .map(OperationFact::value).findFirst().orElse(null);
+        if (PrivateKeyMaterialDetector.containsPrivateMaterial(output.value(), 0)) {
+            // Private keys are only lent while the application is open.
+            boolean kept = shelf.addSessionOnlyPrivateKey(output.value(), selected.getOperation(), algorithm) != null;
+            if (navigator != null) navigator.updateStatus(kept ? "Added private key to Clipboard Shelf (session only)."
+                    : "Action blocked: session-only private keys require FULL_LAB.");
+            return;
+        }
+        ClipboardEntry entry = new ClipboardEntry(output.name(), output.value(), output.encoding(), output.classification(),
+                selected.getOperation(), algorithm).inGroup(ShelfCapture.newGroup());
+        List<ClipboardEntry> saved = new java.util.ArrayList<>(List.of(entry));
+        if (everything) ShelfCapture.companions(entry, facts).stream().filter(one -> !OperationFacts.isHidden(one.getValue())).forEach(saved::add);
+        shelf.addEntries(saved);
+        if (navigator != null) navigator.updateStatus("Saved in the Shelf: " + saved.stream()
+                .map(one -> com.cryptocarver.service.FactNames.shown(one.getLabel())).collect(java.util.stream.Collectors.joining(", ")));
     }
 
-    private ClipboardEntry.Format formatFromHistory(String format, String value) {
-        if (format != null) {
-            try {
-                return switch (format.trim().toUpperCase(java.util.Locale.ROOT)) {
-                    case "UTF-8", "TEXT" -> ClipboardEntry.Format.TEXT;
-                    case "HEX" -> ClipboardEntry.Format.HEX;
-                    case "BASE64" -> ClipboardEntry.Format.BASE64;
-                    case "BASE64URL" -> ClipboardEntry.Format.BASE64URL;
-                    case "PEM" -> ClipboardEntry.Format.PEM;
-                    case "JSON" -> ClipboardEntry.Format.JSON;
-                    default -> ClipboardEntry.Format.inferFormat(value);
-                };
-            } catch (RuntimeException ignored) {
-                // Fall through to the same conservative inference used elsewhere.
-            }
-        }
-        return ClipboardEntry.Format.inferFormat(value);
+    private static int isTheResult(OperationFact fact) {
+        return fact.id().equals(OperationFacts.OUTPUT_ID) ? 0 : fact.id().equals(OperationFacts.REPORT_ID) ? 2 : 1;
     }
 
     @FXML
@@ -791,12 +701,12 @@ public class HistoryController {
         diffTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
         TableColumn<HistoryComparator.DiffEntry, String> keyCol = new TableColumn<>(UiText.localize("Property"));
-        keyCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().key));
+        keyCol.setCellValueFactory(d -> new SimpleStringProperty(com.cryptocarver.service.FactNames.shown(d.getValue().key)));
 
-        TableColumn<HistoryComparator.DiffEntry, String> val1Col = new TableColumn<>("Item 1\n" + selected.get(0).getTimestamp());
+        TableColumn<HistoryComparator.DiffEntry, String> val1Col = new TableColumn<>(selected.get(0).getTimestamp());
         val1Col.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().value1));
 
-        TableColumn<HistoryComparator.DiffEntry, String> val2Col = new TableColumn<>("Item 2\n" + selected.get(1).getTimestamp());
+        TableColumn<HistoryComparator.DiffEntry, String> val2Col = new TableColumn<>(selected.get(1).getTimestamp());
         val2Col.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().value2));
 
         diffTable.getColumns().addAll(keyCol, val1Col, val2Col);
@@ -815,26 +725,24 @@ public class HistoryController {
             }
         });
 
-        Label summary = new Label(differenceCount + " different of " + diffs.size() + " compared properties");
-        CheckBox onlyDifferences = new CheckBox("Show differences only");
+        Label summary = new Label(t("module.history.compare.summary", differenceCount, diffs.size()));
+        CheckBox onlyDifferences = new CheckBox(t("module.history.compare.onlyDifferences"));
         onlyDifferences.setSelected(differenceCount > 0);
         onlyDifferences.selectedProperty().addListener((observable, oldValue, selectedOnly) ->
                 visibleDiffs.setPredicate(diff -> !selectedOnly || diff.isDifferent));
         visibleDiffs.setPredicate(diff -> !onlyDifferences.isSelected() || diff.isDifferent);
         VBox content = new VBox(8, summary, onlyDifferences, diffTable);
         content.setPrefSize(600, 400);
-        ButtonType openExpanded = new ButtonType("Open expanded", ButtonBar.ButtonData.OTHER);
+        ButtonType openExpanded = new ButtonType(t("module.history.compare.expand"), ButtonBar.ButtonData.OTHER);
         dialogService.show(Alert.AlertType.INFORMATION, mainHistoryContainer == null || mainHistoryContainer.getScene() == null ? null : mainHistoryContainer.getScene().getWindow(),
-                "History Comparison",
-                "Comparing:\n1) " + selected.get(0).getOperation() + "\n2) " + selected.get(1).getOperation()
-                        + "\n\nValues policy: " + visibility,
+                t("module.history.compare.title"), shownName(selected.get(0)) + "\n" + shownName(selected.get(1)),
                 content, ButtonType.OK, openExpanded).ifPresent(button -> {
             if (button != openExpanded) {
                 return;
             }
             javafx.stage.Window owner = mainHistoryContainer == null || mainHistoryContainer.getScene() == null
                     ? null : mainHistoryContainer.getScene().getWindow();
-            expandedComparisonViewer.show(owner, "Expanded Table — History Comparison", diffTable);
+            expandedComparisonViewer.show(owner, t("module.history.compare.title"), diffTable);
         });
     }
 

@@ -20,6 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -284,6 +285,32 @@ class SessionTrailUITest {
         }
     }
 
+    /** Saving asks nothing, so what was saved by mistake has to be easy to take out. */
+    @Test
+    void savingIsOneClickThatCanBeTakenBack() throws Exception {
+        AtomicReference<Throwable> failure = new AtomicReference<>();
+        SecretVisibilityProfile before = AppSettings.getInstance().getSecretVisibilityProfile();
+        runAndWait(() -> {
+            try {
+                FXMLLoader loader = UiTestFxml.productionLoader("/fxml/main-view-modern.fxml");
+                new javafx.scene.Scene(loader.load());
+                ModernMainController controller = loader.getController();
+                AppSettings.getInstance().setSecretVisibilityProfile(SecretVisibilityProfile.FULL_LAB);
+                controller.publish(com.cryptocarver.model.OperationResult.forOperation("Hashing").output(new byte[] {1, 2, 3}).build());
+                controller.handleSaveCurrentResultAsSessionStep();
+                Label count = field(controller, "sessionTrailCountLabel");
+                assertEquals("1", count.getText());
+                javafx.scene.control.MenuButton options = field(controller, "sessionStepOptions");
+                assertFalse(options.isDisable());
+                assertEquals(2, options.getItems().size());
+                options.getItems().get(1).fire();
+                assertEquals("0", count.getText());
+                assertTrue(options.isDisable());
+            } catch (Throwable error) { failure.set(error); } finally { AppSettings.getInstance().setSecretVisibilityProfile(before); }
+        });
+        if (failure.get() != null) throw new AssertionError(failure.get());
+    }
+
     @Test
     void savesLatestPublishedResultRendersItAndExportsTheTrail() throws Exception {
         AtomicReference<ModernMainController> controllerRef = new AtomicReference<>();
@@ -321,7 +348,7 @@ class SessionTrailUITest {
         assertFalse(add.isDisabled());
         assertFalse(export.isDisabled());
 
-        Path report = temporaryDirectory.resolve("trail.txt");
+        Path report = temporaryDirectory.resolve("trail.json");
         runAndWait(() -> {
             try {
                 controller.exportSessionTrail(report);
@@ -330,13 +357,12 @@ class SessionTrailUITest {
             }
         });
         String exported = Files.readString(report);
-        assertTrue(exported.contains("[1] Laboratory MAC"));
-        assertTrue(exported.contains("Tags: mac, review"));
-        assertTrue(exported.contains("SECRET-KEY"));
+        assertTrue(exported.contains("\"title\": \"Laboratory MAC\""));
+        assertTrue(exported.contains("\"mac\"") && exported.contains("\"review\""), "The tags");
         assertTrue(exported.contains("CLEAR-TEXT-DETAIL"));
         assertTrue(exported.contains("00112233445566778899AABBCCDDEEFF"));
         assertTrue(exported.contains("MESSAGE-IN-THE-SCREEN"));
-        assertTrue(exported.contains("UNSAFE CLEAR-TEXT"));
+        assertTrue(exported.contains("\"containsKeys\": true"));
     }
 
     @Test
@@ -422,7 +448,7 @@ class SessionTrailUITest {
                                 .build());
                         controller.saveCurrentResultAsSessionStep("Characterized step", "profile, trail");
                         ((Button) field(controller, "inspectorOpenSessionStepButton")).fire();
-                        controller.exportSessionTrail(temporaryDirectory.resolve("trail-" + profile + ".txt"));
+                        controller.exportSessionTrail(temporaryDirectory.resolve("trail-" + profile + ".json"));
                         Platform.runLater(() -> javafx.stage.Window.getWindows().stream()
                                 .filter(javafx.stage.Stage.class::isInstance)
                                 .map(javafx.stage.Stage.class::cast)
@@ -441,13 +467,14 @@ class SessionTrailUITest {
                 ModernMainController controller = controllerRef.get();
                 OperationSessionLog log = ((com.cryptocarver.model.SessionTrailState) field(controller, "sessionTrailState")).log();
                 assertEquals(0, log.size());
-                String exported = Files.readString(temporaryDirectory.resolve("trail-" + profile + ".txt"));
-                assertTrue(exported.contains("[1] Characterized step"));
-                assertTrue(exported.contains("Tags: profile, trail"));
-                assertTrue(exported.contains("CHARACTERIZATION-DETAIL"));
-                assertTrue(exported.contains("0123456789ABCDEFFEDCBA9876543210"));
-                assertTrue(exported.contains("CHARACTERIZATION-INPUT"));
-                assertTrue(exported.contains("UNSAFE CLEAR-TEXT"));
+                String exported = Files.readString(temporaryDirectory.resolve("trail-" + profile + ".json"));
+                assertTrue(exported.contains("\"title\": \"Characterized step\""));
+                assertTrue(exported.contains("\"profile\"") && exported.contains("\"trail\""), "The tags");
+                boolean everything = profile == SecretVisibilityProfile.FULL_LAB;
+                for (String value : List.of("CHARACTERIZATION-DETAIL", "0123456789ABCDEFFEDCBA9876543210", "CHARACTERIZATION-INPUT", "CHARACTERIZATION-OUTPUT")) {
+                    assertEquals(everything, exported.contains(value), profile + ": " + value);
+                }
+                assertEquals(!everything, exported.contains("\"hidden\": true"), profile + " says what it leaves out");
             }
         } finally {
             runAndWait(() -> AppSettings.getInstance().setSecretVisibilityProfile(previousProfile));
@@ -481,7 +508,7 @@ class SessionTrailUITest {
         com.cryptocarver.model.SessionTrailState state = field(controller, "sessionTrailState");
         assertTrue(state.steps().get(0).getParameters().keySet().stream().anyMatch(key -> key.contains("WalletController.sdJwtClaimsArea")),
                 () -> state.steps().get(0).getParameters().keySet().toString());
-        Path report = temporaryDirectory.resolve("lazy-module-trail.txt");
+        Path report = temporaryDirectory.resolve("lazy-module-trail.json");
         runAndWait(() -> {
             try { controller.exportSessionTrail(report); }
             catch (Exception exception) { throw new AssertionError(exception); }

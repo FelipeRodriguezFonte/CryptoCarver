@@ -451,11 +451,11 @@ final class KeySummaryCoordinator extends KeysCoordinatorSupport {
         java.util.Optional<com.cryptocarver.model.ClipboardEntry> duplicate =
                 shelf.findDuplicate(keyHex, "Generate Symmetric Key");
         if (duplicate.isPresent()) {
-            updateStatus("Item already in Clipboard Shelf: " + duplicate.get().getLabel());
+            updateStatus("Item already in Clipboard Shelf: " + ClipboardShelfController.name(duplicate.get()));
             return;
         }
         com.cryptocarver.model.ClipboardEntry entry = new com.cryptocarver.model.ClipboardEntry(
-                "Copied from Generate Symmetric Key", keyHex,
+                "Generated Key", keyHex,
                 com.cryptocarver.model.ClipboardEntry.Format.HEX,
                 com.cryptocarver.model.OperationDetail.Classification.SECRET,
                 "Generate Symmetric Key", workspace.lastGeneratedSymmetricKeyType);
