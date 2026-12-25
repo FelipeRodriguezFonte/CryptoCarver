@@ -11,12 +11,19 @@ import java.util.regex.Pattern;
  */
 public final class ReportWords {
     public static final String PREFIX = "report.text.";
-    private static final UiText.Dictionary WORDS = new UiText.Dictionary(PREFIX);
+    private static final UiText.Dictionary WORDS = new UiText.Dictionary(PREFIX) {
+        /** A part agrees with what the translation says of it: "integridad: No válida". */
+        @Override
+        String part(String value, String before, I18nService i18n) {
+            return agreeing(localize(value, i18n), before.replaceFirst("(?s).*[,;(·]\\s*", ""));
+        }
+    };
 
     /** Names of what the user brought or the operation recovered: their value is never translated. */
     private static final Set<String> DATA = Set.of("plaintext", "text", "data", "info", "decoded", "content", "ascii", "utf-8",
             "subject", "issuer", "input", "output", "decrypted", "decrypted text", "decrypted data", "username", "user name",
-            "alias", "label", "component", "payload", "claim", "original", "tweak", "context", "value", "name", "user ids");
+            "alias", "label", "component", "payload", "claim", "original", "tweak", "context", "value", "name", "user ids",
+            "input col", "output col", "preview", "analysis directory", "attempt log", "file");
 
     /** Feminine in Spanish without looking like it, or looking like it without being. */
     private static final Set<String> MASCULINE = Set.of("día", "esquema", "sistema", "criptograma", "sobre", "ancla", "mapa");
@@ -39,7 +46,9 @@ public final class ReportWords {
     }
 
     public static String value(String name, String value) {
-        if (value.length() > 300 || DATA.contains(name.toLowerCase(Locale.ROOT)) && !OWN.matcher(value).matches()) return value;
+        // "Info" is what a derivation takes; "INFO", how much a message matters.
+        boolean data = DATA.contains(name.toLowerCase(Locale.ROOT)) && !"INFO".equals(name);
+        if (value.length() > 300 || data && !OWN.matcher(value).matches()) return value;
         String[] span = value.split(" to ");
         if (span.length == 2 && WHEN.matcher(span[0]).matches() && WHEN.matcher(span[1]).matches()) {
             return I18nService.getInstance().text("report.span", span[0], span[1]);
@@ -56,8 +65,8 @@ public final class ReportWords {
     /** What the program says under a name that is otherwise of data. */
     private static final Pattern OWN = Pattern.compile("(?:IN)?VALID Dates.*|Content present \\(\\w+\\)|Detached content missing|\\d+ (?:bytes|characters)");
 
-    /** A code and what it stands for: "B0 (Base Derivation Key (BDK))", "E — encrypt only". */
-    private static final Pattern CODED = Pattern.compile("(\\w{1,4} — )(.+)|(\\w{1,4} \\()(.+)\\)");
+    /** A code and what it stands for: "B0 (Base Derivation Key (BDK))", "E — encrypt only"; or a step and what it lacks. */
+    private static final Pattern CODED = Pattern.compile("(\\w{1,4} — |\\[[\\w -]+] )(.+)|(\\w{1,4} \\()(.+)\\)");
 
     private static final Pattern WHEN = Pattern.compile("\\d{4}-\\d{2}-\\d{2}.*|\\p{Lu}\\p{Ll}{2} \\p{Lu}\\p{Ll}{2} \\d{2} .* \\d{4}");
 

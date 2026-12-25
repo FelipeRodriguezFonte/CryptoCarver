@@ -208,6 +208,7 @@ class Pkcs11ProfilesPresenterTest {
             @Override public NativeToken token(long slotId) { return null; }
             @Override public List<Long> mechanisms(long slotId) { return List.of(); }
             @Override public NativeMechanism mechanism(long slotId, long mechanismId) { return null; }
+            @Override public boolean ownsInitialization() { return true; }
             @Override public void close() { }
         }; }
     }
@@ -228,6 +229,7 @@ class Pkcs11ProfilesPresenterTest {
                 @Override public NativeMechanism mechanism(long slotId, long mechanismId) {
                     return new NativeMechanism(16, 32, 0x00000100L);
                 }
+                @Override public boolean ownsInitialization() { return true; }
                 @Override public void close() { }
             };
         }

@@ -26,6 +26,9 @@ class OpenPgpOperationsTest {
                 encrypted, keys.secretKeyArmored(), PASSPHRASE);
 
         assertTrue(encrypted.startsWith("-----BEGIN PGP MESSAGE-----"));
+        for (String armored : new String[] {encrypted, keys.publicKeyArmored(), keys.secretKeyArmored()}) {
+            assertFalse(armored.contains("Version:"), armored.lines().limit(3).toList().toString());
+        }
         assertArrayEquals(plaintext.getBytes(StandardCharsets.UTF_8), result.plaintext());
         assertTrue(result.integrityProtected());
         assertNotNull(result.recipientKeyId());

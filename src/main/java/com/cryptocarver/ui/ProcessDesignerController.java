@@ -1054,7 +1054,7 @@ public class ProcessDesignerController {
         saveSelectedNodeSettings();
         FileChooser chooser = new FileChooser();
         chooser.setTitle(UiText.localize("Save Process"));
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CryptoForge Process (*.cfprocess.json)", "*.cfprocess.json"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("CryptoForge Process (*.cfprocess.json)"), "*.cfprocess.json"));
         chooser.setInitialFileName(safeProcessFileName(normalizedProcessName(processNameField.getText())) + ".cfprocess.json");
         File file = chooser.showSaveDialog(workflowCanvas.getScene().getWindow());
         if (file == null) return;
@@ -1077,7 +1077,7 @@ public class ProcessDesignerController {
     @FXML public void handleLoadProcess() {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(UiText.localize("Open Process"));
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CryptoForge Process (*.cfprocess.json)", "*.cfprocess.json"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("CryptoForge Process (*.cfprocess.json)"), "*.cfprocess.json"));
         File file = chooser.showOpenDialog(workflowCanvas.getScene().getWindow());
         if (file == null) return;
         try {

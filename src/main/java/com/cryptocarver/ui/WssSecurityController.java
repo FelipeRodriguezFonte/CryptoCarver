@@ -543,8 +543,8 @@ public class WssSecurityController {
             noReport(report, result.message(), inputField, null);
             return;
         }
-        report.setText(result.message() + (result.technicalDetails() == null || result.technicalDetails().isBlank()
-                ? "" : "\n\n" + result.technicalDetails()));
+        report.setText(ReportText.localizeLines(result.message() + (result.technicalDetails() == null || result.technicalDetails().isBlank()
+                ? "" : "\n\n" + result.technicalDetails())));
         if (statusReporter != null) statusReporter.updateStatus(t("module.wss.status.success"));
     }
 

@@ -827,6 +827,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
 
     private java.util.List<LentNode> lentNodes;
     private PageSurface pageSurface;
+    private ErrorOverResult errorOverResult;
     private PageTools pageTools;
     private LentNode lentActions;
     /** Pages load when they are first opened, which can be after the shell already points at them. */
@@ -2406,7 +2407,20 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                 ? null : mainPane.getScene().getWindow();
         String operation = lastPublishedOperation == null || lastPublishedOperation.isBlank()
                 ? currentActiveOperation : lastPublishedOperation;
-        expandedTextViewer.show(owner, "Expanded Result — " + operation, content);
+        expandedTextViewer.show(owner, i18n.text("resultViewer.title", com.cryptocarver.model.OperationTexts.record(operation)), inWords(content));
+    }
+
+    /** A report in the language of the interface: the one on the card, or the one an operation publishes apart. Any other text, as it is. */
+    private String inWords(String text) {
+        ResultCard card = resultCard();
+        String shown = card == null ? text : card.readable(text);
+        return shown.equals(text) && lastPublishedResultSnapshot != null && text.equals(lastPublishedResultSnapshot.getEnrichedOutput())
+                ? ReportText.readable(text) : shown;
+    }
+
+    private String selectedIn(TextArea area) {
+        ResultCard card = resultCard();
+        return card == null ? area.getSelectedText() : card.selectedIn(area);
     }
 
     String resolveCurrentOutputText() { return resultCaptureCoordinator().resolveCurrentOutputText(); }
@@ -2550,6 +2564,9 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
             additionalAreas.add(cipherController.getFileResultArea());
         }
         resultViewerCoordinator();
+        if (errorOverResult == null && mainContentArea != null && errorBanner != null) {
+            errorOverResult = new ErrorOverResult(mainContentArea, errorBanner, this::resultCard);
+        }
         resultAreaTracker.install(mainPane, additionalAreas,
                 area -> area.setContextMenu(resultViewerCoordinator.createContextMenu(area)));
     }
@@ -2558,9 +2575,9 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         if (resultViewerCoordinator == null) {
             resultViewerCoordinator = new ResultViewerCoordinator(resultAreaTracker, expandedTableViewer,
                     area -> handleOpenExpandedResultViewer(),
-                    area -> { String selected = area.getSelectedText(); handleAddToClipboardShelfSecure(area, selected != null && !selected.isEmpty() ? selected : null); },
+                    area -> { String selected = selectedIn(area); handleAddToClipboardShelfSecure(area, selected != null && !selected.isEmpty() ? selected : null); },
                     area -> handleCopySecure(area, null, false),
-                    area -> { String selected = area.getSelectedText(); boolean hasSelection = selected != null && !selected.isEmpty(); handleCopySecure(area, hasSelection ? selected : null, hasSelection); },
+                    area -> { String selected = selectedIn(area); boolean hasSelection = selected != null && !selected.isEmpty(); handleCopySecure(area, hasSelection ? selected : null, hasSelection); },
                     () -> currentActiveOperation, () -> lastPublishedResultSnapshot != null,
                     this::resolveResultText, this::classificationForResultArea, AppSettings::isFullLab,
                     this::updateStatus, value -> copyToClipboard(resultCard() == null ? value : resultCard().toCopy(value)),
@@ -2572,6 +2589,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                     },
                     new ResultViewerCoordinator.ShelfServices() {
                         public String capture(TextArea area) { return resolveShelfCaptureText(area); }
+                        public String readable(String text) { return inWords(text); }
                         public boolean blockedByVisibility(TextArea area) { return isShelfCaptureBlockedByVisibility(area); }
                         public boolean isCurrentSelection(TextArea area) { return resultAreaTracker.isCurrentSelection(area, lastPublishedResultSnapshot != null); }
                         public com.cryptocarver.model.OperationResult snapshot() { return shelfSnapshot(); }
@@ -2899,6 +2917,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         if (inlineErrorPresenter != null) {
             UserFacingError localized = localizedError(error);
             hideResultSummary();
+            if (errorOverResult != null) errorOverResult.failed();
             if (statusBarPresenter != null) statusBarPresenter.showError(InlineErrorPresenter.headline(localized));
             inlineErrorPresenter.showError(localized, rootStackPane != null ? rootStackPane : mainPane);
             inlineErrorPresenter.goToField(rootStackPane != null ? rootStackPane : mainPane);

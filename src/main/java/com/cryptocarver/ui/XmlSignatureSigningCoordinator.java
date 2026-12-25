@@ -248,7 +248,7 @@ final class XmlSignatureSigningCoordinator {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(UiText.localize("Save Signed XML"));
         chooser.setInitialFileName("signed.xml");
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("XML files", "*.xml"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("XML files"), "*.xml"));
         File target = chooser.showSaveDialog(null);
         if (target == null) return;
         try {

@@ -128,7 +128,7 @@ public class HistoryController {
                     setGraphic(null);
                 } else {
                     HistoryCommand historyCmd = getTableView().getItems().get(getIndex());
-                    btn.setTooltip(new Tooltip(historyCmd.getReproducibilityReason()));
+                    btn.setTooltip(new Tooltip(com.cryptocarver.service.UiText.localize(historyCmd.getReproducibilityReason())));
                     if (historyCmd.getReproducibility() == HistoryCommand.Reproducibility.NOT_REPRODUCIBLE) {
                         btn.setDisable(true);
                     } else {
@@ -141,7 +141,8 @@ public class HistoryController {
 
         // Details columns
         nameCol.setCellValueFactory(data -> new SimpleStringProperty(UiText.localize(data.getValue().name())));
-        valCol.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().value()));
+        valCol.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().value() == null ? null
+                : com.cryptocarver.service.ReportWords.value(data.getValue().name(), data.getValue().value())));
         valCol.setCellFactory(column -> new TableCell<>() {
             @Override
             protected void updateItem(String value, boolean empty) {
@@ -466,7 +467,9 @@ public class HistoryController {
         }
         javafx.stage.Window owner = mainHistoryContainer == null || mainHistoryContainer.getScene() == null
                 ? null : mainHistoryContainer.getScene().getWindow();
-        expandedDetailViewer.show(owner, "History Detail — " + detail.name(), detail.value());
+        expandedDetailViewer.show(owner, com.cryptocarver.service.I18nService.getInstance().text("history.detail.title",
+                UiText.localize(detail.name())), detail.value() == null ? null
+                : com.cryptocarver.service.ReportWords.value(detail.name(), detail.value()));
     }
 
     @FXML
@@ -611,7 +614,7 @@ public class HistoryController {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(UiText.localize("Export Operation Recipe"));
         chooser.setInitialFileName("cryptocarver-recipe.json");
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Recipe JSON", "*.json"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("Recipe JSON"), "*.json"));
         File file = chooser.showSaveDialog(mainHistoryContainer.getScene().getWindow());
         if (file == null) return;
 
@@ -662,8 +665,10 @@ public class HistoryController {
             showError("Clipboard Shelf", "The selected output is not available under the active visibility profile.");
             return;
         }
+        // The report as it is read on its page, not as the operation wrote it.
+        String value = output.id().equals(OperationFacts.REPORT_ID) ? ReportText.readable(output.value()) : output.value();
         ClipboardShelfManager shelf = ClipboardShelfManager.getInstance();
-        if (shelf.findDuplicate(output.value(), selected.getOperation()).isPresent()) {
+        if (shelf.findDuplicate(value, selected.getOperation()).isPresent()) {
             if (navigator != null) navigator.updateStatus("The selected output is already in Clipboard Shelf.");
             return;
         }
@@ -676,7 +681,7 @@ public class HistoryController {
                     : "Action blocked: session-only private keys require FULL_LAB.");
             return;
         }
-        ClipboardEntry entry = new ClipboardEntry(output.name(), output.value(), output.encoding(), output.classification(),
+        ClipboardEntry entry = new ClipboardEntry(output.name(), value, output.encoding(), output.classification(),
                 selected.getOperation(), algorithm).inGroup(ShelfCapture.newGroup());
         List<ClipboardEntry> saved = new java.util.ArrayList<>(List.of(entry));
         if (everything) ShelfCapture.companions(entry, facts).stream().filter(one -> !OperationFacts.isHidden(one.getValue())).forEach(saved::add);
@@ -750,7 +755,7 @@ public class HistoryController {
     private void importOperationRecipe(ActionEvent event) {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(UiText.localize("Import Operation Recipe"));
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Recipe JSON", "*.json"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("Recipe JSON"), "*.json"));
         File file = chooser.showOpenDialog(mainHistoryContainer.getScene().getWindow());
         if (file == null) return;
 

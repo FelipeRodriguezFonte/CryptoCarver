@@ -265,7 +265,7 @@ final class AsymmetricCipherCoordinator {
     private void readKeyFile(String title, TextArea target, boolean publicKey, String... extensions) {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(title);
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("PEM Files", extensions));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(com.cryptocarver.service.UiText.localize("PEM Files"), extensions));
         java.io.File file = chooser.showOpenDialog(target.getScene() == null ? null : target.getScene().getWindow());
         if (file == null) return;
         try {

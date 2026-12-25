@@ -95,7 +95,7 @@ public final class PadesController {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(UiText.localize("Save signed PDF (new file required)"));
         chooser.setInitialFileName("signed-document.pdf");
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("PDF files", "*.pdf"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("PDF files"), "*.pdf"));
         File file = chooser.showSaveDialog(owner());
         if (file != null) padesOutputPathField.setText(file.getAbsolutePath());
     }
@@ -114,7 +114,7 @@ public final class PadesController {
     private void handleChooseCrlEvidence() {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(UiText.localize("Select local CRL evidence (optional, 4 MiB each)"));
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CRL evidence", "*.crl", "*.pem", "*.der"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("CRL evidence"), "*.crl", "*.pem", "*.der"));
         List<File> selected = chooser.showOpenMultipleDialog(owner());
         if (selected == null || selected.isEmpty()) return;
         padesCrlEvidence = List.copyOf(selected);

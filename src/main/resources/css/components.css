@@ -1951,6 +1951,11 @@
 .label.report-bad { -fx-text-fill: -cc-danger-text; -fx-font-weight: bold; }
 .label.report-warning { -fx-text-fill: -cc-warning-text; }
 
+/* What an operation that gave an error left on screen from an earlier one. */
+.result-earlier { -fx-text-fill: -cc-warning-text; -fx-font-weight: bold; }
+.result-card:earlier .result-value, .result-card:earlier .result-main,
+.result-card:earlier .result-part, .result-card:earlier .report-view { -fx-opacity: 0.55; }
+
 .result-advice {
     -fx-background-color: -cc-warning-bg;
     -fx-background-radius: 5;

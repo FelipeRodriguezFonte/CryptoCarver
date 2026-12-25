@@ -79,7 +79,7 @@ public final class AsicController {
 
     @FXML private void handleChooseRevocationFiles() {
         FileChooser chooser = new FileChooser(); chooser.setTitle(UiText.localize("Select local CRL/OCSP evidence"));
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CRL / OCSP evidence", "*.crl", "*.pem", "*.der", "*.ocsp", "*.resp"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("CRL / OCSP evidence"), "*.crl", "*.pem", "*.der", "*.ocsp", "*.resp"));
         List<File> selected = chooser.showOpenMultipleDialog(owner());
         if (selected != null && !selected.isEmpty()) { asicRevocationFiles = List.copyOf(selected); asicRevocationFilesField.setText(UiText.localize(selected.size()+" evidence file(s) selected")); }
     }
@@ -156,7 +156,7 @@ public final class AsicController {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(UiText.localize("Save ASiC-S container (new file required)"));
         chooser.setInitialFileName("signed-container.asics");
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("ASiC-S containers", "*.asics", "*.zip"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("ASiC-S containers"), "*.asics", "*.zip"));
         File file = chooser.showSaveDialog(owner());
         if (file != null) asicOutputPathField.setText(file.getAbsolutePath());
     }

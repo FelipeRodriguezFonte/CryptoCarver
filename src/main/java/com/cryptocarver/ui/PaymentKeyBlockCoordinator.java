@@ -329,7 +329,7 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
         view().atallaMfkField().setText(KEY_BLOCK_TEST_LMK);
         view().atallaKeyField().setText("00112233445566778899AABBCCDDEEFF0123456789ABCDEF");
         view().atallaBlockArea().setText("1PUNE000,23AE722410BC25C24BB6AD0C900A16F085927D34A8C06EB0,DA3BB9004654010D");
-        if (view().atallaResultArea() != null) view().atallaResultArea().setText("Example loaded: external tool vector.");
+        if (view().atallaResultArea() != null) view().atallaResultArea().setText(com.cryptocarver.service.UiText.localize("Example loaded: external tool vector."));
     }
 
     void atallaPublish(String operation, String report) {

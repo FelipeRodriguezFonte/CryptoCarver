@@ -185,8 +185,8 @@ final class BatchRunnerCoordinator {
         javafx.stage.FileChooser chooser = new javafx.stage.FileChooser();
         chooser.setTitle(UiText.localize("Load Batch Input"));
         chooser.getExtensionFilters().addAll(
-                new javafx.stage.FileChooser.ExtensionFilter("Batch data", "*.csv", "*.jsonl", "*.ndjson", "*.txt"),
-                new javafx.stage.FileChooser.ExtensionFilter("All files", "*.*"));
+                new javafx.stage.FileChooser.ExtensionFilter(UiText.localize("Batch data"), "*.csv", "*.jsonl", "*.ndjson", "*.txt"),
+                new javafx.stage.FileChooser.ExtensionFilter(UiText.localize("All files"), "*.*"));
         java.io.File file = chooser.showOpenDialog(owner.get());
         if (file == null) return;
         try {

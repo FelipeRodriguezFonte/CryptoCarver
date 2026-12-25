@@ -145,8 +145,8 @@ public final class JwtExplanation {
 
     /** Verdict headline, for instance {@code Verdict: REJECTED. Rejected by: Audience. ...}. */
     public String verdictTitle(Resolver resolver) {
-        return resolver.text("module.jose.explain.verdict.title") + ": " + (accepted ? "ACCEPTED" : "REJECTED")
-                + ". " + verdictLine(resolver);
+        return resolver.text("module.jose.explain.verdict.title") + ": "
+                + resolver.text("module.jose.explain.outcome." + (accepted ? "ACCEPTED" : "REJECTED")) + ". " + verdictLine(resolver);
     }
 
     private static String resolve(Resolver resolver, Note note) {

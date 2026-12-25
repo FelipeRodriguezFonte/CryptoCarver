@@ -309,8 +309,8 @@ class JweComposerTest {
         Exception wrongSize = assertThrows(Exception.class,
                 () -> JweComposer.encrypt(PAYLOAD, "dir", "A256GCM", false, HeaderOptions.none(),
                         shortKey, SecretEncoding.HEX, 1000));
-        assertTrue(wrongSize.getMessage().toLowerCase(java.util.Locale.ROOT).contains("key size")
-                || wrongSize.getMessage().contains("not supported"), wrongSize.getMessage());
+        assertTrue(wrongSize.getMessage().startsWith("A256GCM needs a 256-bit key (32 bytes); the supplied secret has 16 bytes."),
+                wrongSize.getMessage());
 
         String key = "00112233445566778899aabbccddeeff";
         String token = JweComposer.encrypt(PAYLOAD, "dir", "A128GCM", false, HeaderOptions.none(),
@@ -345,7 +345,7 @@ class JweComposerTest {
 
     private static String decrypt(String token, String key, SecretEncoding encoding) throws Exception {
         JWEObject object = JWEObject.parse(token);
-        object.decrypt(JweComposer.decrypter(object.getHeader().getAlgorithm(), key, encoding,
+        object.decrypt(JweComposer.decrypter(object.getHeader(), key, encoding,
                 new JweComposer.LoadedKey()));
         return object.getPayload().toString();
     }

@@ -41,6 +41,116 @@ class ReportTextTest {
     }
 
     @Test
+    void aSimulatedBatchIsReadInSpanishAndItsColumnsAsTheyAreCalled() {
+        var summary = com.cryptocarver.model.batch.BatchValidator.dryRun(List.of(java.util.Map.of("text", "a"), java.util.Map.of("text", "b")),
+                "SHA-256 (UTF-8 → Hex)", "text", "result", null, null, null);
+        String said = ReportText.readable("=== BATCH RUNNER DRY RUN ===\nStatus Breakdown: Ready=" + summary.readyCount() + ", Warning=0, Blocked=0\n"
+                + "First Blocked Reason: [Row 1] Row missing column 'x'\nResolved Dependencies:\n  - "
+                + String.join("\n  - ", summary.resolvedDependencies()) + "\nExecution Plan:\n  - " + summary.executionOrder().get(0));
+        assertEquals("""
+                Simulación del lote
+                Reparto por estado: Listos: 2 · Con aviso: 0 · Bloqueados: 0
+                Primer motivo de bloqueo: [Row 1] A la fila le falta la columna «x»
+
+                Dependencias resueltas
+                Formato del lote: CSV/JSONL (2 filas)
+                Operación: SHA-256 (UTF-8 → Hex)
+                Columna de entrada: text
+                Columna de salida: result
+
+                Plan de ejecución
+                Ejecutar las filas 1 a 2 del lote""", said);
+    }
+
+    @Test
+    void theReportsOfFilesStoresAndCertificatesHaveNothingLeftInEnglish() {
+        for (String[] said : new String[][] {
+                {"=== ENCRYPTED FILE ANALYSIS REPORT ===", "Análisis del archivo cifrado"},
+                {"File size: 52 bytes", "Tamaño del archivo: 52 bytes"},
+                {"Successful decryptions: 1", "Descifrados correctos: 1"},
+                {"Inferred plaintext encoding: UTF-8", "Codificación deducida del texto claro: UTF-8"},
+                {"Quality: utf8Printable=1.00, ebcdicPrintable=0.60, controlRatio=0.00, padAdj=18 (1/1 pkcs-like blocks)",
+                        "Calidad: imprimible en UTF-8: 1.00 · en EBCDIC: 0.60 · de control: 0.00 · ajuste por relleno: 18 (bloques con relleno PKCS: 1/1)"},
+                {"=== ISSUED CERTIFICATE ===", "Certificado emitido"},
+                {"Reason: Expired", "Motivo: Caducado"},
+                {"KEYSTORE REPORT", "Contenido del keystore"},
+                {"PKCS#11 TOKEN SESSION", "Sesión con el token PKCS#11"},
+                {"Fingerprint: Not exported", "Huella: No se exporta"},
+                {"[DIFF] Issuer", "Distinto: Emisor"},
+                {"Format: Format 4 (ISO-4)", "Formato: Formato 4 (ISO-4)"},
+                {"Type: dCVV (Dynamic) (Visa CVN 10)", "Tipo: dCVV (dinámico) (Visa CVN 10)"}}) {
+            assertEquals(said[1] + "\nKCV: 37BA90", ReportText.readable(said[0] + "\nKCV: 37BA90"));
+        }
+        // What the file says is not of the program.
+        assertEquals("KCV: 37BA90\nVista previa: Issuer", ReportText.readable("KCV: 37BA90\nPreview: Issuer"));
+    }
+
+    @Test
+    void theFieldsOfATr31HeaderAreATableInSpanishWithItsColumnsStraight() throws Exception {
+        String report = Tr31Logic.parseHeader("B0080B0TB00E0000389DDEB7C45C256B4229F28EEAD2C0533EFCF6A252424914A3A11555F9839E1F",
+                key -> "x").report();
+        List<String> table = ReportText.readable(report).lines().filter(line -> line.contains(" | ") || line.contains("-+-")).toList();
+        assertEquals(List.of(
+                "Offset | Campo                        | Valor | Significado",
+                "-------+------------------------------+-------+-",
+                "0      | Versión                      | B     | Ligado por derivación de clave TDES",
+                "1-4    | Longitud del bloque          | 0080  | 80 caracteres (coincide con la entrada)"),
+                table.subList(0, 4).stream().map(line -> line.replaceFirst("-+$", "-")).toList());
+        assertTrue(table.stream().anyMatch(line -> line.endsWith("| 24 bytes (3 bloques de cifrado)")), table::toString);
+        int column = table.get(0).indexOf('|');
+        assertTrue(table.subList(0, 9).stream().allMatch(line -> "|+".indexOf(line.charAt(column)) >= 0), table::toString);
+    }
+
+    @Test
+    void whatGoesInsideASentenceAgreesWithWhatItIsSaidOf() {
+        assertEquals("Sello de tiempo de archivo: ausente (sellos: 0, integridad RFC 3161: No válida, validación DSS: no superada)\n"
+                        + "Evidencias incluidas: certificados: 0 · CRL: 0 · OCSP: 0",
+                ReportText.readable("Archive timestamp: absent (count=0, RFC3161 integrity=INVALID, DSS validation=NOT PASSED)\n"
+                        + "Embedded evidence: certificates=0, CRLs=0, OCSP=0"));
+    }
+
+    @Test
+    void theDatesInsideATreeAreWrittenLikeTheOthers() {
+        String read = ReportText.readable("Signatures\n  - Certificate 1:\n      Validity: Sat Jul 25 15:09:42 CEST 2026 to Sun Jul 25 15:09:42 CEST 2027\n        Issuer: CN=Test");
+        assertTrue(read.contains(": del 2026-07-25 15:09:42 CEST al 2027-07-25 15:09:42 CEST"), read);
+    }
+
+    @Test
+    void aWarningIsTranslatedAndWhatADerivationTakesIsNot() {
+        assertEquals("Información: la versión B fija el método de la KBPK; el algoritmo de la KBPK no va en esta cabecera\n"
+                        + "Info: None",
+                ReportText.readable("INFO: version B determines the KBPK method; the KBPK algorithm is not encoded in this header\n"
+                        + "Info: None"));
+    }
+
+    @Test
+    void theCandidatesOfAnEncryptedFileAreReadInSpanish() {
+        assertEquals("1. AES-256/GCM/NoPadding | FULL_CONTENT | entrada: RAW | texto: UTF8_TEXT | puntuación: 60 (base 60, relleno 0) | confianza: 99.98%\n"
+                        + "Vista previa: Total: None",
+                ReportText.readable("1. AES-256/GCM/NoPadding | FULL_CONTENT | enc=RAW | plain=UTF8_TEXT | score=60 (base=60, padAdj=0) | conf=99.98%\n"
+                        + "   preview: Total: None"));
+    }
+
+    @Test
+    void theLinesOfATreeKeepTheirPlaceAndTheirBullet() {
+        assertEquals("""
+                [Firma 1]
+                  - Referencia 1: URI = todo el documento
+                  - Certificado 1:
+                Hora de la firma: 2026-12-25T14:21:51Z""", ReportText.localizeLines("""
+                [Signature 1]
+                  - Reference 1: URI=(whole document)
+                  - Certificate 1:
+                Signing time: 2026-12-25T14:21:51Z"""));
+    }
+
+    @Test
+    void anArrowIsOnlyDroppedWhereItMarksALine() {
+        assertEquals("Clave de sesión: 46E5C745FBFE70E919FE762A3B40BCE9\nOperación: SHA-256 (UTF-8 → Hex)",
+                ReportText.readable("➜ Session Key: 46E5C745FBFE70E919FE762A3B40BCE9\nOperation: SHA-256 (UTF-8 → Hex)"));
+    }
+
+    @Test
     void rulesAndHeadingsNamesAndValuesAreToldApart() {
         assertEquals(List.of(new Heading("KEY VALIDATION RESULTS"),
                         row("Key", "0123456789ABCDEF"), row("Parity Detected", "Odd"),
@@ -81,6 +191,16 @@ class ReportTextTest {
         assertEquals(row("Trust Chain", "Not evaluated: No truststore provided"), blocks.get(2));
         assertEquals(new Note("Something is wrong", Tone.BAD), blocks.get(3));
         assertEquals(row("IPEK", "6AC292FAA1315B4D858AB3A3D7D5933A"), blocks.get(4));
+    }
+
+    @Test
+    void theMessageThatAReportCarriesIsLeftAsItCame() {
+        String message = "Status: Valid\nName: Ana\n\n=== RESULT ===";
+        String signed = ReportText.readable("VALID OpenPGP attached signature\n\nContent:\n" + message);
+        assertTrue(signed.startsWith("Firma OpenPGP") && signed.endsWith("Contenido\n" + message), signed);
+        String decrypted = ReportText.readable("=== AES-GCM DECRYPTION RESULT ===\n\nPLAINTEXT (24 bytes):\n" + message + "\n\n✅ TAG VERIFIED - Integrity Confirmed\n");
+        assertTrue(decrypted.contains("\n" + message + "\n"), decrypted);
+        assertFalse(decrypted.contains("PLAINTEXT") || decrypted.contains("VERIFIED"), decrypted);
     }
 
     @Test

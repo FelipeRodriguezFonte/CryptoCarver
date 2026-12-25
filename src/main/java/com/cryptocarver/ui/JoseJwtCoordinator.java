@@ -456,7 +456,7 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
                     .detail("Unencoded", Boolean.toString(unencodedPayload));
             addSecurityWarning(result, jwsSecurityWarning(algorithm, key, secretEncoding));
             String metadataWarning = metadataWarning(key, JoseJwkPolicy.Operation.SIGN);
-            if (metadataWarning != null) result.detail("Security warning", metadataWarning);
+            if (metadataWarning != null) result.detail(SecurityAdvice.JWK_METADATA, metadataWarning);
             reporter().publish(result.status(t("module.jose.feedback.statusDetachedGenerated")).build());
         } catch (Exception e) {
             String message = textOf(view().detachedProtectedHeaderSecretArea()).isBlank() ? e.getMessage() : t("module.jose.detachedHeaderInvalid");
@@ -475,7 +475,7 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
                     .detail("Result", valid ? "VALID" : "INVALID");
             addSecurityWarning(result, jwsSecurityWarning(algorithm, key, secretEncoding));
             String metadataWarning = metadataWarning(key, JoseJwkPolicy.Operation.VERIFY);
-            if (metadataWarning != null) result.detail("Security warning", metadataWarning);
+            if (metadataWarning != null) result.detail(SecurityAdvice.JWK_METADATA, metadataWarning);
             reporter().publish(result.status(t("module.jose.feedback.statusDetachedVerification", valid ? "valid" : "invalid")).build());
         } catch (Exception e) { status.setText(ErrorWords.localize(t("module.jose.error", e.getMessage()))); status.setStyle("-fx-text-fill: -cc-danger;"); }
     }
@@ -505,7 +505,7 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
             for (SignerConfig signer : signers) {
                 addSecurityWarning(result, jwsSecurityWarning(signer.getAlgorithm(), signer.getSecretOrKey(), signer.getSecretEncoding()));
                 String metadataWarning = metadataWarning(signer.getSecretOrKey(), JoseJwkPolicy.Operation.SIGN);
-                if (metadataWarning != null) result.detail("Security warning", metadataWarning);
+                if (metadataWarning != null) result.detail(SecurityAdvice.JWK_METADATA, metadataWarning);
             }
             reporter().publish(result.status(t("module.jose.feedback.statusJwtGenerated", primaryAlgo)).build());
 
@@ -624,7 +624,7 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
                     .detail(com.cryptocarver.model.OperationDetail.secretDetail("Key Material", keyString))
                     .detail("Security warning", jwtTokenSecurityWarning(tokenString, keyString, secretEncoding));
             String metadataWarning = metadataWarning(keyString, JoseJwkPolicy.Operation.VERIFY);
-            if (metadataWarning != null) validationResult.detail("Security warning", metadataWarning);
+            if (metadataWarning != null) validationResult.detail(SecurityAdvice.JWK_METADATA, metadataWarning);
             if (trustHeaderKey) validationResult.detail("Security warning", t("module.jose.warning.trustHeaderKey"));
             for (String warning : securityWarnings) {
                 validationResult.detail("Security warning", warning);

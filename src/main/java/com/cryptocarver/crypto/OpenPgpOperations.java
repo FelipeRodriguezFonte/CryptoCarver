@@ -157,7 +157,7 @@ public final class OpenPgpOperations {
         encrypted.addMethod(new JcePublicKeyKeyEncryptionMethodGenerator(recipient).setProvider("BC"));
 
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        try (ArmoredOutputStream armor = new ArmoredOutputStream(bytes)) {
+        try (ArmoredOutputStream armor = armored(bytes)) {
             try (OutputStream encryptedOutput = encrypted.open(armor, new byte[4096])) {
                 PGPLiteralDataGenerator literal = new PGPLiteralDataGenerator();
                 try (OutputStream literalOutput = literal.open(encryptedOutput, PGPLiteralData.BINARY,
@@ -232,7 +232,7 @@ public final class OpenPgpOperations {
         signatureGenerator.update(data);
 
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        try (ArmoredOutputStream armor = new ArmoredOutputStream(bytes)) {
+        try (ArmoredOutputStream armor = armored(bytes)) {
             signatureGenerator.generate().encode(armor);
         }
         return bytes.toString(StandardCharsets.UTF_8);
@@ -283,7 +283,7 @@ public final class OpenPgpOperations {
         PGPSignatureGenerator signature = signatureGenerator(signingKey, privateKey, PGPSignature.BINARY_DOCUMENT);
 
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        try (ArmoredOutputStream armor = new ArmoredOutputStream(bytes)) {
+        try (ArmoredOutputStream armor = armored(bytes)) {
             try (BCPGOutputStream packets = new BCPGOutputStream(armor)) {
                 signature.generateOnePassVersion(false).encode(packets);
                 PGPLiteralDataGenerator literal = new PGPLiteralDataGenerator();
@@ -344,7 +344,7 @@ public final class OpenPgpOperations {
         int count = normalized.endsWith("\n") ? lines.length - 1 : lines.length;
 
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        try (ArmoredOutputStream armor = new ArmoredOutputStream(bytes)) {
+        try (ArmoredOutputStream armor = armored(bytes)) {
             armor.beginClearText(HashAlgorithmTags.SHA256);
             for (int index = 0; index < count; index++) {
                 byte[] line = lines[index].getBytes(StandardCharsets.UTF_8);
@@ -557,7 +557,7 @@ public final class OpenPgpOperations {
 
     private static String armor(PGPPublicKeyRing ring) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        try (ArmoredOutputStream armor = new ArmoredOutputStream(bytes)) {
+        try (ArmoredOutputStream armor = armored(bytes)) {
             ring.encode(armor);
         }
         return bytes.toString(StandardCharsets.UTF_8);
@@ -565,7 +565,7 @@ public final class OpenPgpOperations {
 
     private static String armor(PGPSecretKeyRing ring) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        try (ArmoredOutputStream armor = new ArmoredOutputStream(bytes)) {
+        try (ArmoredOutputStream armor = armored(bytes)) {
             ring.encode(armor);
         }
         return bytes.toString(StandardCharsets.UTF_8);
@@ -652,5 +652,10 @@ public final class OpenPgpOperations {
         if (passphrase == null || passphrase.length == 0) {
             throw new IllegalArgumentException("A key passphrase is required");
         }
+    }
+
+    /** Without the version of the library, which only helps whoever looks for one with a known failure. */
+    private static ArmoredOutputStream armored(OutputStream target) {
+        return ArmoredOutputStream.builder().clearHeaders().build(target);
     }
 }

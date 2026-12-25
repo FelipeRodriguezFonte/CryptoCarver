@@ -269,7 +269,7 @@ final class ExpandedTextViewer {
     private void saveContent() {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(UiText.localize("Save expanded result"));
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Text files", "*.txt"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("Text files"), "*.txt"));
         File selected = chooser.showSaveDialog(stage);
         if (selected == null) {
             return;

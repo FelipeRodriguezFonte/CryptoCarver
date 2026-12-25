@@ -532,7 +532,7 @@ public class JOSEController implements Initializable {
     private void handleLoadJWKS() {
         javafx.stage.FileChooser fileChooser = new javafx.stage.FileChooser();
         fileChooser.setTitle(UiText.localize("Load JWKS File"));
-        fileChooser.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("JSON Files", "*.json"));
+        fileChooser.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter(UiText.localize("JSON Files"), "*.json"));
         java.io.File file = fileChooser.showOpenDialog(jwtPayloadArea.getScene().getWindow());
         if (file != null) {
             try {

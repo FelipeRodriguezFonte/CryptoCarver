@@ -51,7 +51,9 @@ abstract class JoseCoordinatorSupport {
 
     protected static String metadataWarning(String json, JoseJwkPolicy.Operation operation) {
         String details = JoseJwkPolicy.metadataWarning(json, operation);
-        return details == null ? null : t("module.jose.jwkMetadataWarning", details);
+        if (details == null) return null;
+        return t("module.jose.jwkMetadataWarning", java.util.Arrays.stream(details.split("; "))
+                .map(com.cryptocarver.service.ReportWords::sentence).collect(java.util.stream.Collectors.joining("; ")));
     }
 
     protected void showError(String title, String content) {

@@ -27,8 +27,9 @@ import java.util.List;
  * <p>Only the module selected by the caller is loaded. This class has no
  * provider, keystore, session, login, object or credential API. PKCS#11
  * {@code C_Finalize} is called exactly once for every successful
- * {@code C_Initialize}; an already-initialized module is rejected without
- * finalizing an initialization owned by another caller.</p>
+ * {@code C_Initialize}. A module that somebody else initialized in this process,
+ * such as the SunPKCS11 provider of the diagnostic, is queried as it is and left
+ * initialized.</p>
  */
 public final class JnaPkcs11NativeBridge implements Pkcs11NativeBridge {
     private static final int MAX_NATIVE_ENTRIES = 100_000;
@@ -79,13 +80,11 @@ public final class JnaPkcs11NativeBridge implements Pkcs11NativeBridge {
         }
         NativeLong returnValue = functionTable.initialize();
         long code = code(returnValue);
-        if (code == Pkcs11NativeConstants.CKR_CRYPTOKI_ALREADY_INITIALIZED) {
+        boolean initializedElsewhere = code == Pkcs11NativeConstants.CKR_CRYPTOKI_ALREADY_INITIALIZED;
+        if (code != Pkcs11NativeConstants.CKR_OK && !initializedElsewhere) {
             throw new Pkcs11NativeException("C_Initialize", code);
         }
-        if (code != Pkcs11NativeConstants.CKR_OK) {
-            throw new Pkcs11NativeException("C_Initialize", code);
-        }
-        return new Session(functionTable);
+        return new Session(functionTable, !initializedElsewhere);
     }
 
     private void phase(String operation, boolean completed) {
@@ -154,10 +153,17 @@ public final class JnaPkcs11NativeBridge implements Pkcs11NativeBridge {
 
     private static final class Session implements NativeSession {
         private final FunctionTable functionTable;
+        private final boolean ownsInitialization;
         private boolean closed;
 
-        private Session(FunctionTable functionTable) {
+        private Session(FunctionTable functionTable, boolean ownsInitialization) {
             this.functionTable = functionTable;
+            this.ownsInitialization = ownsInitialization;
+        }
+
+        @Override
+        public boolean ownsInitialization() {
+            return ownsInitialization;
         }
 
         @Override
@@ -203,6 +209,7 @@ public final class JnaPkcs11NativeBridge implements Pkcs11NativeBridge {
         public void close() throws Pkcs11NativeException {
             if (closed) return;
             closed = true;
+            if (!ownsInitialization) return;
             check("C_Finalize", functionTable.finalizeModule(Pointer.NULL));
         }
     }

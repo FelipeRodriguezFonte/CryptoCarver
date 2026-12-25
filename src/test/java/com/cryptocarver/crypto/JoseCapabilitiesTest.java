@@ -118,7 +118,7 @@ class JoseCapabilitiesTest {
                         JweComposer.HeaderOptions.none(), publicPem, JoseKeyMaterial.SecretEncoding.UTF8, 1_000);
                 JWEObject jwe = JWEObject.parse(token);
                 JweComposer.LoadedKey loaded = new JweComposer.LoadedKey();
-                jwe.decrypt(JweComposer.decrypter(jwe.getHeader().getAlgorithm(), privatePem,
+                jwe.decrypt(JweComposer.decrypter(jwe.getHeader(), privatePem,
                         JoseKeyMaterial.SecretEncoding.UTF8, loaded));
                 assertEquals("XDH JOSE payload", jwe.getPayload().toString(), curve + " / " + algorithm);
                 assertEquals(curve, ((OctetKeyPair) jwe.getHeader().getEphemeralPublicKey()).getCurve().getName());

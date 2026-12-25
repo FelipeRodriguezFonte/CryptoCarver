@@ -41,6 +41,17 @@ class KdfKeyWrapLogicTest {
     }
 
     @Test
+    void anInfoThatIsNotTextIsWrittenInHexadecimal() throws Exception {
+        String bytes = KdfKeyWrapLogic.derive(new KdfKeyWrapLogic.Request("HKDF-SHA256", "UTF-8", "Hex", "Hex",
+                "test", "", "F0F1F2F3", "1", "32")).resultInfo();
+        assertTrue(bytes.contains("Info (4 bytes):\nF0F1F2F3\n"), bytes);
+        assertFalse(bytes.contains("\uFFFD"), bytes);
+        String text = KdfKeyWrapLogic.derive(new KdfKeyWrapLogic.Request("HKDF-SHA256", "UTF-8", "Hex", "UTF-8",
+                "test", "", "app v1", "1", "32")).resultInfo();
+        assertTrue(text.contains("Info (6 bytes):\napp v1\n(hex: 617070207631)\n"), text);
+    }
+
+    @Test
     void rejectsMalformedSaltBeforeDerivation() {
         var request = new KdfKeyWrapLogic.Request("HKDF-SHA256", "UTF-8", "Hex", "UTF-8", "test", "GG", "", "1", "32");
         var error = assertThrows(KeysInputValidation.class, () -> KdfKeyWrapLogic.derive(request));

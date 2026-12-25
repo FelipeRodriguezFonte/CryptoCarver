@@ -176,7 +176,7 @@ final class ProcessSelectionCoordinator {
                         connectMenuButton.getItems().clear();
                         connectMenuButton.setText(UiText.localize("Connect " + view.nodeLabel().apply(pair.get(0)) + " to..."));
                         for (ProcessNodeHandler.PortDefinition port : availablePorts) {
-                            MenuItem item = new MenuItem("Connect to " + view.portLabel().apply(port.name()));
+                            MenuItem item = new MenuItem(UiText.localize("Connect to " + view.portLabel().apply(port.name())));
                             item.setOnAction(event -> view.connectToPort().accept(port.name()));
                             connectMenuButton.getItems().add(item);
                         }

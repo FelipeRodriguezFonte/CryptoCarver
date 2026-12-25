@@ -24,8 +24,4 @@ public final class Pkcs11NativeException extends Exception {
     public long returnCode() {
         return returnCode;
     }
-
-    public boolean isAlreadyInitialized() {
-        return returnCode == Pkcs11NativeConstants.CKR_CRYPTOKI_ALREADY_INITIALIZED;
-    }
 }

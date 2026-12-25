@@ -8,8 +8,8 @@ import java.util.List;
  *
  * <p>This interface intentionally contains no session, login, password,
  * object, certificate or key operation. Implementations must initialize the
- * module before returning a session and must finalize it from {@link
- * NativeSession#close()}.</p>
+ * module before returning a session, unless it already was, and must finalize
+ * from {@link NativeSession#close()} only what they initialized.</p>
  */
 public interface Pkcs11NativeBridge {
     NativeSession initialize(Path library) throws Pkcs11NativeException;
@@ -22,6 +22,9 @@ public interface Pkcs11NativeBridge {
         List<Long> mechanisms(long slotId) throws Pkcs11NativeException;
 
         NativeMechanism mechanism(long slotId, long mechanismId) throws Pkcs11NativeException;
+
+        /** Whether closing this session finalizes the module; not when somebody else had initialized it. */
+        boolean ownsInitialization();
 
         @Override
         void close() throws Pkcs11NativeException;

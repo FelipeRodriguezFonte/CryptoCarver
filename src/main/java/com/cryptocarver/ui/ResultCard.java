@@ -7,6 +7,7 @@ import javafx.beans.DefaultProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
+import javafx.css.PseudoClass;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -45,6 +46,10 @@ public final class ResultCard extends VBox {
     /** Another value of the same result, such as the tag of an authenticated encryption. */
     record Part(String nameKey, String value) { }
 
+    /** On an area, the text of the user that it holds: a message that was decrypted is not a report, however much it looks like one. */
+    private static final Object DATA = new Object();
+    private static final PseudoClass EARLIER = PseudoClass.getPseudoClass("earlier");
+
     private final Label title = new Label();
     private final HBox format = new HBox();
     private final CheckBox group = new CheckBox();
@@ -52,6 +57,7 @@ public final class ResultCard extends VBox {
     private final FlowPane outputTabs = new FlowPane(4, 4);
     private final FlowPane extraActions = new FlowPane(6, 6);
     private final VBox parts = new VBox(8);
+    private final Label earlier = new Label();
     private final Label verdict = new Label();
     private final Label facts = new Label();
     private final FlowPane actions = new FlowPane(6, 6);
@@ -64,6 +70,8 @@ public final class ResultCard extends VBox {
     private final HBox mainLine = new HBox(8, mainValue, mainCopy);
     private final VBox mainRow = new VBox(2, mainName, mainLine);
     private final ReportView report = new ReportView();
+    /** The report as text in the language of the interface, over the area that holds it as the operation wrote it; made when it is asked for. */
+    private TextArea written;
     private Runnable onGrouping;
     /** Every area of the page with the one that shows it grouped, the main one first. */
     private final Map<TextArea, GroupedHexArea> areas = new LinkedHashMap<>();
@@ -81,6 +89,8 @@ public final class ResultCard extends VBox {
     private Supplier<String> ownFact;
     private boolean ownTitle;
     private Boolean valid;
+    /** Whether what is here came after the last thing the page was asked to do. */
+    private boolean answered;
     /** The ways of writing what the operation returned, and the one the report uses. */
     private List<String> wanted = List.of();
     private String returned;
@@ -131,7 +141,9 @@ public final class ResultCard extends VBox {
             while (change.next()) change.getAddedSubList().forEach(this::add);
         });
         advice.getStyleClass().add("result-advice");
-        for (Label text : List.of(facts, advice)) {
+        earlier.getStyleClass().add("result-earlier");
+        show(earlier, false);
+        for (Label text : List.of(facts, advice, earlier)) {
             text.setWrapText(true);
             text.setMinHeight(Region.USE_PREF_SIZE);
         }
@@ -146,7 +158,7 @@ public final class ResultCard extends VBox {
         mainCopy.getStyleClass().addAll("quiet-button", "compact-button");
         mainCopy.setMinWidth(Region.USE_PREF_SIZE);
         mainCopy.setOnAction(event -> ReportView.copy(toCopy(returned)));
-        getChildren().addAll(header, outputTabs, verdict, mainRow, value, facts, parts, actions, extraActions, advice, report, explanation);
+        getChildren().addAll(header, earlier, outputTabs, verdict, mainRow, value, facts, parts, actions, extraActions, advice, report, explanation);
         I18nService.getInstance().addLocaleChangeListener(localeListener);
         localize();
         cleared();
@@ -191,11 +203,13 @@ public final class ResultCard extends VBox {
         if (area.getStyleClass().contains("result-report")) grouped.getStyleClass().add("result-report");
         areas.put(area, grouped);
         value.getChildren().addAll(area, grouped);
+        if (written != null) written.toFront();
         if (area.getAccessibleText() != null) addTab(area);
         nameAreas();
         area.textProperty().addListener((observable, before, after) -> {
             // What was said of the previous value is not true of this one.
             cleared();
+            answered = true;
             showParts(List.of());
             if (!after.isBlank()) latest = area;
             else if (area == latest) latest = main;
@@ -309,6 +323,8 @@ public final class ResultCard extends VBox {
     void published(int inputBytes, int outputBytes, SecurityAdvice found) {
         sizes = new int[] {inputBytes, outputBytes};
         shownAdvice = found;
+        answered = true;
+        markEarlier(false);
         describe();
     }
 
@@ -334,9 +350,22 @@ public final class ResultCard extends VBox {
 
     private static String compact(String text) { return text.replaceAll("\\s", ""); }
 
-    /** What is read on screen, as text: a report goes in the language of the interface, and without its drawings. */
+    /** Writes what the user had encrypted: it is shown, copied and saved letter by letter. */
+    static void showData(TextArea area, String text) {
+        area.getProperties().put(DATA, text);
+        area.setText(text);
+    }
+
+    private boolean holdsData() { return output != null && output.getText().equals(output.getProperties().get(DATA)); }
+
+    /** The report of the page goes in the language of the interface, and without its drawings; any other text, as it is. */
     String readable(String text) {
-        return showsReport() && !asText.isSelected() ? ReportText.readable(text) : text;
+        return showsReport() && !holdsData() && compact(text).equals(compact(output.getText())) ? ReportText.readable(text) : text;
+    }
+
+    /** What is selected of an area, in it or in what stands over it. */
+    String selectedIn(TextArea area) {
+        return area == output && written != null && written.isVisible() ? written.getSelectedText() : area.getSelectedText();
     }
 
     /** A check returns yes or no: the value of an earlier operation goes, the report of a page that writes one stays. */
@@ -344,6 +373,8 @@ public final class ResultCard extends VBox {
         if (!showsReport()) output.clear();
         sizes = new int[] {inputBytes, 0};
         valid = passed;
+        answered = true;
+        markEarlier(false);
         describe();
         drawValue();
     }
@@ -370,7 +401,22 @@ public final class ResultCard extends VBox {
         valid = null;
         ownFact = null;
         shownAdvice = null;
+        markEarlier(false);
         describe();
+    }
+
+    /** From here on, a result that stays is that of an earlier operation. */
+    void asked() { answered = false; }
+
+    /** The operation gave an error: a value that is still here is not its own, and says so. */
+    void failed() { markEarlier(!answered && !editableOutput && output != null && !output.getText().isBlank()); }
+
+    /** With no error on screen there is nothing to take the value for. */
+    void errorLeft() { markEarlier(false); }
+
+    private void markEarlier(boolean before) {
+        show(earlier, before);
+        pseudoClassStateChanged(EARLIER, before);
     }
 
     /** Whether the page writes a report here, with the value somewhere inside, instead of the value alone. */
@@ -431,7 +477,9 @@ public final class ResultCard extends VBox {
             show(grouped, on && area == output);
             show(area, area == output);
         });
-        output.setFocusTraversable(!on && !drawn);
+        boolean read = !drawn && asText.isVisible() && asText.isSelected();
+        showWritten(read);
+        output.setFocusTraversable(!on && !drawn && !read);
         tabs.forEach((area, tab) -> {
             show(tab, !area.getText().isBlank());
             tab.setSelected(area == output);
@@ -440,9 +488,27 @@ public final class ResultCard extends VBox {
         drawActions();
     }
 
+    private void showWritten(boolean asked) {
+        if (written == null) {
+            if (!asked) return;
+            written = new TextArea();
+            written.getStyleClass().addAll("result-value", "result-report");
+            written.setWrapText(true);
+            written.setEditable(false);
+            value.getChildren().add(written);
+        }
+        show(written, asked);
+        String text = asked ? ReportText.readable(output.getText()) : "";
+        if (!text.equals(written.getText())) written.setText(text);
+        if (!asked) return;
+        written.setStyle(output.getStyle());
+        written.setContextMenu(output.getContextMenu());
+        written.setAccessibleText(output.getAccessibleText());
+    }
+
     /** The report as names and values, with what the operation returned apart from the rest. */
     private void drawReport() {
-        List<ReportText.Block> read = showsReport() && !output.isEditable() ? ReportText.parse(output.getText()) : List.of();
+        List<ReportText.Block> read = showsReport() && !output.isEditable() && !holdsData() ? ReportText.parse(output.getText()) : List.of();
         show(asText, !read.isEmpty());
         if (asText.isSelected()) read = List.of();
         drawn = !read.isEmpty();
@@ -509,6 +575,7 @@ public final class ResultCard extends VBox {
         group.setTooltip(new Tooltip(text("resultCard.group.help")));
         group.setAccessibleHelp(text("resultCard.group.help"));
         if (!ownTitle) title.setText(text("module.common.outputResult"));
+        earlier.setText(text("resultCard.earlier"));
         asText.setText(text("resultCard.asText"));
         asText.setTooltip(new Tooltip(text("resultCard.asText.help")));
         asText.setAccessibleHelp(text("resultCard.asText.help"));

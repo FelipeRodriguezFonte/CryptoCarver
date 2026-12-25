@@ -375,7 +375,7 @@ public class COSEController implements Initializable {
 
             byte[] payload = COSEOperations.decrypt0(message, key);
             String payloadText = new String(payload, StandardCharsets.UTF_8);
-            decrypt0ResultArea.setText(payloadText);
+            ResultCard.showData(decrypt0ResultArea, payloadText);
             updateStatus(t("module.cose.status.decrypted"));
 
             if (statusReporter != null) {

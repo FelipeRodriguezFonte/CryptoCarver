@@ -2,10 +2,13 @@ package com.cryptocarver.ui;
 
 import com.cryptocarver.model.OperationDetail;
 import com.cryptocarver.model.OperationSessionLog;
+import com.cryptocarver.model.OperationTexts;
 import com.cryptocarver.model.SavedSession;
 import com.cryptocarver.model.SecretVisibilityProfile;
 import com.cryptocarver.model.SessionOperationStep;
+import com.cryptocarver.service.FactNames;
 import com.cryptocarver.service.I18nService;
+import com.cryptocarver.service.ReportWords;
 
 /** Text for reviewing saved operations without changing the active workspace. */
 final class SessionTrailViewFormatter {
@@ -19,10 +22,10 @@ final class SessionTrailViewFormatter {
                        boolean redacted) {
         StringBuilder text = new StringBuilder();
         if (redacted) text.append(i18n.text("sessionTrail.redacted")).append("\n\n");
-        text.append(step.getTitle()).append("\n")
-                .append(step.getOperation()).append(" · ").append(step.getTimestamp()).append("\n");
+        text.append(SessionTrailCoordinator.nameOf(step)).append("\n")
+                .append(OperationTexts.record(step.getOperation())).append(" · ").append(step.getTimestamp()).append("\n");
         if (step.getStatus() != null && !step.getStatus().isBlank()) {
-            text.append(step.getStatus()).append("\n");
+            text.append(com.cryptocarver.service.UiText.localize(step.getStatus())).append("\n");
         }
         if (!step.getTags().isEmpty()) text.append(String.join(", ", step.getTags())).append("\n");
         appendPayload(text, i18n.text("sessionTrail.input"), step.isInputPresent(),
@@ -31,19 +34,19 @@ final class SessionTrailViewFormatter {
                 step.getOutputText(), step.getOutputHex(), step.getOutputClassification(), visibility, i18n);
         if (step.getEnrichedOutput() != null) {
             text.append("\n").append(i18n.text("sessionTrail.enrichedOutput")).append("\n")
-                    .append(project(step.getEnrichedOutput(), step.getEnrichedOutputClassification(), visibility))
+                    .append(project(ReportText.readable(step.getEnrichedOutput()), step.getEnrichedOutputClassification(), visibility))
                     .append("\n");
         }
         if (!step.getDetails().isEmpty()) {
             text.append("\n").append(i18n.text("sessionTrail.details")).append("\n");
             for (OperationDetail detail : step.getDetails()) {
-                text.append(detail.name()).append(": ")
-                        .append(project(detail.value(), detail.classification(), visibility)).append("\n");
+                text.append(FactNames.shown(detail.name())).append(": ")
+                        .append(project(ReportWords.value(detail.name(), detail.value()), detail.classification(), visibility)).append("\n");
             }
         }
         if (!step.getParameters().isEmpty()) {
             text.append("\n").append(i18n.text("sessionTrail.parameters")).append("\n");
-            step.getParameters().forEach((name, value) -> text.append(name).append(": ")
+            step.getParameters().forEach((name, value) -> text.append(FactNames.shown(name)).append(": ")
                     .append(project(value, OperationDetail.Classification.SECRET, visibility)).append("\n"));
         }
         return text.toString();
@@ -62,8 +65,8 @@ final class SessionTrailViewFormatter {
             if (session.isTrailRedacted()) text.append(i18n.text("sessionTrail.redacted")).append("\n\n");
             int index = 1;
             for (SessionOperationStep step : log.getSteps()) {
-                text.append(index++).append(". ").append(step.getTitle())
-                        .append(" · ").append(step.getOperation())
+                text.append(index++).append(". ").append(SessionTrailCoordinator.nameOf(step))
+                        .append(" · ").append(OperationTexts.record(step.getOperation()))
                         .append(" · ").append(step.getTimestamp()).append("\n");
             }
         }

@@ -28,6 +28,14 @@ class SecurityAdviceTest {
         assertEquals("advice.brokenHash", SecurityAdvice.of("Hashing: SHA-1", details("SHA-1", null)).key());
     }
 
+    @Test
+    void aJwkDeclaredForAnotherUseIsSaidWithTheResult() {
+        assertEquals("JWK metadata mismatch: use=sig.", SecurityAdvice.of("JWE Encryption", List.of(
+                OperationDetail.publicDetail("Key Algorithm", "ECDH-ES"),
+                OperationDetail.publicDetail(SecurityAdvice.JWK_METADATA, "JWK metadata mismatch: use=sig."))).text());
+        assertNull(SecurityAdvice.of("JWE Encryption", List.of(OperationDetail.publicDetail("Key Algorithm", "ECDH-ES"))));
+    }
+
     private static String encrypting(String algorithm, String mode) {
         return SecurityAdvice.of("Symmetric Encrypt", details(algorithm, mode)).key();
     }
