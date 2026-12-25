@@ -124,6 +124,51 @@ class ResultCardUITest {
     }
 
     @Test
+    void copyingKeepsTheSpacesOnlyWhenTheEditMenuSaysSo() throws Exception {
+        encrypt("Transferencia de prueba para cifrar", "CBC");
+        String[] before = new String[1];
+        fx(() -> before[0] = copied());
+        try { fx(() -> {
+            String value = visible("cipherOutputArea").getText();
+            String spaced = value.replaceAll("(.{8})(?=.)", "$1 ");
+            javafx.scene.control.CheckMenuItem asShown = asShown();
+            assertFalse(asShown.isSelected(), "Joined, unless it is asked for");
+            controller.handleCopyOutput();
+            assertEquals(value, copied());
+
+            grouping().fire();
+            controller.handleCopyOutput();
+            assertEquals(value, copied());
+            assertTrue(this.<javafx.scene.control.Label>node("statusLabel").getText().contains(I18nService.getInstance().text("status.outputCopiedJoined")), "Who sees spaces and does not get them is told");
+
+            asShown.setSelected(true);
+            asShown.getOnAction().handle(null);
+            assertTrue(AppSettings.getInstance().isCopyResultAsShown());
+            controller.handleCopyOutput();
+            assertEquals(spaced, copied());
+            grouped().selectRange(0, 13);
+            grouped().copy();
+            assertEquals(spaced.substring(0, 13), copied());
+            assertEquals(value, controller.shownResultText(), "Use in, Shelf and Explain go on taking the value");
+
+            grouping().fire();
+            controller.handleCopyOutput();
+            assertEquals(value, copied(), "Without spaces on screen there are none to copy");
+        }); } finally {
+            // Whoever runs the tests goes on having what they had copied.
+            fx(() -> { if (before[0] != null) ReportView.copy(before[0]); });
+        }
+    }
+
+    private javafx.scene.control.CheckMenuItem asShown() throws Exception {
+        var field = ModernMainController.class.getDeclaredField("copyAsShownMenuItem");
+        field.setAccessible(true);
+        return (javafx.scene.control.CheckMenuItem) field.get(controller);
+    }
+
+    private static String copied() { return javafx.scene.input.Clipboard.getSystemClipboard().getString(); }
+
+    @Test
     void groupingIsNotOfferedForWhatIsNotHexadecimal() throws Exception {
         encrypt("Transferencia de prueba para cifrar", "CBC");
         fx(() -> assertTrue(grouping().isVisible()));

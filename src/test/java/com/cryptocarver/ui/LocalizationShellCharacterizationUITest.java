@@ -124,12 +124,17 @@ class LocalizationShellCharacterizationUITest {
         });
     }
 
+    private static String chosen(Menu themes) {
+        return themes.getItems().stream().filter(item -> item instanceof RadioMenuItem radio && radio.isSelected())
+                .map(MenuItem::getId).collect(java.util.stream.Collectors.joining(","));
+    }
+
     @Test void localizationReadsReplacedLiveStateAtPaintTime() throws Exception {
         fx(() -> {
             var coordinator = new ShellLocalizationCoordinator(I18nService.getInstance());
             var view = new ShellLocalizationCoordinator.View(new javafx.scene.layout.VBox());
-            RadioMenuItem system = new RadioMenuItem(), light = new RadioMenuItem(), dark = new RadioMenuItem();
-            view.themeItems(system, light, dark, null);
+            Menu themes = new Menu();
+            view.themes(themes);
             AtomicReference<Label> status = new AtomicReference<>(new Label("Ready"));
             AtomicReference<String> operation = new AtomicReference<>("old operation");
             List<String> calls = new ArrayList<>();
@@ -146,7 +151,7 @@ class LocalizationShellCharacterizationUITest {
                     name -> calls.add("breadcrumbs=" + name), name -> calls.add("favorite=" + name));
             AppSettings.getInstance().setThemePreference(ThemePreference.DARK);
             coordinator.applyLocalization(view, live);
-            assertTrue(dark.isSelected());
+            assertEquals("theme_dark", chosen(themes));
             assertEquals(List.of("breadcrumbs=current operation", "favorite=current operation", "status=Ready"), calls);
             calls.clear();
             // Replace values after constructing both View and LiveState; no stale snapshots may survive.
@@ -159,7 +164,7 @@ class LocalizationShellCharacterizationUITest {
             errors.set(new InlineErrorPresenter(null, errorTitle, null, null, null, null));
             errors.get().showError(new UserFacingError("Validation Error", "fixture", "retry", "fixtureField"), root);
             coordinator.applyLocalization(view, live);
-            assertTrue(light.isSelected()); assertFalse(dark.isSelected());
+            assertEquals("theme_light", chosen(themes));
             assertEquals(List.of("breadcrumbs=current operation", "favorite=current operation"), calls);
             assertEquals("Idioma: Español", context.getText());
             assertEquals("Error de validación", errors.get().getCurrentError().title());

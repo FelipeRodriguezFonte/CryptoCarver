@@ -1,7 +1,5 @@
 package com.cryptocarver.ui;
 
-import com.cryptocarver.model.AppSettings;
-import com.cryptocarver.model.ThemePreference;
 import javafx.collections.ListChangeListener;
 import javafx.scene.control.DialogPane;
 import javafx.stage.Window;
@@ -35,10 +33,9 @@ final class DialogLook {
     static void dress(DialogPane pane) {
         if (pane.getStyleClass().contains(STYLE_CLASS)) return;
         pane.getStyleClass().add(STYLE_CLASS);
-        boolean dark = SystemAppearance.resolve(AppSettings.getInstance().getThemePreference()) == ThemePreference.DARK;
         add(pane, "/css/styles.css");
         Monospace.install(pane.getStylesheets());
-        add(pane, dark ? "/css/theme-dark.css" : "/css/theme-light.css");
+        pane.getStylesheets().addAll(Themes.current());
         if (pane.getGraphic() == null) pane.setGraphic(icon(pane.getStyleClass()));
     }
 

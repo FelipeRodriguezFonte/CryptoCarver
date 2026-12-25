@@ -51,6 +51,7 @@
                     <MenuItem fx:id="clearInputMenuItem" text="Clear Input" onAction="#handleClearInput" />
                     <MenuItem fx:id="clearOutputMenuItem" text="Clear Output" onAction="#handleClearOutput" accelerator="Shortcut+Shift+O" />
                     <MenuItem fx:id="copyOutputMenuItem" text="Copy Output" onAction="#handleCopyOutput" accelerator="Shortcut+Shift+C" />
+                    <CheckMenuItem fx:id="copyAsShownMenuItem" text="Copy with the Spaces Shown" onAction="#handleToggleCopyAsShown" />
                     <MenuItem fx:id="addToShelfMenuItem" text="Add Output to Clipboard Shelf" onAction="#handleAddCurrentOutputToShelf" />
                     <MenuItem fx:id="clipboardShelfMenuItem" text="Open Clipboard Shelf" onAction="#handleToggleShelfPanel" accelerator="Shortcut+Shift+V" />
                 </Menu>
@@ -79,12 +80,8 @@
                         <RadioMenuItem fx:id="languageEsMenuItem" text="Español" userData="ES" toggleGroup="$languagePreferenceGroup" onAction="#handleLanguageEs"/>
                         <RadioMenuItem fx:id="languageEnMenuItem" text="English" userData="EN" toggleGroup="$languagePreferenceGroup" onAction="#handleLanguageEn"/>
                     </Menu>
-                    <Menu fx:id="appearanceMenu" text="Appearance">
-                        <fx:define><ToggleGroup fx:id="themePreferenceGroup"/></fx:define>
-                        <RadioMenuItem fx:id="themeSystemMenuItem" text="System" toggleGroup="$themePreferenceGroup" onAction="#handleThemeSystem"/>
-                        <RadioMenuItem fx:id="themeLightMenuItem" text="Light" toggleGroup="$themePreferenceGroup" onAction="#handleThemeLight"/>
-                        <RadioMenuItem fx:id="themeDarkMenuItem" text="Dark" toggleGroup="$themePreferenceGroup" onAction="#handleThemeDark"/>
-                    </Menu>
+                    <!-- Themes.fill puts the themes in it. -->
+                    <Menu fx:id="appearanceMenu" text="Appearance"/>
                 </Menu>
 
                 <Menu fx:id="laboratoryMenu" text="%menu.laboratory" userData="laboratory">

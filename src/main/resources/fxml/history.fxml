@@ -13,6 +13,7 @@
 <?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox fx:id="mainHistoryContainer" spacing="12" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cryptocarver.ui.HistoryController">
@@ -35,7 +36,13 @@
 
     <ResponsiveColumns minimumWidth="820" minHeight="-Infinity">
         <VBox minWidth="0" styleClass="form-group-box">
-            <Label styleClass="helper-text" fx:id="historySummaryLabel" text="0 operations" minWidth="-Infinity" />
+            <!-- What is done with the whole list goes with its count; what is done with the chosen ones, below them. -->
+            <HBox alignment="CENTER_LEFT" spacing="6">
+                <Label styleClass="helper-text" fx:id="historySummaryLabel" text="0 operations" minWidth="-Infinity" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Button id="importRecipeBtn" styleClass="quiet-button" onAction="#importOperationRecipe" text="Import Recipe" />
+                <Button fx:id="clearHistoryBtn" styleClass="quiet-button" onAction="#handleClearHistory" text="Clear History" />
+            </HBox>
             <TableView fx:id="historyTable" prefHeight="470">
                 <columns>
                     <TableColumn fx:id="timeCol" text="Time" minWidth="165" maxWidth="180" />
@@ -44,17 +51,26 @@
                 </columns>
             </TableView>
             <FlowPane hgap="6" vgap="6" styleClass="responsive-action-bar">
+                <MenuButton fx:id="historyExportMenu" text="Export…" styleClass="secondary-button">
+                    <tooltip>
+                        <Tooltip text="Takes operations out, with what Values lets be seen." />
+                    </tooltip>
+                    <items>
+                        <MenuItem fx:id="exportSelectedBtn" onAction="#exportSelectedHistory" text="The selected ones…" />
+                        <MenuItem fx:id="exportVisibleBtn" onAction="#exportVisibleHistory" text="All the ones shown…" />
+                        <SeparatorMenuItem />
+                        <MenuItem fx:id="copyReportBtn" onAction="#copySelectedHistoryReport" text="Copy report as Markdown" />
+                        <MenuItem fx:id="exportRecipeBtn" onAction="#exportSelectedHistoryRecipe" text="Recipe to run it again…" />
+                    </items>
+                </MenuButton>
+                <Button styleClass="secondary-button" fx:id="addHistoryToShelfBtn" onAction="#handleAddSelectedHistoryToShelf" text="Add Output to Shelf">
+                    <tooltip>
+                        <Tooltip text="Saves the result with its key, its IV and the rest of its data. It does not run the operation again." />
+                    </tooltip>
+                </Button>
                 <Button styleClass="secondary-button" fx:id="compareBtn" onAction="#handleCompareHistory" text="Compare 2" />
                 <Button styleClass="secondary-button" fx:id="editLabelBtn" onAction="#handleEditLabel" text="Edit Label…" />
                 <Button styleClass="danger-button" fx:id="deleteSelectedBtn" onAction="#handleDeleteSelected" text="Delete Selected" />
-                <MenuButton id="historyMoreMenu" text="More…" styleClass="quiet-button">
-                    <items>
-                        <MenuItem id="importRecipeBtn" onAction="#importOperationRecipe" text="Import Recipe" />
-                        <MenuItem fx:id="exportVisibleBtn" onAction="#exportVisibleHistory" text="Export the ones shown…" />
-                        <SeparatorMenuItem />
-                        <MenuItem fx:id="clearHistoryBtn" onAction="#handleClearHistory" text="Clear History" />
-                    </items>
-                </MenuButton>
             </FlowPane>
         </VBox>
 
@@ -74,21 +90,6 @@
                         <Tooltip text="Open the complete value of the selected detail in the expanded viewer." />
                     </tooltip>
                 </Button>
-                <Button styleClass="secondary-button" fx:id="addHistoryToShelfBtn" onAction="#handleAddSelectedHistoryToShelf" text="Add Output to Shelf">
-                    <tooltip>
-                        <Tooltip text="Saves the result with its key, its IV and the rest of its data. It does not run the operation again." />
-                    </tooltip>
-                </Button>
-                <MenuButton fx:id="historyExportMenu" text="Export…" styleClass="secondary-button">
-                    <tooltip>
-                        <Tooltip text="Takes out the selected operations, with what Values lets be seen." />
-                    </tooltip>
-                    <items>
-                        <MenuItem fx:id="exportSelectedBtn" onAction="#exportSelectedHistory" text="Report, JSON or CSV…" />
-                        <MenuItem fx:id="copyReportBtn" onAction="#copySelectedHistoryReport" text="Copy report as Markdown" />
-                        <MenuItem fx:id="exportRecipeBtn" onAction="#exportSelectedHistoryRecipe" text="Recipe to run it again…" />
-                    </items>
-                </MenuButton>
             </FlowPane>
         </VBox>
     </ResponsiveColumns>

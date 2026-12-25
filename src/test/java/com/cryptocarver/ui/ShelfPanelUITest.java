@@ -11,6 +11,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextInputControl;
@@ -148,11 +149,11 @@ class ShelfPanelUITest {
                 boolean everything = profile == SecretVisibilityProfile.FULL_LAB;
                 fx(() -> {
                     settings.setSecretVisibilityProfile(profile);
-                    SessionExportForm form = new SessionExportForm(SessionExport.Format.JSON, AppSettings.getInstance().getSecretVisibilityProfile());
+                    SessionExportForm form = new SessionExportForm(List.of(SessionExport.Format.JSON), AppSettings.getInstance().getSecretVisibilityProfile());
                     CheckBox keys = (CheckBox) form.lookup("#sessionExportKeys");
                     assertEquals(everything, keys.isSelected());
                     assertEquals(!everything, keys.isDisabled());
-                    assertEquals(SessionExport.Format.JSON, form.format());
+                    assertEquals(List.of(SessionExport.Format.JSON), form.formats());
                     assertEquals(new SessionExport.Scope(everything, everything), form.scope());
                     keys.setSelected(false);
                     assertEquals(new SessionExport.Scope(false, everything), form.scope());
@@ -162,6 +163,31 @@ class ShelfPanelUITest {
         } finally {
             fx(() -> { settings.setSecretVisibilityProfile(before); return null; });
         }
+    }
+
+    /** Several formats at once are several files with one name, and nothing in the folder is written over. */
+    @Test
+    void severalFormatsAreSavedTogether(@org.junit.jupiter.api.io.TempDir java.nio.file.Path folder) throws Exception {
+        List<SessionExport.Format> both = List.of(SessionExport.Format.HTML, SessionExport.Format.CSV);
+        fx(() -> {
+            SessionExportForm form = new SessionExportForm(both, SecretVisibilityProfile.FULL_LAB);
+            Label where = (Label) form.lookup("#sessionExportWhere");
+            String several = where.getText();
+            assertEquals(both, form.formats());
+            ((CheckBox) form.lookup("#sessionExport_html")).setSelected(false);
+            assertEquals(List.of(SessionExport.Format.CSV), form.formats());
+            assertFalse(form.isEmpty().get());
+            assertNotEquals(several, where.getText());
+            ((CheckBox) form.lookup("#sessionExport_csv")).setSelected(false);
+            assertTrue(form.isEmpty().get());
+            return null;
+        });
+        java.nio.file.Files.writeString(folder.resolve("name.csv"), "mine");
+        SessionExport.Scope scope = new SessionExport.Scope(true, true);
+        List<java.nio.file.Path> files = SessionExportDialog.writeAll(folder, "name", both, scope, (chosen, now) -> SessionExport.of(List.of(), chosen, now));
+        assertEquals(List.of("name-2.html", "name-2.csv"), files.stream().map(file -> file.getFileName().toString()).toList());
+        assertEquals("mine", java.nio.file.Files.readString(folder.resolve("name.csv")));
+        assertTrue(java.nio.file.Files.readString(files.get(0)).startsWith("<!"));
     }
 
     // ---- Steps -------------------------------------------------------------------------------

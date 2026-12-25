@@ -122,6 +122,10 @@ public final class AppSettings {
     public synchronized boolean isGroupResultBytes() { return data.groupResultBytes; }
     public synchronized void setGroupResultBytes(boolean value) { data.groupResultBytes = value; save(); }
 
+    /** Whether copying a result drawn in groups keeps the spaces between them. */
+    public synchronized boolean isCopyResultAsShown() { return data.copyResultAsShown; }
+    public synchronized void setCopyResultAsShown(boolean value) { data.copyResultAsShown = value; save(); }
+
     public synchronized boolean isContextualHelpEnabled() { return data.contextualHelpEnabled; }
     public synchronized void setContextualHelpEnabled(boolean value) { data.contextualHelpEnabled = value; save(); }
     public synchronized int getHistoryRetentionDays() { return Math.max(0, Math.min(3650, data.historyRetentionDays)); }
@@ -377,6 +381,7 @@ public final class AppSettings {
         private boolean compactDensity = false;
         private boolean contextualHelpEnabled = false;
         private boolean groupResultBytes = false;
+        private boolean copyResultAsShown = false;
         private int historyRetentionDays = 90;
         private boolean persistHistorySecrets = false;
         private int clipboardClearSeconds = 30;

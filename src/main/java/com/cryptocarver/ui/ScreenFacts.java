@@ -165,6 +165,10 @@ final class ScreenFacts {
     private static OperationFact read(Node field) {
         if (field instanceof TextInputControl text) {
             if (!text.isEditable() || text.getText() == null || text.getText().isBlank()) return null;
+            // How many bytes to make or for how many days: it says how it was done and is no datum to use again.
+            if (OperationFacts.isQuantity(OperationFacts.idOfControl(id(field)), text.getText().strip())) {
+                return fact(field, text.getText().strip(), Kind.SETTING, Classification.PUBLIC, Format.TEXT);
+            }
             Classification classification = field instanceof PasswordField || PrivateKeyMaterialDetector.containsPrivateMaterial(text.getText(), 0)
                     ? Classification.SECRET : strictest(OperationFacts.classificationOf(id(field), text.getText()),
                             OperationFacts.classificationOf(nameOf(field), text.getText()));

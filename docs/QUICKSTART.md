@@ -98,10 +98,10 @@ sustituyen pruebas de certificación de redes de pago.
 - Elige en **Valores** qué se ve de los secretos antes de exportar una receta. Con
   `REDACTED` los secretos no se incluyen; con `MASKED` se sustituyen por una marca, y
   `FULL_LAB` los conserva para reproducción local.
-- **Exportar… → Informe, JSON o CSV…** guarda las operaciones seleccionadas con esa misma
+- **Exportar… → Las seleccionadas…** las guarda como informe, JSON o CSV con esa misma
   visibilidad, y **Copiar informe como Markdown** las deja listas para pegar. Revisa siempre
   el contenido antes de compartirlo.
-- **Más… → Importar receta** comprueba el fichero y rellena la página de la operación,
+- **Importar receta** comprueba el fichero y rellena la página de la operación,
   sin ejecutarla. Si la receta tiene varios pasos, carga solo el primero; para encadenar
   operaciones usa el **Diseñador de procesos**. Una receta no debe contener secretos de
   producción.

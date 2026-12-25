@@ -2,7 +2,6 @@ package com.cryptocarver.ui;
 
 import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.model.LanguagePreference;
-import com.cryptocarver.model.ThemePreference;
 import com.cryptocarver.service.I18nService;
 import java.util.ArrayList;
 import java.util.List;
@@ -49,7 +48,6 @@ final class ShellLocalizationCoordinator {
       Consumer<String> updateFavorite) {}
 
   void applyLocalization(View view, LiveState live) {
-    view.themePreference = AppSettings.getInstance().getThemePreference();
     view.finishPainting(() -> finishPainting(live));
     applyLocalization(view);
   }
@@ -125,9 +123,6 @@ final class ShellLocalizationCoordinator {
     view.text(controls.languageSystemMenuItem(), "app.language.system");
     view.text(controls.languageEsMenuItem(), "app.language.es");
     view.text(controls.languageEnMenuItem(), "app.language.en");
-    view.text(controls.themeSystemMenuItem(), "app.theme.system");
-    view.text(controls.themeLightMenuItem(), "app.theme.light");
-    view.text(controls.themeDarkMenuItem(), "app.theme.dark");
     view.text(controls.toolbarSaveSessionButton(), "menu.saveSession");
     view.text(controls.toolbarClearButton(), "toolbar.clear");
     view.text(controls.toolbarExpandButton(), "toolbar.expand");
@@ -171,8 +166,7 @@ final class ShellLocalizationCoordinator {
     view.text(controls.commandTitleLabel(), "command.title");
     view.laboratoryMenu(controls.laboratoryMenu());
     view.languageItems(controls.languageSystemMenuItem(), controls.languageEsMenuItem(), controls.languageEnMenuItem());
-    view.themeItems(controls.themeSystemMenuItem(), controls.themeLightMenuItem(), controls.themeDarkMenuItem(),
-        null);
+    view.themes(controls.appearanceMenu());
     view.toolbarSearch(controls.toolbarSearchButton(), commandShortcut);
     view.accessible(controls.toolbarSearchButton());
     view.accessible(controls.toolbarSaveSessionButton());
@@ -266,9 +260,6 @@ final class ShellLocalizationCoordinator {
       RadioMenuItem languageSystemMenuItem,
       RadioMenuItem languageEsMenuItem,
       RadioMenuItem languageEnMenuItem,
-      RadioMenuItem themeSystemMenuItem,
-      RadioMenuItem themeLightMenuItem,
-      RadioMenuItem themeDarkMenuItem,
       Button toolbarSaveSessionButton,
       Button toolbarClearButton,
       Button toolbarExpandButton,
@@ -335,9 +326,7 @@ final class ShellLocalizationCoordinator {
     select(view.languageSystem(), i18n.getPreference() == LanguagePreference.SYSTEM);
     select(view.languageSpanish(), i18n.getPreference() == LanguagePreference.ES);
     select(view.languageEnglish(), i18n.getPreference() == LanguagePreference.EN);
-    select(view.themeSystem(), view.themePreference() == ThemePreference.SYSTEM);
-    select(view.themeLight(), view.themePreference() == ThemePreference.LIGHT);
-    select(view.themeDark(), view.themePreference() == ThemePreference.DARK);
+    if (view.themes() != null) Themes.fill(view.themes());
     if (view.toolbarSearchButton() != null) {
       view.toolbarSearchButton().setText(i18n.text("toolbar.search", view.commandPaletteShortcut()));
     }
@@ -494,10 +483,7 @@ final class ShellLocalizationCoordinator {
     private RadioMenuItem languageSystem;
     private RadioMenuItem languageSpanish;
     private RadioMenuItem languageEnglish;
-    private RadioMenuItem themeSystem;
-    private RadioMenuItem themeLight;
-    private RadioMenuItem themeDark;
-    private ThemePreference themePreference;
+    private Menu themes;
     private Button toolbarSearchButton;
     private String commandPaletteShortcut;
     private Runnable finishPainting = () -> {};
@@ -547,10 +533,7 @@ final class ShellLocalizationCoordinator {
     RadioMenuItem languageSystem() { return languageSystem; }
     RadioMenuItem languageSpanish() { return languageSpanish; }
     RadioMenuItem languageEnglish() { return languageEnglish; }
-    RadioMenuItem themeSystem() { return themeSystem; }
-    RadioMenuItem themeLight() { return themeLight; }
-    RadioMenuItem themeDark() { return themeDark; }
-    ThemePreference themePreference() { return themePreference; }
+    Menu themes() { return themes; }
     Button toolbarSearchButton() { return toolbarSearchButton; }
     String commandPaletteShortcut() { return commandPaletteShortcut; }
     Runnable finishPainting() { return finishPainting; }
@@ -562,11 +545,8 @@ final class ShellLocalizationCoordinator {
       languageEnglish = english;
       return this;
     }
-    View themeItems(RadioMenuItem system, RadioMenuItem light, RadioMenuItem dark, ThemePreference preference) {
-      themeSystem = system;
-      themeLight = light;
-      themeDark = dark;
-      themePreference = preference;
+    View themes(Menu menu) {
+      themes = menu;
       return this;
     }
     View toolbarSearch(Button button, String shortcut) {

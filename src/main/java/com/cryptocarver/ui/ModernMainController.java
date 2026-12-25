@@ -343,10 +343,6 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML private RadioMenuItem languageEsMenuItem;
     @FXML private RadioMenuItem languageEnMenuItem;
     @FXML private ToggleGroup languagePreferenceGroup;
-    @FXML private ToggleGroup themePreferenceGroup;
-    @FXML private RadioMenuItem themeSystemMenuItem;
-    @FXML private RadioMenuItem themeLightMenuItem;
-    @FXML private RadioMenuItem themeDarkMenuItem;
     @FXML private MenuItem importKeyMenuItem;
     @FXML private MenuItem exportScreenMenuItem;
     @FXML private MenuItem importScreenMenuItem;
@@ -361,6 +357,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML private MenuItem clearInputMenuItem;
     @FXML private MenuItem clearOutputMenuItem;
     @FXML private MenuItem copyOutputMenuItem;
+    @FXML private CheckMenuItem copyAsShownMenuItem;
     @FXML private MenuItem addToShelfMenuItem;
     @FXML private MenuItem quickStartMenuItem;
     @FXML private MenuItem clipboardShelfMenuItem;
@@ -921,6 +918,10 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         bindShellTexts();
         shellLocalizationCoordinator.applyLocalization(localizationView(), localizationState);
         if (operationHelpMenuItem != null) operationHelpMenuItem.setText(i18n.text("help.operation.open"));
+        if (copyAsShownMenuItem != null) {
+            copyAsShownMenuItem.setText(i18n.text("menu.copyAsShown"));
+            copyAsShownMenuItem.setSelected(AppSettings.getInstance().isCopyResultAsShown());
+        }
         if (contextualHelpModeMenuItem != null) {
             contextualHelpModeMenuItem.setText(i18n.text("help.mode"));
             contextualHelpModeMenuItem.setSelected(AppSettings.getInstance().isContextualHelpEnabled());
@@ -1048,7 +1049,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                 visibilityRedactedMenuItem, epochMenuItem, jsonMenuItem, byteInspectorMenuItem,
                 clearKeyCacheMenuItem, shortcutsMenuItem, diagnosticsMenuItem, aboutMenuItem,
                 laboratoryQuickStartMenuItem, languageSystemMenuItem, languageEsMenuItem, languageEnMenuItem,
-                themeSystemMenuItem, themeLightMenuItem, themeDarkMenuItem, toolbarSaveSessionButton,
+                toolbarSaveSessionButton,
                 toolbarClearButton, toolbarExpandButton, toolbarShelfButton, toolbarCopyButton,
                 inputFormatLabel, outputFormatLabel, resultSaveStepButton, inspectorSessionTrailTitle,
                 inspectorAddSessionStepButton, inspectorExportSessionTrailButton, inspectorClearSessionTrailButton, inspectorOpenSessionStepButton,
@@ -1082,19 +1083,6 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML private void handleLanguageSystem() { shellLocalizationCoordinator.setLanguage(LanguagePreference.SYSTEM); }
     @FXML private void handleLanguageEs() { shellLocalizationCoordinator.setLanguage(LanguagePreference.ES); }
     @FXML private void handleLanguageEn() { shellLocalizationCoordinator.setLanguage(LanguagePreference.EN); }
-    @FXML private void handleThemeSystem() { setTheme(com.cryptocarver.model.ThemePreference.SYSTEM); }
-    @FXML private void handleThemeLight() { setTheme(com.cryptocarver.model.ThemePreference.LIGHT); }
-    @FXML private void handleThemeDark() { setTheme(com.cryptocarver.model.ThemePreference.DARK); }
-
-    private void setTheme(com.cryptocarver.model.ThemePreference theme) {
-        com.cryptocarver.model.AppSettings.getInstance().setThemePreference(theme);
-        if (mainPane == null || mainPane.getScene() == null) return;
-        String light = getClass().getResource("/css/theme-light.css").toExternalForm();
-        String dark = getClass().getResource("/css/theme-dark.css").toExternalForm();
-        mainPane.getScene().getStylesheets().removeAll(light, dark);
-        mainPane.getScene().getStylesheets().add(SystemAppearance.resolve(theme)
-                == com.cryptocarver.model.ThemePreference.DARK ? dark : light);
-    }
 
     @FXML
     private void handleOpenSecurityMenu() {
@@ -2370,8 +2358,17 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
             updateStatus(i18n.text("status.secretBlocked"));
             return;
         }
-        copyToClipboard(content);
-        updateStatus(i18n.text("status.outputCopied"));
+        ResultCard card = resultCard();
+        String copied = card == null ? content : card.toCopy(content);
+        copyToClipboard(copied);
+        // The spaces are seen and are not in what is pasted: whoever misses them is told where to ask for them.
+        updateStatus(i18n.text(card != null && card.isGrouped(content) && copied.equals(content) ? "status.outputCopiedJoined" : "status.outputCopied"));
+    }
+
+    @FXML
+    public void handleToggleCopyAsShown() {
+        AppSettings.getInstance().setCopyResultAsShown(copyAsShownMenuItem.isSelected());
+        updateStatus(i18n.text(copyAsShownMenuItem.isSelected() ? "status.copyAsShown.on" : "status.copyAsShown.off"));
     }
 
     /** The value to reuse: what the page shows, or the value alone when the page shows a report around it. */
@@ -2566,7 +2563,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                     area -> { String selected = area.getSelectedText(); boolean hasSelection = selected != null && !selected.isEmpty(); handleCopySecure(area, hasSelection ? selected : null, hasSelection); },
                     () -> currentActiveOperation, () -> lastPublishedResultSnapshot != null,
                     this::resolveResultText, this::classificationForResultArea, AppSettings::isFullLab,
-                    this::updateStatus, this::copyToClipboard,
+                    this::updateStatus, value -> copyToClipboard(resultCard() == null ? value : resultCard().toCopy(value)),
                     entry -> {
                         if (entry == null) return;
                         if (clipboardShelfController != null) clipboardShelfController.refreshAndReveal(entry.getId());

@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.model.ThemePreference;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -31,7 +32,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("ui")
 @EnabledIfSystemProperty(named = "runUiTests", matches = "true")
 class LabelContrastUITest {
-    private record Finding(String theme, String module, String label, double ratio) { }
+    private static final List<ThemePreference> THEMES = java.util.Arrays.stream(ThemePreference.values())
+            .filter(theme -> theme != ThemePreference.SYSTEM).toList();
+
+    private record Finding(ThemePreference theme, String module, String label, double ratio) { }
 
     @BeforeAll static void startFx() throws Exception {
         CountDownLatch latch = new CountDownLatch(1);
@@ -52,9 +56,8 @@ class LabelContrastUITest {
                 scene.getStylesheets().add(getClass().getResource("/css/styles.css").toExternalForm());
                 stage.setScene(scene);
                 stage.show();
-                for (String theme : List.of("theme-light.css", "theme-dark.css")) {
-                    scene.getStylesheets().removeIf(s -> s.endsWith("theme-light.css") || s.endsWith("theme-dark.css"));
-                    scene.getStylesheets().add(getClass().getResource("/css/" + theme).toExternalForm());
+                for (ThemePreference theme : THEMES) {
+                    useTheme(scene, theme);
                     measure(root, theme, "Shell", findings);
                     for (String module : List.of("Generic", "Symmetric Keys", "Symmetric Ciphers", "History", "Saved Sessions")) {
                         controller.navigateToModule(module);
@@ -68,7 +71,7 @@ class LabelContrastUITest {
         assertTrue(findings.isEmpty(), "Visible labels below 3:1: " + findings.stream().distinct().toList());
     }
 
-    @Test void navigationTreeCaptionsAndDisclosureArrowsHaveContrastInBothThemes() throws Exception {
+    @Test void navigationTreeCaptionsAndDisclosureArrowsHaveContrastInEveryTheme() throws Exception {
         List<Finding> findings = new ArrayList<>();
         fx(() -> {
             SidePanel panel = new SidePanel();
@@ -79,9 +82,8 @@ class LabelContrastUITest {
             stage.setScene(scene);
             try {
                 stage.show();
-                for (String theme : List.of("theme-light.css", "theme-dark.css")) {
-                    scene.getStylesheets().setAll(getClass().getResource("/css/styles.css").toExternalForm(),
-                            getClass().getResource("/css/" + theme).toExternalForm());
+                for (ThemePreference theme : THEMES) {
+                    useTheme(scene, theme);
                     root.applyCss(); root.layout();
                     var trees = panel.lookupAll(".navigation-tree");
                     assertTrue(!trees.isEmpty(), "Navigation tree must be measured");
@@ -109,7 +111,7 @@ class LabelContrastUITest {
         assertTrue(findings.isEmpty(), "Navigation captions below 3:1: " + findings);
     }
 
-    @Test void icsfLabelsAndTabCaptionsHaveContrastInBothThemes() throws Exception {
+    @Test void icsfLabelsAndTabCaptionsHaveContrastInEveryTheme() throws Exception {
         List<Finding> findings = new ArrayList<>();
         fx(() -> {
             for (String pane : List.of("icsf_token", "icsf_batch", "icsf_compare", "icsf_keywrap")) {
@@ -119,14 +121,14 @@ class LabelContrastUITest {
         assertTrue(findings.isEmpty(), "ICSF text below its contrast threshold: " + findings.stream().distinct().toList());
     }
 
-    @Test void moduleTabCaptionsHaveContrastInBothThemes() throws Exception {
+    @Test void moduleTabCaptionsHaveContrastInEveryTheme() throws Exception {
         List<Finding> findings = new ArrayList<>();
         fx(() -> {
             for (String view : List.of("asn1", "certificates", "emv", "keys",
                     "pqc", "main-view-modern")) {
                 Parent root = loadPane(view);
                 Scene scene = new Scene(root, 1400, 900);
-                for (String theme : List.of("theme-light.css", "theme-dark.css")) {
+                for (ThemePreference theme : THEMES) {
                     useTheme(scene, theme);
                     List<TabPane> checked = new ArrayList<>();
                     visitTabs(root, tabs -> {
@@ -151,7 +153,7 @@ class LabelContrastUITest {
         assertTrue(findings.isEmpty(), "Module tab captions below 4.5:1: " + findings);
     }
 
-    @Test void dropdownsTablesAndPromptsHaveContrastInBothThemes() throws Exception {
+    @Test void dropdownsTablesAndPromptsHaveContrastInEveryTheme() throws Exception {
         fx(() -> {
             javafx.scene.control.ComboBox<String> combo = new javafx.scene.control.ComboBox<>();
             combo.getItems().add("AES-256");
@@ -169,11 +171,11 @@ class LabelContrastUITest {
             stage.setScene(scene);
             try {
                 stage.show();
-                for (String theme : List.of("theme-light.css", "theme-dark.css")) {
+                for (ThemePreference theme : THEMES) {
                     useTheme(scene, theme);
                     table.getSelectionModel().select(0);
                     root.applyCss(); root.layout();
-                    boolean dark = theme.contains("dark");
+                    boolean dark = theme.isDark();
                     if (dark) assertTrue(luminance(effectiveBackground(table)) < .2, "White table in the dark theme");
                     int cells = 0;
                     for (Node node : descendants(root)) {
@@ -206,7 +208,7 @@ class LabelContrastUITest {
             stage.setScene(scene);
             try {
                 stage.show();
-                for (String theme : List.of("theme-light.css", "theme-dark.css")) {
+                for (ThemePreference theme : THEMES) {
                     useTheme(scene, theme);
                     root.applyCss();
                     menu.show(owner, javafx.geometry.Side.BOTTOM, 0, 0);
@@ -218,7 +220,7 @@ class LabelContrastUITest {
                     double ratio = contrast((Color) caption.getTextFill(), background);
                     menu.hide();
                     assertTrue(ratio >= 4.5, theme + " menu contrast " + ratio);
-                    assertTrue(luminance(background) < .2 == theme.contains("dark"), theme + " menu background " + background);
+                    assertTrue(luminance(background) < .2 == theme.isDark(), theme + " menu background " + background);
                 }
             } finally { stage.close(); }
         });
@@ -255,7 +257,7 @@ class LabelContrastUITest {
         assertTrue((tabs == null) == pane.equals("icsf_compare"),
                 "Expected tab layout for " + pane);
 
-        for (String theme : List.of("theme-light.css", "theme-dark.css")) {
+        for (ThemePreference theme : THEMES) {
             useTheme(scene, theme);
             if (tabs == null) {
                 measure(root, theme, pane, findings);
@@ -278,12 +280,13 @@ class LabelContrastUITest {
         }
     }
 
-    private void useTheme(Scene scene, String theme) {
-        scene.getStylesheets().setAll(getClass().getResource("/css/styles.css").toExternalForm(),
-                getClass().getResource("/css/" + theme).toExternalForm());
+    private void useTheme(Scene scene, ThemePreference theme) {
+        List<String> sheets = new ArrayList<>(List.of("/css/styles.css"));
+        sheets.addAll(theme.stylesheets());
+        scene.getStylesheets().setAll(sheets.stream().map(sheet -> getClass().getResource(sheet).toExternalForm()).toList());
     }
 
-    private static void checkTabCaptions(TabPane tabs, String theme, String view, List<Finding> findings) {
+    private static void checkTabCaptions(TabPane tabs, ThemePreference theme, String view, List<Finding> findings) {
         var captions = tabs.lookupAll(".tab-label");
         assertTrue(captions.size() == tabs.getTabs().size(), "All tab captions must be measured: " + view);
         for (Node node : captions) {
@@ -293,7 +296,7 @@ class LabelContrastUITest {
         }
     }
 
-    private static void measure(Parent root, String theme, String module, List<Finding> findings) {
+    private static void measure(Parent root, ThemePreference theme, String module, List<Finding> findings) {
         root.applyCss(); root.layout();
         for (Node node : descendants(root)) {
             if (!(node instanceof Label || node instanceof javafx.scene.control.TreeCell<?>)) continue;

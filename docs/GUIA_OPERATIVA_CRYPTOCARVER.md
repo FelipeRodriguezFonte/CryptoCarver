@@ -37,8 +37,9 @@ el paquete resultante.
   **Guardar sesión**, **Shelf** e **Inspector**.
 - **El resultado.** Cuando lo hay, aparecen sus botones: **Copiar**, **Usar en…**, para llevarlo a
   otra operación, **Shelf**, para guardar la operación entera, **Ampliar** y **Guardar**. Algunas operaciones
-  añaden **Explicar**. En los valores hexadecimales, **Con espacios** solo cambia cómo se ven: al
-  copiar, guardar o usar en otra página el dato va siempre seguido.
+  añaden **Explicar**. En los valores hexadecimales, **Con espacios** cambia cómo se ven. Se copian
+  seguidos, salvo que marques **Editar → Copiar con los espacios que se ven**; al guardar o usar en otra
+  página el dato va siempre seguido.
 - **Los informes.** Cuando la operación devuelve varios datos, el principal va arriba con su botón
   de copiar y el resto en filas. Si se comprobaba algo, arriba se lee si es válido. **Ver como
   texto** muestra el informe sin dibujar.
@@ -59,8 +60,8 @@ el paquete resultante.
 ## Exportar la sesión
 
 **Guardar**, en un resultado, lo añade al registro del Inspector. En **⋯** se le pone nombre o se quita.
-**Archivo → Exportar sesión…**, o **Exportar** en el Inspector, escribe el registro entero en uno de estos formatos,
-todos con el mismo contenido:
+**Archivo → Exportar sesión…**, o **Exportar** en el Inspector, escribe el registro entero en uno o varios de estos
+formatos, todos con el mismo contenido:
 
 | Formato | Para qué |
 |---|---|
@@ -68,13 +69,16 @@ todos con el mismo contenido:
 | Datos (JSON) | Programas. Los nombres no cambian con el idioma: `steps[1].outputs.output.value` es el resultado del segundo paso. |
 | Hoja de cálculo (CSV) | Un dato en cada fila, con su paso, su formato y sus bytes. |
 
+Con un formato se elige el nombre del archivo. Con varios se elige la carpeta, y se guardan juntos y con el mismo
+nombre, sin sustituir lo que ya haya en ella.
+
 Cuando un paso usa el resultado de otro anterior, se dice de cuál sale. Los hash que prueban que nada ha cambiado
 van al final. **Incluir claves en claro** decide si salen las claves, los PIN y las contraseñas; sin ellas, el
 archivo indica dónde había una. Con la visibilidad enmascarada u oculta no salen nunca, ni tampoco los valores
 sensibles.
 
 Lo que no se guardó en el registro está en el histórico: seleccione las operaciones en **Histórico → Operaciones
-recientes** y pulse **Exportar… → Informe, JSON o CSV…**. Sale lo mismo, sin los hash.
+recientes** y pulse **Exportar… → Las seleccionadas…**. Sale lo mismo, sin los hash.
 
 **Guardar sesión**, en la cabecera, es otra cosa: conserva los campos de la página y el registro para volver a
 abrirlos en CryptoCarver.
@@ -116,9 +120,15 @@ Las TSA de la lista son DigiCert y FreeTSA. Si la suya pide usuario o token, ind
 
 En **Seguridad XML → Verificar XML (XAdES)** pegue el XML firmado y pulse **Verificar XML**. Para comprobar también la confianza de la cadena, indique un truststore PKCS#12 o JKS. **Guardar informes…** deja los informes de la validación en la carpeta que elija. **Sello de tiempo RFC 3161**, en la misma sección, pide y valida sellos sueltos.
 
+## Temas
+
+**Ver → Apariencia** cambia los colores de todas las ventanas al momento, y se recuerda. **Sistema** sigue al
+sistema operativo. Los claros son **Claro**, **Papel** y **Cielo**. Los oscuros, **Oscuro**, **Medianoche**,
+**Violeta**, **Terminal** y **Alto contraste**, que marca todos los bordes.
+
 ## Histórico, sesiones y secretos
 
-**Histórico → Operaciones recientes** lista lo ejecutado. Al elegir una operación se ven sus detalles, y con dos elegidas, **Comparar 2** las pone una al lado de otra. **Exportar…** guarda las seleccionadas como informe, JSON o CSV, las copia como Markdown o las convierte en receta. **Añadir al Shelf** guarda la operación entera, con su clave y su IV. **Más…** importa recetas, exporta lo que se ve y limpia el histórico.
+**Histórico → Operaciones recientes** lista lo ejecutado. Al elegir una operación se ven sus detalles, y con dos elegidas, **Comparar 2** las pone una al lado de otra. **Exportar…** guarda las seleccionadas, o todas las que se ven, como informe, JSON o CSV; también las copia como Markdown o las convierte en receta. **Añadir al Shelf** guarda la operación entera, con su clave y su IV. **Importar receta** y **Limpiar histórico** están encima de la lista.
 
 Los valores sensibles se muestran y se exportan según la visibilidad elegida en **Valores**, en esa página, o en el menú **Seguridad**. La barra inferior dice siempre cuál está activa:
 

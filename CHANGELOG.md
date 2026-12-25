@@ -14,11 +14,19 @@
 - **Exportar sesión, en tres formatos.** Un informe HTML para leer o imprimir, un JSON con nombres estables para
   programas y un CSV con un dato por fila. Cada paso dice qué entró, qué salió y de qué paso anterior viene cada
   valor. Sustituye al archivo de texto, que repetía los datos y los mezclaba con nombres internos.
+- **Varios formatos de una vez.** Al exportar se marcan los que hagan falta y se elige una carpeta: salen juntos y con
+  el mismo nombre, sin pisar lo que ya hubiera.
+- **Ocho temas.** Además de Sistema, Claro y Oscuro: Papel, Cielo, Medianoche, Violeta, Terminal y Alto contraste. Se
+  eligen en **Ver → Apariencia**, cada uno con su muestra, y cambian al momento en todas las ventanas.
+- **El histórico, sin «Más…».** Lo que se hace con las operaciones elegidas está debajo de la lista (exportar, añadir
+  al Shelf, comparar, etiquetar y eliminar). Lo que afecta a todo, arriba, junto al número de operaciones.
 - **El histórico se exporta igual.** Se eligen las operaciones y salen con sus datos y sus nombres en los mismos tres
   formatos, o copiadas como Markdown. Sustituye al JSON y al Markdown anteriores, que mezclaban idiomas y no tenían
   ni la clave ni el IV. **Añadir al Shelf** guarda también la operación entera.
 - **Guardar en el registro es un clic.** Ya no pregunta título ni etiquetas, y se puede deshacer. El nombre se pone
   después, en el menú **⋯** del Inspector. Con los valores ocultos sigue pidiendo confirmación.
+- **Copiar con espacios, si se quiere.** «Editar → Copiar con los espacios que se ven» hace que «Copiar» respete lo que
+  hay en pantalla. Viene apagado, y al copiar sin ellos la barra de estado lo dice.
 - **La comparación de resultados, en el idioma elegido,** también en el informe que se guarda.
 - **Las claves salen del registro solo si se quiere.** La exportación respeta la visibilidad elegida y «Incluir
   claves en claro» es una casilla. Antes salían siempre.

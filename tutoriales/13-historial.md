@@ -27,8 +27,8 @@ descifrado o la verificación, no necesariamente el ciphertext literal.
 
 | Acción | Uso |
 |---|---|
-| Exportar… → Informe, JSON o CSV… | Las operaciones seleccionadas, para leerlas o para tratarlas con un programa |
-| Más… → Exportar lo que se ve… | Lo mismo, con todas las que muestran los filtros |
+| Exportar… → Las seleccionadas… | Las operaciones elegidas, en informe, JSON o CSV, para leerlas o para tratarlas con un programa |
+| Exportar… → Todas las que se ven… | Lo mismo, con todas las que muestran los filtros |
 | Exportar… → Copiar informe como Markdown | Pegado rápido en una incidencia |
 | Exportar… → Receta para repetirla… | Parámetros para reproducir |
 

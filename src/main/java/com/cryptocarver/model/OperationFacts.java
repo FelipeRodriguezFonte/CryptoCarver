@@ -26,6 +26,7 @@ public final class OperationFacts {
     /** What a page writes to be read, when it is not a value by itself. */
     public static final String REPORT_ID = "report";
     private static final int LONGEST_ID = 24;
+    private static final Pattern QUANTITY = Pattern.compile("bytes|startPos|length|\\w+Length(?:Ca|CA)?|\\w*(?:[Ss]ize|[Dd]ays|[Ii]terations|Count|Digests)");
     private static final String HIDDEN = "***MASKED***";
     private static final Pattern HIDDEN_VALUE = Pattern.compile("\\*{3}(?:MASKED|REDACTED)\\*{3}|\\[(?:MASKED|REDACTED)[^\\]]*]");
     private static final Pattern PAYLOAD_IN = Pattern.compile("(?i)input(?: \\(\\d+ bytes?\\))?"), PAYLOAD_OUT = Pattern.compile("(?i)output(?: \\(\\d+ bytes?\\))?");
@@ -305,6 +306,9 @@ public final class OperationFacts {
         mergeInto(facts, new OperationFact(null, name, value, telling ? Kind.OUTPUT : Kind.SETTING,
                 detail.classification(), telling ? null : Format.TEXT), false);
     }
+
+    /** "Bytes: 16", "Validity (days): 365": a number that is typed to say how much. */
+    public static boolean isQuantity(String id, String value) { return value.matches("\\d{1,9}") && QUANTITY.matcher(id).matches(); }
 
     /** "Input: 16 bytes" only says how long is something that is already here. */
     public static boolean isOwnSize(String name, String value) {

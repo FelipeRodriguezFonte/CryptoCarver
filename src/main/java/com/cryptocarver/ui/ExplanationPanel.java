@@ -114,7 +114,7 @@ final class ExplanationPanel {
         value.setTooltip(new javafx.scene.control.Tooltip(text("explain.copy")));
         value.setOnMouseClicked(event -> {
             ClipboardContent copied = new ClipboardContent();
-            copied.putString(withoutGrouping(content));
+            copied.putString(AppSettings.getInstance().isCopyResultAsShown() ? value.getText() : withoutGrouping(content));
             Clipboard.getSystemClipboard().setContent(copied);
             status.accept(text("explain.copied"));
         });

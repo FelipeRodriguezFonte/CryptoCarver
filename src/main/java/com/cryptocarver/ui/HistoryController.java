@@ -62,7 +62,7 @@ public class HistoryController {
     @FXML private Button addHistoryToShelfBtn;
     @FXML private Button clearHistoryFilterBtn;
     @FXML private MenuButton historyExportMenu;
-    @FXML private MenuItem clearHistoryBtn;
+    @FXML private Button clearHistoryBtn;
     @FXML private VBox historyDetailCard;
     @FXML private MenuItem exportSelectedBtn;
     @FXML private MenuItem exportVisibleBtn;

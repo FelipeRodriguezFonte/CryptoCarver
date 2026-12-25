@@ -705,7 +705,7 @@
 
 .check-box .box {
     -fx-background-color: -cc-bg-surface;
-    -fx-border-color: -cc-border;
+    -fx-border-color: -cc-border-strong;
     -fx-border-width: 1;
     -fx-border-radius: 3;
     -fx-background-radius: 3;
@@ -2117,8 +2117,8 @@
 /* The sheet shows the grid the blocks snap to, every second line. */
 .process-canvas-area {
     -fx-background-color: -cc-bg-sunken,
-        linear-gradient(from 0px 0px to 20px 0px, repeat, -cc-border 0%, -cc-border 5%, transparent 5%, transparent 100%),
-        linear-gradient(from 0px 0px to 0px 20px, repeat, -cc-border 0%, -cc-border 5%, transparent 5%, transparent 100%);
+        linear-gradient(from 0px 0px to 20px 0px, repeat, -cc-grid 0%, -cc-grid 5%, transparent 5%, transparent 100%),
+        linear-gradient(from 0px 0px to 0px 20px, repeat, -cc-grid 0%, -cc-grid 5%, transparent 5%, transparent 100%);
     -fx-background-insets: 0;
 }
 .process-block {

@@ -1054,7 +1054,7 @@ compare: compareBtn -> table
 label: editLabelBtn -> table
 use_value: openHistoryDetailBtn, copyHistoryDetailBtn, addHistoryToShelfBtn -> details
 delete_selected: deleteSelectedBtn -> table
-clear: historyMoreMenu -> table
+clear: clearHistoryBtn -> table
 .visibility: visibilityCombo
 .filter: historyFilterField
 .module: historyModuleFilterCombo
@@ -1065,7 +1065,7 @@ clear: historyMoreMenu -> table
 @op_hist_export history.fxml
 export_record: historyExportMenu -> table, visibility
 report:  -> table
-recipe: historyMoreMenu -> table
+recipe: importRecipeBtn -> table
 .table: historyTable
 .visibility: visibilityCombo
 # module-help:op_hist_export end

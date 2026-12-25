@@ -1,0 +1,40 @@
+/* Alto contraste: negro, blanco y bordes que se ven. Va encima de theme-dark.css. */
+.root, #rootStackPane, .cc-dialog-pane {
+    -cc-bg-app: #000000;
+    -cc-bg-surface: #000000;
+    -cc-bg-surface-raised: #0d0d0d;
+    -cc-bg-sunken: #141414;
+    -cc-border: #8c8c8c;
+    -cc-border-strong: #ffffff;
+    -cc-grid: #333333;
+    -cc-text: #ffffff;
+    -cc-text-secondary: #e2e2e2;
+    -cc-text-disabled: #bdbdbd;
+    -cc-accent: #ffd84d;
+    -cc-accent-hover: #ffe88f;
+    -cc-on-accent: #000000;
+    -cc-focus-ring: #4dd8ff;
+    -cc-selection: #3d3400;
+    -cc-chrome-bg: #000000;
+    -cc-chrome-hover: #2b2500;
+    -cc-chrome-header: #000000;
+    -cc-on-chrome: #ffffff;
+    -cc-on-chrome-muted: #e2e2e2;
+    -cc-success: #9df5b8;
+    -cc-success-text: #e4ffec;
+    -cc-warning: #ffce70;
+    -cc-warning-text: #fff0cc;
+    -cc-danger: #ffb3ab;
+    -cc-danger-text: #ffe5e2;
+    -cc-info: #9adcff;
+    -cc-info-text: #e0f4ff;
+    -cc-secret: #ffb3ab;
+    -cc-role-key: #ffce70;
+    -cc-role-iv: #9adcff;
+    -cc-role-output: #e6bfff;
+    -cc-role-data: #e2e2e2;
+    -fx-base: #0d0d0d;
+    -fx-control-inner-background: #000000;
+    -fx-selection-bar-non-focused: #3d3400;
+    -cc-alpha-03: rgba(255,216,77,0.18);
+}

@@ -756,8 +756,8 @@ Controller declarado: `com.cryptocarver.ui.HistoryController`.
 - `openHistoryDetailBtn` — **Button**, acción; etiqueta/prompt: “Open Selected Value”; `onAction`: `#openSelectedHistoryDetail`.
 - `addHistoryToShelfBtn` — **Button**, acción; etiqueta/prompt: “Add Output to Shelf”; `onAction`: `#handleAddSelectedHistoryToShelf`.
 - `copyHistoryDetailBtn` — **Button**, acción; etiqueta/prompt: “Copy Selected Value”; `onAction`: `#copySelectedHistoryDetail`.
-- `exportSelectedBtn` — **MenuItem**, acción; etiqueta/prompt: “Report, JSON or CSV…”; `onAction`: `#exportSelectedHistory`.
-- `exportVisibleBtn` — **MenuItem**, acción; etiqueta/prompt: “Export the ones shown…”; `onAction`: `#exportVisibleHistory`.
+- `exportSelectedBtn` — **MenuItem**, acción; etiqueta/prompt: “The selected ones…”; `onAction`: `#exportSelectedHistory`.
+- `exportVisibleBtn` — **MenuItem**, acción; etiqueta/prompt: “All the ones shown…”; `onAction`: `#exportVisibleHistory`.
 - `copyReportBtn` — **MenuItem**, acción; etiqueta/prompt: “Copy report as Markdown”; `onAction`: `#copySelectedHistoryReport`.
 - `exportRecipeBtn` — **MenuItem**, acción; etiqueta/prompt: “Recipe to run it again…”; `onAction`: `#exportSelectedHistoryRecipe`.
 - `historyTable` — **TableView**, entrada; etiqueta/prompt: “historyTable”; `onAction`: `—`.
@@ -1367,6 +1367,7 @@ Controller declarado: `com.cryptocarver.ui.ModernMainController`.
 - `clearInputMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Clear Input”; `onAction`: `#handleClearInput`.
 - `clearOutputMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Clear Output”; `onAction`: `#handleClearOutput`.
 - `copyOutputMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Copy Output”; `onAction`: `#handleCopyOutput`.
+- `copyAsShownMenuItem` — **CheckMenuItem**, acción; etiqueta/prompt: “Copy with the Spaces Shown”; `onAction`: `#handleToggleCopyAsShown`.
 - `addToShelfMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Add Output to Clipboard Shelf”; `onAction`: `#handleAddCurrentOutputToShelf`.
 - `clipboardShelfMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Open Clipboard Shelf”; `onAction`: `#handleOpenClipboardShelf`.
 - `quickStartMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Quick Start”; `onAction`: `#handleQuickStart`.
@@ -1381,9 +1382,6 @@ Controller declarado: `com.cryptocarver.ui.ModernMainController`.
 - `languageSystemMenuItem` — **RadioMenuItem**, acción; etiqueta/prompt: “System”; `onAction`: `#handleLanguageSystem`.
 - `languageEsMenuItem` — **RadioMenuItem**, acción; etiqueta/prompt: “Español”; `onAction`: `#handleLanguageEs`.
 - `languageEnMenuItem` — **RadioMenuItem**, acción; etiqueta/prompt: “English”; `onAction`: `#handleLanguageEn`.
-- `themeSystemMenuItem` — **RadioMenuItem**, acción; etiqueta/prompt: “System”; `onAction`: `#handleThemeSystem`.
-- `themeLightMenuItem` — **RadioMenuItem**, acción; etiqueta/prompt: “Light”; `onAction`: `#handleThemeLight`.
-- `themeDarkMenuItem` — **RadioMenuItem**, acción; etiqueta/prompt: “Dark”; `onAction`: `#handleThemeDark`.
 - `laboratoryQuickStartMenuItem` — **MenuItem**, acción; etiqueta/prompt: “%menu.quickStart”; `onAction`: `#handleQuickStart`.
 - `epochMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Epoch Converter”; `onAction`: `#handleEpochConverter`.
 - `jsonMenuItem` — **MenuItem**, acción; etiqueta/prompt: “JSON Formatter”; `onAction`: `#handleJsonFormatter`.

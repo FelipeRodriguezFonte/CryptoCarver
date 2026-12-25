@@ -1,0 +1,25 @@
+/* Cielo: claro y azul. Va encima de theme-light.css. */
+.root, #rootStackPane, .cc-dialog-pane {
+    -cc-bg-app: #eaf0f7;
+    -cc-bg-surface: #f9fbfe;
+    -cc-bg-surface-raised: #ffffff;
+    -cc-bg-sunken: #dfe8f2;
+    -cc-border: #c9d5e3;
+    -cc-border-strong: #94a6bb;
+    -cc-text: #13202f;
+    -cc-text-secondary: #4a5b6e;
+    -cc-text-disabled: #5b6c7f;
+    -cc-accent: #0b4f9c;
+    -cc-accent-hover: #083c78;
+    -cc-on-accent: #ffffff;
+    -cc-focus-ring: #8a5300;
+    -cc-selection: #cfdff2;
+    -cc-navigation-text-background: #4a5b6e;
+    -cc-chrome-bg: #dfe8f2;
+    -cc-chrome-hover: #cfdff2;
+    -cc-chrome-header: #eaf0f7;
+    -cc-on-chrome: #13202f;
+    -cc-on-chrome-muted: #4a5b6e;
+    -cc-alpha-03: rgba(11,79,156,0.10);
+    -cc-role-data: #4a5b6e;
+}

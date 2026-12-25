@@ -61,4 +61,16 @@ class OperationFactsTest {
         assertTrue(OperationFacts.isOwnSize("Input", "16 bytes"));
         assertFalse(OperationFacts.isOwnSize("Key", "00112233"));
     }
+
+    /** How many bytes were asked for is not something to put in a field of another page. */
+    @Test
+    void aNumberThatSaysHowMuchIsNoDatum() {
+        for (String id : java.util.List.of("bytes", "length", "outputLength", "pathLengthCa", "validityDays", "pbes2Iterations", "decoyDigests")) {
+            assertTrue(OperationFacts.isQuantity(id, "16"), id);
+        }
+        for (String id : java.util.List.of("pin", "expiry", "serviceCode", "panSeq", "atc", "operandA", "offset", "keyTypeCode", "account")) {
+            assertFalse(OperationFacts.isQuantity(id, "1234"), id);
+        }
+        assertFalse(OperationFacts.isQuantity("bytes", "00FF"), "Those are the bytes themselves");
+    }
 }
