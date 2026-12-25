@@ -141,7 +141,8 @@ final class ResultViewerCoordinator {
             clipboard.accept(shelfServices == null ? content : shelfServices.readable(content)); return;
         }
         if (textToCopy == null || textToCopy.isEmpty()) return;
-        if (!tracker.isCurrentSelection(area, hasPublishedSnapshot.getAsBoolean())) {
+        if (!tracker.isCurrentSelection(area, hasPublishedSnapshot.getAsBoolean())
+                && (shelfServices == null || !shelfServices.isCurrentSelection(area))) {
             status.accept("Action blocked: Cannot securely copy selection from old or unknown result."); return;
         }
         OperationDetail.Classification cls = classification.apply(area);
@@ -182,12 +183,21 @@ final class ResultViewerCoordinator {
         return menu;
     }
 
+    /** Pages are loaded when they are first opened: each one gets the menus of its results and its tables then. */
+    void installOn(Node page) {
+        MainAction.visit(page, node -> {
+            if (node instanceof ResultCard card) card.areas().forEach(area -> area.setContextMenu(createContextMenu(area)));
+            else if (node instanceof TableView<?> table) attachTable(table);
+        });
+    }
+
     void installTables(Pane mainPane) {
         if (mainPane == null) return;
         for (Node node : mainPane.lookupAll(".table-view")) if (node instanceof TableView<?> table) attachTable(table);
     }
 
     private void attachTable(TableView<?> table) {
+        if (table.getContextMenu() != null) return;
         table.focusedProperty().addListener((observable, wasFocused, isFocused) -> { if (isFocused) lastFocusedTable = table; });
         MenuItem expand = item("Open table in expanded viewer");
         expand.setOnAction(event -> openExpandedTable(table));

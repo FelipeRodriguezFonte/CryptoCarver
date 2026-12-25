@@ -190,6 +190,9 @@ public final class ResultCard extends VBox {
         add(area);
     }
 
+    /** Every area of the card, also those that are not on screen. */
+    java.util.Set<TextArea> areas() { return java.util.Collections.unmodifiableSet(areas.keySet()); }
+
     /** The results of the other operations of the page. With an accessible text, that is the name to go back to them. */
     public ObservableList<TextArea> getOthers() { return others; }
 

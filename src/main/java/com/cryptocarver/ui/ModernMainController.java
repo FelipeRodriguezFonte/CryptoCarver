@@ -798,6 +798,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         updateNodeFonts(module);
         PageTools.rememberInitialTexts(module);
         OperationPages.announceTabs(module);
+        resultViewerCoordinator().installOn(module);
     }
 
     private void foldSearchButtonWithSidebar() {
@@ -2399,6 +2400,8 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML
     public void handleOpenExpandedResultViewer() {
         String content = resolveCurrentOutputText();
+        // Some pages show their result and publish nothing.
+        if ((content == null || content.isBlank()) && lastPublishedResultSnapshot == null) content = renderResultArea(shownArea());
         if (content == null || content.isBlank()) {
             showInfo("No result available", "Run an operation with output before opening the expanded viewer.");
             return;
@@ -2423,6 +2426,11 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         return card == null ? area.getSelectedText() : card.selectedIn(area);
     }
 
+    /** The area of the result of the page on screen; null when it has none. */
+    private TextArea shownArea() { return resultCard() == null ? null : resultCard().getOutput(); }
+
+    private boolean isShownArea(TextArea area) { return area != null && area == shownArea(); }
+
     String resolveCurrentOutputText() { return resultCaptureCoordinator().resolveCurrentOutputText(); }
 
     private TextArea preferredResultArea() { return resultCaptureCoordinator().preferredResultArea(); }
@@ -2433,9 +2441,20 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
 
     /**
      * Resolves only a real output for Shelf capture. A summary assembled from
-     * public details is useful to the viewer but is not a captured artifact.
+     * public details is useful to the viewer but is not a captured artifact: when
+     * that is all there is, what is kept is what the page shows, as when copying it.
      */
-    private String resolveShelfCaptureText(TextArea requestedArea) { return resultCaptureCoordinator().resolveShelfCaptureText(requestedArea); }
+    private String resolveShelfCaptureText(TextArea requestedArea) {
+        if (isShownArea(requestedArea) && !ResultCaptureCoordinator.hasPayload(shelfSnapshot())) return shownResultText();
+        return resultCaptureCoordinator().resolveShelfCaptureText(requestedArea);
+    }
+
+    /** Nobody has said what there is in a result that was not published: it is not taken for public. */
+    private com.cryptocarver.model.OperationDetail.Classification classificationToKeep(TextArea area) {
+        var said = classificationForResultArea(area);
+        return said == com.cryptocarver.model.OperationDetail.Classification.PUBLIC && lastPublishedResultSnapshot == null && isShownArea(area)
+                ? com.cryptocarver.model.OperationDetail.Classification.SENSITIVE : said;
+    }
 
     /**
      * The published result, but only while its screen is still the active one:
@@ -2458,7 +2477,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                 () -> mainPane, () -> resultAreaTracker, () -> lastPublishedResultSnapshot,
                 () -> lastPublishedScreen, () -> currentActiveOperation,
                 () -> AppSettings.getInstance().getSecretVisibilityProfile(),
-                this::updateStatus, this::showInfo, this::handleAddToClipboardShelfSecure);
+                this::updateStatus, this::showInfo, this::handleAddToClipboardShelfSecure).withCard(this::shownArea);
         return resultCaptureCoordinator;
     }
 
@@ -2575,11 +2594,11 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         if (resultViewerCoordinator == null) {
             resultViewerCoordinator = new ResultViewerCoordinator(resultAreaTracker, expandedTableViewer,
                     area -> handleOpenExpandedResultViewer(),
-                    area -> { String selected = selectedIn(area); handleAddToClipboardShelfSecure(area, selected != null && !selected.isEmpty() ? selected : null); },
-                    area -> handleCopySecure(area, null, false),
-                    area -> { String selected = selectedIn(area); boolean hasSelection = selected != null && !selected.isEmpty(); handleCopySecure(area, hasSelection ? selected : null, hasSelection); },
+                    area -> { String selected = selectedIn(area); if (selected != null && !selected.isEmpty()) handleAddToClipboardShelfSecure(area, selected); else keepWhole(area); },
+                    this::copyWhole,
+                    area -> { String selected = selectedIn(area); if (selected != null && !selected.isEmpty()) handleCopySecure(area, selected, true); else copyWhole(area); },
                     () -> currentActiveOperation, () -> lastPublishedResultSnapshot != null,
-                    this::resolveResultText, this::classificationForResultArea, AppSettings::isFullLab,
+                    this::resolveResultText, this::classificationToKeep, AppSettings::isFullLab,
                     this::updateStatus, value -> copyToClipboard(resultCard() == null ? value : resultCard().toCopy(value)),
                     entry -> {
                         if (entry == null) return;
@@ -2591,7 +2610,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                         public String capture(TextArea area) { return resolveShelfCaptureText(area); }
                         public String readable(String text) { return inWords(text); }
                         public boolean blockedByVisibility(TextArea area) { return isShelfCaptureBlockedByVisibility(area); }
-                        public boolean isCurrentSelection(TextArea area) { return resultAreaTracker.isCurrentSelection(area, lastPublishedResultSnapshot != null); }
+                        public boolean isCurrentSelection(TextArea area) { return isShownArea(area) || resultAreaTracker.isCurrentSelection(area, lastPublishedResultSnapshot != null); }
                         public com.cryptocarver.model.OperationResult snapshot() { return shelfSnapshot(); }
                         public String activeOperation() { return currentActiveOperation; }
                         public com.cryptocarver.model.ClipboardShelfManager manager() { return com.cryptocarver.model.ClipboardShelfManager.getInstance(); }
@@ -2604,6 +2623,17 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     }
 
     private ContextMenu createResultContextMenu(TextArea area) { return resultViewerCoordinator.createContextMenu(area); }
+
+    /** On the result of the page, the menu does the same as the buttons. */
+    private void copyWhole(TextArea area) {
+        if (isShownArea(area)) handleCopyOutput();
+        else handleCopySecure(area, null, false);
+    }
+
+    private void keepWhole(TextArea area) {
+        if (isShownArea(area)) handleAddCurrentOutputToShelf();
+        else handleAddToClipboardShelfSecure(area, null);
+    }
 
     private void handleCopySecure(TextArea area, String textToCopy, boolean isSelection) {
         resultViewerCoordinator.copySecure(area, textToCopy, isSelection);
