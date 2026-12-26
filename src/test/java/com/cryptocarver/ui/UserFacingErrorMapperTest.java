@@ -115,4 +115,14 @@ public class UserFacingErrorMapperTest {
         assertEquals("Custom Title", generalError.title());
         assertEquals("customField", generalError.fieldKey());
     }
+
+    @Test
+    @DisplayName("Data too long for RSA says so, and is no decryption error for naming the padding")
+    void rsaDataTooLongKeepsItsMessage() {
+        String message = "This key and padding take at most 190 bytes, and the data has 191 bytes.";
+        UserFacingError error = UserFacingErrorMapper.map("Data Size Error", message, null);
+
+        assertEquals("Data Size Error", error.title());
+        assertEquals(message, error.detail());
+    }
 }

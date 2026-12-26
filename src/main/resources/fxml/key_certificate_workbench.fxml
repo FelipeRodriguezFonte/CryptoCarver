@@ -69,7 +69,7 @@
             <Button text="Convert" onAction="#handleConvert" styleClass="secondary-button" minWidth="-Infinity"/>
         </HBox>
         <HBox spacing="10" alignment="CENTER_LEFT">
-            <TextField styleClass="ux-inline-ba9ea6419e" fx:id="validationSecondaryInput" promptText="Secondary input for validation..." HBox.hgrow="ALWAYS"/>
+            <TextArea styleClass="ux-inline-ba9ea6419e" fx:id="validationSecondaryInput" prefRowCount="3" promptText="Secondary input for validation..." HBox.hgrow="ALWAYS"/>
             <Button text="Validate Pair/Chain" onAction="#handleValidate" styleClass="secondary-button" minWidth="-Infinity"/>
         </HBox>
     </VBox>

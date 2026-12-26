@@ -4,6 +4,7 @@ import com.cryptocarver.model.OperationDetail;
 import com.cryptocarver.model.SecretVisibilityProfile;
 import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.service.KeyCertificateFormatService;
+import com.cryptocarver.service.UiText;
 import javafx.application.Platform;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -95,7 +96,7 @@ public class KeyCertificateWorkbenchUIFlowTest {
         controller.lblValidity = new Label();
         controller.keystoreTable = new TableView<>();
         controller.singleItemGrid = new javafx.scene.layout.GridPane();
-        controller.validationSecondaryInput = new javafx.scene.control.TextField();
+        controller.validationSecondaryInput = new TextArea();
 
         controller.setStatusReporter(new com.cryptocarver.ui.StatusReporter() {
             public void showError(String title, String content) { System.out.println("ERROR: " + title + " - " + content); }
@@ -172,5 +173,29 @@ public class KeyCertificateWorkbenchUIFlowTest {
         // Test that Send to Shelf works even in MASKED because it's PUBLIC
         AppSettings.getInstance().setSecretVisibilityProfile(SecretVisibilityProfile.MASKED);
         invokeMethod("handleSendToShelf");
+    }
+
+    @Test
+    public void aPairPastedAsPemIsValidated() throws Exception {
+        KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
+        generator.initialize(2048);
+        KeyPair pair = generator.generateKeyPair();
+        controller.workbenchInputArea.setText(pem("PUBLIC KEY", pair.getPublic().getEncoded()));
+        invokeMethod("handleParse");
+
+        controller.validationSecondaryInput.setText(pem("PRIVATE KEY", pair.getPrivate().getEncoded()));
+        invokeMethod("handleValidate");
+        assertEquals(UiText.localize("VALID PAIR: The public key (or certificate) matches the private key."),
+                controller.workbenchOutputArea.getText());
+
+        controller.validationSecondaryInput.setText(pem("PRIVATE KEY", generator.generateKeyPair().getPrivate().getEncoded()));
+        invokeMethod("handleValidate");
+        assertEquals(UiText.localize("INVALID PAIR: The provided keys do not match, or could not be processed as a pair."),
+                controller.workbenchOutputArea.getText());
+    }
+
+    private static String pem(String type, byte[] encoded) {
+        return "-----BEGIN " + type + "-----\n" + java.util.Base64.getMimeEncoder(64, new byte[] {'\n'}).encodeToString(encoded)
+                + "\n-----END " + type + "-----\n";
     }
 }
