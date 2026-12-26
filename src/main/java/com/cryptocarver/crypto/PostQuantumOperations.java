@@ -169,7 +169,8 @@ public class PostQuantumOperations {
             case "DILITHIUM2", "MLDSA44" -> "MLDSA44";
             case "DILITHIUM3", "MLDSA65" -> "MLDSA65";
             case "DILITHIUM5", "MLDSA87" -> "MLDSA87";
-            default -> normalized;
+            // The provider says "SPHINCS+" where the standard says "SLH-DSA", and the "+" is gone by now.
+            default -> normalized.replaceFirst("^SPHINCS(PLUS)?", "SLHDSA");
         };
     }
 
@@ -179,11 +180,11 @@ public class PostQuantumOperations {
         return canonical.matches("ML(?:KEM|DSA)\\d+") ? "ML-" + canonical.substring(2, 5) + "-" + canonical.substring(5) : algorithm;
     }
 
-    private static boolean isGenericFamilyName(String value) { return "KYBER".equals(value) || "DILITHIUM".equals(value) || "SPHINCSPLUS".equals(value) || "SLHDSA".equals(value) || "MLKEM".equals(value) || "MLDSA".equals(value); }
+    private static boolean isGenericFamilyName(String value) { return "KYBER".equals(value) || "DILITHIUM".equals(value) || "SLHDSA".equals(value) || "MLKEM".equals(value) || "MLDSA".equals(value); }
     private static String family(String canonical) {
         if (canonical.startsWith("MLKEM")) return "KYBER";
         if (canonical.startsWith("MLDSA")) return "DILITHIUM";
-        if (canonical.startsWith("SPHINCSPLUS") || canonical.startsWith("SLHDSA")) return "SPHINCSPLUS";
+        if (canonical.startsWith("SLHDSA")) return "SLHDSA";
         return canonical;
     }
 

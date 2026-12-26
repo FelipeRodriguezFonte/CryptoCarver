@@ -153,7 +153,7 @@ class AsymmetricCipherCharacterizationUITest {
                     "Key Error: Please enter a public key (PEM or Hex)",
                     "Load Error: Failed to load Public Key: Unknown key format. Please use PEM or Hex/Base64 DER.",
                     "Input Error: Please enter data to encrypt",
-                    "Data Size Error: Maximum plaintext size for this key and padding: 117 bytes. Your data: 118 bytes.",
+                    "Data Size Error: This key and padding take at most 117 bytes, and the data has 118 bytes.",
                     "Format Error: " + formatError(panel)), panel.reporter().errors);
         });
     }

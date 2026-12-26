@@ -374,7 +374,7 @@ final class AsymmetricCipherCoordinator {
                 if (plaintext.length > maxSize) {
                     reporter().showError("Data Size Error",
                             String.format(
-                                    "Maximum plaintext size for this key and padding: %d bytes. Your data: %d bytes.",
+                                    "This key and padding take at most %d bytes, and the data has %d bytes.",
                                     maxSize, plaintext.length));
                     return;
                 }

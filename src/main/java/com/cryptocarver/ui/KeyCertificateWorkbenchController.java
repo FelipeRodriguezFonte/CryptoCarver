@@ -14,7 +14,6 @@ import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
 import javafx.scene.control.PasswordField;
 import javafx.stage.FileChooser;
 
@@ -54,7 +53,7 @@ public class KeyCertificateWorkbenchController {
     @FXML
     public TextArea workbenchOutputArea;
     @FXML
-    public TextField validationSecondaryInput;
+    public TextArea validationSecondaryInput;
     @FXML
     public ComboBox<String> storeTypeCombo;
     @FXML
