@@ -127,6 +127,10 @@ class ClippedTextAuditTool {
         double scale = settings.getTextScale();
         boolean compact = settings.isCompactDensity();
         var visibility = settings.getSecretVisibilityProfile();
+        // The panel of the Shelf shortens the values on purpose: they are data, not captions.
+        var shelf = com.cryptocarver.model.ClipboardShelfManager.getInstance();
+        var shelved = shelf.removeEntries(shelf.getEntries().stream()
+                .map(com.cryptocarver.model.ClipboardEntry::getId).toList());
         Stage stage = new Stage();
         ModernMainController controller = null;
         try {
@@ -165,6 +169,7 @@ class ClippedTextAuditTool {
             settings.setLastRoute(last); settings.setStartupRoute(startup);
             settings.setTextScale(scale); settings.setCompactDensity(compact);
             settings.setSecretVisibilityProfile(visibility);
+            shelf.restoreEntries(shelved);
         }
     }
 

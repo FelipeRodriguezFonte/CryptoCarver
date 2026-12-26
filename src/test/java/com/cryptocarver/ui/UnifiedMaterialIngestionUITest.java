@@ -118,18 +118,22 @@ public class UnifiedMaterialIngestionUITest {
         runAndWait(() -> {
             ClipboardShelfManager shelf = ClipboardShelfManager.getInstance();
             shelf.clear();
+            try {
+                shelf.addEntry(new ClipboardEntry("Valid RSA Key", "-----BEGIN PUBLIC KEY-----\nMIIBIjAN...\n-----END PUBLIC KEY-----", ClipboardEntry.Format.PEM, null, "Test"));
+                shelf.addEntry(new ClipboardEntry("AES Key Hex", "00112233445566778899AABBCCDDEEFF", ClipboardEntry.Format.HEX, null, "Test"));
 
-            shelf.addEntry(new ClipboardEntry("Valid RSA Key", "-----BEGIN PUBLIC KEY-----\nMIIBIjAN...\n-----END PUBLIC KEY-----", ClipboardEntry.Format.PEM, null, "Test"));
-            shelf.addEntry(new ClipboardEntry("AES Key Hex", "00112233445566778899AABBCCDDEEFF", ClipboardEntry.Format.HEX, null, "Test"));
+                MenuButton menuButton = new MenuButton();
+                TextField field = new TextField();
+                Label statusLabel = new Label();
 
-            MenuButton menuButton = new MenuButton();
-            TextField field = new TextField();
-            Label statusLabel = new Label();
+                IngestionUIHelper.populateShelfMenu(menuButton, field, statusLabel, null, MaterialType.PEM_PUBLIC_KEY);
 
-            IngestionUIHelper.populateShelfMenu(menuButton, field, statusLabel, null, MaterialType.PEM_PUBLIC_KEY);
-
-            assertEquals(1, menuButton.getItems().size(), "Only compatible items should be included in shelf menu");
-            assertTrue(menuButton.getItems().get(0).getText().contains("Valid RSA Key"));
+                assertEquals(1, menuButton.getItems().size(), "Only compatible items should be included in shelf menu");
+                assertTrue(menuButton.getItems().get(0).getText().contains("Valid RSA Key"));
+            } finally {
+                // The Shelf is saved to disk: what stays in it is there for the next test classes.
+                shelf.clear();
+            }
         });
     }
 }
