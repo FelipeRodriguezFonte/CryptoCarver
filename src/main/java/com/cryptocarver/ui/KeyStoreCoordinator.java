@@ -6,6 +6,8 @@ import com.cryptocarver.model.OperationResult;
 import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.util.DataConverter;
 import javafx.scene.control.*;
+import javafx.scene.input.DragEvent;
+import javafx.scene.input.TransferMode;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import java.nio.charset.StandardCharsets;
@@ -22,6 +24,7 @@ final class KeyStoreCoordinator extends KeysCoordinatorSupport {
             IcsfBatchController icsfBatchPaneController,
             IcsfKeyWrapController icsfKeyWrapPaneController,
             TextArea keyMaterialInputArea,
+            PasswordField keyMaterialPasswordField,
             TextArea keyMaterialReportArea,
             TextArea keyComparePublicArea,
             TextArea keyComparePrivateArea,
@@ -127,6 +130,7 @@ final class KeyStoreCoordinator extends KeysCoordinatorSupport {
     void handleDeleteKeyStoreProfile() { deleteKeyStoreProfile(); }
 
     void initializeKeyMaterialInspector() {
+        acceptDroppedMaterial();
     }
 
     void initializeKeyPairComparator() {
@@ -686,22 +690,49 @@ final class KeyStoreCoordinator extends KeysCoordinatorSupport {
         return value;
     }
 
-    void handleInspectKeyMaterial() {
+    /** A key or a certificate takes a few kilobytes; beyond this, the file is another thing. */
+    private static final long LARGEST_MATERIAL = 1024 * 1024;
+
+    void chooseKeyMaterial() {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle(UiText.localize("Select a key or certificate file"));
+        // Keys are often called anything, or have no extension.
+        chooser.getExtensionFilters().addAll(new FileChooser.ExtensionFilter(UiText.localize("All files"), "*"),
+                new FileChooser.ExtensionFilter(UiText.localize("Keys and certificates"), "*.pem", "*.crt", "*.cer", "*.der", "*.key", "*.pub", "*.csr",
+                        "*.p10", "*.p7b", "*.p7c", "*.p8", "*.pk8", "*.jwk", "*.json"));
+        java.io.File selected = chooser.showOpenDialog(null);
+        if (selected != null) openKeyMaterial(selected.toPath());
+    }
+
+    void openKeyMaterial(java.nio.file.Path file) {
         try {
-            String pem = view().keyMaterialInputArea().getText().trim();
-            if (pem.isEmpty()) throw new IllegalArgumentException("Paste PEM key or certificate material first");
-            String report;
-            if (pem.contains("BEGIN CERTIFICATE")) {
-                report = KeyMaterialInspector.describeCertificates(KeyMaterialInspector.certificates(pem));
-            } else if (pem.contains("PRIVATE KEY")) {
-                java.security.PrivateKey key = AsymmetricKeyOperations.importPrivateKeyPEMAuto(pem);
-                report = KeyMaterialInspector.describeKey(key);
-            } else if (pem.contains("BEGIN PUBLIC KEY")) {
-                java.security.PublicKey key = AsymmetricKeyOperations.importPublicKeyPEMAuto(pem);
-                report = KeyMaterialInspector.describeKey(key);
-            } else {
-                throw new IllegalArgumentException("Recognized PEM headers are PUBLIC KEY, EC/PRIVATE KEY and CERTIFICATE");
-            }
+            if (java.nio.file.Files.size(file) > LARGEST_MATERIAL) throw new IllegalArgumentException("The file is too large to be a key or a certificate");
+            view().keyMaterialInputArea().setText(MaterialReader.asText(java.nio.file.Files.readAllBytes(file)));
+            updateStatus("File loaded: " + file.getFileName());
+        } catch (Exception e) {
+            showError("Key Material Inspector", "Cannot open the file: " + e.getMessage());
+        }
+    }
+
+    private void acceptDroppedMaterial() {
+        TextArea area = view().keyMaterialInputArea();
+        area.addEventFilter(DragEvent.DRAG_OVER, event -> {
+            if (!event.getDragboard().hasFiles()) return;
+            event.acceptTransferModes(TransferMode.COPY);
+            event.consume();
+        });
+        area.addEventFilter(DragEvent.DRAG_DROPPED, event -> {
+            if (!event.getDragboard().hasFiles()) return;
+            openKeyMaterial(event.getDragboard().getFiles().get(0).toPath());
+            event.setDropCompleted(true);
+            event.consume();
+        });
+    }
+
+    void handleInspectKeyMaterial() {
+        char[] password = view().keyMaterialPasswordField().getText().toCharArray();
+        try {
+            String report = KeyMaterialInspector.describe(MaterialReader.read(view().keyMaterialInputArea().getText(), password));
             view().keyMaterialReportArea().setText(report);
             updateStatus("Key material inspected successfully");
             if (reporter() != null) {
@@ -712,6 +743,9 @@ final class KeyStoreCoordinator extends KeysCoordinatorSupport {
             }
         } catch (Exception e) {
             showError("Key Material Inspector", "Cannot inspect material: " + e.getMessage());
+        } finally {
+            java.util.Arrays.fill(password, '\0');
+            view().keyMaterialPasswordField().clear();
         }
     }
 

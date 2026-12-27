@@ -262,9 +262,14 @@
             <TitledPane text="🔎 Key Material Inspector" styleClass="page-columns">
                 <ResponsiveColumns minHeight="-Infinity">
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
-                        <Label text="Paste a PEM public/private key or an X.509 certificate to inspect its fingerprint, size and security hints." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+                        <Label text="Paste a key, a certificate or a request, or drop its file on the box. PEM, DER, Base64, hexadecimal, JWK and OpenSSH are read." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
                         <TextArea fx:id="keyMaterialInputArea" prefHeight="110" wrapText="true" promptText="-----BEGIN PUBLIC KEY----- / -----BEGIN PRIVATE KEY----- / -----BEGIN CERTIFICATE-----"
                                   styleClass="monospace-field"/>
+                        <Button id="help_handleChooseKeyMaterial" text="Open file…" onAction="#handleChooseKeyMaterial" styleClass="secondary-button" minWidth="-Infinity"/>
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <Label text="Private key password:" styleClass="form-label" minWidth="-Infinity"/>
+                            <PasswordField fx:id="keyMaterialPasswordField" promptText="Only if it is encrypted" styleClass="form-field" HBox.hgrow="ALWAYS"/>
+                        </HBox>
                         <Button id="help_handleInspectKeyMaterial" text="Inspect Material" onAction="#handleInspectKeyMaterial" styleClass="primary-button"/>
                     </VBox>
                     <ResultCard>

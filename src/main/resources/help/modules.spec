@@ -128,8 +128,10 @@ compare: help_handleCompareKeyPair -> public, private, result
 # module-help:op_keys_compare end
 # module-help:op_keys_material begin
 @op_keys_material keys.fxml
-inspect: help_handleInspectKeyMaterial -> input, report
+inspect: help_handleInspectKeyMaterial -> input, password, report
+open: help_handleChooseKeyMaterial -> input
 .input: keyMaterialInputArea
+.password: keyMaterialPasswordField
 .report: keyMaterialReportArea
 # module-help:op_keys_material end
 # module-help:op_keys_store begin
