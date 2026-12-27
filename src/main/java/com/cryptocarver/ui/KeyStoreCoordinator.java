@@ -28,11 +28,12 @@ final class KeyStoreCoordinator extends KeysCoordinatorSupport {
             TextArea keyCompareResultArea,
             ComboBox<String> keyStoreTypeCombo,
             PasswordField keyStorePasswordField,
+            PasswordField keyStoreKeyPasswordField,
             CheckBox keyStoreUnsafeExtractCheck,
             TextField keyStorePathField,
             TextArea keyStoreReportArea,
             ComboBox<String> keyStoreProfileCombo,
-            TextField keyStoreProfileNameField,
+            Button keyStoreDeleteProfileButton,
             TextField pkcs11NameField,
             TextField pkcs11LibraryField,
             TextField pkcs11SlotField,
@@ -123,6 +124,8 @@ final class KeyStoreCoordinator extends KeysCoordinatorSupport {
 
     void handleLoadKeyStoreProfile() { loadKeyStoreProfile(); }
 
+    void handleDeleteKeyStoreProfile() { deleteKeyStoreProfile(); }
+
     void initializeKeyMaterialInspector() {
     }
 
@@ -130,8 +133,10 @@ final class KeyStoreCoordinator extends KeysCoordinatorSupport {
     }
 
     void initializeKeyStoreInspector() {
-        view().keyStoreTypeCombo().getItems().setAll("Auto", "PKCS12", "JKS", "JCEKS");
+        view().keyStoreTypeCombo().getItems().setAll(KeyStoreInspector.AUTO);
+        view().keyStoreTypeCombo().getItems().addAll(KeyStoreInspector.TYPES);
         view().keyStoreTypeCombo().setValue("Auto");
+        view().keyStoreDeleteProfileButton().disableProperty().bind(view().keyStoreProfileCombo().valueProperty().isNull());
         refreshKeyStoreProfiles();
     }
 
@@ -739,26 +744,17 @@ final class KeyStoreCoordinator extends KeysCoordinatorSupport {
     void handleInspectKeyStore() {
         if (InlineValidationSupport.missing(reporter(), InlineValidationSupport.need(view().keyStorePathField(), "Select the keystore file"))) return;
         char[] password = view().keyStorePasswordField().getText().toCharArray();
+        char[] keyPassword = view().keyStoreKeyPasswordField().getText().toCharArray();
         try {
             boolean unsafe = view().keyStoreUnsafeExtractCheck().isSelected();
-            var report = KeyStoreInspector.inspect(java.nio.file.Path.of(view().keyStorePathField().getText().trim()), password,
+            var report = KeyStoreInspector.inspect(java.nio.file.Path.of(view().keyStorePathField().getText().trim()), password, keyPassword,
                     view().keyStoreTypeCombo().getValue(), unsafe);
-            StringBuilder text = new StringBuilder("========================================\nKEYSTORE REPORT\n========================================\n\n")
-                    .append("Type: ").append(report.type()).append("\nEntries: ").append(report.entries().size()).append("\n")
-                    .append(unsafe ? "⚠️ UNSAFE EXTRACTION ENABLED — do not use this mode in production.\n\n" : "\n");
-            for (var entry : report.entries()) {
-                text.append("Alias: ").append(entry.alias()).append("\nType: ").append(entry.kind())
-                        .append("\nAlgorithm: ").append(entry.algorithm());
-                if (!entry.subject().isEmpty()) text.append("\nSubject: ").append(entry.subject());
-                if (!entry.fingerprint().equals("Not exposed")) text.append("\nSHA-256: ").append(entry.fingerprint());
-                if (unsafe && !entry.keyMaterial().equals("Not requested")) text.append("\nEXPORTED KEY (HEX): ").append(entry.keyMaterial());
-                text.append("\n----------------------------------------\n");
-            }
-            view().keyStoreReportArea().setText(text.toString());
+            String text = keyStoreReport(report, unsafe);
+            view().keyStoreReportArea().setText(text);
             updateStatus("KeyStore inspected: " + report.entries().size() + " entries");
             if (reporter() != null) {
                 reporter().publish(com.cryptocarver.model.OperationResult.forOperation("KeyStore Inspection")
-                        .enrichedOutput(text.toString(), unsafe ? com.cryptocarver.model.OperationDetail.Classification.SECRET : com.cryptocarver.model.OperationDetail.Classification.PUBLIC)
+                        .enrichedOutput(text, unsafe ? com.cryptocarver.model.OperationDetail.Classification.SECRET : com.cryptocarver.model.OperationDetail.Classification.PUBLIC)
                         .status("KeyStore inspected: " + report.entries().size() + " entries")
                         .build());
             }
@@ -766,38 +762,94 @@ final class KeyStoreCoordinator extends KeysCoordinatorSupport {
             showError("KeyStore Inspector", "Cannot inspect keystore: " + e.getMessage());
         } finally {
             java.util.Arrays.fill(password, '\0');
+            java.util.Arrays.fill(keyPassword, '\0');
             view().keyStorePasswordField().clear();
+            view().keyStoreKeyPasswordField().clear();
         }
+    }
+
+    /** Each entry goes under a heading of its own, with its number and its alias. */
+    static String keyStoreReport(KeyStoreInspector.Report report, boolean unsafe) {
+        StringBuilder text = new StringBuilder("=== KEYSTORE REPORT ===\nType: ").append(report.type())
+                .append("\nEntries: ").append(report.entries().size()).append('\n');
+        if (unsafe) text.append("⚠️ UNSAFE EXTRACTION ENABLED — do not use this mode in production.\n");
+        if (!report.verified()) text.append("⚠️ Opened without a password: its integrity was not checked and there may be more entries.\n");
+        int number = 0;
+        for (var entry : report.entries()) {
+            // An alias can hold anything, also a line break.
+            String alias = entry.alias().replaceAll("\\p{Cntrl}", " ");
+            text.append("\n=== ").append(++number).append(". ").append(alias.isBlank() ? entry.subject() : alias).append(" ===\n");
+            line(text, "Alias", alias);
+            line(text, "Type", entry.kind());
+            line(text, "Algorithm", entry.algorithm());
+            line(text, "Subject", entry.subject());
+            if (!entry.issuer().equals(entry.subject())) line(text, "Issuer", entry.issuer());
+            line(text, "Validity", entry.validity());
+            if (entry.chain() > 1) line(text, "Certificates in the chain", String.valueOf(entry.chain()));
+            if (!entry.fingerprint().equals(KeyStoreInspector.NOT_EXPOSED)) line(text, "SHA-256", entry.fingerprint());
+            if (entry.locked()) text.append("⚠️ This key has a password of its own: enter it in Key password.\n");
+            else if (!entry.keyMaterial().equals(KeyStoreInspector.NOT_REQUESTED)) line(text, "EXPORTED KEY (HEX)", entry.keyMaterial());
+        }
+        return text.toString();
+    }
+
+    private static void line(StringBuilder text, String name, String value) {
+        if (!value.isBlank()) text.append(name).append(": ").append(value).append('\n');
     }
 
     void chooseKeyStore() {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle(UiText.localize("Select PKCS#12, JKS or JCEKS KeyStore"));
+        chooser.setTitle(UiText.localize("Select a keystore"));
         chooser.getExtensionFilters().addAll(
-                new FileChooser.ExtensionFilter(UiText.localize("KeyStores"), "*.p12", "*.pfx", "*.jks", "*.jceks"),
+                new FileChooser.ExtensionFilter(UiText.localize("KeyStores"), "*.p12", "*.pfx", "*.jks", "*.jceks", "*.ks", "*.keystore", "*.truststore",
+                        "*.bks", "*.bcfks", "*.fks", "*.uber", "*.ubr", "cacerts"),
                 new FileChooser.ExtensionFilter(UiText.localize("All files"), "*"));
         java.io.File selected = chooser.showOpenDialog(null);
         if (selected != null) view().keyStorePathField().setText(selected.getAbsolutePath());
     }
 
+    /** Asks for the name, starting from the profile in use: saving under the same one replaces it. */
     void saveKeyStoreProfile() {
+        if (InlineValidationSupport.missing(reporter(), InlineValidationSupport.need(view().keyStorePathField(), "Select the keystore file"))) return;
+        String current = view().keyStoreProfileCombo().getValue();
+        String file = new java.io.File(view().keyStorePathField().getText().trim()).getName();
+        TextInputDialog dialog = new TextInputDialog(current == null ? file : current);
+        dialog.setTitle(UiText.localize("KeyStore Profile"));
+        dialog.setHeaderText(UiText.localize("It remembers the path and type of the file, never the password."));
+        dialog.setContentText(UiText.localize("Profile name:"));
+        dialog.showAndWait().ifPresent(this::saveKeyStoreProfile);
+    }
+
+    void saveKeyStoreProfile(String name) {
         try {
-            AppSettings.getInstance().saveTrustStoreProfile(view().keyStoreProfileNameField().getText(), view().keyStorePathField().getText(), view().keyStoreTypeCombo().getValue());
+            AppSettings.getInstance().saveTrustStoreProfile(name, view().keyStorePathField().getText(), view().keyStoreTypeCombo().getValue());
             refreshKeyStoreProfiles();
-            view().keyStoreProfileCombo().setValue(view().keyStoreProfileNameField().getText().trim());
+            view().keyStoreProfileCombo().setValue(name.trim());
             updateStatus("KeyStore profile saved (password not stored)");
         } catch (Exception e) {
             showError("KeyStore Profile", e.getMessage());
         }
     }
 
+    void deleteKeyStoreProfile() {
+        String name = view().keyStoreProfileCombo().getValue();
+        if (name == null) return;
+        AppSettings.getInstance().removeTrustStoreProfile(name);
+        refreshKeyStoreProfiles();
+        view().keyStoreProfileCombo().setValue(null);
+        updateStatus("KeyStore profile deleted; the file is still where it was");
+    }
+
     void loadKeyStoreProfile() {
         String name = view().keyStoreProfileCombo().getValue();
-        if (name == null || name.isBlank()) return;
+        if (name == null) return;
         AppSettings.getInstance().getTrustStoreProfiles().stream().filter(profile -> name.equals(profile.name())).findFirst().ifPresent(profile -> {
+            // The profile that was just saved is what is already here.
+            if (profile.path().equals(view().keyStorePathField().getText().trim()) && profile.type().equals(view().keyStoreTypeCombo().getValue())) return;
             view().keyStorePathField().setText(profile.path());
             view().keyStoreTypeCombo().setValue(profile.type());
             view().keyStorePasswordField().clear();
+            view().keyStoreKeyPasswordField().clear();
             updateStatus("KeyStore profile loaded; enter password to inspect");
         });
     }

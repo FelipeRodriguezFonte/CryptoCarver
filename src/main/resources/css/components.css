@@ -1940,6 +1940,14 @@
     -fx-text-fill: -cc-text;
     -fx-padding: 14 0 4 0;
 }
+/* One of several alike: a band that says where the next one starts. */
+.label.report-heading.report-entry {
+    -fx-font-size: 15px;
+    -fx-text-fill: -cc-info-text;
+    -fx-background-color: -cc-accent, -cc-info-bg;
+    -fx-background-insets: 0, 0 0 0 4;
+    -fx-padding: 7 10 7 14;
+}
 /* No height of its own: with one, its text falls below the line of the value. */
 .report-view .compact-button { -fx-padding: 2 4; -fx-min-height: 0; }
 .report-row { -fx-padding: 5 0; -fx-border-color: transparent transparent -cc-border transparent; -fx-border-width: 1; }

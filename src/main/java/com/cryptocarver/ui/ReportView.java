@@ -3,6 +3,7 @@ package com.cryptocarver.ui;
 import com.cryptocarver.service.I18nService;
 import javafx.application.Platform;
 import javafx.beans.InvalidationListener;
+import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -70,12 +71,21 @@ final class ReportView extends VBox {
     }
 
     private static Node draw(ReportText.Block block) {
-        if (block instanceof ReportText.Heading heading) return text(heading.text(), "report-heading");
+        if (block instanceof ReportText.Heading heading) return heading(heading.text());
         if (block instanceof ReportText.Row row) return row(row);
         if (block instanceof ReportText.Claim claim) return row(new ReportText.Row(claim.name(), claim.value(), ReportText.Tone.PLAIN));
         if (block instanceof ReportText.Note note) return note(note);
         Label layout = value(((ReportText.Layout) block).text(), "report-layout");
         return withCopy(layout, layout.getText());
+    }
+
+    /** "3. server-key" opens one of several alike, and has to be found at a glance while going down the page. */
+    private static Node heading(String text) {
+        Label heading = text(text, "report-heading");
+        if (!text.matches("\\d+\\. \\S.*")) return heading;
+        heading.getStyleClass().add("report-entry");
+        VBox.setMargin(heading, new Insets(18, 0, 2, 0));
+        return heading;
     }
 
     private static Node row(ReportText.Row row) {

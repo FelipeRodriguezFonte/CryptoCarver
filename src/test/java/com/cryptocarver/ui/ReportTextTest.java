@@ -86,6 +86,36 @@ class ReportTextTest {
     }
 
     @Test
+    void eachEntryOfAKeystoreHasItsHeading() {
+        var report = new com.cryptocarver.crypto.KeyStoreInspector.Report("JCEKS", false, List.of(
+                new com.cryptocarver.crypto.KeyStoreInspector.Entry("hmac-sha256", "Secret key", "HmacSHA256 (256 bits)", "Not exposed", "", "", "", 0, false, "0A0B0C0D"),
+                new com.cryptocarver.crypto.KeyStoreInspector.Entry("server", "Private key", "Not exposed", "Not exposed", "CN=A", "CN=B",
+                        "2026-01-01 to 2027-01-01", 2, true, "Not requested")));
+        assertEquals("""
+                Contenido del keystore
+                Tipo: JCEKS
+                Entradas: 2
+                Abierto sin contraseña: no se ha comprobado su integridad y puede haber más entradas.
+
+                1. hmac-sha256
+                Alias: hmac-sha256
+                Tipo: Clave secreta
+                Algoritmo: HmacSHA256 (256 bits)
+                Clave exportada (hex): 0A0B0C0D
+
+                2. server
+                Alias: server
+                Tipo: Clave privada
+                Algoritmo: No se muestra
+                Titular: CN=A
+                Emisor: CN=B
+                Validez: del 2026-01-01 al 2027-01-01
+                Certificados en la cadena: 2
+                Esta clave tiene su propia contraseña: escríbela en «Contraseña de las claves».""",
+                ReportText.readable(KeyStoreCoordinator.keyStoreReport(report, false)));
+    }
+
+    @Test
     void theFieldsOfATr31HeaderAreATableInSpanishWithItsColumnsStraight() throws Exception {
         String report = Tr31Logic.parseHeader("B0080B0TB00E0000389DDEB7C45C256B4229F28EEAD2C0533EFCF6A252424914A3A11555F9839E1F",
                 key -> "x").report();

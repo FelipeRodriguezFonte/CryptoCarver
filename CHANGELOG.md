@@ -36,6 +36,13 @@
   FPE, WSS o la envoltura de claves, no guardaba nada; en varias tampoco funcionaba «Ampliar».
 - **Lo que quedaba en inglés.** Los informes del Shelf, de «Ver como texto» y de «Ampliar», los tipos de archivo y los
   avisos sueltos salen en el idioma elegido. Un mensaje descifrado se enseña tal cual, sin traducir.
+- **El inspector de keystore, entrada por entrada.** Cada clave o certificado va bajo una banda con su número y su
+  alias. Dice si es clave privada, secreta o certificado, el tamaño, el emisor, la validez y la cadena.
+- **Más keystores.** Además de PKCS#12, JKS y JCEKS se abren BKS, BCFKS y UBER. El tipo se reconoce por el contenido.
+  Un PKCS#12 de OpenSSL solo con certificados ya no sale vacío, y una clave con contraseña propia ya no impide ver las
+  demás. El error distingue entre una contraseña incorrecta y un archivo que no es un keystore.
+- **Los perfiles de keystore, en una fila.** Al elegir uno se rellenan el archivo y el tipo. Al lado se guarda, con el
+  nombre que se quiera, o se borra.
 
 # 2.5.0 — 2026-12-24
 

@@ -286,25 +286,23 @@
                                 <ColumnConstraints minWidth="130" prefWidth="130"/>
                                 <ColumnConstraints hgrow="ALWAYS"/>
                             </columnConstraints>
-                            <Label text="Saved profile:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <Label text="Profile:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
                             <HBox GridPane.rowIndex="0" GridPane.columnIndex="1" spacing="6" alignment="CENTER_LEFT">
-                                <ComboBox fx:id="keyStoreProfileCombo" promptText="Saved profile" styleClass="form-field" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-                                <Button id="help_handleLoadKeyStoreProfile" text="Load" onAction="#handleLoadKeyStoreProfile" styleClass="secondary-button" minWidth="-Infinity"/>
+                                <ComboBox fx:id="keyStoreProfileCombo" promptText="Choose…" onAction="#handleLoadKeyStoreProfile" styleClass="form-field" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                <Button id="help_handleSaveKeyStoreProfile" text="Save…" onAction="#handleSaveKeyStoreProfile" styleClass="secondary-button" minWidth="-Infinity"/>
+                                <Button fx:id="keyStoreDeleteProfileButton" text="Delete" onAction="#handleDeleteKeyStoreProfile" styleClass="secondary-button" minWidth="-Infinity"/>
                             </HBox>
                             <Label text="KeyStore file:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
                             <HBox GridPane.rowIndex="1" GridPane.columnIndex="1" spacing="6" alignment="CENTER_LEFT">
-                                <TextField fx:id="keyStorePathField" promptText="PKCS#12, JKS or JCEKS file path" HBox.hgrow="ALWAYS" styleClass="form-field"/>
+                                <TextField fx:id="keyStorePathField" promptText="Keystore file path" HBox.hgrow="ALWAYS" styleClass="form-field"/>
                                 <Button id="help_handleChooseKeyStore" text="Choose…" onAction="#handleChooseKeyStore" styleClass="secondary-button" minWidth="-Infinity"/>
                             </HBox>
                             <Label text="Type:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
                             <ComboBox GridPane.rowIndex="2" GridPane.columnIndex="1" fx:id="keyStoreTypeCombo" prefWidth="130" styleClass="form-field"/>
                             <Label text="Store password:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
                             <PasswordField GridPane.rowIndex="3" GridPane.columnIndex="1" fx:id="keyStorePasswordField" promptText="Store password" styleClass="form-field"/>
-                            <Label text="Save as profile:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
-                            <HBox GridPane.rowIndex="4" GridPane.columnIndex="1" spacing="6" alignment="CENTER_LEFT">
-                                <TextField fx:id="keyStoreProfileNameField" promptText="Profile name (path/type only; no password)" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                                <Button id="help_handleSaveKeyStoreProfile" text="Save Profile" onAction="#handleSaveKeyStoreProfile" styleClass="secondary-button" minWidth="-Infinity"/>
-                            </HBox>
+                            <Label text="Key password:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                            <PasswordField GridPane.rowIndex="4" GridPane.columnIndex="1" fx:id="keyStoreKeyPasswordField" promptText="Only if it is not that of the store" styleClass="form-field"/>
                         </GridPane>
                         <CheckBox fx:id="keyStoreUnsafeExtractCheck" text="Unsafe extraction: show exportable private/secret keys in clear (laboratory only)" wrapText="true" minHeight="-Infinity" styleClass="ux-inline-db352fe452"/>
                         <Button id="help_handleInspectKeyStore" text="Inspect KeyStore" onAction="#handleInspectKeyStore" styleClass="primary-button" maxWidth="160"/>

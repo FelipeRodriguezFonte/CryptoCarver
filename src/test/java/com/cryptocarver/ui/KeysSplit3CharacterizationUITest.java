@@ -372,6 +372,33 @@ class KeysSplit3CharacterizationUITest {
     }
 
     @Test
+    void aKeystoreProfileFillsTheFileWhenChosenAndCanBeDeleted() throws Exception {
+        fx(() -> {
+            navigate("KeyStore Inspector");
+            var profiles = combo("keyStoreProfileCombo");
+            var coordinator = (KeyStoreCoordinator) field(keys, "keyStoreCoordinator");
+            text("keyStorePathField", "/lab/one.p12");
+            text("keyStorePasswordField", "synthetic-test-password");
+            coordinator.saveKeyStoreProfile("Synthetic one");
+            assertEquals("Synthetic one", profiles.getValue());
+            assertEquals("synthetic-test-password", text("keyStorePasswordField"));
+            text("keyStorePathField", "/lab/two.p12");
+            coordinator.saveKeyStoreProfile("Synthetic two");
+
+            profiles.setValue("Synthetic one");
+            assertEquals("/lab/one.p12", text("keyStorePathField"));
+            assertEquals("", text("keyStorePasswordField"));
+
+            coordinator.deleteKeyStoreProfile();
+            assertNull(profiles.getValue());
+            assertFalse(profiles.getItems().contains("Synthetic one"));
+            assertEquals("/lab/one.p12", text("keyStorePathField"));
+            profiles.setValue("Synthetic two");
+            coordinator.deleteKeyStoreProfile();
+        });
+    }
+
+    @Test
     void lazyKeysModuleLoadsIncludedControllersAndHandlesNoToken() throws Exception {
         fx(() -> {
             navigate("Hashing");
