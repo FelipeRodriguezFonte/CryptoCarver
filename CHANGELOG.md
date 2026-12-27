@@ -41,6 +41,11 @@
 - **Más keystores.** Además de PKCS#12, JKS y JCEKS se abren BKS, BCFKS y UBER. El tipo se reconoce por el contenido.
   Un PKCS#12 de OpenSSL solo con certificados ya no sale vacío, y una clave con contraseña propia ya no impide ver las
   demás. El error distingue entre una contraseña incorrecta y un archivo que no es un keystore.
+- **El inspector de material, con la conclusión arriba.** De un certificado dice primero si está en vigor o cuánto hace
+  que caducó, y qué es: CA raíz, intermedia o certificado final. Los usos salen con palabras y no como una lista de
+  `true` y `false`. Añade nombres alternativos, identificadores, OCSP, CRL, curva y pin de la clave pública.
+- **Cadenas de certificados.** Se leen todos los que se peguen, cada uno bajo su banda, y se dice si cada uno está
+  firmado por el siguiente. La revisión ya no pide un nombre de servidor a una CA.
 - **Los perfiles de keystore, en una fila.** Al elegir uno se rellenan el archivo y el tipo. Al lado se guarda, con el
   nombre que se quiera, o se borra.
 

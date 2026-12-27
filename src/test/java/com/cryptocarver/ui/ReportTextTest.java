@@ -86,6 +86,12 @@ class ReportTextTest {
     }
 
     @Test
+    void whatACertificateIsForIsAListInSpanish() {
+        assertEquals("Uso de la clave: Firma digital, cifrado de claves\nUso extendido: Servidor TLS, cliente TLS, 1.2.3.4\nEstado: Caducado hace 5 años",
+                ReportText.readable("Key usage: Digital signature, Key encipherment\nExtended key usage: TLS server, TLS client, 1.2.3.4\nStatus: ✗ Expired 5 years ago"));
+    }
+
+    @Test
     void eachEntryOfAKeystoreHasItsHeading() {
         var report = new com.cryptocarver.crypto.KeyStoreInspector.Report("JCEKS", false, List.of(
                 new com.cryptocarver.crypto.KeyStoreInspector.Entry("hmac-sha256", "Secret key", "HmacSHA256 (256 bits)", "Not exposed", "", "", "", 0, false, "0A0B0C0D"),

@@ -1,17 +1,61 @@
 package com.cryptocarver.crypto;
 
 import com.cryptocarver.util.DataConverter;
+import org.bouncycastle.asn1.ASN1ObjectIdentifier;
+import org.bouncycastle.asn1.ASN1OctetString;
+import org.bouncycastle.asn1.pkcs.PrivateKeyInfo;
+import org.bouncycastle.asn1.sec.SECNamedCurves;
+import org.bouncycastle.asn1.x509.AccessDescription;
+import org.bouncycastle.asn1.x509.AuthorityInformationAccess;
+import org.bouncycastle.asn1.x509.AuthorityKeyIdentifier;
+import org.bouncycastle.asn1.x509.CRLDistPoint;
+import org.bouncycastle.asn1.x509.DistributionPoint;
+import org.bouncycastle.asn1.x509.DistributionPointName;
+import org.bouncycastle.asn1.x509.Extension;
+import org.bouncycastle.asn1.x509.Extensions;
+import org.bouncycastle.asn1.x509.GeneralName;
+import org.bouncycastle.asn1.x509.GeneralNames;
+import org.bouncycastle.asn1.x509.SubjectKeyIdentifier;
+import org.bouncycastle.asn1.x509.SubjectPublicKeyInfo;
+import org.bouncycastle.asn1.x9.ECNamedCurveTable;
+import org.bouncycastle.cert.X509CertificateHolder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import javax.naming.InvalidNameException;
+import javax.naming.ldap.LdapName;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
+import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.Signature;
+import java.security.cert.CertificateException;
+import java.security.cert.CertificateFactory;
+import java.security.cert.CertificateParsingException;
 import java.security.cert.X509Certificate;
 import java.security.interfaces.ECKey;
 import java.security.interfaces.RSAKey;
+import java.security.interfaces.RSAPublicKey;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Base64;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /** Human-readable diagnostics for key and certificate material. */
 public final class KeyMaterialInspector {
@@ -21,19 +65,17 @@ public final class KeyMaterialInspector {
     public static String describeKey(Key key) {
         if (key == null) throw new IllegalArgumentException("Key cannot be null");
         byte[] encoded = key.getEncoded();
+        boolean pair = key instanceof PrivateKey || key instanceof PublicKey;
         StringBuilder report = heading("KEY MATERIAL REPORT");
-        report.append("Kind: ").append(key instanceof PrivateKey ? "Private key" : key instanceof PublicKey ? "Public key" : "Secret key").append('\n');
-        report.append("Algorithm: ").append(key.getAlgorithm()).append('\n');
-        report.append("Format: ").append(key.getFormat() == null ? "non-exportable" : key.getFormat()).append('\n');
+        line(report, "Kind", key instanceof PrivateKey ? "Private key" : key instanceof PublicKey ? "Public key" : "Secret key");
+        line(report, "Algorithm", KeyStoreInspector.algorithm(key));
+        parameters(report, key);
         if (encoded != null) {
-            report.append("Encoded size: ").append(encoded.length).append(" bytes\n");
-            report.append("SHA-256 fingerprint: ").append(fingerprint(encoded)).append('\n');
+            if (!pair) line(report, "Encoded size", encoded.length + " bytes");
+            line(report, "SHA-256 fingerprint", fingerprint(encoded));
+            if (key instanceof PublicKey) line(report, PIN, pin(encoded));
         } else {
             report.append("Fingerprint: unavailable (non-exportable key)\n");
-        }
-        if (key instanceof RSAKey rsa) report.append("RSA modulus: ").append(rsa.getModulus().bitLength()).append(" bits\n");
-        if (key instanceof ECKey ec && ec.getParams() != null) {
-            report.append("EC field size: ").append(ec.getParams().getCurve().getField().getFieldSize()).append(" bits\n");
         }
         appendGuidance(report, key);
         return report.toString();
@@ -41,31 +83,229 @@ public final class KeyMaterialInspector {
 
     public static String describeCertificate(X509Certificate certificate) {
         if (certificate == null) throw new IllegalArgumentException("Certificate cannot be null");
-        StringBuilder report = heading("X.509 CERTIFICATE REPORT");
-        report.append("Subject: ").append(certificate.getSubjectX500Principal()).append('\n');
-        report.append("Issuer: ").append(certificate.getIssuerX500Principal()).append('\n');
-        report.append("Serial: ").append(certificate.getSerialNumber().toString(16).toUpperCase()).append('\n');
-        report.append("Validity: ").append(certificate.getNotBefore()).append(" → ").append(certificate.getNotAfter()).append('\n');
-        report.append("Signature algorithm: ").append(certificate.getSigAlgName()).append('\n');
-        report.append("Certificate SHA-256: ").append(fingerprint(encoded(certificate))).append('\n');
-        report.append("\nPUBLIC KEY\n").append(describeKey(certificate.getPublicKey()));
-        boolean[] usage = certificate.getKeyUsage();
-        if (usage != null) report.append("KeyUsage bits: ").append(java.util.Arrays.toString(usage)).append('\n');
-        report.append("Basic constraints: ").append(certificate.getBasicConstraints() < 0 ? "end-entity" : "CA path length " + certificate.getBasicConstraints()).append('\n');
-        report.append("\nCERTIFICATE LINT\n");
-        for (CertificateLinter.Finding finding : CertificateLinter.lint(certificate)) {
-            report.append('[').append(finding.severity()).append("] ").append(finding.message()).append('\n');
+        return describeCertificates(List.of(certificate));
+    }
+
+    /** Every certificate of a PEM text, whatever there is between them. */
+    public static List<X509Certificate> certificates(String pem) throws CertificateException {
+        List<X509Certificate> found = new ArrayList<>();
+        CertificateFactory factory = CertificateFactory.getInstance("X.509");
+        Matcher block = CERTIFICATE.matcher(pem);
+        while (block.find()) {
+            found.add((X509Certificate) factory.generateCertificate(new ByteArrayInputStream(block.group().getBytes(StandardCharsets.US_ASCII))));
+        }
+        if (found.isEmpty()) throw new IllegalArgumentException("The certificate has no end: its last line is missing");
+        return found;
+    }
+
+    private static final Pattern CERTIFICATE = Pattern.compile("(?s)-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----");
+
+    /** One certificate, or a chain in the order it was given, each under its number and its name. */
+    public static String describeCertificates(List<X509Certificate> certificates) {
+        if (certificates == null || certificates.isEmpty()) throw new IllegalArgumentException("Certificate cannot be null");
+        if (certificates.size() == 1) {
+            StringBuilder report = heading("X.509 CERTIFICATE");
+            describe(report, certificates.get(0));
+            return report.toString();
+        }
+        StringBuilder report = heading("CERTIFICATE CHAIN");
+        line(report, "Certificates", String.valueOf(certificates.size()));
+        int broken = firstNotSignedByTheNext(certificates);
+        line(report, "Order", broken == 0 ? "✓ Each certificate is signed by the next one"
+                : "✗ Certificate " + broken + " is not signed by the one that follows it");
+        for (int i = 0; i < certificates.size(); i++) {
+            report.append("\n=== ").append(i + 1).append(". ").append(shortName(certificates.get(i))).append(" ===\n");
+            describe(report, certificates.get(i));
         }
         return report.toString();
     }
 
-    public static String fingerprint(byte[] data) {
-        try {
-            return DataConverter.bytesToHex(MessageDigest.getInstance("SHA-256").digest(data));
-        } catch (Exception e) {
-            throw new IllegalStateException("SHA-256 is unavailable", e);
+    private static void describe(StringBuilder report, X509Certificate certificate) {
+        PublicKey key = certificate.getPublicKey();
+        line(report, "Status", status(certificate, Instant.now()));
+        line(report, "Type", type(certificate));
+        line(report, "Subject", certificate.getSubjectX500Principal().toString());
+        line(report, "Issuer", certificate.getIssuerX500Principal().toString());
+        line(report, "Validity", moment(certificate.getNotBefore()) + " to " + moment(certificate.getNotAfter()));
+        line(report, "Serial", certificate.getSerialNumber().toString(16).toUpperCase(Locale.ROOT));
+        line(report, "Signature algorithm", certificate.getSigAlgName());
+        line(report, "Public key", KeyStoreInspector.algorithm(key));
+        parameters(report, key);
+        extensions(report, certificate);
+        byte[] whole = encoded(certificate);
+        report.append("\n=== FINGERPRINTS ===\n");
+        line(report, "Certificate SHA-256", fingerprint(whole));
+        line(report, "Certificate SHA-1", DataConverter.bytesToHex(digest("SHA-1", whole)));
+        line(report, "Public key SHA-256", fingerprint(key.getEncoded()));
+        line(report, PIN, pin(key.getEncoded()));
+        report.append("\n=== CERTIFICATE LINT ===\n");
+        // The status already says it, above everything else.
+        List<CertificateLinter.Finding> findings = CertificateLinter.lint(certificate).stream()
+                .filter(finding -> !CertificateLinter.OUT_OF_DATE.contains(finding.message())).toList();
+        if (findings.isEmpty()) findings = List.of(CertificateLinter.NOTHING_ELSE);
+        for (CertificateLinter.Finding finding : findings) {
+            report.append('[').append(finding.severity()).append("] ").append(finding.message()).append('\n');
         }
     }
+
+    static String status(X509Certificate certificate, Instant now) {
+        Instant from = certificate.getNotBefore().toInstant();
+        Instant until = certificate.getNotAfter().toInstant();
+        if (until.isBefore(now)) return "✗ Expired " + span(until, now) + " ago";
+        if (from.isAfter(now)) return "✗ Not valid until " + moment(certificate.getNotBefore());
+        return "✓ In date, " + span(now, until) + " left";
+    }
+
+    private static String span(Instant from, Instant until) {
+        long days = Duration.between(from, until).toDays();
+        if (days >= 730) return days / 365 + " years";
+        if (days >= 60) return days / 30 + " months";
+        return days == 0 ? "less than a day" : days == 1 ? "1 day" : days + " days";
+    }
+
+    private static String type(X509Certificate certificate) {
+        boolean own = certificate.getSubjectX500Principal().equals(certificate.getIssuerX500Principal());
+        if (certificate.getBasicConstraints() < 0) return own ? "Self-signed certificate" : "End-entity certificate";
+        return own ? "Root CA" : "Intermediate CA";
+    }
+
+    /** The number of the first one that the next did not sign; zero when they all go one after another. */
+    private static int firstNotSignedByTheNext(List<X509Certificate> chain) {
+        for (int i = 0; i + 1 < chain.size(); i++) {
+            try {
+                chain.get(i).verify(chain.get(i + 1).getPublicKey());
+            } catch (Exception notItsIssuer) {
+                return i + 1;
+            }
+        }
+        return 0;
+    }
+
+    /** What people know it by: its common name, or else all of the subject. */
+    private static String shortName(X509Certificate certificate) {
+        String whole = certificate.getSubjectX500Principal().getName();
+        try {
+            for (var part : new LdapName(whole).getRdns()) {
+                if ("CN".equalsIgnoreCase(part.getType())) return part.getValue().toString().replaceAll("\\p{Cntrl}", " ");
+            }
+        } catch (InvalidNameException unusual) {
+            // The whole subject names it as well.
+        }
+        return whole.isBlank() ? certificate.getSerialNumber().toString(16).toUpperCase(Locale.ROOT) : whole;
+    }
+
+    private static final String PIN = "Public key pin (SHA-256, Base64)";
+
+    private static final List<String> KEY_USAGES = List.of("Digital signature", "Non-repudiation", "Key encipherment", "Data encipherment",
+            "Key agreement", "Certificate signing", "CRL signing", "Encipher only", "Decipher only");
+
+    private static final Map<String, String> EXTENDED_USAGES = Map.of(
+            "1.3.6.1.5.5.7.3.1", "TLS server", "1.3.6.1.5.5.7.3.2", "TLS client", "1.3.6.1.5.5.7.3.3", "Code signing",
+            "1.3.6.1.5.5.7.3.4", "Email protection", "1.3.6.1.5.5.7.3.8", "Timestamping", "1.3.6.1.5.5.7.3.9", "OCSP signing",
+            "2.5.29.37.0", "Any use");
+
+    private static void extensions(StringBuilder report, X509Certificate certificate) {
+        int path = certificate.getBasicConstraints();
+        if (path >= 0) line(report, "Path length", path == Integer.MAX_VALUE ? "No limit" : String.valueOf(path));
+        boolean[] usage = certificate.getKeyUsage();
+        if (usage != null) {
+            List<String> allowed = new ArrayList<>();
+            for (int i = 0; i < usage.length && i < KEY_USAGES.size(); i++) if (usage[i]) allowed.add(KEY_USAGES.get(i));
+            line(report, "Key usage", String.join(", ", allowed));
+        }
+        try {
+            List<String> extended = certificate.getExtendedKeyUsage();
+            if (extended != null) {
+                line(report, "Extended key usage", extended.stream().map(use -> EXTENDED_USAGES.getOrDefault(use, use)).collect(Collectors.joining(", ")));
+            }
+        } catch (CertificateParsingException malformed) {
+            report.append("[WARN] Could not read the extended key usage.\n");
+        }
+        try {
+            Extensions all = new X509CertificateHolder(encoded(certificate)).getExtensions();
+            if (all == null) return;
+            GeneralNames names = GeneralNames.fromExtensions(all, Extension.subjectAlternativeName);
+            if (names != null) {
+                line(report, "Alternative names", Arrays.stream(names.getNames()).map(KeyMaterialInspector::name).collect(Collectors.joining(", ")));
+            }
+            SubjectKeyIdentifier own = SubjectKeyIdentifier.fromExtensions(all);
+            if (own != null) line(report, "Subject key identifier", DataConverter.bytesToHex(own.getKeyIdentifier()));
+            AuthorityKeyIdentifier issuer = AuthorityKeyIdentifier.fromExtensions(all);
+            if (issuer != null && issuer.getKeyIdentifier() != null) {
+                line(report, "Authority key identifier", DataConverter.bytesToHex(issuer.getKeyIdentifier()));
+            }
+            AuthorityInformationAccess access = AuthorityInformationAccess.fromExtensions(all);
+            if (access != null) {
+                for (AccessDescription where : access.getAccessDescriptions()) {
+                    if (AccessDescription.id_ad_ocsp.equals(where.getAccessMethod())) line(report, "OCSP address", name(where.getAccessLocation()));
+                    if (AccessDescription.id_ad_caIssuers.equals(where.getAccessMethod())) line(report, "Issuer certificate address", name(where.getAccessLocation()));
+                }
+            }
+            CRLDistPoint lists = CRLDistPoint.fromExtensions(all);
+            if (lists != null) {
+                for (DistributionPoint point : lists.getDistributionPoints()) {
+                    if (point.getDistributionPoint() == null || point.getDistributionPoint().getType() != DistributionPointName.FULL_NAME) continue;
+                    for (GeneralName where : GeneralNames.getInstance(point.getDistributionPoint().getName()).getNames()) line(report, "CRL address", name(where));
+                }
+            }
+        } catch (IOException | RuntimeException malformed) {
+            report.append("[WARN] Some extensions could not be read.\n");
+        }
+    }
+
+    private static String name(GeneralName name) {
+        return switch (name.getTagNo()) {
+            case GeneralName.iPAddress -> address(ASN1OctetString.getInstance(name.getName()).getOctets());
+            case GeneralName.rfc822Name, GeneralName.dNSName, GeneralName.uniformResourceIdentifier, GeneralName.directoryName ->
+                    name.getName().toString().replaceAll("\\p{Cntrl}", " ");
+            default -> name.toString().replaceAll("\\p{Cntrl}", " ");
+        };
+    }
+
+    private static String address(byte[] bytes) {
+        try {
+            return InetAddress.getByAddress(bytes).getHostAddress();
+        } catch (UnknownHostException notAnAddress) {
+            return DataConverter.bytesToHex(bytes);
+        }
+    }
+
+    /** What tells one key of an algorithm from another, besides its size. */
+    private static void parameters(StringBuilder report, Key key) {
+        if (key instanceof RSAPublicKey rsa) line(report, "Public exponent", rsa.getPublicExponent().toString());
+        if (!(key instanceof ECKey) || key.getEncoded() == null) return;
+        try {
+            var parameters = (key instanceof PrivateKey ? PrivateKeyInfo.getInstance(key.getEncoded()).getPrivateKeyAlgorithm()
+                    : SubjectPublicKeyInfo.getInstance(key.getEncoded()).getAlgorithm()).getParameters();
+            if (parameters instanceof ASN1ObjectIdentifier curve) {
+                String name = SECNamedCurves.getName(curve);
+                if (name == null) name = ECNamedCurveTable.getName(curve);
+                line(report, "Curve", name == null ? curve.getId() : name);
+            }
+        } catch (IllegalArgumentException unusual) {
+            LOG.debug("The curve of the key has no name that can be read", unusual);
+        }
+    }
+
+    private static void line(StringBuilder report, String name, String value) {
+        if (value != null && !value.isBlank()) report.append(name).append(": ").append(value).append('\n');
+    }
+
+    private static String moment(Date date) {
+        return DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss 'UTC'", Locale.ROOT).format(date.toInstant().atZone(ZoneOffset.UTC));
+    }
+
+    private static String pin(byte[] publicKey) { return Base64.getEncoder().encodeToString(digest("SHA-256", publicKey)); }
+
+    private static byte[] digest(String algorithm, byte[] data) {
+        try {
+            return MessageDigest.getInstance(algorithm).digest(data);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("This Java has no digest " + algorithm, e);
+        }
+    }
+
+    public static String fingerprint(byte[] data) { return DataConverter.bytesToHex(digest("SHA-256", data)); }
 
     /** Verifies a public/private pair by signing a random challenge with the private key. */
     public static boolean matches(PublicKey publicKey, PrivateKey privateKey) {
