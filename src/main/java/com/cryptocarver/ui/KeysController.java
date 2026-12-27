@@ -102,7 +102,7 @@ public class KeysController {
             keyStoreCoordinator = new KeyStoreCoordinator(
                     () -> new KeyStoreCoordinator.View(
                             keysRoot, pkcs11ProfilesController, icsfTokenPaneController,
-                            icsfBatchPaneController, icsfKeyWrapPaneController, keyMaterialInputArea,
+                            icsfBatchPaneController, icsfKeyWrapPaneController, keyMaterialInputArea, keyMaterialPasswordField,
                             keyMaterialReportArea, keyComparePublicArea, keyComparePrivateArea,
                             keyCompareResultArea, keyStoreTypeCombo, keyStorePasswordField, keyStoreKeyPasswordField,
                             keyStoreUnsafeExtractCheck, keyStorePathField, keyStoreReportArea,
@@ -418,6 +418,7 @@ public class KeysController {
     @FXML private TextArea validationResultArea;
 
     @FXML private TextArea keyMaterialInputArea;
+    @FXML private PasswordField keyMaterialPasswordField;
     @FXML private TextArea keyMaterialReportArea;
     @FXML private TextArea keyComparePublicArea;
     @FXML private TextArea keyComparePrivateArea;
@@ -762,6 +763,7 @@ public class KeysController {
         return null;
     }
 
+    @FXML private void handleChooseKeyMaterial() { keyStoreCoordinator().chooseKeyMaterial(); }
     @FXML private void handleChooseKeyStore() { keyStoreCoordinator().handleChooseKeyStore(); }
     @FXML private void handleSaveKeyStoreProfile() { keyStoreCoordinator().handleSaveKeyStoreProfile(); }
     @FXML private void handleChoosePkcs11Library() { keyStoreCoordinator().handleChoosePkcs11Library(); }

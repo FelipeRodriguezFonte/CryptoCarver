@@ -44,7 +44,7 @@ public final class KeyStoreInspector {
     public static final String NOT_EXPOSED = "Not exposed";
     public static final String NOT_REQUESTED = "Not requested";
 
-    private static final Provider BC = new BouncyCastleProvider();
+    static final Provider BC = new BouncyCastleProvider();
     /** Some PKCS#12 secret keys come back named by their identifier. */
     private static final Map<String, String> ALGORITHMS = Map.of(
             "1.2.840.113549.2.7", "HmacSHA1", "1.2.840.113549.2.8", "HmacSHA224", "1.2.840.113549.2.9", "HmacSHA256",

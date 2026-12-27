@@ -79,13 +79,13 @@ class KeyMaterialInspectorTest {
         X509Certificate one = named("One");
         X509Certificate two = named("Two");
         String pem = "subject=One\n" + CertificateGenerator.exportCertificatePEM(one) + "\nsubject=Two\n" + CertificateGenerator.exportCertificatePEM(two);
-        var read = KeyMaterialInspector.certificates(pem);
+        var read = MaterialReader.read(pem, null);
         assertEquals(List.of(one, two), read);
-        String report = KeyMaterialInspector.describeCertificates(read);
+        String report = KeyMaterialInspector.describe(read);
         assertTrue(report.contains("=== 1. One ===") && report.contains("=== 2. Two ==="), report);
         assertTrue(report.contains("Order: ✗ Certificate 1 is not signed by the one that follows it"), report);
         assertTrue(KeyMaterialInspector.describeCertificates(List.of(one, one)).contains("Order: ✓ Each certificate is signed by the next one"));
-        assertThrows(IllegalArgumentException.class, () -> KeyMaterialInspector.certificates("-----BEGIN CERTIFICATE-----\nMIIB"));
+        assertThrows(IllegalArgumentException.class, () -> MaterialReader.read("-----BEGIN CERTIFICATE-----\nMIIB", null));
     }
 
     @Test
