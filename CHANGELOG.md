@@ -49,6 +49,8 @@
 - **El inspector de material abre archivos y lee más formatos.** El archivo se elige o se arrastra al cuadro. Además
   de PEM se leen DER, Base64 y hexadecimal sin cabeceras, PKCS#7, peticiones (CSR), claves privadas cifradas con su
   contraseña, JWK y claves OpenSSH. Con una clave privada y certificados juntos, dice de cuál es la clave.
+- **La clave pública, entera.** El inspector de material la muestra en PEM, con su módulo o su punto, venga de un
+  certificado, de una petición o de una clave privada.
 - **Los perfiles de keystore, en una fila.** Al elegir uno se rellenan el archivo y el tipo. Al lado se guarda, con el
   nombre que se quiera, o se borra.
 

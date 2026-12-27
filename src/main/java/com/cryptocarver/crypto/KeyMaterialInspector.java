@@ -115,6 +115,7 @@ public final class KeyMaterialInspector {
     }
 
     private static void describe(StringBuilder report, PKCS10CertificationRequest request) {
+        PublicKey asked = null;
         boolean own;
         try {
             own = request.isSignatureValid(new JcaContentVerifierProviderBuilder().setProvider(KeyStoreInspector.BC).build(request.getSubjectPublicKeyInfo()));
@@ -133,6 +134,7 @@ public final class KeyMaterialInspector {
             PublicKey key = new JcaPKCS10CertificationRequest(request).setProvider(KeyStoreInspector.BC).getPublicKey();
             line(report, "Public key", KeyStoreInspector.algorithm(key));
             parameters(report, key);
+            asked = key;
         } catch (GeneralSecurityException | RuntimeException unknown) {
             line(report, "Public key", request.getSubjectPublicKeyInfo().getAlgorithm().getAlgorithm().getId());
         }
@@ -141,6 +143,7 @@ public final class KeyMaterialInspector {
             byte[] key = request.getSubjectPublicKeyInfo().getEncoded();
             line(report, "Public key SHA-256", fingerprint(key));
             line(report, PIN, pin(key));
+            if (asked != null) itself(report, asked);
         } catch (IOException impossible) {
             throw new IllegalArgumentException("Cannot encode certificate", impossible);
         }
@@ -157,6 +160,7 @@ public final class KeyMaterialInspector {
 
     private static void describe(StringBuilder report, Key key) {
         byte[] encoded = key.getEncoded();
+        PublicKey shown = key instanceof PublicKey open ? open : key instanceof PrivateKey own ? publicOf(own) : null;
         line(report, "Kind", kind(key));
         line(report, "Algorithm", KeyStoreInspector.algorithm(key));
         parameters(report, key);
@@ -164,20 +168,35 @@ public final class KeyMaterialInspector {
             if (!(key instanceof PrivateKey || key instanceof PublicKey)) line(report, "Encoded size", encoded.length + " bytes");
             line(report, "SHA-256 fingerprint", fingerprint(encoded));
             if (key instanceof PublicKey) line(report, PIN, pin(encoded));
-            if (key instanceof PrivateKey own) publicOf(report, own);
+            if (shown != null && shown != key) line(report, "Public key SHA-256", fingerprint(shown.getEncoded()));
         } else {
             report.append("Fingerprint: unavailable (non-exportable key)\n");
         }
         appendGuidance(report, key);
+        if (shown != null && shown.getEncoded() != null) itself(report, shown);
     }
 
     /** The public key is what a private one has in common with its certificate. */
-    private static void publicOf(StringBuilder report, PrivateKey key) {
+    private static PublicKey publicOf(PrivateKey key) {
         try {
-            line(report, "Public key SHA-256", fingerprint((key instanceof EdDSAPrivateKey edwards ? edwards.getPublicKey()
-                    : AsymmetricKeyOperations.derivePublicKey(key)).getEncoded()));
+            return key instanceof EdDSAPrivateKey edwards ? edwards.getPublicKey() : AsymmetricKeyOperations.derivePublicKey(key);
         } catch (Exception notFromThisOne) {
             LOG.debug("The public key cannot be worked out from a private key of {}", key.getAlgorithm());
+            return null;
+        }
+    }
+
+    /** The public key to take elsewhere: whole as a PEM, and the number or the bytes that make it. */
+    private static void itself(StringBuilder report, PublicKey key) {
+        byte[] encoded = key.getEncoded();
+        report.append("\n=== PUBLIC KEY (PEM) ===\n-----BEGIN PUBLIC KEY-----\n")
+                .append(Base64.getMimeEncoder(64, new byte[] {'\n'}).encodeToString(encoded)).append("\n-----END PUBLIC KEY-----\n");
+        if (key instanceof RSAPublicKey rsa) {
+            String modulus = rsa.getModulus().toString(16).toUpperCase(Locale.ROOT);
+            line(report, "Modulus (n)", modulus.length() % 2 == 0 ? modulus : "0" + modulus);
+        } else {
+            line(report, key instanceof ECKey ? "Public point" : "Public key bytes",
+                    DataConverter.bytesToHex(SubjectPublicKeyInfo.getInstance(encoded).getPublicKeyData().getBytes()));
         }
     }
 
@@ -223,6 +242,7 @@ public final class KeyMaterialInspector {
         parameters(report, key);
         extensions(report, extensionsOf(certificate));
         byte[] whole = encoded(certificate);
+        itself(report, key);
         report.append("\n=== FINGERPRINTS ===\n");
         line(report, "Certificate SHA-256", fingerprint(whole));
         line(report, "Certificate SHA-1", DataConverter.bytesToHex(digest("SHA-1", whole)));

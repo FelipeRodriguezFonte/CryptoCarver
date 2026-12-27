@@ -463,7 +463,7 @@ public class AsymmetricKeyOperations {
             java.security.interfaces.ECPrivateKey ec = (java.security.interfaces.ECPrivateKey) privateKey;
             java.security.spec.ECParameterSpec params = ec.getParams();
             org.bouncycastle.jce.spec.ECParameterSpec bcParams = org.bouncycastle.jcajce.provider.asymmetric.util.EC5Util.convertSpec(params);
-            org.bouncycastle.math.ec.ECPoint q = bcParams.getG().multiply(ec.getS());
+            org.bouncycastle.math.ec.ECPoint q = bcParams.getG().multiply(ec.getS()).normalize();
             java.security.spec.ECPoint w = new java.security.spec.ECPoint(q.getAffineXCoord().toBigInteger(), q.getAffineYCoord().toBigInteger());
             java.security.spec.ECPublicKeySpec spec = new java.security.spec.ECPublicKeySpec(w, params);
             return KeyFactory.getInstance(privateKey.getAlgorithm(), "BC").generatePublic(spec);

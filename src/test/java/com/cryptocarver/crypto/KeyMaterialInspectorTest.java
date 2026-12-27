@@ -96,4 +96,19 @@ class KeyMaterialInspectorTest {
             assertTrue(report.contains("Algorithm: EC (256 bits)\nCurve: secp256r1\n"), report);
         }
     }
+
+    @Test
+    void thePublicKeyIsThereToBeCopiedWhateverItComesFrom() throws Exception {
+        var pair = pair("RSA", 2048);
+        var config = new CertificateGenerator.CertificateConfig();
+        config.commonName = "Lab";
+        String pem = "\n=== PUBLIC KEY (PEM) ===\n" + AsymmetricKeyOperations.exportPublicKeyPEM(pair.getPublic()) + "Modulus (n): "
+                + ((java.security.interfaces.RSAPublicKey) pair.getPublic()).getModulus().toString(16).toUpperCase(java.util.Locale.ROOT) + "\n";
+        for (String report : List.of(KeyMaterialInspector.describeKey(pair.getPublic()), KeyMaterialInspector.describeKey(pair.getPrivate()),
+                KeyMaterialInspector.describeCertificate(CertificateGenerator.generateSelfSignedCertificate(pair, config)))) {
+            assertTrue(report.contains(pem), report);
+            assertFalse(report.contains("PRIVATE KEY-----"), report);
+        }
+        assertTrue(KeyMaterialInspector.describeKey(pair("EC", 256).getPrivate()).contains("\nPublic point: 04"));
+    }
 }
