@@ -104,9 +104,9 @@ public class KeysController {
                             keysRoot, pkcs11ProfilesController, icsfTokenPaneController,
                             icsfBatchPaneController, icsfKeyWrapPaneController, keyMaterialInputArea,
                             keyMaterialReportArea, keyComparePublicArea, keyComparePrivateArea,
-                            keyCompareResultArea, keyStoreTypeCombo, keyStorePasswordField,
+                            keyCompareResultArea, keyStoreTypeCombo, keyStorePasswordField, keyStoreKeyPasswordField,
                             keyStoreUnsafeExtractCheck, keyStorePathField, keyStoreReportArea,
-                            keyStoreProfileCombo, keyStoreProfileNameField, pkcs11NameField,
+                            keyStoreProfileCombo, keyStoreDeleteProfileButton, pkcs11NameField,
                             pkcs11LibraryField, pkcs11SlotField, pkcs11PinField, pkcs11ProfileCombo,
                             pkcs11ReportArea, pkcs11SigningKeyCombo, pkcs11SignatureAlgorithmCombo,
                             pkcs11DataArea, pkcs11SignatureArea, pkcs11CertificateAliasCombo,
@@ -424,11 +424,12 @@ public class KeysController {
     @FXML private TextArea keyCompareResultArea;
     @FXML private ComboBox<String> keyStoreTypeCombo;
     @FXML private PasswordField keyStorePasswordField;
+    @FXML private PasswordField keyStoreKeyPasswordField;
     @FXML private CheckBox keyStoreUnsafeExtractCheck;
     @FXML private TextField keyStorePathField;
     @FXML private TextArea keyStoreReportArea;
     @FXML private ComboBox<String> keyStoreProfileCombo;
-    @FXML private TextField keyStoreProfileNameField;
+    @FXML private Button keyStoreDeleteProfileButton;
     @FXML private TextField pkcs11NameField;
     @FXML private TextField pkcs11LibraryField;
     @FXML private TextField pkcs11SlotField;
@@ -563,7 +564,7 @@ public class KeysController {
         initializeKeyMaterialInspector(keyMaterialInputArea, keyMaterialReportArea);
         initializeKeyPairComparator(keyComparePublicArea, keyComparePrivateArea, keyCompareResultArea);
         initializeKeyStoreInspector(keyStoreTypeCombo, keyStorePasswordField, keyStoreUnsafeExtractCheck,
-                keyStorePathField, keyStoreReportArea, keyStoreProfileCombo, keyStoreProfileNameField);
+                keyStorePathField, keyStoreReportArea, keyStoreProfileCombo, keyStoreDeleteProfileButton);
         initializePkcs11Inspector(pkcs11NameField, pkcs11LibraryField, pkcs11SlotField,
                 pkcs11PinField, pkcs11ProfileCombo, pkcs11ReportArea);
         initializePkcs11Signing(pkcs11SigningKeyCombo, pkcs11SignatureAlgorithmCombo,
@@ -773,6 +774,7 @@ public class KeysController {
     @FXML private void handleGeneratePkcs11Cms() { keyStoreCoordinator().handleGeneratePkcs11Cms(); }
     @FXML private void handlePkcs11Wrap() { keyStoreCoordinator().handlePkcs11Wrap(); }
     @FXML private void handlePkcs11Unwrap() { keyStoreCoordinator().handlePkcs11Unwrap(); }
+    @FXML private void handleDeleteKeyStoreProfile() { keyStoreCoordinator().handleDeleteKeyStoreProfile(); }
     @FXML private void handleLoadKeyStoreProfile() { keyStoreCoordinator().handleLoadKeyStoreProfile(); }
     @FXML private void handleAesKeyWrap() { handleKeyWrap(); }
     @FXML public void handleGenerateECDSA() { handleGenerateECDSAFp(); }
@@ -838,14 +840,14 @@ public class KeysController {
     }
 
     public void initializeKeyStoreInspector(ComboBox<String> typeCombo, PasswordField passwordField, CheckBox unsafeExtractCheck,
-            TextField pathField, TextArea reportArea, ComboBox<String> profileCombo, TextField profileNameField) {
+            TextField pathField, TextArea reportArea, ComboBox<String> profileCombo, Button deleteProfileButton) {
         this.keyStoreTypeCombo = typeCombo;
         this.keyStorePasswordField = passwordField;
         this.keyStoreUnsafeExtractCheck = unsafeExtractCheck;
         this.keyStorePathField = pathField;
         this.keyStoreReportArea = reportArea;
         this.keyStoreProfileCombo = profileCombo;
-        this.keyStoreProfileNameField = profileNameField;
+        this.keyStoreDeleteProfileButton = deleteProfileButton;
         keyStoreCoordinator().initializeKeyStoreInspector();
     }
 

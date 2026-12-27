@@ -134,15 +134,15 @@ inspect: help_handleInspectKeyMaterial -> input, report
 # module-help:op_keys_material end
 # module-help:op_keys_store begin
 @op_keys_store keys.fxml
-inspect: help_handleInspectKeyStore -> path, type, password, unsafe_extract, report
+inspect: help_handleInspectKeyStore -> path, type, password, key_password, unsafe_extract, report
 choose: help_handleChooseKeyStore -> path
-profile: help_handleLoadKeyStoreProfile, help_handleSaveKeyStoreProfile -> profile, profile_name
+profile: help_handleSaveKeyStoreProfile, keyStoreDeleteProfileButton -> profile
 .path: keyStorePathField
 .type: keyStoreTypeCombo
 .password: keyStorePasswordField
+.key_password: keyStoreKeyPasswordField
 .unsafe_extract: keyStoreUnsafeExtractCheck
 .profile: keyStoreProfileCombo
-.profile_name: keyStoreProfileNameField
 .report: keyStoreReportArea
 # module-help:op_keys_store end
 # module-help:op_keys_rsa begin

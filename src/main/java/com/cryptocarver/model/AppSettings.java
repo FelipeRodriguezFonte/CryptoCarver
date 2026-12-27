@@ -236,6 +236,10 @@ public final class AppSettings {
         save();
     }
 
+    public synchronized void removeTrustStoreProfile(String name) {
+        if (name != null && data.trustStoreProfiles != null && data.trustStoreProfiles.removeIf(profile -> name.equalsIgnoreCase(profile.name))) save();
+    }
+
     public record TrustStoreProfile(String name, String path, String type) { }
 
     public synchronized List<Pkcs11Profile> getPkcs11Profiles() {

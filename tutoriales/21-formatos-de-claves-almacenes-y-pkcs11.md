@@ -72,7 +72,7 @@ Este laboratorio responde a una pregunta habitual: «tengo una clave o un certif
 3. En **Tipo**, deja **Automático**.
 4. Introduce la contraseña de laboratorio `storepass` y pulsa **Inspeccionar keystore**.
 
-**Resultado reproducido.** El informe indica **Tipo** `PKCS12`, una entrada, alias `myalias` de tipo `Entrada de clave`, algoritmo `RSA` y titular `CN=Test`. La interfaz declara expresamente que lista metadatos y no exporta privadas ni secretas. Mantén desmarcada la casilla de extracción insegura: solo se justifica para una práctica local controlada.
+**Resultado reproducido.** El informe indica **Tipo** `PKCS12`, una entrada, alias `myalias` de tipo `Clave privada`, algoritmo `RSA (2048 bits)`, titular `CN=Test`, su validez y su huella. La interfaz declara expresamente que lista metadatos y no exporta privadas ni secretas. Mantén desmarcada la casilla de extracción insegura: solo se justifica para una práctica local controlada.
 
 ![Caso 3: inventario no exportable de PKCS#12](imagenes/cryptocarver-21-keystore-pkcs12-inspect.jpeg)
 
