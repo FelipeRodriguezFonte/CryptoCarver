@@ -1,9 +1,11 @@
 package com.cryptocarver.service;
 
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * The words of the reports in the language of the interface. A report mixes what the program says with the data of
@@ -24,6 +26,9 @@ public final class ReportWords {
             "subject", "issuer", "input", "output", "decrypted", "decrypted text", "decrypted data", "username", "user name",
             "alias", "label", "component", "payload", "claim", "original", "tweak", "context", "value", "name", "user ids",
             "input col", "output col", "preview", "analysis directory", "attempt log", "file");
+
+    /** Their value is a list of words of the program. */
+    private static final Set<String> LISTS = Set.of("Key usage", "Extended key usage");
 
     /** Feminine in Spanish without looking like it, or looking like it without being. */
     private static final Set<String> MASCULINE = Set.of("día", "esquema", "sistema", "criptograma", "sobre", "ancla", "mapa");
@@ -54,12 +59,21 @@ public final class ReportWords {
             return I18nService.getInstance().text("report.span", span[0], span[1]);
         }
         String found = WORDS.localize(value);
+        if (found.equals(value) && LISTS.contains(name)) {
+            String said = Arrays.stream(value.split(", ")).map(WORDS::localize).map(ReportWords::lower).collect(Collectors.joining(", "));
+            return said.equals(value.toLowerCase(Locale.ROOT)) ? value : said.substring(0, 1).toUpperCase(Locale.ROOT) + said.substring(1);
+        }
         Matcher coded = CODED.matcher(value);
         if (found.equals(value) && coded.matches()) {
             return coded.group(1) != null ? coded.group(1) + agreeing(WORDS.localize(coded.group(2)), "")
                     : coded.group(3) + agreeing(WORDS.localize(coded.group(4)), "") + ")";
         }
         return agreeing(found, name(name));
+    }
+
+    /** Only the first of a list opens with a capital, except what is an abbreviation. */
+    private static String lower(String text) {
+        return text.matches("\\p{Lu}\\p{Ll}.*") ? text.substring(0, 1).toLowerCase(Locale.ROOT) + text.substring(1) : text;
     }
 
     /** What the program says under a name that is otherwise of data. */

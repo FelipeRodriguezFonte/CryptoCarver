@@ -692,10 +692,7 @@ final class KeyStoreCoordinator extends KeysCoordinatorSupport {
             if (pem.isEmpty()) throw new IllegalArgumentException("Paste PEM key or certificate material first");
             String report;
             if (pem.contains("BEGIN CERTIFICATE")) {
-                var factory = java.security.cert.CertificateFactory.getInstance("X.509");
-                var certificate = (java.security.cert.X509Certificate) factory.generateCertificate(
-                        new java.io.ByteArrayInputStream(pem.getBytes(java.nio.charset.StandardCharsets.US_ASCII)));
-                report = KeyMaterialInspector.describeCertificate(certificate);
+                report = KeyMaterialInspector.describeCertificates(KeyMaterialInspector.certificates(pem));
             } else if (pem.contains("PRIVATE KEY")) {
                 java.security.PrivateKey key = AsymmetricKeyOperations.importPrivateKeyPEMAuto(pem);
                 report = KeyMaterialInspector.describeKey(key);

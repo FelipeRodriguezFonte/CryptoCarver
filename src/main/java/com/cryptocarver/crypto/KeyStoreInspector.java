@@ -152,7 +152,7 @@ public final class KeyStoreInspector {
     }
 
     /** The name of the algorithm and, when it is known, the size of the key. */
-    private static String algorithm(Key key) {
+    static String algorithm(Key key) {
         String name = ALGORITHMS.getOrDefault(key.getAlgorithm(), key.getAlgorithm());
         int bits = 0;
         if (key instanceof RSAKey rsa) bits = rsa.getModulus().bitLength();
