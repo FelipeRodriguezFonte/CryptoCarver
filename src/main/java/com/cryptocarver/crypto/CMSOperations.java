@@ -525,8 +525,9 @@ public class CMSOperations {
                     "Certificate and revocation evidence are embedded; freshness and policy remain to be validated.");
         }
         return new CadesLongTermStatus(profile.profile(), certificateValues, revocationValues,
-                "CAdES-LT evidence incomplete: certificateValues=" + certificateValues
-                        + ", revocationValues=" + revocationValues + ".");
+                certificateValues ? "It carries the certificates but not the revocation data"
+                        : revocationValues ? "It carries the revocation data but not the certificates"
+                        : "It carries neither the certificates nor the revocation data");
     }
 
     /**

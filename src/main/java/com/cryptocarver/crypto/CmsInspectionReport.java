@@ -44,17 +44,29 @@ public class CmsInspectionReport {
         private final String encryptionAlg;
         private final ValidationState signatureValid;
         private final ValidationState certificateValid;
+        private final String signatureDetail;
+        private final String certificateDetail;
         private final Map<String, String> signedAttributes;
         private final Map<String, String> unsignedAttributes;
 
         public SignerInfoSummary(String sid, String digestAlg, String encryptionAlg,
                                ValidationState signatureValid, ValidationState certificateValid,
                                Map<String, String> signedAttributes, Map<String, String> unsignedAttributes) {
+            this(sid, digestAlg, encryptionAlg, signatureValid, certificateValid, signatureValid.name(), certificateValid.name(),
+                    signedAttributes, unsignedAttributes);
+        }
+
+        public SignerInfoSummary(String sid, String digestAlg, String encryptionAlg,
+                               ValidationState signatureValid, ValidationState certificateValid,
+                               String signatureDetail, String certificateDetail,
+                               Map<String, String> signedAttributes, Map<String, String> unsignedAttributes) {
             this.sid = sid;
             this.digestAlg = digestAlg;
             this.encryptionAlg = encryptionAlg;
             this.signatureValid = signatureValid;
             this.certificateValid = certificateValid;
+            this.signatureDetail = signatureDetail;
+            this.certificateDetail = certificateDetail;
             this.signedAttributes = signedAttributes == null ? Map.of() : Map.copyOf(signedAttributes);
             this.unsignedAttributes = unsignedAttributes == null ? Map.of() : Map.copyOf(unsignedAttributes);
         }
@@ -64,6 +76,10 @@ public class CmsInspectionReport {
         public String getEncryptionAlg() { return encryptionAlg; }
         public ValidationState getSignatureValid() { return signatureValid; }
         public ValidationState getCertificateValid() { return certificateValid; }
+        /** What came out of checking the signature, or why it was not checked. */
+        public String getSignatureDetail() { return signatureDetail; }
+        /** How the certificate stands today: for how long it is in date, or since when it is not. */
+        public String getCertificateDetail() { return certificateDetail; }
         public Map<String, String> getSignedAttributes() { return signedAttributes; }
         public Map<String, String> getUnsignedAttributes() { return unsignedAttributes; }
     }
