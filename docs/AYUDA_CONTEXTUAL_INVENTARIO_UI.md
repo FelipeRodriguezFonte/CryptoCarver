@@ -376,7 +376,6 @@ Controller declarado: `com.cryptocarver.ui.CmsInspectorController`.
 - `—` — **Button**, acción; etiqueta/prompt: “Select Truststore...”; `onAction`: `#handleSelectTruststore`.
 - `truststorePasswordField` — **PasswordField**, entrada; etiqueta/prompt: “Password (not saved)”; `onAction`: `—`.
 - `—` — **Button**, acción; etiqueta/prompt: “Inspect CMS”; `onAction`: `#handleInspectCms`.
-- `—` — **Button**, acción; etiqueta/prompt: “Validate SignedData”; `onAction`: `#handleValidateSignedData`.
 - `—` — **Button**, acción; etiqueta/prompt: “Export Report”; `onAction`: `#handleExportReport`.
 - `—` — **Button**, acción; etiqueta/prompt: “Clear”; `onAction`: `#handleClear`.
 - `—` — **Button**, acción; etiqueta/prompt: “Reset Defaults”; `onAction`: `#handleReset`.

@@ -64,7 +64,7 @@ class Ux25CmsJoseValidationLiveUITest {
             fixture[0].controller.init(fixture[0].reporter);
             fixture[0].root.setExpanded(true);
             fixture[0].input.clear();
-            invoke(fixture[0].controller, "doInspection", "Inspect CMS");
+            invoke(fixture[0].controller, "doInspection");
             assertFeedback(fixture[0].reporter, "cmsInputArea",
                     I18nService.getInstance().text("module.cms.inputRequired"), fixture[0].input, fixture[0].scene);
 
@@ -75,7 +75,7 @@ class Ux25CmsJoseValidationLiveUITest {
             fixture[0].content.setManaged(true);
             fixture[0].content.setVisible(true);
             fixture[0].content.clear();
-            invoke(fixture[0].controller, "doInspection", "Validate SignedData");
+            invoke(fixture[0].controller, "doInspection");
             assertFeedback(fixture[0].reporter, "cmsContentArea",
                     I18nService.getInstance().text("module.cms.detachedContentRequired"),
                     fixture[0].content, fixture[0].scene);

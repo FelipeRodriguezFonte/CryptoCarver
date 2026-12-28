@@ -9,22 +9,38 @@ import eu.europa.esig.dss.validation.SignedDocumentValidator;
 import eu.europa.esig.dss.validation.reports.Reports;
 import org.bouncycastle.asn1.ASN1InputStream;
 import org.bouncycastle.asn1.ASN1ObjectIdentifier;
-import org.bouncycastle.asn1.cms.AttributeTable;
+import org.bouncycastle.asn1.ASN1Integer;
+import org.bouncycastle.asn1.ASN1OctetString;
+import org.bouncycastle.asn1.ASN1Sequence;
+import org.bouncycastle.asn1.ASN1Set;
+import org.bouncycastle.asn1.cms.CMSAlgorithmProtection;
+import org.bouncycastle.asn1.cms.CMSAttributes;
 import org.bouncycastle.asn1.cms.CMSObjectIdentifiers;
 import org.bouncycastle.asn1.cms.ContentInfo;
+import org.bouncycastle.asn1.ess.SigningCertificate;
+import org.bouncycastle.asn1.ess.SigningCertificateV2;
+import org.bouncycastle.asn1.pkcs.PKCSObjectIdentifiers;
+import org.bouncycastle.asn1.smime.SMIMECapability;
+import org.bouncycastle.asn1.x509.AlgorithmIdentifier;
 import org.bouncycastle.cert.X509CertificateHolder;
 import org.bouncycastle.cert.X509CRLHolder;
 import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter;
 import org.bouncycastle.cms.*;
 import org.bouncycastle.cms.jcajce.JcaSimpleSignerInfoVerifierBuilder;
+import org.bouncycastle.operator.DefaultAlgorithmNameFinder;
+import org.bouncycastle.tsp.TimeStampToken;
 import org.bouncycastle.util.Store;
 import org.bouncycastle.util.encoders.Base64;
+import org.bouncycastle.util.encoders.Hex;
 
 import java.io.ByteArrayInputStream;
 import java.security.KeyStore;
 import java.security.cert.*;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public class CmsInspector {
     public static final int MAX_CMS_SIZE = 16 * 1024 * 1024; // 16 MiB
@@ -193,15 +209,8 @@ public class CmsInspector {
                 }
             }
 
-            Map<String, String> signedAttrs = new HashMap<>();
-            if (signer.getSignedAttributes() != null) {
-                signedAttrs = extractAttributes(signer.getSignedAttributes());
-            }
-
-            Map<String, String> unsignedAttrs = new HashMap<>();
-            if (signer.getUnsignedAttributes() != null) {
-                unsignedAttrs = extractAttributes(signer.getUnsignedAttributes());
-            }
+            Map<String, String> signedAttrs = extractAttributes(signer.toASN1Structure().getAuthenticatedAttributes());
+            Map<String, String> unsignedAttrs = extractAttributes(signer.toASN1Structure().getUnauthenticatedAttributes());
 
             signerSummaries.add(new SignerInfoSummary(sid, digestAlg, encAlg, sigValid, certValid, signature, certificate, signedAttrs, unsignedAttrs));
         }
@@ -508,14 +517,69 @@ public class CmsInspector {
         return result;
     }
 
-    private Map<String, String> extractAttributes(AttributeTable table) {
-        Map<String, String> attrs = new HashMap<>();
-        org.bouncycastle.asn1.ASN1EncodableVector vec = table.toASN1EncodableVector();
-        for (int i = 0; i < vec.size(); i++) {
-            org.bouncycastle.asn1.cms.Attribute attr = org.bouncycastle.asn1.cms.Attribute.getInstance(vec.get(i));
-            attrs.put(attr.getAttrType().getId(), attr.getAttrValues().toString());
+    /** From the message itself, because an AttributeTable does not keep their order. */
+    private static Map<String, String> extractAttributes(ASN1Set set) {
+        Map<String, String> attrs = new LinkedHashMap<>();
+        if (set == null) return attrs;
+        for (org.bouncycastle.asn1.ASN1Encodable one : set) {
+            org.bouncycastle.asn1.cms.Attribute attr = org.bouncycastle.asn1.cms.Attribute.getInstance(one);
+            List<String> values = new ArrayList<>();
+            for (org.bouncycastle.asn1.ASN1Encodable value : attr.getAttrValues()) {
+                values.add(attributeValue(attr.getAttrType(), value));
+            }
+            attrs.merge(attr.getAttrType().getId(), String.join(", ", values), (before, next) -> before + ", " + next);
         }
         return attrs;
+    }
+
+    /** What the attribute says; as it came when it is not one of the known ones or cannot be read as such. */
+    private static String attributeValue(ASN1ObjectIdentifier type, org.bouncycastle.asn1.ASN1Encodable value) {
+        try {
+            if (PKCSObjectIdentifiers.pkcs_9_at_signingTime.equals(type)) {
+                return utc(org.bouncycastle.asn1.cms.Time.getInstance(value).getDate());
+            }
+            if (PKCSObjectIdentifiers.id_aa_signingCertificate.equals(type)) {
+                return Arrays.stream(SigningCertificate.getInstance(value).getCerts())
+                        .map(id -> "SHA-1 " + Hex.toHexString(id.getCertHash())).collect(Collectors.joining(", "));
+            }
+            if (PKCSObjectIdentifiers.id_aa_signingCertificateV2.equals(type)) {
+                return Arrays.stream(SigningCertificateV2.getInstance(value).getCerts())
+                        .map(id -> algorithmName(id.getHashAlgorithm()) + " " + Hex.toHexString(id.getCertHash()))
+                        .collect(Collectors.joining(", "));
+            }
+            if (CMSAttributes.cmsAlgorithmProtect.equals(type)) {
+                CMSAlgorithmProtection protection = CMSAlgorithmProtection.getInstance(value);
+                AlgorithmIdentifier other = protection.getSignatureAlgorithm() != null
+                        ? protection.getSignatureAlgorithm() : protection.getMacAlgorithm();
+                return algorithmName(protection.getDigestAlgorithm()) + ", " + algorithmName(other);
+            }
+            if (PKCSObjectIdentifiers.id_aa_signatureTimeStampToken.equals(type)) {
+                return utc(new TimeStampToken(ContentInfo.getInstance(value)).getTimeStampInfo().getGenTime());
+            }
+            if (PKCSObjectIdentifiers.pkcs_9_at_smimeCapabilities.equals(type)) {
+                List<String> said = new ArrayList<>();
+                for (org.bouncycastle.asn1.ASN1Encodable one : ASN1Sequence.getInstance(value)) {
+                    SMIMECapability capability = SMIMECapability.getInstance(one);
+                    String name = new DefaultAlgorithmNameFinder().getAlgorithmName(capability.getCapabilityID());
+                    said.add(capability.getParameters() instanceof ASN1Integer bits ? name + " (" + bits + ")" : name);
+                }
+                return String.join(", ", said);
+            }
+            if (value instanceof ASN1OctetString octets) {
+                return Hex.toHexString(octets.getOctets());
+            }
+        } catch (Exception e) {
+            return value.toString();
+        }
+        return value.toString();
+    }
+
+    private static String utc(Date date) {
+        return DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss 'UTC'").withZone(ZoneOffset.UTC).format(date.toInstant());
+    }
+
+    private static String algorithmName(AlgorithmIdentifier algorithm) {
+        return new DefaultAlgorithmNameFinder().getAlgorithmName(algorithm).replaceFirst("^SHA(?=\\d+$)", "SHA-");
     }
 
     private void validatePKIX(X509Certificate targetCert, KeyStore trustStore, Store<X509CertificateHolder> certStore, JcaX509CertificateConverter certConverter) throws Exception {

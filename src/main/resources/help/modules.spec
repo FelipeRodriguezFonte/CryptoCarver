@@ -506,8 +506,7 @@ clear_reset: help_handleClear, help_handleReset -> input
 # module-help:op_asic_s end
 # module-help:op_cms_inspector begin
 @op_cms_inspector cms_inspector.fxml
-inspect: help_handleInspectCms -> input, report
-validate: help_handleValidateSignedData -> input, detached, content, truststore_password, report
+inspect: help_handleInspectCms -> input, detached, content, truststore_password, report
 load: help_handleLoadCmsFile, help_handleLoadContentFile, help_handleSelectTruststore -> input, content, truststore_password
 export: help_handleExportReport -> report
 clear_reset: help_handleClear, help_handleReset -> input

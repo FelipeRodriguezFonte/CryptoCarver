@@ -1401,7 +1401,6 @@ public final class ModuleTextCatalog {
         map.put("Password (not saved)", "module.cms.passwordPrompt");
         map.put("Validate revocation online (OCSP/CRL)", "module.cms.onlineRevocation");
         map.put("Inspect CMS", "module.cms.inspect");
-        map.put("Validate SignedData", "module.cms.validate");
         map.put("Export Report", "module.cms.export");
         map.put("Reset", "module.common.reset");
         map.put("Clear", "module.common.clear");

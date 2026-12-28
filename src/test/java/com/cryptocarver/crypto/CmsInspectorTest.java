@@ -288,4 +288,24 @@ class CmsInspectorTest {
         assertTrue(detail(inspector.inspect(CMSOperations.generateSignedData(content, between(pair, 10, 400), pair.getPrivate(), null, false)),
                 "Signer Certificate").startsWith("Not valid until "));
     }
+
+    @Test
+    void theSignedAttributesCanBeRead() throws Exception {
+        KeyPair pair = generateKeyPair();
+        X509Certificate certificate = between(pair, -10, 400);
+        byte[] content = "Hello".getBytes(StandardCharsets.UTF_8);
+        var attributes = inspector.inspect(CMSOperations.generateCadesBes(content, certificate, pair.getPrivate(), null, false))
+                .getSigners().get(0).getSignedAttributes();
+
+        assertEquals("1.2.840.113549.1.9.3", attributes.keySet().iterator().next(), "in the order of the message");
+        assertEquals("1.2.840.113549.1.7.1", attributes.get("1.2.840.113549.1.9.3"));
+        assertEquals(sha256(content), attributes.get("1.2.840.113549.1.9.4"));
+        assertTrue(attributes.get("1.2.840.113549.1.9.5").matches("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2} UTC"), attributes.toString());
+        assertEquals("SHA-256 " + sha256(certificate.getEncoded()), attributes.get("1.2.840.113549.1.9.16.2.47"));
+        assertTrue(attributes.get("1.2.840.113549.1.9.52").startsWith("SHA-256, "), attributes.toString());
+    }
+
+    private static String sha256(byte[] bytes) throws Exception {
+        return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes));
+    }
 }
