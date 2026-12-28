@@ -51,6 +51,8 @@
   contraseña, JWK y claves OpenSSH. Con una clave privada y certificados juntos, dice de cuál es la clave.
 - **La clave pública, entera.** El inspector de material la muestra en PEM, con su módulo o su punto, venga de un
   certificado, de una petición o de una clave privada.
+- **El inspector CMS dice el resultado de cada comprobación.** «✗ Caducado hace 5 meses» en vez de «✗ Presente y
+  vigente», y por qué una firma no es correcta. Los algoritmos de resumen salen con su nombre.
 - **Los perfiles de keystore, en una fila.** Al elegir uno se rellenan el archivo y el tipo. Al lado se guarda, con el
   nombre que se quiera, o se borra.
 

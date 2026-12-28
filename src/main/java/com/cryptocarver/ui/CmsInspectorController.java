@@ -289,6 +289,21 @@ public class CmsInspectorController {
         if (cmsOnlineRevocationCheck != null) cmsOnlineRevocationCheck.setSelected(false);
     }
 
+    private static String outcome(CmsInspectionReport.ValidationState state, String detail) {
+        return switch (state) {
+            case VALID -> "✓ " + detail;
+            case INVALID, ERROR -> "✗ " + detail;
+            case WARNING -> "⚠ " + detail;
+            case NOT_EVALUATED -> "Not evaluated: " + detail;
+        };
+    }
+
+    /** "SHA-256 (2.16.840.1.101.3.4.2.1)", or the identifier alone when it has no name. */
+    private static String digestName(String oid) {
+        String name = new org.bouncycastle.operator.DefaultAlgorithmNameFinder().getAlgorithmName(new org.bouncycastle.asn1.ASN1ObjectIdentifier(oid));
+        return name.equals(oid) ? oid : name.replaceFirst("^SHA(?=\\d)", "SHA-") + " (" + oid + ")";
+    }
+
     private String formatReport(CmsInspectionReport report) {
         StringBuilder sb = new StringBuilder();
         sb.append("== CMS Inspection Report ==\n");
@@ -325,9 +340,9 @@ public class CmsInspectorController {
                 CmsInspectionReport.SignerInfoSummary s = report.getSigners().get(i);
                 sb.append("Signer ").append(i + 1).append(":\n");
                 sb.append("  SID: ").append(s.getSid()).append("\n");
-                sb.append("  Digest Alg: ").append(s.getDigestAlg()).append("\n");
-                sb.append("  Signature Valid: ").append(s.getSignatureValid()).append("\n");
-                sb.append("  Cert Valid: ").append(s.getCertificateValid()).append("\n");
+                sb.append("  Digest Alg: ").append(digestName(s.getDigestAlg())).append("\n");
+                sb.append("  Signature Valid: ").append(outcome(s.getSignatureValid(), s.getSignatureDetail())).append("\n");
+                sb.append("  Cert Valid: ").append(outcome(s.getCertificateValid(), s.getCertificateDetail())).append("\n");
                 if (!s.getSignedAttributes().isEmpty()) {
                     sb.append("  Signed Attributes:\n");
                     s.getSignedAttributes().forEach((k, v) -> sb.append("    ").append(k).append(": ").append(v).append("\n"));

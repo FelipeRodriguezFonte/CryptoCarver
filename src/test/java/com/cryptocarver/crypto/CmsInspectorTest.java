@@ -254,4 +254,38 @@ class CmsInspectorTest {
         CmsInspectionReport rep = inspector.inspect(cms, null, ks);
         assertTrue(rep.getValidationSteps().stream().anyMatch(s -> s.getStepName().equals("Trust Chain") && s.getState() == ValidationState.VALID));
     }
+
+    private static String detail(CmsInspectionReport report, String step) {
+        return report.getValidationSteps().stream().filter(one -> step.equals(one.getStepName())).findFirst().orElseThrow().getDetails();
+    }
+
+    private static X509Certificate between(KeyPair pair, long fromDays, long toDays) throws Exception {
+        var name = new org.bouncycastle.asn1.x500.X500Name("CN=Lab");
+        long now = System.currentTimeMillis();
+        var builder = new org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder(name, java.math.BigInteger.TWO,
+                new java.util.Date(now + fromDays * 86_400_000L), new java.util.Date(now + toDays * 86_400_000L), name, pair.getPublic());
+        return new org.bouncycastle.cert.jcajce.JcaX509CertificateConverter().getCertificate(
+                builder.build(new org.bouncycastle.operator.jcajce.JcaContentSignerBuilder("SHA256withRSA").build(pair.getPrivate())));
+    }
+
+    @Test
+    void eachCheckSaysWhatCameOutAndNotWhatWasLookedAt() throws Exception {
+        KeyPair pair = generateKeyPair();
+        byte[] content = "Hello".getBytes(StandardCharsets.UTF_8);
+        X509Certificate good = between(pair, -10, 400);
+        byte[] detached = CMSOperations.generateSignedData(content, good, pair.getPrivate(), null, true);
+
+        CmsInspectionReport right = inspector.inspect(detached, content, null);
+        assertEquals("The signature is correct", detail(right, "Signature/Integrity"));
+        assertTrue(detail(right, "Signer Certificate").startsWith("In date, "), detail(right, "Signer Certificate"));
+        assertEquals("The content is not the one that was signed", detail(inspector.inspect(detached, new byte[] {1}, null), "Signature/Integrity"));
+        assertEquals("The content is missing", detail(inspector.inspect(detached), "Signature/Integrity"));
+
+        CmsInspectionReport expired = inspector.inspect(CMSOperations.generateSignedData(content, between(pair, -400, -10), pair.getPrivate(), null, false));
+        assertEquals("Expired 10 days ago", detail(expired, "Signer Certificate"));
+        assertEquals("Expired 10 days ago", expired.getSigners().get(0).getCertificateDetail());
+        assertEquals("The certificate was not in date when it was signed", detail(expired, "Signature/Integrity"));
+        assertTrue(detail(inspector.inspect(CMSOperations.generateSignedData(content, between(pair, 10, 400), pair.getPrivate(), null, false)),
+                "Signer Certificate").startsWith("Not valid until "));
+    }
 }

@@ -24,6 +24,7 @@ import java.io.ByteArrayInputStream;
 import java.security.KeyStore;
 import java.security.cert.*;
 import java.util.*;
+import java.util.function.Function;
 
 public class CmsInspector {
     public static final int MAX_CMS_SIZE = 16 * 1024 * 1024; // 16 MiB
@@ -149,9 +150,13 @@ public class CmsInspector {
 
             Collection<X509CertificateHolder> certCollection = certStore.getMatches(signer.getSID());
             X509Certificate signerCert = null;
+            String signature = "The content is missing";
+            String certificate = "It is not included in the CMS";
 
             if (!certCollection.isEmpty()) {
                 signerCert = certConverter.getCertificate(certCollection.iterator().next());
+                // Without its mark: here the state says it.
+                certificate = KeyMaterialInspector.status(signerCert, java.time.Instant.now()).substring(2);
                 try {
                     signerCert.checkValidity(new Date());
                     certValid = ValidationState.VALID;
@@ -160,6 +165,7 @@ public class CmsInspector {
                     warnings.add("Signer certificate for " + sid + " is expired or not yet valid.");
                 }
             } else {
+                signature = "The signer certificate is missing";
                 warnings.add("Signer certificate for " + sid + " not found in CMS.");
             }
 
@@ -168,13 +174,21 @@ public class CmsInspector {
                     SignerInformationVerifier verifier = new JcaSimpleSignerInfoVerifierBuilder().setProvider("BC").build(signerCert);
                     if (signer.verify(verifier)) {
                         sigValid = ValidationState.VALID;
+                        signature = "The signature is correct";
                     } else {
                         sigValid = ValidationState.INVALID;
+                        signature = "The signature was not made with the key of the certificate";
                     }
                 } catch (org.bouncycastle.cms.CMSSignerDigestMismatchException e) {
                     sigValid = ValidationState.INVALID;
+                    signature = "The content is not the one that was signed";
+                } catch (CMSVerifierCertificateNotValidException e) {
+                    sigValid = ValidationState.ERROR;
+                    signature = "The certificate was not in date when it was signed";
+                    warnings.add("Error verifying signature for " + sid + ": " + e.getMessage());
                 } catch (Exception e) {
                     sigValid = ValidationState.ERROR;
+                    signature = "The signature could not be checked";
                     warnings.add("Error verifying signature for " + sid + ": " + e.getMessage());
                 }
             }
@@ -189,7 +203,7 @@ public class CmsInspector {
                 unsignedAttrs = extractAttributes(signer.getUnsignedAttributes());
             }
 
-            signerSummaries.add(new SignerInfoSummary(sid, digestAlg, encAlg, sigValid, certValid, signedAttrs, unsignedAttrs));
+            signerSummaries.add(new SignerInfoSummary(sid, digestAlg, encAlg, sigValid, certValid, signature, certificate, signedAttrs, unsignedAttrs));
         }
 
         // Aggregate validation steps
@@ -216,11 +230,11 @@ public class CmsInspector {
 
         validationSteps.add(new ValidationStep("Signature/Integrity",
             anySigEvaluated ? (allSigsValid ? ValidationState.VALID : ValidationState.INVALID) : ValidationState.NOT_EVALUATED,
-            signerSummaries.size() + " signer(s)"));
+            told(signerSummaries, SignerInfoSummary::getSignatureValid, SignerInfoSummary::getSignatureDetail, "All the signatures are correct")));
 
         validationSteps.add(new ValidationStep("Signer Certificate",
             anyCertEvaluated ? (allCertsValid ? ValidationState.VALID : ValidationState.INVALID) : ValidationState.NOT_EVALUATED,
-            "Presence and current time validity"));
+            told(signerSummaries, SignerInfoSummary::getCertificateValid, SignerInfoSummary::getCertificateDetail, "All the certificates are in date")));
 
         CMSOperations.CadesProfile cadesProfile = CMSOperations.inspectCadesProfile(derBytes);
         if (cadesProfile.profile().startsWith("CAdES")) {
@@ -319,6 +333,15 @@ public class CmsInspector {
         return new CmsInspectionReport(CmsContentType.SIGNED_DATA, contentOidStr, "SignedData",
                 contentState, contentSize, null, signerSummaries, Collections.emptyList(),
                 certificates, validationSteps, warnings, revocation);
+    }
+
+    /** What came out for the only signer; for several, that all are well or what is wrong with the first that is not. */
+    private static String told(List<SignerInfoSummary> signers, Function<SignerInfoSummary, ValidationState> state,
+                               Function<SignerInfoSummary, String> detail, String allWell) {
+        if (signers.isEmpty()) return "There are no signers";
+        if (signers.size() == 1) return detail.apply(signers.get(0));
+        return signers.stream().filter(signer -> state.apply(signer) != ValidationState.VALID).findFirst()
+                .map(signer -> "Signer " + (signers.indexOf(signer) + 1) + ": " + detail.apply(signer)).orElse(allWell);
     }
 
     private RevocationValidationService.Result validateRevocation(byte[] derBytes, byte[] detachedContent,
