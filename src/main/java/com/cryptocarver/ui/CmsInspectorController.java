@@ -128,15 +128,10 @@ public class CmsInspectorController {
 
     @FXML
     void handleInspectCms(ActionEvent event) {
-        doInspection("Inspect CMS");
+        doInspection();
     }
 
-    @FXML
-    void handleValidateSignedData(ActionEvent event) {
-        doInspection("Validate SignedData");
-    }
-
-    private void doInspection(String actionName) {
+    private void doInspection() {
         try {
             byte[] inputBytes = cmsFileBytes;
             if (inputBytes == null) {
@@ -304,6 +299,38 @@ public class CmsInspectorController {
         return name.equals(oid) ? oid : name.replaceFirst("^SHA(?=\\d)", "SHA-") + " (" + oid + ")";
     }
 
+    /** The names of the attributes that CMS, ESS and CAdES define; any other keeps its identifier. */
+    private static final java.util.Map<String, String> ATTRIBUTES = java.util.Map.ofEntries(
+            java.util.Map.entry("1.2.840.113549.1.9.3", "Content type"),
+            java.util.Map.entry("1.2.840.113549.1.9.4", "Message digest"),
+            java.util.Map.entry("1.2.840.113549.1.9.5", "Signing time"),
+            java.util.Map.entry("1.2.840.113549.1.9.6", "Countersignature"),
+            java.util.Map.entry("1.2.840.113549.1.9.15", "S/MIME capabilities"),
+            java.util.Map.entry("1.2.840.113549.1.9.52", "Algorithm protection"),
+            java.util.Map.entry("1.2.840.113549.1.9.16.2.12", "Signing certificate"),
+            java.util.Map.entry("1.2.840.113549.1.9.16.2.47", "Signing certificate"),
+            java.util.Map.entry("1.2.840.113549.1.9.16.2.14", "Signature timestamp"),
+            java.util.Map.entry("1.2.840.113549.1.9.16.2.15", "Signature policy"),
+            java.util.Map.entry("1.2.840.113549.1.9.16.2.16", "Commitment type"),
+            java.util.Map.entry("1.2.840.113549.1.9.16.2.17", "Signer location"),
+            java.util.Map.entry("1.2.840.113549.1.9.16.2.20", "Content timestamp"),
+            java.util.Map.entry("1.2.840.113549.1.9.16.2.21", "Certificate references"),
+            java.util.Map.entry("1.2.840.113549.1.9.16.2.22", "Revocation references"),
+            java.util.Map.entry("1.2.840.113549.1.9.16.2.23", "Certificate values"),
+            java.util.Map.entry("1.2.840.113549.1.9.16.2.24", "Revocation values"),
+            java.util.Map.entry("0.4.0.1733.2.4", "Archive timestamp"));
+
+    private static void attributes(StringBuilder sb, java.util.Map<String, String> attributes) {
+        attributes.forEach((oid, value) -> {
+            String said = "1.2.840.113549.1.9.3".equals(oid) ? contentName(value) : value;
+            sb.append("    ").append(ATTRIBUTES.getOrDefault(oid, oid)).append(": ").append(said).append("\n");
+        });
+    }
+
+    private static String contentName(String oid) {
+        return "1.2.840.113549.1.7.1".equals(oid) ? "Data (" + oid + ")" : oid;
+    }
+
     private String formatReport(CmsInspectionReport report) {
         StringBuilder sb = new StringBuilder();
         sb.append("== CMS Inspection Report ==\n");
@@ -345,11 +372,11 @@ public class CmsInspectorController {
                 sb.append("  Cert Valid: ").append(outcome(s.getCertificateValid(), s.getCertificateDetail())).append("\n");
                 if (!s.getSignedAttributes().isEmpty()) {
                     sb.append("  Signed Attributes:\n");
-                    s.getSignedAttributes().forEach((k, v) -> sb.append("    ").append(k).append(": ").append(v).append("\n"));
+                    attributes(sb, s.getSignedAttributes());
                 }
                 if (!s.getUnsignedAttributes().isEmpty()) {
                     sb.append("  Unsigned Attributes:\n");
-                    s.getUnsignedAttributes().forEach((k, v) -> sb.append("    ").append(k).append(": ").append(v).append("\n"));
+                    attributes(sb, s.getUnsignedAttributes());
                 }
             }
             sb.append("\n");

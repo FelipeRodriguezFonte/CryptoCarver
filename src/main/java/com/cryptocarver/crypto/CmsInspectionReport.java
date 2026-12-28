@@ -2,6 +2,8 @@ package com.cryptocarver.crypto;
 
 import com.cryptocarver.service.RevocationValidationService;
 import java.security.cert.X509Certificate;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -67,8 +69,8 @@ public class CmsInspectionReport {
             this.certificateValid = certificateValid;
             this.signatureDetail = signatureDetail;
             this.certificateDetail = certificateDetail;
-            this.signedAttributes = signedAttributes == null ? Map.of() : Map.copyOf(signedAttributes);
-            this.unsignedAttributes = unsignedAttributes == null ? Map.of() : Map.copyOf(unsignedAttributes);
+            this.signedAttributes = signedAttributes == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(signedAttributes));
+            this.unsignedAttributes = unsignedAttributes == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(unsignedAttributes));
         }
 
         public String getSid() { return sid; }

@@ -53,6 +53,8 @@
   certificado, de una petición o de una clave privada.
 - **El inspector CMS dice el resultado de cada comprobación.** «✗ Caducado hace 5 meses» en vez de «✗ Presente y
   vigente», y por qué una firma no es correcta. Los algoritmos de resumen salen con su nombre.
+- **El inspector CMS, con un solo botón.** «Validar SignedData» hacía lo mismo que «Inspeccionar CMS» y se ha quitado.
+  Los atributos de la firma salen con su nombre, en su orden y con un valor legible.
 - **Los perfiles de keystore, en una fila.** Al elegir uno se rellenan el archivo y el tipo. Al lado se guarda, con el
   nombre que se quiera, o se borra.
 
