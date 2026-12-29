@@ -43,6 +43,8 @@
 - **Qué bloques TR-31 salen de un token ICSF.** El analizador tiene una pestaña que lo dice sin elegir nada: por cada
   uso y modo, la cabecera del bloque y el `rule_array` con el que se pide a `CSNBT31X`; o por qué no puede salir. Debajo
   se busca un uso concreto para ver qué tipo de clave pide, o ninguno. El informe y el JSON lo llevan también.
+- **Pestañas sin recuadro al pulsarlas.** Al elegir una pestaña solo queda su subrayado. El recuadro del foco rodea el
+  nombre de la pestaña, no la página entera, y sale solo al moverse con el teclado.
 - **El inspector de keystore, entrada por entrada.** Cada clave o certificado va bajo una banda con su número y su
   alias. Dice si es clave privada, secreta o certificado, el tamaño, el emisor, la validez y la cadena.
 - **Más keystores.** Además de PKCS#12, JKS y JCEKS se abren BKS, BCFKS y UBER. El tipo se reconoce por el contenido.

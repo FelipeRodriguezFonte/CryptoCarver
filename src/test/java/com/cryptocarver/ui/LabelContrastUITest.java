@@ -121,6 +121,35 @@ class LabelContrastUITest {
         assertTrue(findings.isEmpty(), "ICSF text below its contrast threshold: " + findings.stream().distinct().toList());
     }
 
+    /** A click leaves only the underline; the keyboard gets a ring round the name of the tab, never round the page. */
+    @Test void onlyTheKeyboardDrawsARingAndItGoesRoundTheTab() throws Exception {
+        fx(() -> {
+            for (TabPane tabs : List.of(new TabPane(), new PageTabs())) {
+                tabs.getTabs().addAll(new javafx.scene.control.Tab("One"), new javafx.scene.control.Tab("Two"));
+                javafx.scene.layout.VBox card = new javafx.scene.layout.VBox(tabs);
+                card.getStyleClass().add("result-card");
+                Scene scene = new Scene(card, 400, 300);
+                for (ThemePreference theme : THEMES) {
+                    useTheme(scene, theme);
+                    // The window only gets the focus if the system activates it, so the states are set by hand.
+                    tabs.pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("focused"), true);
+                    card.applyCss(); card.layout();
+                    javafx.scene.layout.Region ring = (javafx.scene.layout.Region) tabs.lookup(".tab:selected .focus-indicator");
+                    assertTrue(tabs.getBorder() == null, theme + ": no ring round the page");
+                    assertTrue(ring.getBorder() == null || ring.getBorder().getStrokes().stream()
+                            .allMatch(stroke -> Color.TRANSPARENT.equals(stroke.getTopStroke())), theme + ": no ring after a click");
+
+                    tabs.pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("focus-visible"), true);
+                    card.applyCss();
+                    assertTrue(tabs.getBorder() == null, theme + ": no ring round the page");
+                    Color seen = (Color) ring.getBorder().getStrokes().get(0).getTopStroke();
+                    assertTrue(contrast(seen, effectiveBackground(ring)) >= 3.0, theme + ": the ring has to be seen");
+                    tabs.pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("focus-visible"), false);
+                }
+            }
+        });
+    }
+
     @Test void moduleTabCaptionsHaveContrastInEveryTheme() throws Exception {
         List<Finding> findings = new ArrayList<>();
         fx(() -> {
