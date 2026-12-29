@@ -484,10 +484,35 @@ final class ReportText {
                 && text.lines().allMatch(line -> line.contains(" | ") || line.endsWith(" |") || TABLE_RULE.matcher(line).matches());
     }
 
+    /** What a table says of a stretch of a block: where it is, what it is called, what it holds and what that means. */
+    record Field(String place, String name, String value, String meaning) { }
+
+    private static String[] cells(String line) {
+        return java.util.Arrays.stream(line.split("\\s\\|(?:\\s|$)", -1)).map(String::strip).toArray(String[]::new);
+    }
+
+    /** The rows of a table that goes through a block place by place; none when it is any other thing. */
+    static List<Field> fields(Layout layout) {
+        if (layout.carried() || !isTable(layout.text())) return List.of();
+        List<Field> fields = new ArrayList<>();
+        for (String line : layout.text().lines().skip(2).toList()) {
+            String[] cells = cells(line);
+            if (cells.length != 4) return List.of();
+            if (cells[0].isEmpty() && cells[1].isEmpty() && !fields.isEmpty()) {
+                // A long value goes on in the rows below.
+                Field told = fields.remove(fields.size() - 1);
+                fields.add(new Field(told.place(), told.name(), told.value() + cells[2], told.meaning()));
+            } else if (cells[0].matches("\\d+(?:-\\d+)?")) {
+                fields.add(new Field(cells[0], cells[1], cells[2], cells[3]));
+            } else return List.of();
+        }
+        return fields;
+    }
+
     /** What the cells say goes in the language of the interface, and the columns take the room that it needs. */
     private static String localizeTable(String text) {
         List<String[]> rows = text.lines().map(line -> TABLE_RULE.matcher(line).matches() ? null
-                : java.util.Arrays.stream(line.split("\\s\\|(?:\\s|$)", -1)).map(String::strip).map(ReportText::cell).toArray(String[]::new)).toList();
+                : java.util.Arrays.stream(cells(line)).map(ReportText::cell).toArray(String[]::new)).toList();
         int[] widths = new int[rows.stream().filter(java.util.Objects::nonNull).mapToInt(row -> row.length).max().orElse(0)];
         for (String[] row : rows) for (int i = 0; row != null && i < row.length; i++) widths[i] = Math.max(widths[i], row[i].length());
         StringBuilder out = new StringBuilder();

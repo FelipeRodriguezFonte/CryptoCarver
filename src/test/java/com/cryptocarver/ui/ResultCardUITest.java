@@ -390,6 +390,28 @@ class ResultCardUITest {
     }
 
     @Test
+    void theHeaderOfAKeyBlockIsDrawnInRowsAndGoesOnBeingATableAsText() throws Exception {
+        page("TR-31 Key Blocks", Map.of());
+        fx(() -> {
+            Node page = root.lookup("#tr31KbpkImportField");
+            while (!(page instanceof javafx.scene.control.TabPane)) page = page.getParent();
+            ((javafx.scene.control.TabPane) page).getSelectionModel().select(1);
+            this.<TextInputControl>node("tr31KeyBlockField").setText("D0144V0TG00S0000EA3E8282521A485E04253732E0F8B4160866811DE116135C0628172FA600EA6C4C715D8B5EC1583253A58B153E30E128799DD3493CB14EE9EE171DE59D26C633");
+        });
+        fx(() -> this.<Button>node("help_handleTR31ParseHeader").fire());
+        settle();
+        fx(() -> {
+            assertEquals(java.util.Set.of(), card().lookupAll(".report-view .report-layout"), "no table drawn with bars");
+            assertTrue(reportNames().containsAll(List.of("Versión", "Uso de la clave", "Exportabilidad", "Datos cifrados de la clave")), reportNames()::toString);
+            List<String> values = card().lookupAll(".report-view .report-value").stream().map(node -> ((Label) node).getText()).toList();
+            assertTrue(values.contains("T · Triple DES"), values::toString);
+            assertTrue(values.contains("799DD3493CB14EE9EE171DE59D26C633"), values::toString);
+            assertTrue(card().lookupAll(".report-place").stream().anyMatch(node -> ((Label) node).getText().equals("5-6")), "where each field is");
+            assertTrue(controller.shownResultText().matches("(?s).*\\n5-6 +\\| Uso de la clave +\\| V0 .*"), controller.shownResultText());
+        });
+    }
+
+    @Test
     void aReportIsReadInTheNewLanguageAsSoonAsItChanges() throws Exception {
         ReportView view = new ReportView();
         fx(() -> {

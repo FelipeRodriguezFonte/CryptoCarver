@@ -139,6 +139,22 @@ class ReportTextTest {
     }
 
     @Test
+    void theTableOfABlockIsReadPlaceByPlaceWithItsLongValuesWhole() throws Exception {
+        String block = "D0144V0TG00S0000EA3E8282521A485E04253732E0F8B4160866811DE116135C0628172FA600EA6C4C715D8B5EC1583253A58B153E30E128799DD3493CB14EE9EE171DE59D26C633";
+        List<ReportText.Block> report = ReportText.parse(Tr31Logic.parseHeader(block, key -> "x").report());
+        for (List<ReportText.Block> read : List.of(report, ReportText.localize(report))) {
+            List<ReportText.Field> fields = read.stream().filter(ReportText.Layout.class::isInstance)
+                    .flatMap(table -> ReportText.fields((ReportText.Layout) table).stream()).toList();
+            assertEquals(List.of("0", "1-4", "5-6", "7", "8", "9-10", "11", "12-13", "14-15", "16-111", "112-143"),
+                    fields.stream().map(ReportText.Field::place).toList());
+            assertEquals(block, fields.stream().map(ReportText.Field::value).collect(java.util.stream.Collectors.joining()));
+        }
+        assertEquals(List.of(), ReportText.fields(new ReportText.Layout("Offset | A | B | C\n-------+---+---+--\n0 | 1 | 2 | 3", true)),
+                "what the user brought stays as it came");
+        assertEquals(List.of(), ReportText.fields(new ReportText.Layout("Name | A | B | C\n-----+---+---+--\nx | 1 | 2 | 3")));
+    }
+
+    @Test
     void whatGoesInsideASentenceAgreesWithWhatItIsSaidOf() {
         assertEquals("Sello de tiempo de archivo: ausente (sellos: 0, integridad RFC 3161: No válida, validación DSS: no superada)\n"
                         + "Evidencias incluidas: certificados: 0 · CRL: 0 · OCSP: 0",
