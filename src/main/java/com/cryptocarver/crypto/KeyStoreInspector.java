@@ -57,9 +57,10 @@ public final class KeyStoreInspector {
      * @param validity from and to, empty without an X.509 certificate
      * @param chain    how many certificates come with the entry
      * @param locked   whether the key has a password of its own that was not given
+     * @param publicKey the one of the certificate as SubjectPublicKeyInfo in hexadecimal, empty without a certificate
      */
     public record Entry(String alias, String kind, String algorithm, String fingerprint, String subject, String issuer,
-                        String validity, int chain, boolean locked, String keyMaterial) { }
+                        String validity, int chain, boolean locked, String keyMaterial, String publicKey) { }
 
     /** @param verified false when it was opened without a password, which leaves its integrity unchecked */
     public record Report(String type, boolean verified, List<Entry> entries) { }
@@ -128,7 +129,8 @@ public final class KeyStoreInspector {
         return new Entry(alias, kind, described == null ? NOT_EXPOSED : algorithm(described),
                 certificate == null ? NOT_EXPOSED : KeyMaterialInspector.fingerprint(certificate.getEncoded()), subject,
                 x509 == null ? "" : x509.getIssuerX500Principal().getName(),
-                x509 == null ? "" : day(x509.getNotBefore()) + " to " + day(x509.getNotAfter()), chain.length, locked, material);
+                x509 == null ? "" : day(x509.getNotBefore()) + " to " + day(x509.getNotAfter()), chain.length, locked, material,
+                certificate == null ? "" : DataConverter.bytesToHex(certificate.getPublicKey().getEncoded()));
     }
 
     private static String day(java.util.Date date) { return date.toInstant().atZone(ZoneOffset.UTC).toLocalDate().toString(); }
@@ -195,7 +197,7 @@ public final class KeyStoreInspector {
     private static Entry described(String alias, String kind, X509Certificate certificate, String fingerprint) {
         return new Entry(alias, kind, algorithm(certificate.getPublicKey()), fingerprint, certificate.getSubjectX500Principal().getName(),
                 certificate.getIssuerX500Principal().getName(), day(certificate.getNotBefore()) + " to " + day(certificate.getNotAfter()),
-                1, false, NOT_REQUESTED);
+                1, false, NOT_REQUESTED, DataConverter.bytesToHex(certificate.getPublicKey().getEncoded()));
     }
 
     // ---- Opening -----------------------------------------------------------------------------

@@ -366,6 +366,9 @@ class KeysSplit3CharacterizationUITest {
             keys.handleInspectKeyStore();
             assertTrue(text("keyStoreReportArea").contains("Alias: synthetic"));
             assertEquals(unsafe, text("keyStoreReportArea").contains("EXPORTED KEY (HEX):"));
+            assertTrue(text("keyStoreReportArea").contains("PUBLIC KEY (HEX): 30"));
+            text("keyStorePathField", path + ".other");
+            assertEquals("", text("keyStoreReportArea"));
         });
         java.util.Arrays.fill(password, '\0');
         Files.delete(path);

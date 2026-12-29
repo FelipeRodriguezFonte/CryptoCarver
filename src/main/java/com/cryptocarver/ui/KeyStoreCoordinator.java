@@ -140,6 +140,8 @@ final class KeyStoreCoordinator extends KeysCoordinatorSupport {
         view().keyStoreTypeCombo().getItems().setAll(KeyStoreInspector.AUTO);
         view().keyStoreTypeCombo().getItems().addAll(KeyStoreInspector.TYPES);
         view().keyStoreTypeCombo().setValue("Auto");
+        // What is shown belongs to the file that was inspected, not to the one that is chosen now.
+        view().keyStorePathField().textProperty().addListener((path, before, now) -> view().keyStoreReportArea().clear());
         view().keyStoreDeleteProfileButton().disableProperty().bind(view().keyStoreProfileCombo().valueProperty().isNull());
         refreshKeyStoreProfiles();
     }
@@ -818,6 +820,7 @@ final class KeyStoreCoordinator extends KeysCoordinatorSupport {
             line(text, "Validity", entry.validity());
             if (entry.chain() > 1) line(text, "Certificates in the chain", String.valueOf(entry.chain()));
             if (!entry.fingerprint().equals(KeyStoreInspector.NOT_EXPOSED)) line(text, "SHA-256", entry.fingerprint());
+            line(text, "PUBLIC KEY (HEX)", entry.publicKey());
             if (entry.locked()) text.append("⚠️ This key has a password of its own: enter it in Key password.\n");
             else if (!entry.keyMaterial().equals(KeyStoreInspector.NOT_REQUESTED)) line(text, "EXPORTED KEY (HEX)", entry.keyMaterial());
         }
