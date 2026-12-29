@@ -194,6 +194,55 @@ class Tr31ExportTest {
     }
 
     // =====================================================================
+    // The block it would make
+    // =====================================================================
+    private static String block(Tr31Export.Analysis export, Tr31Usage usage, char mode) {
+        Tr31Export.Route route = export.routes(usage).stream().filter(found -> found.mode() == mode).findFirst().orElseThrow();
+        String header = export.header(route);
+        assertEquals(16, header.length(), header);
+        return header + " / " + export.ruleArray(route) + " / " + route.otherVersions();
+    }
+
+    /** Tables 418, 419 and 633. EXP-ANY, the default, is S; it is EXP-TRST that is E. */
+    @Test
+    void eachRouteSaysTheHeaderItMakesAndTheKeywordsThatAskForIt() {
+        assertEquals("D????D0AB00S0000 / SKEY-AES VARDRV-D ENC ENCDEC / ",
+                block(of(IcsfTestTokens.variableLength(0x02, 0x0001, "C000FF00", "80000000")), Tr31Usage.D0, 'B'));
+        assertEquals("D????K0TE00S0000 / SKEY-DES VARDRV-D KEK ENC-ONLY / BCA",
+                block(of(IcsfTestTokens.des("EXPORTER", 16)), Tr31Usage.K0, 'E'));
+        assertEquals("D????V1TV00S0000 / SKEY-DES VARDRV-D PINV3624 VER-ONLY / BCA",
+                block(of(IcsfTestTokens.des("PINVER", 16)), Tr31Usage.V1, 'V'));
+        assertEquals("B????V1TN00S0000 / SKEY-DES VARDRV-B PINV3624 ANY / CA",
+                block(of(IcsfTestTokens.des("PINVER", 16)), Tr31Usage.V1, 'N'));
+    }
+
+    @Test
+    void theAlgorithmOfADesKeyFollowsFromItsLength() {
+        assertEquals('D', of(IcsfTestTokens.des("DATA", 8)).algorithm());
+        assertEquals('T', of(IcsfTestTokens.des("DATA", 16)).algorithm());
+        assertEquals('T', of(IcsfTestTokens.des("DATA", 24)).algorithm());
+        assertEquals(Tr31Export.UNKNOWN, of(IcsfTestTokens.externalDes(new byte[24], IcsfTestTokens.hex("00054D0003410000"),
+                IcsfTestTokens.hex("00054D0003210000"), false, 3, false)).algorithm(), "WRAPENH3 hides the length");
+    }
+
+    @Test
+    void anHmacKeyHasToNameOneOfTheHashesItAllowsAndCarriesItInABlockOfItsOwn() {
+        assertEquals("D????M7HG00S??00 / SKEYHMAC VARDRV-D HMAC GEN-ONLY SHA-1|SHA-224|SHA-256|SHA-384|SHA-512 / ",
+                block(of(IcsfTestTokens.variableLength(0x03, 0x0002, "C000F800", "80000000")), Tr31Usage.M7, 'G'));
+        assertTrue(block(of(IcsfTestTokens.variableLength(0x03, 0x0002, "C0002000", "80000000")), Tr31Usage.M7, 'C')
+                .contains("GENVER SHA-256 /"));
+    }
+
+    @Test
+    void theReportAndTheJsonCarryTheBlockToo() {
+        byte[] token = IcsfTestTokens.des("EXPORTER", 16);
+        ParseResult result = IcsfTokenParser.parse(token);
+        String report = IcsfTokenReport.renderText(result, Origin.INFER, token, SPANISH);
+        assertTrue(report.contains("Cabecera D????K0TE00S0000 - rule_array: SKEY-DES VARDRV-D KEK ENC-ONLY"), report);
+        assertTrue(String.valueOf(IcsfTokenReport.toMap(result).get("tr31Export")).contains("header=D????K0TE00S0000"));
+    }
+
+    // =====================================================================
     // The batch
     // =====================================================================
     @Test
@@ -251,6 +300,14 @@ class Tr31ExportTest {
         }
         for (char mode : "BCDEGNVX".toCharArray()) texts.add(IcsfText.of("icsf.tr31.mode." + mode));
         for (Tr31Export.Note note : Tr31Export.Note.values()) texts.add(note.text());
+        for (String name : List.of("algorithm", "algorithm.A", "algorithm.T", "algorithm.D", "algorithm.H", "algorithm.UNKNOWN",
+                "exportability", "exportability.values", "wrapping", "wrapping.AES", "wrapping.DES", "wrapping.BOTH", "unknown", "unknown.values", "common")) {
+            texts.add(IcsfText.of("icsf.tr31." + name));
+        }
+        texts.add(IcsfText.of("icsf.tr31.block", "D????D0AB00S0000", "ENC"));
+        texts.add(IcsfText.of("icsf.tr31.modeName", "B", "x"));
+        texts.add(IcsfText.of("icsf.tr31.control", "X'01D0'"));
+        texts.add(IcsfText.of("icsf.tr31.otherVersions", "B (VARDRV-B)"));
         for (IcsfVocabulary.DesKeyForm form : IcsfVocabulary.DesKeyForm.values()) {
             texts.add(IcsfText.of("icsf.tr31.length." + form.name()));
         }

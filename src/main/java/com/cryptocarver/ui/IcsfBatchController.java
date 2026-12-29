@@ -113,6 +113,7 @@ public final class IcsfBatchController {
     @FXML private TableColumn<IcsfTokenController.SummaryRow, String> icsfBatchDetailFieldColumn;
     @FXML private TableColumn<IcsfTokenController.SummaryRow, String> icsfBatchDetailValueColumn;
     @FXML private TableColumn<IcsfTokenController.SummaryRow, String> icsfBatchDetailDetailColumn;
+    @FXML private IcsfDetailView icsfBatchDetailView;
     @FXML private TextArea icsfBatchDetailArea;
 
     @FXML private TableView<StatisticRow> icsfBatchStatisticsTable;
@@ -147,6 +148,7 @@ public final class IcsfBatchController {
             FXCollections.observableArrayList();
     /** The item whose detail is open; a view over the report, never a copy of its bytes. */
     private BatchItem detailItem;
+    private WhenSeen detailRowsAgain;
     private final SimpleBooleanProperty busyFlag = new SimpleBooleanProperty(false);
 
     private IcsfBatchReport report;
@@ -178,6 +180,7 @@ public final class IcsfBatchController {
         icsfBatchResults.managedProperty().bind(icsfBatchResults.visibleProperty());
 
         i18nBinding = ModuleI18n.bind(icsfBatchPane, ModuleTextCatalog.icsf());
+        detailRowsAgain = new WhenSeen(icsfBatchPane, this::showDetailRows);
         localeChangeListener = locale -> refreshLocalizedRuntimeText();
         I18nService.getInstance().addLocaleChangeListener(localeChangeListener);
     }
@@ -818,6 +821,7 @@ public final class IcsfBatchController {
         }
         if (item == null) return;
         showDetail(item);
+        showDetailRows();
         icsfBatchTabs.getSelectionModel().select(icsfBatchDetailTab);
         feedback(t("icsf.batch.detailOpened", "Detail of {0} opened.", item.display()), false);
     }
@@ -862,6 +866,13 @@ public final class IcsfBatchController {
         icsfBatchDetailContent.setVisible(true);
     }
 
+    private void showDetailRows() {
+        if (detailItem == null) return;
+        boolean read = !detailItem.entry().failedToRead() && detailItem.result() != null;
+        icsfBatchDetailView.show(!read ? List.of() : IcsfDetailRows.build(detailItem.result(), report.origin(),
+                detailItem.entry().data(), I18nService.getInstance().getLocale()));
+    }
+
     /** Empties the detail tab and returns to the inventory if the detail was showing. */
     private void clearDetail() {
         detailItem = null;
@@ -870,6 +881,7 @@ public final class IcsfBatchController {
         icsfBatchDetailFindingsLabel.setText("");
         icsfBatchDetailTr31Label.setText("");
         icsfBatchDetailArea.clear();
+        icsfBatchDetailView.show(List.of());
         icsfBatchDetailContent.setVisible(false);
         if (icsfBatchTabs.getSelectionModel().getSelectedItem() == icsfBatchDetailTab) {
             icsfBatchTabs.getSelectionModel().select(icsfBatchInventoryTab);
@@ -1027,6 +1039,7 @@ public final class IcsfBatchController {
         if (report != null) {
             showReport();
             if (detailItem != null) showDetail(detailItem);
+            detailRowsAgain.run();
         }
     }
 

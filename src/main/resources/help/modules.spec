@@ -304,7 +304,7 @@ example: help_handleKeyBlockExample -> block
 # module-help:op_pay_thales_key_block end
 # module-help:op_keys_icsf_token begin
 @op_keys_icsf_token icsf_token.fxml
-analyze: help_handleAnalyze -> origin, format, label, input, summary, detail
+analyze: help_handleAnalyze -> origin, format, label, input, summary, detail, tr31
 load_save: help_handleLoadBinary, help_handleSaveReport -> input, detail
 examples: icsfTokenExamplesMenu -> input
 clear_reset: help_handleClear, help_handleReset -> input, origin
@@ -313,7 +313,8 @@ clear_reset: help_handleClear, help_handleReset -> input, origin
 .label: icsfAnalysisLabelField
 .input: icsfTokenInputArea
 .summary: icsfTokenSummaryTable
-.detail: icsfTokenDetailArea
+.detail: icsfTokenDetailView, icsfTokenDetailArea
+.tr31: icsfTr31UsageCombo
 # module-help:op_keys_icsf_token end
 # module-help:op_keys_icsf_batch begin
 @op_keys_icsf_batch icsf_batch.fxml
@@ -332,7 +333,7 @@ clear_reset: help_handleClear, help_handleReset -> input, origin
 .filter: icsfBatchFilterField
 .inventory: icsfBatchInventoryTable
 .report: icsfBatchReportArea
-.detail: icsfBatchDetailSummaryTable, icsfBatchDetailArea
+.detail: icsfBatchDetailSummaryTable, icsfBatchDetailView, icsfBatchDetailArea
 # module-help:op_keys_icsf_batch end
 # module-help:op_keys_icsf_compare begin
 @op_keys_icsf_compare icsf_compare.fxml

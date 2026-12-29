@@ -211,6 +211,8 @@ class IcsfBatchControllerUITest {
                     // A TextArea stores line breaks as \n on every platform, Windows included.
                     field(loader, "icsfBatchDetailArea", TextArea.class).getText().replace("\r\n", "\n"));
             assertFalse(field(loader, "icsfBatchDetailSummaryTable", TableView.class).getItems().isEmpty());
+            assertFalse(field(loader, "icsfBatchDetailArea", TextArea.class).isVisible(),
+                    "drawn in rows, as in the page of a single token");
 
             invoke(controller, "handleBackToInventory");
             assertSame(field(loader, "icsfBatchInventoryTab", javafx.scene.control.Tab.class),
@@ -238,6 +240,7 @@ class IcsfBatchControllerUITest {
             assertSame(failed, controller.openDetailItem());
             assertTrue(field(loader, "icsfBatchDetailArea", TextArea.class).getText()
                     .contains(failed.entry().error()));
+            assertTrue(field(loader, "icsfBatchDetailArea", TextArea.class).isVisible(), "there are no rows to draw");
         });
     }
 

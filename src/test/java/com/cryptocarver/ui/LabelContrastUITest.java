@@ -288,7 +288,10 @@ class LabelContrastUITest {
 
     private static void checkTabCaptions(TabPane tabs, ThemePreference theme, String view, List<Finding> findings) {
         var captions = tabs.lookupAll(".tab-label");
-        assertTrue(captions.size() == tabs.getTabs().size(), "All tab captions must be measured: " + view);
+        // A tab may hold tabs of its own, as the token detail of the ICSF batch does: those are measured too.
+        int expected = tabs.lookupAll(".tab-pane").stream().mapToInt(pane -> ((TabPane) pane).getTabs().size()).sum();
+        assertTrue(expected >= tabs.getTabs().size() && captions.size() == expected,
+                "All tab captions must be measured: " + view + ", " + captions.size() + " of " + expected);
         for (Node node : captions) {
             Label caption = (Label) node;
             double ratio = contrast((Color) caption.getTextFill(), effectiveBackground(caption));

@@ -65,10 +65,14 @@ public final class IcsfTokenController {
     @FXML private TableColumn<SummaryRow, String> icsfTokenSummaryFieldColumn;
     @FXML private TableColumn<SummaryRow, String> icsfTokenSummaryValueColumn;
     @FXML private TableColumn<SummaryRow, String> icsfTokenSummaryDetailColumn;
+    @FXML private IcsfDetailView icsfTokenDetailView;
     @FXML private TextArea icsfTokenDetailArea;
     @FXML private Label icsfTokenSaveWarningLabel;
-    /** Asks the question the card leaves open: can it leave as the usage I need? */
+    /** What the token can leave as in a TR-31 block and, for whoever needs another usage, what it lacks. */
     @FXML private VBox icsfTr31Box;
+    @FXML private Label icsfTr31EmptyLabel;
+    @FXML private VBox icsfTr31Rows;
+    private final ReportView tr31Rows = new ReportView();
     @FXML private ComboBox<IcsfTr31Choice> icsfTr31UsageCombo;
     @FXML private Label icsfTr31AnswerLabel;
 
@@ -77,10 +81,13 @@ public final class IcsfTokenController {
     private String analysedInput;
     /** The label the shown result was recorded under, so a new token does not inherit it. */
     private String analysedLabel;
-    /** What the shown token can leave as in TR-31, or null when nothing is shown. */
-    private com.cryptocarver.crypto.icsf.Tr31Export.Analysis tr31Export;
+    /** What is shown, to write it again when the language changes; null when nothing is. */
+    private Analysed analysed;
+    private WhenSeen resultAgain;
     private StatusReporter statusReporter;
     private ModuleI18n.Binding i18nBinding;
+
+    private record Analysed(ParseResult result, Origin origin, byte[] token) { }
 
     /** How the pasted token is laid out. */
     public enum InputShape {
@@ -144,11 +151,17 @@ public final class IcsfTokenController {
 
         IcsfTr31Choice.setUp(icsfTr31UsageCombo, false);
         icsfTr31UsageCombo.valueProperty().addListener((observable, previous, current) -> showTr31Answer());
+        icsfTr31Rows.getChildren().add(tr31Rows);
         icsfTr31Box.managedProperty().bind(icsfTr31Box.visibleProperty());
+        icsfTr31EmptyLabel.visibleProperty().bind(icsfTr31Box.visibleProperty().not());
+        icsfTr31EmptyLabel.managedProperty().bind(icsfTr31EmptyLabel.visibleProperty());
 
         // Binding the pane, not the inner box: ModuleI18n reaches the content through
         // TitledPane.getContent(), so one binding covers the title and everything below it.
         i18nBinding = ModuleI18n.bind(icsfTokenPane, ModuleTextCatalog.icsf());
+        resultAgain = new WhenSeen(icsfTokenPane, () -> {
+            if (analysed != null) showResult();
+        });
         localeChangeListener = locale -> refreshLocalizedRuntimeText();
         I18nService.getInstance().addLocaleChangeListener(localeChangeListener);
     }
@@ -189,13 +202,9 @@ public final class IcsfTokenController {
                 ? Origin.INFER : icsfTokenOriginCombo.getValue();
         ParseResult result = IcsfTokenParser.parse(token, origin);
 
-        showSummary(result);
-        icsfTokenDetailArea.setText(IcsfTokenReport.renderText(result, origin, token,
-                I18nService.getInstance().getLocale()));
-        icsfTokenDetailArea.positionCaret(0);
         analysedInput = raw;
-        tr31Export = result.isOk() ? result.tr31Export() : null;
-        showTr31Answer();
+        analysed = new Analysed(result, origin, token);
+        showResult();
 
         if (!result.isOk()) {
             feedback(result.error(), true);
@@ -333,20 +342,34 @@ public final class IcsfTokenController {
         analysedLabel = null;
         summaryRows.clear();
         icsfTokenDetailArea.clear();
-        tr31Export = null;
-        showTr31Answer();
+        icsfTokenDetailView.show(java.util.List.of());
+        analysed = null;
+        showTr31();
     }
 
     // =====================================================================
     // Presentation
     // =====================================================================
-    private void showSummary(ParseResult result) {
-        summaryRows.setAll(IcsfSummaryRows.build(result, I18nService.getInstance().getLocale()));
+    private void showResult() {
+        java.util.Locale locale = I18nService.getInstance().getLocale();
+        summaryRows.setAll(IcsfSummaryRows.build(analysed.result(), locale));
+        icsfTokenDetailArea.setText(IcsfTokenReport.renderText(analysed.result(), analysed.origin(), analysed.token(), locale));
+        icsfTokenDetailArea.positionCaret(0);
+        icsfTokenDetailView.show(IcsfDetailRows.build(analysed.result(), analysed.origin(), analysed.token(), locale));
+        showTr31();
+    }
+
+    private void showTr31() {
+        ParseResult result = analysed == null ? null : analysed.result();
+        icsfTr31Box.setVisible(result != null && result.isOk());
+        tr31Rows.show(IcsfDetailRows.tr31(result, I18nService.getInstance().getLocale()));
+        showTr31Answer();
     }
 
     /** The usage stays chosen from one token to the next: whoever checks several wants the same one. */
     private void showTr31Answer() {
-        icsfTr31Box.setVisible(tr31Export != null);
+        com.cryptocarver.crypto.icsf.Tr31Export.Analysis tr31Export =
+                analysed == null || !analysed.result().isOk() ? null : analysed.result().tr31Export();
         IcsfTr31Choice choice = icsfTr31UsageCombo.getValue();
         icsfTr31AnswerLabel.setText(tr31Export == null || choice == null ? ""
                 : IcsfMessages.resolve(tr31Export.answer(choice.usage()), I18nService.getInstance().getLocale()));
@@ -370,6 +393,7 @@ public final class IcsfTokenController {
         icsfTokenFormatCombo.setValue(null);
         icsfTokenFormatCombo.setValue(shape);
         IcsfTr31Choice.refresh(icsfTr31UsageCombo);
+        resultAgain.run();
     }
 
     private void feedback(String message, boolean problem) {

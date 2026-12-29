@@ -369,8 +369,13 @@ public final class ModuleTextCatalog {
         map.put("Clear filter", "icsf.batch.clearFilter");
         map.put("Export in TR-31 as:", "icsf.batch.tr31Label");
         map.put("Hide the ones that cannot", "icsf.batch.tr31Hide");
-        map.put("Can it leave in TR-31 as…?", "icsf.token.tr31Title");
-        map.put("Choose a usage", "icsf.token.tr31Prompt");
+        map.put("TR-31 export", "icsf.token.tr31Tab");
+        map.put("Next to the key, a TR-31 block carries a code that tells the other system what the key "
+                + "is for: its usage. ICSF does not let you choose any of them: it depends on the type "
+                + "of the key.", "icsf.token.tr31Help");
+        map.put("Looking for a particular usage?", "icsf.token.tr31Title");
+        map.put("Choose one to see what key it asks for", "icsf.token.tr31Prompt");
+        map.put("Paste a key token and press Analyze.", "icsf.token.noAnalysis");
         map.put("The report, exactly as it is saved, so it can be read without leaving the "
                 + "application.", "icsf.batch.reportPrompt");
         map.put("This is the report without the per-token detail — exactly what the .txt carries "

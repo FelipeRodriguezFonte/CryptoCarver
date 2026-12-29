@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -63,16 +64,72 @@ public final class Tr31Export {
      * @param accessControls offsets of the access control points it needs, in hexadecimal
      */
     public record Route(Tr31Usage usage, char mode, String versions, List<String> accessControls,
-                        Set<Note> notes) { }
+                        Set<Note> notes) {
+
+        /** The version to ask for when nobody wants another: D, or else B. A is deprecated (Table 633). */
+        public char version() {
+            for (char version : "DBCA".toCharArray()) {
+                if (versions.indexOf(version) >= 0) return version;
+            }
+            throw new IllegalStateException("No key block version for " + usage);
+        }
+
+        /** The rest of the versions, in the same order of preference. */
+        public String otherVersions() {
+            StringBuilder others = new StringBuilder();
+            for (char version : "DBCA".toCharArray()) {
+                if (version != version() && versions.indexOf(version) >= 0) others.append(version);
+            }
+            return others.toString();
+        }
+    }
+
+    /** Rule array keyword of each key block version (Table 418). */
+    private static final Map<Character, String> VERSION_KEYWORDS =
+            Map.of('A', "VARXOR-A", 'B', "VARDRV-B", 'C', "VARXOR-C", 'D', "VARDRV-D");
+    /** Rule array keyword of each mode of use (Table 419). */
+    private static final Map<Character, String> MODE_KEYWORDS = Map.of('B', "ENCDEC", 'D', "DEC-ONLY",
+            'E', "ENC-ONLY", 'C', "GENVER", 'G', "GEN-ONLY", 'V', "VER-ONLY", 'X', "DERIVE", 'N', "ANY");
+
+    /** The rule array keyword that asks for a key block version, e.g. {@code VARDRV-D}. */
+    public static String versionKeyword(char version) {
+        return VERSION_KEYWORDS.get(version);
+    }
+
+    /** The algorithm byte when the token does not let the key length be seen: T, or D for a single-length key. */
+    public static final char UNKNOWN = '?';
 
     /**
      * @param reason why there are no routes; empty when there are
      * @param source the key in a few words: type and length
+     * @param algorithm byte 7 of the header: A, T, D, H or {@link #UNKNOWN} (Table 633)
+     * @param hashes the hash keywords an HMAC key allows; the service asks for one of them
      */
-    public record Analysis(Verdict verdict, List<Route> routes, IcsfText reason, IcsfText source) {
+    public record Analysis(Verdict verdict, List<Route> routes, IcsfText reason, IcsfText source,
+                           char algorithm, List<String> hashes) {
 
         public static final Analysis NOT_APPLICABLE = new Analysis(Verdict.NOT_APPLICABLE, List.of(),
-                IcsfText.of("icsf.tr31.reason.noKey"), IcsfText.EMPTY);
+                IcsfText.of("icsf.tr31.reason.noKey"), IcsfText.EMPTY, UNKNOWN, List.of());
+
+        /**
+         * The 16 characters of the header of the block a route makes, with what the service does by default: key
+         * version number 00, exportability S and context 0. What only ICSF knows is a question mark: the length
+         * and, for the keys that carry one of their own, the number of optional blocks.
+         */
+        public String header(Route route) {
+            boolean ownBlock = route.usage() == Tr31Usage.M7 || route.usage() == Tr31Usage.DK_10
+                    || route.usage() == Tr31Usage.DK_11 || route.usage() == Tr31Usage.DK_12;
+            return route.version() + "????" + route.usage().code() + algorithm + route.mode() + "00S"
+                    + (ownBlock ? "??" : "00") + "00";
+        }
+
+        /** The rule array that asks TR-31 Translate for that block (Tables 418 and 419). */
+        public String ruleArray(Route route) {
+            String source = algorithm == 'A' ? "SKEY-AES" : algorithm == 'H' ? "SKEYHMAC" : "SKEY-DES";
+            String keywords = String.join(" ", source, versionKeyword(route.version()), route.usage().keyword(),
+                    MODE_KEYWORDS.get(route.mode()));
+            return hashes.isEmpty() ? keywords : keywords + " " + String.join("|", hashes);
+        }
 
         /** The usages available, in table order and without repeats. */
         public List<Tr31Usage> usages() {
@@ -177,6 +234,8 @@ public final class Tr31Export {
         private final List<Route> routes = new ArrayList<>();
         private final DesKeyForm form;
         private final Set<Note> common = EnumSet.noneOf(Note.class);
+        private char algorithm = UNKNOWN;
+        private List<String> hashes = List.of();
 
         Rows(DesKeyForm form) {
             this.form = form;
@@ -236,6 +295,11 @@ public final class Tr31Export {
         }
 
         Rows rows = new Rows(form);
+        rows.algorithm = switch (form) {
+            case SINGLE -> 'D';
+            case DOUBLE, TRIPLE, DOUBLE_OR_TRIPLE -> 'T';
+            case OBFUSCATED, NOT_APPLICABLE -> UNKNOWN;
+        };
         if (zeroCv) {
             // Table 414 turns the default DATA vector into a zero CV on import: they are the same key.
             rows.common.add(Note.ZERO_CV);
@@ -500,8 +564,10 @@ public final class Tr31Export {
         if ((management[1] & 0x40) != 0) return none(Verdict.PROHIBITED, "icsf.tr31.reason.noexAes", source);
 
         Rows rows = new Rows(null);
+        rows.algorithm = algorithm == 0x02 ? 'A' : 'H';
         int operation = high(usage, 1);
         if (algorithm == 0x03) {
+            rows.hashes = hashes(high(usage, 2));
             if ("MAC".equals(keyType)) {
                 boolean generate = (operation & 0x80) != 0;
                 boolean verify = (operation & 0x40) != 0;
@@ -535,6 +601,14 @@ public final class Tr31Export {
             default -> { }
         }
         return result(rows, source);
+    }
+
+    /** Key-usage field 2 of an HMAC key says which hashes it allows; the export has to name one. */
+    private static List<String> hashes(int allowed) {
+        List<String> hashes = new ArrayList<>();
+        String[] names = {"SHA-1", "SHA-224", "SHA-256", "SHA-384", "SHA-512"};
+        for (int i = 0; i < names.length; i++) if ((allowed & 0x80 >> i) != 0) hashes.add(names[i]);
+        return List.copyOf(hashes);
     }
 
     private static void aesCipher(Rows rows, int operation) {
@@ -616,17 +690,17 @@ public final class Tr31Export {
     }
 
     private static Analysis none(Verdict verdict, String reasonKey, IcsfText source) {
-        return new Analysis(verdict, List.of(), IcsfText.of(reasonKey), source);
+        return new Analysis(verdict, List.of(), IcsfText.of(reasonKey), source, UNKNOWN, List.of());
     }
 
     private static Analysis result(Rows rows, IcsfText source) {
         if (rows.routes.isEmpty()) {
             return new Analysis(Verdict.NO_TRANSLATION, List.of(),
-                    IcsfText.of("icsf.tr31.reason.noTranslation", source), source);
+                    IcsfText.of("icsf.tr31.reason.noTranslation", source), source, rows.algorithm, rows.hashes);
         }
         List<Route> sorted = new ArrayList<>(rows.routes);
         sorted.sort(java.util.Comparator.comparing(Route::usage));
-        return new Analysis(Verdict.AVAILABLE, List.copyOf(sorted), IcsfText.EMPTY, source);
+        return new Analysis(Verdict.AVAILABLE, List.copyOf(sorted), IcsfText.EMPTY, source, rows.algorithm, rows.hashes);
     }
 
     /**
@@ -648,10 +722,12 @@ public final class Tr31Export {
                         IcsfText.of("icsf.tr31.mode." + route.mode()),
                         String.join(", ", route.versions().split("")),
                         "X'" + String.join("' + X'", route.accessControls()) + "'");
+                line = IcsfText.of("icsf.tr31.routes", line, IcsfText.of("icsf.tr31.block",
+                        analysis.header(route), analysis.ruleArray(route)));
                 value = value.isEmpty() ? line : IcsfText.of("icsf.tr31.routes", value, line);
                 notes.addAll(route.notes());
             }
-            for (Note note : notes) value = IcsfText.of("icsf.tr31.answer.join", value, note.text());
+            for (Note note : notes) value = IcsfText.of("icsf.tr31.routes", value, note.text());
             section.add(IcsfSection.Field.derived(anchor, IcsfText.of("icsf.tr31.field.usage",
                     usage.code(), usage.description(), usage.keyword()), value));
         }

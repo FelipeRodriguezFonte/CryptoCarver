@@ -25,7 +25,7 @@ final class ReportText {
     /** How something came out, for what is said with a tick, a cross or a warning. */
     enum Tone { PLAIN, GOOD, BAD, WARNING, INFO }
 
-    sealed interface Block permits Heading, Row, Claim, Note, Layout { }
+    sealed interface Block permits Heading, Row, Claim, Note, Layout, Field, Bit, Call { }
 
     record Heading(String text) implements Block { }
 
@@ -464,7 +464,7 @@ final class ReportText {
             if (name.equals(row.name())) name = ReportWords.name(capital(row.name()));
             return new Row(capital(calm(name)), dates(ReportWords.value(row.name(), row.value())), row.tone(), row.marked());
         }
-        if (block instanceof Claim) return block;
+        if (block instanceof Claim || block instanceof Field || block instanceof Bit || block instanceof Call) return block;
         if (block instanceof Note note) return new Note(dates(ReportWords.sentence(note.text())), note.tone());
         if (((Layout) block).carried()) return block;
         String text = ((Layout) block).text();
@@ -484,8 +484,19 @@ final class ReportText {
                 && text.lines().allMatch(line -> line.contains(" | ") || line.endsWith(" |") || TABLE_RULE.matcher(line).matches());
     }
 
-    /** What a table says of a stretch of a block: where it is, what it is called, what it holds and what that means. */
-    record Field(String place, String name, String value, String meaning) { }
+    /** A stretch of a block: where it is, what it is called, what it holds and what that means. Already in the language of the interface. */
+    record Field(String place, String name, String value, String meaning) implements Block {
+        /** What it holds and what that means, in one go. */
+        String said() { return value.isEmpty() || meaning.isEmpty() ? value + meaning : value + " · " + meaning; }
+    }
+
+    /** One bit of a block that says something by itself when it is on. Already in the language of the interface. */
+    record Bit(String name, boolean on, String help) implements Block {
+        String state() { return on ? "ON" : "OFF"; }
+    }
+
+    /** What a service would make, and the parameter with the value that asks for it. Already in the language of the interface. */
+    record Call(String name, String made, String parameter, String asked, String detail) implements Block { }
 
     private static String[] cells(String line) {
         return java.util.Arrays.stream(line.split("\\s\\|(?:\\s|$)", -1)).map(String::strip).toArray(String[]::new);
@@ -570,6 +581,9 @@ final class ReportText {
         if (block instanceof Heading heading) return "\n" + heading.text();
         if (block instanceof Row row) return row.name() + ": " + row.value();
         if (block instanceof Claim claim) return claim.name() + ": " + claim.value();
+        if (block instanceof Field field) return field.name() + ": " + field.said();
+        if (block instanceof Bit bit) return bit.name() + ": " + bit.state();
+        if (block instanceof Call call) return call.name() + ": " + call.made() + "\n" + call.parameter() + ": " + call.asked() + "\n" + call.detail();
         return block instanceof Note note ? note.text() : ((Layout) block).text();
     }
 
