@@ -94,9 +94,9 @@ class ReportTextTest {
     @Test
     void eachEntryOfAKeystoreHasItsHeading() {
         var report = new com.cryptocarver.crypto.KeyStoreInspector.Report("JCEKS", false, List.of(
-                new com.cryptocarver.crypto.KeyStoreInspector.Entry("hmac-sha256", "Secret key", "HmacSHA256 (256 bits)", "Not exposed", "", "", "", 0, false, "0A0B0C0D"),
+                new com.cryptocarver.crypto.KeyStoreInspector.Entry("hmac-sha256", "Secret key", "HmacSHA256 (256 bits)", "Not exposed", "", "", "", 0, false, "0A0B0C0D", ""),
                 new com.cryptocarver.crypto.KeyStoreInspector.Entry("server", "Private key", "Not exposed", "Not exposed", "CN=A", "CN=B",
-                        "2026-01-01 to 2027-01-01", 2, true, "Not requested")));
+                        "2026-01-01 to 2027-01-01", 2, true, "Not requested", "30820122")));
         assertEquals("""
                 Contenido del keystore
                 Tipo: JCEKS
@@ -117,6 +117,7 @@ class ReportTextTest {
                 Emisor: CN=B
                 Validez: del 2026-01-01 al 2027-01-01
                 Certificados en la cadena: 2
+                Clave pública (hex): 30820122
                 Esta clave tiene su propia contraseña: escríbela en «Contraseña de las claves».""",
                 ReportText.readable(KeyStoreCoordinator.keyStoreReport(report, false)));
     }

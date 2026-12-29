@@ -87,6 +87,9 @@ class KeyStoreInspectorTest {
             assertTrue(entries.get("server").subject().contains("CN=Lab"));
             assertFalse(entries.get("server").validity().isEmpty());
             assertEquals("Trusted certificate", entries.get("authority").kind());
+            String publicKey = java.util.HexFormat.of().withUpperCase().formatHex(pair.getPublic().getEncoded());
+            assertEquals(publicKey, entries.get("server").publicKey());
+            assertEquals(publicKey, entries.get("authority").publicKey());
             if (!secrets) continue;
             assertEquals("Secret key", entries.get("aes").kind());
             assertEquals("AES (256 bits)", entries.get("aes").algorithm());
@@ -161,5 +164,6 @@ class KeyStoreInspectorTest {
         assertEquals(1, entries.size());
         assertEquals("Certificate", entries.get(0).kind());
         assertEquals("RSA (2048 bits)", entries.get(0).algorithm());
+        assertFalse(entries.get(0).publicKey().isEmpty());
     }
 }
