@@ -91,6 +91,7 @@ class IcsfTokenControllerUITest {
             @SuppressWarnings("unchecked")
             ComboBox<IcsfTr31Choice> usage = field(loader, "icsfTr31UsageCombo", ComboBox.class);
             assertFalse(box.isVisible(), "there is no token to ask about yet");
+            assertEquals(IcsfTr31Choice.NONE, usage.getValue());
 
             byte[] token = com.cryptocarver.crypto.icsf.keywrap.ExternalToken.build(new byte[16],
                     IcsfHex.clean("00007D0003410000"), IcsfHex.clean("00007D0003210000"));
@@ -107,6 +108,20 @@ class IcsfTokenControllerUITest {
             assertTrue(answer.getText().startsWith("Yes. D0"), answer.getText());
             assertTrue(answer.getStyleClass().contains("report-good"));
             assertFalse(answer.getStyleClass().contains("report-warning"));
+
+            // There is a way back to asking nothing.
+            assertEquals(IcsfTr31Choice.NONE, usage.getItems().get(0));
+            assertEquals("No, none in particular", usage.getConverter().toString(IcsfTr31Choice.NONE));
+            usage.setValue(IcsfTr31Choice.NONE);
+            assertEquals("", answer.getText());
+            assertFalse(answer.getStyleClass().contains("report-good"));
+
+            // And the question does not outlive its token.
+            usage.setValue(new IcsfTr31Choice(com.cryptocarver.crypto.icsf.Tr31Usage.D0));
+            invoke(controller, "handleSampleVariableCipher");
+            invoke(controller, "handleAnalyze");
+            assertEquals(IcsfTr31Choice.NONE, usage.getValue());
+            assertEquals("", answer.getText());
 
             invoke(controller, "handleClear");
             assertFalse(box.isVisible());

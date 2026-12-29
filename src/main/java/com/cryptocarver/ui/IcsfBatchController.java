@@ -305,7 +305,7 @@ public final class IcsfBatchController {
     }
 
     private void setUpTr31Choice() {
-        IcsfTr31Choice.setUp(icsfBatchTr31Combo, true);
+        IcsfTr31Choice.setUp(icsfBatchTr31Combo, IcsfTr31Choice.ANY);
         tr31AnswerColumn.setPrefWidth(360);
         tr31AnswerColumn.setCellValueFactory(data -> new ReadOnlyStringWrapper(tr31Answer(data.getValue())));
         tr31AnswerColumn.setCellFactory(WrappedTextCell::new);

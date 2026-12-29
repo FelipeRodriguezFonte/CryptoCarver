@@ -374,7 +374,6 @@ public final class ModuleTextCatalog {
                 + "is for: its usage. ICSF does not let you choose any of them: it depends on the type "
                 + "of the key.", "icsf.token.tr31Help");
         map.put("Looking for a particular usage?", "icsf.token.tr31Title");
-        map.put("Choose one to see what key it asks for", "icsf.token.tr31Prompt");
         map.put("Paste a key token and press Analyze.", "icsf.token.noAnalysis");
         map.put("The report, exactly as it is saved, so it can be read without leaving the "
                 + "application.", "icsf.batch.reportPrompt");

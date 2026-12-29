@@ -87,7 +87,7 @@
                                        wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
                                 <VBox fx:id="icsfTr31Rows"/>
                                 <Label text="Looking for a particular usage?" styleClass="ux-inline-689e8d50bc"/>
-                                <ComboBox fx:id="icsfTr31UsageCombo" promptText="Choose one to see what key it asks for" maxWidth="Infinity" styleClass="form-field"/>
+                                <ComboBox fx:id="icsfTr31UsageCombo" maxWidth="Infinity" styleClass="form-field"/>
                                 <Label fx:id="icsfTr31AnswerLabel" wrapText="true" minHeight="-Infinity"/>
                             </VBox>
                         </VBox>
