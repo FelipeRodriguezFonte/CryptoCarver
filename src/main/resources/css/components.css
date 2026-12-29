@@ -1438,13 +1438,25 @@
 .tree-view:focused,
 .table-view:focused,
 .list-view:focused,
-.tab-pane:focused,
 .titled-pane:focused,
 .breadcrumb-button:focused,
 .favorite-toggle-button:focused {
     -fx-border-color: -cc-accent;
     -fx-border-width: 2px;
     -fx-border-radius: 4px;
+}
+
+/* Tabs: the underline already says which one is open. The ring goes round the name of the tab, not round the
+   whole page, and only for whoever got there with the keyboard. */
+.tab-pane:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
+    -fx-border-color: transparent;
+}
+
+.tab-pane:focus-visible > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
+    -fx-border-color: -cc-focus-ring;
+    -fx-border-width: 2;
+    -fx-border-insets: 0 -4 0 -4;
+    -fx-border-radius: 4;
 }
 
 .text-field.field-error,
