@@ -5,12 +5,17 @@ import com.cryptocarver.crypto.icsf.InventoryColumn;
 import com.cryptocarver.crypto.icsf.SummaryKey;
 import com.cryptocarver.crypto.icsf.TokenFamily;
 import com.cryptocarver.crypto.icsf.IcsfVocabulary;
+import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.model.LanguagePreference;
 import com.cryptocarver.service.I18nService;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
@@ -31,31 +36,41 @@ class IcsfModuleI18nTest {
     private static final List<LanguagePreference> LANGUAGES =
             List.of(LanguagePreference.EN, LanguagePreference.ES);
 
+    /**
+     * A service of its own for each language. Changing the one of the application redraws every window that
+     * other tests left alive, and here there are hundreds of keys to read in both languages.
+     */
+    private static final Map<LanguagePreference, I18nService> SERVICES = new EnumMap<>(LanguagePreference.class);
+
+    @BeforeAll
+    static void readBothLanguages(@TempDir Path directory) {
+        for (LanguagePreference language : LANGUAGES) {
+            AppSettings settings = new AppSettings(directory.resolve(language + ".json"));
+            settings.setLanguagePreference(language);
+            SERVICES.put(language, new I18nService(settings));
+        }
+    }
+
     @AfterEach
     void resetLanguage() {
         I18nService.getInstance().setPreference(LanguagePreference.EN);
     }
 
     private static String text(LanguagePreference language, String key) {
-        // Every change redraws whatever windows other tests left open: only change when it changes.
-        if (I18nService.getInstance().getPreference() != language) {
-            I18nService.getInstance().setPreference(language);
-        }
-        return I18nService.getInstance().text(key);
+        return SERVICES.get(language).text(key);
     }
 
-    private static boolean has(String key) {
-        return I18nService.getInstance().getBundle().containsKey(key);
+    private static boolean has(LanguagePreference language, String key) {
+        return SERVICES.get(language).getBundle().containsKey(key);
     }
 
     @Test
     void everyFindingCarriesATitleAndAnExplanationInBothLanguages() {
         List<String> missing = new ArrayList<>();
         for (LanguagePreference language : LANGUAGES) {
-            I18nService.getInstance().setPreference(language);
             for (FindingCode code : FindingCode.values()) {
-                if (!has(code.titleKey())) missing.add(language + " " + code.titleKey());
-                if (!has(code.detailKey())) missing.add(language + " " + code.detailKey());
+                if (!has(language, code.titleKey())) missing.add(language + " " + code.titleKey());
+                if (!has(language, code.detailKey())) missing.add(language + " " + code.detailKey());
             }
         }
         assertTrue(missing.isEmpty(), "findings without text: " + missing);
@@ -90,9 +105,8 @@ class IcsfModuleI18nTest {
     void everySummaryDimensionHasALabelInBothLanguages() {
         List<String> missing = new ArrayList<>();
         for (LanguagePreference language : LANGUAGES) {
-            I18nService.getInstance().setPreference(language);
             for (SummaryKey key : SummaryKey.values()) {
-                if (!has(key.labelKey())) missing.add(language + " " + key.labelKey());
+                if (!has(language, key.labelKey())) missing.add(language + " " + key.labelKey());
             }
         }
         assertTrue(missing.isEmpty(), "dimensions without a label: " + missing);
@@ -106,9 +120,8 @@ class IcsfModuleI18nTest {
                 "PRIVATE_AND_PUBLIC", "PUBLIC_ONLY", "RKX");
         List<String> missing = new ArrayList<>();
         for (LanguagePreference language : LANGUAGES) {
-            I18nService.getInstance().setPreference(language);
             for (String code : codes) {
-                if (!has(SummaryKey.KEY_TYPE.valueKey(code))) {
+                if (!has(language, SummaryKey.KEY_TYPE.valueKey(code))) {
                     missing.add(language + " " + SummaryKey.KEY_TYPE.valueKey(code));
                 }
             }
@@ -120,9 +133,8 @@ class IcsfModuleI18nTest {
     void everyInventoryColumnHasAHeaderInBothLanguages() {
         List<String> missing = new ArrayList<>();
         for (LanguagePreference language : LANGUAGES) {
-            I18nService.getInstance().setPreference(language);
             for (InventoryColumn column : InventoryColumn.values()) {
-                if (!has(column.headerKey())) missing.add(language + " " + column.headerKey());
+                if (!has(language, column.headerKey())) missing.add(language + " " + column.headerKey());
             }
         }
         assertTrue(missing.isEmpty(), "columns without a header: " + missing);
@@ -144,11 +156,10 @@ class IcsfModuleI18nTest {
 
         List<String> missing = new ArrayList<>();
         for (LanguagePreference language : LANGUAGES) {
-            I18nService.getInstance().setPreference(language);
             for (Map.Entry<SummaryKey, Object[]> entry : vocabularies.entrySet()) {
                 for (Object value : entry.getValue()) {
                     String code = ((Enum<?>) value).name();
-                    if (!has(entry.getKey().valueKey(code))) {
+                    if (!has(language, entry.getKey().valueKey(code))) {
                         missing.add(language + " " + entry.getKey().valueKey(code));
                     }
                 }
@@ -156,7 +167,7 @@ class IcsfModuleI18nTest {
             for (TokenFamily family : TokenFamily.values()) {
                 // UNKNOWN only ever appears on a failed analysis, which has no summary card.
                 if (family == TokenFamily.UNKNOWN) continue;
-                if (!has(SummaryKey.FAMILY.valueKey(family.name()))) {
+                if (!has(language, SummaryKey.FAMILY.valueKey(family.name()))) {
                     missing.add(language + " " + SummaryKey.FAMILY.valueKey(family.name()));
                 }
             }
