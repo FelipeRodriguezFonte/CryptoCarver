@@ -6,17 +6,23 @@ import com.cryptocarver.service.I18nService;
 import javafx.scene.control.ComboBox;
 
 /**
- * One entry of a "which TR-31 usage" list: a usage, or any of them.
+ * One entry of a "which TR-31 usage" list: a usage, or the one that chooses none.
  *
- * @param usage {@code null} for "any usage"
+ * @param usage     {@code null} when none is chosen
+ * @param otherwise key of what the list says then
  */
-record IcsfTr31Choice(Tr31Usage usage) {
+record IcsfTr31Choice(Tr31Usage usage, String otherwise) {
 
-    static final IcsfTr31Choice ANY = new IcsfTr31Choice(null);
+    /** To filter a batch: whatever the usage. */
+    static final IcsfTr31Choice ANY = new IcsfTr31Choice(null, "icsf.batch.tr31Any");
+    /** To ask about a token: nothing to ask. */
+    static final IcsfTr31Choice NONE = new IcsfTr31Choice(null, "icsf.token.tr31None");
 
-    /** Fills the list and writes it in the language of the moment. */
-    static void setUp(ComboBox<IcsfTr31Choice> combo, boolean withAny) {
-        if (withAny) combo.getItems().add(ANY);
+    IcsfTr31Choice(Tr31Usage usage) { this(usage, ""); }
+
+    /** Fills the list, which starts at the entry without a usage, in the language of the moment. */
+    static void setUp(ComboBox<IcsfTr31Choice> combo, IcsfTr31Choice first) {
+        combo.getItems().add(first);
         for (Tr31Usage usage : Tr31Usage.values()) combo.getItems().add(new IcsfTr31Choice(usage));
         combo.setVisibleRowCount(14);
         combo.setConverter(new javafx.util.StringConverter<>() {
@@ -27,7 +33,7 @@ record IcsfTr31Choice(Tr31Usage usage) {
                 return null;
             }
         });
-        if (withAny) combo.setValue(ANY);
+        combo.setValue(first);
     }
 
     /** Runs the converter again after the language changed. */
@@ -42,7 +48,7 @@ record IcsfTr31Choice(Tr31Usage usage) {
             return usage.code() + " · " + IcsfMessages.resolve(usage.description(),
                     I18nService.getInstance().getLocale());
         }
-        return IcsfMessages.resolve(com.cryptocarver.crypto.icsf.IcsfText.of("icsf.batch.tr31Any"),
+        return IcsfMessages.resolve(com.cryptocarver.crypto.icsf.IcsfText.of(otherwise),
                 I18nService.getInstance().getLocale());
     }
 }

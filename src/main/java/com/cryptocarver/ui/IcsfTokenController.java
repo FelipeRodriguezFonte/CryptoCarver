@@ -149,7 +149,7 @@ public final class IcsfTokenController {
         icsfTokenSummaryTable.setPlaceholder(new Label(t("icsf.token.noAnalysis",
                 "Paste a key token and press Analyze.")));
 
-        IcsfTr31Choice.setUp(icsfTr31UsageCombo, false);
+        IcsfTr31Choice.setUp(icsfTr31UsageCombo, IcsfTr31Choice.NONE);
         icsfTr31UsageCombo.valueProperty().addListener((observable, previous, current) -> showTr31Answer());
         icsfTr31Rows.getChildren().add(tr31Rows);
         icsfTr31Box.managedProperty().bind(icsfTr31Box.visibleProperty());
@@ -344,6 +344,8 @@ public final class IcsfTokenController {
         icsfTokenDetailArea.clear();
         icsfTokenDetailView.show(java.util.List.of());
         analysed = null;
+        // The question was about the token that goes away.
+        icsfTr31UsageCombo.setValue(IcsfTr31Choice.NONE);
         showTr31();
     }
 
@@ -366,15 +368,15 @@ public final class IcsfTokenController {
         showTr31Answer();
     }
 
-    /** The usage stays chosen from one token to the next: whoever checks several wants the same one. */
     private void showTr31Answer() {
         com.cryptocarver.crypto.icsf.Tr31Export.Analysis tr31Export =
                 analysed == null || !analysed.result().isOk() ? null : analysed.result().tr31Export();
         IcsfTr31Choice choice = icsfTr31UsageCombo.getValue();
-        icsfTr31AnswerLabel.setText(tr31Export == null || choice == null ? ""
+        boolean asked = tr31Export != null && choice != null && choice.usage() != null;
+        icsfTr31AnswerLabel.setText(!asked ? ""
                 : IcsfMessages.resolve(tr31Export.answer(choice.usage()), I18nService.getInstance().getLocale()));
         icsfTr31AnswerLabel.getStyleClass().removeAll("report-good", "report-warning");
-        if (tr31Export != null && choice != null) {
+        if (asked) {
             icsfTr31AnswerLabel.getStyleClass().add(
                     tr31Export.allows(choice.usage()) ? "report-good" : "report-warning");
         }
