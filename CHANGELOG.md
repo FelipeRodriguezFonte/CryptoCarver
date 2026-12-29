@@ -36,6 +36,8 @@
   FPE, WSS o la envoltura de claves, no guardaba nada; en varias tampoco funcionaba «Ampliar».
 - **Lo que quedaba en inglés.** Los informes del Shelf, de «Ver como texto» y de «Ampliar», los tipos de archivo y los
   avisos sueltos salen en el idioma elegido. Un mensaje descifrado se enseña tal cual, sin traducir.
+- **La cabecera TR-31, en filas.** «Analizar cabecera» enseña cada campo con su valor y su significado, y al final de
+  la línea su posición en el bloque. La tabla de antes sigue en «Ver como texto» y es lo que se copia.
 - **El inspector de keystore, entrada por entrada.** Cada clave o certificado va bajo una banda con su número y su
   alias. Dice si es clave privada, secreta o certificado, el tamaño, el emisor, la validez y la cadena.
 - **Más keystores.** Además de PKCS#12, JKS y JCEKS se abren BKS, BCFKS y UBER. El tipo se reconoce por el contenido.

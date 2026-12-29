@@ -106,7 +106,10 @@ class KeyStoreInspectorTest {
         store.setKeyEntry("server", pair.getPrivate(), PASSWORD, new Certificate[] {certificate});
         Path file = written(store);
         var error = assertThrows(IllegalArgumentException.class, () -> KeyStoreInspector.inspect(file, "other".toCharArray(), "Auto"));
-        assertEquals("The file is a " + named + " keystore, but it does not open with that password.", error.getMessage());
+        // A UBER is encrypted from the byte that tells it from a BKS: 5 of its 256 values are also those of a BKS, which then goes first.
+        List<String> names = "UBER".equals(type) ? List.of(named, "BKS/UBER") : List.of(named);
+        assertTrue(names.stream().map(name -> "The file is a " + name + " keystore, but it does not open with that password.")
+                .anyMatch(error.getMessage()::equals), error.getMessage());
     }
 
     @Test

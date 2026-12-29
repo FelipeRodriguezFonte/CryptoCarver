@@ -1951,7 +1951,7 @@
 /* No height of its own: with one, its text falls below the line of the value. */
 .report-view .compact-button { -fx-padding: 2 4; -fx-min-height: 0; }
 .report-row { -fx-padding: 5 0; -fx-border-color: transparent transparent -cc-border transparent; -fx-border-width: 1; }
-.label.report-name { -fx-text-fill: -cc-text-secondary; -fx-font-size: 12px; }
+.label.report-name, .label.report-place { -fx-text-fill: -cc-text-secondary; -fx-font-size: 12px; }
 .label.report-value { -fx-text-fill: -cc-text; -fx-font-size: 13px; }
 .label.report-note { -fx-text-fill: -cc-text; -fx-font-size: 13px; -fx-padding: 5 0; }
 .label.report-layout { -fx-text-fill: -cc-text; -fx-font-size: 12px; -fx-padding: 6 0; }

@@ -1,6 +1,7 @@
 package com.cryptocarver.ui;
 
 import com.cryptocarver.service.I18nService;
+import com.cryptocarver.service.ReportWords;
 import javafx.application.Platform;
 import javafx.beans.InvalidationListener;
 import javafx.geometry.Insets;
@@ -12,6 +13,7 @@ import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.control.Tooltip;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.layout.HBox;
@@ -75,6 +77,8 @@ final class ReportView extends VBox {
         if (block instanceof ReportText.Row row) return row(row);
         if (block instanceof ReportText.Claim claim) return row(new ReportText.Row(claim.name(), claim.value(), ReportText.Tone.PLAIN));
         if (block instanceof ReportText.Note note) return note(note);
+        List<ReportText.Field> fields = ReportText.fields((ReportText.Layout) block);
+        if (!fields.isEmpty()) return new VBox(fields.stream().map(ReportView::field).toArray(Node[]::new));
         Label layout = value(((ReportText.Layout) block).text(), "report-layout");
         return withCopy(layout, layout.getText());
     }
@@ -98,17 +102,47 @@ final class ReportView extends VBox {
         return new Named(name, shown, row.value().length() <= FITS_BESIDE && !row.value().contains("\n"));
     }
 
+    /** A row like the others, with its place in the block at the end of the line. */
+    private static Node field(ReportText.Field field) {
+        Label name = text(field.name(), "report-name");
+        Label place = text(field.place(), "report-place");
+        place.setWrapText(false);
+        place.setMinWidth(Region.USE_PREF_SIZE);
+        String offset = ReportWords.name("Offset") + " " + field.place();
+        place.setAccessibleText(offset);
+        place.setTooltip(new Tooltip(offset));
+        if (!isMaterial(field.value())) {
+            String said = field.value().isEmpty() || field.meaning().isEmpty() ? field.value() + field.meaning() : field.value() + " · " + field.meaning();
+            return new Named(name, placed(value(said, "report-value"), place), true, true);
+        }
+        Label value = value(field.value(), "report-value");
+        value.getStyleClass().add("monospace-field");
+        return new Named(name, new VBox(2, withCopy(value, field.value()), placed(text(field.meaning(), "report-name"), place)), false);
+    }
+
+    private static Node placed(Label shown, Label place) {
+        HBox line = new HBox(8, shown, place);
+        HBox.setHgrow(shown, Priority.ALWAYS);
+        line.setAlignment(Pos.BASELINE_LEFT);
+        return line;
+    }
+
     /** A name with its value beside it or, when that has no room for one line, under it. */
     private static final class Named extends Region {
         private static final double GAP = 10;
         private final Label name;
         private final Node value;
         private final boolean brief;
+        /** Rows of one table keep their columns: what does not fit in its own goes on in the next line of it. */
+        private final boolean column;
 
-        Named(Label name, Node value, boolean brief) {
+        Named(Label name, Node value, boolean brief) { this(name, value, brief, false); }
+
+        Named(Label name, Node value, boolean brief, boolean column) {
             this.name = name;
             this.value = value;
             this.brief = brief;
+            this.column = column;
             getStyleClass().add("report-row");
             getChildren().addAll(name, value);
         }
@@ -119,7 +153,7 @@ final class ReportView extends VBox {
         private double room(double width) { return width - snappedLeftInset() - snappedRightInset(); }
 
         private boolean beside(double width) {
-            return brief && (width < 0 || value.prefWidth(-1) <= room(width) - NAME_WIDTH - GAP);
+            return brief && (width < 0 || column && valueWidth(width) >= NAME_WIDTH || value.prefWidth(-1) <= room(width) - NAME_WIDTH - GAP);
         }
 
         private double valueWidth(double width) { return Math.max(0, room(width) - NAME_WIDTH - GAP); }
