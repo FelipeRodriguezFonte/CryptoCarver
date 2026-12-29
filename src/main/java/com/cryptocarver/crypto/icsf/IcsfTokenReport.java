@@ -250,6 +250,8 @@ public final class IcsfTokenReport {
             entry.put("mode", String.valueOf(route.mode()));
             entry.put("versions", route.versions());
             entry.put("accessControls", route.accessControls());
+            entry.put("header", analysis.header(route));
+            entry.put("ruleArray", analysis.ruleArray(route));
             entry.put("notes", route.notes().stream().map(Enum::name).sorted().toList());
             routes.add(entry);
         }

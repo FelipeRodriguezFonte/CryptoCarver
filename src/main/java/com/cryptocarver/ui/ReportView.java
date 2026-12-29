@@ -77,6 +77,9 @@ final class ReportView extends VBox {
         if (block instanceof ReportText.Row row) return row(row);
         if (block instanceof ReportText.Claim claim) return row(new ReportText.Row(claim.name(), claim.value(), ReportText.Tone.PLAIN));
         if (block instanceof ReportText.Note note) return note(note);
+        if (block instanceof ReportText.Field field) return field(field);
+        if (block instanceof ReportText.Bit bit) return bit(bit);
+        if (block instanceof ReportText.Call call) return call(call);
         List<ReportText.Field> fields = ReportText.fields((ReportText.Layout) block);
         if (!fields.isEmpty()) return new VBox(fields.stream().map(ReportView::field).toArray(Node[]::new));
         Label layout = value(((ReportText.Layout) block).text(), "report-layout");
@@ -105,19 +108,34 @@ final class ReportView extends VBox {
     /** A row like the others, with its place in the block at the end of the line. */
     private static Node field(ReportText.Field field) {
         Label name = text(field.name(), "report-name");
+        if (field.place().isEmpty()) return new Named(name, value(field.said(), "report-value"), true, true);
         Label place = text(field.place(), "report-place");
         place.setWrapText(false);
         place.setMinWidth(Region.USE_PREF_SIZE);
         String offset = ReportWords.name("Offset") + " " + field.place();
         place.setAccessibleText(offset);
         place.setTooltip(new Tooltip(offset));
-        if (!isMaterial(field.value())) {
-            String said = field.value().isEmpty() || field.meaning().isEmpty() ? field.value() + field.meaning() : field.value() + " · " + field.meaning();
-            return new Named(name, placed(value(said, "report-value"), place), true, true);
-        }
+        if (!isMaterial(field.value())) return new Named(name, placed(value(field.said(), "report-value"), place), true, true);
         Label value = value(field.value(), "report-value");
         value.getStyleClass().add("monospace-field");
         return new Named(name, new VBox(2, withCopy(value, field.value()), placed(text(field.meaning(), "report-name"), place)), false);
+    }
+
+    /** The ones that are off are told apart at a glance, and what each one means goes under it. */
+    private static Node bit(ReportText.Bit bit) {
+        Label state = text(bit.state(), bit.on() ? "report-value" : "report-name");
+        Node shown = bit.help().isEmpty() ? state : new VBox(1, state, text(bit.help(), "report-name"));
+        return new Named(text(bit.name(), "report-name"), shown, true, true);
+    }
+
+    /** What is copied are the keywords, which go as they are into the program that calls the service. */
+    private static Node call(ReportText.Call call) {
+        Label made = value(call.made(), "report-value");
+        Label asked = value(call.parameter() + ": " + call.asked(), "report-name");
+        made.getStyleClass().add("monospace-field");
+        asked.getStyleClass().add("monospace-field");
+        return new Named(text(call.name(), "report-name"),
+                new VBox(2, made, withCopy(asked, call.asked()), text(call.detail(), "report-name")), true, true);
     }
 
     private static Node placed(Label shown, Label place) {

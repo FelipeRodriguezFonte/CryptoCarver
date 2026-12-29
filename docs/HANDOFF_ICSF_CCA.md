@@ -205,8 +205,15 @@ a cargarla desde su origen con el que toca.
 `Tr31Export` lee esas tablas y deja en el `ParseResult` un `Analysis`: las rutas (uso, modo,
 versiones del bloque y punto de control de acceso) o el motivo de que no haya ninguna. De ahí salen
 la fila «Usos TR-31» de la ficha, la sección del informe, la columna `TR31_USAGES` del inventario, el
-recuento por uso y el selector «¿Puede salir en TR-31 como…?» de las dos páginas. El lote no
-recalcula nada. `EXPORTABLE-SIN-TR31` marca la clave que es exportable y no tiene ninguna ruta.
+recuento por uso, la pestaña «Exportación TR-31» del analizador y el selector «Exportar en TR-31
+como» del lote. El lote no recalcula nada. `EXPORTABLE-SIN-TR31` marca la clave que es exportable y
+no tiene ninguna ruta.
+
+De cada ruta sale también el bloque: `header` compone los 16 caracteres (Tabla 633, pp. 1597-1599) y
+`ruleArray`, las palabras clave de `CSNBT31X` (Tablas 418 y 419). Son los valores por defecto del
+servicio: versión de clave `00`, contexto `0` y exportabilidad `S`. Ojo con esta última: `EXP-ANY` es
+`S` y `EXP-TRST` es `E`. Van con `?` la longitud y, en HMAC y los usos DK, el número de bloques
+opcionales, que solo conoce ICSF.
 
 Tres cosas que conviene saber:
 

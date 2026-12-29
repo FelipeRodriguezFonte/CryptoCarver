@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.cryptocarver.ui.IcsfDetailView?>
 <?import com.cryptocarver.ui.ResponsiveColumns?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
@@ -59,11 +60,6 @@
             <Label fx:id="icsfTokenFeedbackLabel" text="Ready" wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
         </VBox>
         <VBox minWidth="0" styleClass="form-group-box">
-            <VBox fx:id="icsfTr31Box" spacing="6" visible="false" managed="false">
-                <Label text="Can it leave in TR-31 as…?" styleClass="ux-inline-689e8d50bc"/>
-                <ComboBox fx:id="icsfTr31UsageCombo" promptText="Choose a usage" maxWidth="Infinity" styleClass="form-field"/>
-                <Label fx:id="icsfTr31AnswerLabel" wrapText="true" minHeight="-Infinity"/>
-            </VBox>
             <TabPane tabClosingPolicy="UNAVAILABLE" prefHeight="460">
                 <Tab text="Summary card">
                     <TableView fx:id="icsfTokenSummaryTable">
@@ -76,9 +72,26 @@
                     </TableView>
                 </Tab>
                 <Tab text="Field by field">
-                    <TextArea fx:id="icsfTokenDetailArea" editable="false"
-                              promptText="The full analysis will appear here."
-                              styleClass="result-area,monospace-field"/>
+                    <IcsfDetailView fx:id="icsfTokenDetailView">
+                        <TextArea fx:id="icsfTokenDetailArea" editable="false"
+                                  promptText="The full analysis will appear here."
+                                  styleClass="result-area,monospace-field"/>
+                    </IcsfDetailView>
+                </Tab>
+                <Tab fx:id="icsfTr31Tab" text="TR-31 export">
+                    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="icsf-detail-rows">
+                        <VBox spacing="8" minWidth="0" styleClass="icsf-tr31">
+                            <Label fx:id="icsfTr31EmptyLabel" text="Paste a key token and press Analyze." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+                            <VBox fx:id="icsfTr31Box" spacing="8" visible="false">
+                                <Label text="Next to the key, a TR-31 block carries a code that tells the other system what the key is for: its usage. ICSF does not let you choose any of them: it depends on the type of the key."
+                                       wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+                                <VBox fx:id="icsfTr31Rows"/>
+                                <Label text="Looking for a particular usage?" styleClass="ux-inline-689e8d50bc"/>
+                                <ComboBox fx:id="icsfTr31UsageCombo" promptText="Choose one to see what key it asks for" maxWidth="Infinity" styleClass="form-field"/>
+                                <Label fx:id="icsfTr31AnswerLabel" wrapText="true" minHeight="-Infinity"/>
+                            </VBox>
+                        </VBox>
+                    </ScrollPane>
                 </Tab>
             </TabPane>
             <FlowPane hgap="6" vgap="6" styleClass="result-actions">

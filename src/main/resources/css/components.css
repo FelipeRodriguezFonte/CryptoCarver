@@ -1953,6 +1953,9 @@
 .report-row { -fx-padding: 5 0; -fx-border-color: transparent transparent -cc-border transparent; -fx-border-width: 1; }
 .label.report-name, .label.report-place { -fx-text-fill: -cc-text-secondary; -fx-font-size: 12px; }
 .label.report-value { -fx-text-fill: -cc-text; -fx-font-size: 13px; }
+/* The detail of a key token, with its own scroll: the bar does not go over the values. */
+.icsf-detail { -fx-padding: 6 0 0 0; }
+.icsf-detail-rows > .viewport > .report-view, .icsf-tr31 { -fx-padding: 4 12 8 4; }
 .label.report-note { -fx-text-fill: -cc-text; -fx-font-size: 13px; -fx-padding: 5 0; }
 .label.report-layout { -fx-text-fill: -cc-text; -fx-font-size: 12px; -fx-padding: 6 0; }
 .label.report-good { -fx-text-fill: -cc-success-text; }

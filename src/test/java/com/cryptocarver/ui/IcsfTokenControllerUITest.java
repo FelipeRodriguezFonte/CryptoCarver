@@ -114,6 +114,110 @@ class IcsfTokenControllerUITest {
         });
     }
 
+    /** Nobody has to choose anything to know what the key can leave as. */
+    @Test
+    void theTr31TabSaysWhatTheKeyCanLeaveAsWithoutBeingAsked() throws Exception {
+        onFxThread(() -> {
+            FXMLLoader loader = load();
+            IcsfTokenController controller = loader.getController();
+            javafx.scene.layout.VBox rows = field(loader, "icsfTr31Rows", javafx.scene.layout.VBox.class);
+            Label empty = field(loader, "icsfTr31EmptyLabel", Label.class);
+            assertTrue(empty.isVisible());
+
+            invoke(controller, "handleSampleVariableCipher");
+            invoke(controller, "handleAnalyze");
+            assertFalse(empty.isVisible());
+            List<String> said = texts(rows);
+            assertTrue(said.contains("✓ This key can leave in a TR-31 block as D0, E3, F3."), said::toString);
+            assertTrue(said.contains("D0 - data encryption"), said::toString);
+            assertTrue(said.containsAll(List.of("D????D0AB00S0000", "rule_array: SKEY-AES VARDRV-D ENC ENCDEC")), said::toString);
+            assertEquals("", field(loader, "icsfTr31AnswerLabel", Label.class).getText());
+
+            invoke(controller, "handleSampleAesFixed");
+            invoke(controller, "handleAnalyze");
+            said = texts(rows);
+            assertTrue(said.contains("⚠ This key cannot leave in a TR-31 block."), said::toString);
+            assertTrue(said.stream().anyMatch(text -> text.contains("Key Translate2")), said::toString);
+
+            invoke(controller, "handleClear");
+            assertEquals(List.of(), texts(rows));
+            assertTrue(empty.isVisible());
+        });
+    }
+
+    @Test
+    void theDetailIsDrawnInRowsAndTheReportIsStillThereAsText() throws Exception {
+        onFxThread(() -> {
+            FXMLLoader loader = load();
+            IcsfTokenController controller = loader.getController();
+            IcsfDetailView view = field(loader, "icsfTokenDetailView", IcsfDetailView.class);
+            TextArea report = field(loader, "icsfTokenDetailArea", TextArea.class);
+            javafx.scene.Node scroll = view.getChildren().get(1);
+            javafx.scene.control.CheckBox asText = (javafx.scene.control.CheckBox)
+                    ((javafx.scene.layout.HBox) view.getChildren().get(0)).getChildren().get(0);
+            assertTrue(report.isVisible(), "its prompt says what will be here");
+            assertFalse(asText.getParent().isVisible());
+
+            invoke(controller, "handleSampleDesTriple");
+            invoke(controller, "handleAnalyze");
+            assertTrue(scroll.isVisible());
+            assertFalse(report.isVisible());
+            List<String> said = texts(((javafx.scene.control.ScrollPane) scroll).getContent());
+            assertTrue(said.contains("01 · internal"), said::toString);
+            assertTrue(said.contains("8-15"), "where each field is: " + said);
+            assertTrue(said.contains("OFF"), "the bits too: " + said);
+            assertTrue(said.stream().noneMatch(text -> text.contains("[off") || text.contains("===")), said::toString);
+
+            asText.setSelected(true);
+            assertTrue(report.isVisible());
+            assertFalse(scroll.isVisible());
+            assertTrue(report.getText().contains("[off 0"));
+
+            invoke(controller, "handleClear");
+            assertTrue(report.isVisible());
+            assertFalse(asText.getParent().isVisible());
+        });
+    }
+
+    /** A page that nobody is looking at is not drawn again until somebody does. */
+    @Test
+    void whatIsShownGoesOverToTheNewLanguageWhenItIsSeen() throws Exception {
+        onFxThread(() -> {
+            FXMLLoader loader = load();
+            IcsfTokenController controller = loader.getController();
+            invoke(controller, "handleSampleVariableCipher");
+            invoke(controller, "handleAnalyze");
+            javafx.scene.layout.VBox rows = field(loader, "icsfTr31Rows", javafx.scene.layout.VBox.class);
+            String english = "✓ This key can leave in a TR-31 block as D0, E3, F3.";
+            String spanish = "✓ Esta clave puede salir en un bloque TR-31 como D0, E3, F3.";
+            javafx.stage.Stage stage = new javafx.stage.Stage();
+            try {
+                I18nService.getInstance().setPreference(LanguagePreference.ES);
+                assertTrue(texts(rows).contains(english), "nobody is looking yet");
+
+                stage.setScene(new javafx.scene.Scene(loader.getRoot(), 900, 700));
+                stage.show();
+                assertTrue(texts(rows).contains(spanish), () -> texts(rows).toString());
+                assertTrue(field(loader, "icsfTokenDetailArea", TextArea.class).getText().contains("DETALLE CAMPO A CAMPO"));
+
+                I18nService.getInstance().setPreference(LanguagePreference.EN);
+                assertTrue(texts(rows).contains(english), "at once, on screen");
+            } finally {
+                stage.close();
+                I18nService.getInstance().setPreference(LanguagePreference.EN);
+            }
+        });
+    }
+
+    private static List<String> texts(javafx.scene.Node node) {
+        List<String> found = new java.util.ArrayList<>();
+        if (node instanceof Label label) found.add(label.getText());
+        else if (node instanceof javafx.scene.Parent parent) {
+            parent.getChildrenUnmodifiable().forEach(child -> found.addAll(texts(child)));
+        }
+        return found;
+    }
+
     @Test
     void thePaneLoadsAndWiresEveryControl() throws Exception {
         onFxThread(() -> {
