@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -70,6 +71,20 @@ class LaboratoryProfilesUITest extends UiMinorFixesFixture {
         if (warned) return "it fails: " + status().getText();
         String expected = List.copyOf(profile.getOutputs().values()).get(profile.getOutputs().size() - 1);
         return result.toUpperCase().contains(expected.toUpperCase()) ? null : "it does not give " + expected + " but " + result;
+    }
+
+    /** Sometimes it stayed on a tab: it depended on whether the module was drawn before the focus was asked for. */
+    @ParameterizedTest @ValueSource(strings = {"emv_pos_1", "tr31_pos_1", "pin_pos_1"})
+    void theButtonTakesTheFocusBeforeTheModuleIsDrawn(String id) throws Exception {
+        Node[] button = new Node[1];
+        // All in the same event, so that nothing is drawn in between.
+        fx(() -> {
+            loadProfile(profile(id));
+            button[0] = ShownNodes.first(content(), node -> node instanceof Button && node.getStyleClass().contains("primary-button"));
+            LaboratoryMenuCoordinator.focus(content(), button[0]);
+            assertEquals(button[0], stage.getScene().getFocusOwner());
+        });
+        fx(() -> assertEquals(button[0], stage.getScene().getFocusOwner()));
     }
 
     /** A TR-31 profile opened the page that generates keys. */
