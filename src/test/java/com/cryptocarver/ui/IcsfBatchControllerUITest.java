@@ -175,6 +175,11 @@ class IcsfBatchControllerUITest {
         });
     }
 
+    /** The report says when it was made, and the two that are compared can fall on either side of a second. */
+    private static String withoutTime(String report) {
+        return report.replaceAll("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}", "<time>");
+    }
+
     @Test
     void openingADetailAndGoingBackKeepsTheInventoryContext() throws Exception {
         onFxThread(() -> {
@@ -205,11 +210,11 @@ class IcsfBatchControllerUITest {
             String title = field(loader, "icsfBatchDetailTitleLabel", Label.class).getText();
             assertTrue(title.startsWith("#" + item.entry().index()), title);
             assertTrue(title.contains("BYTE59.ODD"), title);
-            assertEquals(com.cryptocarver.crypto.icsf.IcsfTokenReport.renderText(item.result(),
+            assertEquals(withoutTime(com.cryptocarver.crypto.icsf.IcsfTokenReport.renderText(item.result(),
                             controller.report().origin(), item.entry().data(),
-                            I18nService.getInstance().getLocale()).replace("\r\n", "\n"),
+                            I18nService.getInstance().getLocale())).replace("\r\n", "\n"),
                     // A TextArea stores line breaks as \n on every platform, Windows included.
-                    field(loader, "icsfBatchDetailArea", TextArea.class).getText().replace("\r\n", "\n"));
+                    withoutTime(field(loader, "icsfBatchDetailArea", TextArea.class).getText()).replace("\r\n", "\n"));
             assertFalse(field(loader, "icsfBatchDetailSummaryTable", TableView.class).getItems().isEmpty());
             assertFalse(field(loader, "icsfBatchDetailArea", TextArea.class).isVisible(),
                     "drawn in rows, as in the page of a single token");
