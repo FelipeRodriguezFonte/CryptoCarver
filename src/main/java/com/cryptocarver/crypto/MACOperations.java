@@ -267,7 +267,8 @@ public class MACOperations {
 
     /**
      * Generate CBC-MAC (Cipher Block Chaining MAC)
-     * CBC-MAC is the last block of CBC encryption
+     * The first half of the last block of CBC encryption: 4 bytes with DES and 3DES, 8 with AES.
+     * Data that does not fill its last block is completed with zeros.
      */
     private static byte[] generateCBCMAC(byte[] data, byte[] key, String algorithm) throws Exception {
         BlockCipher cipher;
@@ -312,13 +313,11 @@ public class MACOperations {
 
     /**
      * Generate ANSI X9.9 MAC
-     * Financial standard using DES CBC-MAC with ISO 9797-1 padding method 2 (0x80 +
-     * 0x00...)
-     * Used in financial messages, produces 8-byte MAC
+     * Financial standard using DES CBC-MAC with zero padding (ISO 9797-1 method 1)
+     * Used in financial messages, produces 4-byte MAC
      */
     private static byte[] generateANSIX99(byte[] data, byte[] key) throws Exception {
-        // ANSI X9.9 uses DES in CBC mode with ISO 9797-1 padding method 2
-        // This is essentially CBC-MAC-DES
+        // The same as CBC-MAC-DES
         return generateCBCMAC(data, key, "CBC-MAC-DES");
     }
 
@@ -595,15 +594,15 @@ public class MACOperations {
 
             // CBC-MAC
             case "CBC-MAC-DES":
-                return "CBC-MAC-DES - CBC mode MAC with DES (64-bit output)";
+                return "CBC-MAC-DES - CBC mode MAC with DES (32-bit output, half of the last block)";
             case "CBC-MAC-3DES":
-                return "CBC-MAC-3DES - CBC mode MAC with 3DES (64-bit output)";
+                return "CBC-MAC-3DES - CBC mode MAC with 3DES (32-bit output, half of the last block)";
             case "CBC-MAC-AES":
-                return "CBC-MAC-AES - CBC mode MAC with AES (128-bit output)";
+                return "CBC-MAC-AES - CBC mode MAC with AES (64-bit output, half of the last block)";
 
             // ISO 9797-1 Standards
             case "ISO-9797-1-ALG1":
-                return "ISO 9797-1 Algorithm 1 - Standard CBC-MAC with DES (8-byte output, zero padding)";
+                return "ISO 9797-1 Algorithm 1 - Standard CBC-MAC with DES (4-byte output, zero padding)";
             case "ISO-9797-1-ALG2":
                 return "ISO 9797-1 Algorithm 2 (EMAC) - DES K||K' with selectable padding and truncation";
             case "ISO-9797-1-ALG4":
@@ -613,7 +612,7 @@ public class MACOperations {
 
             // ANSI Standards
             case "ANSI-X9.9":
-                return "ANSI X9.9 - Financial MAC standard using DES CBC-MAC (8-byte output, banking)";
+                return "ANSI X9.9 - Financial MAC standard using DES CBC-MAC (4-byte output, banking)";
             case "ANSI-X9.19":
                 return "ANSI X9.19 - Financial MAC standard using 3DES (8-byte output, banking)";
             case "AS2805.4.1":
@@ -621,9 +620,9 @@ public class MACOperations {
 
             // Retail MAC
             case "Retail-MAC-DES":
-                return "Retail-MAC-DES - CBC-MAC with DES (banking standard)";
+                return "Retail-MAC-DES - CBC-MAC with DES (4-byte output, banking standard)";
             case "Retail-MAC-3DES":
-                return "Retail-MAC-3DES - CBC-MAC with 3DES (banking standard). Note: This is CBC-MAC, not ISO 9797-1 Algorithm 3 with decrypt/encrypt steps.";
+                return "Retail-MAC-3DES - CBC-MAC with 3DES (4-byte output, banking standard). Note: This is CBC-MAC, not ISO 9797-1 Algorithm 3 with decrypt/encrypt steps.";
 
             default:
                 return "Unknown algorithm";

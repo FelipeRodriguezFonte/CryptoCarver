@@ -479,11 +479,24 @@ public class AuthenticationController {
             case "Poly1305" -> new MacUiProfile(16,
                     "Poly1305 · 16-byte tag · exactly one unique 32-byte one-time key per message.",
                     "Never reuse a standalone Poly1305 one-time key.", false, 0);
-            case "CBC-MAC-AES" -> new MacUiProfile(16,
-                    "AES CBC-MAC · 16-byte native tag · key: " + MACOperations.getExpectedKeySize(algorithm),
+            // BouncyCastle's CBC-MAC, which these use, returns the first half of the last block.
+            case "CBC-MAC-AES" -> new MacUiProfile(8,
+                    "AES CBC-MAC · 8-byte tag (half of the last block) · key: " + MACOperations.getExpectedKeySize(algorithm),
                     "CBC-MAC is safe only for fixed-length message domains. Prefer AES-CMAC.", false, 8);
             case "CBC-MAC-DES", "CBC-MAC-3DES", "ISO-9797-1-ALG1", "ANSI-X9.9",
-                    "ANSI-X9.19", "AS2805.4.1", "Retail-MAC-DES", "Retail-MAC-3DES" ->
+                    "Retail-MAC-DES", "Retail-MAC-3DES" ->
+                    new MacUiProfile(4,
+                            "Legacy/payment MAC · 4-byte tag (half of the last block) · key: "
+                                    + MACOperations.getExpectedKeySize(algorithm),
+                            "Legacy or payment-specific construction. Confirm padding and truncation with the target profile.",
+                            false, 4);
+            case "ISO-9797-1-ALG2", "ISO-9797-1-ALG4", "ISO-9797-1-ALG6" ->
+                    new MacUiProfile(8,
+                            "Legacy/payment MAC · 8-byte native tag · key: "
+                                    + MACOperations.getExpectedKeySize(algorithm),
+                            "Legacy or payment-specific construction. Confirm padding and truncation with the target profile.",
+                            false, 0);
+            case "ANSI-X9.19", "AS2805.4.1" ->
                     new MacUiProfile(8,
                             "Legacy/payment MAC · 8-byte native tag · key: "
                                     + MACOperations.getExpectedKeySize(algorithm),
