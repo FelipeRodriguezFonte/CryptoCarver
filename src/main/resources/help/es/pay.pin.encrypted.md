@@ -20,7 +20,7 @@ Ida y vuelta AES: ISO-4, PIN `1234`, el mismo PAN y una clave AES válida de pru
 
 Estado sin clave: con ISO-0 y sin clave de codificación, la pantalla produce un bloque claro de 16 caracteres Hex e indica `No key supplied`. Con ISO-4 sin clave devuelve el campo PIN claro de 32 caracteres Hex, no un bloque protegido.
 
-Casos negativos: una clave TDES de 10 bytes se rechaza; un bloque mal formado/no Hex falla al decodificar; un bloque ISO-4 de tamaño incorrecto falla; una clave o PAN distintos no recuperan el PIN esperado. La ayuda no ejecuta handlers.
+Casos negativos: una clave TDES de 10 bytes se rechaza; un bloque mal formado/no Hex falla al decodificar; un bloque ISO-4 de tamaño incorrecto falla; una clave o PAN distintos no recuperan el PIN esperado, y casi siempre se avisa con un error. La ayuda no ejecuta handlers.
 
 ## Fuentes
 

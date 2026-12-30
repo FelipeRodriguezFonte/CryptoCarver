@@ -120,6 +120,12 @@ final class PinBlockCoordinator {
         }
     }
 
+    /** The PIN as it goes in before the XOR with the PAN, where it can be read; empty in the formats without that XOR. */
+    private static String clearPinFieldLine(String clearBlock, String pan, String format) {
+        String field = PaymentOperations.clearPinField(clearBlock, pan, format);
+        return field == null ? "" : t("module.payments.result.clearPinField") + " " + field + "\n";
+    }
+
     private void setupPaddingSelection() {
         if (pinBlockPaddingCombo == null || pinBlockFormatCombo == null) return;
         if (pinBlockPaddingLabel != null) pinBlockPaddingLabel.setText(t("module.payments.padding"));
@@ -220,6 +226,7 @@ final class PinBlockCoordinator {
                 result.append(t("module.payments.result.panBlockClear")).append(" ").append(clearPanBlock).append("\n");
             } else {
                 result.append(t("module.payments.result.pinBlock")).append(" ").append(pinBlock).append("\n");
+                result.append(clearPinFieldLine(pinBlock, pan, format));
             }
             result.append("========================================\n");
 
@@ -289,6 +296,7 @@ final class PinBlockCoordinator {
             result.append(t("module.payments.result.format")).append("     ").append(format).append("\n");
             result.append(t("module.payments.result.pinBlock")).append("  ").append(pinBlock.toUpperCase()).append("\n");
             result.append(t("module.payments.result.pan")).append("        ").append(pan).append("\n\n");
+            result.append(clearPinFieldLine(pinBlock, pan, format));
             result.append(t("module.payments.result.decodedPin")).append(" ").append(pin).append(" (").append(t("module.payments.result.pinLength", pin.length())).append(")\n");
             result.append("========================================\n");
 
@@ -305,7 +313,7 @@ final class PinBlockCoordinator {
                     .status(t("module.payments.status.pinBlockDecoded", format)).build());
 
         } catch (Exception e) {
-            InlineValidationSupport.noResult(reporter(), pinBlockResultArea, e.getMessage(), null, e);
+            InlineValidationSupport.noResult(reporter(), pinBlockResultArea, e.getMessage(), pinBlockField.getId(), e);
         }
     }
 
@@ -355,6 +363,7 @@ final class PinBlockCoordinator {
             String publishedBlock = clearPinBlock;
 
             String result = t("module.payments.result.format") + " " + format + "\n";
+            result += clearPinFieldLine(clearPinBlock, pan, format);
             result += t("module.payments.result.clearPinBlock") + "\n" + clearPinBlock;
 
             // 2. Encrypt if key provided
@@ -417,6 +426,10 @@ final class PinBlockCoordinator {
                 showError(t("module.payments.error.inputTitle"), t("module.payments.error.enterValue", "PIN Block"), "encPinBlockFieldDecode");
                 return;
             }
+            if (!isIso4(format) && com.cryptocarver.crypto.PinBlockFormat.fromName(format).usesPan() && !pan.matches("\\d{13,19}")) {
+                InlineValidationSupport.noResult(reporter(), encResultArea, t("module.payments.error.panInvalid"), "encPanFieldDecode", null);
+                return;
+            }
 
             String clearPinBlockHex = pinBlockHex;
 
@@ -463,7 +476,8 @@ final class PinBlockCoordinator {
             String pin = PaymentOperations.decodePinBlock(clearPinBlockHex, pan, format);
 
             String result = t("module.payments.result.format") + " " + format + "\n";
-            result += t("module.payments.result.clearPinBlock") + " " + clearPinBlockHex + "\n\n" + t("module.payments.result.decodedPinLine") + " " + pin;
+            result += t("module.payments.result.clearPinBlock") + " " + clearPinBlockHex + "\n"
+                    + clearPinFieldLine(clearPinBlockHex, pan, format) + "\n" + t("module.payments.result.decodedPinLine") + " " + pin;
 
             encResultArea.setText(result);
             encResultArea.setManaged(true);
@@ -480,7 +494,8 @@ final class PinBlockCoordinator {
                     .status(t("module.payments.status.pinBlockDecrypted", format)).build());
 
         } catch (Exception e) {
-            showError(t("module.payments.error.decodingTitle"), t("module.payments.error.operation", t("module.payments.operation.encryptedPinBlock"), e.getMessage()));
+            showError(t("module.payments.error.decodingTitle"), t("module.payments.error.operation",
+                    t("module.payments.operation.encryptedPinBlock"), e.getMessage()), "encPinBlockFieldDecode");
             LOG.error("Encrypted PIN block decoding failed", e);
         }
     }

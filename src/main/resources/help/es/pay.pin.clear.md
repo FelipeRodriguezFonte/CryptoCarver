@@ -8,6 +8,7 @@ Esta pantalla construye o interpreta un campo/bloque PIN en Hex claro. Un campo 
 - PAN son 13–19 dígitos decimales cuando se proporciona. Es obligatorio para los formatos vinculados al PAN. El codificador también rechaza un PAN no vacío mal formado en formatos cuya implementación lo ignora. Antes de codificar/decodificar se eliminan espacios del PAN.
 - Un bloque habitual ocupa 8 bytes / 16 caracteres Hex. Los campos ISO-4 claros de PIN y PAN ocupan cada uno 16 bytes / 32 caracteres Hex. Los caracteres Hex no son bytes.
 - Para decodificar hacen falta bloque y, en formatos vinculados al PAN, PAN. La UI actual de ISO-4 también requiere PAN no vacío y acepta un campo PAN de 32 caracteres Hex; el decodificador del campo PIN ISO-4 lee ese campo y no usa esa entrada.
+- En los formatos que hacen XOR con el PAN, el resultado muestra también el campo PIN en claro antes de ese XOR, donde se lee el PIN: `041234FFFFFFFFFF` para el PIN `1234` en ISO-0.
 - El resultado muestra bloque/PIN y detalles de la UI actual; puede contener valores sensibles. La ayuda no lee campos ni el texto del resultado.
 
 ## Comportamiento según el catálogo implementado
@@ -35,7 +36,7 @@ El combo de relleno se configura desde `PinBlockFormat.paddingOptions()` y el va
 
 Ida y vuelta sintética: PIN `1234`, PAN `4761739001010010`, ISO-0. La codificación produce un bloque claro de 8 bytes/16 caracteres Hex. Decodifica la salida con ISO-0 y el mismo PAN para recuperar `1234`. ISO-2 no incluye PAN en la construcción del bloque PIN.
 
-Casos negativos: `12A4` no es un PIN decimal; PAN vacío se rechaza para ISO-0; `A` no es relleno válido para VISA-2. Decodificar rechaza bloques no Hex y longitudes distintas de 16 caracteres Hex, o 32 para ISO-4. Son reglas actuales de UI/motor; la ayuda no cambia el comportamiento criptográfico.
+Casos negativos: `12A4` no es un PIN decimal; PAN vacío se rechaza para ISO-0; `A` no es relleno válido para VISA-2. Decodificar rechaza bloques no Hex y longitudes distintas de 16 caracteres Hex, o 32 para ISO-4. En ISO-0, 1, 2 y 3 y en los formatos basados en ellos comprueba además el nibble de control, una longitud de 4 a 12 y que el PIN sean dígitos decimales, y el relleno `F` donde el formato lo fija: otro PAN u otro formato dan un error y no otro PIN. ISO-1 e ISO-3 no siempre pueden saberlo, porque su relleno es aleatorio. Son reglas actuales de UI/motor; la ayuda no cambia el comportamiento criptográfico.
 
 ## Fuentes
 

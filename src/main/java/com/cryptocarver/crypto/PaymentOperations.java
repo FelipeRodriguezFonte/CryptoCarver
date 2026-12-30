@@ -112,6 +112,50 @@ public class PaymentOperations {
     }
 
     /**
+     * The PIN field of a clear block, as it was before the XOR with the PAN: control, length, PIN and fill.
+     * Null for the formats that do not mix the PAN in, whose block is already that field, and for ISO-4,
+     * which only mixes it under the AES key.
+     */
+    public static String clearPinField(String pinBlock, String pan, String format) {
+        return switch (PinBlockFormat.fromName(format)) {
+            case ISO0, ANSI, VISA1, ECI1, ISO3, EUROPAY -> xorPinFields(isoBlock(pinBlock), isoPanField(pan));
+            case PLUS, VISA4 -> xorPinFields(isoBlock(pinBlock), plusPanField(pan));
+            default -> null;
+        };
+    }
+
+    private static String isoBlock(String pinBlock) {
+        return normalizeLegacyBlock(pinBlock == null ? null : pinBlock.replaceAll("\\s+", ""));
+    }
+
+    /** Four zeros and the rightmost 12 digits of the PAN without its check digit. */
+    private static String isoPanField(String pan) {
+        if (pan == null || !pan.matches("[0-9]{13,}")) throw new IllegalArgumentException("PAN must be at least 13 digits");
+        return "0000" + pan.substring(pan.length() - 13, pan.length() - 1);
+    }
+
+    /**
+     * The PIN of an ISO 9564-1 field. With another PAN, key or format the field does not hold together, and the
+     * digits in the place of the PIN are not one. The messages do not quote them: they may hold part of the PIN or the PAN.
+     *
+     * @param filledWithF formats 0 and 2. In format 1 the fill can be any digit, and the blocks of format 3 that
+     *                    earlier versions made had digits where the standard only allows A to F
+     */
+    private static String pinOfField(String field, int format, boolean filledWithF) {
+        if (Character.digit(field.charAt(0), 16) != format)
+            throw new IllegalArgumentException("PIN block is not ISO format " + format + ": control field `" + field.charAt(0) + "`");
+        int length = Character.digit(field.charAt(1), 16);
+        if (length < 4 || length > 12)
+            throw new IllegalArgumentException("PIN length must be between 4 and 12: `" + length + "`");
+        String pin = field.substring(2, 2 + length);
+        if (!pin.matches("[0-9]+") || filledWithF && !field.substring(2 + length).matches("F+"))
+            throw new IllegalArgumentException(NO_PIN_INSIDE);
+        return pin;
+    }
+
+    private static final String NO_PIN_INSIDE = "No valid PIN in the PIN block. Check the PAN, the key and the format";
+
+    /**
      * ISO Format 0 (ISO 9564-1:2002 Format 0)
      * Structure: 0L PPPP PPPP PPPP FFFF
      * Where:
@@ -153,25 +197,7 @@ public class PaymentOperations {
      * Decode ISO Format 0
      */
     private static String decodePinBlockISO0(String pinBlock, String pan) throws Exception {
-        // XOR with PAN to get clear PIN block
-        String panPart = pan.substring(pan.length() - 13, pan.length() - 1);
-        panPart = "0000" + panPart;
-
-        byte[] pinBlockBytes = DataConverter.hexToBytes(pinBlock);
-        byte[] panBytes = DataConverter.hexToBytes(panPart);
-
-        byte[] clearBlock = new byte[8];
-        for (int i = 0; i < 8; i++) {
-            clearBlock[i] = (byte) (pinBlockBytes[i] ^ panBytes[i]);
-        }
-
-        String clearPinBlock = DataConverter.bytesToHex(clearBlock);
-
-        // Extract PIN
-        int pinLength = Integer.parseInt(clearPinBlock.substring(1, 2), 16);
-        String pin = clearPinBlock.substring(2, 2 + pinLength);
-
-        return pin;
+        return pinOfField(xorPinFields(isoBlock(pinBlock), isoPanField(pan)), 0, true);
     }
 
     /**
@@ -202,10 +228,7 @@ public class PaymentOperations {
      * Decode ISO Format 1
      */
     private static String decodePinBlockISO1(String pinBlock, String pan) throws Exception {
-        // Extract PIN directly (no XOR with PAN)
-        int pinLength = Integer.parseInt(pinBlock.substring(1, 2), 16);
-        String pin = pinBlock.substring(2, 2 + pinLength);
-        return pin;
+        return pinOfField(isoBlock(pinBlock), 1, false);
     }
 
     /**
@@ -235,10 +258,7 @@ public class PaymentOperations {
      * Decode ISO Format 2
      */
     private static String decodePinBlockISO2(String pinBlock, String pan) throws Exception {
-        // Extract PIN directly (no XOR with PAN)
-        int pinLength = Integer.parseInt(pinBlock.substring(1, 2), 16);
-        String pin = pinBlock.substring(2, 2 + pinLength);
-        return pin;
+        return pinOfField(isoBlock(pinBlock), 2, true);
     }
 
     /**
@@ -279,25 +299,7 @@ public class PaymentOperations {
      * Decode ISO Format 3
      */
     private static String decodePinBlockISO3(String pinBlock, String pan) throws Exception {
-        // XOR with PAN
-        String panPart = pan.substring(pan.length() - 13, pan.length() - 1);
-        panPart = "0000" + panPart;
-
-        byte[] pinBlockBytes = DataConverter.hexToBytes(pinBlock);
-        byte[] panBytes = DataConverter.hexToBytes(panPart);
-
-        byte[] clearBlock = new byte[8];
-        for (int i = 0; i < 8; i++) {
-            clearBlock[i] = (byte) (pinBlockBytes[i] ^ panBytes[i]);
-        }
-
-        String clearPinBlock = DataConverter.bytesToHex(clearBlock);
-
-        // Extract PIN
-        int pinLength = Integer.parseInt(clearPinBlock.substring(1, 2), 16);
-        String pin = clearPinBlock.substring(2, 2 + pinLength);
-
-        return pin;
+        return pinOfField(xorPinFields(isoBlock(pinBlock), isoPanField(pan)), 3, false);
     }
 
     /**
@@ -419,18 +421,10 @@ public class PaymentOperations {
      * Decode IBM 3624
      */
     private static String decodePinBlockIBM3624(String pinBlock, String pan) throws Exception {
-        // Extract PIN until first 0xF
-        int endIndex = pinBlock.indexOf('F');
-        if (endIndex == -1) {
-            endIndex = pinBlock.indexOf('f');
-        }
-
-        if (endIndex == -1) {
-            // No padding found, entire block is PIN
-            return pinBlock;
-        }
-
-        return pinBlock.substring(0, endIndex);
+        // The PIN goes up to the first F, and takes the entire block when there is none
+        String block = isoBlock(pinBlock);
+        if (!block.matches("[0-9]+F*")) throw new IllegalArgumentException(NO_PIN_INSIDE);
+        return block.replaceFirst("F+$", "");
     }
 
     /**
