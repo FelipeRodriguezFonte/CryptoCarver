@@ -107,9 +107,7 @@ final class PostQuantumSignatureCoordinator {
             byte[] signature = DataConverter.hexToBytes(signatureHex);
             boolean verified = PostQuantumOperations.verify(keys.publicKey(), data, signature, algo);
 
-            if (verified) {
-                if (statusReporter != null) statusReporter.showInfo("Verification Result", "✓ Signature is VALID");
-            } else if (statusReporter != null) {
+            if (!verified && statusReporter != null) {
                 statusReporter.showError(t("module.pqc.error.invalidSignatureTitle"),
                         t("module.pqc.error.invalidSignature"));
             }

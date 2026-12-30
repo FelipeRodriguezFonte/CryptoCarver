@@ -43,6 +43,8 @@ public final class ReportWords {
 
     /** A heading or the name of a value. */
     public static String name(String name) {
+        Matcher field = NUMBERED.matcher(name);
+        if (field.matches()) return field.group(1) + WORDS.localize(field.group(2));
         String found = WORDS.localize(name);
         // Many of them are also the label of a field, which ends in a colon.
         if (found.equals(name)) found = UiText.localize(name);
@@ -50,7 +52,12 @@ public final class ReportWords {
         return agreeing(found, "");
     }
 
+    /** A field and its number: "F002 Primary account number". */
+    private static final Pattern NUMBERED = Pattern.compile("(F\\d{3} )(.+)");
+
     public static String value(String name, String value) {
+        // "0200 — ISO 8583:1987; financial message; request; acquirer": each part goes by itself.
+        if ("MTI".equals(name)) return Arrays.stream(value.split("; ")).map(WORDS::localize).collect(Collectors.joining("; "));
         // "Info" is what a derivation takes; "INFO", how much a message matters.
         boolean data = DATA.contains(name.toLowerCase(Locale.ROOT)) && !"INFO".equals(name);
         if (value.length() > 300 || data && !OWN.matcher(value).matches()) return value;

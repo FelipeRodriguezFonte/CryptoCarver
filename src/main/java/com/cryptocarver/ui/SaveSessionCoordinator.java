@@ -9,6 +9,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
+import javafx.beans.binding.Bindings;
+import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Dialog;
@@ -71,19 +73,32 @@ public final class SaveSessionCoordinator {
                 includeSecrets, secretNotice, trailNotice);
         dialog.getDialogPane().setContent(content);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        Button save = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
+        save.setText(i18n.text("dialog.saveSession.save"));
+        save.disableProperty().bind(Bindings.createBooleanBinding(
+                () -> nameField.getText() == null || nameField.getText().isBlank(), nameField.textProperty()));
         Optional<ButtonType> result = dialog.showAndWait();
         if (result.orElse(ButtonType.CANCEL) != ButtonType.OK || nameField.getText().trim().isEmpty()) return;
         char[] password = null;
         if (includeSecrets.isSelected()) {
             PasswordField field = new PasswordField();
-            field.setPromptText(i18n.text("savedSessions.passwordPrompt"));
             PasswordField confirmation = new PasswordField();
-            confirmation.setPromptText(i18n.text("savedSessions.passwordConfirmPrompt"));
             Dialog<ButtonType> passwordDialog = new Dialog<>();
             passwordDialog.setTitle(i18n.text("savedSessions.passwordTitle"));
             passwordDialog.setHeaderText(i18n.text("savedSessions.passwordRequired"));
-            passwordDialog.getDialogPane().setContent(new VBox(8, field, confirmation));
+            Label missing = new Label();
+            missing.getStyleClass().add("helper-text");
+            passwordDialog.getDialogPane().setContent(new VBox(8, new Label(i18n.text("savedSessions.passwordPrompt")), field,
+                    new Label(i18n.text("savedSessions.passwordConfirmPrompt")), confirmation, missing));
             passwordDialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+            Button protect = (Button) passwordDialog.getDialogPane().lookupButton(ButtonType.OK);
+            protect.setText(i18n.text("dialog.saveSession.save"));
+            // What is still missing is said here, instead of refusing a password already typed twice.
+            missing.textProperty().bind(Bindings.createStringBinding(() ->
+                    field.getText().length() < 8 ? i18n.text("savedSessions.passwordTooShort")
+                            : field.getText().equals(confirmation.getText()) ? "" : i18n.text("savedSessions.passwordRepeat"),
+                    field.textProperty(), confirmation.textProperty()));
+            protect.disableProperty().bind(missing.textProperty().isNotEmpty());
             boolean accepted = passwordDialog.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
             password = field.getText().toCharArray();
             char[] repeated = confirmation.getText().toCharArray();

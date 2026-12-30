@@ -63,6 +63,8 @@ final class ReportText {
     private static final Pattern ELEMENT = Pattern.compile("\\s*\\[\\d+]\\s+(\\S+) = (.*)");
     /** "(hex: 0123…)", said of the line before. */
     private static final Pattern IN_HEX = Pattern.compile("\\(hex: ([0-9A-Fa-f]+)\\)");
+    /** "F002 Primary account number   N   LLVAR  = 4761…": the columns of its type stay in the text. */
+    private static final Pattern ISO_8583_FIELD = Pattern.compile("(F\\d{3} )(.{40,}?) (?:N|AN|ANS|Z|B) +(?:fixed|LL+VAR) += (.*)");
     /** A value and whether it is the one expected. */
     private static final Pattern COMPARED = Pattern.compile("([0-9A-Fa-f]{4,})\\s{2,}(MATCHES|DOES NOT MATCH)");
     private static final Pattern HEX = Pattern.compile("(?:[0-9A-Fa-f]{2}\\s*)+");
@@ -237,6 +239,15 @@ final class ReportText {
         }
 
         private void line(String line) {
+            Matcher element8583 = ISO_8583_FIELD.matcher(line);
+            if (element8583.matches()) {
+                blocks.add(new Row(element8583.group(1) + element8583.group(2).strip(), element8583.group(3), Tone.PLAIN));
+                return;
+            }
+            if (line.startsWith("MTI ") && line.contains(" — ")) {
+                blocks.add(new Row("MTI", line.substring(4), Tone.PLAIN));
+                return;
+            }
             if (NAME_ALONE.matcher(line).matches()) {
                 if (!nameWithValueBelow()) blocks.add(new Heading(line.strip().replaceFirst("\\s*:$", "")));
                 return;

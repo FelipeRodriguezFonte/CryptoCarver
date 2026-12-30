@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import java.util.List;
 import com.cryptocarver.service.ErrorWords;
 import com.cryptocarver.service.I18nService;
 import javafx.scene.control.Label;
@@ -81,6 +82,39 @@ final class InlineValidationSupport {
             return true;
         }
         return false;
+    }
+
+    /**
+     * Says by their names which of the fields an operation needs are empty, and goes to the first; false when none is.
+     * The result of before goes away: it is not that of what is now on the form.
+     */
+    static boolean incomplete(StatusReporter reporter, TextArea result, TextInputControl... required) {
+        List<TextInputControl> empty = java.util.stream.Stream.of(required)
+                .filter(field -> field != null && (field.getText() == null || field.getText().isBlank())).toList();
+        if (empty.isEmpty()) return false;
+        if (result != null) result.clear();
+        I18nService i18n = I18nService.getInstance();
+        List<String> names = empty.stream().map(InlineValidationSupport::called).distinct().toList();
+        if (names.size() > NAMED) {
+            names = new java.util.ArrayList<>(names.subList(0, NAMED));
+            names.add(i18n.text("feedback.missing.more", empty.size() - NAMED));
+        }
+        String last = names.get(names.size() - 1);
+        String said = names.size() == 1 ? i18n.text("feedback.missing", last)
+                : i18n.text("feedback.missing.several", String.join(", ", names.subList(0, names.size() - 1)), last);
+        if (reporter != null) reporter.showError(new UserFacingError("Validation Error", said, said, empty.get(0).getId()));
+        return true;
+    }
+
+    /** More than these are not read, they are counted. */
+    private static final int NAMED = 3;
+
+    private static String called(TextInputControl field) {
+        javafx.scene.control.Label label = MissingInput.labelOf(field);
+        String name = label != null && !label.getText().isBlank() ? label.getText() : field.getAccessibleText();
+        I18nService i18n = I18nService.getInstance();
+        return name == null || name.isBlank() ? i18n.text("feedback.missing.data")
+                : i18n.text("feedback.missing.field", name.strip().replaceFirst("\\s*:$", ""));
     }
 
     /** The first of these the reader left empty, which is where to go; the first one when none is. */

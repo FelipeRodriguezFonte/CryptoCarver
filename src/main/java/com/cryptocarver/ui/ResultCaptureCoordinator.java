@@ -82,10 +82,8 @@ final class ResultCaptureCoordinator {
                 secureShelf.accept(shown, null);
                 return;
             }
-            status.accept(isShelfCaptureBlockedByVisibility(area)
-                    ? "Action blocked: output hidden by visibility policy."
-                    : "No current output available.");
-            info.accept("No result available", "Run an operation with output before adding it to Clipboard Shelf.");
+            if (isShelfCaptureBlockedByVisibility(area)) status.accept("Action blocked: output hidden by visibility policy.");
+            else info.accept("No result available", "Run an operation with output before adding it to Clipboard Shelf.");
             return;
         }
         secureShelf.accept(area, null);

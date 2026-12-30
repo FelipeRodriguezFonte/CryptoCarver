@@ -56,6 +56,10 @@ public final class OperationTexts {
             if (kind == null) continue;
             String detail = operation.substring(end + separator.length());
             String known = recorded(detail);
+            if (known == null && detail.contains(" → ")) {
+                known = java.util.Arrays.stream(detail.split(" → ")).map(UiText::localize)
+                        .collect(java.util.stream.Collectors.joining(" → "));
+            }
             return kind + separator + (known == null ? UiText.localize(detail) : known);
         }
         return UiText.localize(operation);

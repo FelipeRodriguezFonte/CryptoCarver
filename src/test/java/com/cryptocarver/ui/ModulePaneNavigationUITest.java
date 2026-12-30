@@ -37,8 +37,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("ui")
 @EnabledIfSystemProperty(named = "runUiTests", matches = "true")
 class ModulePaneNavigationUITest {
-    private static final String EXPECTED_EN_SHA256 = "ba410e258091dae4d26dab18b986768831e958a59d5f6f6f2a4ad2200227682c";
-    private static final String EXPECTED_ES_SHA256 = "43165475c7c20761160e3b2be5384cf9ba933db48c8ba0afb938762a04471e57";
+    private static final String EXPECTED_EN_SHA256 = "fa21e3240c609acb46db4ffaafd5f132d7f2c18cab7234fafc4a3351ccbada88";
+    private static final String EXPECTED_ES_SHA256 = "4d108a3e64c9602a2d7eb0392d234e07e01bb41716c1bef2e84310eee635bb35";
     private static final List<UiNavigationRegistry.Module> MODULES = List.of(
             UiNavigationRegistry.Module.KEYS_SYMMETRIC,
             UiNavigationRegistry.Module.KEYS_ASYMMETRIC,

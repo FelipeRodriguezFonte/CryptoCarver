@@ -2414,7 +2414,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         // Some pages show their result and publish nothing.
         if ((content == null || content.isBlank()) && lastPublishedResultSnapshot == null) content = renderResultArea(shownArea());
         if (content == null || content.isBlank()) {
-            showInfo("No result available", "Run an operation with output before opening the expanded viewer.");
+            showMissing("Run an operation with output before opening the expanded viewer.");
             return;
         }
         javafx.stage.Window owner = mainPane == null || mainPane.getScene() == null
@@ -2489,7 +2489,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                 () -> mainPane, () -> resultAreaTracker, () -> lastPublishedResultSnapshot,
                 () -> lastPublishedScreen, () -> currentActiveOperation,
                 () -> AppSettings.getInstance().getSecretVisibilityProfile(),
-                this::updateStatus, this::showInfo, this::handleAddToClipboardShelfSecure).withCard(this::shownArea);
+                this::updateStatus, (title, message) -> showMissing(message), this::handleAddToClipboardShelfSecure).withCard(this::shownArea);
         return resultCaptureCoordinator;
     }
 
@@ -2687,7 +2687,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML
     private void handleOpenExpandedTableViewer() {
         if (resultViewerCoordinator == null || !resultViewerCoordinator.hasFocusedTable()) {
-            showInfo("No table selected", "Right-click a table or select a cell before opening its expanded view.");
+            showMissing("Right-click a table or select a cell before opening its expanded view.");
             return;
         }
         resultViewerCoordinator.openFocusedTable();
@@ -3007,6 +3007,9 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     }
 
     @Override
+    public void showMissing(String message) { statusBarPresenter.showMissing(UiText.localize(message)); }
+
+    @Override
     public void showInfo(String title, String message) {
         shellDialogCoordinator.info(title, message);
     }
@@ -3218,8 +3221,8 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML
     private void handleClearLabKeyCache() {
         com.cryptocarver.crypto.hsm.SimulatedHsmProvider.getInstance().clear();
-        showInfo("Success", "Lab Key Cache cleared");
         refreshHsmKeyCombos();
+        updateStatus("Lab Key Cache cleared");
     }
 
     /** Adds the latest completed result to the current session's ordered trail. */

@@ -136,6 +136,7 @@ This document is generated automatically from `OperationRegistry`. Do not edit m
 | Icon | Title | ID | Status | Risk | Navigation Path | Aliases |
 |------|-------|----|--------|------|-----------------|---------|
 | ⚛ | KEM Educational Demo | `op_pqc_kem` | EXPERIMENTAL | HIGH | `KEM Educational Demo` | KEM, Encapsulation |
+| ⏱ | PQC Benchmark | `op_pqc_bench` | EXPERIMENTAL | LOW | `PQC Benchmark` | benchmark, performance, speed, ML-KEM, ML-DSA, SLH-DSA |
 | 🔮 | PQC Key Generation | `op_pqc_gen` | EXPERIMENTAL | HIGH | `PQC Key Generation` | ML-KEM, Kyber, ML-DSA, Dilithium |
 | ✒ | PQC Sign/Verify | `op_pqc_sign` | EXPERIMENTAL | HIGH | `PQC Sign/Verify` | SLH-DSA, SPHINCS+ |
 

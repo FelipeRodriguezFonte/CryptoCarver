@@ -85,6 +85,7 @@ public class OperationRegistry {
         register(new OperationDescriptor("op_pqc_gen", "PQC Key Generation", "Post-Quantum", "Generate PQC keys", "🔮", OperationDescriptor.Status.EXPERIMENTAL, OperationDescriptor.SecretRisk.HIGH, "PQC Key Generation", Arrays.asList("ML-KEM", "Kyber", "ML-DSA", "Dilithium")));
         register(new OperationDescriptor("op_pqc_sign", "PQC Sign/Verify", "Post-Quantum", "PQC signatures", "✒", OperationDescriptor.Status.EXPERIMENTAL, OperationDescriptor.SecretRisk.HIGH, "PQC Sign/Verify", Arrays.asList("SLH-DSA", "SPHINCS+")));
         register(new OperationDescriptor("op_pqc_kem", "KEM Educational Demo", "Post-Quantum", "Agree on a shared secret with ML-KEM, step by step", "⚛", OperationDescriptor.Status.EXPERIMENTAL, OperationDescriptor.SecretRisk.HIGH, "KEM Educational Demo", Arrays.asList("KEM", "Encapsulation")));
+        register(new OperationDescriptor("op_pqc_bench", "PQC Benchmark", "Post-Quantum", "Measure how long the operations of a post-quantum algorithm take", "⏱", OperationDescriptor.Status.EXPERIMENTAL, OperationDescriptor.SecretRisk.LOW, "PQC Benchmark", Arrays.asList("benchmark", "performance", "speed", "ML-KEM", "ML-DSA", "SLH-DSA")));
 
         // XML Security
         register(new OperationDescriptor("op_xml_sign", "Sign XML (XAdES)", "XML Security", "Sign XML documents", "📝", OperationDescriptor.Status.STABLE, OperationDescriptor.SecretRisk.HIGH, "Sign XML (XAdES)", Arrays.asList("XAdES")));

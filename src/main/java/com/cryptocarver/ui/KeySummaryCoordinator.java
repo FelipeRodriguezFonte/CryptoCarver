@@ -198,7 +198,6 @@ final class KeySummaryCoordinator extends KeysCoordinatorSupport {
         com.cryptocarver.model.SecretVisibilityProfile profile = com.cryptocarver.model.AppSettings.getInstance().getSecretVisibilityProfile();
         if (!AppSettings.isFullLab()) {
             updateStatus("Action blocked: Exporting private key is blocked under " + profile + " profile.");
-            showInfo("Security Policy", "Exporting private key files is blocked under " + profile + " profile. Switch to FULL_LAB to export private keys.");
             return;
         }
         FileChooser fc = new FileChooser();

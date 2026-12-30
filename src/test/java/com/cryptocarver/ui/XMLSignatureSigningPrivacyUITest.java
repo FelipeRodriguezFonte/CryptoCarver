@@ -48,13 +48,10 @@ class XMLSignatureSigningPrivacyUITest extends EmvExtractionCharacterizationSupp
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
-            String published = String.join("\n", reporter.infos);
-            if (profile == SecretVisibilityProfile.FULL_LAB) {
-                assertTrue(published.contains(uriPassword), "FULL_LAB retains TSA URL credentials in informational dialogs");
-            } else {
-                assertFalse(published.contains(uriPassword), profile + " hides TSA URL credentials in informational dialogs");
-                assertFalse(published.contains("invented@tsa.invalid"), profile + " removes all URL user-info");
-            }
+            // What is saved is told by its name: the address, which can carry credentials, is not repeated in any profile.
+            assertFalse(String.join("\n", reporter.infos).contains(uriPassword), profile + " shows the TSA credentials");
+            assertTrue(reporter.statuses.stream().anyMatch(told -> told.contains("invented-profile-81")), reporter.statuses.toString());
+            assertFalse(String.join("\n", reporter.statuses).contains(uriPassword), profile + " says the TSA credentials");
             assertEquals("https://tsa.invalid:8443/tsr?q=lab", AppSettings.getInstance().getCustomTsaUrl());
         });
     }
@@ -156,7 +153,8 @@ class XMLSignatureSigningPrivacyUITest extends EmvExtractionCharacterizationSupp
         final List<String> errors = new ArrayList<>();
         final List<String> infos = new ArrayList<>();
         OperationResult result;
-        public void updateStatus(String message) { shell.updateStatus(message); }
+        final List<String> statuses = new ArrayList<>();
+        public void updateStatus(String message) { statuses.add(message); shell.updateStatus(message); }
         public void updateInspector(String operation, byte[] input, byte[] output, List<OperationDetail> details) {
             shell.updateInspector(operation, input, output, details);
         }

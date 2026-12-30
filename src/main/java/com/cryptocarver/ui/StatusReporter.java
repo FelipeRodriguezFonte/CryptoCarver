@@ -38,6 +38,10 @@ public interface StatusReporter {
         showError(UserFacingErrorMapper.map(cause, contextTitle, fieldKey));
     }
 
+    /** What has to be done first; it is not a failure, and nobody has to close it. */
+    default void showMissing(String message) { updateStatus(message); }
+
+    /** Something to read before going on. What only says that it went well goes to {@link #updateStatus}. */
     default void showInfo(String title, String message) {
         // Optional for non-JavaFX hosts and controller tests.
     }

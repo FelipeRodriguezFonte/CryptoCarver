@@ -26,7 +26,7 @@ final class LocalizedChoices {
             "pinBlockFormatDecodeCombo", "encPinBlockFormatCombo", "iso8583BitmapEncodingCombo", "wssEncryptKeyTransportCombo",
             "xmlSignTsaAuthTypeCombo", "xmlSignPackagingCombo", "tr31VersionCombo", "tr31UsageCombo", "tr31AlgorithmCombo",
             "tr31ModeCombo", "tr31ExportabilityCombo", "tr31OptionalBlockCombo", "pqcAlgorithmCombo", "randomFormatCombo",
-            "keyLabNewSizeCombo");
+            "keyLabNewSizeCombo", "pkcs11UnwrapTypeCombo");
 
     /** Those that also hold names the user chose: only what the program brought is translated. */
     static final Set<String> TEMPLATES = Set.of("signatureTemplateCombo", "certTemplateCombo", "hashTemplateCombo",

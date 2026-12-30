@@ -90,10 +90,6 @@ final class AuthenticationSignatureCoordinator {
             byte[] signature = SignatureOperations.sign(data, currentPrivateKey, algorithm);
             AuthenticationDataFormatter.write(view.outputArea().get(), view.outputFormat().get(), signature, mainController);
 
-            mainController.showInfo("Success",
-                    String.format("Signature created successfully!\nAlgorithm: %s\nSignature size: %d bytes",
-                            algorithm, signature.length));
-
             Map<String, String> details = new HashMap<>();
             details.put("Algorithm", algorithm);
             details.put("Data Size", data.length + " bytes");
@@ -163,10 +159,7 @@ final class AuthenticationSignatureCoordinator {
 
             boolean valid = SignatureOperations.verify(data, signature, currentPublicKey, algorithm);
 
-            if (valid) {
-                mainController.showInfo("Verification Success",
-                        "✅ Signature is VALID!\n\nThe data has not been tampered with.");
-            } else {
+            if (!valid) {
                 mainController.showError(new UserFacingError("Verification Failed",
                         "Signature is INVALID! The data may have been tampered with or the wrong key was used.",
                         "Check that the public key matches the private key used for signing, and verify the message text.",

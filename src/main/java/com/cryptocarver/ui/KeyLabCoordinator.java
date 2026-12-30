@@ -287,7 +287,7 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
             kcvCol.setPrefWidth(92);
 
             TableColumn<KeyMaterial, String> originCol = new TableColumn<>(UiText.localize("Origin"));
-            originCol.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getOrigin()));
+            originCol.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(UiText.localize(d.getValue().getOrigin())));
             originCol.setPrefWidth(80);
 
             TableColumn<KeyMaterial, String> statusCol = new TableColumn<>(UiText.localize("Status"));
@@ -409,7 +409,7 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
         view().keyLabDetailExportabilityLabel().setText(km.getExportability().name());
         view().keyLabDetailKcvLabel().setText(km.getKcv());
         view().keyLabDetailFingerprintLabel().setText(km.getFingerprint());
-        view().keyLabDetailOriginLabel().setText(km.getOrigin());
+        view().keyLabDetailOriginLabel().setText(UiText.localize(km.getOrigin()));
 
         java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         view().keyLabDetailCreatedLabel().setText(sdf.format(new java.util.Date(km.getCreated())));
@@ -716,7 +716,7 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
         }
         refreshHsm.run();
         if (reporter() != null) {
-            reporter().showInfo("Success", "Key metadata updated");
+            reporter().updateStatus("Key metadata updated");
         }
     }
 
@@ -775,7 +775,7 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
                 refreshKeyLabTable();
                 refreshHsm.run();
                 if (reporter() != null) {
-                    reporter().showInfo("Success", "Imported key metadata manifest successfully.");
+                    reporter().updateStatus("Imported key metadata manifest successfully.");
                 }
             } catch (Exception e) {
                 showError("Import Error", "Failed to import metadata: " + e.getMessage());
@@ -793,7 +793,7 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
             try {
                 com.cryptocarver.crypto.hsm.SimulatedHsmProvider.getInstance().exportMetadata(file);
                 if (reporter() != null) {
-                    reporter().showInfo("Success", "Exported metadata successfully to " + file.getName());
+                    reporter().updateStatus("Exported metadata successfully to " + file.getName());
                 }
             } catch (Exception e) {
                 showError("Export Error", "Failed to export metadata: " + e.getMessage());

@@ -764,7 +764,7 @@ public class AuthenticationController {
                 java.util.Set.of(com.cryptocarver.crypto.hsm.KeyUsage.MAC)
             );
             com.cryptocarver.crypto.hsm.SimulatedHsmProvider.getInstance().importKey(km);
-            mainController.showInfo("Success", "Key saved to Lab Cache as " + km.getId());
+            mainController.updateStatus("Key saved to Lab Cache as " + km.getId());
             refreshHsmKeys();
             macKeySourceCombo.setValue("Simulated HSM");
         } catch (Exception e) {

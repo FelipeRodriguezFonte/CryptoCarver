@@ -109,7 +109,7 @@ final class XmlSignatureTimestampCoordinator {
             return;
         }
         saveCustomTsa(url);
-        reporter.get().showInfo("TSA Saved", t("module.xml.status.tsaSaved") + "\n\n" + publishedTsaUrl(url));
+        reporter.get().updateStatus(t("module.xml.status.tsaSaved"));
     }
 
     void handleLoadTSASavedProfile() {
@@ -144,7 +144,7 @@ final class XmlSignatureTimestampCoordinator {
         saveCustomTsa(url);
         reloadTsaProfiles();
         view.xmlSignTsaProfileCombo().get().setValue(name);
-        reporter.get().showInfo("TSA Profile Saved", name + "\n" + publishedTsaUrl(url) + "\n\nOnly the endpoint is saved; no credentials are stored.");
+        reporter.get().updateStatus("TSA profile saved without credentials: " + name);
     }
 
     void handleDeleteTSASavedProfile() {

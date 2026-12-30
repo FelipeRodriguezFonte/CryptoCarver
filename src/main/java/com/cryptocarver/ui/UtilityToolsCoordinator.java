@@ -15,6 +15,12 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextInputControl;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
@@ -52,31 +58,24 @@ public final class UtilityToolsCoordinator {
             VBox root = new VBox(10);
             root.getStyleClass().add("secondary-window");
             root.setPadding(new Insets(16));
-            Label timestampLabel = new Label(UiText.localize("Unix Timestamp (seconds):"));
-            TextField timestampField = new TextField(String.valueOf(Instant.now().getEpochSecond()));
-            Label dateLabel = new Label(UiText.localize("Human Date (UTC):"));
+            TextField timestampField = new TextField();
             TextField dateField = new TextField();
-            dateField.setEditable(false);
-            Button convertButton = new Button(UiText.localize("Convert"));
-            convertButton.getStyleClass().add("primary-button");
-            convertButton.setDefaultButton(true);
-            convertButton.setOnAction(event -> {
-                try {
-                    String result = EpochTimestampConverter.toUtc(timestampField.getText());
-                    dateField.setText(result);
-                    Map<String, String> details = new HashMap<>();
-                    details.put("Timestamp", timestampField.getText());
-                    details.put("Result", result);
-                    historyRecorder.accept("Epoch Converter", details);
-                } catch (Exception exception) {
-                    dateField.setText(UiText.localize("Invalid input"));
-                }
-            });
-            root.getChildren().addAll(timestampLabel, timestampField, convertButton, dateLabel, dateField);
-            convertButton.fire();
+            Label problem = InlineValidationSupport.problem();
+            // Each field writes the other one as it is typed; what is not valid yet leaves the other empty.
+            converts(timestampField, dateField, problem, "Not a whole number of seconds.",
+                    EpochTimestampConverter::toUtc);
+            converts(dateField, timestampField, problem, "Not a date: use 2026-12-30T10:15:00Z or 2026-12-30 10:15.",
+                    text -> String.valueOf(EpochTimestampConverter.toEpoch(text)));
+            Button now = new Button(UiText.localize("Now"));
+            now.getStyleClass().add("secondary-button");
+            now.setOnAction(event -> timestampField.setText(String.valueOf(Instant.now().getEpochSecond())));
+            root.getChildren().addAll(new Label(UiText.localize("Unix Timestamp (seconds):")),
+                    withCopy(timestampField, "Copy the timestamp", now),
+                    new Label(UiText.localize("Human Date (UTC):")), withCopy(dateField, "Copy the date"), problem);
+            now.fire();
             bindDialogHelp(stage, root, "aux_epoch", "convert", "epoch_value", timestampField);
             bindDialogHelp(stage, root, "aux_epoch", "convert", "result", dateField);
-            Scene scene = new Scene(root, 340, 220);
+            Scene scene = new Scene(root, 460, 210);
             copyStylesheets(scene);
             stage.setScene(scene);
             stage.show();
@@ -92,14 +91,16 @@ public final class UtilityToolsCoordinator {
             VBox root = new VBox(10);
             root.getStyleClass().add("secondary-window");
             root.setPadding(new Insets(12));
-            VBox.setVgrow(root, javafx.scene.layout.Priority.ALWAYS);
+            VBox.setVgrow(root, Priority.ALWAYS);
             TextArea input = new TextArea();
             input.setPromptText(UiText.localize("Paste JSON here..."));
             TextArea output = new TextArea();
             output.setEditable(false);
-            VBox.setVgrow(output, javafx.scene.layout.Priority.ALWAYS);
+            VBox.setVgrow(output, Priority.ALWAYS);
             Button formatButton = new Button(UiText.localize("Format JSON"));
             formatButton.getStyleClass().add("primary-button");
+            Button copyButton = copyButton(output, "Copy");
+            copyButton.disableProperty().bind(output.textProperty().isEmpty());
             Label problem = InlineValidationSupport.problem();
             formatButton.setOnAction(event -> InlineValidationSupport.attempt(output, problem, () -> {
                 String formatted;
@@ -111,7 +112,7 @@ public final class UtilityToolsCoordinator {
                 historyRecorder.accept("JSON Formatter", new HashMap<>());
                 return formatted;
             }));
-            root.getChildren().addAll(new Label(UiText.localize("Input:")), input, formatButton, problem, new Label(UiText.localize("Output:")), output);
+            root.getChildren().addAll(new Label(UiText.localize("Input:")), input, new HBox(8, formatButton, copyButton), problem, new Label(UiText.localize("Output:")), output);
             bindDialogHelp(stage, root, "aux_json", "format", "input", input);
             bindDialogHelp(stage, root, "aux_json", "format", "output", output);
             Scene scene = new Scene(root, 680, 520);
@@ -121,6 +122,53 @@ public final class UtilityToolsCoordinator {
         } catch (Exception exception) {
             errorPresenter.accept("Tool Error", exception.getMessage());
         }
+    }
+
+    private interface Conversion { String apply(String text); }
+
+    private static void converts(TextField from, TextField to, Label problem, String invalid, Conversion conversion) {
+        from.textProperty().addListener((observable, before, text) -> {
+            // The one being written by the other has nobody typing in it.
+            if (to.getProperties().containsKey("converting")) return;
+            from.getProperties().put("converting", true);
+            try {
+                String converted = "";
+                boolean valid = true;
+                try {
+                    if (!text.isBlank()) converted = conversion.apply(text);
+                } catch (NumberFormatException | java.time.DateTimeException exception) {
+                    valid = false;
+                }
+                to.setText(converted);
+                problem.setText(valid ? "" : "✗ " + UiText.localize(invalid));
+                problem.setVisible(!valid);
+            } finally {
+                from.getProperties().remove("converting");
+            }
+        });
+    }
+
+    private static HBox withCopy(TextField field, String accessible, Button... more) {
+        HBox.setHgrow(field, Priority.ALWAYS);
+        Button copy = copyButton(field, accessible);
+        copy.disableProperty().bind(field.textProperty().isEmpty());
+        HBox row = new HBox(8, field, copy);
+        row.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        row.getChildren().addAll(1, java.util.List.of(more));
+        return row;
+    }
+
+    private static Button copyButton(TextInputControl source, String accessible) {
+        Button copy = new Button(UiText.localize("Copy"));
+        copy.setAccessibleText(UiText.localize(accessible));
+        copy.getStyleClass().add("secondary-button");
+        copy.setMinWidth(Region.USE_PREF_SIZE);
+        copy.setOnAction(event -> {
+            ClipboardContent content = new ClipboardContent();
+            content.putString(source.getText());
+            Clipboard.getSystemClipboard().setContent(content);
+        });
+        return copy;
     }
 
     public void setContextualHelpEnabled(boolean enabled) {

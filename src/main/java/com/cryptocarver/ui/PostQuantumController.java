@@ -15,6 +15,10 @@ import java.util.concurrent.atomic.AtomicReference;
 public class PostQuantumController {
     /** Held so the locale listener stays registered: I18nService keeps only a weak reference. */
 
+    /** The entry of the tree for each page, in the order of the pages. */
+    private static final java.util.List<String> PAGES =
+            java.util.List.of("PQC Key Generation", "PQC Sign/Verify", "KEM Educational Demo", "PQC Benchmark");
+
     private StatusReporter statusReporter;
     private final AtomicReference<StatusReporter> coordinatorStatusReporter = new AtomicReference<>();
     private PostQuantumKeyCoordinator keyCoordinator;
@@ -161,7 +165,10 @@ public class PostQuantumController {
             pqcBenchmarkAlgoCombo.setValue("ML-KEM-512");
         }
         OperationPages.install(pqcAccordion);
-        if (pqcAccordion != null) OperationPages.addTabs(pqcAccordion, pqcAccordion.getPanes());
+        if (pqcAccordion != null) OperationPages.addTabs(pqcAccordion, pqcAccordion.getPanes(), page -> {
+            pqcAccordion.setExpandedPane(page);
+            if (statusReporter != null) statusReporter.navigateTo(PAGES.get(pqcAccordion.getPanes().indexOf(page)));
+        });
     }
 
     public void expandAccordionPane(String itemName) {

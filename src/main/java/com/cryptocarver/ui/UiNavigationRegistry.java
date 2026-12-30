@@ -209,6 +209,7 @@ public final class UiNavigationRegistry {
         add(routes, new Route(Module.POST_QUANTUM, "Sign"), "PQC Sign/Verify", "PQC Sign", "PQC Verify");
         add(routes, new Route(Module.POST_QUANTUM, "KEM Educational Demo"),
                 "KEM Educational Demo", "ML-KEM Encapsulate", "ML-KEM Decapsulate");
+        add(routes, new Route(Module.POST_QUANTUM, "Benchmark"), "PQC Benchmark");
 
         add(routes, new Route(Module.XML_SECURITY, "Sign XML"),
                 "XML Security", "Sign XML (XAdES)", "XAdES Sign", "Save XAdES XML");

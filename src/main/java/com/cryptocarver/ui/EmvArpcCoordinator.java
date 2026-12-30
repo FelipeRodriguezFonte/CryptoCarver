@@ -43,11 +43,7 @@ final class EmvArpcCoordinator {
             String arc = arcField.getText().trim().replaceAll("\\s+", "");
             String csu = csuField.getText().trim().replaceAll("\\s+", "");
 
-            if (sk.isEmpty() || arqc.isEmpty() || arc.isEmpty()) {
-                InlineValidationSupport.noResult(reporter.get(), resultArea, text("module.emv.feedback.arpcRequired"),
-                        InlineValidationSupport.firstEmpty(sessionKeyField, arqcField, arcField), null);
-                return;
-            }
+            if (InlineValidationSupport.incomplete(reporter.get(), resultArea, sessionKeyField, arqcField, arcField)) return;
 
             if (sk.length() != 32 && sk.length() != 48) {
                 InlineValidationSupport.noResult(reporter.get(), resultArea, text("module.emv.error.arpcSessionKeyLength"),

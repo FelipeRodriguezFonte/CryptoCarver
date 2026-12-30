@@ -71,6 +71,7 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
     }
 
     void handleThalesEncrypt() {
+        if (InlineValidationSupport.incomplete(reporter(), view().thalesResultArea(), view().thalesLmkField(), view().thalesClearKeyField())) return;
         runThales(() -> {
             ThalesLmkOperations.WrappedKey wrapped = ThalesLmkOperations.encrypt(
                     thalesText(view().thalesClearKeyField()), thalesKeyTypeCode(), thalesScheme(), thalesLmk(),
@@ -82,6 +83,7 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
     }
 
     void handleThalesDecrypt() {
+        if (InlineValidationSupport.incomplete(reporter(), view().thalesResultArea(), view().thalesLmkField(), view().thalesCryptogramField())) return;
         runThales(() -> {
             ThalesLmkOperations.WrappedKey recovered = ThalesLmkOperations.decrypt(
                     thalesText(view().thalesCryptogramField()), thalesKeyTypeCode(), thalesScheme(), thalesLmk(),
@@ -94,6 +96,7 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
     }
 
     void handleThalesDescribe() {
+        if (InlineValidationSupport.incomplete(reporter(), view().thalesResultArea(), view().thalesLmkField(), view().thalesClearKeyField())) return;
         runThales(() -> ThalesLmkOperations.describe(
                 ThalesLmkOperations.encrypt(thalesText(view().thalesClearKeyField()), thalesKeyTypeCode(),
                         thalesScheme(), thalesLmk(),
@@ -102,6 +105,7 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
     }
 
     void handleThalesLookup() {
+        if (InlineValidationSupport.incomplete(reporter(), view().thalesResultArea(), view().thalesLmkField(), view().thalesCryptogramField(), view().thalesCheckValueField())) return;
         runThales(() -> ThalesLmkOperations.describe(ThalesLmkOperations.lookup(
                 thalesText(view().thalesCryptogramField()), thalesText(view().thalesCheckValueField()), thalesLmk())),
                 "Thales Key Type Lookup", "module.keys.thales.status.lookup");
@@ -161,6 +165,7 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
     }
 
     void handleKeyBlockInspect() {
+        if (InlineValidationSupport.incomplete(reporter(), view().keyBlockResultArea(), view().keyBlockInputArea())) return;
         try {
             String report = ThalesKeyBlockOperations.describe(
                     ThalesKeyBlockOperations.parse(thalesText(view().keyBlockInputArea())));
@@ -178,6 +183,7 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
     }
 
     void handleKeyBlockUnwrap() {
+        if (InlineValidationSupport.incomplete(reporter(), view().keyBlockResultArea(), view().keyBlockLmkField(), view().keyBlockInputArea())) return;
         try {
             String report = ThalesKeyBlockOperations.describe(ThalesKeyBlockOperations.unwrap(
                     thalesText(view().keyBlockLmkField()), thalesText(view().keyBlockInputArea())));
@@ -298,6 +304,7 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
     }
 
     void handleAtallaGenerate() {
+        if (InlineValidationSupport.incomplete(reporter(), view().atallaResultArea(), view().atallaMfkField(), view().atallaKeyField())) return;
         try {
             String header = thalesText(view().atallaHeaderField());
             String block = AtallaAkbOperations.wrap(thalesText(view().atallaMfkField()), header, thalesText(view().atallaKeyField()));
@@ -310,6 +317,7 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
     }
 
     void handleAtallaUnwrap() {
+        if (InlineValidationSupport.incomplete(reporter(), view().atallaResultArea(), view().atallaMfkField(), view().atallaBlockArea())) return;
         try {
             String text = thalesText(view().atallaBlockArea());
             AtallaAkbOperations.Unwrapped unwrapped = AtallaAkbOperations.unwrap(thalesText(view().atallaMfkField()), text);

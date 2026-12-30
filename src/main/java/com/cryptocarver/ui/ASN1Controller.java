@@ -96,6 +96,7 @@ public class ASN1Controller {
     public void initialize() {
         moduleI18n = ModuleI18n.bind(asn1Pane, ModuleTextCatalog.asn1());
         setupASN1TreeView();
+        followTabs();
     }
 
     private void initializeASN1() {
@@ -547,7 +548,7 @@ public class ASN1Controller {
             try {
                 byte[] compareBytes = DataConverter.hexToBytes(hex);
                 if (java.util.Arrays.equals(node.getRawValue(), compareBytes)) {
-                    if (reporter != null) reporter.showInfo("Compare Result", "The hex matches perfectly.");
+                    if (reporter != null) reporter.updateStatus("The hex matches perfectly.");
                 } else {
                     if (reporter != null) reporter.showError("Compare Result",
                             t("module.asn1.feedback.compareMismatch"));
@@ -583,7 +584,7 @@ public class ASN1Controller {
                     try (PrintWriter writer = new PrintWriter(file)) {
                         writer.print(result);
                     }
-                    if (reporter != null) reporter.showInfo("Success", "Node exported successfully to " + file.getName());
+                    if (reporter != null) reporter.updateStatus("Node exported successfully to " + file.getName());
                 }
             } catch (Exception ex) {
                 if (reporter != null) reporter.showError("Export Error", "Failed to export node: " + ex.getMessage());
@@ -865,13 +866,28 @@ public class ASN1Controller {
 
     public void selectDecodeTab() {
         if (asn1TabPane != null) {
-            asn1TabPane.getSelectionModel().select(0);
+            goingTo(0);
         }
     }
 
     public void selectEncodeTab() {
         if (asn1TabPane != null) {
-            asn1TabPane.getSelectionModel().select(1);
+            goingTo(1);
         }
+    }
+
+    private boolean going;
+
+    /** From the tree, which already names the page; a tab pressed here has to tell it. */
+    private void goingTo(int tab) {
+        going = true;
+        try { asn1TabPane.getSelectionModel().select(tab); } finally { going = false; }
+    }
+
+    private void followTabs() {
+        if (asn1TabPane == null) return;
+        asn1TabPane.getSelectionModel().selectedIndexProperty().addListener((selected, before, tab) -> {
+            if (!going && reporter != null) reporter.navigateTo(tab.intValue() == 0 ? "Decode ASN.1" : "Encode ASN.1");
+        });
     }
 }

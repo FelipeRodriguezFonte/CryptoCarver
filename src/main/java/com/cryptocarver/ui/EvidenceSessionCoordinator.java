@@ -95,6 +95,7 @@ public final class EvidenceSessionCoordinator {
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setTitle(i18n.text("evidence.exportTitle"));
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        ((javafx.scene.control.Button) dialog.getDialogPane().lookupButton(ButtonType.OK)).setText(i18n.text("evidence.export"));
         Label summary = new Label(i18n.text("evidence.exportSummary", session.exercise(), session.student(), exerciseLog.size()));
         summary.setWrapText(true);
         CheckBox clearText = new CheckBox(i18n.text("evidence.includeClearText")); clearText.setWrapText(true);

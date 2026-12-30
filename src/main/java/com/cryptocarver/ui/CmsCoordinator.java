@@ -328,10 +328,8 @@ final class CmsCoordinator extends KeysCoordinatorSupport {
             String dataStr = view().cmsInputArea().getText();
             boolean usePkcs11 = view().cmsEncryptSourcePkcs11Radio() != null && view().cmsEncryptSourcePkcs11Radio().isSelected();
 
-            if (dataStr.isEmpty()) {
-                showError("Input Error", "Data to encrypt is required");
-                return;
-            }
+            if (InlineValidationSupport.incomplete(reporter(), view().cmsOutputArea(), view().cmsInputArea(),
+                    usePkcs11 ? null : view().cmsEncryptCertArea())) return;
 
             updateStatus("Encrypting data...");
             byte[] data = dataStr.getBytes(java.nio.charset.StandardCharsets.UTF_8);
@@ -355,10 +353,6 @@ final class CmsCoordinator extends KeysCoordinatorSupport {
                 }
             } else {
                 String certStr = view().cmsEncryptCertArea().getText().trim();
-                if (certStr.isEmpty()) {
-                    showError("Input Error", "Recipient Certificate is required in Local mode");
-                    return;
-                }
                 cert = CmsLogic.parseRecipient(certStr);
             }
 
@@ -408,11 +402,8 @@ final class CmsCoordinator extends KeysCoordinatorSupport {
                 }
                 decrypted = com.cryptocarver.crypto.hsm.Pkcs11SessionManager.getInstance().requireSession().decryptCms(alias, pkcs7Bytes);
             } else {
+                if (InlineValidationSupport.incomplete(reporter(), view().cmsOutputArea(), view().cmsDecryptKeyArea())) return;
                 String keyStr = view().cmsDecryptKeyArea().getText().trim();
-                if (keyStr.isEmpty()) {
-                    showError("Input Error", "Private Key is required in Local mode");
-                    return;
-                }
                 decrypted = CmsLogic.decryptLocal(pkcs7Bytes, keyStr);
             }
 

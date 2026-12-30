@@ -258,7 +258,7 @@ final class LabKeySelector {
             symKeySourceCombo.setValue("Simulated HSM");
 
             String kcvShort = km.getKcv() != null && km.getKcv().length() >= 6 ? km.getKcv().substring(0, 6) : km.getKcv();
-            reporter().showInfo("Success", "Key \"" + name + "\" saved to Lab. KCV: " + kcvShort);
+            reporter().updateStatus("Key \"" + name + "\" saved to Lab. KCV: " + kcvShort);
         } catch (Exception e) {
             reporter().showError("Save Error", "Failed to save key: " + e.getMessage());
         }

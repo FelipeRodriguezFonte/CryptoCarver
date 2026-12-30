@@ -500,7 +500,7 @@ public class KeyCertificateWorkbenchController {
             workbenchOutputArea.setText(UiText.localize("VALID PAIR: The public key (or certificate) matches the private key."));
             publishResult("Validate Key Pair", "Valid Match");
             if (statusReporter != null) {
-                statusReporter.showInfo("Validation", "Keys match successfully.");
+                statusReporter.updateStatus("Keys match successfully.");
             }
         } else {
             workbenchOutputArea.setText(UiText.localize("INVALID PAIR: The provided keys do not match, or could not be processed as a pair."));

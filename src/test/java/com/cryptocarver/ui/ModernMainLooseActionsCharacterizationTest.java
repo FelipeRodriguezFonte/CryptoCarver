@@ -168,6 +168,14 @@ class ModernMainLooseActionsCharacterizationTest {
         assertEquals(2, fields.size());
         assertTrue(Long.parseLong(fields.get(0).getText()) > 0);
         assertTrue(fields.get(1).getText().startsWith(java.time.LocalDate.now().getYear() + "-"));
+        runFx(() -> {
+            fields.get(1).setText("2025-12-30 10:15");
+            assertEquals("1767089700", fields.get(0).getText());
+            fields.get(0).setText("0");
+            assertEquals("1970-01-01T00:00:00Z", fields.get(1).getText());
+            fields.get(0).setText("x");
+            assertEquals("", fields.get(1).getText());
+        });
     }
 
     @Test
@@ -195,7 +203,10 @@ class ModernMainLooseActionsCharacterizationTest {
                 if (ButtonType.OK.equals(response)) {
                     ((TextField) pane.lookup(".text-field")).setText(name);
                 }
-                ((Button) pane.lookupButton(response)).fire();
+                // Without a name there is nothing to save, and the button says so by staying off.
+                boolean off = pane.lookupButton(response).isDisabled();
+                assertEquals(name.isBlank(), off);
+                ((Button) pane.lookupButton(off ? ButtonType.CANCEL : response)).fire();
                 return;
             }
             Platform.runLater(() -> respondWhenDialogAppears(name, response));
@@ -214,7 +225,10 @@ class ModernMainLooseActionsCharacterizationTest {
             if (ButtonType.OK.equals(response)) {
                 ((TextField) pane.lookup(".text-field")).setText(name);
             }
-            ((Button) pane.lookupButton(response)).fire();
+            // Without a name there is nothing to save, and the button says so by staying off.
+            boolean off = pane.lookupButton(response).isDisabled();
+            assertEquals(name.isBlank(), off);
+            ((Button) pane.lookupButton(off ? ButtonType.CANCEL : response)).fire();
             return;
         }
         Platform.runLater(() -> respondWhenDialogAppears(name, response));

@@ -72,6 +72,7 @@ public final class OperationSearchTerms {
             terms("op_keys_icsf_keywrap", "exportar clave", "importar clave", "mainframe", "z/OS"),
             terms("op_pqc_gen", "poscuántica", "postcuántica", "generar clave poscuántica", "ML-KEM", "ML-DSA",
                     "SLH-DSA", "Kyber", "Dilithium"),
+            terms("op_pqc_bench", "rendimiento", "velocidad", "medir tiempos", "poscuántica", "postcuántica"),
             terms("op_pqc_kem", "encapsular", "desencapsular", "encapsulado de claves", "secreto compartido", "ML-KEM", "Kyber"),
             terms("op_pqc_sign", "firma poscuántica", "firma postcuántica", "firmar", "ML-DSA", "SLH-DSA",
                     "Dilithium"),
