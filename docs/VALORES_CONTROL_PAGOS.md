@@ -221,6 +221,9 @@ tal cual. Con la segunda (dos mitades DES débiles) da CKCV (TDEA) N/A.
 
 - **MAC ISO 9797-1 alg 2 y 4**, relleno 1 y 2, con K2: `6095F103D29D763B`,
   `8E0F10E4E8EF75B6`, `B7C3774D7101150B`, `B6E74442CF5607FA`. Coinciden.
+- **Rellenos 1 y 3 con datos que ya llenan sus bloques** (ISO/IEC 9797-1:2011, 6.3): no se añaden ceros. Con
+  `Now is the time for all ` y K||K' = `0123456789ABCDEF FEDCBA9876543210`, el algoritmo 2 da `541567CBBAE5D014`
+  y el 4 `AD3502B7AC4A48A0` (relleno 1), calculados aparte con OpenSSL.
 
 ## Sin verificar (falta fuente)
 

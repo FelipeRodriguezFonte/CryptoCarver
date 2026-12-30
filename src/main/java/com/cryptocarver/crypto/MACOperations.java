@@ -409,7 +409,10 @@ public class MACOperations {
 
     private static byte[] iso9797Pad(byte[] data, int blockSize, Iso9797Padding padding) {
         int remainder = data.length % blockSize;
-        int tail = remainder == 0 ? blockSize : blockSize - remainder;
+        // ISO/IEC 9797-1:2011, 6.3. Methods 1 and 3 add no zeros to data that already fills its blocks. Method 2 always has its mark to add,
+        // and data of no length still takes one block.
+        boolean complete = remainder == 0 && data.length > 0 && padding != Iso9797Padding.METHOD_2;
+        int tail = complete ? 0 : blockSize - remainder;
         byte[] result;
         switch (padding) {
             case METHOD_1 -> result = java.util.Arrays.copyOf(data, data.length + tail);
