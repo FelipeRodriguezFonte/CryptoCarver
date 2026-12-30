@@ -15,7 +15,6 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
 import java.nio.file.Files;
-import javafx.scene.text.TextFlow;
 import com.cryptocarver.model.DiagnosticsReportBuilder;
 import com.cryptocarver.model.AppSettings;
 import org.slf4j.Logger;
@@ -105,6 +104,8 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
 
     @FXML
     private NavigationRail navigationRail;
+    @FXML
+    private javafx.scene.control.ScrollPane navigationScroll;
     @FXML
     private SidePanel sidePanel;
     private NavigationController navigationController;
@@ -767,7 +768,10 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         DialogLook.install();
         startupCoordinator.initialize(startupView());
         installGlobalFormatHelpListeners();
-        if (navigationRail != null) navigationRail.setOnHome(this::showQuickStart);
+        if (navigationRail != null) {
+            navigationRail.setOnHome(this::showQuickStart);
+            navigationRail.setViewport(navigationScroll);
+        }
         foldSearchButtonWithSidebar();
         installBracketNavigation();
         teachRunShortcut();

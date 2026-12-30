@@ -222,6 +222,8 @@
 /* Icons are black unless told otherwise, which the dark theme hides. */
 .cc-icon { -fx-icon-color: -cc-text-secondary; }
 
+.rail-scroll, .rail-scroll > .viewport { -fx-background-color: transparent; -fx-padding: 0; }
+
 .navigation-rail {
     -fx-background-color: transparent;
     -fx-spacing: 1;
@@ -2125,19 +2127,6 @@
     -fx-padding: 12 14;
 }
 .saved-session-name { -fx-font-weight: bold; -fx-text-fill: -cc-text; }
-
-/* The parts of a token, each with the colour it has in its own field. */
-.token-breakdown { -fx-background-color: -cc-bg-surface; -fx-padding: 4; }
-.token-breakdown > .tone-plain { -fx-fill: -cc-text; }
-.token-breakdown > .tone-title { -fx-fill: -cc-accent; }
-.token-breakdown > .tone-header { -fx-fill: -cc-info; }
-.token-breakdown > .tone-payload { -fx-fill: -cc-success; }
-.token-breakdown > .tone-output { -fx-fill: -cc-role-output; }
-.token-breakdown > .tone-key { -fx-fill: -cc-role-key; }
-.token-breakdown > .tone-iv { -fx-fill: -cc-role-iv; }
-.token-breakdown > .tone-tag { -fx-fill: -cc-role-output; }
-.token-breakdown > .tone-muted { -fx-fill: -cc-text-secondary; }
-.token-breakdown > .tone-error { -fx-fill: -cc-danger; }
 
 /* ---- Process Designer ---- */
 .process-palette {

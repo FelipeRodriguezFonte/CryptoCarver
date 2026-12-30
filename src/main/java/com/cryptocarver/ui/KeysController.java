@@ -522,10 +522,22 @@ public class KeysController {
         kcvLengthRow.visibleProperty().bind(keyLabPane.visibleProperty().or(keyGenerationPane.visibleProperty())
                 .or(validationPane.visibleProperty()));
         kcvLengthRow.managedProperty().bind(kcvLengthRow.visibleProperty());
+        placeKcvLength(keyLabPane, kcvLabPlace);
+        placeKcvLength(validationPane, kcvValidationPlace);
+        placeKcvLength(keyGenerationPane, kcvGenerationPlace);
         keyLabDetailCard.visibleProperty().bind(keyLabTable.getSelectionModel().selectedItemProperty().isNotNull());
         keyLabDetailCard.managedProperty().bind(keyLabDetailCard.visibleProperty());
         // The tree lists the token but not its profiles.
         OperationPages.addTabs(accordionOf(symmetricKeysContainer), List.of(pkcs11TokenPane, pkcs11Profiles));
+    }
+
+    /** One setting for three pages: it goes into the form of the one that is open. */
+    private void placeKcvLength(TitledPane page, javafx.scene.layout.StackPane place) {
+        Runnable move = () -> {
+            if (page.isVisible() && kcvLengthRow.getParent() != place) place.getChildren().setAll(kcvLengthRow);
+        };
+        page.visibleProperty().addListener((observable, before, visible) -> move.run());
+        move.run();
     }
 
     public void init(StatusReporter reporter, Runnable hsmRefreshCallback) {
@@ -616,6 +628,9 @@ public class KeysController {
     @FXML private TitledPane pkcs11TokenPane;
     @FXML private TitledPane keyGenerationPane;
     @FXML private javafx.scene.layout.HBox kcvLengthRow;
+    @FXML private javafx.scene.layout.StackPane kcvLabPlace;
+    @FXML private javafx.scene.layout.StackPane kcvGenerationPlace;
+    @FXML private javafx.scene.layout.StackPane kcvValidationPlace;
 
     @FXML private void handleIcsfOrientToken() {
         navigateToIcsf("ICSF / CCA Key Token Analyzer", icsfOrientTokenToggle, icsfTokenPane);
@@ -841,7 +856,6 @@ public class KeysController {
 
     public void handleSavePkcs11Profile() { keyStoreCoordinator().handleSavePkcs11Profile(); }
 
-    public void handleDeletePkcs11Profile() { keyStoreCoordinator().handleDeletePkcs11Profile(); }
 
     public void refreshPkcs11SigningKeys() { keyStoreCoordinator().refreshPkcs11SigningKeys(); }
 

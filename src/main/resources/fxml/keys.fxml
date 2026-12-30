@@ -9,38 +9,34 @@
 <VBox fx:id="keysRoot" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.cryptocarver.ui.KeysController" spacing="14" styleClass="content-container-vbox,keys-module">
     <VBox fx:id="symmetricKeysContainer" managed="true" visible="true">
-        <HBox fx:id="kcvLengthRow" spacing="8" alignment="CENTER_LEFT" styleClass="above-card">
+        <HBox fx:id="kcvLengthRow" spacing="8" alignment="CENTER_LEFT">
             <CheckBox fx:id="useFourByteKcvCheck" text="Use 4-byte KCVs (otherwise 3 bytes)"
                       selected="true" onAction="#handleKcvLengthToggle"/>
         </HBox>
         <VBox fx:id="icsfOrientation" spacing="6" styleClass="above-card">
             <fx:define><ToggleGroup fx:id="icsfOrientationGroup"/></fx:define>
-            <Label text="ICSF / CCA: what do you need to do?" styleClass="icsf-orientation-title"/>
-            <FlowPane hgap="12" vgap="8" prefWrapLength="1020">
-                <VBox spacing="2" prefWidth="245">
-                    <ToggleButton fx:id="icsfOrientTokenToggle" text="Inspect a token" toggleGroup="$icsfOrientationGroup"
-                                  onAction="#handleIcsfOrientToken" mnemonicParsing="false" styleClass="icsf-orientation-button"
-                                  accessibleText="Inspect a token: read one key token and see its fields, read-only"/>
-                    <Label text="Read one key token and see its fields (read-only)." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
-                </VBox>
-                <VBox spacing="2" prefWidth="245">
-                    <ToggleButton fx:id="icsfOrientBatchToggle" text="Audit an inventory" toggleGroup="$icsfOrientationGroup"
-                                  onAction="#handleIcsfOrientBatch" mnemonicParsing="false" styleClass="icsf-orientation-button"
-                                  accessibleText="Audit an inventory: analyse a batch of tokens for statistics and findings"/>
-                    <Label text="Analyse a batch of tokens for statistics and findings." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
-                </VBox>
-                <VBox spacing="2" prefWidth="245">
-                    <ToggleButton fx:id="icsfOrientKeyWrapToggle" text="Export / import in the lab" toggleGroup="$icsfOrientationGroup"
-                                  onAction="#handleIcsfOrientKeyWrap" mnemonicParsing="false" styleClass="icsf-orientation-button"
-                                  accessibleText="Export or import in the lab: wrap and unwrap test keys; not the read-only analysis, nor TR-31 or TR-34"/>
-                    <Label text="Wrap and unwrap test keys. Not the read-only analysis, nor TR-31 / TR-34." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
-                </VBox>
-                <VBox spacing="2" prefWidth="245">
-                    <ToggleButton fx:id="icsfOrientCompareToggle" text="Compare inventories" toggleGroup="$icsfOrientationGroup"
-                                  onAction="#handleIcsfOrientCompare" mnemonicParsing="false" styleClass="icsf-orientation-button"
-                                  accessibleText="Compare inventories: compare two saved inventory snapshots to see what was added, removed or changed"/>
-                    <Label text="Compare two saved inventories to see what changed between them." wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
-                </VBox>
+            <FlowPane hgap="8" vgap="8" prefWrapLength="900" alignment="CENTER_LEFT">
+                <Label text="ICSF / CCA: what do you need to do?" styleClass="icsf-orientation-title"/>
+                <ToggleButton fx:id="icsfOrientTokenToggle" text="Inspect a token" toggleGroup="$icsfOrientationGroup" onAction="#handleIcsfOrientToken" mnemonicParsing="false"
+                              styleClass="icsf-orientation-button"
+                              accessibleText="Inspect a token: read one key token and see its fields, read-only">
+                    <tooltip><Tooltip text="Read one key token and see its fields (read-only)."/></tooltip>
+                </ToggleButton>
+                <ToggleButton fx:id="icsfOrientBatchToggle" text="Audit an inventory" toggleGroup="$icsfOrientationGroup" onAction="#handleIcsfOrientBatch" mnemonicParsing="false"
+                              styleClass="icsf-orientation-button"
+                              accessibleText="Audit an inventory: analyse a batch of tokens for statistics and findings">
+                    <tooltip><Tooltip text="Analyse a batch of tokens for statistics and findings."/></tooltip>
+                </ToggleButton>
+                <ToggleButton fx:id="icsfOrientKeyWrapToggle" text="Export / import in the lab" toggleGroup="$icsfOrientationGroup" onAction="#handleIcsfOrientKeyWrap" mnemonicParsing="false"
+                              styleClass="icsf-orientation-button"
+                              accessibleText="Export or import in the lab: wrap and unwrap test keys; not the read-only analysis, nor TR-31 or TR-34">
+                    <tooltip><Tooltip text="Wrap and unwrap test keys. Not the read-only analysis, nor TR-31 / TR-34."/></tooltip>
+                </ToggleButton>
+                <ToggleButton fx:id="icsfOrientCompareToggle" text="Compare inventories" toggleGroup="$icsfOrientationGroup" onAction="#handleIcsfOrientCompare" mnemonicParsing="false"
+                              styleClass="icsf-orientation-button"
+                              accessibleText="Compare inventories: compare two saved inventory snapshots to see what was added, removed or changed">
+                    <tooltip><Tooltip text="Compare two saved inventories to see what changed between them."/></tooltip>
+                </ToggleButton>
             </FlowPane>
         </VBox>
         <Accordion styleClass="module-accordion">
@@ -62,6 +58,7 @@
                                 <Button id="help_handleImportKeyLabMetadata" text="Import Metadata" onAction="#handleImportKeyLabMetadata" styleClass="quiet-button"/>
                                 <Button id="help_handleExportKeyLabMetadata" text="Export Metadata" onAction="#handleExportKeyLabMetadata" styleClass="quiet-button"/>
                             </FlowPane>
+                            <StackPane fx:id="kcvLabPlace" alignment="CENTER_LEFT"/>
                             <TitledPane fx:id="keyLabAddPane" text="Add New Key" expanded="false" styleClass="sub-accordion">
                                 <VBox spacing="8">
                                     <GridPane hgap="8" vgap="8">
@@ -83,11 +80,10 @@
                                         <Label text="Key Size:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                         <ComboBox fx:id="keyLabNewSizeCombo" GridPane.rowIndex="2" GridPane.columnIndex="1" maxWidth="Infinity"/>
                                     </GridPane>
+                                    <Button id="help_handleKeyLabGenerate" text="Generate Key" onAction="#handleKeyLabGenerate" styleClass="primary-button"/>
                                     <HBox spacing="8" alignment="CENTER_LEFT">
-                                        <Button id="help_handleKeyLabGenerate" text="Generate Key" onAction="#handleKeyLabGenerate" styleClass="primary-button"/>
-                                        <Separator orientation="VERTICAL"/>
                                         <PasswordField fx:id="keyLabImportBytesField" promptText="Or paste raw key bytes in hex..." HBox.hgrow="ALWAYS" styleClass="monospace-field"/>
-                                        <Button fx:id="keyLabImportBtn" text="Import Key" onAction="#handleKeyLabImport" styleClass="secondary-button"/>
+                                        <Button fx:id="keyLabImportBtn" text="Import Key" onAction="#handleKeyLabImport" styleClass="secondary-button" minWidth="-Infinity"/>
                                     </HBox>
                                 </VBox>
                             </TitledPane>
@@ -184,6 +180,8 @@
                                       selected="true" GridPane.rowIndex="0" GridPane.columnIndex="2" wrapText="true" minHeight="-Infinity"/>
                         </GridPane>
 
+                        <StackPane fx:id="kcvGenerationPlace" alignment="CENTER_LEFT"/>
+
                         <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
                             <Button id="help_handleGenerateKey" text="Generate Key" onAction="#handleGenerateKey"
                                     styleClass="primary-button"/>
@@ -210,6 +208,7 @@
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
                         <Label text="Key (hex):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <TextField fx:id="keyInputField" promptText="Enter key in hexadecimal..." HBox.hgrow="ALWAYS" styleClass="monospace-field"/>
+                        <StackPane fx:id="kcvValidationPlace" alignment="CENTER_LEFT"/>
                         <Button id="help_handleValidateKey" text="Validate &amp; Calculate KCVs" onAction="#handleValidateKey"
                                 styleClass="primary-button"/>
 
@@ -298,7 +297,6 @@
                                 <Label text="Saved profile:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
                                 <HBox GridPane.rowIndex="0" GridPane.columnIndex="1" spacing="6" alignment="CENTER_LEFT">
                                     <ComboBox fx:id="pkcs11ProfileCombo" promptText="Saved Profiles" styleClass="form-field" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-                                    <Button id="help_handleDeletePkcs11Profile" text="Delete" onAction="#handleDeletePkcs11Profile" styleClass="quiet-button" minWidth="-Infinity"/>
                                 </HBox>
                                 <Label text="Profile name:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
                                 <HBox GridPane.rowIndex="1" GridPane.columnIndex="1" spacing="6" alignment="CENTER_LEFT">
@@ -776,7 +774,7 @@
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
                         <Label text="Pick a working-key template or choose each byte of the header: it says what the key may be used for (Utimaco AJ560-9004A). The block is built whatever it says." wrapText="true" styleClass="form-label" minHeight="-Infinity"/>
                         <Label text="Working-key template (table 2-9):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                        <ComboBox fx:id="atallaTemplateCombo" maxWidth="Infinity"/>
+                        <ComboBox fx:id="atallaTemplateCombo" promptText="None: header of your own" maxWidth="Infinity"/>
                         <GridPane hgap="8" vgap="4">
                             <columnConstraints>
                                 <ColumnConstraints minWidth="160" prefWidth="160"/>

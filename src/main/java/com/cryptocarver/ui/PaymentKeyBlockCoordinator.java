@@ -268,6 +268,13 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
         atallaExplainHeader(header.toString());
     }
 
+    /** The template that writes this header, if there is one. */
+    private void showAtallaTemplate(String header) {
+        ComboBox<AtallaAkbHeader.Template> templates = view().atallaTemplateCombo();
+        if (templates == null || templates.getValue() != null && templates.getValue().header().equals(header)) return;
+        templates.setValue(templates.getItems().stream().filter(template -> template.header().equals(header)).findFirst().orElse(null));
+    }
+
     void atallaCombosFromHeader(String header) {
         if (!atallaSyncing) {
             atallaSyncing = true;
@@ -289,6 +296,7 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
                 atallaSyncing = false;
             }
         }
+        showAtallaTemplate(header);
         atallaExplainHeader(header);
     }
 
@@ -296,6 +304,10 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
         if (view().atallaMeaningArea() == null) {
             return;
         }
+        // The lists above already say what each byte is; the text is for a header they do not hold.
+        boolean known = header != null && atallaCombos().stream().allMatch(combo -> combo.getValue() != null);
+        view().atallaMeaningArea().setVisible(!known);
+        view().atallaMeaningArea().setManaged(!known);
         if (header == null || header.length() != AtallaAkbOperations.HEADER_LENGTH) {
             view().atallaMeaningArea().setText(ReportWords.sentence("The header is " + AtallaAkbOperations.HEADER_LENGTH + " characters."));
             return;

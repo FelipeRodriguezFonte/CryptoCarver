@@ -2,8 +2,6 @@ package com.cryptocarver.ui;
 
 import com.cryptocarver.service.I18nService;
 import com.cryptocarver.service.ReportWords;
-import javafx.application.Platform;
-import javafx.beans.InvalidationListener;
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
@@ -12,21 +10,19 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.scene.text.Text;
-import javafx.scene.text.TextFlow;
 
 import java.util.List;
-import java.util.Locale;
-import java.util.function.Consumer;
-import java.util.stream.Collectors;
+import java.util.function.Function;
 
 /** A report drawn as what it is: sections with names and values, each value ready to be copied. */
 final class ReportView extends VBox {
@@ -40,39 +36,30 @@ final class ReportView extends VBox {
     private static final int LINES = 24;
     private static final double NAME_WIDTH = 170;
 
-    private boolean waiting;
-    /** Held here because the service only keeps a weak reference. */
-    private Consumer<Locale> localeListener;
-
     ReportView() {
         getStyleClass().add("report-view");
         setMinWidth(0);
     }
 
-    /** The text somebody else writes, drawn here whenever it changes. */
-    void follow(TextFlow flow) {
-        Runnable draw = () -> {
-            String text = flow.getChildren().stream().filter(Text.class::isInstance)
-                    .map(part -> ((Text) part).getText()).collect(Collectors.joining());
-            List<ReportText.Block> read = ReportText.parse(text);
-            show(!read.isEmpty() ? ReportText.localize(read)
-                    : text.isBlank() ? List.of() : List.of(new ReportText.Note(text.strip(), ReportText.Tone.PLAIN)));
-        };
-        // It is written piece by piece: drawn once, with the last one.
-        flow.getChildren().addListener((InvalidationListener) change -> {
-            if (waiting) return;
-            waiting = true;
-            Platform.runLater(() -> {
-                waiting = false;
-                draw.run();
-            });
-        });
-        localeListener = locale -> draw.run();
-        I18nService.getInstance().addLocaleChangeListener(localeListener);
-    }
-
     void show(List<ReportText.Block> blocks) {
         getChildren().setAll(blocks.stream().map(ReportView::draw).toList());
+    }
+
+    /** Stands in for an area that somebody else writes, which stays out of sight, and takes no place while it is empty. */
+    static void standFor(TextArea area, Function<String, List<ReportText.Block>> reading) {
+        Pane parent = (Pane) area.getParent();
+        ReportView view = new ReportView();
+        parent.getChildren().add(parent.getChildren().indexOf(area) + 1, view);
+        area.setManaged(false);
+        area.setVisible(false);
+        view.managedProperty().bind(view.visibleProperty());
+        Runnable draw = () -> {
+            String text = area.getText() == null ? "" : area.getText();
+            view.setVisible(!text.isBlank());
+            view.show(text.isBlank() ? List.of() : reading.apply(text));
+        };
+        area.textProperty().addListener(observable -> draw.run());
+        draw.run();
     }
 
     private static Node draw(ReportText.Block block) {

@@ -559,8 +559,11 @@ final class CertificateCoordinator extends KeysCoordinatorSupport {
 
                 sb.append("=== SINGLE CERTIFICATE VALIDATION RESULT ===\n");
                 sb.append("Status: ").append(result.isValid ? "VALID ✅" : "INVALID ❌").append("\n");
-                sb.append("Reason: ").append(result.status).append("\n");
-                sb.append("Message: ").append(result.message).append("\n\n");
+                if (!result.isValid) {
+                    sb.append("Reason: ").append(result.status).append("\n");
+                    sb.append("Message: ").append(result.message).append("\n");
+                }
+                sb.append("\n");
                 sb.append("=== DETAILS ===\n");
                 for (String detail : result.details) {
                     sb.append("• ").append(detail).append("\n");

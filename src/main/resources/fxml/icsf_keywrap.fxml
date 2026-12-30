@@ -149,7 +149,7 @@
                 </Tab>
             </PageTabs>
 
-            <Label fx:id="icsfKeyWrapFeedbackLabel" text="Ready" wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+            <Label fx:id="icsfKeyWrapFeedbackLabel" visible="false" managed="false" wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
 
             <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
                 <Button id="help_handleReset" onAction="#handleReset" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
@@ -160,8 +160,6 @@
                 <TextArea fx:id="icsfKeyWrapReportArea" styleClass="cipher-io-area,cipher-monospace,result-report"/>
             </output>
             <extraActions>
-                <Button id="help_handleCopyToken" text="Copy Token" onAction="#handleCopyToken" styleClass="quiet-button"/>
-                <Button id="help_handleCopyKey" text="Copy Key" onAction="#handleCopyKey" styleClass="quiet-button"/>
                 <Button id="help_handleSaveReport" text="Save Report…" onAction="#handleSaveReport" styleClass="quiet-button"/>
             </extraActions>
         </ResultCard>

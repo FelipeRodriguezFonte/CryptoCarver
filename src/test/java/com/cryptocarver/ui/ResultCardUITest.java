@@ -11,10 +11,9 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.TextInputControl;
-import javafx.scene.text.Text;
-import javafx.scene.text.TextFlow;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -413,22 +412,48 @@ class ResultCardUITest {
 
     @Test
     void aReportIsReadInTheNewLanguageAsSoonAsItChanges() throws Exception {
-        ReportView view = new ReportView();
+        ResultCard own = new ResultCard();
         fx(() -> {
             I18nService.getInstance().setPreference(LanguagePreference.EN);
-            TextFlow flow = new TextFlow();
-            view.follow(flow);
-            flow.getChildren().add(new Text("Report\nAlgorithm: SHA-256\nStatus: valid\n"));
+            TextArea report = new TextArea();
+            report.getStyleClass().add("result-report");
+            own.setOutput(report);
+            report.setText("Report\nAlgorithm: SHA-256\nLength: 32 bytes\n");
         });
         fx(() -> {
-            assertEquals(List.of("Algorithm", "Status"), names(view));
+            assertEquals(List.of("Algorithm", "Length"), names(own));
             I18nService.getInstance().setPreference(LanguagePreference.ES);
-            assertEquals(List.of("Algoritmo", "Estado"), names(view));
+        });
+        fx(() -> assertEquals(List.of("Algoritmo", "Longitud"), names(own)));
+    }
+
+    @Test
+    void aResultSaysWhichTabItCameFromWhenAnotherOneIsOpen() throws Exception {
+        PageTabs tabs = new PageTabs();
+        ResultCard own = new ResultCard();
+        fx(() -> {
+            I18nService.getInstance().setPreference(LanguagePreference.EN);
+            own.setOutput(new TextArea());
+            tabs.getTabs().addAll(new javafx.scene.control.Tab("Keys", new Label("a")), new javafx.scene.control.Tab("Message", new Label("b")));
+            new javafx.scene.layout.HBox(new javafx.scene.layout.VBox(tabs), own);
+            Label from = (Label) own.lookup(".result-earlier");
+            tabs.getSelectionModel().select(1);
+            assertFalse(from.isVisible(), "there is no result yet");
+            tabs.getSelectionModel().select(0);
+            own.getOutput().setText("00FF");
+            tabs.getSelectionModel().select(1);
+            assertTrue(from.isVisible());
+            assertEquals("Result of “Keys”", from.getText());
+            tabs.getSelectionModel().select(0);
+            assertFalse(from.isVisible(), "it is back where it was made");
+            tabs.getSelectionModel().select(1);
+            own.getOutput().setText("AA");
+            assertFalse(from.isVisible(), "this one was made here");
         });
     }
 
-    private static List<String> names(ReportView view) {
-        return view.lookupAll(".report-name").stream().map(node -> ((Label) node).getText()).toList();
+    private static List<String> names(Node view) {
+        return view.lookupAll(".report-view .report-name").stream().map(node -> ((Label) node).getText()).toList();
     }
 
     private List<String> reportNames() {
@@ -527,7 +552,7 @@ class ResultCardUITest {
         fx(() -> {
             javafx.scene.control.TextArea token = node("detachedTokenArea");
             assertTrue(token.isEditable());
-            assertEquals("header..signature", token.getPromptText());
+            assertTrue(token.getPromptText().endsWith("Para verificar uno, pégalo."), token.getPromptText());
             assertFalse(this.<javafx.scene.control.TextArea>node("jwtDecodedPayloadArea").isEditable());
         });
     }

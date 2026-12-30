@@ -18,7 +18,7 @@
                         <Label text="SOAP 1.1/1.2 · X.509 BinarySecurityToken + SecurityTokenReference" wrapText="true" styleClass="helper-text"/>
 
                         <Label text="SOAP XML to Sign:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                        <TextArea fx:id="wssSignInputArea" prefRowCount="4" promptText="Paste SOAP XML here..." styleClass="monospace-field"/>
+                        <TextArea fx:id="wssSignInputArea" wrapText="true" prefRowCount="4" promptText="Paste SOAP XML here..." styleClass="monospace-field"/>
                         <Button id="help_handleBrowseWssSignInput" text="Load from File..." onAction="#handleBrowseWssSignInput" styleClass="secondary-button"/>
 
                         <GridPane hgap="10" vgap="9" styleClass="form-grid">
@@ -88,7 +88,7 @@
                         <Label text="The SOAP version and embedded X.509 token are detected automatically." wrapText="true" styleClass="helper-text"/>
 
                         <Label text="Paste Signed SOAP XML Content:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                        <TextArea fx:id="wssVerifyInputArea" prefRowCount="4" styleClass="monospace-field"/>
+                        <TextArea fx:id="wssVerifyInputArea" wrapText="true" prefRowCount="4" styleClass="monospace-field"/>
                         <Button id="help_handleBrowseWssVerifyInput" text="Load from File..." onAction="#handleBrowseWssVerifyInput" styleClass="secondary-button"/>
 
                         <GridPane hgap="10" vgap="9" styleClass="form-grid">
@@ -124,7 +124,7 @@
                         <Label text="Adds credentials to wsse:Security. This is authentication data, not a cryptographic signature." wrapText="true" styleClass="helper-text"/>
 
                         <Label text="SOAP XML:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                        <TextArea fx:id="wssUsernameCreateInputArea" prefRowCount="3" styleClass="monospace-field"/>
+                        <TextArea fx:id="wssUsernameCreateInputArea" wrapText="true" prefRowCount="3" styleClass="monospace-field"/>
                         <Button id="help_handleBrowseUsernameCreateInput" text="Load from File..." onAction="#handleBrowseUsernameCreateInput" styleClass="secondary-button"/>
 
                         <GridPane hgap="10" vgap="9" styleClass="form-grid">
@@ -164,7 +164,7 @@
                         <Label text="Checks username/password, nonce encoding and Created freshness. It does not validate a SOAP signature or TLS." wrapText="true" styleClass="helper-text"/>
 
                         <Label text="SOAP XML with UsernameToken:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                        <TextArea fx:id="wssUsernameVerifyInputArea" prefRowCount="3" styleClass="monospace-field"/>
+                        <TextArea fx:id="wssUsernameVerifyInputArea" wrapText="true" prefRowCount="3" styleClass="monospace-field"/>
                         <Button id="help_handleBrowseUsernameVerifyInput" text="Load from File..." onAction="#handleBrowseUsernameVerifyInput" styleClass="secondary-button"/>
 
                         <GridPane hgap="10" vgap="9" styleClass="form-grid">
@@ -200,7 +200,7 @@
                         <Label text="Encrypts the SOAP Body content with a fresh AES key and transports that key with the recipient RSA certificate." wrapText="true" styleClass="helper-text"/>
 
                         <Label text="SOAP XML:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                        <TextArea fx:id="wssEncryptInputArea" prefRowCount="3" styleClass="monospace-field"/>
+                        <TextArea fx:id="wssEncryptInputArea" wrapText="true" prefRowCount="3" styleClass="monospace-field"/>
                         <Button id="help_handleBrowseWssEncryptInput" text="Load from File..." onAction="#handleBrowseWssEncryptInput" styleClass="secondary-button"/>
 
                         <GridPane hgap="10" vgap="9" styleClass="form-grid">
@@ -253,7 +253,7 @@
                         <Label text="Decrypts EncryptedKey and EncryptedData using an RSA private key from PKCS#12/JKS." wrapText="true" styleClass="helper-text"/>
 
                         <Label text="Encrypted SOAP XML:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                        <TextArea fx:id="wssDecryptInputArea" prefRowCount="3" styleClass="monospace-field"/>
+                        <TextArea fx:id="wssDecryptInputArea" wrapText="true" prefRowCount="3" styleClass="monospace-field"/>
                         <Button id="help_handleBrowseWssDecryptInput" text="Load from File..." onAction="#handleBrowseWssDecryptInput" styleClass="secondary-button"/>
 
                         <GridPane hgap="10" vgap="9" styleClass="form-grid">

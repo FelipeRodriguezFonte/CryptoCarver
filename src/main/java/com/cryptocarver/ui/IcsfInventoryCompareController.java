@@ -332,14 +332,14 @@ public final class IcsfInventoryCompareController {
             diff = task.getValue();
             showDiff();
             String message = t("icsf.compare.done",
-                    "Compared {0} before and {1} after: {2} added, {3} removed, {4} changed, "
-                            + "{5} unchanged, {6} ambiguous, {7} unreadable.",
+                    "Compared {0} before and {1} after. Added: {2} · removed: {3} · changed: {4} · "
+                            + "unchanged: {5} · ambiguous: {6} · unreadable: {7}.",
                     diff.beforeTotal(), diff.afterTotal(), diff.count(DiffKind.ADDED),
                     diff.count(DiffKind.REMOVED), diff.count(DiffKind.CHANGED),
                     diff.count(DiffKind.UNCHANGED), diff.count(DiffKind.AMBIGUOUS),
                     diff.count(DiffKind.UNREADABLE));
             feedback(message, !diff.warnings().isEmpty());
-            if (statusReporter != null) statusReporter.updateStatus(message);
+            if (statusReporter != null && !diff.warnings().isEmpty()) statusReporter.updateStatus(message);
         });
         task.setOnFailed(event -> {
             if (run != generation || activeTask != task) return;
@@ -615,8 +615,12 @@ public final class IcsfInventoryCompareController {
     }
 
     private void feedback(String message, boolean problem) {
+        // What went well is told by the status bar; the page only keeps what there is to solve.
+        if (!problem && statusReporter != null) statusReporter.updateStatus(message);
         if (icsfCompareFeedbackLabel == null) return;
         icsfCompareFeedbackLabel.setText(message);
+        icsfCompareFeedbackLabel.setVisible(problem || statusReporter == null);
+        icsfCompareFeedbackLabel.setManaged(icsfCompareFeedbackLabel.isVisible());
         icsfCompareFeedbackLabel.getStyleClass().removeAll("error-text", "helper-text");
         icsfCompareFeedbackLabel.getStyleClass().add(problem ? "error-text" : "helper-text");
     }

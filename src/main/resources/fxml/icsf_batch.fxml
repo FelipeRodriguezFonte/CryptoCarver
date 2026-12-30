@@ -52,7 +52,7 @@
             <Button fx:id="icsfBatchResetButton" id="help_handleReset" onAction="#handleReset" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
         </HBox>
 
-        <Label fx:id="icsfBatchFeedbackLabel" text="Ready" wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+        <Label fx:id="icsfBatchFeedbackLabel" visible="false" managed="false" wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
 
         <!-- What the analysis gives, and what can be saved of it. -->
         <VBox fx:id="icsfBatchResults" spacing="10" VBox.vgrow="ALWAYS">

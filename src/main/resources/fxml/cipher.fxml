@@ -176,8 +176,10 @@
                             <Button fx:id="fileCipherEncryptBtn" text="Encrypt File" onAction="#handleFileCipherEncrypt" styleClass="primary-button"/>
                             <Button fx:id="fileCipherDecryptBtn" text="Decrypt File" onAction="#handleFileCipherDecrypt" styleClass="secondary-button"/>
                             <Button fx:id="fileCipherAnalyzeBtn" text="Analyze Encrypted File" onAction="#handleAnalyzeFileCipher" styleClass="secondary-button"/>
-                            <Button fx:id="fileCipherExportRecipeBtn" text="Export Recipe..." onAction="#handleExportFileCipherRecipe" styleClass="quiet-button"/>
-                            <Button fx:id="fileCipherImportRecipeBtn" text="Import Recipe..." onAction="#handleImportFileCipherRecipe" styleClass="quiet-button"/>
+                            <HBox spacing="8" alignment="CENTER_LEFT" minWidth="-Infinity">
+                                <Button fx:id="fileCipherExportRecipeBtn" text="Export Recipe..." onAction="#handleExportFileCipherRecipe" styleClass="quiet-button"/>
+                                <Button fx:id="fileCipherImportRecipeBtn" text="Import Recipe..." onAction="#handleImportFileCipherRecipe" styleClass="quiet-button"/>
+                            </HBox>
                         </FlowPane>
                     </VBox>
                     <ResultCard>
@@ -252,7 +254,7 @@
                 <Button fx:id="cipherCopyResultButton" text="Copy" accessibleText="Copy result" onAction="#handleCopyCipherResult" styleClass="secondary-button"/>
                 <Button fx:id="cipherShelfResultButton" text="Shelf" accessibleText="Add result to Shelf" onAction="#handleShelfCipherResult" styleClass="quiet-button"/>
                 <Button fx:id="cipherExpandResultButton" text="Expand" accessibleText="Expand result" onAction="#handleExpandCipherResult" styleClass="quiet-button"/>
-                <Button fx:id="cipherSaveResultButton" text="Save" accessibleText="Save step" onAction="#handleSaveCipherResult" styleClass="quiet-button"/>
+                <Button fx:id="cipherSaveResultButton" text="Record" accessibleText="Record in the session trail" onAction="#handleSaveCipherResult" styleClass="quiet-button"/>
                 <Button fx:id="cipherUseResultButton" text="Use as input" accessibleText="Use result as input" onAction="#handleUseCipherResultAsInput" styleClass="quiet-button"/>
             </actions>
         </ResultCard>

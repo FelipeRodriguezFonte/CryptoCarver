@@ -438,29 +438,25 @@ public class XMLSignatureOperations {
             if (signedInfo != null) {
                 appendAlgorithm(report, "Canonicalization", firstDescendant(signedInfo, "CanonicalizationMethod"));
                 appendAlgorithm(report, "Signature method", firstDescendant(signedInfo, "SignatureMethod"));
-                NodeList references = signedInfo.getElementsByTagNameNS("*", "Reference");
-                report.append("References: ").append(references.getLength()).append("\n");
-                for (int refIndex = 0; refIndex < references.getLength(); refIndex++) {
-                    Element reference = (Element) references.item(refIndex);
-                    report.append("  - Reference ").append(refIndex + 1).append(": URI=")
-                            .append(emptyAs(reference.getAttribute("URI"), "(whole document)")).append("\n");
-                    Element digestMethod = firstDescendant(reference, "DigestMethod");
-                    appendIndentedAlgorithm(report, "Digest", digestMethod);
-                    NodeList transforms = reference.getElementsByTagNameNS("*", "Transform");
-                    report.append("    Transforms: ").append(transforms.getLength()).append("\n");
-                    for (int transformIndex = 0; transformIndex < transforms.getLength(); transformIndex++) {
-                        Element transform = (Element) transforms.item(transformIndex);
-                        report.append("      * ").append(emptyAs(transform.getAttribute("Algorithm"), "(not declared)")).append("\n");
-                    }
-                    Element digestValue = firstDescendant(reference, "DigestValue");
-                    if (digestValue != null) {
-                        String digest = text(digestValue);
-                        report.append("    Digest value: ").append(abbreviate(digest, 80)).append(" (Base64 chars: ").append(digest.length()).append(")\n");
-                    }
-                }
+                report.append("References: ").append(signedInfo.getElementsByTagNameNS("*", "Reference").getLength()).append("\n");
             }
             Element signatureValue = firstDescendant(signature, "SignatureValue");
             if (signatureValue != null) report.append("Signature value: ").append(abbreviate(text(signatureValue), 80)).append("\n");
+            report.append("Embedded X.509 certificates: ").append(signature.getElementsByTagNameNS("*", "X509Certificate").getLength()).append("\n");
+            NodeList references = signedInfo == null ? null : signedInfo.getElementsByTagNameNS("*", "Reference");
+            for (int refIndex = 0; references != null && refIndex < references.getLength(); refIndex++) {
+                Element reference = (Element) references.item(refIndex);
+                report.append("\n[Reference ").append(refIndex + 1).append("]\n");
+                report.append("URI: ").append(emptyAs(reference.getAttribute("URI"), "(whole document)")).append("\n");
+                NodeList transforms = reference.getElementsByTagNameNS("*", "Transform");
+                report.append("Transforms: ").append(transforms.getLength()).append("\n");
+                for (int transformIndex = 0; transformIndex < transforms.getLength(); transformIndex++) {
+                    appendValue(report, "Transform " + (transformIndex + 1), ((Element) transforms.item(transformIndex)).getAttribute("Algorithm"));
+                }
+                appendAlgorithm(report, "Digest", firstDescendant(reference, "DigestMethod"));
+                Element digestValue = firstDescendant(reference, "DigestValue");
+                if (digestValue != null) appendValue(report, "Digest value", abbreviate(text(digestValue), 100));
+            }
             appendCertificates(report, signature);
             appendXadesProperties(report, signature);
         }
@@ -491,38 +487,37 @@ public class XMLSignatureOperations {
 
     private static void appendCertificates(StringBuilder report, Element signature) {
         NodeList nodes = signature.getElementsByTagNameNS("*", "X509Certificate");
-        report.append("Embedded X.509 certificates: ").append(nodes.getLength()).append("\n");
         for (int index = 0; index < nodes.getLength(); index++) {
             try {
                 byte[] der = Base64.getMimeDecoder().decode(text((Element) nodes.item(index)));
                 X509Certificate certificate = (X509Certificate) CertificateFactory.getInstance("X.509")
                         .generateCertificate(new java.io.ByteArrayInputStream(der));
-                report.append("  - Certificate ").append(index + 1).append(":\n");
-                report.append("    Subject: ").append(certificate.getSubjectX500Principal().getName()).append("\n");
-                report.append("    Issuer: ").append(certificate.getIssuerX500Principal().getName()).append("\n");
-                report.append("    Serial: ").append(certificate.getSerialNumber().toString(16).toUpperCase(java.util.Locale.ROOT)).append("\n");
-                report.append("    Validity: ").append(certificate.getNotBefore()).append(" to ").append(certificate.getNotAfter()).append("\n");
-                report.append("    Valid at inspection: ").append(certificateValidity(certificate)).append("\n");
-                report.append("    Public key: ").append(certificate.getPublicKey().getAlgorithm()).append(" (")
+                report.append("\n[Certificate ").append(index + 1).append("]\n");
+                report.append("Subject: ").append(certificate.getSubjectX500Principal().getName()).append("\n");
+                report.append("Issuer: ").append(certificate.getIssuerX500Principal().getName()).append("\n");
+                report.append("Serial: ").append(certificate.getSerialNumber().toString(16).toUpperCase(java.util.Locale.ROOT)).append("\n");
+                report.append("Validity: ").append(certificate.getNotBefore()).append(" to ").append(certificate.getNotAfter()).append("\n");
+                report.append("Valid at inspection: ").append(certificateValidity(certificate)).append("\n");
+                report.append("Public key: ").append(certificate.getPublicKey().getAlgorithm()).append(" (")
                         .append(certificate.getPublicKey().getEncoded().length * 8).append(" bits encoded)\n");
-                report.append("    Certificate signature: ").append(certificate.getSigAlgName()).append("\n");
-                report.append("    Basic constraints: ").append(certificate.getBasicConstraints() < 0 ? "end-entity / not a CA" : "CA, path length " + certificate.getBasicConstraints()).append("\n");
+                report.append("Certificate signature: ").append(certificate.getSigAlgName()).append("\n");
+                report.append("Basic constraints: ").append(certificate.getBasicConstraints() < 0 ? "end-entity / not a CA" : "CA, path length " + certificate.getBasicConstraints()).append("\n");
                 String usages = keyUsages(certificate.getKeyUsage());
-                if (!usages.isBlank()) report.append("    Key usage: ").append(usages).append("\n");
+                if (!usages.isBlank()) report.append("Key usage: ").append(usages).append("\n");
                 try {
                     List<String> extended = certificate.getExtendedKeyUsage();
-                    if (extended != null && !extended.isEmpty()) report.append("    Extended key usage OIDs: ").append(String.join(", ", extended)).append("\n");
+                    if (extended != null && !extended.isEmpty()) report.append("Extended key usage OIDs: ").append(String.join(", ", extended)).append("\n");
                 } catch (Exception ignored) { }
-                report.append("    SHA-256: ").append(hex(MessageDigest.getInstance("SHA-256").digest(der))).append("\n");
+                report.append("SHA-256: ").append(hex(MessageDigest.getInstance("SHA-256").digest(der))).append("\n");
             } catch (Exception e) {
-                report.append("  - Certificate ").append(index + 1).append(": unable to parse (").append(e.getMessage()).append(")\n");
+                report.append("Certificate ").append(index + 1).append(": unable to parse (").append(e.getMessage()).append(")\n");
             }
         }
     }
 
     private static void appendXadesProperties(StringBuilder report, Element signature) {
         NodeList qualifying = signature.getElementsByTagNameNS("*", "QualifyingProperties");
-        report.append("XAdES qualifying properties: ").append(qualifying.getLength()).append("\n");
+        report.append("\n[XAdES]\nXAdES qualifying properties: ").append(qualifying.getLength()).append("\n");
         if (qualifying.getLength() == 0) return;
         appendFirstText(report, "Signing time", signature, "SigningTime");
         appendFirstText(report, "Signature policy", signature, "Identifier");
@@ -566,10 +561,6 @@ public class XMLSignatureOperations {
 
     private static void appendAlgorithm(StringBuilder report, String label, Element element) {
         if (element != null) appendValue(report, label, element.getAttribute("Algorithm"));
-    }
-
-    private static void appendIndentedAlgorithm(StringBuilder report, String label, Element element) {
-        if (element != null) report.append("    ").append(label).append(": ").append(element.getAttribute("Algorithm")).append("\n");
     }
 
     private static void appendValue(StringBuilder report, String label, String value) {

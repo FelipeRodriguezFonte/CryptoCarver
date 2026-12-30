@@ -109,6 +109,20 @@
 
 ### Corregido
 
+- **El menú lateral, sin una barra dentro de otra.** Si la ventana es baja se desplaza el menú entero, y la operación
+  abierta queda a la vista.
+- **JWT, JWE y JWK, un campo por línea.** Las listas ya no salen cortadas y solo se ve lo que se usa: la curva con una
+  clave OKP, las iteraciones con PBES2. Lo que se exige al validar un JWT estaba en la pestaña de generarlo y ahora está
+  en la suya. La explicación por capas se lee en filas, y los claims decodificados también.
+- **ASiC, en un formulario.** Se elige ASiC-S o ASiC-E y hay un solo botón para crear. La evidencia de revocación solo
+  sale en los niveles LT y LTA.
+- **OpenPGP, con «Firmar» y «Verificar».** El tipo de firma se elige en una lista; antes eran seis botones.
+- **El inspector de tokens, la firma XML y el banco de claves y certificados,** con la tarjeta de resultado de las demás
+  páginas.
+- **«Registrar» en vez de «Guardar».** El botón del resultado lo añade al registro de la sesión; «Guardar» se confundía
+  con guardar un archivo o la sesión.
+- **De dónde viene un resultado.** Al cambiar de pestaña, la tarjeta dice de cuál es el que sigue a la vista.
+- **Las rutas de archivo, por el final,** que es donde está el nombre. La ruta entera sale al pasar el ratón.
 - **«Usar desde Shelf» en las claves post-cuánticas importa la clave.** Solo escribía el texto en la página, y firmar
   seguía pidiendo una clave.
 - **Todo lo que listan los nodos criptográficos del Process Designer funciona.** Se podían elegir y luego fallaban

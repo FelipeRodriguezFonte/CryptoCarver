@@ -6,8 +6,10 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
+import javafx.scene.control.TitledPane;
 import javafx.scene.layout.Region;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -21,7 +23,21 @@ public final class PageTabs extends TabPane {
             if (before != null && before.getContent() instanceof Parent closed) closed.needsLayoutProperty().removeListener(changed);
             if (tab != null && tab.getContent() instanceof Parent content) content.needsLayoutProperty().addListener(changed);
             requestLayout();
+            if (before != null && tab != null) sharedCards().forEach(card -> card.tabOpened(before, tab));
         });
+    }
+
+    /** The cards of the page that are not inside the tabs: every tab writes its result there. */
+    private List<ResultCard> sharedCards() {
+        Node child = this;
+        for (Parent up = getParent(); up != null && !(up instanceof TitledPane); child = up, up = up.getParent()) {
+            Node came = child;
+            List<ResultCard> cards = up.getChildrenUnmodifiable().stream().filter(node -> node != came)
+                    .flatMap(node -> ShownNodes.matching(node, ResultCard.class::isInstance).stream())
+                    .map(ResultCard.class::cast).toList();
+            if (!cards.isEmpty()) return cards;
+        }
+        return List.of();
     }
 
     /** The plain control keeps to itself that what is inside has another height, and a long result was cut. */

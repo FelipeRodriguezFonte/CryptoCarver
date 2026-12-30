@@ -8,8 +8,6 @@ import com.cryptocarver.model.OperationDetail;
 import com.cryptocarver.model.OperationResult;
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.MACSigner;
-import javafx.scene.text.Text;
-import javafx.scene.text.TextFlow;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -98,8 +96,8 @@ class JoseInspectorCharacterizationUITest {
     }
 
     private static String inspect(JoseCharacterizationSupport fixture, String token) {
-        TextFlow flow = fixture.control("inspectorOutputFlow");
-        fixture.controller.inspectToken(token, flow);
-        return flow.getChildren().stream().map(Text.class::cast).map(Text::getText).collect(Collectors.joining());
+        javafx.scene.control.TextArea report = fixture.control("inspectorReportArea");
+        fixture.controller.inspectToken(token, report);
+        return report.getText();
     }
 }

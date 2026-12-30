@@ -58,7 +58,7 @@
                 <Button id="help_handleClear" onAction="#handleClear" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
                 <Button id="help_handleReset" onAction="#handleReset" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
             </HBox>
-            <Label fx:id="icsfTokenFeedbackLabel" text="Ready" wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+            <Label fx:id="icsfTokenFeedbackLabel" visible="false" managed="false" wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
         </VBox>
         <VBox minWidth="0" styleClass="form-group-box">
             <PageTabs tabClosingPolicy="UNAVAILABLE">

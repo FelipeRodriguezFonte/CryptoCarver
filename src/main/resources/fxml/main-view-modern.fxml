@@ -3,7 +3,6 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.text.TextFlow?>
 <?import com.cryptocarver.ui.NavigationRail?>
 <?import com.cryptocarver.ui.PageHeader?>
 <?import com.cryptocarver.ui.SidePanel?>
@@ -126,9 +125,12 @@
                 <!-- One sidebar: search, sections and, under the open one, its operations. -->
                 <VBox fx:id="sidebar" minWidth="200" spacing="8" styleClass="workspace-tree-pane">
                     <Button fx:id="toolbarSearchButton" maxWidth="Infinity" text="Search operations" onAction="#handleOpenCommandPalette" styleClass="secondary-button"/>
-                    <NavigationRail fx:id="navigationRail" VBox.vgrow="ALWAYS">
-                        <SidePanel fx:id="sidePanel"/>
-                    </NavigationRail>
+                    <!-- In a low window the menu scrolls as a whole, before the open section is left with a few rows. -->
+                    <ScrollPane fx:id="navigationScroll" fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" focusTraversable="false" styleClass="rail-scroll" VBox.vgrow="ALWAYS">
+                        <NavigationRail fx:id="navigationRail">
+                            <SidePanel fx:id="sidePanel"/>
+                        </NavigationRail>
+                    </ScrollPane>
                 </VBox>
 
                 <!-- Main Content Area -->

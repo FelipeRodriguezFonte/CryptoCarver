@@ -21,6 +21,9 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.TextInputControl;
+import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import com.cryptocarver.model.help.HelpContext;
 import com.cryptocarver.model.help.HelpContextState;
@@ -35,6 +38,8 @@ public final class OpenPgpController {
     private String t(String key, Object... args) {
         return com.cryptocarver.service.I18nService.getInstance().text(key, args);
     }
+    private static final String DETACHED = "Detached, in a file of its own", ATTACHED = "Attached, with the message inside",
+            CLEAR = "Clear-signed, with the text in view";
     private static final long MAX_TEXT_FILE_BYTES = 16L * 1024L * 1024L;
 
     @FXML private TextField openPgpUserIdField;
@@ -43,6 +48,8 @@ public final class OpenPgpController {
     @FXML private TextArea openPgpSecretKeyArea;
     @FXML private TextArea openPgpInputArea;
     @FXML private TextArea openPgpSignatureArea;
+    @FXML private ComboBox<String> openPgpSignatureTypeCombo;
+    @FXML private VBox openPgpDetachedBox;
     @FXML private TextArea openPgpOutputArea;
     @FXML private Label openPgpGnuPgStatusLabel;
     @FXML private MenuButton openPgpPubKeyShelfMenu;
@@ -51,8 +58,7 @@ public final class OpenPgpController {
     @FXML private Button handlePastePublicKeyButton, handleLoadPublicKeyButton, handleSavePublicKeyButton, handleInspectPublicKeyButton;
     @FXML private Button handlePasteSecretKeyButton, handleLoadSecretKeyButton, handleSaveSecretKeyButton, handleInspectSecretKeyButton;
     @FXML private Button handleClearSecretMaterialButton, handleLoadInputButton, handleEncryptButton, handleDecryptButton;
-    @FXML private Button handleSignDetachedButton, handleSignAttachedButton, handleClearSignButton;
-    @FXML private Button handleVerifyDetachedButton, handleVerifyAttachedButton, handleVerifyClearSignedButton;
+    @FXML private Button handleSignButton, handleVerifyButton;
     @FXML private Button handleVerifyWithGnuPgButton, handleClearButton, handleEncryptFileButton, handleDecryptFileButton;
     @FXML private Button handleSignFileDetachedButton, handleVerifyFileDetachedButton, handleLoadSignatureButton;
     @FXML private Button handleSaveSignatureButton, handleInspectDetachedSignatureButton, handleSaveOutputButton;
@@ -74,6 +80,15 @@ public final class OpenPgpController {
         openPgpNoKeysLabel.visibleProperty().bind(openPgpPublicKeyArea.textProperty().isEmpty()
                 .and(openPgpSecretKeyArea.textProperty().isEmpty()));
         openPgpNoKeysLabel.managedProperty().bind(openPgpNoKeysLabel.visibleProperty());
+        openPgpSignatureTypeCombo.getItems().setAll(DETACHED, ATTACHED, CLEAR);
+        openPgpSignatureTypeCombo.setValue(DETACHED);
+        LocalizedChoices.install(openPgpSignatureTypeCombo);
+        openPgpDetachedBox.visibleProperty().bind(openPgpSignatureTypeCombo.valueProperty().isEqualTo(DETACHED));
+        openPgpDetachedBox.managedProperty().bind(openPgpDetachedBox.visibleProperty());
+        // A signature that arrives on its own is a detached one.
+        openPgpSignatureArea.textProperty().addListener((text, before, now) -> {
+            if (!now.isBlank()) openPgpSignatureTypeCombo.setValue(DETACHED);
+        });
         OperationPages.install(openPgpAccordion);
     }
 
@@ -118,13 +133,10 @@ public final class OpenPgpController {
         bindHelpButton(op, "load_input", "", handleLoadInputButton);
         bindHelpButton(op, "encrypt_text", "", handleEncryptButton);
         bindHelpButton(op, "decrypt_text", "", handleDecryptButton);
-        bindHelpButton(op, "sign_detached", "", handleSignDetachedButton);
-        bindHelpButton(op, "sign_attached", "", handleSignAttachedButton);
-        bindHelpButton(op, "clear_sign", "", handleClearSignButton);
-        bindHelpButton(op, "verify_detached", "signature", openPgpSignatureArea);
-        bindHelpButton(op, "verify_detached", "", handleVerifyDetachedButton);
-        bindHelpButton(op, "verify_attached", "", handleVerifyAttachedButton);
-        bindHelpButton(op, "verify_clear_signed", "", handleVerifyClearSignedButton);
+        bindHelpButton(op, "sign_text", "signature_type", openPgpSignatureTypeCombo);
+        bindHelpButton(op, "sign_text", "", handleSignButton);
+        bindHelpButton(op, "verify_text", "signature", openPgpSignatureArea);
+        bindHelpButton(op, "verify_text", "", handleVerifyButton);
         bindHelpButton(op, "verify_with_gnupg", "", handleVerifyWithGnuPgButton);
         bindHelpButton(op, "clear_data", "", handleClearButton);
         bindHelpButton(op, "encrypt_file", "", handleEncryptFileButton);
@@ -191,6 +203,7 @@ public final class OpenPgpController {
 
     @FXML
     private void handleGenerateKeyPair() {
+        if (missing(openPgpUserIdField, openPgpPassphraseField)) return;
         char[] passphrase = passphrase();
         try {
             OpenPgpOperations.KeyPairMaterial keys = OpenPgpOperations.generateRsaKeyPair(
@@ -209,6 +222,7 @@ public final class OpenPgpController {
 
     @FXML
     private void handleEncrypt() {
+        if (missing(openPgpInputArea, openPgpPublicKeyArea)) return;
         try {
             byte[] input = requireInput();
             String encrypted = OpenPgpOperations.encrypt(input, openPgpPublicKeyArea.getText());
@@ -221,6 +235,7 @@ public final class OpenPgpController {
 
     @FXML
     private void handleDecrypt() {
+        if (missing(openPgpInputArea, openPgpSecretKeyArea)) return;
         char[] passphrase = passphrase();
         try {
             OpenPgpOperations.DecryptionResult result = OpenPgpOperations.decrypt(
@@ -236,6 +251,35 @@ public final class OpenPgpController {
     }
 
     @FXML
+    private void handleSign() {
+        if (missing(openPgpInputArea, openPgpSecretKeyArea)) return;
+        switch (openPgpSignatureTypeCombo.getValue()) {
+            case ATTACHED -> handleSignAttached();
+            case CLEAR -> handleClearSign();
+            default -> handleSignDetached();
+        }
+    }
+
+    /** What is signed says itself how: only a message without a signature inside needs one apart. */
+    @FXML
+    private void handleVerify() {
+        String message = openPgpInputArea.getText().strip();
+        if (message.startsWith("-----BEGIN PGP SIGNED MESSAGE-----")) openPgpSignatureTypeCombo.setValue(CLEAR);
+        else if (message.startsWith("-----BEGIN PGP MESSAGE-----") && openPgpSignatureArea.getText().isBlank()) openPgpSignatureTypeCombo.setValue(ATTACHED);
+        else if (!openPgpSignatureArea.getText().isBlank()) openPgpSignatureTypeCombo.setValue(DETACHED);
+        boolean detached = DETACHED.equals(openPgpSignatureTypeCombo.getValue());
+        if (detached ? missing(openPgpInputArea, openPgpSignatureArea, openPgpPublicKeyArea) : missing(openPgpInputArea, openPgpPublicKeyArea)) return;
+        switch (openPgpSignatureTypeCombo.getValue()) {
+            case ATTACHED -> handleVerifyAttached();
+            case CLEAR -> handleVerifyClearSigned();
+            default -> handleVerifyDetached();
+        }
+    }
+
+    private boolean missing(TextInputControl... required) {
+        return InlineValidationSupport.incomplete(statusReporter, openPgpOutputArea, required);
+    }
+
     private void handleSignDetached() {
         char[] passphrase = passphrase();
         try {
@@ -251,7 +295,6 @@ public final class OpenPgpController {
         }
     }
 
-    @FXML
     private void handleSignAttached() {
         char[] passphrase = passphrase();
         try {
@@ -266,7 +309,6 @@ public final class OpenPgpController {
         }
     }
 
-    @FXML
     private void handleVerifyAttached() {
         try {
             OpenPgpOperations.SignedMessageVerificationResult result = OpenPgpOperations.verifyAttached(
@@ -281,7 +323,6 @@ public final class OpenPgpController {
         }
     }
 
-    @FXML
     private void handleClearSign() {
         char[] passphrase = passphrase();
         try {
@@ -296,7 +337,6 @@ public final class OpenPgpController {
         }
     }
 
-    @FXML
     private void handleVerifyClearSigned() {
         try {
             OpenPgpOperations.SignedMessageVerificationResult result = OpenPgpOperations.verifyClearSigned(
@@ -311,7 +351,6 @@ public final class OpenPgpController {
         }
     }
 
-    @FXML
     private void handleVerifyDetached() {
         try {
             byte[] input = requireInput();
@@ -327,6 +366,7 @@ public final class OpenPgpController {
     /** Shows public metadata from a detached signature before or after verification. */
     @FXML
     private void handleInspectDetachedSignature() {
+        if (missing(openPgpSignatureArea)) return;
         try {
             OpenPgpOperations.DetachedSignatureInspection inspection =
                     OpenPgpOperations.inspectDetachedSignature(openPgpSignatureArea.getText());
@@ -499,6 +539,7 @@ public final class OpenPgpController {
 
     @FXML
     private void handleVerifyWithGnuPg() {
+        if (missing(openPgpInputArea, openPgpSignatureArea, openPgpPublicKeyArea)) return;
         final byte[] data;
         final String publicKey = openPgpPublicKeyArea.getText();
         final String signature = openPgpSignatureArea.getText();
@@ -531,11 +572,13 @@ public final class OpenPgpController {
 
     @FXML
     private void handleInspectPublicKey() {
+        if (missing(openPgpPublicKeyArea)) return;
         inspectKey(openPgpPublicKeyArea.getText(), "OpenPGP Public Key Inspection");
     }
 
     @FXML
     private void handleInspectSecretKey() {
+        if (missing(openPgpSecretKeyArea)) return;
         inspectKey(openPgpSecretKeyArea.getText(), "OpenPGP Secret Key Inspection");
     }
 

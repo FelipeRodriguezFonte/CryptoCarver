@@ -16,7 +16,7 @@
                 <columns>
                     <TableColumn fx:id="pkcs11ProfileNameColumn" text="Profile name" prefWidth="180"/>
                     <TableColumn fx:id="pkcs11LibraryColumn" text="Library path" prefWidth="420"/>
-                    <TableColumn fx:id="pkcs11SlotColumn" text="slotListIndex" prefWidth="130"/>
+                    <TableColumn fx:id="pkcs11SlotColumn" text="Slot index" prefWidth="130"/>
                 </columns>
                 <placeholder><Label text="No PKCS#11 profiles saved."/></placeholder>
             </TableView>
@@ -29,7 +29,7 @@
                 <TextField fx:id="pkcs11ProfileNameField" promptText="Public profile name" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
                 <Label text="Library path:" GridPane.rowIndex="1" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
                 <TextField fx:id="pkcs11LibraryPathField" promptText="Absolute native library path" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-                <Label text="slotListIndex:" GridPane.rowIndex="2" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
+                <Label text="Slot index:" GridPane.rowIndex="2" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
                 <TextField fx:id="pkcs11SlotListIndexField" promptText="Non-negative integer" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
             </GridPane>
             <FlowPane hgap="7" vgap="7" styleClass="responsive-action-bar">
@@ -41,7 +41,7 @@
                 <Button fx:id="pkcs11InventoryButton" text="Inventory" onAction="#handleInventory" styleClass="secondary-button"/>
                 <Button fx:id="pkcs11CancelButton" text="Cancel" onAction="#handleCancel" styleClass="secondary-button"/>
             </FlowPane>
-            <Label fx:id="pkcs11FeedbackLabel" text="Ready" wrapText="true" styleClass="pkcs11-feedback-ok"/>
+            <Label fx:id="pkcs11FeedbackLabel" visible="false" managed="false" wrapText="true" styleClass="pkcs11-feedback-ok"/>
         </VBox>
         <ResultCard published="false">
             <output>

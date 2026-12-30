@@ -15,7 +15,7 @@
                     <Button styleClass="secondary-button" id="help_handleLoadCmsFile" text="Load CMS file..." onAction="#handleLoadCmsFile" minWidth="-Infinity" />
                     <Label fx:id="cmsFilePathLabel" text="No file selected" minWidth="-Infinity" />
                 </HBox>
-                <TextArea styleClass="ux-inline-8e6d20ca1b" fx:id="cmsInputArea" promptText="Or paste CMS bytes here..." prefHeight="80"/>
+                <TextArea styleClass="ux-inline-8e6d20ca1b" fx:id="cmsInputArea" wrapText="true" promptText="Or paste CMS bytes here..." prefHeight="80"/>
 
                 <Label text="Detached Content (Optional, for detached signature verification):" wrapText="true" minHeight="-Infinity" />
                 <CheckBox fx:id="cmsDetachedCheck" text="Provide detached content" onAction="#handleDetachedToggle" wrapText="true" minHeight="-Infinity" />
@@ -23,7 +23,7 @@
                     <Button styleClass="secondary-button" id="help_handleLoadContentFile" text="Load Content file..." onAction="#handleLoadContentFile" minWidth="-Infinity" />
                     <Label fx:id="cmsContentPathLabel" text="No file selected" minWidth="-Infinity" />
                 </HBox>
-                <TextArea styleClass="ux-inline-8e6d20ca1b" fx:id="cmsContentArea" promptText="Or paste content here..." prefHeight="60" managed="false" visible="false"/>
+                <TextArea styleClass="ux-inline-8e6d20ca1b" fx:id="cmsContentArea" wrapText="true" promptText="Or paste content here..." prefHeight="60" managed="false" visible="false"/>
 
                 <Label text="Truststore (Optional, for PKIX path validation):" wrapText="true" minHeight="-Infinity" />
                 <FlowPane hgap="8" vgap="8" prefWrapLength="360" alignment="CENTER_LEFT">

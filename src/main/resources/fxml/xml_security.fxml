@@ -128,7 +128,7 @@
                 <ResponsiveColumns minHeight="-Infinity">
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
                         <Label text="Signed XML to inspect (local structural analysis, no validation):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                        <TextArea fx:id="xmlInspectInputArea" prefHeight="180" styleClass="monospace-field"/>
+                        <TextArea fx:id="xmlInspectInputArea" wrapText="true" prefHeight="180" styleClass="monospace-field"/>
                         <HBox spacing="8">
                             <Button id="help_handleBrowseXMLInspectorInput" text="Open XML..." onAction="#handleBrowseXMLInspectorInput" styleClass="secondary-button" minWidth="-Infinity"/>
                             <Button id="help_handleInspectSignedXML" text="Inspect Signed XML" onAction="#handleInspectSignedXML" styleClass="primary-button" minWidth="-Infinity"/>
@@ -210,7 +210,7 @@
                 <ResponsiveColumns minHeight="-Infinity">
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
                         <Label text="Paste Signed XML Content:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                        <TextArea fx:id="xmlVerifyInputArea" prefHeight="200" styleClass="monospace-field"/>
+                        <TextArea fx:id="xmlVerifyInputArea" wrapText="true" prefHeight="200" styleClass="monospace-field"/>
 
                         <GridPane hgap="10" vgap="9" styleClass="form-grid">
                             <columnConstraints>

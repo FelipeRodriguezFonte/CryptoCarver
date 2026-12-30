@@ -5,6 +5,7 @@ import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.SplitPane;
 import javafx.scene.layout.Region;
 
@@ -42,7 +43,8 @@ public final class ResponsiveWorkspaceSplitPane extends SplitPane {
         Node inspector = getItems().get(2);
         if (getItems().get(1) instanceof Region content) content.setMinWidth(CONTENT_MIN_WIDTH);
         if (sidebar instanceof Parent parent) {
-            rail = parent.getChildrenUnmodifiable().stream().filter(NavigationRail.class::isInstance)
+            rail = parent.getChildrenUnmodifiable().stream()
+                    .map(child -> child instanceof ScrollPane place ? place.getContent() : child).filter(NavigationRail.class::isInstance)
                     .map(NavigationRail.class::cast).findFirst().orElse(null);
         }
         // The page takes what the window gains.

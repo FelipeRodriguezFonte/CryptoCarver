@@ -112,7 +112,7 @@
                     <HBox styleClass="ux-inline-8a935d4e82" spacing="8" alignment="CENTER_LEFT" minHeight="32" prefHeight="32">
                         <Label styleClass="ux-inline-601a4c676b" text="Execution status"/>
                         <ProgressBar fx:id="processProgressBar" prefWidth="160" progress="0.0"/>
-                        <Label styleClass="ux-inline-601a4c676b" fx:id="processStatusLabel" text="Ready"/>
+                        <Label styleClass="ux-inline-601a4c676b" fx:id="processStatusLabel"/>
                     </HBox>
                     <TableView styleClass="ux-inline-ab4da656fa" fx:id="executionStatusTable" prefHeight="110" minHeight="0" VBox.vgrow="ALWAYS">
                         <columns>

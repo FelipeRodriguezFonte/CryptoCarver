@@ -248,9 +248,9 @@ class ModulePagesUITest {
                 assertEquals(card.isPublished(), actions.contains("saveStepResultAction"), page);
             });
         }
-        assertEquals(Set.of("op_asym_ciphers", "op_gen_hash", "op_keys_format_workbench", "op_sym_ciphers"), own);
+        assertEquals(Set.of("op_asym_ciphers", "op_gen_hash", "op_jose_insp", "op_keys_format_workbench", "op_sym_ciphers"), own);
         assertEquals(Set.of("op_gen_clipboard", "op_gen_process_designer", "op_hist_export", "op_hist_recent",
-                "op_hist_saved", "op_jose_insp", "op_jose_jwa", "op_keys_icsf_batch", "op_keys_icsf_compare",
+                "op_hist_saved", "op_jose_jwa", "op_keys_icsf_batch", "op_keys_icsf_compare",
                 "op_keys_icsf_token", "op_keys_lab"), without);
     }
 

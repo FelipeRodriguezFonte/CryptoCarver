@@ -19,8 +19,6 @@ import javafx.scene.control.TabPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TitledPane;
-import javafx.scene.input.Clipboard;
-import javafx.scene.input.ClipboardContent;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 
@@ -198,11 +196,14 @@ public final class IcsfKeyWrapController {
             case INSPECT -> t("icsf.keywrap.ui.inspected", "Token read.");
             case RESOLVE -> t("icsf.keywrap.ui.resolved", "Schemes tried.");
         };
-        feedback(message, result.hasNoteAtLeast(KeyWrapResult.Level.CRITICAL));
+        feedback(message, false);
     }
 
     private void feedback(String message, boolean problem) {
         icsfKeyWrapFeedbackLabel.setText(message);
+        // What went well is told by the status bar; the page only keeps what there is to solve.
+        icsfKeyWrapFeedbackLabel.setVisible(problem || statusReporter == null);
+        icsfKeyWrapFeedbackLabel.setManaged(icsfKeyWrapFeedbackLabel.isVisible());
         icsfKeyWrapFeedbackLabel.setStyle(problem
                 ? "-fx-text-fill: -fx-accent-danger, #b00020;" : "");
         if (statusReporter != null) statusReporter.updateStatus(message);
@@ -230,28 +231,6 @@ public final class IcsfKeyWrapController {
             feedback(t("icsf.keywrap.ui.saveFailed", "Could not save the report:")
                     + " " + exc.getMessage(), true);
         }
-    }
-
-    @FXML
-    private void handleCopyToken() {
-        copyOutput("token", t("icsf.keywrap.ui.noToken", "There is no token in the last result."));
-    }
-
-    @FXML
-    private void handleCopyKey() {
-        copyOutput("key", t("icsf.keywrap.ui.noKey", "There is no recovered key in the last result."));
-    }
-
-    private void copyOutput(String name, String absentMessage) {
-        String value = lastResult == null ? null : lastResult.outputs().get(name);
-        if (value == null || value.isBlank()) {
-            feedback(absentMessage, true);
-            return;
-        }
-        ClipboardContent content = new ClipboardContent();
-        content.putString(value);
-        Clipboard.getSystemClipboard().setContent(content);
-        feedback(t("icsf.keywrap.ui.copied", "Copied to the clipboard."), false);
     }
 
     @FXML

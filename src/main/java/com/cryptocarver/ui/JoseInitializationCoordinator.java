@@ -284,6 +284,8 @@ final class JoseInitializationCoordinator extends JoseCoordinatorSupport {
         if (label == null) return;
         label.setText(text == null ? "" : text);
         label.setAccessibleText(text == null ? "" : text);
+        label.setVisible(text != null);
+        label.setManaged(text != null);
     }
 
     private String combineWarnings(String first, String second) {

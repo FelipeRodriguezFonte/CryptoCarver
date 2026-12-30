@@ -65,7 +65,7 @@
                         <Button id="hashCopyResultButton" text="Copy" accessibleText="Copy result" onAction="#handleCopyHashResult" styleClass="secondary-button"/>
                         <Button id="hashShelfResultButton" text="Shelf" accessibleText="Add result to Shelf" onAction="#handleShelfHashResult" styleClass="quiet-button"/>
                         <Button id="hashExpandResultButton" text="Expand" accessibleText="Expand result" onAction="#handleExpandHashResult" styleClass="quiet-button"/>
-                        <Button id="hashSaveResultButton" text="Save" accessibleText="Save step" onAction="#handleSaveHashResult" styleClass="quiet-button"/>
+                        <Button id="hashSaveResultButton" text="Record" accessibleText="Record in the session trail" onAction="#handleSaveHashResult" styleClass="quiet-button"/>
                         <Button id="hashUseResultButton" text="Use as input" accessibleText="Use result as input" onAction="#handleUseHashResultAsInput" styleClass="quiet-button"/>
                     </actions>
                 </ResultCard>
@@ -132,7 +132,7 @@
                         <Button fx:id="help_handleResetBatch" onAction="#handleResetBatch" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
                     </HBox>
                     <ProgressBar fx:id="batchProgressBar" visible="false" progress="0" prefWidth="420" maxWidth="1.7976931348623157E308"/>
-                    <Label fx:id="batchStatusLabel" text="Ready" wrapText="true" styleClass="form-label"/>
+                    <Label fx:id="batchStatusLabel" wrapText="true" styleClass="form-label"/>
                 </VBox>
                 <ResultCard>
                     <output>
@@ -176,7 +176,7 @@
                         <Label text="Format:" GridPane.columnIndex="0" GridPane.rowIndex="3" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <HBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="3" alignment="CENTER_LEFT">
                             <ComboBox fx:id="fileInputFormatCombo" promptText="In" prefWidth="100" styleClass="form-field"/>
-                            <Label text="->" styleClass="form-label" minWidth="-Infinity"/>
+                            <Label text="→" styleClass="form-label" minWidth="-Infinity"/>
                             <ComboBox fx:id="fileOutputFormatCombo" promptText="Out" prefWidth="100" styleClass="form-field"/>
                         </HBox>
 
