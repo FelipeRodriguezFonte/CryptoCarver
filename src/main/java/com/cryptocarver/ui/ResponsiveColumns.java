@@ -11,7 +11,7 @@ import javafx.scene.layout.GridPane;
 /**
  * What goes in at the left and what comes out at the right; in a narrow page, one under the other.
  * A page that hides one of the two gives all the width to the other. Next to a longer form, the result
- * stays in sight while the page is scrolled.
+ * stays in sight while the page is scrolled; one that asks for it takes the height of the form too.
  */
 public final class ResponsiveColumns extends GridPane {
     /** What is left above the result when the page is scrolled. */
@@ -81,6 +81,9 @@ public final class ResponsiveColumns extends GridPane {
         if (getChildren().size() < 2) return;
         Node result = getChildren().get(1);
         double down = 0;
+        if (result instanceof ResultCard card && card.isFilling() && scroll != null) {
+            card.allowHeight(Math.floor(scroll.getViewportBounds().getHeight() - 2 * MARGIN));
+        }
         if (Boolean.TRUE.equals(wide) && scroll != null && scroll.getContent() != null) {
             Node page = scroll.getContent();
             double window = scroll.getViewportBounds().getHeight();
@@ -147,7 +150,7 @@ public final class ResponsiveColumns extends GridPane {
             Node part = getChildren().get(i);
             setConstraints(part, fits ? i : 0, fits ? 0 : i);
             setValignment(part, VPos.TOP);
-            setFillHeight(part, false);
+            setFillHeight(part, part instanceof ResultCard card && card.isFilling());
         }
     }
 

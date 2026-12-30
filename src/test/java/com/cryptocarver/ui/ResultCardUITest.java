@@ -540,6 +540,32 @@ class ResultCardUITest {
         });
     }
 
+    /** The form of a signature is much longer than its result, which was read through a slot with an empty column below. */
+    @Test
+    void aSignatureTakesTheHeightOfItsPage() throws Exception {
+        page("Digital Signatures", Map.of());
+        fx(() -> visible("authOutputArea").setText("QVcNNL7K".repeat(43)));
+        settle();
+        fx(() -> {
+            root.applyCss();
+            root.layout();
+            TextInputControl value = visible("authOutputArea");
+            ResultCard card = ResultCard.findShown(root);
+            javafx.scene.control.ScrollPane page = (javafx.scene.control.ScrollPane) root.lookup("#mainScrollPane");
+            assertTrue(value.lookup(".text").getLayoutBounds().getHeight() + 10 < value.getHeight(), "The whole signature is in sight");
+            assertTrue(card.getHeight() > card.prefHeight(card.getWidth()) + 50, "It takes what the form leaves");
+            assertTrue(card.getHeight() <= page.getViewportBounds().getHeight(), "It can be read without scrolling the page");
+            ResultCard.verdict((javafx.scene.control.TextArea) value, 4, true);
+        });
+        settle();
+        fx(() -> {
+            root.applyCss();
+            root.layout();
+            ResultCard card = ResultCard.findShown(root);
+            assertEquals(card.prefHeight(card.getWidth()), card.getHeight(), 1, "A yes or a no needs no more room");
+        });
+    }
+
     @Test
     void whatIsSaidOfAResultLeavesWithIt() throws Exception {
         encrypt("hola", "CBC");

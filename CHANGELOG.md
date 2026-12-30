@@ -66,6 +66,8 @@
   Los atributos de la firma salen con su nombre, en su orden y con un valor legible.
 - **Los perfiles de keystore, en una fila.** Al elegir uno se rellenan el archivo y el tipo. Al lado se guarda, con el
   nombre que se quiera, o se borra.
+- **La firma, a la vista entera.** En Firmas digitales y en MAC, el resultado ocupa el alto que deja el formulario, sin
+  pasar del de la ventana. Antes una firma RSA se leía por una ranura con la columna vacía debajo.
 
 ### Corregido
 
