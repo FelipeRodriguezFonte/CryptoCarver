@@ -23,7 +23,6 @@ import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.SecureRandom;
 import java.security.cert.CertificateFactory;
-import java.security.cert.X509Certificate;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
@@ -126,17 +125,7 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
                     throw new IllegalArgumentException("Public material path is required for VERIFY.");
                 }
                 try {
-                    if ("CERTIFICATE".equals(materialType)) {
-                        CertificateFactory f = CertificateFactory.getInstance("X.509");
-                        try (InputStream is = new FileInputStream(materialPath)) {
-                            f.generateCertificate(is);
-                        }
-                    } else if ("PEM".equals(materialType)) {
-                        String pem = Files.readString(Paths.get(materialPath));
-                        AsymmetricKeyOperations.importPublicKeyPEMAuto(pem);
-                    } else {
-                        throw new IllegalArgumentException("Unsupported material type: " + materialType);
-                    }
+                    readPublicKey(materialPath, materialType);
                 } catch (IllegalArgumentException e) {
                     throw e;
                 } catch (Exception e) {
@@ -294,7 +283,7 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
             ByteBuffer buffer = ByteBuffer.allocate(4 + 1 + 1 + 1 + iv.length + ciphertext.length);
             buffer.put(MAGIC);
             buffer.put(VERSION);
-            buffer.put(algorithmId(algorithm));
+            buffer.put(algorithmId(spec.algorithm));
             buffer.put((byte) iv.length);
             buffer.put(iv);
             buffer.put(ciphertext);
@@ -380,6 +369,8 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
     private static String normalizeMacAlgorithm(String algorithm) {
         if (algorithm == null) return "HMAC-SHA256";
         return switch (algorithm.trim().toUpperCase(java.util.Locale.ROOT)) {
+            case "HMACMD5", "HMAC-MD5" -> "HMAC-MD5";
+            case "HMACSHA1", "HMAC-SHA1" -> "HMAC-SHA1";
             case "HMACSHA256", "HMAC-SHA256" -> "HMAC-SHA256";
             case "HMACSHA384", "HMAC-SHA384" -> "HMAC-SHA384";
             case "HMACSHA512", "HMAC-SHA512" -> "HMAC-SHA512";
@@ -390,7 +381,7 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
     }
 
     private static void validateMacAlgorithm(String algorithm) {
-        if (!Set.of("HMAC-SHA256", "HMAC-SHA384", "HMAC-SHA512", "CMAC-AES", "CMAC-3DES").contains(algorithm)) {
+        if (!Set.of("HMAC-MD5", "HMAC-SHA1", "HMAC-SHA256", "HMAC-SHA384", "HMAC-SHA512", "CMAC-AES", "CMAC-3DES").contains(algorithm)) {
             throw new IllegalArgumentException("Unsupported MAC algorithm: " + algorithm);
         }
     }
@@ -465,20 +456,7 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
             throw new IllegalArgumentException("Public material path is required for VERIFY.");
         }
 
-        PublicKey publicKey = null;
-        if ("CERTIFICATE".equals(materialType)) {
-            CertificateFactory f = CertificateFactory.getInstance("X.509");
-            try (InputStream is = new FileInputStream(materialPath)) {
-                X509Certificate cert = (X509Certificate) f.generateCertificate(is);
-                publicKey = cert.getPublicKey();
-            }
-        } else if ("PEM".equals(materialType)) {
-            String pem = Files.readString(Paths.get(materialPath));
-            publicKey = AsymmetricKeyOperations.importPublicKeyPEMAuto(pem);
-        } else {
-            throw new IllegalArgumentException("Unsupported material type: " + materialType);
-        }
-
+        PublicKey publicKey = readPublicKey(materialPath, materialType);
         String internalAlgo = signatureOperation(algo);
 
         try {
@@ -488,6 +466,19 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
             // "Una firma inválida es un resultado criptográfico válido: devolver INVALID, no lanzar excepción."
             return FlowValue.text("INVALID", StandardCharsets.UTF_8);
         }
+    }
+
+    /** Reads the key that VERIFY uses. Processes saved by earlier versions call "PEM" what is now "PUBLIC_KEY". */
+    private static PublicKey readPublicKey(String path, String materialType) throws Exception {
+        return switch (materialType) {
+            case "CERTIFICATE" -> {
+                try (InputStream is = new FileInputStream(path)) {
+                    yield CertificateFactory.getInstance("X.509").generateCertificate(is).getPublicKey();
+                }
+            }
+            case "PUBLIC_KEY", "PEM" -> AsymmetricKeyOperations.importPublicKeyPEMAuto(Files.readString(Paths.get(path)));
+            default -> throw new IllegalArgumentException("Unsupported material type: " + materialType);
+        };
     }
 
     private byte[] getKeyFromConfig(ProcessDefinition.Node node) {
@@ -501,6 +492,8 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
             return HexFormat.of().parseHex(keyStr);
         } else if ("BASE64".equals(format)) {
             return Base64.getDecoder().decode(keyStr.trim());
+        } else if ("UTF-8".equals(format)) {
+            return keyStr.getBytes(StandardCharsets.UTF_8);
         } else {
             throw new IllegalArgumentException("Unknown key format: " + format);
         }
@@ -591,9 +584,10 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
         return true;
     }
 
+    /** The nonce is written in the format of the key, except with a text key, whose nonce is hexadecimal. */
     private byte[] decodeConfiguredIv(ProcessDefinition.Node node, String ivString) {
         String format = node.configuration.getOrDefault("keyFormat", "HEX");
-        if ("HEX".equals(format)) {
+        if ("HEX".equals(format) || "UTF-8".equals(format)) {
             return HexFormat.of().parseHex(ivString.trim());
         } else if ("BASE64".equals(format)) {
             return Base64.getDecoder().decode(ivString.trim());
@@ -612,9 +606,9 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
         return switch (algorithm) {
             case "AES/GCM/NoPadding" -> ALGO_AES_GCM;
             case "AES/CCM/NoPadding" -> ALGO_AES_CCM;
-            case "AES/CBC/PKCS7Padding", "AES/CBC/PKCS5Padding" -> ALGO_AES_CBC;
+            case "AES/CBC/PKCS7Padding" -> ALGO_AES_CBC;
             case "AES/CTR/NoPadding" -> ALGO_AES_CTR;
-            case "3DES/CBC/PKCS7Padding", "3DES/CBC/PKCS5Padding" -> ALGO_TDES_CBC;
+            case "3DES/CBC/PKCS7Padding" -> ALGO_TDES_CBC;
             case "3DES/CBC/NoPadding" -> ALGO_TDES_CBC_NO_PADDING;
             case "ChaCha20-Poly1305" -> ALGO_CHACHA20_POLY1305;
             default -> throw new IllegalArgumentException("Unsupported envelope encryption algorithm: " + algorithm);

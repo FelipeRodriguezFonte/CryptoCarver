@@ -78,13 +78,11 @@ public enum SymmetricCipherSpec {
         this.supportsEnvelope = supportsEnvelope;
     }
 
+    /** Also takes the JCA spellings: "DESede" for 3DES and "PKCS5Padding" for PKCS#7, which name the same cipher. */
     public static SymmetricCipherSpec fromAlgorithm(String algorithm) {
+        String name = algorithm.replaceFirst("^DESede/", "3DES/").replaceFirst("PKCS5Padding$", "PKCS7Padding");
         for (SymmetricCipherSpec spec : values()) {
-            if (spec.algorithm.equals(algorithm) ||
-               // Map PKCS5 to PKCS7 to support both string forms consistently as they are equivalent in JCE
-               (algorithm.endsWith("PKCS5Padding") && spec.algorithm.endsWith("PKCS7Padding") && spec.algorithm.substring(0, spec.algorithm.indexOf("PKCS")).equals(algorithm.substring(0, algorithm.indexOf("PKCS"))))) {
-                return spec;
-            }
+            if (spec.algorithm.equals(name)) return spec;
         }
         throw new IllegalArgumentException("Unsupported encryption algorithm: " + algorithm);
     }

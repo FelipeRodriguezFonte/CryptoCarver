@@ -67,6 +67,13 @@
 - **Los perfiles de keystore, en una fila.** Al elegir uno se rellenan el archivo y el tipo. Al lado se guarda, con el
   nombre que se quiera, o se borra.
 
+### Corregido
+
+- **Todo lo que listan los nodos criptográficos del Process Designer funciona.** Se podían elegir y luego fallaban
+  `DESede/CBC/PKCS7Padding` en Cifrar y Descifrar, `HmacSHA1` y `HmacMD5` en MAC, el material `PUBLIC_KEY` en Verificar
+  y las claves escritas en `UTF-8`. Con una clave en `UTF-8`, el nonce va en hexadecimal. Los nombres no cambian: los
+  procesos guardados con ellos se ejecutan sin tocarlos.
+
 # 2.5.0 — 2026-12-24
 
 Rediseña la interfaz —una operación por página, entrada a la izquierda y resultado a la derecha, en

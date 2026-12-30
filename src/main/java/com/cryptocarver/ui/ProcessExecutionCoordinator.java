@@ -355,11 +355,12 @@ final class ProcessExecutionCoordinator {
                 if (Boolean.parseBoolean(node.configuration.getOrDefault("ivFromFlow", "false"))) {
                     appendFlowPortValue(trace, definition, result, node.id, "iv", "IV/nonce", profile);
                 } else if (node.configuration.get("nonce") != null) {
+                    String nonceFormat = "BASE64".equals(node.configuration.get("keyFormat")) ? "BASE64" : "HEX";
                     if (profile == SecretVisibilityProfile.FULL_LAB) {
-                        trace.append("  IV/nonce (").append(node.configuration.getOrDefault("keyFormat", "HEX")).append("): ")
+                        trace.append("  IV/nonce (").append(nonceFormat).append("): ")
                                 .append(node.configuration.get("nonce")).append('\n');
                     } else if (profile == SecretVisibilityProfile.MASKED) {
-                        trace.append("  IV/nonce (").append(node.configuration.getOrDefault("keyFormat", "HEX")).append("): ***MASKED***\n");
+                        trace.append("  IV/nonce (").append(nonceFormat).append("): ***MASKED***\n");
                     }
                 }
                 if (Boolean.parseBoolean(node.configuration.getOrDefault("aadFromFlow", "false"))) {
