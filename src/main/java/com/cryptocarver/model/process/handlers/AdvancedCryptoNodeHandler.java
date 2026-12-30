@@ -3,7 +3,6 @@ package com.cryptocarver.model.process.handlers;
 import com.cryptocarver.crypto.AsymmetricKeyOperations;
 import com.cryptocarver.crypto.MACOperations;
 import com.cryptocarver.crypto.SignatureOperations;
-import com.cryptocarver.crypto.SymmetricCipher;
 import com.cryptocarver.model.process.NodeCatalog;
 import com.cryptocarver.model.process.ExecutionContext;
 import com.cryptocarver.model.process.FlowValue;
@@ -32,6 +31,8 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
 
     private static final byte[] MAGIC = "CFGE".getBytes(StandardCharsets.US_ASCII);
     private static final byte VERSION = 1;
+    /** The two MACs that {@link MACOperations} keeps apart: one takes a nonce and the other a key for a single message. */
+    private static final String GMAC = "GMAC-AES", POLY1305 = "Poly1305";
     private static final byte ALGO_AES_GCM = 1;
     private static final byte ALGO_AES_CBC = 2;
     private static final byte ALGO_AES_CTR = 3;
@@ -39,6 +40,20 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
     private static final byte ALGO_CHACHA20_POLY1305 = 5;
     private static final byte ALGO_TDES_CBC_NO_PADDING = 6;
     private static final byte ALGO_AES_CCM = 7;
+    private static final byte ALGO_AES_CFB = 8;
+    private static final byte ALGO_AES_OFB = 9;
+    private static final byte ALGO_AES_ECB = 10;
+    private static final byte ALGO_AES_CBC_NO_PADDING = 11;
+    private static final byte ALGO_AES_ECB_NO_PADDING = 12;
+    private static final byte ALGO_TDES_ECB = 13;
+    private static final byte ALGO_TDES_ECB_NO_PADDING = 14;
+    private static final byte ALGO_DES_CBC = 15;
+    private static final byte ALGO_DES_CBC_NO_PADDING = 16;
+    private static final byte ALGO_DES_ECB = 17;
+    private static final byte ALGO_DES_ECB_NO_PADDING = 18;
+    private static final byte ALGO_XCHACHA20_POLY1305 = 19;
+    private static final byte ALGO_CHACHA20 = 20;
+    private static final byte ALGO_SALSA20 = 21;
 
     @Override
     public void validateConfiguration(ProcessDefinition.Node node) throws IllegalArgumentException {
@@ -52,12 +67,12 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
                 if ("MAC".equalsIgnoreCase(node.type)) {
                     macAlgorithm = normalizeMacAlgorithm(node.configuration.getOrDefault("algorithm", "HmacSHA256"));
                     validateMacAlgorithm(macAlgorithm);
+                    if (GMAC.equals(macAlgorithm) && !Boolean.parseBoolean(node.configuration.getOrDefault("ivFromFlow", "false"))) {
+                        macNonce(node, Map.of());
+                    }
                 }
                 if (!"MAC".equalsIgnoreCase(node.type)) {
                     SymmetricCipherSpec spec = SymmetricCipherSpec.fromAlgorithm(node.configuration.getOrDefault("algorithm", "AES/GCM/NoPadding"));
-                    if (!spec.supportsEnvelope && "ENVELOPE".equals(node.configuration.getOrDefault("outputFormat", "RAW"))) {
-                        throw new IllegalArgumentException("Unsupported envelope algorithm: " + spec.algorithm);
-                    }
                     if (spec.ivLength > 0) {
                         boolean needsIv = true;
                         if ("DECRYPT".equalsIgnoreCase(node.type) && "ENVELOPE".equals(node.configuration.getOrDefault("outputFormat", "RAW"))) {
@@ -142,11 +157,20 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
 
     @Override
     public List<com.cryptocarver.model.process.NodeDescriptor> descriptors() {
-        List<String> cipherAlgos = List.of("AES/GCM/NoPadding", "AES/CCM/NoPadding", "AES/CBC/PKCS7Padding", "AES/CTR/NoPadding", "DESede/CBC/PKCS7Padding", "ChaCha20-Poly1305");
+        List<String> cipherAlgos = List.of("AES/GCM/NoPadding", "AES/CCM/NoPadding", "AES/CBC/PKCS7Padding", "AES/CBC/NoPadding",
+                "AES/CTR/NoPadding", "AES/CFB/NoPadding", "AES/OFB/NoPadding", "AES/ECB/PKCS7Padding", "AES/ECB/NoPadding",
+                "ChaCha20-Poly1305", "XChaCha20-Poly1305", "ChaCha20", "Salsa20",
+                "DESede/CBC/PKCS7Padding", "DESede/CBC/NoPadding", "DESede/ECB/PKCS7Padding", "DESede/ECB/NoPadding",
+                "DES/CBC/PKCS7Padding", "DES/CBC/NoPadding", "DES/ECB/PKCS7Padding", "DES/ECB/NoPadding");
         List<String> keyFormats = List.of("HEX", "BASE64", "UTF-8");
         List<String> outputFormats = List.of("RAW", "ENVELOPE");
-        List<String> macAlgos = List.of("HmacSHA256", "HmacSHA512", "HmacSHA1", "HmacMD5", "AES-CMAC");
-        List<String> signAlgos = List.of("SHA256withRSA", "SHA384withRSA", "SHA512withRSA", "SHA1withRSA", "SHA256withECDSA", "SHA512withECDSA", "Ed25519");
+        List<String> macAlgos = List.of("HmacSHA256", "HmacSHA384", "HmacSHA512", "HmacSHA1", "HmacMD5",
+                "AES-CMAC", "3DES-CMAC", "AES-GMAC", "Poly1305", "CBC-MAC-AES", "CBC-MAC-3DES", "CBC-MAC-DES",
+                "ISO-9797-1-ALG1", "ISO-9797-1-ALG2", "ISO-9797-1-ALG4", "ISO-9797-1-ALG6",
+                "ANSI-X9.9", "ANSI-X9.19", "AS2805.4.1", "Retail-MAC-DES", "Retail-MAC-3DES");
+        List<String> signAlgos = List.of("SHA256withRSA", "SHA384withRSA", "SHA512withRSA", "SHA1withRSA",
+                "SHA256withRSAandMGF1", "SHA384withRSAandMGF1", "SHA512withRSAandMGF1",
+                "SHA256withECDSA", "SHA384withECDSA", "SHA512withECDSA", "Ed25519");
         List<String> ksTypes = List.of("PKCS12", "JKS", "BCFKS");
         List<String> matTypes = List.of("CERTIFICATE", "PUBLIC_KEY");
 
@@ -170,7 +194,8 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
         List<com.cryptocarver.model.process.NodeParameter> macParams = List.of(
             new com.cryptocarver.model.process.NodeParameter("algorithm", "module.process.param.algorithm", com.cryptocarver.model.process.ParameterKind.COMBO, macAlgos, "HmacSHA256"),
             new com.cryptocarver.model.process.NodeParameter("keyFormat", "module.process.param.keyFormat", com.cryptocarver.model.process.ParameterKind.COMBO, keyFormats, "HEX"),
-            new com.cryptocarver.model.process.NodeParameter("key", "module.process.param.manualKey", com.cryptocarver.model.process.ParameterKind.PASSWORD, List.of(), "", true, null, null)
+            new com.cryptocarver.model.process.NodeParameter("key", "module.process.param.manualKey", com.cryptocarver.model.process.ParameterKind.PASSWORD, List.of(), "", true, null, null),
+            new com.cryptocarver.model.process.NodeParameter("nonce", "module.process.param.nonce", com.cryptocarver.model.process.ParameterKind.HEX, "", "algorithm=AES-GMAC")
         );
 
         List<com.cryptocarver.model.process.NodeParameter> signParams = List.of(
@@ -234,6 +259,10 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
             }
         }
 
+        if ("MAC".equals(node.type) && GMAC.equals(normalizeMacAlgorithm(node.configuration.get("algorithm")))) {
+            ports.add(new PortDefinition("iv", Set.of(Representation.BINARY), false));
+        }
+
         return ports;
     }
 
@@ -255,7 +284,7 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
             case "DECRYPT":
                 return handleDecrypt(node, payload.bytes(), keyFrom(node, inputs), inputs);
             case "MAC":
-                return handleMac(node, payload.bytes(), keyFrom(node, inputs));
+                return handleMac(node, payload.bytes(), keyFrom(node, inputs), inputs);
             case "SIGN":
                 return handleSign(node, payload.bytes(), inputs.get("key"));
             case "VERIFY":
@@ -273,9 +302,9 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
         try {
             byte[] iv = spec.ivLength > 0 ? getOrGenerateIv(node, spec.ivLength, inputs) : new byte[0];
             byte[] aad = (spec.aead && inputs.containsKey("aad")) ? inputs.get("aad").bytes() : null;
-            byte[] ciphertext = SymmetricCipher.encrypt(payload, key, spec.cipherType, spec.mode, spec.padding, iv, aad);
+            byte[] ciphertext = spec.encrypt(payload, key, iv, aad);
 
-            if (!spec.supportsEnvelope || !"ENVELOPE".equals(node.configuration.getOrDefault("outputFormat", "RAW"))) {
+            if (!"ENVELOPE".equals(node.configuration.getOrDefault("outputFormat", "RAW"))) {
                 return FlowValue.binary(ciphertext);
             }
 
@@ -302,16 +331,13 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
             byte[] iv = getConfiguredIv(node, configuredSpec.ivLength, inputs);
             byte[] aad = inputs.containsKey("aad") ? inputs.get("aad").bytes() : null;
             try {
-                return FlowValue.binary(SymmetricCipher.decrypt(ciphertextOrEnvelope, key, configuredSpec.cipherType, configuredSpec.mode, configuredSpec.padding, iv, aad));
+                return FlowValue.binary(configuredSpec.decrypt(ciphertextOrEnvelope, key, iv, aad));
             } finally {
                 clearArray(key);
                 if (inputs.get("iv") == null && iv.length > 0) clearArray(iv);
             }
         }
 
-        if (!configuredSpec.supportsEnvelope) {
-            throw new IllegalArgumentException("Unsupported envelope algorithm for DECRYPT: " + configuredAlgorithm);
-        }
         ByteBuffer buffer = ByteBuffer.wrap(ciphertextOrEnvelope);
         byte[] magic = new byte[4];
         buffer.get(magic);
@@ -326,8 +352,9 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
 
         String algorithm = algorithmFromId(buffer.get());
         SymmetricCipherSpec spec = SymmetricCipherSpec.fromAlgorithm(algorithm);
-        if (!spec.supportsEnvelope) {
-            throw new IllegalArgumentException("Unsupported envelope algorithm for DECRYPT: " + algorithm);
+        if (spec != configuredSpec && !(configuredSpec.opensOtherEnvelopes && spec.opensOtherEnvelopes)) {
+            throw new IllegalArgumentException("Unsupported envelope algorithm for DECRYPT: " + configuredAlgorithm
+                    + ". The envelope holds " + algorithm);
         }
 
         int ivLength = buffer.get() & 0xFF;
@@ -347,23 +374,38 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
 
         byte[] aad = inputs.containsKey("aad") ? inputs.get("aad").bytes() : null;
         try {
-            return FlowValue.binary(SymmetricCipher.decrypt(ciphertext, key, spec.cipherType, spec.mode, spec.padding, iv, aad));
+            return FlowValue.binary(spec.decrypt(ciphertext, key, iv, aad));
         } finally {
             clearArray(key);
             clearArray(iv);
         }
     }
 
-    private FlowValue handleMac(ProcessDefinition.Node node, byte[] payload, byte[] key) throws Exception {
+    private FlowValue handleMac(ProcessDefinition.Node node, byte[] payload, byte[] key, Map<String, FlowValue> inputs) throws Exception {
         String algorithm = normalizeMacAlgorithm(node.configuration.getOrDefault("algorithm", "HmacSHA256"));
         try {
             validateMacAlgorithm(algorithm);
             validateMacKey(key, algorithm);
-            byte[] mac = MACOperations.generate(payload, key, algorithm);
-            return FlowValue.binary(mac);
+            return FlowValue.binary(switch (algorithm) {
+                case GMAC -> MACOperations.generateGmac(payload, key, macNonce(node, inputs));
+                case POLY1305 -> MACOperations.generatePoly1305(payload, key);
+                default -> MACOperations.generate(payload, key, algorithm);
+            });
         } finally {
             clearArray(key);
         }
+    }
+
+    /** Never made up here: whoever checks the MAC needs the same one, and the output does not carry it. */
+    private byte[] macNonce(ProcessDefinition.Node node, Map<String, FlowValue> inputs) {
+        FlowValue flowNonce = inputs.get("iv");
+        String configured = node.configuration.get("nonce");
+        if (flowNonce == null && (configured == null || configured.isBlank())) {
+            throw new IllegalArgumentException("AES-GMAC requires a nonce that is unique for each message.");
+        }
+        byte[] nonce = flowNonce != null ? flowNonce.bytes() : decodeConfiguredIv(node, configured);
+        if (nonce.length != 12) throw new IllegalArgumentException("AES-GMAC requires a 12-byte nonce. Actual: " + nonce.length);
+        return nonce;
     }
 
     private static String normalizeMacAlgorithm(String algorithm) {
@@ -376,12 +418,14 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
             case "HMACSHA512", "HMAC-SHA512" -> "HMAC-SHA512";
             case "AES-CMAC", "CMAC-AES" -> "CMAC-AES";
             case "3DES-CMAC", "DESEDE-CMAC", "CMAC-3DES" -> "CMAC-3DES";
+            case "AES-GMAC", "GMAC-AES" -> GMAC;
             default -> algorithm;
         };
     }
 
     private static void validateMacAlgorithm(String algorithm) {
-        if (!Set.of("HMAC-MD5", "HMAC-SHA1", "HMAC-SHA256", "HMAC-SHA384", "HMAC-SHA512", "CMAC-AES", "CMAC-3DES").contains(algorithm)) {
+        if (!Set.of("HMAC-MD5", GMAC, POLY1305).contains(algorithm)
+                && !List.of(MACOperations.SUPPORTED_ALGORITHMS).contains(algorithm)) {
             throw new IllegalArgumentException("Unsupported MAC algorithm: " + algorithm);
         }
     }
@@ -397,6 +441,14 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
         if ("CMAC-3DES".equals(algorithm) && key.length != 16 && key.length != 24) {
             throw new IllegalArgumentException("CMAC-3DES requires a 16 or 24-byte 3DES key. Actual: " + key.length);
         }
+        if (POLY1305.equals(algorithm)) {
+            if (key.length != 32) throw new IllegalArgumentException("Poly1305 requires a 32-byte one-time key. Actual: " + key.length);
+            return;
+        }
+        if (algorithm.matches("ISO-9797-1-ALG[246]") && key.length != 16) {
+            throw new IllegalArgumentException(algorithm + " requires a 16-byte key (two DES keys). Actual: " + key.length);
+        }
+        MACOperations.validateKeySize(key, algorithm);
     }
 
     /** The {@link SignatureOperations} name of an algorithm the SIGN and VERIFY nodes list by its JCA name. */
@@ -406,7 +458,11 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
             case "SHA256withRSA" -> "RSA-SHA256-PKCS1";
             case "SHA384withRSA" -> "RSA-SHA384-PKCS1";
             case "SHA512withRSA" -> "RSA-SHA512-PKCS1";
+            case "SHA256withRSAandMGF1" -> "RSA-SHA256-PSS";
+            case "SHA384withRSAandMGF1" -> "RSA-SHA384-PSS";
+            case "SHA512withRSAandMGF1" -> "RSA-SHA512-PSS";
             case "SHA256withECDSA" -> "ECDSA-SHA256";
+            case "SHA384withECDSA" -> "ECDSA-SHA384";
             case "SHA512withECDSA" -> "ECDSA-SHA512";
             default -> algorithm;
         };
@@ -611,6 +667,20 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
             case "3DES/CBC/PKCS7Padding" -> ALGO_TDES_CBC;
             case "3DES/CBC/NoPadding" -> ALGO_TDES_CBC_NO_PADDING;
             case "ChaCha20-Poly1305" -> ALGO_CHACHA20_POLY1305;
+            case "AES/CFB/NoPadding" -> ALGO_AES_CFB;
+            case "AES/OFB/NoPadding" -> ALGO_AES_OFB;
+            case "AES/ECB/PKCS7Padding" -> ALGO_AES_ECB;
+            case "AES/CBC/NoPadding" -> ALGO_AES_CBC_NO_PADDING;
+            case "AES/ECB/NoPadding" -> ALGO_AES_ECB_NO_PADDING;
+            case "3DES/ECB/PKCS7Padding" -> ALGO_TDES_ECB;
+            case "3DES/ECB/NoPadding" -> ALGO_TDES_ECB_NO_PADDING;
+            case "DES/CBC/PKCS7Padding" -> ALGO_DES_CBC;
+            case "DES/CBC/NoPadding" -> ALGO_DES_CBC_NO_PADDING;
+            case "DES/ECB/PKCS7Padding" -> ALGO_DES_ECB;
+            case "DES/ECB/NoPadding" -> ALGO_DES_ECB_NO_PADDING;
+            case "XChaCha20-Poly1305" -> ALGO_XCHACHA20_POLY1305;
+            case "ChaCha20" -> ALGO_CHACHA20;
+            case "Salsa20" -> ALGO_SALSA20;
             default -> throw new IllegalArgumentException("Unsupported envelope encryption algorithm: " + algorithm);
         };
     }
@@ -624,6 +694,20 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
             case ALGO_TDES_CBC -> "3DES/CBC/PKCS7Padding";
             case ALGO_TDES_CBC_NO_PADDING -> "3DES/CBC/NoPadding";
             case ALGO_CHACHA20_POLY1305 -> "ChaCha20-Poly1305";
+            case ALGO_AES_CFB -> "AES/CFB/NoPadding";
+            case ALGO_AES_OFB -> "AES/OFB/NoPadding";
+            case ALGO_AES_ECB -> "AES/ECB/PKCS7Padding";
+            case ALGO_AES_CBC_NO_PADDING -> "AES/CBC/NoPadding";
+            case ALGO_AES_ECB_NO_PADDING -> "AES/ECB/NoPadding";
+            case ALGO_TDES_ECB -> "3DES/ECB/PKCS7Padding";
+            case ALGO_TDES_ECB_NO_PADDING -> "3DES/ECB/NoPadding";
+            case ALGO_DES_CBC -> "DES/CBC/PKCS7Padding";
+            case ALGO_DES_CBC_NO_PADDING -> "DES/CBC/NoPadding";
+            case ALGO_DES_ECB -> "DES/ECB/PKCS7Padding";
+            case ALGO_DES_ECB_NO_PADDING -> "DES/ECB/NoPadding";
+            case ALGO_XCHACHA20_POLY1305 -> "XChaCha20-Poly1305";
+            case ALGO_CHACHA20 -> "ChaCha20";
+            case ALGO_SALSA20 -> "Salsa20";
             default -> throw new IllegalArgumentException("Unsupported envelope algorithm ID: " + id);
         };
     }

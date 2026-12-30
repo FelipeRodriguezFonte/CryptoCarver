@@ -45,8 +45,11 @@ import static org.junit.jupiter.api.DynamicTest.dynamicTest;
  */
 class CryptoNodeOptionsTest {
     private static final Provider BC = new BouncyCastleProvider();
-    private static final String TEXT = "Message for every listed option";
+    private static final String TEXT = "Message for every listed option.";
+    /** 32 bytes, so that the options without padding take it too. */
     private static final byte[] MESSAGE = TEXT.getBytes(StandardCharsets.UTF_8);
+    /** One byte less, for the MACs that fill the last block with zeros. */
+    private static final String UNEVEN = TEXT.substring(1);
     private static final String KEY = "0123456789abcdefFEDCBA9876543210";
     private static final String PASSWORD = "changeit";
     private static final Map<String, KeyPair> KEY_PAIRS = new ConcurrentHashMap<>();
@@ -89,13 +92,89 @@ class CryptoNodeOptionsTest {
     Stream<DynamicTest> everyListedMacOptionGenerates() {
         return combinations("MAC").map(choice -> dynamicTest(choice.toString(), () -> {
             ProcessDefinition.Node mac = node("mac", "MAC", choice);
-            mac.configuration.put("key", encodeKey(KEY, choice.get("keyFormat")));
+            String algorithm = choice.get("algorithm");
+            byte[] key = macKey(algorithm).getBytes(StandardCharsets.UTF_8);
+            mac.configuration.put("key", encodeKey(macKey(algorithm), choice.get("keyFormat")));
+            byte[] nonce = "a nonce of 12".substring(0, 12).getBytes(StandardCharsets.UTF_8);
+            if (algorithm.equals("AES-GMAC")) mac.configuration.put("nonce", "BASE64".equals(choice.get("keyFormat"))
+                    ? Base64.getEncoder().encodeToString(nonce) : HexFormat.of().formatHex(nonce));
 
-            Mac expected = Mac.getInstance(choice.get("algorithm").replace("AES-CMAC", "AESCMAC"), BC);
-            expected.init(new SecretKeySpec(KEY.getBytes(StandardCharsets.UTF_8), "MAC"));
-            assertArrayEquals(expected.doFinal(MESSAGE),
-                    run(List.of(text("in", TEXT), mac), "in>mac.payload").get("mac").bytes());
+            assertArrayEquals(expectedMac(algorithm, key, nonce),
+                    run(List.of(text("in", UNEVEN), mac), "in>mac.payload").get("mac").bytes());
         }));
+    }
+
+    /** What each name stands for, written with the JCA. The plain CBC-MACs return the first half of the last block. */
+    private static byte[] expectedMac(String algorithm, byte[] key, byte[] nonce) throws Exception {
+        byte[] first = Arrays.copyOf(key, 8), second = Arrays.copyOfRange(key, 8, 16);
+        return switch (algorithm) {
+            case "AES-GMAC" -> jcaMac("AES-GMAC", key, nonce);
+            case "AES-CMAC" -> jcaMac("AESCMAC", key, null);
+            case "3DES-CMAC" -> jcaMac("DESEDECMAC", key, null);
+            case "CBC-MAC-AES" -> Arrays.copyOf(lastBlock("AES", key), 8);
+            case "CBC-MAC-3DES", "Retail-MAC-3DES" -> Arrays.copyOf(lastBlock("DESede", key), 4);
+            case "CBC-MAC-DES", "Retail-MAC-DES", "ISO-9797-1-ALG1", "ANSI-X9.9" -> Arrays.copyOf(lastBlock("DES", key), 4);
+            case "ANSI-X9.19", "AS2805.4.1" -> des(Cipher.ENCRYPT_MODE, first,
+                    des(Cipher.DECRYPT_MODE, second, lastBlock("DES", first)));
+            case "ISO-9797-1-ALG2" -> des(Cipher.ENCRYPT_MODE, second, lastBlock("DES", first));
+            case "ISO-9797-1-ALG4" -> macDes(first, second);
+            case "ISO-9797-1-ALG6" -> xor(macDes(first, second), macDes(masked(first, 0xFF), masked(second, 0xFF)));
+            default -> jcaMac(algorithm, key, null);
+        };
+    }
+
+    private static byte[] jcaMac(String algorithm, byte[] key, byte[] nonce) throws Exception {
+        Mac mac = Mac.getInstance(algorithm, BC);
+        SecretKeySpec secret = new SecretKeySpec(key, "MAC");
+        if (nonce == null) mac.init(secret);
+        else mac.init(secret, new IvParameterSpec(nonce));
+        return mac.doFinal(UNEVEN.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static byte[] filled() { return Arrays.copyOf(UNEVEN.getBytes(StandardCharsets.UTF_8), 32); }
+
+    private static byte[] lastBlock(String cipher, byte[] key) throws Exception {
+        Cipher cbc = Cipher.getInstance(cipher + "/CBC/NoPadding", BC);
+        cbc.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(key, cipher), new IvParameterSpec(new byte[cbc.getBlockSize()]));
+        byte[] encrypted = cbc.doFinal(filled());
+        return Arrays.copyOfRange(encrypted, encrypted.length - cbc.getBlockSize(), encrypted.length);
+    }
+
+    private static byte[] des(int direction, byte[] key, byte[] block) throws Exception {
+        Cipher cipher = Cipher.getInstance("DES/ECB/NoPadding", BC);
+        cipher.init(direction, new SecretKeySpec(key, "DES"));
+        return cipher.doFinal(block);
+    }
+
+    /** ISO/IEC 9797-1 algorithm 4: one more encryption after the first block, with K' changed by F0F0..., and one at the end. */
+    private static byte[] macDes(byte[] key, byte[] other) throws Exception {
+        byte[] data = filled();
+        byte[] state = des(Cipher.ENCRYPT_MODE, masked(other, 0xF0), des(Cipher.ENCRYPT_MODE, key, Arrays.copyOf(data, 8)));
+        for (int at = 8; at < data.length; at += 8) {
+            state = des(Cipher.ENCRYPT_MODE, key, xor(state, Arrays.copyOfRange(data, at, at + 8)));
+        }
+        return des(Cipher.ENCRYPT_MODE, other, state);
+    }
+
+    private static byte[] masked(byte[] key, int mask) {
+        byte[] all = new byte[key.length];
+        Arrays.fill(all, (byte) mask);
+        return xor(key, all);
+    }
+
+    private static byte[] xor(byte[] one, byte[] other) {
+        byte[] result = one.clone();
+        for (int i = 0; i < result.length; i++) result[i] ^= other[i];
+        return result;
+    }
+
+    private static String macKey(String algorithm) {
+        return switch (algorithm) {
+            case "CBC-MAC-DES", "Retail-MAC-DES", "ISO-9797-1-ALG1", "ANSI-X9.9" -> KEY.substring(0, 8);
+            case "ANSI-X9.19", "AS2805.4.1", "ISO-9797-1-ALG2", "ISO-9797-1-ALG4", "ISO-9797-1-ALG6" -> KEY.substring(0, 16);
+            case "3DES-CMAC", "CBC-MAC-3DES", "Retail-MAC-3DES" -> KEY.substring(0, 24);
+            default -> KEY;
+        };
     }
 
     @TestFactory
@@ -209,12 +288,14 @@ class CryptoNodeOptionsTest {
     }
 
     private static String cipherKey(String algorithm) {
-        return algorithm.contains("DES") ? KEY.substring(0, 24) : KEY;
+        return algorithm.startsWith("DES/") ? KEY.substring(0, 8) : algorithm.contains("DES") ? KEY.substring(0, 24) : KEY;
     }
 
     private static int ivLength(String algorithm) {
-        if (algorithm.contains("DES")) return 8;
-        return algorithm.contains("CBC") || algorithm.contains("CTR") ? 16 : 12;
+        if (algorithm.contains("/ECB/")) return 0;
+        if (algorithm.contains("DES") || algorithm.equals("Salsa20")) return 8;
+        if (algorithm.startsWith("XChaCha20")) return 24;
+        return algorithm.matches("AES/(CBC|CTR|CFB|OFB)/.*") ? 16 : 12;
     }
 
     private static String encodeKey(String key, String format) {
@@ -228,16 +309,46 @@ class CryptoNodeOptionsTest {
     }
 
     private static byte[] decodeNonce(String nonce, String keyFormat) {
+        if (nonce == null) return new byte[0];
         return "BASE64".equals(keyFormat) ? Base64.getDecoder().decode(nonce) : HexFormat.of().parseHex(nonce);
     }
 
     private static byte[] openWithJca(String algorithm, byte[] ciphertext, byte[] iv) throws Exception {
+        byte[] key = cipherKey(algorithm).getBytes(StandardCharsets.UTF_8);
+        if (algorithm.startsWith("XChaCha20")) {
+            // The JCA has none: it is ChaCha20-Poly1305 with the key that HChaCha20 derives.
+            key = hChaCha20(key, iv);
+            iv = java.nio.ByteBuffer.allocate(12).putInt(0).put(iv, 16, 8).array();
+            algorithm = "ChaCha20-Poly1305";
+        }
         Cipher cipher = Cipher.getInstance(algorithm, BC);
+        SecretKeySpec secret = new SecretKeySpec(key, algorithm.split("/")[0]);
         boolean tagged = algorithm.contains("GCM") || algorithm.contains("CCM");
-        cipher.init(Cipher.DECRYPT_MODE,
-                new SecretKeySpec(cipherKey(algorithm).getBytes(StandardCharsets.UTF_8), algorithm.split("/")[0]),
-                tagged ? new GCMParameterSpec(128, iv) : new IvParameterSpec(iv));
+        if (iv.length == 0) cipher.init(Cipher.DECRYPT_MODE, secret);
+        else cipher.init(Cipher.DECRYPT_MODE, secret, tagged ? new GCMParameterSpec(128, iv) : new IvParameterSpec(iv));
         return cipher.doFinal(ciphertext);
+    }
+
+    /** draft-irtf-cfrg-xchacha, 2.2: a ChaCha20 block without the final addition, of which the first and last rows stay. */
+    private static byte[] hChaCha20(byte[] key, byte[] nonce) {
+        java.nio.ByteBuffer input = java.nio.ByteBuffer.allocate(64).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                .put("expand 32-byte k".getBytes(StandardCharsets.US_ASCII)).put(key).put(nonce, 0, 16).flip();
+        int[] x = new int[16];
+        for (int i = 0; i < 16; i++) x[i] = input.getInt();
+        int[][] rounds = {{0, 4, 8, 12}, {1, 5, 9, 13}, {2, 6, 10, 14}, {3, 7, 11, 15},
+                {0, 5, 10, 15}, {1, 6, 11, 12}, {2, 7, 8, 13}, {3, 4, 9, 14}};
+        for (int pair = 0; pair < 10; pair++) {
+            for (int[] q : rounds) {
+                int a = q[0], b = q[1], c = q[2], d = q[3];
+                x[a] += x[b]; x[d] = Integer.rotateLeft(x[d] ^ x[a], 16);
+                x[c] += x[d]; x[b] = Integer.rotateLeft(x[b] ^ x[c], 12);
+                x[a] += x[b]; x[d] = Integer.rotateLeft(x[d] ^ x[a], 8);
+                x[c] += x[d]; x[b] = Integer.rotateLeft(x[b] ^ x[c], 7);
+            }
+        }
+        java.nio.ByteBuffer derived = java.nio.ByteBuffer.allocate(32).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        for (int i : new int[] {0, 1, 2, 3, 12, 13, 14, 15}) derived.putInt(x[i]);
+        return derived.array();
     }
 
     private static ProcessDefinition.Node signNode(Map<String, String> choice) throws Exception {
@@ -268,12 +379,12 @@ class CryptoNodeOptionsTest {
 
     private static X509Certificate certificate(String algorithm) throws Exception {
         CertificateGenerator.CertificateConfig config = new CertificateGenerator.CertificateConfig();
-        config.signatureAlgorithm = algorithm.equals("SHA1withRSA") ? "SHA256withRSA" : algorithm;
+        config.signatureAlgorithm = algorithm.equals("SHA1withRSA") || algorithm.endsWith("MGF1") ? "SHA256withRSA" : algorithm;
         return CertificateGenerator.generateSelfSignedCertificate(keyPair(algorithm), config);
     }
 
     private static KeyPair keyPair(String algorithm) throws Exception {
-        String family = algorithm.substring(algorithm.indexOf("with") < 0 ? 0 : algorithm.indexOf("with") + 4);
+        String family = algorithm.substring(algorithm.indexOf("with") < 0 ? 0 : algorithm.indexOf("with") + 4).replace("andMGF1", "");
         KeyPair known = KEY_PAIRS.get(family);
         if (known != null) return known;
         KeyPair pair = switch (family) {

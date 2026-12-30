@@ -60,6 +60,37 @@ class NewAlgorithmNodesTest {
         assertTrue(SignatureOperations.verify(ABC, sign("SHA256withECDSA", ec), ec.getPublic(), "ECDSA-SHA256"));
     }
 
+    /** NIST SP 800-38D test case 13 has nothing to encrypt; as a GMAC its tag is that of the empty message. */
+    @Test
+    void gmacTakesItsNonceFromTheNodeOrFromTheFlowAndNeverMakesOneUp() throws Exception {
+        AdvancedCryptoNodeHandler handler = new AdvancedCryptoNodeHandler();
+        ProcessDefinition.Node mac = node("MAC", "algorithm", "AES-GMAC", "keyFormat", "HEX", "key", "00".repeat(32));
+        assertThrows(IllegalArgumentException.class, () -> handler.validateConfiguration(mac));
+        assertThrows(IllegalArgumentException.class, () -> handler.execute(mac, Map.of("payload", FlowValue.binary(ABC)), null));
+        assertTrue(handler.inputPorts(mac).stream().anyMatch(port -> port.name().equals("iv")));
+
+        assertEquals("530f8afbc74536b9a963b4f1c4cb738b", HexFormat.of().formatHex(handler.execute(mac,
+                Map.of("payload", FlowValue.binary(new byte[0]), "iv", FlowValue.binary(new byte[12])), null).bytes()));
+        mac.configuration.put("nonce", "00".repeat(12));
+        handler.validateConfiguration(mac);
+        assertEquals("530f8afbc74536b9a963b4f1c4cb738b", HexFormat.of().formatHex(handler.execute(mac,
+                Map.of("payload", FlowValue.binary(new byte[0])), null).bytes()));
+
+        mac.configuration.put("nonce", "00".repeat(8));
+        assertThrows(IllegalArgumentException.class, () -> handler.validateConfiguration(mac));
+        mac.configuration.put("algorithm", "HmacSHA256");
+        handler.validateConfiguration(mac);
+        assertTrue(handler.inputPorts(mac).stream().noneMatch(port -> port.name().equals("iv")));
+    }
+
+    /** The bank MACs have keys of one size; a wrong one is seen before the process runs. */
+    @ParameterizedTest
+    @ValueSource(strings = {"ANSI-X9.19", "ISO-9797-1-ALG2", "CBC-MAC-DES", "Poly1305"})
+    void aMacKeyOfAnotherSizeIsRefusedBeforeRunning(String algorithm) {
+        assertThrows(IllegalArgumentException.class, () -> new AdvancedCryptoNodeHandler().validateConfiguration(
+                node("MAC", "algorithm", algorithm, "keyFormat", "HEX", "key", "00".repeat(5))));
+    }
+
     private static byte[] sign(String algorithm, KeyPair pair) throws Exception {
         ProcessDefinition.Node sign = node("SIGN", "algorithm", algorithm, "keyFromFlow", "true");
         return new AdvancedCryptoNodeHandler().execute(sign, Map.of("payload", FlowValue.binary(ABC),

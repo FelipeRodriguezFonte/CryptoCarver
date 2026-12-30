@@ -16,6 +16,10 @@
   valor. Sustituye al archivo de texto, que repetía los datos y los mezclaba con nombres internos.
 - **Varios formatos de una vez.** Al exportar se marcan los que hagan falta y se elige una carpeta: salen juntos y con
   el mismo nombre, sin pisar lo que ya hubiera.
+- **Los nodos del Process Designer ofrecen los algoritmos de las páginas.** Cifrar y Descifrar ganan AES en CFB, OFB y
+  ECB, los modos sin relleno, 3DES en ECB, DES, ChaCha20, XChaCha20-Poly1305 y Salsa20, también dentro del sobre. MAC
+  gana HMAC-SHA384, 3DES-CMAC, AES-GMAC con su nonce, Poly1305, CBC-MAC y los MAC bancarios. Firmar y Verificar ganan
+  RSA-PSS y ECDSA con SHA-384.
 - **Ocho temas.** Además de Sistema, Claro y Oscuro: Papel, Cielo, Medianoche, Violeta, Terminal y Alto contraste. Se
   eligen en **Ver → Apariencia**, cada uno con su muestra, y cambian al momento en todas las ventanas.
 - **El histórico, sin «Más…».** Lo que se hace con las operaciones elegidas está debajo de la lista (exportar, añadir
