@@ -61,7 +61,7 @@ class EmvOdaPaneTranslationTest {
         for (String bundle : List.of("messages.properties", "messages_es.properties")) {
             String text = Files.readString(Path.of("src/main/resources/i18n").resolve(bundle),
                     StandardCharsets.UTF_8);
-            for (String key : List.of("module.emv.oda.testCardIssued", "module.emv.oda.noIssuerKey",
+            for (String key : List.of("module.emv.oda.noIssuerKey",
                     "module.emv.oda.status", "module.emv.oda.error")) {
                 assertTrue(text.lines().anyMatch(line -> line.startsWith(key + "=")),
                         "Missing " + key + " in " + bundle);

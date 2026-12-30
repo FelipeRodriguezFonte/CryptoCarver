@@ -51,7 +51,7 @@ final class PageExamples {
 
     /** For what an example needs and is not written in a field: {@code part} runs when {@code node} is on screen. */
     static void addPart(Node node, Runnable part) {
-        node.getProperties().put(OWN_PART, part);
+        if (node != null) node.getProperties().put(OWN_PART, part);
     }
 
     /** The material is slow to make and the same for the whole program. */
@@ -96,21 +96,48 @@ final class PageExamples {
         return examples;
     }
 
-    /** Whether what is on screen in {@code place} has an example; one without values is up to the page. */
+    /** Whether what is on screen in {@code place} has an example, written here or made by the page itself. */
     boolean offers(Node place, String operationId) {
-        Example example = examples.get(operationId);
-        return example != null && (example.values().isEmpty()
-                || ShownNodes.first(place, node -> example.values().containsKey(node.getId())) != null);
+        return on(place, operationId) != null
+                || ShownNodes.first(place, node -> node.getProperties().get(OWN_PART) instanceof Runnable) != null;
     }
+
+    /** The example of what is on screen: a tab can be of another operation than the one its page was opened with. */
+    private Example on(Node place, String operationId) {
+        Example own = examples.get(operationId);
+        if (own != null && (own.allTabs() || fields(place, own) > 0)) return own;
+        Example best = null;
+        int most = 0;
+        for (Example one : examples.values()) {
+            int found = fields(place, one);
+            if (found > most) {
+                most = found;
+                best = one;
+            }
+        }
+        return best;
+    }
+
+    private static int fields(Node place, Example example) {
+        int[] found = {0};
+        ShownNodes.visit(place, node -> {
+            if (node.getId() != null && !SHARED.contains(node.getId()) && example.values().containsKey(node.getId())) found[0]++;
+        });
+        return found[0];
+    }
+
+    /** The formats that several pages ask for in the same place say nothing of which one is open. */
+    private static final java.util.Set<String> SHARED = java.util.Set.of("inputFormatCombo", "outputFormatCombo");
 
     /** The operation on screen in {@code place} among those whose id starts like {@code prefix}, or null. */
     String offered(Node place, String prefix) {
-        return examples.keySet().stream().filter(id -> id.startsWith(prefix) && offers(place, id)).findFirst().orElse(null);
+        return examples.keySet().stream().filter(id -> id.startsWith(prefix) && fields(place, examples.get(id)) > 0).findFirst().orElse(null);
     }
 
     /** Fills the page; {@code done} and {@code failed} are called on the JavaFX thread. */
     void load(Node place, String operationId, Runnable done, Consumer<Throwable> failed) {
-        Example example = examples.getOrDefault(operationId, new Example());
+        Example shown = on(place, operationId);
+        Example example = shown == null ? new Example() : shown;
         List<Node> fields = new ArrayList<>();
         Consumer<Node> collect = node -> {
             if (example.values().containsKey(node.getId())) fields.add(node);

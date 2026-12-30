@@ -117,9 +117,6 @@ final class HsmHostCommandCoordinator {
         if (hsmHostCapturedFrameArea != null) {
             hsmHostCapturedFrameArea.setText(SUPPLIED_NC_RESPONSE);
         }
-        if (hsmHostResultArea != null) {
-            hsmHostResultArea.setText(t("module.payments.hsmHost.exampleLoaded"));
-        }
     }
 
     private PayShieldMessageCodec hsmHostCodec() {

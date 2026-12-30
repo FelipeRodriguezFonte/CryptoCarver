@@ -99,6 +99,7 @@ public final class IcsfTokenController {
 
     @FXML
     private void initialize() {
+        PageExamples.addPart(icsfTokenInputArea, this::handleSampleAesFixed);
         icsfTokenOriginCombo.setItems(FXCollections.observableArrayList(Origin.values()));
         icsfTokenOriginCombo.setValue(Origin.INFER);
         icsfTokenOriginCombo.setConverter(new javafx.util.StringConverter<>() {

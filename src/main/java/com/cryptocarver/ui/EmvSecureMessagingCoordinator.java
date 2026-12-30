@@ -57,7 +57,6 @@ final class EmvSecureMessagingCoordinator {
         }
         view.smPinField().get().setText("4222");
         view.smSkMacField().get().clear(); view.smSkEncField().get().clear(); view.smDataField().get().clear();
-        smShow(t("module.emv.sm.exampleLoaded", view.smSchemeCombo().get().getValue()));
     }
 
     void handleSmEncipherPin() {

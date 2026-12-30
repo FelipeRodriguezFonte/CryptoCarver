@@ -733,7 +733,6 @@
                             <Button id="help_handleThalesDecrypt" text="Decrypt Under LMK" onAction="#handleThalesDecrypt" styleClass="secondary-button"/>
                             <Button id="help_handleThalesDescribe" text="Explain Wrapping" onAction="#handleThalesDescribe" styleClass="secondary-button"/>
                             <Button id="help_handleThalesLookup" text="Find Key Type" onAction="#handleThalesLookup" styleClass="secondary-button"/>
-                            <Button id="help_handleThalesLoadExample" text="Load Manual Example" onAction="#handleThalesLoadExample" styleClass="secondary-button"/>
                         </FlowPane>
 
                     </VBox>
@@ -759,8 +758,6 @@
                             <Button id="help_handleKeyBlockInspect" text="Inspect Key Block" onAction="#handleKeyBlockInspect"
                                     styleClass="primary-button" minWidth="-Infinity"/>
                             <Button id="help_handleKeyBlockUnwrap" text="Unwrap Key Block" onAction="#handleKeyBlockUnwrap"
-                                    styleClass="secondary-button" minWidth="-Infinity"/>
-                            <Button id="help_handleKeyBlockExample" text="Load Manual Example" onAction="#handleKeyBlockExample"
                                     styleClass="secondary-button" minWidth="-Infinity"/>
                         </HBox>
                     </VBox>
@@ -818,7 +815,6 @@
                             <Button id="help_handleAtallaGenerate" text="Generate AKB" onAction="#handleAtallaGenerate"
                                     styleClass="primary-button" minWidth="-Infinity"/>
                             <Button id="help_handleAtallaUnwrap" text="Unwrap AKB" onAction="#handleAtallaUnwrap" styleClass="secondary-button" minWidth="-Infinity"/>
-                            <Button id="help_handleAtallaExample" text="Load Example" onAction="#handleAtallaExample" styleClass="secondary-button" minWidth="-Infinity"/>
                         </HBox>
                     </VBox>
                     <ResultCard>

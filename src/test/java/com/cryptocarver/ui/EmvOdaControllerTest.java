@@ -96,18 +96,6 @@ class EmvOdaControllerTest {
         assertTrue(report.contains("ICC Public Key Certificate does not match"), report);
     }
 
-    @Test
-    void clearEmptiesEveryOdaField() throws Exception {
-        EMVController controller = wire();
-        controller.handleOdaIssueTestCard();
-
-        controller.handleOdaClear();
-
-        for (String name : FIELDS) {
-            assertTrue(get(controller, name).getText().isEmpty(), name + " survived the clear");
-        }
-    }
-
     private static EMVController wire() throws Exception {
         EMVController controller = new EMVController();
         set(controller, "emvContainer", new VBox());

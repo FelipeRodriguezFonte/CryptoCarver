@@ -166,6 +166,7 @@ public final class IcsfBatchController {
 
     @FXML
     private void initialize() {
+        PageExamples.addPart(icsfBatchInputArea, this::handleLoadSample);
         setUpCombos();
         setUpProfileCombo();
         updateLabelsText();
@@ -534,7 +535,6 @@ public final class IcsfBatchController {
         }
     }
 
-    @FXML
     private void handleLoadSample() {
         icsfBatchInputArea.setText(IcsfSamples.batch(I18nService.getInstance().getLocale()));
         // The sample mixes labelled lines with a token in two host rows: only automatic

@@ -27,13 +27,13 @@ class EmvHceCharacterizationUITest extends EmvExtractionCharacterizationSupport 
             EMVController c=controller();
             for (SecretVisibilityProfile profile : SecretVisibilityProfile.values()) {
                 AppSettings.getInstance().setSecretVisibilityProfile(profile); resetShared();
-                c.handleHceLoadExample();
+                ((TextInputControl)get(c,"hceResultArea")).clear(); c.handleHceLoadExample();
                 assertEquals("26",text(c,"hceYearField"));
                 assertEquals("6431",text(c,"hceHoursField"));
                 assertEquals("01",text(c,"hceCounterField"));
                 assertEquals("",text(c,"hceMsdLukField"));
                 assertEquals("",text(c,"hceQvsdcLukField"));
-                assertEquals(I18nService.getInstance().text("module.emv.hce.exampleLoaded"),text(c,"hceResultArea"));
+                assertEquals("",text(c,"hceResultArea"),"The example is not a result");
                 // Replace the shipped example UDK before any operation publishes a result.
                 ((TextInputControl)get(c,"hceUdkField")).setText(KEY);
                 c.handleHceLuk();

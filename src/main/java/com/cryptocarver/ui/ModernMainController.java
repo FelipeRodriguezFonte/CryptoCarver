@@ -2290,6 +2290,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML
     private void handleLoadPageExample() {
         examplePageButton.setDisable(true);
+        clearOutputs(); // Beside the data of the example, the result of other data would be taken for its own.
         updateStatus(i18n.text("page.example.loading"));
         // Not only the page: the row beside it has the algorithm and the formats of some operations.
         PageExamples.shared().load(mainContentArea, operationIdOnScreen(), () -> {
@@ -2315,10 +2316,14 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
 
     @FXML
     private void handleClearOutput() {
+        clearOutputs();
+        updateStatus(i18n.text("status.outputCleared"));
+    }
+
+    private void clearOutputs() {
         ResultAreaTracker.clearVisibleOutputs(contentContainer);
         clearPublishedResultSnapshot();
         updateInspector(currentActiveOperation);
-        updateStatus(i18n.text("status.outputCleared"));
     }
 
     public boolean hasCurrentResult() {

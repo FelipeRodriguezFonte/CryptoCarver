@@ -2,8 +2,10 @@ package com.cryptocarver.ui;
 
 import com.cryptocarver.crypto.AsymmetricKeyOperations;
 import com.cryptocarver.crypto.CMSOperations;
+import com.cryptocarver.crypto.COSEOperations;
 import com.cryptocarver.crypto.CertificateAuthorityOperations;
 import com.cryptocarver.crypto.CertificateGenerator;
+import com.cryptocarver.crypto.EMVOperations;
 import com.cryptocarver.crypto.JOSEService;
 import com.cryptocarver.crypto.MdocOperations;
 import com.cryptocarver.crypto.OpenPgpOperations;
@@ -66,6 +68,7 @@ final class ExampleMaterial {
     private static final String AUDIENCE = "https://verifier.lab.invalid";
     private static final String NONCE = "n-0S6_WzA2Mj";
     private static final String TEXT = "CryptoCarver example\nline 2\nline 3\n";
+    private static final byte[] MESSAGE = "CryptoCarver example".getBytes(StandardCharsets.UTF_8);
     private static final String XML = """
             <?xml version="1.0" encoding="UTF-8"?>
             <order id="A-1001"><item>Lab key</item><amount currency="EUR">12.50</amount></order>
@@ -130,6 +133,15 @@ final class ExampleMaterial {
                     WssUsernameTokenOperations.PasswordType.PASSWORD_DIGEST);
             case "jwt" -> JOSEService.signJws("{\"iss\":\"https://issuer.lab.invalid\",\"sub\":\"ada\",\"scope\":\"read\"}",
                     "ES256", text("ec.key"));
+            case "jwe" -> JOSEService.encryptJwe("{\"message\":\"CryptoCarver example\"}", "RSA-OAEP-256", "A256GCM", text("public"));
+            case "jwks" -> "{\n  \"keys\": [" + new com.nimbusds.jose.jwk.ECKey.Builder(com.nimbusds.jose.jwk.Curve.P_256,
+                    (java.security.interfaces.ECPublicKey) ec().keys().getPublic()).keyID("lab-1")
+                    .keyUse(com.nimbusds.jose.jwk.KeyUse.SIGNATURE).algorithm(JWSAlgorithm.ES256).build().toJSONString() + "]\n}";
+            case "cose.sign1" -> hex(COSEOperations.sign1(MESSAGE, ec().keys().getPrivate(), ec().keys().getPublic(), COSEOperations.SignAlgorithm.ES256));
+            case "cose.mac0" -> hex(COSEOperations.mac0(MESSAGE, sequence(32), COSEOperations.MacAlgorithm.HS256));
+            case "cose.encrypt0" -> hex(COSEOperations.encrypt0(MESSAGE, sequence(16), COSEOperations.EncryptAlgorithm.A128GCM));
+            case "emv.arqc" -> EMVOperations.generateARQC(TDES_KEY, EMVOperations.buildARQCData("000000001000", "000000000000",
+                    "0724", "0000000000", "0978", "260115", "00", "12345678"), 1);
             case "oid4vp.request" -> JOSEService.signJws("""
                     {"client_id":"x509_san_dns:verifier.lab.invalid","response_type":"vp_token",\
                     "response_mode":"direct_post.jwt","response_uri":"https://verifier.lab.invalid/response",\
@@ -320,6 +332,13 @@ final class ExampleMaterial {
             if (input == null) throw new IOException("Missing example: " + name);
             return new String(input.readAllBytes(), StandardCharsets.UTF_8);
         }
+    }
+
+    /** 00 01 02…, the key that the other examples have written. */
+    private static byte[] sequence(int length) {
+        byte[] key = new byte[length];
+        for (int at = 0; at < length; at++) key[at] = (byte) at;
+        return key;
     }
 
     private static String hex(byte[] value) {

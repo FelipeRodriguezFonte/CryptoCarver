@@ -115,9 +115,6 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
         if (view().thalesCryptogramField() != null) view().thalesCryptogramField().setText(MANUAL_CRYPTOGRAM);
         if (view().thalesCheckValueField() != null) view().thalesCheckValueField().setText(MANUAL_CHECK_VALUE);
         if (view().thalesComponentCheck() != null) view().thalesComponentCheck().setSelected(false);
-        if (view().thalesResultArea() != null) {
-            view().thalesResultArea().setText(t("module.keys.thales.exampleLoaded"));
-        }
     }
 
     void initializeThalesControls() {
@@ -200,7 +197,6 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
     void handleKeyBlockExample() {
         if (view().keyBlockInputArea() != null) view().keyBlockInputArea().setText(PUBLISHED_KEY_BLOCK);
         if (view().keyBlockLmkField() != null) view().keyBlockLmkField().setText(KEY_BLOCK_TEST_LMK);
-        if (view().keyBlockResultArea() != null) view().keyBlockResultArea().setText(t("module.keys.keyBlock.exampleLoaded"));
     }
 
     List<ComboBox<AtallaAkbHeader.Option>> atallaCombos() {
@@ -329,7 +325,6 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
         view().atallaMfkField().setText(KEY_BLOCK_TEST_LMK);
         view().atallaKeyField().setText("00112233445566778899AABBCCDDEEFF0123456789ABCDEF");
         view().atallaBlockArea().setText("1PUNE000,23AE722410BC25C24BB6AD0C900A16F085927D34A8C06EB0,DA3BB9004654010D");
-        if (view().atallaResultArea() != null) view().atallaResultArea().setText(com.cryptocarver.service.UiText.localize("Example loaded: external tool vector."));
     }
 
     void atallaPublish(String operation, String report) {

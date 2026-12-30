@@ -83,6 +83,9 @@
 - **La barra de estado dice lo que ha pasado.** «PIN block generado (Format 0)» o «Mensaje SOAP firmado» en vez de
   «Operación completada correctamente». Lo que falta por rellenar sale en ámbar, no en rojo, y una comprobación sin
   conclusión no lleva la marca de correcto.
+- **«Cargar ejemplo», siempre en la cabecera y en todas las pestañas.** EMV, Thales, Atalla, payShield y los lotes ICSF
+  tenían su propio botón dentro del formulario. Verificar un JWT, descifrar un JWE, comprobar un mensaje COSE, generar
+  un ARQC o decodificar un Track 2 no tenían ejemplo. Al cargarlo se borra el resultado anterior.
 
 ### Corregido
 

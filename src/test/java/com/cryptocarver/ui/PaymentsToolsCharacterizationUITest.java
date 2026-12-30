@@ -220,7 +220,7 @@ class PaymentsToolsCharacterizationUITest {
             panel.controller().handleHsmHostAnalyzeCommand();
             transcript.add(panel.step("bad header length", "hsmHostResultArea"));
         });
-        assertEquals("3847350eb99e639a5444a36f4fcbb2ef8999cb518744053fc4dffdc7f235ca66", digest(transcript), String.join("\n", transcript));
+        assertEquals("9c5353dbac998dbe6804a5a8ed3ac978a3734487c362dee04934f6380d0a6164", digest(transcript), String.join("\n", transcript));
     }
 
     @Test

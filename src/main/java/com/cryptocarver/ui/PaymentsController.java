@@ -159,6 +159,7 @@ public class PaymentsController {
     @FXML
     public void initialize() {
         moduleI18n = ModuleI18n.bind(paymentsContainer, ModuleTextCatalog.payments());
+        PageExamples.addPart(hsmHostCapturedFrameArea, this::handleHsmHostLoadExample);
         iso8583().configure();
         if (pinBlockFormatCombo != null && pinBlockFormatDecodeCombo != null) {
             pinBlocks().setupPinBlockFormats();

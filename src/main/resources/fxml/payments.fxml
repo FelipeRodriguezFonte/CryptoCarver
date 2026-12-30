@@ -320,7 +320,6 @@
                             <Button id="help_handleHsmHostCompose" text="Compose Command" onAction="#handleHsmHostCompose" styleClass="primary-button"/>
                             <Button id="help_handleHsmHostAnalyzeCommand" text="Analyze Command" onAction="#handleHsmHostAnalyzeCommand" styleClass="secondary-button"/>
                             <Button id="help_handleHsmHostAnalyzeResponse" text="Analyze Response" onAction="#handleHsmHostAnalyzeResponse" styleClass="secondary-button"/>
-                            <Button id="help_handleHsmHostLoadExample" text="Load NC Example" onAction="#handleHsmHostLoadExample" styleClass="secondary-button"/>
                         </FlowPane>
                     </VBox>
                     <ResultCard>

@@ -512,7 +512,6 @@ Controller declarado: `com.cryptocarver.ui.EMVController`.
 - `arpcResultArea` — **TextArea**, salida/read-only; etiqueta/prompt: “arpcResultArea”; `onAction`: `—`; editable=false, visible=false inicial.
 **🔐 Secure Messaging (Issuer Script)**
 - `smSchemeCombo` — **ComboBox**, entrada; etiqueta/prompt: “Scheme:”; `onAction`: `—`.
-- `—` — **Button**, acción; etiqueta/prompt: “Load Example”; `onAction`: `#handleSmLoadExample`.
 - `smMkSmiField` — **TextField**, entrada; etiqueta/prompt: “Issuer MAC master key, 16 bytes”; `onAction`: `—`.
 - `smMkSmcField` — **TextField**, entrada; etiqueta/prompt: “Issuer encryption master key, 16 bytes”; `onAction`: `—`.
 - `smPanSeqField` — **TextField**, entrada; etiqueta/prompt: “16 digits of PAN and sequence number”; `onAction`: `—`.
@@ -532,7 +531,6 @@ Controller declarado: `com.cryptocarver.ui.EMVController`.
 - `—` — **Button**, acción; etiqueta/prompt: “Generate MAC”; `onAction`: `#handleSmGenerateMac`.
 - `smResultArea` — **TextArea**, salida/read-only; etiqueta/prompt: “3. Command MAC”; `onAction`: `—`; editable=false, visible=false inicial.
 **📱 Visa HCE**
-- `—` — **Button**, acción; etiqueta/prompt: “Load Example”; `onAction`: `#handleHceLoadExample`.
 - `hceUdkField` — **TextField**, entrada; etiqueta/prompt: “16 bytes of card key in hex”; `onAction`: `—`.
 - `hceYearField` — **TextField**, entrada; etiqueta/prompt: “1 or 2 decimal digits”; `onAction`: `—`.
 - `hceHoursField` — **TextField**, entrada; etiqueta/prompt: “4 decimal digits”; `onAction`: `—`.
@@ -557,7 +555,6 @@ Controller declarado: `com.cryptocarver.ui.EMVController`.
 - `—` — **Button**, acción; etiqueta/prompt: “Calculate qVSDC”; `onAction`: `#handleHceQvsdc`.
 - `hceResultArea` — **TextArea**, salida/read-only; etiqueta/prompt: “Chip data”; `onAction`: `—`; editable=false, visible=false inicial.
 **💾 Mastercard Data Storage**
-- `—` — **Button**, acción; etiqueta/prompt: “Load Example”; `onAction`: `#handleDsLoadExample`.
 - `dsIdField` — **TextField**, entrada; etiqueta/prompt: “At least 6 bytes in hex”; `onAction`: `—`.
 - `—` — **Button**, acción; etiqueta/prompt: “Derive DSPK”; `onAction`: `#handleDsDspk`.
 - `dsOperatorIdField` — **TextField**, entrada; etiqueta/prompt: “8-byte operator ID in hex”; `onAction`: `—`.
@@ -573,7 +570,6 @@ Controller declarado: `com.cryptocarver.ui.EMVController`.
 - `—` — **Button**, acción; etiqueta/prompt: “Calculate summary”; `onAction`: `#handleDsSummary`.
 - `dsResultArea` — **TextArea**, salida/read-only; etiqueta/prompt: “3. Summary (OWHF1)”; `onAction`: `—`; editable=false, visible=false inicial.
 **ICC Dynamic Number**
-- `—` — **Button**, acción; etiqueta/prompt: “Load Example”; `onAction`: `#handleIccDnLoadExample`.
 - `dnMkField` — **PasswordField**, entrada; etiqueta/prompt: “MK-DN:”; `onAction`: `—`.
 - `dnPanField` — **TextField**, entrada; etiqueta/prompt: “PAN field (16 digits):”; `onAction`: `—`.
 - `dnAtcField` — **TextField**, entrada; etiqueta/prompt: “ATC:”; `onAction`: `—`.
@@ -581,7 +577,6 @@ Controller declarado: `com.cryptocarver.ui.EMVController`.
 - `—` — **Button**, acción; etiqueta/prompt: “Calculate dynamic number”; `onAction`: `#handleIccDnCalculate`.
 - `dnResultArea` — **TextArea**, salida/read-only; etiqueta/prompt: “Calculate the Mastercard ICC Dynamic Number from MK-DN, PAN/PSN, ATC and UN.”; `onAction`: `—`; editable=false, visible=false inicial.
 **CAP Token**
-- `—` — **Button**, acción; etiqueta/prompt: “Load Example”; `onAction`: `#handleCapLoadExample`.
 - `capIpbField` — **TextField**, entrada; etiqueta/prompt: “IPB:”; `onAction`: `—`.
 - `capIafField` — **TextField**, entrada; etiqueta/prompt: “IAF:”; `onAction`: `—`.
 - `capPanSnField` — **TextField**, entrada; etiqueta/prompt: “PAN sequence number:”; `onAction`: `—`.
@@ -603,8 +598,6 @@ Controller declarado: `com.cryptocarver.ui.EMVController`.
 **🎞 Track 2 Data**
 - `track2ResultArea` — **TextArea**, salida/read-only; etiqueta/prompt: “track2ResultArea”; `onAction`: `—`; editable=false, visible=false inicial.
 **🧾 Offline Data Authentication (SDA/DDA/CDA)**
-- `—` — **Button**, acción; etiqueta/prompt: “Issue Test Card”; `onAction`: `#handleOdaIssueTestCard`.
-- `—` — **Button**, acción; etiqueta/prompt: “Clear ODA”; `onAction`: `#handleOdaClear`.
 - `odaCaModulusArea` — **TextArea**, entrada; etiqueta/prompt: “Terminal CA key for this RID and index (8F)”; `onAction`: `—`.
 - `odaCaExponentField` — **TextField**, entrada; etiqueta/prompt: “03 or 010001”; `onAction`: `—`.
 - `odaIssuerCertificateArea` — **TextArea**, entrada; etiqueta/prompt: “As long as the CA modulus”; `onAction`: `—`.
@@ -771,7 +764,6 @@ Controller declarado: `com.cryptocarver.ui.IcsfBatchController`.
 - `icsfBatchInputArea` — **TextArea**, entrada; etiqueta/prompt: “MY.KEY.01|020000000100C000... — one per line, or two host rows, or one stacked block”; `onAction`: `—`.
 - `—` — **Button**, acción; etiqueta/prompt: “Analyze batch”; `onAction`: `#handleAnalyze`.
 - `—` — **Button**, acción; etiqueta/prompt: “Load File…”; `onAction`: `#handleLoadFile`.
-- `—` — **Button**, acción; etiqueta/prompt: “Load Example Batch”; `onAction`: `#handleLoadSample`.
 - `—` — **Button**, acción; etiqueta/prompt: “Save Report (.txt)…”; `onAction`: `#handleSaveText`.
 - `—` — **Button**, acción; etiqueta/prompt: “Save Inventory (.csv)…”; `onAction`: `#handleSaveCsv`.
 - `—` — **Button**, acción; etiqueta/prompt: “Clear”; `onAction`: `#handleClear`.
@@ -1207,14 +1199,12 @@ Controller declarado: `com.cryptocarver.ui.KeysController`.
 - `—` — **Button**, acción; etiqueta/prompt: “Decrypt Under LMK”; `onAction`: `#handleThalesDecrypt`.
 - `—` — **Button**, acción; etiqueta/prompt: “Explain Wrapping”; `onAction`: `#handleThalesDescribe`.
 - `—` — **Button**, acción; etiqueta/prompt: “Find Key Type”; `onAction`: `#handleThalesLookup`.
-- `—` — **Button**, acción; etiqueta/prompt: “Load Manual Example”; `onAction`: `#handleThalesLoadExample`.
 - `thalesResultArea` — **TextArea**, salida/read-only; etiqueta/prompt: “Two different things are both called a variant here. The key type variant enforces what kind of key this is and lands on the first byte of the LMK; the key scheme variant enforces the order of a multi-part key and lands on the first byte of the LMK's right half. Both are applied to the encrypting key, and each 8-byte part is encrypted separately in ECB.”; `onAction`: `—`; editable=false.
 **🧱 Thales Key Block**
 - `keyBlockInputArea` — **TextArea**, entrada; etiqueta/prompt: “S00072V2TG22N0003...”; `onAction`: `—`.
 - `keyBlockLmkField` — **TextField**, entrada; etiqueta/prompt: “Triple-length TDES, 48 hex characters”; `onAction`: `—`.
 - `—` — **Button**, acción; etiqueta/prompt: “Inspect Key Block”; `onAction`: `#handleKeyBlockInspect`.
 - `—` — **Button**, acción; etiqueta/prompt: “Unwrap Key Block”; `onAction`: `#handleKeyBlockUnwrap`.
-- `—` — **Button**, acción; etiqueta/prompt: “Load Manual Example”; `onAction`: `#handleKeyBlockExample`.
 - `keyBlockResultArea` — **TextArea**, salida/read-only; etiqueta/prompt: “Key Block LMK (optional, to unwrap the key):”; `onAction`: `—`; editable=false.
 **🏷 Atalla Key Block (AKB)**
 - `atallaTemplateCombo` — **ComboBox**, entrada; etiqueta/prompt: “Working-key template (table 2-9):”; `onAction`: `—`.
@@ -1233,7 +1223,6 @@ Controller declarado: `com.cryptocarver.ui.KeysController`.
 - `atallaBlockArea` — **TextArea**, entrada; etiqueta/prompt: “1PUNE000,B17A04DC...,4FFC0BC8BCC1980E”; `onAction`: `—`.
 - `—` — **Button**, acción; etiqueta/prompt: “Generate AKB”; `onAction`: `#handleAtallaGenerate`.
 - `—` — **Button**, acción; etiqueta/prompt: “Unwrap AKB”; `onAction`: `#handleAtallaUnwrap`.
-- `—` — **Button**, acción; etiqueta/prompt: “Load Example”; `onAction`: `#handleAtallaExample`.
 - `atallaResultArea` — **TextArea**, salida/read-only; etiqueta/prompt: “AKB (header,key,MAC) to unwrap:”; `onAction`: `—`; editable=false.
 **🔁 RSA Key Exchange › Export (Wrap)**
 - `rsaKexRecipientPemArea` — **TextArea**, entrada; etiqueta/prompt: “-----BEGIN PUBLIC KEY----- or -----BEGIN CERTIFICATE-----”; `onAction`: `—`.
@@ -1591,7 +1580,6 @@ Los campos y las cuatro acciones PIN tienen botones `?` creados por `PaymentsCon
 - `—` — **Button**, acción; etiqueta/prompt: “Compose Command”; `onAction`: `#handleHsmHostCompose`.
 - `—` — **Button**, acción; etiqueta/prompt: “Analyze Command”; `onAction`: `#handleHsmHostAnalyzeCommand`.
 - `—` — **Button**, acción; etiqueta/prompt: “Analyze Response”; `onAction`: `#handleHsmHostAnalyzeResponse`.
-- `—` — **Button**, acción; etiqueta/prompt: “Load NC Example”; `onAction`: `#handleHsmHostLoadExample`.
 - `hsmHostResultArea` — **TextArea**, salida/read-only; etiqueta/prompt: “Captured frame:”; `onAction`: `—`; editable=false.
 **ISO 8583 Message Inspector**
 - `iso8583ProfileCombo` — **ComboBox**, entrada; etiqueta/prompt: “Profile:”; `onAction`: `—`.

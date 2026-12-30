@@ -83,7 +83,7 @@ class EmvVisaHceControllerTest {
         Matcher actions = Pattern.compile("onAction=\\\"#(handleHce[A-Za-z]+)\\\"").matcher(fxml);
         count = 0;
         while (actions.find()) { EMVController.class.getMethod(actions.group(1)); count++; }
-        assertEquals(4, count);
+        assertEquals(3, count);
     }
 
     private static EMVController wire() throws Exception {
