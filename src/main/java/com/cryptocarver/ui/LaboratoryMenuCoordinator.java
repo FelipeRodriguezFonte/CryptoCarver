@@ -145,7 +145,16 @@ public final class LaboratoryMenuCoordinator {
         status.accept(I18nService.getInstance()
                 .text("module.payments.status.profileLoaded.press", nameOf(profile), ((Button) button).getText()));
         // After the navigation, which leaves the focus on the page it opened first.
-        Platform.runLater(button::requestFocus);
+        Platform.runLater(() -> focus(page.get(), button));
+    }
+
+    /**
+     * A module that opens for the first time is not drawn yet: what goes inside its pages is in no scene, and asking
+     * for the focus did nothing. When it was drawn, the focus went to the first thing that could have it, a tab.
+     */
+    static void focus(Node page, Node button) {
+        if (button.getScene() == null) page.applyCss();
+        button.requestFocus();
     }
 
     private void verifyProfile(PaymentProfile profile) {
