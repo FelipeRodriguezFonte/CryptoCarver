@@ -135,7 +135,7 @@
         </VBox>
 
         <!-- What comes out. -->
-        <ResultCard fx:id="authResultCard">
+        <ResultCard fx:id="authResultCard" filling="true">
             <output>
                 <TextArea fx:id="authOutputArea" prefHeight="160" styleClass="cipher-io-area,cipher-monospace"/>
             </output>

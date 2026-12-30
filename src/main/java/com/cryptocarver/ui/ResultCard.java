@@ -83,6 +83,9 @@ public final class ResultCard extends VBox {
     private TextArea latest;
     private boolean published = true;
     private boolean editableOutput;
+    private boolean filling;
+    /** The height in which the whole card can be read at once. */
+    private double room;
     private String ownPrompt;
     private List<Part> shownParts = List.of();
     private int[] sizes;
@@ -158,6 +161,7 @@ public final class ResultCard extends VBox {
         mainCopy.getStyleClass().addAll("quiet-button", "compact-button");
         mainCopy.setMinWidth(Region.USE_PREF_SIZE);
         mainCopy.setOnAction(event -> ReportView.copy(toCopy(returned)));
+        VBox.setVgrow(value, Priority.ALWAYS);
         getChildren().addAll(header, earlier, outputTabs, verdict, mainRow, value, facts, parts, actions, extraActions, advice, report, explanation);
         I18nService.getInstance().addLocaleChangeListener(localeListener);
         localize();
@@ -267,6 +271,29 @@ public final class ResultCard extends VBox {
         if (main == null) return;
         main.setEditable(editable);
         if (editable) main.setPromptText(ownPrompt);
+    }
+
+    public boolean isFilling() { return filling; }
+
+    /** For a page with a form longer than the usual result: next to it, the value takes the height there is. */
+    public void setFilling(boolean fills) {
+        filling = fills;
+        showValue();
+    }
+
+    /** What the columns give to a card that fills them: no more than what is in sight at once. */
+    void allowHeight(double height) {
+        if (room == height) return;
+        room = height;
+        requestLayout();
+    }
+
+    /** Only the value can take more: a card with just a yes or a no stays as it is. */
+    @Override
+    protected double computeMaxHeight(double width) {
+        if (!filling) return super.computeMaxHeight(width);
+        double needed = prefHeight(width < 0 && getWidth() > 0 ? getWidth() : width);
+        return value.isManaged() ? Math.max(needed, room) : needed;
     }
 
     /** What chooses how the value is written, for a page with a format of its own. */
@@ -538,7 +565,7 @@ public final class ResultCard extends VBox {
         value.setVisible(something);
         value.setManaged(something && !drawn);
         value.setClip(drawn ? new javafx.scene.shape.Rectangle() : null);
-        value.setMinHeight(showsReport() && !drawn ? heightOf(output.getText()) : Region.USE_COMPUTED_SIZE);
+        value.setMinHeight((filling || showsReport()) && !drawn && output != null ? heightOf(output.getText()) : Region.USE_COMPUTED_SIZE);
     }
 
     /** As tall as the text needs, up to most of a window: reading a report through a slot is a nuisance. */
