@@ -82,6 +82,9 @@
 - **Seleccionar un nodo ya no cambia lo que hace.** Si el valor guardado no estaba en la lista, el inspector ponía la
   primera opción sin avisar. El ejemplo AES-CMAC pasaba a `HmacSHA256`, y un proceso antiguo con `3DES/CBC/PKCS7Padding`,
   a AES-GCM. Ahora se conserva y sale al final de la lista.
+- **El MAC de ISO 9797-1, algoritmos 2, 4 y 6, sale bien con datos que llenan sus bloques.** Los rellenos 1 y 3 añadían
+  un bloque de ceros de más cuando la longitud ya era múltiplo de 8 bytes. En esos casos el MAC cambia respecto a
+  versiones anteriores. Con 8 bytes o menos y relleno 1, los algoritmos 4 y 6 avisan de que necesitan dos bloques.
 
 # 2.5.0 — 2026-12-24
 

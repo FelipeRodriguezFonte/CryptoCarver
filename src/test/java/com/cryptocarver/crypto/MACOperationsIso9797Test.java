@@ -8,39 +8,54 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * External-vector regression tests for ISO/IEC 9797-1:1999 Annex A.
+ * ISO/IEC 9797-1 algorithms 2, 4 and 6 with the keys and the data of the examples of the standard:
+ * K=0123456789ABCDEF, K'=FEDCBA9876543210 and "Now is the time for all ", which fills three blocks exactly.
  *
- * The Annex fixes DEA keys K=0123456789ABCDEF and
- * K'=FEDCBA9876543210, ASCII data string 1 "Now is the time for all ",
- * ignores DES parity bits, derives K'' by complementing alternating 4-bit
- * substrings, and specifies m=32 for Algorithms 2/4 and m=64 for 6.
- * The expected tags below are the Annex-A calculation values (the public
- * preview exposes the input/key table and Algorithm 1 worksheet; the
- * algorithm equations are Clause 7.2/7.4/7.6).
+ * <p>The expected values were calculated with OpenSSL, block by block, and not copied from the annex. The same
+ * calculation gives A1C72E74EA3FA9B6 for algorithm 3 with padding method 1, the published X9.19 example.</p>
  */
 class MACOperationsIso9797Test {
     private static final byte[] KEY = hex("0123456789ABCDEFFEDCBA9876543210");
     private static final byte[] DATA = "Now is the time for all ".getBytes(StandardCharsets.US_ASCII);
 
     @Test
-    void annexAAlgorithm2UsesAllThreePaddingMethods() throws Exception {
-        assertArrayEquals(hex("F24F8014"), MACOperations.generateISO9797Alg2(DATA, KEY, MACOperations.Iso9797Padding.METHOD_1, 32));
+    void algorithm2UsesAllThreePaddingMethods() throws Exception {
+        assertArrayEquals(hex("541567CB"), MACOperations.generateISO9797Alg2(DATA, KEY, MACOperations.Iso9797Padding.METHOD_1, 32));
         assertArrayEquals(hex("A888D311"), MACOperations.generateISO9797Alg2(DATA, KEY, MACOperations.Iso9797Padding.METHOD_2, 32));
-        assertArrayEquals(hex("647B51C3"), MACOperations.generateISO9797Alg2(DATA, KEY, MACOperations.Iso9797Padding.METHOD_3, 32));
+        assertArrayEquals(hex("B3031918"), MACOperations.generateISO9797Alg2(DATA, KEY, MACOperations.Iso9797Padding.METHOD_3, 32));
     }
 
     @Test
-    void annexAAlgorithm4UsesInitialAndFinalTransformations() throws Exception {
-        assertArrayEquals(hex("9E6FAE81"), MACOperations.generateISO9797Alg4(DATA, KEY, MACOperations.Iso9797Padding.METHOD_1, 32));
+    void algorithm4UsesInitialAndFinalTransformations() throws Exception {
+        assertArrayEquals(hex("AD3502B7"), MACOperations.generateISO9797Alg4(DATA, KEY, MACOperations.Iso9797Padding.METHOD_1, 32));
         assertArrayEquals(hex("61C333E3"), MACOperations.generateISO9797Alg4(DATA, KEY, MACOperations.Iso9797Padding.METHOD_2, 32));
-        assertArrayEquals(hex("2809FA42"), MACOperations.generateISO9797Alg4(DATA, KEY, MACOperations.Iso9797Padding.METHOD_3, 32));
+        assertArrayEquals(hex("952AF838"), MACOperations.generateISO9797Alg4(DATA, KEY, MACOperations.Iso9797Padding.METHOD_3, 32));
     }
 
     @Test
-    void annexAAlgorithm6XorsTheTwoAlgorithm4Chains() throws Exception {
-        assertArrayEquals(hex("7897AA0F57E2F4F1"), MACOperations.generateISO9797Alg6(DATA, KEY, MACOperations.Iso9797Padding.METHOD_1, 64));
+    void algorithm6XorsTheTwoAlgorithm4Chains() throws Exception {
+        assertArrayEquals(hex("0F55A76576D045E7"), MACOperations.generateISO9797Alg6(DATA, KEY, MACOperations.Iso9797Padding.METHOD_1, 64));
         assertArrayEquals(hex("629F4A0400BD51AF"), MACOperations.generateISO9797Alg6(DATA, KEY, MACOperations.Iso9797Padding.METHOD_2, 64));
-        assertArrayEquals(hex("0FFADD8C925E8578"), MACOperations.generateISO9797Alg6(DATA, KEY, MACOperations.Iso9797Padding.METHOD_3, 64));
+        assertArrayEquals(hex("058AAED787CFB80B"), MACOperations.generateISO9797Alg6(DATA, KEY, MACOperations.Iso9797Padding.METHOD_3, 64));
+    }
+
+    /** 22 bytes: the zeros that complete the last block are still added. */
+    @Test
+    void dataThatLeavesABlockHalfFullIsCompleted() throws Exception {
+        byte[] data = "Now is the time for it".getBytes(StandardCharsets.US_ASCII);
+        assertArrayEquals(hex("9EBC16438BAD047C"), MACOperations.generateISO9797Alg2(data, KEY, 1, 64));
+        assertArrayEquals(hex("A9878BCC5DE3DB73"), MACOperations.generateISO9797Alg2(data, KEY, 3, 64));
+        assertArrayEquals(hex("05F1084C1DE3A33D"), MACOperations.generateISO9797Alg4(data, KEY, 1, 64));
+        assertArrayEquals(hex("F3552B36FE885BE6"), MACOperations.generateISO9797Alg6(data, KEY, 3, 64));
+    }
+
+    /** Eight bytes are one block, and algorithms 4 and 6 need two: padding method 1 no longer adds the second. */
+    @Test
+    void aSingleFullBlockIsTooShortForAlgorithms4And6() throws Exception {
+        assertThrows(IllegalArgumentException.class, () -> MACOperations.generateISO9797Alg4(new byte[8], KEY, 1, 64));
+        assertThrows(IllegalArgumentException.class, () -> MACOperations.generateISO9797Alg6(new byte[8], KEY, 1, 64));
+        org.junit.jupiter.api.Assertions.assertEquals(8, MACOperations.generateISO9797Alg2(new byte[8], KEY, 1, 64).length);
+        org.junit.jupiter.api.Assertions.assertEquals(8, MACOperations.generateISO9797Alg4(new byte[8], KEY, 3, 64).length);
     }
 
     @Test
