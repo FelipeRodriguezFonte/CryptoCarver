@@ -8,6 +8,7 @@ This screen builds or interprets a PIN field/block in clear hex. A clear PIN fie
 - PAN is 13–19 decimal digits when present. It is required for formats with PAN binding. The clear encoder also rejects a malformed nonempty PAN for formats whose implementation ignores it. Whitespace is stripped from PAN before encoding/decoding.
 - A normal block is 8 bytes / 16 hex characters. ISO-4 clear PIN and PAN fields are each 16 bytes / 32 hex characters. Hex characters are not bytes.
 - Decode requires a block and, for PAN-based formats, PAN. The current ISO-4 clear-panel UI also requires a nonempty PAN and accepts a 32-hex PAN field; the ISO-4 clear PIN-field decoder itself reads the PIN field and does not use that input.
+- In the formats that XOR the PAN, the result also shows the clear PIN field before that XOR, where the PIN can be read: `041234FFFFFFFFFF` for PIN `1234` in ISO-0.
 - The result panel shows block/PIN and current UI details; it can therefore display sensitive values. Help reads neither fields nor result text.
 
 ## Format behavior from the implemented catalog
@@ -35,7 +36,7 @@ The padding combo is populated from `PinBlockFormat.paddingOptions()` and defaul
 
 Synthetic round trip: PIN `1234`, PAN `4761739001010010`, ISO-0. Encode produces an 8-byte/16-hex clear block. Decode that output with ISO-0 and the same PAN to recover `1234`. With ISO-2, the PAN is not part of the PIN-block construction.
 
-Negative checks: `12A4` is not a decimal PIN; an empty PAN is rejected for ISO-0; selecting `A` as VISA-2 padding is unsupported. Decode rejects non-hex blocks and lengths other than 16 hex characters, or 32 for ISO-4. These are current UI/engine rules; no cryptographic behavior is changed by help.
+Negative checks: `12A4` is not a decimal PIN; an empty PAN is rejected for ISO-0; selecting `A` as VISA-2 padding is unsupported. Decode rejects non-hex blocks and lengths other than 16 hex characters, or 32 for ISO-4. In ISO-0, 1, 2 and 3 and the formats built on them it also checks the control nibble, a length of 4–12 and decimal PIN digits, and the `F` fill where the format fixes it: another PAN or format gives an error and not another PIN. ISO-1 and ISO-3 cannot always tell, because their fill is random. These are current UI/engine rules; no cryptographic behavior is changed by help.
 
 ## Sources
 

@@ -117,6 +117,11 @@
 
 ### Corregido
 
+- **Un PIN block que no cuadra ya no da un PIN falso.** Con otro PAN, otra clave u otro formato, decodificar ISO-0, 1, 2 y
+  3, sus equivalentes (ANSI X9.8, VISA-1, ECI-1, ECI-4 y Europay) e IBM 3624 devolvía lo que hubiera en el sitio del PIN.
+  Ahora da un error, también en el Process Designer. En ISO-1 e ISO-3 no siempre se puede saber: su relleno es aleatorio.
+- **El resultado de un PIN block enseña el campo PIN antes del XOR con el PAN**, donde se lee el PIN:
+  `041234FFFFFFFFFF` y no solo `041217BA9876FEDC`.
 - **Cada perfil del Laboratorio abre su página.** Los de TR-31 abrían la generación de claves, los de EMV siempre la
   clave de sesión y los de secure messaging no se podían cargar. Ahora se abre la pestaña que toca, sin restos ni
   avisos de lo anterior, y la barra de estado dice qué botón pulsar.

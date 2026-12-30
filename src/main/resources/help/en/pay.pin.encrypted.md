@@ -20,7 +20,7 @@ AES round trip: use ISO-4, PIN `1234`, the same PAN and a valid 16-byte AES test
 
 No-key state: with ISO-0 and no encode key, the screen returns a 16-hex clear block and reports `No key supplied`. With ISO-4 and no key, it returns the 32-hex clear PIN field, not a protected block.
 
-Negative checks: a 10-byte TDES key is rejected; malformed/non-hex block input fails decode; an ISO-4 block of the wrong size fails; using a different PAN/key will not recover the expected PIN. Help itself does not run any handler.
+Negative checks: a 10-byte TDES key is rejected; malformed/non-hex block input fails decode; an ISO-4 block of the wrong size fails; a different PAN/key does not recover the expected PIN, and in most cases it is told as an error. Help itself does not run any handler.
 
 ## Sources
 

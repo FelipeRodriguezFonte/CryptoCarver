@@ -60,6 +60,60 @@ class PaymentOperationsLegacyPinBlockTest {
         assertEquals("1234", PaymentOperations.decodePinBlock(java.util.HexFormat.of().formatHex(block), PAN, "ISO-3"));
     }
 
+    private static final String CARD = "4512345678901234";
+
+    private static void refuses(String said, String block, String pan, String format) {
+        IllegalArgumentException refused = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> PaymentOperations.decodePinBlock(block, pan, format), format + " " + block);
+        assertTrue(refused.getMessage().startsWith(said), format + " " + block + ": " + refused.getMessage());
+    }
+
+    /** With another PAN, key or format it gave the digits that were in the place of the PIN, like 1206 or C3F2A7948. */
+    @Test
+    void aBlockThatDoesNotHoldTogetherGivesNoPin() {
+        String noPin = "No valid PIN in the PIN block", iso0 = "041217BA9876FEDC";
+        for (String format : java.util.List.of("ISO-0", "ANSI X9.8", "VISA-1", "ECI-1")) {
+            refuses(noPin, iso0, "4111111111111111", format);
+            refuses("PIN block is not ISO format 0: control field `A`", "A9C3D1E2F3041526", CARD, format);
+            refuses("PIN length must be between 4 and 12: `15`", "0F1217BA9876FEDC", CARD, format);
+            refuses("PIN length must be between 4 and 12: `3`", "031217BA9876FEDC", CARD, format);
+            refuses("PAN must be at least 13 digits", iso0, "", format);
+            refuses("PIN block must contain exactly 16", "0412", CARD, format);
+        }
+        refuses(noPin, "241217BA9876FEDC", "4111111111111111", "Europay/MasterCard");
+        for (String format : java.util.List.of("ISO-1", "ECI-4")) {
+            refuses("PIN block is not ISO format 1: control field `0`", iso0, CARD, format);
+            refuses(noPin, "1412A4FFFFFFFFFF", CARD, format);
+        }
+        refuses("PIN block is not ISO format 2: control field `0`", iso0, CARD, "ISO-2");
+        refuses(noPin, "241234FFFFFFFFF0", CARD, "ISO-2");
+        refuses("PIN block is not ISO format 3: control field `0`", iso0, CARD, "ISO-3");
+        refuses(noPin, "A9C3D1E2F3041526", CARD, "IBM 3624");
+        refuses(noPin, "1234FFFF0FFFFFFF", CARD, "IBM 3624");
+    }
+
+    /** What is told goes to the screen and to the log: neither the digits of the block nor those of the card. */
+    @Test
+    void theReasonDoesNotQuoteTheBlock() {
+        String said = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> PaymentOperations.decodePinBlock("041217BA9876FEDC", "4111111111111111", "ISO-0")).getMessage();
+        assertTrue(said.chars().noneMatch(Character::isDigit), said);
+        // What hides the secrets of a message took "PIN: check" for one.
+        assertEquals(said, com.cryptocarver.ui.InlineErrorPresenter.redactSecrets(said));
+    }
+
+    @Test
+    void thePinFieldIsTheBlockBeforeTheXor() {
+        assertEquals("041234FFFFFFFFFF", PaymentOperations.clearPinField("041217BA9876FEDC", CARD, "ISO-0"));
+        assertEquals("241234FFFFFFFFFF", PaymentOperations.clearPinField("241217ba9876fedc", CARD, "Europay/MasterCard"));
+        assertEquals("341234FAFCFCABAA", PaymentOperations.clearPinField("341217BF9B75AA89", CARD, "ISO-3"));
+        assertEquals("041234FFFFFFFFFF", PaymentOperations.clearPinField("041271EDCBA9876F", CARD, "Plus Network"));
+        for (PinBlockFormat format : PinBlockFormat.values()) {
+            boolean mixes = format.usesPan() && format != PinBlockFormat.ISO4;
+            assertEquals(mixes, PaymentOperations.clearPinField("041217BA9876FEDC", CARD, format.displayName()) != null, format.name());
+        }
+    }
+
     @Test
     void eciFormatsHaveExpectedLegacyAliases() throws Exception {
         assertEquals(PaymentOperations.encodePinBlock("1234", PAN, "ISO-0"),

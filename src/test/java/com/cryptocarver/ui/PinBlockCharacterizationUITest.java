@@ -81,7 +81,7 @@ class PinBlockCharacterizationUITest {
                 transcript.add(panel.reporter().drain(random));
             }
         });
-        assertEquals("727657eca30ef611549346ec0068e588a30e3bdca027fc8e5f4a5cd1e7d543a1", digest(transcript), String.join("\n", transcript));
+        assertEquals("cf0180bf22350701e415b16e3014c728e2dd7cba94b7733e31ba5f48b3c9c78e", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
@@ -109,7 +109,7 @@ class PinBlockCharacterizationUITest {
                         + " " + panel.reporter().drain(false));
             }
         });
-        assertEquals("e4ccc2ea77605e9780bf16d173819b133be6dee70d25d161d94d3a2d11929d36", digest(transcript), String.join("\n", transcript));
+        assertEquals("c60d5b68978d169bf415346ae885cdfcb598526f6e72736cd99c3338e8802441", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
@@ -141,7 +141,7 @@ class PinBlockCharacterizationUITest {
                 transcript.add(panel.reporter().drain(random));
             }
         });
-        assertEquals("219e26a4e8727f055fb6a28e6c07b07ce8714ae088cefbbdd6f4171943ab0d2a", digest(transcript), String.join("\n", transcript));
+        assertEquals("9f2a94c50bc9bec604ade4e137c40a6e6a6f21d06e258e4231a61bf0b64089cc", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
@@ -184,7 +184,7 @@ class PinBlockCharacterizationUITest {
             panel.controller().handleDecodeEncryptedPinBlock();
             transcript.add("iso4 wrong block " + panel.reporter().drain(false));
         });
-        assertEquals("d5407d202a08eacc5c1eb662fcaffeb3d116edc261606f0e0476dea21f8f3eb0", digest(transcript), String.join("\n", transcript));
+        assertEquals("b748a88be7023a6888353f205df551e631279a1eadb82d831d21902f5c79abc4", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
@@ -198,6 +198,26 @@ class PinBlockCharacterizationUITest {
             String reported = panel.reporter().drain(false);
             assertTrue(!reported.contains("publish"), reported);
             assertTrue(reported.startsWith("error ") && reported.endsWith("@encPinBlockKeyField"), reported);
+        });
+    }
+
+    /** It gave another PIN, and the error went to the key that encrypts. */
+    @Test
+    void anotherPanGivesNoPinAndTheErrorGoesToWhatWasDecoded() throws Exception {
+        withPanel(panel -> {
+            panel.combo("encPinBlockFormatCombo").setValue("Format 0 (ISO-0)");
+            panel.field("encPinBlockFieldDecode").setText("BF5D44D08D106392");
+            panel.field("encPinBlockKeyFieldDecode").setText(TDES_KEY);
+            for (String[] each : new String[][] {{"4111111111111111", "encPinBlockFieldDecode"}, {"", "encPanFieldDecode"}}) {
+                panel.field("encPanFieldDecode").setText(each[0]);
+                panel.controller().handleDecodeEncryptedPinBlock();
+                String reported = panel.reporter().drain(false);
+                assertTrue(reported.startsWith("error ") && !reported.contains("publish") && reported.endsWith("@" + each[1]), reported);
+            }
+            panel.field("encPanFieldDecode").setText("4512345678901234");
+            panel.controller().handleDecodeEncryptedPinBlock();
+            assertTrue(panel.area("encResultArea").getText().contains("Clear PIN field (before XOR): 041234FFFFFFFFFF"));
+            assertEquals("Decoded PIN: 1234", decodedPinLine(panel.area("encResultArea").getText()));
         });
     }
 
