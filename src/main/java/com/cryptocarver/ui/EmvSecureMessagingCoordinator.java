@@ -68,6 +68,20 @@ final class EmvSecureMessagingCoordinator {
         view.smDataField().get().setText(enciphered(skEnc, "4222"));
     }
 
+    /** Fills the third step, the MAC; what the other two had belongs to other data. */
+    void loadProfile(com.cryptocarver.model.payments.PaymentProfile profile) {
+        view.smSchemeCombo().get().setValue(profile.getParameter("scheme"));
+        for (Supplier<TextInputControl> field : java.util.List.of(view.smMkSmiField(), view.smMkSmcField(), view.smPanSeqField(),
+                view.smCommandNumberField(), view.smUdkSmiField(), view.smUdkSmcField(), view.smSkEncField(), view.smPinField(),
+                view.smUdkAField())) field.get().clear();
+        view.smAcField().get().setText(profile.getInput("ac"));
+        view.smAtcField().get().setText(profile.getInput("atc"));
+        view.smSkMacField().get().setText(profile.getInput("sessionKey"));
+        view.smHeaderField().get().setText(profile.getInput("header"));
+        view.smDataField().get().setText(profile.getInput("data"));
+        reporter.get().updateStatus(t("module.payments.status.profileLoaded", LaboratoryMenuCoordinator.nameOf(profile)));
+    }
+
     void handleSmEncipherPin() {
         if (smVisa() ? InlineValidationSupport.incomplete(reporter.get(), view.smResultArea().get(), view.smSkEncField().get(), view.smPinField().get(), view.smUdkAField().get())
                 : InlineValidationSupport.incomplete(reporter.get(), view.smResultArea().get(), view.smSkEncField().get(), view.smPinField().get())) return;

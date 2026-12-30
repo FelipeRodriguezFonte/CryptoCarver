@@ -443,19 +443,16 @@ public class PaymentsController {
                         selectPinFormat(pinBlockFormatCombo, formatStr);
                     }
                     if (pinField != null && p.getInputs().containsKey("pin")) pinField.setText(p.getInputs().get("pin"));
-                    if (panFieldEncode != null && p.getInputs().containsKey("pan")) panFieldEncode.setText(p.getInputs().get("pan"));
+                    if (panFieldEncode != null) panFieldEncode.setText(p.getInputs().getOrDefault("pan", ""));
                 } else {
                     if (pinBlockFormatDecodeCombo != null) {
                         selectPinFormat(pinBlockFormatDecodeCombo, formatStr);
                     }
                     if (pinBlockField != null && p.getInputs().containsKey("pinBlock")) pinBlockField.setText(p.getInputs().get("pinBlock"));
-                    if (panFieldDecode != null && p.getInputs().containsKey("pan")) panFieldDecode.setText(p.getInputs().get("pan"));
+                    if (panFieldDecode != null) panFieldDecode.setText(p.getInputs().getOrDefault("pan", ""));
                 }
             }
             updateStatus(t("module.payments.status.profileLoaded", LaboratoryMenuCoordinator.nameOf(p)));
-        } else if (p.getType() == com.cryptocarver.model.payments.PaymentProfile.ProfileType.SECURE_MESSAGING) {
-            // The Payments screen has no secure-messaging form to fill; say so instead of "loaded".
-            updateStatus(t("module.payments.status.profileNoForm", LaboratoryMenuCoordinator.nameOf(p)));
         }
     }
 

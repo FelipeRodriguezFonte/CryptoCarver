@@ -2,6 +2,7 @@ package com.cryptocarver.ui;
 
 import com.cryptocarver.crypto.DukptKsn;
 import com.cryptocarver.crypto.AesDukpt;
+import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
@@ -97,6 +98,23 @@ final class DukptCoordinator {
         if (dukptAesUsageCombo != null) { dukptAesUsageCombo.getItems().setAll("Data encryption (encrypt)", "Data encryption (decrypt)", "PIN encryption", "MAC generation", "MAC verification", "MAC both ways", "Key encryption", "Key derivation"); dukptAesUsageCombo.setValue("Data encryption (encrypt)"); }
         if (dukptAesKeyTypeCombo != null) { dukptAesKeyTypeCombo.getItems().setAll("AES-128", "AES-192", "AES-256"); dukptAesKeyTypeCombo.setValue("AES-128"); }
         updateDukptOptionsVisibility();
+        for (Node control : new Node[]{dukptBdkField, dukptKsnField, dukptSchemeCombo, dukptTdesUsageCombo, dukptAesUsageCombo, dukptAesKeyTypeCombo}) {
+            if (control instanceof TextField field) field.textProperty().addListener(changed -> forgetProfile());
+            else if (control instanceof ComboBox<?> combo) combo.valueProperty().addListener(changed -> forgetProfile());
+        }
+    }
+
+    /** With other data, what the profile should give says nothing about the result. */
+    private void forgetProfile() {
+        loadedDukptProfileName = null;
+        loadedDukptExpectedWorkingKey = null;
+    }
+
+    /** After its data, which are a change too. */
+    private void rememberProfile(com.cryptocarver.model.payments.PaymentProfile p) {
+        loadedDukptProfileName = LaboratoryMenuCoordinator.nameOf(p);
+        loadedDukptExpectedWorkingKey = p.getOutputs().get("workingKey");
+        updateStatus(t("module.payments.status.profileLoaded", LaboratoryMenuCoordinator.nameOf(p)));
     }
 
     private void updateDukptOptionsVisibility() {
@@ -246,18 +264,14 @@ final class DukptCoordinator {
         selectedTdesUsage = p.getParameters().getOrDefault("usage", "").toLowerCase().contains("mac")
                 ? DukptKsn.TdesKeyUsage.MAC_REQUEST : DukptKsn.TdesKeyUsage.PIN_ENCRYPTION;
         if (dukptTdesUsageCombo != null) dukptTdesUsageCombo.setValue(selectedTdesUsage.label());
-        loadedDukptProfileName = p.getName();
-        loadedDukptExpectedWorkingKey = p.getOutputs().get("workingKey");
         if (dukptBdkField != null && p.getInputs().containsKey("bdk")) dukptBdkField.setText(p.getInputs().get("bdk"));
         if (dukptKsnField != null && p.getInputs().containsKey("ksn")) dukptKsnField.setText(p.getInputs().get("ksn"));
-        updateStatus(t("module.payments.status.profileLoaded", LaboratoryMenuCoordinator.nameOf(p)));
+        rememberProfile(p);
     }
 
     /** Fills the DUKPT panel from an AES laboratory profile and remembers its expected working key. */
     void loadAesProfile(com.cryptocarver.model.payments.PaymentProfile p) {
         if (dukptSchemeCombo != null) dukptSchemeCombo.setValue("AES (X9.24-3, 12-byte KSN)");
-        loadedDukptProfileName = p.getName();
-        loadedDukptExpectedWorkingKey = p.getOutputs().get("workingKey");
         if (dukptAesUsageCombo != null && p.getParameters().containsKey("usage")) {
             String usageStr = p.getParameters().get("usage");
             for (String item : dukptAesUsageCombo.getItems()) {
@@ -266,6 +280,8 @@ final class DukptCoordinator {
         }
         if (dukptBdkField != null && p.getInputs().containsKey("bdk")) dukptBdkField.setText(p.getInputs().get("bdk"));
         if (dukptKsnField != null && p.getInputs().containsKey("ksn")) dukptKsnField.setText(p.getInputs().get("ksn"));
-        updateStatus(t("module.payments.status.profileLoaded", LaboratoryMenuCoordinator.nameOf(p)));
+        String scheme = p.getParameters().getOrDefault("scheme", "");
+        if (dukptAesKeyTypeCombo != null) dukptAesKeyTypeCombo.getItems().stream().filter(scheme::endsWith).findFirst().ifPresent(dukptAesKeyTypeCombo::setValue);
+        rememberProfile(p);
     }
 }

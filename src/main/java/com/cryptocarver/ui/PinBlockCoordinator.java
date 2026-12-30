@@ -340,6 +340,14 @@ final class PinBlockCoordinator {
                 showError(t("module.payments.error.inputTitle"), t("module.payments.error.enterPanForFormat", format), "encPanFieldEncode");
                 return;
             }
+            if (!pin.matches("\\d{4,12}")) {
+                InlineValidationSupport.noResult(reporter(), encResultArea, t("module.payments.error.pinLength"), "encPinField", null);
+                return;
+            }
+            if (!pan.isEmpty() && !pan.matches("\\d{13,19}")) {
+                InlineValidationSupport.noResult(reporter(), encResultArea, t("module.payments.error.panInvalid"), "encPanFieldEncode", null);
+                return;
+            }
 
             // 1. Create clear PIN block using PaymentOperations (which supports all
             // formats)
@@ -385,7 +393,7 @@ final class PinBlockCoordinator {
                     .status(t("module.payments.status.pinBlockEncrypted", format)).build());
 
         } catch (Exception e) {
-            showError(t("module.payments.error.encodingTitle"), t("module.payments.error.operation", t("module.payments.result.encryptedPinBlock"), e.getMessage()));
+            showError(t("module.payments.error.encodingTitle"), t("module.payments.error.operation", t("module.payments.operation.encryptedPinBlock"), e.getMessage()));
             LOG.error("Encrypted PIN block encoding failed", e);
         }
     }

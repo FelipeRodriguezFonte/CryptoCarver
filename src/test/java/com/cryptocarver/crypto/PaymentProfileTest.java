@@ -20,6 +20,32 @@ public class PaymentProfileTest {
         }
     }
 
+    /** Two of them were called tr31_pos_2: only the first could be found. */
+    @Test
+    public void everyProfileHasItsOwnIdAndName() {
+        List<PaymentProfile> profiles = PaymentProfileManager.getAllProfiles();
+        assertEquals(profiles.size(), profiles.stream().map(PaymentProfile::getId).distinct().count());
+        assertEquals(profiles.size(), profiles.stream().map(PaymentProfile::getName).distinct().count());
+    }
+
+    /** The length takes one digit of the block: with 13 it said D and the block was another one. */
+    @Test
+    public void anIsoPinBlockOnlyTakesTheLengthsOfTheStandard() throws Exception {
+        String pan = "4512345678901234";
+        for (String format : List.of("ISO-0", "ISO-1", "ISO-2", "ISO-3", "ANSI X9.8", "VISA-1", "ECI-1", "ECI-4")) {
+            for (String pin : List.of("123", "1234567890123")) {
+                Exception refused = assertThrows(IllegalArgumentException.class, () -> PaymentOperations.encodePinBlock(pin, pan, format), format);
+                assertTrue(refused.getMessage().startsWith("PIN length must be between 4 and 12"), refused.getMessage());
+            }
+            for (String pin : List.of("1234", "123456789012")) {
+                assertEquals(pin, PaymentOperations.decodePinBlock(PaymentOperations.encodePinBlock(pin, pan, format), pan, format), format);
+            }
+        }
+        assertEquals("PAN must be at least 13 digits",
+                assertThrows(IllegalArgumentException.class, () -> PaymentOperations.encodePinBlock("1234", "", "ISO-0")).getMessage());
+        assertEquals("1234", PaymentOperations.decodePinBlock(PaymentOperations.encodePinBlock("1234", "", "ISO-1"), "", "ISO-1"));
+    }
+
     @Test
     public void testStrictBuilderValidation() {
         // Test missing TR31 arguments

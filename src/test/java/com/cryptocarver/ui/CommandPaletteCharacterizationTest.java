@@ -260,24 +260,21 @@ class CommandPaletteCharacterizationTest {
 
     @Test
     void laboratoryMenuLocalizesAndRoutesEveryProfile() throws Exception {
-        AtomicReference<Menu> lab = new AtomicReference<>();
-        List<String> routes = new java.util.ArrayList<>();
         runFx(() -> {
             I18nService.getInstance().setPreference(LanguagePreference.ES);
-            lab.set(new Menu());
-            new LaboratoryMenuCoordinator(lab.get(), routes::add, () -> null, () -> null, () -> null,
-                    new DialogService(), () -> null).setup();
-            for (javafx.scene.control.MenuItem item : lab.get().getItems()) {
+            Menu lab = field(controller, "laboratoryMenu");
+            for (javafx.scene.control.MenuItem item : lab.getItems()) {
                 if (item instanceof Menu profileMenu) {
                     assertEquals("Cargar datos", profileMenu.getItems().get(0).getText());
                     assertEquals("Ejecutar y verificar", profileMenu.getItems().get(1).getText());
-                    profileMenu.getItems().get(0).fire();
+                    assertFalse(profileMenu.getItems().get(0).isDisable(), profileMenu.getText());
                 }
             }
         });
-        assertTrue(routes.contains("Symmetric Keys"));
-        assertTrue(routes.contains("EMV Tool"));
-        assertTrue(routes.contains("Payments"));
+        for (var profile : com.cryptocarver.model.payments.PaymentProfileManager.getAllProfiles()) {
+            String route = LaboratoryMenuCoordinator.Place.of(profile).route();
+            assertTrue(UiNavigationRegistry.resolve(route).isPresent(), profile.getId() + " -> " + route);
+        }
     }
 
     @Test

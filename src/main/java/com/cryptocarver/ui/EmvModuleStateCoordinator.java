@@ -44,6 +44,7 @@ final class EmvModuleStateCoordinator {
             Supplier<TextInputControl> emvDolResultArea,
             Supplier<ComboBox<String>> arqcPaddingMethod,
             Supplier<ComboBox<String>> arpcMethod,
+            Supplier<ComboBox<String>> iccMethodCombo,
             Supplier<EmvArqcCoordinator.State> arqcState) {
     }
 
@@ -71,47 +72,37 @@ final class EmvModuleStateCoordinator {
         view.arqcState().get().clear();
     }
 
+    /** Fills where the session key comes from and the cryptogram that is worked out with it. */
     void loadProfile(PaymentProfile profile) {
-        if (profile.getType() == PaymentProfile.ProfileType.EMV) {
-            String derivedSessionKey = EmvSessionKeyCoordinator.deriveLaboratorySessionKey(profile);
-            if (profile.getName().contains("ARQC")) {
-                set(view.skARQCField(), derivedSessionKey);
-                setIfPresent(view.imkField(), profile, "imk");
-                setIfPresent(view.panFieldSession(), profile, "pan");
-                setIfPresent(view.panSeqFieldSession(), profile, "panSeq");
-                setIfPresent(view.atcARQCField(), profile, "atc");
-                setIfPresent(view.unField(), profile, "unpredictableNumber");
-                setIfPresent(view.arqcTerminalDataField(), profile, "transactionData");
-                ComboBox<String> paddingCombo = view.arqcPaddingMethod().get();
-                if (paddingCombo != null && profile.getParameters().containsKey("padding")) {
-                    String padding = profile.getParameters().get("padding");
-                    for (String item : paddingCombo.getItems()) {
-                        if (item.contains(padding)) { paddingCombo.setValue(item); break; }
-                    }
-                }
-            } else if (profile.getName().contains("ARPC")) {
-                set(view.skARPCField(), derivedSessionKey);
-                setIfPresent(view.arqcField(), profile, "arqc");
-                setIfPresent(view.arcField(), profile, "arc");
-                setIfPresent(view.csuField(), profile, "csu");
-                ComboBox<String> methodCombo = view.arpcMethod().get();
-                if (methodCombo != null) {
-                    String method = profile.getName().contains("Method 1") ? "Method 1"
-                            : profile.getParameters().getOrDefault("method", "");
-                    for (String item : methodCombo.getItems()) {
-                        if (item.contains(method)) { methodCombo.setValue(item); break; }
-                    }
-                }
-            }
-            StatusReporter statusReporter = reporter.get();
-            if (statusReporter != null) {
-                statusReporter.updateStatus(text("module.payments.status.profileLoaded", LaboratoryMenuCoordinator.nameOf(profile)));
-            }
-            System.out.println("Loaded EMV profile: " + profile.getName());
-        } else if (profile.getType() == PaymentProfile.ProfileType.SECURE_MESSAGING) {
-            // Secure Messaging has no mapped controls on this EMV screen.
-            System.out.println("Loaded Secure Messaging profile: " + profile.getName());
+        setIfPresent(view.imkField(), profile, "imk");
+        setIfPresent(view.panFieldSession(), profile, "pan");
+        setIfPresent(view.panSeqFieldSession(), profile, "panSeq");
+        setIfPresent(view.atcField(), profile, "atc");
+        choose(view.iccMethodCombo(), profile.getParameters().getOrDefault("method", "").endsWith("B")
+                ? text("module.emv.iccMethod.b") : text("module.emv.iccMethod.a"));
+        String derivedSessionKey = EmvSessionKeyCoordinator.deriveLaboratorySessionKey(profile);
+        if (profile.getInputs().containsKey("arqc")) {
+            set(view.skARPCField(), derivedSessionKey);
+            setIfPresent(view.arqcField(), profile, "arqc");
+            setIfPresent(view.arcField(), profile, "arc");
+            setIfPresent(view.csuField(), profile, "csu");
+            choose(view.arpcMethod(), profile.getInputs().containsKey("csu") ? "Method 2" : "Method 1");
+        } else {
+            set(view.skARQCField(), derivedSessionKey);
+            setIfPresent(view.atcARQCField(), profile, "atc");
+            setIfPresent(view.unField(), profile, "unpredictableNumber");
+            setIfPresent(view.arqcTerminalDataField(), profile, "transactionData");
+            choose(view.arqcPaddingMethod(), profile.getParameters().getOrDefault("padding", "Method 1"));
         }
+        StatusReporter statusReporter = reporter.get();
+        if (statusReporter != null) {
+            statusReporter.updateStatus(text("module.payments.status.profileLoaded", LaboratoryMenuCoordinator.nameOf(profile)));
+        }
+    }
+
+    private static void choose(Supplier<ComboBox<String>> comboSupplier, String start) {
+        ComboBox<String> combo = comboSupplier.get();
+        if (combo != null) combo.getItems().stream().filter(item -> item.startsWith(start)).findFirst().ifPresent(combo::setValue);
     }
 
     private static void clear(TextInputControl control) {

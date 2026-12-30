@@ -17,10 +17,10 @@ class EmvProfileStatusUITest extends UiMinorFixesFixture {
             I18nService.getInstance().setPreference(locale);
             for (String id : new String[]{"emv_pos_1", "emv_pos_2", "emv_neg_1"}) {
                 var profile = profile(id); loadProfile(profile);
-                String expected = I18nService.getInstance().text("module.payments.status.profileLoaded", LaboratoryMenuCoordinator.nameOf(profile));
+                String expected = I18nService.getInstance().text("module.payments.status.profileLoaded", LaboratoryMenuCoordinator.nameOf(profile)) + ".";
                 assertTrue(status().getText().contains(expected), "Expected profile status: " + expected + "; actual: " + status().getText());
-                assertTrue(status().getAccessibleText().startsWith(expected + ", "));
-                assertFalse(status().getText().contains("Loaded: EMV Tool"));
+                assertTrue(status().getAccessibleText().startsWith(expected + " "));
+                assertFalse(status().getText().contains("Loaded: "));
             }
         });
     }

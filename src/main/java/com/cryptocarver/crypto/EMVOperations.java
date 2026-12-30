@@ -66,18 +66,7 @@ public class EMVOperations {
         byte[] divData = DataConverter.hexToBytes(divDataString(divString));
 
         // 2. Encrypt to get Left Half (UDK-A)
-        byte[] imkBytes = DataConverter.hexToBytes(imk);
-
-        // Handle 16-byte vs 24-byte key for Java DESede
-        byte[] tdesKey = new byte[24];
-        if (imkBytes.length == 16) {
-            System.arraycopy(imkBytes, 0, tdesKey, 0, 16);
-            System.arraycopy(imkBytes, 0, tdesKey, 16, 8);
-        } else {
-            tdesKey = imkBytes;
-        }
-
-        SecretKeySpec key = new SecretKeySpec(tdesKey, "DESede");
+        SecretKeySpec key = issuerMasterKey(imk);
         Cipher cipher = Cipher.getInstance("DESede/ECB/NoPadding");
         cipher.init(Cipher.ENCRYPT_MODE, key);
 
@@ -170,19 +159,22 @@ public class EMVOperations {
 
     private static String deriveFromDiversificationDigits(String imk, String divString) throws Exception {
         byte[] divData = DataConverter.hexToBytes(divString);
-        byte[] imkBytes = DataConverter.hexToBytes(imk);
-        byte[] tdesKey = new byte[24];
-        if (imkBytes.length == 16) {
-            System.arraycopy(imkBytes, 0, tdesKey, 0, 16);
-            System.arraycopy(imkBytes, 0, tdesKey, 16, 8);
-        } else tdesKey = imkBytes;
         Cipher cipher = Cipher.getInstance("DESede/ECB/NoPadding");
-        cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(tdesKey, "DESede"));
+        cipher.init(Cipher.ENCRYPT_MODE, issuerMasterKey(imk));
         byte[] left = cipher.doFinal(divData);
         byte[] inverted = new byte[8];
         for (int i = 0; i < 8; i++) inverted[i] = (byte) ~divData[i];
         byte[] right = cipher.doFinal(inverted);
         return (DataConverter.bytesToHex(left) + DataConverter.bytesToHex(right)).toUpperCase();
+    }
+
+    /** DESede takes 24 bytes: a double-length key repeats its first half. */
+    private static SecretKeySpec issuerMasterKey(String imk) {
+        byte[] key = DataConverter.hexToBytes(imk);
+        if (key.length != 16 && key.length != 24) throw new IllegalArgumentException("IMK must be 16 or 24 bytes of hexadecimal");
+        byte[] tripleDes = Arrays.copyOf(key, 24);
+        if (key.length == 16) System.arraycopy(key, 0, tripleDes, 16, 8);
+        return new SecretKeySpec(tripleDes, "DESede");
     }
 
     // Helper to ensure string is treated as hex digits for BCD conversion
