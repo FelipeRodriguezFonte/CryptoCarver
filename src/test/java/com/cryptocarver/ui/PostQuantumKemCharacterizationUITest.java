@@ -18,7 +18,6 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Labeled;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -136,13 +135,12 @@ class PostQuantumKemCharacterizationUITest {
                     ComboBox<String> kemAlgorithm = (ComboBox<String>) root.lookup("#pqcKemAlgoCombo");
                     ComboBox<String> benchmarkAlgorithm = (ComboBox<String>) root.lookup("#pqcBenchmarkAlgoCombo");
                     TextArea ciphertextArea = (TextArea) root.lookup("#pqcKemCiphertextArea");
-                    TextField bobSecret = (TextField) root.lookup("#pqcKemSharedSecretField");
-                    TextField aliceSecret = (TextField) root.lookup("#pqcAliceSecretField");
+                    TextArea secrets = (TextArea) root.lookup("#pqcKemSecretArea");
                     TextArea privateArea = (TextArea) root.lookup("#pqcPrivateKeyArea");
                     TextArea benchmarkArea = (TextArea) root.lookup("#pqcBenchmarkArea");
                     ProgressIndicator progress = (ProgressIndicator) root.lookup("#pqcBenchmarkProgress");
                     assertNotNull(keyAlgorithm); assertNotNull(kemAlgorithm); assertNotNull(benchmarkAlgorithm);
-                    assertNotNull(ciphertextArea); assertNotNull(bobSecret); assertNotNull(aliceSecret);
+                    assertNotNull(ciphertextArea); assertNotNull(secrets);
                     assertNotNull(privateArea); assertNotNull(benchmarkArea); assertNotNull(progress);
                     keyAlgorithm.setValue("ML-KEM-512"); kemAlgorithm.setValue("ML-KEM-512");
                     controller.handleGeneratePQCKeyPair();
@@ -158,7 +156,7 @@ class PostQuantumKemCharacterizationUITest {
                         OperationResult encapsulated = lastResult(shell);
                         assertEquals("ML-KEM Encapsulate", encapsulated.getOperation());
                         String ciphertext = ciphertextArea.getText().trim();
-                        String bobHex = bobSecret.getText();
+                        String bobHex = secretOf("Bob", secrets);
                         assertFalse(ciphertext.isBlank()); assertFalse(bobHex.isBlank());
                         sharedSecrets.add(bobHex);
                         inspectSecretSurfaces(profile, bobHex, privatePem, "encapsulation", transcript, violations);
@@ -171,9 +169,9 @@ class PostQuantumKemCharacterizationUITest {
                         assertEquals("ML-KEM Decapsulate", decapsulated.getOperation());
                         assertEquals(com.cryptocarver.model.OperationDetail.Classification.SECRET,
                                 decapsulated.getOutputClassification());
-                        assertEquals(bobHex, aliceSecret.getText());
-                        assertTrue(MessageDigest.isEqual(hex(bobHex), hex(aliceSecret.getText())));
-                        sharedSecrets.add(aliceSecret.getText());
+                        assertEquals(bobHex, secretOf("Alice", secrets));
+                        assertTrue(MessageDigest.isEqual(hex(bobHex), hex(secretOf("Alice", secrets))));
+                        sharedSecrets.add(secretOf("Alice", secrets));
                         inspectSecretSurfaces(profile, bobHex, privatePem, "decapsulation", transcript, violations);
                         transcript.add(profile + " decapsulation=matches secret-local=present classification="
                                 + ResultPresentationPolicy.classifyPublishedResult(decapsulated));
@@ -286,6 +284,10 @@ class PostQuantumKemCharacterizationUITest {
     }
     private static byte[] hex(String value) { return HexFormat.of().parseHex(value); }
     private static OperationResult lastResult(ModernMainController shell) throws Exception { return get(shell, "lastPublishedResultSnapshot"); }
+    private static String secretOf(String who, TextArea report) {
+        return report.getText().lines().filter(line -> line.startsWith(who + "'s shared secret: "))
+                .map(line -> line.substring(line.indexOf(": ") + 2)).findFirst().orElse("");
+    }
     private static String errorText(Parent root) {
         Node title = root.lookup("#errorBannerTitle"); Node remedy = root.lookup("#errorBannerRemedy");
         return (title instanceof Labeled labeled ? labeled.getText() : "") + " | "

@@ -2379,7 +2379,8 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         if (card == null) return resolveCurrentOutputText();
         String shown = card.readable(renderResultArea(card.getOutput()));
         if (!card.showsReport() || shown.isBlank() || shown.equals("***MASKED***")) return shown;
-        String value = card.returnedValue() ? resolveCurrentOutputText() : null;
+        // Of a pair, the area says by itself whether it can be seen: the private key does not hide the public one.
+        String value = card.returnedValue() && !ResultAreaTracker.isKeyPairResultArea(card.getOutput()) ? resolveCurrentOutputText() : null;
         // What the visibility hides stays hidden, whatever the report around it says.
         if (value != null && (value.isBlank() || value.equals("***MASKED***"))) return value;
         if (card.mainValue() != null) return card.mainValue();
@@ -2445,7 +2446,8 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
      * that is all there is, what is kept is what the page shows, as when copying it.
      */
     private String resolveShelfCaptureText(TextArea requestedArea) {
-        if (isShownArea(requestedArea) && !ResultCaptureCoordinator.hasPayload(shelfSnapshot())) return shownResultText();
+        if (isShownArea(requestedArea) && (!ResultCaptureCoordinator.hasPayload(shelfSnapshot())
+                || ResultAreaTracker.isKeyPairResultArea(requestedArea))) return shownResultText();
         return resultCaptureCoordinator().resolveShelfCaptureText(requestedArea);
     }
 
@@ -2948,7 +2950,10 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
             UserFacingError localized = localizedError(error);
             hideResultSummary();
             if (errorOverResult != null) errorOverResult.failed();
-            if (statusBarPresenter != null) statusBarPresenter.showError(InlineErrorPresenter.headline(localized));
+            if (statusBarPresenter != null) {
+                if (MissingInput.request(localized) != null) statusBarPresenter.showMissing(InlineErrorPresenter.headline(localized));
+                else statusBarPresenter.showError(InlineErrorPresenter.headline(localized));
+            }
             inlineErrorPresenter.showError(localized, rootStackPane != null ? rootStackPane : mainPane);
             inlineErrorPresenter.goToField(rootStackPane != null ? rootStackPane : mainPane);
         }

@@ -5,7 +5,6 @@ import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.model.GeneratedAsymmetricKeySummary;
 import com.cryptocarver.util.DataConverter;
 import javafx.scene.control.*;
-import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
@@ -22,25 +21,10 @@ final class KeySummaryCoordinator extends KeysCoordinatorSupport {
             TextArea ecdsaPrivateKeyArea,
             TextArea eddsaPublicKeyArea,
             TextArea eddsaPrivateKeyArea,
-            TabPane rsaKeyMaterialTabs,
-            TabPane ecdsaKeyMaterialTabs,
-            TabPane dsaKeyMaterialTabs,
-            TabPane eddsaKeyMaterialTabs,
             TextArea generatedKeyField,
-            VBox generatedKeySummaryCard,
-            Label summaryAlgoLabel,
-            Label summaryLengthLabel,
-            Label summaryKcvLabel,
-            Label summaryFingerprintLabel,
-            Label summaryParityLabel,
-            Label summaryOriginLabel,
-            Label summarySavedStatusLabel,
+            ResultCard generatedKeyCard,
             TitledPane validationPane,
             CheckBox useFourByteKcvCheck,
-            VBox rsaSummaryCard,
-            VBox ecdsaSummaryCard,
-            VBox dsaSummaryCard,
-            VBox eddsaSummaryCard,
             TextField keyInputField,
             TextArea validationResultArea,
             TextArea componentResultsArea,
@@ -90,76 +74,20 @@ final class KeySummaryCoordinator extends KeysCoordinatorSupport {
 
     void hideGeneratedKeySummary() {
         workspace.currentGeneratedKeySummary = null;
-        if (view().generatedKeySummaryCard() != null) {
-            view().generatedKeySummaryCard().setVisible(false);
-            view().generatedKeySummaryCard().setManaged(false);
-        }
+        if (view().generatedKeyCard() != null) view().generatedKeyCard().showParts(java.util.List.of());
     }
 
+    /** What identifies the key and can be told without telling the key, under it. */
     void updateGeneratedKeySummaryCard(com.cryptocarver.model.GeneratedKeySummary summary) {
-        if (view().generatedKeySummaryCard() == null || summary == null) return;
-        if (view().summaryAlgoLabel() != null) view().summaryAlgoLabel().setText(summary.getAlgorithm());
-        if (view().summaryLengthLabel() != null) view().summaryLengthLabel().setText(summary.getFormattedLength());
-        if (view().summaryKcvLabel() != null) view().summaryKcvLabel().setText(summary.getFormattedKcv(selectedKcvLength()));
-        if (view().summaryFingerprintLabel() != null) view().summaryFingerprintLabel().setText(summary.getFingerprintTruncated());
-        if (view().summaryParityLabel() != null) view().summaryParityLabel().setText(UiText.localize(summary.getParityStatus()));
-        if (view().summaryOriginLabel() != null) view().summaryOriginLabel().setText(UiText.localize(summary.getOrigin()));
-        if (view().summarySavedStatusLabel() != null) {
-            view().summarySavedStatusLabel().setText(summary.getSavedStatus() != null ? "✓ " + UiText.localize(summary.getSavedStatus()) : "");
+        if (view().generatedKeyCard() == null || summary == null) return;
+        java.util.List<ResultCard.Part> parts = new java.util.ArrayList<>(java.util.List.of(
+                new ResultCard.Part("module.keys.part.type", summary.getAlgorithm() + " · " + summary.getFormattedLength()),
+                new ResultCard.Part("module.keys.part.kcv", summary.getFormattedKcv(selectedKcvLength())),
+                new ResultCard.Part("module.keys.part.fingerprint", summary.getFingerprintTruncated().toUpperCase(java.util.Locale.ROOT))));
+        if (!"Not applicable".equals(summary.getParityStatus())) {
+            parts.add(new ResultCard.Part("module.keys.part.parity", UiText.localize(summary.getParityStatus())));
         }
-        view().generatedKeySummaryCard().setVisible(true);
-        view().generatedKeySummaryCard().setManaged(true);
-    }
-
-    void handleCopyGeneratedKey() {
-        if (workspace.currentGeneratedKeySummary == null || workspace.currentGeneratedKeySummary.getRawKeyBytes().length == 0) {
-            updateStatus("No generated key summary available to copy.");
-            return;
-        }
-        com.cryptocarver.model.SecretVisibilityProfile profile = com.cryptocarver.model.AppSettings.getInstance().getSecretVisibilityProfile();
-        if (!AppSettings.isFullLab()) {
-            updateStatus("Action blocked: Secret key cannot be copied in current visibility mode.");
-            showInfo("Security Policy", "Copying key material is blocked under " + profile + " mode. Switch to FULL_LAB to copy secret keys.");
-            return;
-        }
-        copyToClipboard(workspace.currentGeneratedKeySummary.getRawKeyHex());
-        updateStatus("Copied generated key to clipboard");
-    }
-
-    void handleCopyGeneratedKcv() {
-        if (workspace.currentGeneratedKeySummary == null) {
-            updateStatus("No generated key summary available to copy.");
-            return;
-        }
-        String kcv = workspace.currentGeneratedKeySummary.getFormattedKcv(selectedKcvLength());
-        copyToClipboard(kcv);
-        updateStatus("Copied KCV to clipboard: " + kcv);
-    }
-
-    void handleCopyGeneratedSummary() {
-        if (workspace.currentGeneratedKeySummary == null) {
-            updateStatus("No generated key summary available to copy.");
-            return;
-        }
-        String keyDisplay = (AppSettings.isFullLab())
-                ? workspace.currentGeneratedKeySummary.getRawKeyHex()
-                : "***MASKED***";
-
-        StringBuilder sb = new StringBuilder();
-        sb.append("--- Generated Key Summary ---\n");
-        sb.append("Algorithm: ").append(workspace.currentGeneratedKeySummary.getAlgorithm()).append("\n");
-        sb.append("Length: ").append(workspace.currentGeneratedKeySummary.getFormattedLength()).append("\n");
-        sb.append("KCV: ").append(workspace.currentGeneratedKeySummary.getFormattedKcv(selectedKcvLength())).append("\n");
-        sb.append("Fingerprint: ").append(workspace.currentGeneratedKeySummary.getFingerprintTruncated()).append("\n");
-        sb.append("Odd Parity: ").append(workspace.currentGeneratedKeySummary.getParityStatus()).append("\n");
-        sb.append("Origin: ").append(workspace.currentGeneratedKeySummary.getOrigin()).append("\n");
-        sb.append("Key: ").append(keyDisplay);
-        if (workspace.currentGeneratedKeySummary.getSavedStatus() != null) {
-            sb.append("\nStatus: ").append(workspace.currentGeneratedKeySummary.getSavedStatus());
-        }
-
-        copyToClipboard(sb.toString());
-        updateStatus("Copied Key Summary to clipboard");
+        view().generatedKeyCard().showParts(parts);
     }
 
     void handleOpenValidationAndKcv() {
@@ -226,22 +154,6 @@ final class KeySummaryCoordinator extends KeysCoordinatorSupport {
         workspace.currentDsaSummary = null;
         workspace.currentEddsaSummary = null;
 
-        if (view().rsaSummaryCard() != null) {
-            view().rsaSummaryCard().setVisible(false);
-            view().rsaSummaryCard().setManaged(false);
-        }
-        if (view().ecdsaSummaryCard() != null) {
-            view().ecdsaSummaryCard().setVisible(false);
-            view().ecdsaSummaryCard().setManaged(false);
-        }
-        if (view().dsaSummaryCard() != null) {
-            view().dsaSummaryCard().setVisible(false);
-            view().dsaSummaryCard().setManaged(false);
-        }
-        if (view().eddsaSummaryCard() != null) {
-            view().eddsaSummaryCard().setVisible(false);
-            view().eddsaSummaryCard().setManaged(false);
-        }
 
         if (view().rsaPublicKeyArea() != null) view().rsaPublicKeyArea().clear();
         if (view().rsaPrivateKeyArea() != null) view().rsaPrivateKeyArea().clear();
@@ -255,55 +167,6 @@ final class KeySummaryCoordinator extends KeysCoordinatorSupport {
         if (view().eddsaPrivateKeyArea() != null) view().eddsaPrivateKeyArea().clear();
         if (view().ed25519PublicKeyArea() != null) view().ed25519PublicKeyArea().clear();
         if (view().ed25519PrivateKeyArea() != null) view().ed25519PrivateKeyArea().clear();
-    }
-
-    void copyPublicKey(GeneratedAsymmetricKeySummary summary) {
-        if (summary == null || summary.getPublicKeyPem() == null) {
-            updateStatus("No public key available to copy.");
-            return;
-        }
-        copyToClipboard(summary.getPublicKeyPem());
-        updateStatus("Copied " + summary.getAlgorithm() + " public key to clipboard");
-    }
-
-    void copyPrivateKey(GeneratedAsymmetricKeySummary summary) {
-        if (summary == null || summary.getPrivateKeyPem() == null) {
-            updateStatus("No private key available to copy.");
-            return;
-        }
-        com.cryptocarver.model.SecretVisibilityProfile profile = com.cryptocarver.model.AppSettings.getInstance().getSecretVisibilityProfile();
-        if (!AppSettings.isFullLab()) {
-            updateStatus("Action blocked: Private key cannot be copied under " + profile + " profile.");
-            showInfo("Security Policy", "Copying private key material is blocked under " + profile + " profile. Switch to FULL_LAB to copy private keys.");
-            return;
-        }
-        copyToClipboard(summary.getPrivateKeyPem());
-        updateStatus("Copied " + summary.getAlgorithm() + " private key to clipboard");
-    }
-
-    void copyAsymmetricSummary(GeneratedAsymmetricKeySummary summary) {
-        if (summary == null) {
-            updateStatus("No asymmetric summary available to copy.");
-            return;
-        }
-        String privDisplay = (AppSettings.isFullLab())
-                ? summary.getPrivateKeyPem()
-                : "***MASKED***";
-
-        StringBuilder sb = new StringBuilder();
-        sb.append("--- ").append(summary.getAlgorithm()).append(" Key Pair Summary ---\n");
-        sb.append("Algorithm/Size: ").append(summary.getAlgorithm()).append(" (").append(summary.getCurveOrKeySize()).append(")\n");
-        sb.append("Public Fingerprint (SHA-256): ").append(summary.getPublicFingerprintTruncated()).append("\n");
-        sb.append("Public Key Length: ").append(summary.getPublicKeyLength()).append("\n");
-        sb.append("Private Key Length: ").append(summary.getPrivateKeyLength()).append("\n");
-        sb.append("Creation Time: ").append(summary.getCreatedAt()).append("\n");
-        sb.append("Compatible Uses: ").append(summary.getCompatibleUses()).append("\n");
-        sb.append("Origin: ").append(summary.getOrigin()).append("\n\n");
-        sb.append("=== PUBLIC KEY (PEM) ===\n").append(summary.getPublicKeyPem()).append("\n\n");
-        sb.append("=== PRIVATE KEY (PEM) ===\n").append(privDisplay);
-
-        copyToClipboard(sb.toString());
-        updateStatus("Copied " + summary.getAlgorithm() + " PEM Pair Summary to clipboard");
     }
 
     void exportPublicPem(GeneratedAsymmetricKeySummary summary, String defaultFilename) {
@@ -352,10 +215,6 @@ final class KeySummaryCoordinator extends KeysCoordinatorSupport {
                 showError("Export Error", "Error exporting private key: " + e.getMessage());
             }
         }
-    }
-
-    void sendPublicKeyToShelf(GeneratedAsymmetricKeySummary summary) {
-        sendAsymmetricKeyToShelf(summary, AsymmetricShelfMaterial.PUBLIC);
     }
 
     void sendAsymmetricKeyToShelf(GeneratedAsymmetricKeySummary summary,
@@ -423,14 +282,12 @@ final class KeySummaryCoordinator extends KeysCoordinatorSupport {
         };
     }
 
-    TabPane tabsForGeneration(String operation) {
-        if (operation == null) return null;
+    private TextArea privateAreaOf(String operation) {
         return switch (operation) {
-            case "RSA Key Generation" -> view().rsaKeyMaterialTabs();
-            case "ECDSA Key Generation" -> view().ecdsaKeyMaterialTabs();
-            case "DSA Key Generation" -> view().dsaKeyMaterialTabs();
-            case "EdDSA Key Generation" -> view().eddsaKeyMaterialTabs();
-            default -> null;
+            case "RSA Key Generation" -> view().rsaPrivateKeyArea();
+            case "ECDSA Key Generation" -> view().ecdsaPrivateKeyArea();
+            case "DSA Key Generation" -> view().dsaPrivateKeyArea();
+            default -> view().eddsaPrivateKeyArea();
         };
     }
 
@@ -466,21 +323,14 @@ final class KeySummaryCoordinator extends KeysCoordinatorSupport {
 
     void handleGlobalAsymmetricShelfAction(String operation) {
         GeneratedAsymmetricKeySummary summary = summaryForGeneration(operation);
-        TabPane tabs = tabsForGeneration(operation);
-        if (summary == null || tabs == null) {
+        if (summary == null) {
             String algorithm = operation == null ? "asymmetric" : operation.replace(" Key Generation", "");
             updateStatus("No generated " + algorithm + " key pair available for Clipboard Shelf.");
             return;
         }
-        Tab selectedTab = tabs.getSelectionModel().getSelectedItem();
-        Object selectedMaterial = selectedTab == null ? null : selectedTab.getUserData();
-        if ("PRIVATE".equals(selectedMaterial)) {
-            sendAsymmetricKeyToShelf(summary, AsymmetricShelfMaterial.PRIVATE);
-        } else if ("PUBLIC".equals(selectedMaterial)) {
-            sendAsymmetricKeyToShelf(summary, AsymmetricShelfMaterial.PUBLIC);
-        } else {
-            updateStatus("Action blocked: select Public Key (PEM) or Private Key (PEM) before adding to Shelf.");
-        }
+        // The card shows one of the two keys, and that is the one that is kept.
+        sendAsymmetricKeyToShelf(summary, privateAreaOf(operation).isVisible()
+                ? AsymmetricShelfMaterial.PRIVATE : AsymmetricShelfMaterial.PUBLIC);
     }
 
     void useInSignatures(GeneratedAsymmetricKeySummary summary) {
@@ -508,19 +358,9 @@ final class KeySummaryCoordinator extends KeysCoordinatorSupport {
         }
     }
 
-    void handleCopyRsaPublicKey() { copyPublicKey(workspace.currentRsaSummary); }
-
-    void handleCopyRsaPrivateKey() { copyPrivateKey(workspace.currentRsaSummary); }
-
-    void handleCopyRsaSummary() { copyAsymmetricSummary(workspace.currentRsaSummary); }
-
     void handleExportRsaPublicPem() { exportPublicPem(workspace.currentRsaSummary, "rsa_public.pem"); }
 
     void handleExportRsaPrivatePem() { exportPrivatePem(workspace.currentRsaSummary, "rsa_private.pem"); }
-
-    void handleSendRsaPublicToShelf() { sendPublicKeyToShelf(workspace.currentRsaSummary); }
-
-    void handleSendRsaPrivateToShelf() { sendAsymmetricKeyToShelf(workspace.currentRsaSummary, AsymmetricShelfMaterial.PRIVATE); }
 
     void handleUseRsaInCipher() {
         if (workspace.currentRsaSummary == null) {
@@ -537,107 +377,29 @@ final class KeySummaryCoordinator extends KeysCoordinatorSupport {
 
     void handleUseRsaInCertificates() { useInCertificates(workspace.currentRsaSummary); }
 
-    void handleClearRsa() {
-        workspace.currentRsaSummary = null;
-        if (view().rsaSummaryCard() != null) {
-            view().rsaSummaryCard().setVisible(false);
-            view().rsaSummaryCard().setManaged(false);
-        }
-        if (view().rsaPublicKeyArea() != null) view().rsaPublicKeyArea().clear();
-        if (view().rsaPrivateKeyArea() != null) view().rsaPrivateKeyArea().clear();
-        updateStatus("Cleared RSA key pair");
-    }
-
-    void handleCopyEcdsaPublicKey() { copyPublicKey(workspace.currentEcdsaSummary); }
-
-    void handleCopyEcdsaPrivateKey() { copyPrivateKey(workspace.currentEcdsaSummary); }
-
-    void handleCopyEcdsaSummary() { copyAsymmetricSummary(workspace.currentEcdsaSummary); }
-
     void handleExportEcdsaPublicPem() { exportPublicPem(workspace.currentEcdsaSummary, "ecdsa_public.pem"); }
 
     void handleExportEcdsaPrivatePem() { exportPrivatePem(workspace.currentEcdsaSummary, "ecdsa_private.pem"); }
-
-    void handleSendEcdsaPublicToShelf() { sendPublicKeyToShelf(workspace.currentEcdsaSummary); }
-
-    void handleSendEcdsaPrivateToShelf() { sendAsymmetricKeyToShelf(workspace.currentEcdsaSummary, AsymmetricShelfMaterial.PRIVATE); }
 
     void handleUseEcdsaInSignatures() { useInSignatures(workspace.currentEcdsaSummary); }
 
     void handleUseEcdsaInCertificates() { useInCertificates(workspace.currentEcdsaSummary); }
 
-    void handleClearEcdsa() {
-        workspace.currentEcdsaSummary = null;
-        if (view().ecdsaSummaryCard() != null) {
-            view().ecdsaSummaryCard().setVisible(false);
-            view().ecdsaSummaryCard().setManaged(false);
-        }
-        if (view().ecdsaPublicKeyArea() != null) view().ecdsaPublicKeyArea().clear();
-        if (view().ecdsaPrivateKeyArea() != null) view().ecdsaPrivateKeyArea().clear();
-        if (view().ecdsaFpPublicKeyArea() != null) view().ecdsaFpPublicKeyArea().clear();
-        if (view().ecdsaFpPrivateKeyArea() != null) view().ecdsaFpPrivateKeyArea().clear();
-        updateStatus("Cleared ECDSA key pair");
-    }
-
-    void handleCopyDsaPublicKey() { copyPublicKey(workspace.currentDsaSummary); }
-
-    void handleCopyDsaPrivateKey() { copyPrivateKey(workspace.currentDsaSummary); }
-
-    void handleCopyDsaSummary() { copyAsymmetricSummary(workspace.currentDsaSummary); }
-
     void handleExportDsaPublicPem() { exportPublicPem(workspace.currentDsaSummary, "dsa_public.pem"); }
 
     void handleExportDsaPrivatePem() { exportPrivatePem(workspace.currentDsaSummary, "dsa_private.pem"); }
-
-    void handleSendDsaPublicToShelf() { sendPublicKeyToShelf(workspace.currentDsaSummary); }
-
-    void handleSendDsaPrivateToShelf() { sendAsymmetricKeyToShelf(workspace.currentDsaSummary, AsymmetricShelfMaterial.PRIVATE); }
 
     void handleUseDsaInSignatures() { useInSignatures(workspace.currentDsaSummary); }
 
     void handleUseDsaInCertificates() { useInCertificates(workspace.currentDsaSummary); }
 
-    void handleClearDsa() {
-        workspace.currentDsaSummary = null;
-        if (view().dsaSummaryCard() != null) {
-            view().dsaSummaryCard().setVisible(false);
-            view().dsaSummaryCard().setManaged(false);
-        }
-        if (view().dsaPublicKeyArea() != null) view().dsaPublicKeyArea().clear();
-        if (view().dsaPrivateKeyArea() != null) view().dsaPrivateKeyArea().clear();
-        updateStatus("Cleared DSA key pair");
-    }
-
-    void handleCopyEddsaPublicKey() { copyPublicKey(workspace.currentEddsaSummary); }
-
-    void handleCopyEddsaPrivateKey() { copyPrivateKey(workspace.currentEddsaSummary); }
-
-    void handleCopyEddsaSummary() { copyAsymmetricSummary(workspace.currentEddsaSummary); }
-
     void handleExportEddsaPublicPem() { exportPublicPem(workspace.currentEddsaSummary, "ed25519_public.pem"); }
 
     void handleExportEddsaPrivatePem() { exportPrivatePem(workspace.currentEddsaSummary, "ed25519_private.pem"); }
 
-    void handleSendEddsaPublicToShelf() { sendPublicKeyToShelf(workspace.currentEddsaSummary); }
-
-    void handleSendEddsaPrivateToShelf() { sendAsymmetricKeyToShelf(workspace.currentEddsaSummary, AsymmetricShelfMaterial.PRIVATE); }
-
     void handleUseEddsaInSignatures() { useInSignatures(workspace.currentEddsaSummary); }
 
     void handleUseEddsaInCertificates() { useInCertificates(workspace.currentEddsaSummary); }
-
-    void handleClearEd25519() {
-        workspace.currentEddsaSummary = null;
-        if (view().eddsaSummaryCard() != null) {
-            view().eddsaSummaryCard().setVisible(false);
-            view().eddsaSummaryCard().setManaged(false);
-        }
-        if (view().eddsaPublicKeyArea() != null) view().eddsaPublicKeyArea().clear();
-        if (view().eddsaPrivateKeyArea() != null) view().eddsaPrivateKeyArea().clear();
-        if (view().ed25519PublicKeyArea() != null) view().ed25519PublicKeyArea().clear();
-        if (view().ed25519PrivateKeyArea() != null) view().ed25519PrivateKeyArea().clear();
-        updateStatus("Cleared Ed25519 key pair");
-    }
 
     String getOutputText() {
         // Check Symmetric Results
@@ -695,29 +457,24 @@ final class KeySummaryCoordinator extends KeysCoordinatorSupport {
         if (view().rsaKeySizeCombo() != null) {
             view().rsaKeySizeCombo().valueProperty().addListener((obs, oldVal, newVal) -> {
                 workspace.currentRsaSummary = null;
-                if (view().rsaSummaryCard() != null) {
-                    view().rsaSummaryCard().setVisible(false);
-                    view().rsaSummaryCard().setManaged(false);
-                }
+                clear(view().rsaPublicKeyArea(), view().rsaPrivateKeyArea());
             });
         }
         if (view().ecdsaCurveCombo() != null) {
             view().ecdsaCurveCombo().valueProperty().addListener((obs, oldVal, newVal) -> {
                 workspace.currentEcdsaSummary = null;
-                if (view().ecdsaSummaryCard() != null) {
-                    view().ecdsaSummaryCard().setVisible(false);
-                    view().ecdsaSummaryCard().setManaged(false);
-                }
+                clear(view().ecdsaPublicKeyArea(), view().ecdsaPrivateKeyArea());
             });
         }
         if (view().dsaKeySizeCombo() != null) {
             view().dsaKeySizeCombo().valueProperty().addListener((obs, oldVal, newVal) -> {
                 workspace.currentDsaSummary = null;
-                if (view().dsaSummaryCard() != null) {
-                    view().dsaSummaryCard().setVisible(false);
-                    view().dsaSummaryCard().setManaged(false);
-                }
+                clear(view().dsaPublicKeyArea(), view().dsaPrivateKeyArea());
             });
         }
+    }
+
+    private static void clear(TextArea... areas) {
+        for (TextArea area : areas) if (area != null) area.clear();
     }
 }

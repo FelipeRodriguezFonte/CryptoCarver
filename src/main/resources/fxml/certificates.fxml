@@ -67,11 +67,11 @@
                             <TextField fx:id="certSanIpField" promptText="Comma-separated (e.g. 127.0.0.1)" maxWidth="Infinity" GridPane.rowIndex="11" GridPane.columnIndex="1" styleClass="form-field"/>
                         </GridPane>
 
+                        <CheckBox fx:id="certRootCaCheck" text="Generate as laboratory Root CA (CA:TRUE, keyCertSign)" styleClass="helper-text" wrapText="true" minHeight="-Infinity"/>
                         <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
                             <Button id="help_handleGenerateCertificate" text="Generate Certificate" onAction="#handleGenerateCertificate" styleClass="primary-button"/>
                             <Button id="help_handleGenerateCSR" text="Generate CSR" onAction="#handleGenerateCSR" styleClass="secondary-button"/>
                         </FlowPane>
-                        <CheckBox fx:id="certRootCaCheck" text="Generate as laboratory Root CA (CA:TRUE, keyCertSign)" styleClass="helper-text" wrapText="true" minHeight="-Infinity"/>
 
                     </VBox>
                     <ResultCard>

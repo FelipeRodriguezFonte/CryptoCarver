@@ -154,7 +154,7 @@ class LabelContrastUITest {
         List<Finding> findings = new ArrayList<>();
         fx(() -> {
             for (String view : List.of("asn1", "certificates", "emv", "keys",
-                    "pqc", "main-view-modern")) {
+                    "main-view-modern")) {
                 Parent root = loadPane(view);
                 Scene scene = new Scene(root, 1400, 900);
                 for (ThemePreference theme : THEMES) {
@@ -171,7 +171,7 @@ class LabelContrastUITest {
                     });
                     int expected = switch (view) {
                         case "certificates" -> 2;
-                        case "keys" -> 12;
+                        case "keys" -> 8;
                         default -> 1;
                     };
                     assertTrue(checked.size() == expected, "Expected " + expected + " tab panes in " + view

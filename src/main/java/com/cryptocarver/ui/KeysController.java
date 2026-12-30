@@ -50,9 +50,7 @@ public class KeysController {
                             keyLabDetailExportabilityLabel, keyLabDetailKcvLabel, keyLabDetailFingerprintLabel,
                             keyLabDetailOriginLabel, keyLabDetailCreatedLabel, keyLabDetailModifiedLabel,
                             keyLabDetailStatusLabel, keyLabDetailValueField, keyLabRevealBtn, keyLabArchiveBtn,
-                            keyLabUseCipherBtn, keyLabUseMacBtn, summarySavedStatusLabel,
-                            rsaSendPrivateShelfBtn, ecdsaSendPrivateShelfBtn, dsaSendPrivateShelfBtn,
-                            eddsaSendPrivateShelfBtn),
+                            keyLabUseCipherBtn, keyLabUseMacBtn),
                     () -> mainController, workspace, () -> hsmRefreshCallback.run(), this::selectedKcvLength);
         }
         return keyLabCoordinator;
@@ -66,11 +64,8 @@ public class KeysController {
                     () -> new KeySummaryCoordinator.View(
                             keyTypeCombo, saveGeneratedKeyButton, rsaKeySizeCombo, ecdsaCurveCombo,
                             dsaKeySizeCombo, ecdsaPublicKeyArea, ecdsaPrivateKeyArea, eddsaPublicKeyArea,
-                            eddsaPrivateKeyArea, rsaKeyMaterialTabs, ecdsaKeyMaterialTabs, dsaKeyMaterialTabs,
-                            eddsaKeyMaterialTabs, generatedKeyField, generatedKeySummaryCard, summaryAlgoLabel,
-                            summaryLengthLabel, summaryKcvLabel, summaryFingerprintLabel, summaryParityLabel,
-                            summaryOriginLabel, summarySavedStatusLabel, validationPane, useFourByteKcvCheck,
-                            rsaSummaryCard, ecdsaSummaryCard, dsaSummaryCard, eddsaSummaryCard, keyInputField,
+                            eddsaPrivateKeyArea, generatedKeyField, generatedKeyCard, validationPane, useFourByteKcvCheck,
+                            keyInputField,
                             validationResultArea, componentResultsArea, component1Field, component2Field,
                             component3Field, rsaPublicKeyArea, rsaPrivateKeyArea, dsaPublicKeyArea,
                             dsaPrivateKeyArea, ecdsaFpPublicKeyArea, ecdsaFpPrivateKeyArea,
@@ -193,16 +188,7 @@ public class KeysController {
         if (asymmetricKeyGenerationCoordinator == null) {
             asymmetricKeyGenerationCoordinator = new AsymmetricKeyGenerationCoordinator(
                     () -> new AsymmetricKeyGenerationCoordinator.View(
-                            rsaSummaryCard, rsaSummaryAlgoLabel, rsaSummaryFingerprintLabel,
-                            rsaSummaryPubLenLabel, rsaSummaryPrivLenLabel, rsaSummaryCreatedLabel,
-                            rsaSummarySavedStatusLabel, ecdsaSummaryCard, ecdsaSummaryAlgoLabel,
-                            ecdsaSummaryFingerprintLabel, ecdsaSummaryPubLenLabel, ecdsaSummaryPrivLenLabel,
-                            ecdsaSummaryCreatedLabel, ecdsaSummarySavedStatusLabel, dsaSummaryCard,
-                            dsaSummaryAlgoLabel, dsaSummaryFingerprintLabel, dsaSummaryPubLenLabel,
-                            dsaSummaryPrivLenLabel, dsaSummaryCreatedLabel, dsaSummarySavedStatusLabel,
-                            eddsaSummaryCard, eddsaSummaryAlgoLabel, eddsaSummaryFingerprintLabel,
-                            eddsaSummaryPubLenLabel, eddsaSummaryPrivLenLabel, eddsaSummaryCreatedLabel,
-                            eddsaSummarySavedStatusLabel, rsaKeySizeCombo, rsaPublicKeyArea, rsaPrivateKeyArea,
+                            rsaKeySizeCombo, rsaPublicKeyArea, rsaPrivateKeyArea,
                             dsaKeySizeCombo, dsaPublicKeyArea, dsaPrivateKeyArea, ecdsaFpCurveCombo,
                             ecdsaFpPublicKeyArea, ecdsaFpPrivateKeyArea, ed25519PublicKeyArea,
                             ed25519PrivateKeyArea, rsaGenerateBtn, dsaGenerateBtn),
@@ -279,10 +265,6 @@ public class KeysController {
     @FXML private TextArea ecdsaPrivateKeyArea;
     @FXML private TextArea eddsaPublicKeyArea;
     @FXML private TextArea eddsaPrivateKeyArea;
-    @FXML private TabPane rsaKeyMaterialTabs;
-    @FXML private TabPane ecdsaKeyMaterialTabs;
-    @FXML private TabPane dsaKeyMaterialTabs;
-    @FXML private TabPane eddsaKeyMaterialTabs;
 
     @FXML private TitledPane keyLabPane;
     @FXML private javafx.scene.layout.VBox keyLabDetailCard;
@@ -325,94 +307,31 @@ public class KeysController {
     @FXML private TextArea generatedKeyField;
     @FXML private Button saveGeneratedKeyButton;
 
-    @FXML private VBox generatedKeySummaryCard;
-    @FXML private Label summaryAlgoLabel;
-    @FXML private Label summaryLengthLabel;
-    @FXML private Label summaryKcvLabel;
-    @FXML private Label summaryFingerprintLabel;
-    @FXML private Label summaryParityLabel;
-    @FXML private Label summaryOriginLabel;
-    @FXML private Label summarySavedStatusLabel;
+    @FXML private ResultCard generatedKeyCard;
     @FXML private TitledPane validationPane;
     @FXML private CheckBox useFourByteKcvCheck;
-    @FXML private Button copyGeneratedKeyButton;
-    @FXML private Button copyGeneratedKcvButton;
-    @FXML private Button copyGeneratedSummaryButton;
-    @FXML private Button saveGeneratedSummaryButton;
     @FXML private Button openValidationButton;
 
-    @FXML private VBox rsaSummaryCard;
-    @FXML private Label rsaSummaryAlgoLabel;
-    @FXML private Label rsaSummaryFingerprintLabel;
-    @FXML private Label rsaSummaryPubLenLabel;
-    @FXML private Label rsaSummaryPrivLenLabel;
-    @FXML private Label rsaSummaryCreatedLabel;
-    @FXML private Label rsaSummarySavedStatusLabel;
-    @FXML private Button rsaCopyPublicBtn;
-    @FXML private Button rsaCopyPrivateBtn;
-    @FXML private javafx.scene.control.MenuItem rsaCopySummaryBtn;
     @FXML private javafx.scene.control.MenuItem rsaExportPublicBtn;
     @FXML private javafx.scene.control.MenuItem rsaExportPrivateBtn;
-    @FXML private javafx.scene.control.MenuItem rsaSendShelfBtn;
-    @FXML private javafx.scene.control.MenuItem rsaSendPrivateShelfBtn;
     @FXML private javafx.scene.control.MenuItem rsaUseCipherBtn;
     @FXML private javafx.scene.control.MenuItem rsaUseSignaturesBtn;
     @FXML private javafx.scene.control.MenuItem rsaUseCertificatesBtn;
-    @FXML private javafx.scene.control.MenuItem rsaClearBtn;
 
-    @FXML private VBox ecdsaSummaryCard;
-    @FXML private Label ecdsaSummaryAlgoLabel;
-    @FXML private Label ecdsaSummaryFingerprintLabel;
-    @FXML private Label ecdsaSummaryPubLenLabel;
-    @FXML private Label ecdsaSummaryPrivLenLabel;
-    @FXML private Label ecdsaSummaryCreatedLabel;
-    @FXML private Label ecdsaSummarySavedStatusLabel;
-    @FXML private Button ecdsaCopyPublicBtn;
-    @FXML private Button ecdsaCopyPrivateBtn;
-    @FXML private javafx.scene.control.MenuItem ecdsaCopySummaryBtn;
     @FXML private javafx.scene.control.MenuItem ecdsaExportPublicBtn;
     @FXML private javafx.scene.control.MenuItem ecdsaExportPrivateBtn;
-    @FXML private javafx.scene.control.MenuItem ecdsaSendShelfBtn;
-    @FXML private javafx.scene.control.MenuItem ecdsaSendPrivateShelfBtn;
     @FXML private javafx.scene.control.MenuItem ecdsaUseSignaturesBtn;
     @FXML private javafx.scene.control.MenuItem ecdsaUseCertificatesBtn;
-    @FXML private javafx.scene.control.MenuItem ecdsaClearBtn;
 
-    @FXML private VBox dsaSummaryCard;
-    @FXML private Label dsaSummaryAlgoLabel;
-    @FXML private Label dsaSummaryFingerprintLabel;
-    @FXML private Label dsaSummaryPubLenLabel;
-    @FXML private Label dsaSummaryPrivLenLabel;
-    @FXML private Label dsaSummaryCreatedLabel;
-    @FXML private Label dsaSummarySavedStatusLabel;
-    @FXML private Button dsaCopyPublicBtn;
-    @FXML private Button dsaCopyPrivateBtn;
-    @FXML private javafx.scene.control.MenuItem dsaCopySummaryBtn;
     @FXML private javafx.scene.control.MenuItem dsaExportPublicBtn;
     @FXML private javafx.scene.control.MenuItem dsaExportPrivateBtn;
-    @FXML private javafx.scene.control.MenuItem dsaSendShelfBtn;
-    @FXML private javafx.scene.control.MenuItem dsaSendPrivateShelfBtn;
     @FXML private javafx.scene.control.MenuItem dsaUseSignaturesBtn;
     @FXML private javafx.scene.control.MenuItem dsaUseCertificatesBtn;
-    @FXML private javafx.scene.control.MenuItem dsaClearBtn;
 
-    @FXML private VBox eddsaSummaryCard;
-    @FXML private Label eddsaSummaryAlgoLabel;
-    @FXML private Label eddsaSummaryFingerprintLabel;
-    @FXML private Label eddsaSummaryPubLenLabel;
-    @FXML private Label eddsaSummaryPrivLenLabel;
-    @FXML private Label eddsaSummaryCreatedLabel;
-    @FXML private Label eddsaSummarySavedStatusLabel;
-    @FXML private Button eddsaCopyPublicBtn;
-    @FXML private Button eddsaCopyPrivateBtn;
-    @FXML private javafx.scene.control.MenuItem eddsaCopySummaryBtn;
     @FXML private javafx.scene.control.MenuItem eddsaExportPublicBtn;
     @FXML private javafx.scene.control.MenuItem eddsaExportPrivateBtn;
-    @FXML private javafx.scene.control.MenuItem eddsaSendShelfBtn;
-    @FXML private javafx.scene.control.MenuItem eddsaSendPrivateShelfBtn;
     @FXML private javafx.scene.control.MenuItem eddsaUseSignaturesBtn;
     @FXML private javafx.scene.control.MenuItem eddsaUseCertificatesBtn;
-    @FXML private javafx.scene.control.MenuItem eddsaClearBtn;
 
     @FXML private TextField keyInputField;
     @FXML private TextArea validationResultArea;
@@ -1081,15 +1000,6 @@ public class KeysController {
     private void updateGeneratedKeySummaryCard(com.cryptocarver.model.GeneratedKeySummary summary) { keySummaryCoordinator().updateGeneratedKeySummaryCard(summary); }
 
     @FXML
-    public void handleCopyGeneratedKey() { keySummaryCoordinator().handleCopyGeneratedKey(); }
-
-    @FXML
-    public void handleCopyGeneratedKcv() { keySummaryCoordinator().handleCopyGeneratedKcv(); }
-
-    @FXML
-    public void handleCopyGeneratedSummary() { keySummaryCoordinator().handleCopyGeneratedSummary(); }
-
-    @FXML
     public void handleOpenValidationAndKcv() { keySummaryCoordinator().handleOpenValidationAndKcv(); }
 
     @FXML
@@ -1325,50 +1235,26 @@ public class KeysController {
 
     public void handleGlobalAsymmetricShelfAction(String operation) { keySummaryCoordinator().handleGlobalAsymmetricShelfAction(operation); }
 
-    @FXML public void handleCopyRsaPublicKey() { keySummaryCoordinator().handleCopyRsaPublicKey(); }
-    @FXML public void handleCopyRsaPrivateKey() { keySummaryCoordinator().handleCopyRsaPrivateKey(); }
-    @FXML public void handleCopyRsaSummary() { keySummaryCoordinator().handleCopyRsaSummary(); }
     @FXML public void handleExportRsaPublicPem() { keySummaryCoordinator().handleExportRsaPublicPem(); }
     @FXML public void handleExportRsaPrivatePem() { keySummaryCoordinator().handleExportRsaPrivatePem(); }
-    @FXML public void handleSendRsaPublicToShelf() { keySummaryCoordinator().handleSendRsaPublicToShelf(); }
-    @FXML public void handleSendRsaPrivateToShelf() { keySummaryCoordinator().handleSendRsaPrivateToShelf(); }
     @FXML public void handleUseRsaInCipher() { keySummaryCoordinator().handleUseRsaInCipher(); }
     @FXML public void handleUseRsaInSignatures() { keySummaryCoordinator().handleUseRsaInSignatures(); }
     @FXML public void handleUseRsaInCertificates() { keySummaryCoordinator().handleUseRsaInCertificates(); }
-    @FXML public void handleClearRsa() { keySummaryCoordinator().handleClearRsa(); }
 
-    @FXML public void handleCopyEcdsaPublicKey() { keySummaryCoordinator().handleCopyEcdsaPublicKey(); }
-    @FXML public void handleCopyEcdsaPrivateKey() { keySummaryCoordinator().handleCopyEcdsaPrivateKey(); }
-    @FXML public void handleCopyEcdsaSummary() { keySummaryCoordinator().handleCopyEcdsaSummary(); }
     @FXML public void handleExportEcdsaPublicPem() { keySummaryCoordinator().handleExportEcdsaPublicPem(); }
     @FXML public void handleExportEcdsaPrivatePem() { keySummaryCoordinator().handleExportEcdsaPrivatePem(); }
-    @FXML public void handleSendEcdsaPublicToShelf() { keySummaryCoordinator().handleSendEcdsaPublicToShelf(); }
-    @FXML public void handleSendEcdsaPrivateToShelf() { keySummaryCoordinator().handleSendEcdsaPrivateToShelf(); }
     @FXML public void handleUseEcdsaInSignatures() { keySummaryCoordinator().handleUseEcdsaInSignatures(); }
     @FXML public void handleUseEcdsaInCertificates() { keySummaryCoordinator().handleUseEcdsaInCertificates(); }
-    @FXML public void handleClearEcdsa() { keySummaryCoordinator().handleClearEcdsa(); }
 
-    @FXML public void handleCopyDsaPublicKey() { keySummaryCoordinator().handleCopyDsaPublicKey(); }
-    @FXML public void handleCopyDsaPrivateKey() { keySummaryCoordinator().handleCopyDsaPrivateKey(); }
-    @FXML public void handleCopyDsaSummary() { keySummaryCoordinator().handleCopyDsaSummary(); }
     @FXML public void handleExportDsaPublicPem() { keySummaryCoordinator().handleExportDsaPublicPem(); }
     @FXML public void handleExportDsaPrivatePem() { keySummaryCoordinator().handleExportDsaPrivatePem(); }
-    @FXML public void handleSendDsaPublicToShelf() { keySummaryCoordinator().handleSendDsaPublicToShelf(); }
-    @FXML public void handleSendDsaPrivateToShelf() { keySummaryCoordinator().handleSendDsaPrivateToShelf(); }
     @FXML public void handleUseDsaInSignatures() { keySummaryCoordinator().handleUseDsaInSignatures(); }
     @FXML public void handleUseDsaInCertificates() { keySummaryCoordinator().handleUseDsaInCertificates(); }
-    @FXML public void handleClearDsa() { keySummaryCoordinator().handleClearDsa(); }
 
-    @FXML public void handleCopyEddsaPublicKey() { keySummaryCoordinator().handleCopyEddsaPublicKey(); }
-    @FXML public void handleCopyEddsaPrivateKey() { keySummaryCoordinator().handleCopyEddsaPrivateKey(); }
-    @FXML public void handleCopyEddsaSummary() { keySummaryCoordinator().handleCopyEddsaSummary(); }
     @FXML public void handleExportEddsaPublicPem() { keySummaryCoordinator().handleExportEddsaPublicPem(); }
     @FXML public void handleExportEddsaPrivatePem() { keySummaryCoordinator().handleExportEddsaPrivatePem(); }
-    @FXML public void handleSendEddsaPublicToShelf() { keySummaryCoordinator().handleSendEddsaPublicToShelf(); }
-    @FXML public void handleSendEddsaPrivateToShelf() { keySummaryCoordinator().handleSendEddsaPrivateToShelf(); }
     @FXML public void handleUseEddsaInSignatures() { keySummaryCoordinator().handleUseEddsaInSignatures(); }
     @FXML public void handleUseEddsaInCertificates() { keySummaryCoordinator().handleUseEddsaInCertificates(); }
-    @FXML public void handleClearEd25519() { keySummaryCoordinator().handleClearEd25519(); }
 
     public String getOutputText() { return keySummaryCoordinator().getOutputText(); }
 

@@ -5,9 +5,7 @@ import com.cryptocarver.model.OperationDetail;
 import com.cryptocarver.model.OperationResult;
 import com.cryptocarver.util.DataConverter;
 import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
 
 import java.security.MessageDigest;
 import java.util.List;
@@ -17,9 +15,7 @@ import java.util.function.Supplier;
 final class PostQuantumKemCoordinator {
     record View(ComboBox<String> algorithm,
                 TextArea ciphertext,
-                TextField bobSecret,
-                TextField aliceSecret,
-                Label status,
+                TextArea secrets,
                 PostQuantumKeyState keys) { }
 
     private final View view;
@@ -50,11 +46,8 @@ final class PostQuantumKemCoordinator {
             }
             PostQuantumOperations.KEMResult result = PostQuantumOperations.encapsulate(keys.publicKey(), selectedAlgorithm);
             view.ciphertext().setText(DataConverter.bytesToHex(result.encapsulation()));
-            view.bobSecret().setText(DataConverter.bytesToHex(result.sharedSecret()));
             keys.setBobSecret(result.sharedSecret());
-            if (view.aliceSecret() != null) view.aliceSecret().clear();
-            view.status().setText(t("module.pqc.encapsulated"));
-            view.status().setStyle("");
+            view.secrets().setText(report(result.encapsulation(), result.sharedSecret(), null));
             List<OperationDetail> details = List.of(
                     OperationDetail.publicDetail("Algorithm", selectedAlgorithm),
                     OperationDetail.publicDetail("Ciphertext Size", result.encapsulation().length + " bytes"),
@@ -83,19 +76,7 @@ final class PostQuantumKemCoordinator {
             }
             String selectedAlgorithm = view.algorithm().getValue();
             byte[] secret = PostQuantumOperations.decapsulate(keys.privateKey(), DataConverter.hexToBytes(ciphertextHex), selectedAlgorithm);
-            if (view.aliceSecret() != null) view.aliceSecret().setText(DataConverter.bytesToHex(secret));
-            if (keys.bobSecret() != null) {
-                boolean match = MessageDigest.isEqual(keys.bobSecret(), secret);
-                if (match) {
-                    view.status().setText(t("module.pqc.match"));
-                    view.status().setStyle("-fx-text-fill: -cc-success; -fx-font-weight: bold;");
-                } else {
-                    view.status().setText(t("module.pqc.mismatch"));
-                    view.status().setStyle("-fx-text-fill: -cc-danger; -fx-font-weight: bold;");
-                }
-            } else {
-                view.status().setText(t("module.pqc.bobSecretUnknown"));
-            }
+            view.secrets().setText(report(null, keys.bobSecret(), secret));
             List<OperationDetail> details = List.of(
                     OperationDetail.publicDetail("Algorithm", view.algorithm().getValue()),
                     OperationDetail.publicDetail("Encapsulation Length", ciphertextHex.length() / 2 + " bytes"),
@@ -108,9 +89,20 @@ final class PostQuantumKemCoordinator {
                         .status("ML-KEM decapsulation completed")
                         .build());
             }
+            if (keys.bobSecret() != null) ResultCard.verdict(view.secrets(), ciphertextHex.length() / 2, MessageDigest.isEqual(keys.bobSecret(), secret));
         } catch (Exception e) {
             if (statusReporter != null) statusReporter.showError("KEM Error", "Unable to decapsulate: " + e.getMessage());
         }
+    }
+
+    /** What each of the two has: the page is about both ending up with the same. */
+    private static String report(byte[] sent, byte[] bob, byte[] alice) {
+        String text = sent == null ? "=== SHARED SECRET ===" : "=== ENCAPSULATION ===\n➜ Ciphertext sent to Alice: " + DataConverter.bytesToHex(sent);
+        if (bob != null) text += "\nBob's shared secret: " + DataConverter.bytesToHex(bob);
+        if (alice != null) text += "\nAlice's shared secret: " + DataConverter.bytesToHex(alice);
+        if (alice == null) return text + "\n- Alice still has to decapsulate the ciphertext to get the same secret.";
+        if (bob == null) return text + "\n- Alice recovered the secret, but Bob's is not known on this page.";
+        return text + "\n- " + (MessageDigest.isEqual(bob, alice) ? "Alice and Bob share the same secret." : "The two secrets are different.");
     }
 
     private static void requireKemKeyPair(PostQuantumKeyState keys) {

@@ -245,7 +245,7 @@ final class PinGenerationCoordinator {
             details.put("PIN", "[not persisted]");
             reporter().publish(OperationResult.forOperation("Generate PIN (IBM 3624)")
                     .output(pin.getBytes(java.nio.charset.StandardCharsets.UTF_8)).details(details)
-                    .status(t("module.payments.status.success")).build());
+                    .status(t("module.payments.status.pinGenerated")).build());
 
         } catch (Exception e) {
             showError(t("module.payments.error.generationTitle"), t("module.payments.error.operation", "IBM 3624", e.getMessage()));
@@ -470,7 +470,7 @@ final class PinGenerationCoordinator {
             details.put("PIN", "[not persisted]");
             reporter().publish(OperationResult.forOperation("Generate Offset")
                     .output(offset.getBytes(java.nio.charset.StandardCharsets.UTF_8)).details(details)
-                    .status(t("module.payments.status.success")).build());
+                    .status(t("module.payments.status.offsetGenerated")).build());
 
         } catch (Exception e) {
             showError(t("module.payments.error.generationTitle"), t("module.payments.error.operation", "Offset", e.getMessage()));
@@ -513,7 +513,7 @@ final class PinGenerationCoordinator {
             details.put("PIN", "[not persisted]");
             reporter().publish(OperationResult.forOperation("Generate PVV")
                     .output(pvv.getBytes(java.nio.charset.StandardCharsets.UTF_8)).details(details)
-                    .status(t("module.payments.status.success")).build());
+                    .status(t("module.payments.status.pvvGenerated")).build());
 
         } catch (Exception e) {
             showError(t("module.payments.error.generationTitle"), t("module.payments.error.operation", "PVV", e.getMessage()));
@@ -571,7 +571,7 @@ final class PinGenerationCoordinator {
             reporter().publish(OperationResult.forOperation("Derive PIN from PVV")
                     // Only the candidate PINs: the on-screen report also echoes the PVK.
                     .output(String.join(", ", matches).getBytes(java.nio.charset.StandardCharsets.UTF_8)).details(details)
-                    .status(t("module.payments.status.success")).build());
+                    .status(t("module.payments.status.pinFromPvv")).build());
 
         } catch (Exception e) {
             showError(t("module.payments.error.derivationTitle"), t("module.payments.error.operation", "PVV", e.getMessage()));

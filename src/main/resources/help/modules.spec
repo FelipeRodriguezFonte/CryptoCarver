@@ -53,8 +53,7 @@ transfer_metadata: help_handleImportKeyLabMetadata, help_handleExportKeyLabMetad
 # module-help:op_keys_gen begin
 @op_keys_gen keys.fxml
 generate: help_handleGenerateKey -> type, odd_parity, generated_key, kcv_length
-save_to_lab: saveGeneratedKeyButton, saveGeneratedSummaryButton -> generated_key
-copy: copyGeneratedKeyButton, copyGeneratedKcvButton, copyGeneratedSummaryButton -> generated_key
+save_to_lab: saveGeneratedKeyButton -> generated_key
 open_validation: openValidationButton -> generated_key
 .type: keyTypeCombo
 .odd_parity: forceOddParityCheck
@@ -150,10 +149,8 @@ profile: help_handleSaveKeyStoreProfile, keyStoreDeleteProfileButton -> profile
 # module-help:op_keys_rsa begin
 @op_keys_rsa keys.fxml
 generate: rsaGenerateBtn -> size, public_key, private_key
-copy_export: rsaCopyPublicBtn, rsaCopyPrivateBtn, rsaMoreMenu -> public_key, private_key
-send_to_shelf:  -> public_key, private_key
+copy_export: rsaExportMenu -> public_key, private_key
 use: rsaUseMenu -> public_key, private_key
-clear:  -> public_key, private_key
 .size: rsaKeySizeCombo
 .public_key: rsaPublicKeyArea
 .private_key: rsaPrivateKeyArea
@@ -161,10 +158,8 @@ clear:  -> public_key, private_key
 # module-help:op_keys_ecdsa begin
 @op_keys_ecdsa keys.fxml
 generate: help_handleGenerateECDSA -> size, public_key, private_key
-copy_export: ecdsaCopyPublicBtn, ecdsaCopyPrivateBtn, ecdsaMoreMenu -> public_key, private_key
-send_to_shelf:  -> public_key, private_key
+copy_export: ecdsaExportMenu -> public_key, private_key
 use: ecdsaUseMenu -> public_key, private_key
-clear:  -> public_key, private_key
 .size: ecdsaCurveCombo
 .public_key: ecdsaPublicKeyArea
 .private_key: ecdsaPrivateKeyArea
@@ -172,10 +167,8 @@ clear:  -> public_key, private_key
 # module-help:op_keys_dsa begin
 @op_keys_dsa keys.fxml
 generate: dsaGenerateBtn -> size, public_key, private_key
-copy_export: dsaCopyPublicBtn, dsaCopyPrivateBtn, dsaMoreMenu -> public_key, private_key
-send_to_shelf:  -> public_key, private_key
+copy_export: dsaExportMenu -> public_key, private_key
 use: dsaUseMenu -> public_key, private_key
-clear:  -> public_key, private_key
 .size: dsaKeySizeCombo
 .public_key: dsaPublicKeyArea
 .private_key: dsaPrivateKeyArea
@@ -183,10 +176,8 @@ clear:  -> public_key, private_key
 # module-help:op_keys_eddsa begin
 @op_keys_eddsa keys.fxml
 generate: help_handleGenerateEdDSA -> public_key, private_key
-copy_export: eddsaCopyPublicBtn, eddsaCopyPrivateBtn, eddsaMoreMenu -> public_key, private_key
-send_to_shelf:  -> public_key, private_key
+copy_export: eddsaExportMenu -> public_key, private_key
 use: eddsaUseMenu -> public_key, private_key
-clear:  -> public_key, private_key
 .public_key: eddsaPublicKeyArea
 .private_key: eddsaPrivateKeyArea
 # module-help:op_keys_eddsa end
@@ -651,13 +642,12 @@ encode: help_handleEncodeASN1 -> type, value_format, value, output
 # module-help:op_asn1_enc end
 # module-help:op_pqc_gen begin
 @op_pqc_gen pqc.fxml
-generate: pqcGenerateKeyBtn -> algorithm, public_key, private_key, details
-import_export: help_handleImportPQCKeys, help_handleExportPQCPublicKey, help_handleExportPQCPrivateKey, pqcKeyShelfMenu -> public_key, private_key
+generate: pqcGenerateKeyBtn -> algorithm, public_key, private_key
+import_export: help_handleImportPQCKeys, pqcExportMenu, pqcKeyShelfMenu -> public_key, private_key
 benchmark: pqcBenchmarkBtn -> benchmark_algorithm, benchmark
 .algorithm: pqcAlgorithmCombo
 .public_key: pqcPublicKeyArea
 .private_key: pqcPrivateKeyArea
-.details: pqcKeyDetailsArea
 .benchmark_algorithm: pqcBenchmarkAlgoCombo
 .benchmark: pqcBenchmarkArea
 # module-help:op_pqc_gen end
@@ -666,7 +656,7 @@ benchmark: pqcBenchmarkBtn -> benchmark_algorithm, benchmark
 kem: help_handlePQCEncapsulate, help_handlePQCDecapsulate -> kem_algorithm, kem_ciphertext, kem_secrets
 .kem_algorithm: pqcKemAlgoCombo
 .kem_ciphertext: pqcKemCiphertextArea
-.kem_secrets: pqcKemSharedSecretField, pqcAliceSecretField
+.kem_secrets: pqcKemSecretArea
 # module-help:op_pqc_kem end
 # module-help:op_pqc_sign begin
 @op_pqc_sign pqc.fxml

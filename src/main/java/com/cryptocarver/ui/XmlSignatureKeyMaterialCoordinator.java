@@ -61,7 +61,7 @@ final class XmlSignatureKeyMaterialCoordinator {
                 if (!aliases.isEmpty()) {
                     aliasCombo.getSelectionModel().selectFirst();
                 }
-                reporter.get().updateStatus(t("module.xml.status.success") + " (" + aliases.size() + " aliases)");
+                reporter.get().updateStatus(t("module.xml.status.tokenKeysFound", aliases.size()));
             } catch (Exception e) {
                 reporter.get().showError("PKCS#11 Error", t("module.xml.error.generic", e.getMessage()));
             }
@@ -81,7 +81,7 @@ final class XmlSignatureKeyMaterialCoordinator {
 
             if (!aliases.isEmpty()) {
                 aliasCombo.getSelectionModel().select(0);
-                reporter.get().updateStatus(t("module.xml.status.success") + " (" + aliases.size() + " keys)");
+                reporter.get().updateStatus(t("module.xml.status.keysFound", aliases.size()));
             } else {
                 reporter.get().updateStatus(t("module.xml.feedback.aliasRequired"));
             }

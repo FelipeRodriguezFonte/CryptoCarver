@@ -233,7 +233,7 @@ final class PinBlockCoordinator {
             encodedBlock = pinBlock;
             reporter().publish(OperationResult.forOperation("Encode PIN Block")
                     .output(DataConverter.hexToBytes(pinBlock)).details(details)
-                    .status(t("module.payments.status.success")).build());
+                    .status(t("module.payments.status.pinBlockEncoded", format)).build());
 
         } catch (Exception e) {
             InlineValidationSupport.noResult(reporter(), pinBlockResultArea, e.getMessage(), null, e);
@@ -302,7 +302,7 @@ final class PinBlockCoordinator {
             reporter().publish(OperationResult.forOperation("Decode PIN Block")
                     .input(DataConverter.hexToBytes(pinBlock))
                     .output(pin.getBytes(java.nio.charset.StandardCharsets.UTF_8)).details(details)
-                    .status(t("module.payments.status.success")).build());
+                    .status(t("module.payments.status.pinBlockDecoded", format)).build());
 
         } catch (Exception e) {
             InlineValidationSupport.noResult(reporter(), pinBlockResultArea, e.getMessage(), null, e);
@@ -382,7 +382,7 @@ final class PinBlockCoordinator {
             encryptedBlock = publishedBlock;
             reporter().publish(OperationResult.forOperation("Encode Encrypted PIN Block")
                     .output(DataConverter.hexToBytes(publishedBlock)).details(details)
-                    .status(t("module.payments.status.success")).build());
+                    .status(t("module.payments.status.pinBlockEncrypted", format)).build());
 
         } catch (Exception e) {
             showError(t("module.payments.error.encodingTitle"), t("module.payments.error.operation", t("module.payments.result.encryptedPinBlock"), e.getMessage()));
@@ -432,7 +432,7 @@ final class PinBlockCoordinator {
                 reporter().publish(OperationResult.forOperation("Decode Encrypted PIN Block")
                         .input(DataConverter.hexToBytes(pinBlockHex))
                         .output(pin.getBytes(java.nio.charset.StandardCharsets.UTF_8)).details(details)
-                        .status(t("module.payments.status.success")).build());
+                        .status(t("module.payments.status.pinBlockDecrypted", format)).build());
                 return;
             }
 
@@ -469,7 +469,7 @@ final class PinBlockCoordinator {
             reporter().publish(OperationResult.forOperation("Decode Encrypted PIN Block")
                     .input(DataConverter.hexToBytes(pinBlockHex))
                     .output(pin.getBytes(java.nio.charset.StandardCharsets.UTF_8)).details(details)
-                    .status(t("module.payments.status.success")).build());
+                    .status(t("module.payments.status.pinBlockDecrypted", format)).build());
 
         } catch (Exception e) {
             showError(t("module.payments.error.decodingTitle"), t("module.payments.error.operation", t("module.payments.operation.encryptedPinBlock"), e.getMessage()));

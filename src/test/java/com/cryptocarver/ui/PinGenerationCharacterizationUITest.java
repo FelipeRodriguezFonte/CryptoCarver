@@ -96,7 +96,7 @@ class PinGenerationCharacterizationUITest {
             panel.controller().handleVerifyIbm3624Pin();
             transcript.add(panel.step("missing pvk", null));
         });
-        assertEquals("e59f30b2dbc36c23b0e67dd9fff72e2ca3506dee800ef67446d5bb98902b6827", digest(transcript), String.join("\n", transcript));
+        assertEquals("a48521409638590fff0e8b0e37acee6a94f3ed5d3bcb907c52179079255cecb7", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
@@ -138,7 +138,7 @@ class PinGenerationCharacterizationUITest {
             panel.controller().handleGenerateOffsetUtility();
             transcript.add(panel.step("missing pin", null));
         });
-        assertEquals("ae79220c8611e4fc419f93948431c6cad65e4435c76991e0477c427f6d420862", digest(transcript), String.join("\n", transcript));
+        assertEquals("bebdf726766fbdf6fa106e43d817ddfbe690e088e42a0d2a45df78335d5126ca", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
@@ -172,7 +172,7 @@ class PinGenerationCharacterizationUITest {
             panel.controller().handleDerivePinFromPvvUtility();
             transcript.add(panel.step("derive missing pvv", null));
         });
-        assertEquals("49cbb5da8b56f495b0aaf3b8bcd3e08bbd97cdf9fb098b4cb1dd516d58622ecb", digest(transcript), String.join("\n", transcript));
+        assertEquals("7e6cef547f41178f507ed03d1d0427de7af849abc3904a586fa3ca9dd46537d4", digest(transcript), String.join("\n", transcript));
     }
 
     @Test

@@ -14,7 +14,6 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 public class PostQuantumController {
     /** Held so the locale listener stays registered: I18nService keeps only a weak reference. */
-    private java.util.function.Consumer<java.util.Locale> localeChangeListener;
 
     private StatusReporter statusReporter;
     private final AtomicReference<StatusReporter> coordinatorStatusReporter = new AtomicReference<>();
@@ -40,10 +39,6 @@ public class PostQuantumController {
     private TextArea pqcPublicKeyArea;
     @FXML
     private TextArea pqcPrivateKeyArea;
-    @FXML
-    private TextArea pqcKeyDetailsArea;
-    @FXML
-    private Label pqcKeyStatusLabel;
 
     // UI Components - Sign/Verify
     @FXML
@@ -58,9 +53,7 @@ public class PostQuantumController {
     // UI Components - KEM
     @FXML private ComboBox<String> pqcKemAlgoCombo;
     @FXML private TextArea pqcKemCiphertextArea;
-    @FXML private TextField pqcKemSharedSecretField;
-    @FXML private TextField pqcAliceSecretField;
-    @FXML private Label pqcKemStatusLabel;
+    @FXML private TextArea pqcKemSecretArea;
     @FXML private MenuButton pqcKeyShelfMenu;
     @FXML private MenuButton pqcVerifyShelfMenu;
 
@@ -88,7 +81,7 @@ public class PostQuantumController {
         if (keyCoordinator == null) {
             PostQuantumKeyCoordinator.View view = new PostQuantumKeyCoordinator.View(
                     pqcAlgorithmCombo, pqcGenerateKeyBtn, pqcPublicKeyArea, pqcPrivateKeyArea,
-                    pqcKeyDetailsArea, pqcKeyStatusLabel, pqcKemAlgoCombo, pqcSignAlgoCombo, keyState);
+                    pqcKemAlgoCombo, pqcSignAlgoCombo, keyState);
             keyCoordinator = new PostQuantumKeyCoordinator(view, coordinatorStatusReporter::get);
         }
         return keyCoordinator;
@@ -119,8 +112,7 @@ public class PostQuantumController {
     private PostQuantumKemCoordinator kemCoordinator() {
         if (kemCoordinator == null) {
             PostQuantumKemCoordinator.View view = new PostQuantumKemCoordinator.View(
-                    pqcKemAlgoCombo, pqcKemCiphertextArea, pqcKemSharedSecretField,
-                    pqcAliceSecretField, pqcKemStatusLabel, keyState);
+                    pqcKemAlgoCombo, pqcKemCiphertextArea, pqcKemSecretArea, keyState);
             kemCoordinator = new PostQuantumKemCoordinator(view, coordinatorStatusReporter::get);
         }
         return kemCoordinator;
@@ -138,14 +130,8 @@ public class PostQuantumController {
     @FXML
     public void initialize() {
         moduleI18n = ModuleI18n.bind(pqcAccordion, ModuleTextCatalog.pqc());
-        localeChangeListener = locale -> {
-            if (pqcKeyStatusLabel != null && keyState.publicKey() == null) pqcKeyStatusLabel.setText(t("status.ready"));
-        };
-        com.cryptocarver.service.I18nService.getInstance().addLocaleChangeListener(localeChangeListener);
         IngestionUIHelper.bindField(pqcSignInputArea, null, com.cryptocarver.model.MaterialDetectionResult.MaterialType.TEXT_UNKNOWN);
         IngestionUIHelper.bindField(pqcVerifySignatureField, null, com.cryptocarver.model.MaterialDetectionResult.MaterialType.HEX);
-        IngestionUIHelper.bindField(pqcPublicKeyArea, pqcKeyStatusLabel, com.cryptocarver.model.MaterialDetectionResult.MaterialType.PEM_PUBLIC_KEY);
-        IngestionUIHelper.bindField(pqcPrivateKeyArea, pqcKeyStatusLabel, com.cryptocarver.model.MaterialDetectionResult.MaterialType.PEM_PRIVATE_KEY);
 
         PageExamples.addPart(pqcKemAlgoCombo, () -> makeExampleKeys(pqcKemAlgoCombo));
         PageExamples.addPart(pqcSignAlgoCombo, () -> makeExampleKeys(pqcSignAlgoCombo));
@@ -225,9 +211,17 @@ public class PostQuantumController {
 
     @FXML
     public void handlePopulatePqcKeyShelf() {
-        IngestionUIHelper.populateShelfMenu(pqcKeyShelfMenu, pqcPublicKeyArea, pqcKeyStatusLabel, null,
+        IngestionUIHelper.populateShelfMenu(pqcKeyShelfMenu, this::importFromShelf,
                 com.cryptocarver.model.MaterialDetectionResult.MaterialType.PEM_PUBLIC_KEY,
                 com.cryptocarver.model.MaterialDetectionResult.MaterialType.PEM_PRIVATE_KEY);
+    }
+
+    private void importFromShelf(String pem) {
+        try {
+            importKeysFromContents(java.util.List.of(pem));
+        } catch (Exception e) {
+            if (statusReporter != null) statusReporter.showError("Import Error", "Failed to load keys: " + e.getMessage());
+        }
     }
 
     @FXML

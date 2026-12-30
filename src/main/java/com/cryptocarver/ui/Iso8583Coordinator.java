@@ -99,7 +99,7 @@ final class Iso8583Coordinator {
                         + formatIsoOutput(rebuilt, profile);
             }
             iso8583ReportArea.setText(report);
-            updateStatus(t("module.payments.iso8583.completed", operation));
+            updateStatus(t("module.payments.iso8583.completed." + operation));
         } catch (Exception e) {
             LOG.debug("ISO 8583 {} failed", operation, e);
             InlineValidationSupport.noResult(reporter(), iso8583ReportArea, t("module.payments.iso8583.error", e.getMessage()), iso8583MessageArea.getId(), e);

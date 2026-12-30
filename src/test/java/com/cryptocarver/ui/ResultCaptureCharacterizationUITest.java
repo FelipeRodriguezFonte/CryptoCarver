@@ -160,9 +160,11 @@ class ResultCaptureCharacterizationUITest {
             shell.navigateToModule("RSA Key Generation");
             root.applyCss(); root.layout();
             shell.getKeysController().handleGenerateRSA();
-            javafx.scene.control.TabPane tabs = (javafx.scene.control.TabPane) root.lookup("#rsaKeyMaterialTabs");
-            tabs.getSelectionModel().select(1);
             TextArea privateArea = (TextArea) root.lookup("#rsaPrivateKeyArea");
+            javafx.scene.Node card = privateArea;
+            while (!(card instanceof ResultCard)) card = card.getParent();
+            card.lookupAll(".result-tab").stream().map(javafx.scene.control.ToggleButton.class::cast)
+                    .filter(tab -> tab.getText().equals(privateArea.getAccessibleText())).findFirst().orElseThrow().fire();
             Object tracker = read(shell, "resultAreaTracker");
             invoke(tracker, "focus", new Class<?>[]{TextArea.class}, new Object[]{privateArea});
             invoke(tracker, "markUpdated", new Class<?>[]{TextArea.class}, new Object[]{privateArea});

@@ -156,8 +156,8 @@ final class CertificateCoordinator extends KeysCoordinatorSupport {
 
             var issued = CertificateAuthorityOperations.issueFromCsr(csr, issuerCert, issuerKey, validityDays, overrideAlgorithm, profile, pathLength);
             String outputText = "=== ISSUED CERTIFICATE ===\n\n"
-                    + CertificateGenerator.getCertificateInfo(issued)
-                    + "\n\n" + CertificateGenerator.exportCertificatePEM(issued);
+                    + CertificateGenerator.exportCertificatePEM(issued)
+                    + "\n" + CertificateGenerator.getCertificateInfo(issued);
             view().certIssueResultArea().setText(outputText);
             updateStatus("Certificate issued from validated CSR");
             if (reporter() != null) {
@@ -347,13 +347,12 @@ final class CertificateCoordinator extends KeysCoordinatorSupport {
             // Build output
             StringBuilder output = new StringBuilder();
             output.append(rootCa ? "=== SELF-SIGNED ROOT CA (LABORATORY) ===\n\n" : "=== SELF-SIGNED X.509 CERTIFICATE ===\n\n");
-            output.append(CertificateGenerator.getCertificateInfo(certificate));
-            output.append("\n\n=== CERTIFICATE (PEM) ===\n");
             output.append(CertificateGenerator.exportCertificatePEM(certificate));
             output.append("\n=== PRIVATE KEY (PEM) ===\n");
             output.append(AsymmetricKeyOperations.exportPrivateKeyPEM(keyPair.getPrivate()));
             output.append("\n=== PUBLIC KEY (PEM) ===\n");
             output.append(AsymmetricKeyOperations.exportPublicKeyPEM(keyPair.getPublic()));
+            output.append("\n").append(CertificateGenerator.getCertificateInfo(certificate));
 
             view().certOutputArea().setText(output.toString());
             view().certOutputArea().setVisible(true);

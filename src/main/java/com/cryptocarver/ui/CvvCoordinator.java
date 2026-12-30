@@ -200,7 +200,7 @@ final class CvvCoordinator {
             details.put("Service Code", serviceCode);
             reporter().publish(OperationResult.forOperation("Generate CVV")
                     .output(cvv.getBytes(java.nio.charset.StandardCharsets.UTF_8)).details(details)
-                    .status(t("module.payments.status.success")).build());
+                    .status(t("module.payments.status.cvvGenerated", cvvType == null ? "CVV" : cvvType.replaceFirst(" \\(.*", ""))).build());
 
         } catch (Exception e) {
             InlineValidationSupport.noResult(reporter(), cvvResultArea, e.getMessage(), null, e);

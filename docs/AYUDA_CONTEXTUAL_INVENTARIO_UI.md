@@ -1072,10 +1072,6 @@ Controller declarado: `com.cryptocarver.ui.KeysController`.
 - `forceOddParityCheck` — **CheckBox**, entrada; etiqueta/prompt: “Force Odd Parity (DES/3DES)”; `onAction`: `—`.
 - `—` — **Button**, acción; etiqueta/prompt: “Generate Key”; `onAction`: `#handleGenerateKey`.
 - `saveGeneratedKeyButton` — **Button**, acción; etiqueta/prompt: “Save to Simulated HSM / Key Lab…”; `onAction`: `#handleSaveGeneratedKeyToLab`; disable=true.
-- `copyGeneratedKeyButton` — **Button**, acción; etiqueta/prompt: “Copy Key”; `onAction`: `#handleCopyGeneratedKey`.
-- `copyGeneratedKcvButton` — **Button**, acción; etiqueta/prompt: “Copy KCV”; `onAction`: `#handleCopyGeneratedKcv`.
-- `copyGeneratedSummaryButton` — **Button**, acción; etiqueta/prompt: “Copy Summary”; `onAction`: `#handleCopyGeneratedSummary`.
-- `saveGeneratedSummaryButton` — **Button**, acción; etiqueta/prompt: “Save to Key Lab…”; `onAction`: `#handleSaveGeneratedKeyToLab`.
 - `openValidationButton` — **Button**, acción; etiqueta/prompt: “Validate / Open Validation & KCV”; `onAction`: `#handleOpenValidationAndKcv`.
 - `generatedKeyField` — **TextArea**, salida/read-only; etiqueta/prompt: “Generated key will appear here...”; `onAction`: `—`; editable=false.
 **✓ Validation & KCV**
@@ -1284,17 +1280,11 @@ Controller declarado: `com.cryptocarver.ui.KeysController`.
 **🔐 RSA Key Generation › Private Key (PEM)**
 - `rsaPrivateKeyArea` — **TextArea**, salida/read-only; etiqueta/prompt: “Private key will appear here...”; `onAction`: `—`; editable=false.
 **🔐 RSA Key Generation**
-- `rsaCopyPublicBtn` — **Button**, acción; etiqueta/prompt: “Copy Public Key”; `onAction`: `#handleCopyRsaPublicKey`.
-- `rsaCopyPrivateBtn` — **Button**, acción; etiqueta/prompt: “Copy Private Key”; `onAction`: `#handleCopyRsaPrivateKey`.
-- `rsaCopySummaryBtn` — **Button**, acción; etiqueta/prompt: “Copy Summary”; `onAction`: `#handleCopyRsaSummary`.
 - `rsaExportPublicBtn` — **Button**, acción; etiqueta/prompt: “Export Public PEM…”; `onAction`: `#handleExportRsaPublicPem`.
 - `rsaExportPrivateBtn` — **Button**, acción; etiqueta/prompt: “Export Private PEM…”; `onAction`: `#handleExportRsaPrivatePem`.
-- `rsaSendShelfBtn` — **Button**, acción; etiqueta/prompt: “Send Public to Shelf”; `onAction`: `#handleSendRsaPublicToShelf`.
-- `rsaSendPrivateShelfBtn` — **Button**, acción; etiqueta/prompt: “Send Private to Shelf (session only)”; `onAction`: `#handleSendRsaPrivateToShelf`.
 - `rsaUseCipherBtn` — **Button**, acción; etiqueta/prompt: “Use in RSA Cipher”; `onAction`: `#handleUseRsaInCipher`.
 - `rsaUseSignaturesBtn` — **Button**, acción; etiqueta/prompt: “Use in Digital Signatures”; `onAction`: `#handleUseRsaInSignatures`.
 - `rsaUseCertificatesBtn` — **Button**, acción; etiqueta/prompt: “Use for Certificate / CSR”; `onAction`: `#handleUseRsaInCertificates`.
-- `rsaClearBtn` — **Button**, acción; etiqueta/prompt: “Clear Pair”; `onAction`: `#handleClearRsa`.
 **📈 ECDSA Key Generation**
 - `ecdsaCurveCombo` — **ComboBox**, entrada; etiqueta/prompt: “Curve:”; `onAction`: `—`.
 - `—` — **Button**, acción; etiqueta/prompt: “Generate ECDSA Key Pair”; `onAction`: `#handleGenerateECDSA`.
@@ -1303,17 +1293,11 @@ Controller declarado: `com.cryptocarver.ui.KeysController`.
 **📈 ECDSA Key Generation › Private Key (PEM)**
 - `ecdsaPrivateKeyArea` — **TextArea**, salida/read-only; etiqueta/prompt: “Private key will appear here...”; `onAction`: `—`; editable=false.
 **📈 ECDSA Key Generation**
-- `ecdsaCopyPublicBtn` — **Button**, acción; etiqueta/prompt: “Copy Public Key”; `onAction`: `#handleCopyEcdsaPublicKey`.
-- `ecdsaCopyPrivateBtn` — **Button**, acción; etiqueta/prompt: “Copy Private Key”; `onAction`: `#handleCopyEcdsaPrivateKey`.
-- `ecdsaCopySummaryBtn` — **Button**, acción; etiqueta/prompt: “Copy Summary”; `onAction`: `#handleCopyEcdsaSummary`.
 - `ecdsaExportPublicBtn` — **Button**, acción; etiqueta/prompt: “Export Public PEM…”; `onAction`: `#handleExportEcdsaPublicPem`.
 - `ecdsaExportPrivateBtn` — **Button**, acción; etiqueta/prompt: “Export Private PEM…”; `onAction`: `#handleExportEcdsaPrivatePem`.
-- `ecdsaSendShelfBtn` — **Button**, acción; etiqueta/prompt: “Send Public to Shelf”; `onAction`: `#handleSendEcdsaPublicToShelf`.
-- `ecdsaSendPrivateShelfBtn` — **Button**, acción; etiqueta/prompt: “Send Private to Shelf (session only)”; `onAction`: `#handleSendEcdsaPrivateToShelf`.
 - `ecdsaUseCipherBtn` — **Button**, acción; etiqueta/prompt: “Use in RSA Cipher”; `onAction`: `—`; disable=true.
 - `ecdsaUseSignaturesBtn` — **Button**, acción; etiqueta/prompt: “Use in Digital Signatures”; `onAction`: `#handleUseEcdsaInSignatures`.
 - `ecdsaUseCertificatesBtn` — **Button**, acción; etiqueta/prompt: “Use for Certificate / CSR”; `onAction`: `#handleUseEcdsaInCertificates`.
-- `ecdsaClearBtn` — **Button**, acción; etiqueta/prompt: “Clear Pair”; `onAction`: `#handleClearEcdsa`.
 **🔑 DSA Key Generation**
 - `dsaKeySizeCombo` — **ComboBox**, entrada; etiqueta/prompt: “Key Size:”; `onAction`: `—`.
 - `dsaGenerateBtn` — **Button**, acción; etiqueta/prompt: “Generate DSA Key Pair”; `onAction`: `#handleGenerateDSA`.
@@ -1322,17 +1306,11 @@ Controller declarado: `com.cryptocarver.ui.KeysController`.
 **🔑 DSA Key Generation › Private Key (PEM)**
 - `dsaPrivateKeyArea` — **TextArea**, salida/read-only; etiqueta/prompt: “Private key will appear here...”; `onAction`: `—`; editable=false.
 **🔑 DSA Key Generation**
-- `dsaCopyPublicBtn` — **Button**, acción; etiqueta/prompt: “Copy Public Key”; `onAction`: `#handleCopyDsaPublicKey`.
-- `dsaCopyPrivateBtn` — **Button**, acción; etiqueta/prompt: “Copy Private Key”; `onAction`: `#handleCopyDsaPrivateKey`.
-- `dsaCopySummaryBtn` — **Button**, acción; etiqueta/prompt: “Copy Summary”; `onAction`: `#handleCopyDsaSummary`.
 - `dsaExportPublicBtn` — **Button**, acción; etiqueta/prompt: “Export Public PEM…”; `onAction`: `#handleExportDsaPublicPem`.
 - `dsaExportPrivateBtn` — **Button**, acción; etiqueta/prompt: “Export Private PEM…”; `onAction`: `#handleExportDsaPrivatePem`.
-- `dsaSendShelfBtn` — **Button**, acción; etiqueta/prompt: “Send Public to Shelf”; `onAction`: `#handleSendDsaPublicToShelf`.
-- `dsaSendPrivateShelfBtn` — **Button**, acción; etiqueta/prompt: “Send Private to Shelf (session only)”; `onAction`: `#handleSendDsaPrivateToShelf`.
 - `dsaUseCipherBtn` — **Button**, acción; etiqueta/prompt: “Use in RSA Cipher”; `onAction`: `—`; disable=true.
 - `dsaUseSignaturesBtn` — **Button**, acción; etiqueta/prompt: “Use in Digital Signatures”; `onAction`: `#handleUseDsaInSignatures`.
 - `dsaUseCertificatesBtn` — **Button**, acción; etiqueta/prompt: “Use for Certificate / CSR”; `onAction`: `#handleUseDsaInCertificates`.
-- `dsaClearBtn` — **Button**, acción; etiqueta/prompt: “Clear Pair”; `onAction`: `#handleClearDsa`.
 **⚡ EdDSA Key Generation**
 - `—` — **Button**, acción; etiqueta/prompt: “Generate EdDSA Key Pair”; `onAction`: `#handleGenerateEdDSA`.
 **⚡ EdDSA Key Generation › Public Key (PEM)**
@@ -1340,17 +1318,11 @@ Controller declarado: `com.cryptocarver.ui.KeysController`.
 **⚡ EdDSA Key Generation › Private Key (PEM)**
 - `eddsaPrivateKeyArea` — **TextArea**, salida/read-only; etiqueta/prompt: “Private key will appear here...”; `onAction`: `—`; editable=false.
 **⚡ EdDSA Key Generation**
-- `eddsaCopyPublicBtn` — **Button**, acción; etiqueta/prompt: “Copy Public Key”; `onAction`: `#handleCopyEddsaPublicKey`.
-- `eddsaCopyPrivateBtn` — **Button**, acción; etiqueta/prompt: “Copy Private Key”; `onAction`: `#handleCopyEddsaPrivateKey`.
-- `eddsaCopySummaryBtn` — **Button**, acción; etiqueta/prompt: “Copy Summary”; `onAction`: `#handleCopyEddsaSummary`.
 - `eddsaExportPublicBtn` — **Button**, acción; etiqueta/prompt: “Export Public PEM…”; `onAction`: `#handleExportEddsaPublicPem`.
 - `eddsaExportPrivateBtn` — **Button**, acción; etiqueta/prompt: “Export Private PEM…”; `onAction`: `#handleExportEddsaPrivatePem`.
-- `eddsaSendShelfBtn` — **Button**, acción; etiqueta/prompt: “Send Public to Shelf”; `onAction`: `#handleSendEddsaPublicToShelf`.
-- `eddsaSendPrivateShelfBtn` — **Button**, acción; etiqueta/prompt: “Send Private to Shelf (session only)”; `onAction`: `#handleSendEddsaPrivateToShelf`.
 - `eddsaUseCipherBtn` — **Button**, acción; etiqueta/prompt: “Use in RSA Cipher”; `onAction`: `—`; disable=true.
 - `eddsaUseSignaturesBtn` — **Button**, acción; etiqueta/prompt: “Use in Digital Signatures”; `onAction`: `#handleUseEddsaInSignatures`.
 - `eddsaUseCertificatesBtn` — **Button**, acción; etiqueta/prompt: “Use for Certificate / CSR”; `onAction`: `#handleUseEddsaInCertificates`.
-- `eddsaClearBtn` — **Button**, acción; etiqueta/prompt: “Clear Pair”; `onAction`: `#handleClearEd25519`.
 
 ### [`main-view-modern.fxml`](../src/main/resources/fxml/main-view-modern.fxml)
 Controller declarado: `com.cryptocarver.ui.ModernMainController`.
@@ -1663,7 +1635,6 @@ Controller declarado: `com.cryptocarver.ui.PostQuantumController`.
 **🔑 PQC Key Generation › Private Key**
 - `pqcPrivateKeyArea` — **TextArea**, salida/read-only; etiqueta/prompt: “pqcPrivateKeyArea”; `onAction`: `—`; editable=false.
 **🔑 PQC Key Generation › Key Details**
-- `pqcKeyDetailsArea` — **TextArea**, salida/read-only; etiqueta/prompt: “pqcKeyDetailsArea”; `onAction`: `—`; editable=false.
 **🔏 PQC Sign / Verify**
 - `pqcSignAlgoCombo` — **ComboBox**, entrada; etiqueta/prompt: “Algorithm:”; `onAction`: `—`.
 - `pqcSignInputArea` — **TextArea**, entrada; etiqueta/prompt: “Data to Sign (UTF-8):”; `onAction`: `—`.
@@ -1677,9 +1648,7 @@ Controller declarado: `com.cryptocarver.ui.PostQuantumController`.
 - `pqcKemAlgoCombo` — **ComboBox**, entrada; etiqueta/prompt: “KEM algorithm:”; `onAction`: `—`.
 - `—` — **Button**, acción; etiqueta/prompt: “Bob: Encapsulate Shared Secret”; `onAction`: `#handlePQCEncapsulate`.
 - `pqcKemCiphertextArea` — **TextArea**, salida/read-only; etiqueta/prompt: “Encapsulation Ciphertext sent to Alice (Hex):”; `onAction`: `—`; editable=false.
-- `pqcKemSharedSecretField` — **TextField**, salida/read-only; etiqueta/prompt: “Bob's Shared Secret (Hex):”; `onAction`: `—`; editable=false.
 - `—` — **Button**, acción; etiqueta/prompt: “Alice: Decapsulate Ciphertext”; `onAction`: `#handlePQCDecapsulate`.
-- `pqcAliceSecretField` — **TextField**, salida/read-only; etiqueta/prompt: “Alice's Shared Secret (Hex):”; `onAction`: `—`; editable=false.
 **⏱️ Benchmark & Performance**
 - `pqcBenchmarkAlgoCombo` — **ComboBox**, entrada; etiqueta/prompt: “Algorithm:”; `onAction`: `—`.
 - `pqcBenchmarkBtn` — **Button**, acción; etiqueta/prompt: “Run Benchmark”; `onAction`: `#handlePQCBenchmark`.

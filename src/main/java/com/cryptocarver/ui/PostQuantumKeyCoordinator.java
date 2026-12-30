@@ -36,13 +36,11 @@ final class PostQuantumKeyCoordinator {
                 Button generateButton,
                 TextArea publicKeyArea,
                 TextArea privateKeyArea,
-                TextArea keyDetailsArea,
-                Label keyStatusLabel,
                 ComboBox<String> kemAlgorithm,
                 ComboBox<String> signatureAlgorithm,
                 PostQuantumKeyState keyState) { }
 
-    private record ParsedPqcKey(boolean publicKey, byte[] encoded, String displayValue) { }
+    private record ParsedPqcKey(boolean publicKey, byte[] encoded) { }
 
     private static final Logger LOG = LoggerFactory.getLogger(PostQuantumKeyCoordinator.class);
     private final View view;
@@ -74,29 +72,9 @@ final class PostQuantumKeyCoordinator {
                     view.keyState().setPublicKey(kp.getPublic());
                     view.keyState().setPrivateKey(kp.getPrivate());
                     PublicKey currentPublicKey = view.keyState().publicKey();
-                    PrivateKey currentPrivateKey = view.keyState().privateKey();
+                    showKeys(algo);
 
-                    String pubHex = DataConverter.bytesToHex(currentPublicKey.getEncoded());
-                    String privHex = DataConverter.bytesToHex(currentPrivateKey.getEncoded());
-
-                    try {
-                        view.publicKeyArea().setText("-----BEGIN PUBLIC KEY-----\n" +
-                            java.util.Base64.getEncoder().encodeToString(currentPublicKey.getEncoded()) +
-                            "\n-----END PUBLIC KEY-----");
-
-                        view.privateKeyArea().setText("-----BEGIN PRIVATE KEY-----\n" +
-                            java.util.Base64.getEncoder().encodeToString(currentPrivateKey.getEncoded()) +
-                            "\n-----END PRIVATE KEY-----");
-                    } catch (Exception e) {
-                        view.publicKeyArea().setText(pubHex);
-                        view.privateKeyArea().setText(privHex);
-                    }
-
-                    if (view.keyStatusLabel() != null) {
-                        view.keyStatusLabel().setText(UiText.localize("Generated " + algo + " Key Pair"));
-                    }
                     List<OperationDetail> details = describeKeyPair(algo, "Generated");
-                    if (view.keyDetailsArea() != null) view.keyDetailsArea().setText(formatDetails(details));
                     if (reporter() != null) {
                         reporter().publish(OperationResult.forOperation("PQC Key Generation")
                                 .output(currentPublicKey.getEncoded())
@@ -114,7 +92,6 @@ final class PostQuantumKeyCoordinator {
             };
 
             Runnable onCancelled = () -> {
-                if (view.keyStatusLabel() != null) view.keyStatusLabel().setText(t("module.pqc.cancelled"));
                 if (reporter() != null) reporter().updateStatus(t("module.pqc.cancelled"));
             };
 
@@ -189,8 +166,6 @@ final class PostQuantumKeyCoordinator {
         String lastDetectedAlgorithm = null;
         PublicKey tempPubKey = null;
         PrivateKey tempPrivKey = null;
-        String tempPubKeyStr = null;
-        String tempPrivKeyStr = null;
 
         for (ParsedPqcKey parsedKey : parsedKeys) {
             byte[] encoded = parsedKey.encoded();
@@ -219,7 +194,6 @@ final class PostQuantumKeyCoordinator {
                     throw new IllegalArgumentException("Unable to import the complete PQC public key for "
                             + detectedAlgorithm + ". Expected X.509 SubjectPublicKeyInfo DER.", e);
                 }
-                tempPubKeyStr = parsedKey.displayValue();
             } else {
                 if (tempPrivKey != null) {
                     throw new IllegalArgumentException("Only one private PQC key may be imported at a time.");
@@ -230,7 +204,6 @@ final class PostQuantumKeyCoordinator {
                     throw new IllegalArgumentException("Unable to import the complete PQC private key for "
                             + detectedAlgorithm + ". Expected unencrypted PKCS#8 DER.", e);
                 }
-                tempPrivKeyStr = parsedKey.displayValue();
             }
         }
 
@@ -246,11 +219,9 @@ final class PostQuantumKeyCoordinator {
         // All files verified successfully, apply state.
         if (tempPubKey != null) {
             view.keyState().setPublicKey(tempPubKey);
-            if (view.publicKeyArea() != null) view.publicKeyArea().setText(tempPubKeyStr);
         }
         if (tempPrivKey != null) {
             view.keyState().setPrivateKey(tempPrivKey);
-            if (view.privateKeyArea() != null) view.privateKeyArea().setText(tempPrivKeyStr);
         }
 
         // Update combo if it is one of the known primary names.
@@ -265,12 +236,11 @@ final class PostQuantumKeyCoordinator {
         }
 
         if (lastDetectedAlgorithm != null) {
-            if (view.keyStatusLabel() != null) view.keyStatusLabel().setText(UiText.localize("Imported PQC key material for " + lastDetectedAlgorithm));
+            showKeys(lastDetectedAlgorithm);
             List<OperationDetail> details = describeKeyPair(lastDetectedAlgorithm, "Imported");
-            if (view.keyDetailsArea() != null) view.keyDetailsArea().setText(formatDetails(details));
             if (reporter() != null) {
                 reporter().publish(OperationResult.forOperation("PQC Import")
-                        .details(details).status("Success").build());
+                        .details(details).status("Imported PQC key material for " + lastDetectedAlgorithm).build());
             }
         }
     }
@@ -309,7 +279,7 @@ final class PostQuantumKeyCoordinator {
             if (encoded.length == 0) {
                 throw new IllegalArgumentException("PEM key contains an empty DER body.");
             }
-            return new ParsedPqcKey(publicKey, encoded, value);
+            return new ParsedPqcKey(publicKey, encoded);
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException(t("module.pqc.error.malformedPem"), e);
         }
@@ -322,8 +292,7 @@ final class PostQuantumKeyCoordinator {
             throw new IllegalArgumentException("DER key file " + fileName
                     + " is not exactly one X.509 SubjectPublicKeyInfo or PKCS#8 PrivateKeyInfo.");
         }
-        String display = "[DER " + (publicKey ? "PUBLIC KEY" : "PRIVATE KEY") + " imported]";
-        return new ParsedPqcKey(publicKey, encoded.clone(), display);
+        return new ParsedPqcKey(publicKey, encoded.clone());
     }
 
     private boolean isDerSubjectPublicKeyInfo(byte[] encoded) {
@@ -452,12 +421,25 @@ final class PostQuantumKeyCoordinator {
         return details;
     }
 
-    private String formatDetails(List<OperationDetail> details) {
-        StringBuilder result = new StringBuilder();
-        for (OperationDetail detail : details) {
-            result.append(detail.name()).append(": ").append(detail.value()).append('\n');
+    /** Both keys as reports, the public one last because it is the one the card then shows. */
+    private void showKeys(String algorithm) throws java.security.NoSuchAlgorithmException {
+        String purpose = isKemAlgorithm(algorithm) ? "Key encapsulation (ML-KEM)" : "Digital signatures";
+        show(view.privateKeyArea(), "PRIVATE KEY", view.keyState().privateKey(), algorithm, purpose);
+        show(view.publicKeyArea(), "PUBLIC KEY", view.keyState().publicKey(), algorithm, purpose);
+    }
+
+    private void show(TextArea area, String type, java.security.Key key, String algorithm, String purpose)
+            throws java.security.NoSuchAlgorithmException {
+        if (area == null) return;
+        if (key == null) {
+            area.clear();
+            return;
         }
-        return ReportText.localizeLines(result.toString()) + "\n\n" + UiText.localize("Export a private key only to protected storage.");
+        byte[] encoded = key.getEncoded();
+        PublicKey publicKey = view.keyState().publicKey();
+        area.setText("=== " + type + " (PEM) ===\n" + toPem(type, encoded)
+                + "\nAlgorithm: " + algorithm + "\nPurpose: " + purpose + "\nSize: " + encoded.length + " bytes"
+                + (publicKey == null ? "" : "\nSHA-256 fingerprint: " + AsymmetricKeyGenerationLogic.fingerprint(publicKey)));
     }
 
     private List<OperationDetail> detailsWithPublicKeyMaterial(List<OperationDetail> details) {
@@ -472,8 +454,7 @@ final class PostQuantumKeyCoordinator {
     private String fingerprint(byte[] encoded) {
         try {
             byte[] hash = MessageDigest.getInstance("SHA-256").digest(encoded);
-            String hex = DataConverter.bytesToHex(hash);
-            return hex.substring(0, 16) + "…";
+            return DataConverter.bytesToHex(hash);
         } catch (Exception e) {
             return "Unavailable";
         }

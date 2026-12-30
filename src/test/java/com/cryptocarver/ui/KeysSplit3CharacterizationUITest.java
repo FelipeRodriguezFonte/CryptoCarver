@@ -189,9 +189,10 @@ class KeysSplit3CharacterizationUITest {
             keys.handleGenerateKey();
             byte[] bytes = DataConverter.hexToBytes(text("generatedKeyField"));
             assertArrayEquals(bytes, snapshot().getOutput());
-            assertEquals(algorithm, ((Label) root.lookup("#summaryAlgoLabel")).getText());
+            List<ResultCard.Part> summary = ((ResultCard) root.lookup("#generatedKeyCard")).parts();
+            assertEquals(algorithm + " · " + bytes.length * 8 + " bits (" + bytes.length + " bytes)", summary.get(0).value());
             byte[] kcv = algorithm.startsWith("AES") ? KeyOperations.calculateKCV_AES(bytes, 4) : KeyOperations.calculateKCV_VISA(bytes, 4);
-            assertTrue(((Label) root.lookup("#summaryKcvLabel")).getText().contains(DataConverter.bytesToHex(kcv)));
+            assertEquals(DataConverter.bytesToHex(kcv), summary.get(1).value());
             keys.handleGlobalSymmetricShelfAction();
             assertTrue(ClipboardShelfManager.getInstance().getEntries().stream().anyMatch(e -> e.getValue().equals(text("generatedKeyField"))));
             keys.handleOpenValidationAndKcv();
@@ -221,7 +222,7 @@ class KeysSplit3CharacterizationUITest {
             keys.handleGenerateKey();
             combo("keyTypeCombo").setValue("AES-256");
             assertEquals("", text("generatedKeyField"));
-            assertFalse(root.lookup("#generatedKeySummaryCard").isVisible());
+            assertEquals(List.of(), ((ResultCard) root.lookup("#generatedKeyCard")).parts());
         });
     }
 

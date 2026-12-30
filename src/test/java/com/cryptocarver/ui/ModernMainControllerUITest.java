@@ -3047,10 +3047,9 @@ class ModernMainControllerUITest {
                 KeysController keys = getField(controller, "keysController");
                 assertNotNull(keys);
 
-                javafx.scene.layout.VBox card = getField(keys, "generatedKeySummaryCard");
+                ResultCard card = getField(keys, "generatedKeyCard");
                 assertNotNull(card);
-                assertFalse(card.isVisible(), "Generated Key Summary card must be initially hidden");
-                assertFalse(card.isManaged(), "Generated Key Summary card must be initially unmanaged");
+                assertTrue(card.parts().isEmpty(), "There is nothing to say before there is a key");
 
                 javafx.scene.control.ComboBox<String> combo = getField(keys, "keyTypeCombo");
                 combo.setValue("AES-256");
@@ -3058,50 +3057,26 @@ class ModernMainControllerUITest {
                 // Generate Key
                 keys.handleGenerateKey();
 
-                assertTrue(card.isVisible(), "Generated Key Summary card must be visible after generation");
-                assertTrue(card.isManaged(), "Generated Key Summary card must be managed after generation");
+                java.util.List<ResultCard.Part> parts = card.parts();
+                assertEquals("AES-256 · 256 bits (32 bytes)", parts.get(0).value());
+                assertTrue(parts.get(1).value().matches("[0-9A-F]{8}"), parts.get(1).value());
+                assertEquals(16, parts.get(2).value().length());
+                assertEquals(3, parts.size(), "An AES key has no parity to talk about");
 
-                javafx.scene.control.Label algoLbl = getField(keys, "summaryAlgoLabel");
-                javafx.scene.control.Label lengthLbl = getField(keys, "summaryLengthLabel");
-                javafx.scene.control.Label kcvLbl = getField(keys, "summaryKcvLabel");
-                javafx.scene.control.Label fpLbl = getField(keys, "summaryFingerprintLabel");
-                javafx.scene.control.Label parityLbl = getField(keys, "summaryParityLabel");
-
-                assertEquals("AES-256", algoLbl.getText());
-                assertEquals("256 bits (32 bytes)", lengthLbl.getText());
-                assertFalse(kcvLbl.getText().isEmpty());
-                assertEquals(16, fpLbl.getText().length());
-                assertEquals("Not applicable", parityLbl.getText());
-
-                // Copy KCV
-                keys.handleCopyGeneratedKcv();
-                String clipKcv = javafx.scene.input.Clipboard.getSystemClipboard().getString();
-                assertNotNull(clipKcv);
-                assertEquals(kcvLbl.getText(), clipKcv);
-
-                // Save to Key Lab updates card status label
                 keys.handleSaveGeneratedKeyToLab();
-                javafx.scene.control.Label savedLbl = getField(keys, "summarySavedStatusLabel");
-                assertTrue(savedLbl.getText().contains("Saved to Key Lab"));
+                javafx.scene.control.Label status = getField(controller, "statusLabel");
+                assertTrue(status.getText().contains("Saved generated key to Key Lab"), status.getText());
 
-                // Security profiles test: MASKED vs FULL_LAB
+                // What the profile hides is not copied.
                 com.cryptocarver.model.AppSettings.getInstance().setSecretVisibilityProfile(com.cryptocarver.model.SecretVisibilityProfile.MASKED);
-                keys.handleCopyGeneratedKey(); // should block copying raw key under MASKED
-                assertNotEquals(getField(keys, "generatedKeyField"), javafx.scene.input.Clipboard.getSystemClipboard().getString());
-
-                keys.handleCopyGeneratedSummary();
-                String summaryMasked = javafx.scene.input.Clipboard.getSystemClipboard().getString();
-                assertTrue(summaryMasked.contains("Key: ***MASKED***"));
-
+                controller.copyCurrentResult();
+                assertNotEquals(((javafx.scene.control.TextArea) getField(keys, "generatedKeyField")).getText(),
+                        javafx.scene.input.Clipboard.getSystemClipboard().getString());
                 com.cryptocarver.model.AppSettings.getInstance().setSecretVisibilityProfile(com.cryptocarver.model.SecretVisibilityProfile.FULL_LAB);
-                keys.handleCopyGeneratedSummary();
-                String summaryFull = javafx.scene.input.Clipboard.getSystemClipboard().getString();
-                assertFalse(summaryFull.contains("Key: ***MASKED***"));
 
                 // Changing key type combo hides/resets card
                 combo.setValue("DES");
-                assertFalse(card.isVisible(), "Changing key type combo must hide previous summary card");
-                assertFalse(card.isManaged(), "Changing key type combo must unmanage previous summary card");
+                assertTrue(card.parts().isEmpty(), "Changing the type clears what was said of the previous key");
                 javafx.scene.control.Button saveBtn = getField(keys, "saveGeneratedKeyButton");
                 javafx.scene.control.TextArea generatedKey = getField(keys, "generatedKeyField");
                 assertTrue(saveBtn.isDisable(), "Changing key type must invalidate the previous save action");
@@ -3134,40 +3109,30 @@ class ModernMainControllerUITest {
                         KeysController keys = getField(controller, "keysController");
                         assertNotNull(keys);
 
-                        javafx.scene.layout.VBox rsaCard = getField(keys, "rsaSummaryCard");
-                        javafx.scene.layout.VBox ecdsaCard = getField(keys, "ecdsaSummaryCard");
-                        javafx.scene.layout.VBox dsaCard = getField(keys, "dsaSummaryCard");
-                        javafx.scene.layout.VBox eddsaCard = getField(keys, "eddsaSummaryCard");
-
-                        assertFalse(rsaCard.isVisible());
-                        assertFalse(ecdsaCard.isVisible());
-                        assertFalse(dsaCard.isVisible());
-                        assertFalse(eddsaCard.isVisible());
+                        for (String area : java.util.List.of("rsaPublicKeyArea", "ecdsaPublicKeyArea", "dsaPublicKeyArea", "eddsaPublicKeyArea")) {
+                            assertEquals("", ((javafx.scene.control.TextArea) getField(keys, area)).getText(), area);
+                        }
 
                         // RSA Generation
                         javafx.scene.control.ComboBox<Integer> rsaCombo = getField(keys, "rsaKeySizeCombo");
                         rsaCombo.setValue(2048);
                     } catch (Exception e) { fail(e); }
                 });
-                awaitAsymmetricGeneration(controller, "rsaSummaryCard", () -> {
+                awaitAsymmetricGeneration(controller, "rsaPublicKeyArea", () -> {
                     try { ((KeysController) getField(controller, "keysController")).handleGenerateRSA(); }
                     catch (Exception e) { throw new RuntimeException(e); }
                 });
                 runAndWait(() -> {
                     try {
                         KeysController keys = getField(controller, "keysController");
-                        javafx.scene.layout.VBox rsaCard = getField(keys, "rsaSummaryCard");
-                        javafx.scene.layout.VBox ecdsaCard = getField(keys, "ecdsaSummaryCard");
-                        javafx.scene.layout.VBox dsaCard = getField(keys, "dsaSummaryCard");
-                        javafx.scene.layout.VBox eddsaCard = getField(keys, "eddsaSummaryCard");
-
-                        assertTrue(rsaCard.isVisible());
-                        assertTrue(rsaCard.isManaged());
-
-                        javafx.scene.control.Label rsaAlgoLbl = getField(keys, "rsaSummaryAlgoLabel");
-                        javafx.scene.control.Label rsaFpLbl = getField(keys, "rsaSummaryFingerprintLabel");
-                        assertEquals("RSA (2048 bits)", rsaAlgoLbl.getText());
-                        assertEquals(16, rsaFpLbl.getText().length());
+                        javafx.scene.control.TextArea rsaPublic = getField(keys, "rsaPublicKeyArea");
+                        javafx.scene.control.TextArea rsaPrivate = getField(keys, "rsaPrivateKeyArea");
+                        assertTrue(rsaPublic.getText().contains("-----BEGIN PUBLIC KEY-----"));
+                        assertTrue(rsaPublic.getText().contains("Algorithm: RSA (2048 bits)"));
+                        assertTrue(rsaPublic.getText().matches("(?s).*SHA-256 fingerprint: [0-9A-Fa-f]{64}\\R.*"));
+                        assertTrue(rsaPrivate.getText().contains("-----BEGIN PRIVATE KEY-----"));
+                        assertTrue(rsaPublic.isVisible(), "The card shows the public key first");
+                        assertFalse(rsaPrivate.isVisible());
 
                         javafx.scene.control.MenuItem rsaUseCipherBtn = getField(keys, "rsaUseCipherBtn");
                         assertFalse(rsaUseCipherBtn.isDisable(), "RSA must enable Use in RSA Cipher");
@@ -3188,7 +3153,7 @@ class ModernMainControllerUITest {
                         ecdsaCombo.setValue("secp256r1");
                         keys.handleGenerateECDSA();
 
-                        assertTrue(ecdsaCard.isVisible());
+                        assertFalse(((javafx.scene.control.TextArea) getField(keys, "ecdsaPublicKeyArea")).getText().isBlank());
                         javafx.scene.control.MenuButton ecdsaUse = (javafx.scene.control.MenuButton)
                                 ModuleHelpInstaller.nodesById(getField(controller, "keysContainer")).get("ecdsaUseMenu").get(0);
                         assertTrue(ecdsaUse.getItems().stream().noneMatch(item -> String.valueOf(item.getId()).contains("Cipher")),
@@ -3199,37 +3164,26 @@ class ModernMainControllerUITest {
                         dsaCombo.setValue("2048");
                     } catch (Exception e) { fail(e); }
                 });
-                awaitAsymmetricGeneration(controller, "dsaSummaryCard", () -> {
+                awaitAsymmetricGeneration(controller, "dsaPublicKeyArea", () -> {
                     try { ((KeysController) getField(controller, "keysController")).handleGenerateDSA(); }
                     catch (Exception e) { throw new RuntimeException(e); }
                 });
                 runAndWait(() -> {
                     try {
                         KeysController keys = getField(controller, "keysController");
-                        javafx.scene.layout.VBox rsaCard = getField(keys, "rsaSummaryCard");
-                        javafx.scene.layout.VBox dsaCard = getField(keys, "dsaSummaryCard");
-                        javafx.scene.layout.VBox eddsaCard = getField(keys, "eddsaSummaryCard");
-                        assertTrue(dsaCard.isVisible());
+                        assertFalse(((javafx.scene.control.TextArea) getField(keys, "dsaPublicKeyArea")).getText().isBlank());
 
                         // Ed25519 Generation
                         keys.handleGenerateEdDSA();
-                        assertTrue(eddsaCard.isVisible());
+                        assertFalse(((javafx.scene.control.TextArea) getField(keys, "eddsaPublicKeyArea")).getText().isBlank());
 
-                        // Security Visibility Profile Test
-                        com.cryptocarver.model.AppSettings.getInstance().setSecretVisibilityProfile(com.cryptocarver.model.SecretVisibilityProfile.MASKED);
-                        keys.handleCopyRsaPrivateKey(); // Should block copying raw private key under MASKED
-                        keys.handleCopyRsaSummary();
-                        String summaryMasked = javafx.scene.input.Clipboard.getSystemClipboard().getString();
-                        assertTrue(summaryMasked.contains("***MASKED***"));
+                        // Another size: the pair on screen is not of it.
+                        javafx.scene.control.ComboBox<Integer> rsaCombo = getField(keys, "rsaKeySizeCombo");
+                        rsaCombo.setValue(3072);
+                        assertEquals("", ((javafx.scene.control.TextArea) getField(keys, "rsaPrivateKeyArea")).getText());
 
-                        com.cryptocarver.model.AppSettings.getInstance().setSecretVisibilityProfile(com.cryptocarver.model.SecretVisibilityProfile.FULL_LAB);
-                        keys.handleCopyRsaSummary();
-                        String summaryFull = javafx.scene.input.Clipboard.getSystemClipboard().getString();
-                        assertFalse(summaryFull.contains("***MASKED***"));
-
-                        // Clear RSA pair
-                        keys.handleClearRsa();
-                        assertFalse(rsaCard.isVisible());
+                        keys.handleClearAsymmetric();
+                        assertEquals("", ((javafx.scene.control.TextArea) getField(keys, "eddsaPrivateKeyArea")).getText());
 
                     } catch (Exception e) {
                         fail(e);
@@ -3242,21 +3196,21 @@ class ModernMainControllerUITest {
     }
 
     /** Exercise the production worker while keeping non-modal test diagnostics enabled. */
-    private void awaitAsymmetricGeneration(ModernMainController controller, String cardField, Runnable generate) throws Exception {
+    private void awaitAsymmetricGeneration(ModernMainController controller, String areaField, Runnable generate) throws Exception {
         CountDownLatch completed = new CountDownLatch(1);
-        AtomicReference<javafx.beans.value.ChangeListener<Boolean>> listenerRef = new AtomicReference<>();
-        AtomicReference<javafx.scene.layout.VBox> cardRef = new AtomicReference<>();
+        AtomicReference<javafx.beans.value.ChangeListener<String>> listenerRef = new AtomicReference<>();
+        AtomicReference<javafx.scene.control.TextArea> areaRef = new AtomicReference<>();
         try {
             runAndWait(() -> {
                 try {
                     KeysController keys = getField(controller, "keysController");
-                    javafx.scene.layout.VBox card = getField(keys, cardField);
-                    cardRef.set(card);
-                    javafx.beans.value.ChangeListener<Boolean> listener = (observable, before, visible) -> {
-                        if (visible) completed.countDown();
+                    javafx.scene.control.TextArea area = getField(keys, areaField);
+                    areaRef.set(area);
+                    javafx.beans.value.ChangeListener<String> listener = (observable, before, text) -> {
+                        if (!text.isBlank()) completed.countDown();
                     };
                     listenerRef.set(listener);
-                    card.visibleProperty().addListener(listener);
+                    area.textProperty().addListener(listener);
                     String previous = System.getProperty("test.mode");
                     try {
                         // The switch is read when execute() starts. Restore it before any
@@ -3272,12 +3226,12 @@ class ModernMainControllerUITest {
             });
             // Completion condition, with a generous failure guard for prime search on
             // slow CI. The 10-second FX-action guard above stays unchanged.
-            assertTrue(completed.await(90, TimeUnit.SECONDS), cardField + " generation did not complete");
+            assertTrue(completed.await(90, TimeUnit.SECONDS), areaField + " generation did not complete");
             runAndWait(() -> assertEquals(OperationExecutor.State.IDLE, controller.getOperationExecutor().getState()));
         } finally {
             runAndWait(() -> {
-                if (cardRef.get() != null && listenerRef.get() != null) {
-                    cardRef.get().visibleProperty().removeListener(listenerRef.get());
+                if (areaRef.get() != null && listenerRef.get() != null) {
+                    areaRef.get().textProperty().removeListener(listenerRef.get());
                 }
             });
         }

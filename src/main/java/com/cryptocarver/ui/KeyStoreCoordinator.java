@@ -784,11 +784,11 @@ final class KeyStoreCoordinator extends KeysCoordinatorSupport {
                     view().keyStoreTypeCombo().getValue(), unsafe);
             String text = keyStoreReport(report, unsafe);
             view().keyStoreReportArea().setText(text);
-            updateStatus("KeyStore inspected: " + report.entries().size() + " entries");
+            updateStatus("KeyStore inspected. Entries: " + report.entries().size());
             if (reporter() != null) {
                 reporter().publish(com.cryptocarver.model.OperationResult.forOperation("KeyStore Inspection")
                         .enrichedOutput(text, unsafe ? com.cryptocarver.model.OperationDetail.Classification.SECRET : com.cryptocarver.model.OperationDetail.Classification.PUBLIC)
-                        .status("KeyStore inspected: " + report.entries().size() + " entries")
+                        .status("KeyStore inspected. Entries: " + report.entries().size())
                         .build());
             }
         } catch (Exception e) {

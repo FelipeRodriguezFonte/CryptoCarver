@@ -205,7 +205,7 @@ public class CmsInspectorController {
                     .detail(new OperationDetail("Content State", report.getContentState().name(), OperationDetail.Classification.PUBLIC, false, null))
                     .detail(new OperationDetail("Revocation", report.getRevocation().status().name(), OperationDetail.Classification.PUBLIC, false, null))
                     .detail(new OperationDetail("Evidence", report.getRevocation().evidence().name(), OperationDetail.Classification.PUBLIC, false, null))
-                    .status(t("module.cms.feedback.statusInspected", report.getType(), report.getContentState())).build());
+                    .status(t("module.cms.feedback.statusInspected")).build());
         }
     }
 

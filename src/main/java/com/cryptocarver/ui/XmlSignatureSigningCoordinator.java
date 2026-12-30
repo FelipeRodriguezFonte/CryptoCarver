@@ -141,7 +141,7 @@ final class XmlSignatureSigningCoordinator {
                     .input(xmlContent.getBytes(java.nio.charset.StandardCharsets.UTF_8))
                     .output(signedXml.getBytes(java.nio.charset.StandardCharsets.UTF_8))
                     .details(details)
-                    .status(t("module.xml.status.success"))
+                    .status(t("module.xml.status.signed", level))
                     .build());
 
         } catch (Exception e) {

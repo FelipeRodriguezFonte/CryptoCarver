@@ -196,7 +196,7 @@ class ModulePaneNavigationUITest {
 
     @Test
     void edDsaRoutesSelectTheirOwnPane() throws Exception {
-        assertAsymmetricRoutes("EdDSA Key Generation", "eddsaCopyPublicBtn");
+        assertAsymmetricRoutes("EdDSA Key Generation", "eddsaPublicKeyArea");
     }
 
     /** These modules route to sections, with no canonical accordion pane in Route.section(). */

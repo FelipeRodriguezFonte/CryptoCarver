@@ -18,6 +18,8 @@ import javafx.scene.control.Label;
  */
 final class StatusBarPresenter {
     private static final PseudoClass ERROR = PseudoClass.getPseudoClass("error");
+    private static final java.util.regex.Pattern NOT = java.util.regex.Pattern.compile("\\bno ");
+    private static final PseudoClass MISSING = PseudoClass.getPseudoClass("missing");
     private final Label messageLabel;
     private final Button visibilityButton;
     private final Label languageLabel;
@@ -32,22 +34,28 @@ final class StatusBarPresenter {
 
     void showStatus(String message) {
         boolean error = isError(message);
-        show(error ? ErrorWords.localize(message) : UiText.localize(message), error);
+        show(error ? ErrorWords.localize(message) : UiText.localize(message), error ? ERROR : isUndecided(message) ? MISSING : null);
+    }
+
+    /** Something to fill in, which is not a failure. */
+    void showMissing(String message) {
+        show(InlineErrorPresenter.safeAccessibleText(message), MISSING);
     }
 
     /** For a message already known to be an error, whatever its wording or language. */
     void showError(String message) {
-        show(InlineErrorPresenter.safeAccessibleText(message), true);
+        show(InlineErrorPresenter.safeAccessibleText(message), ERROR);
     }
 
-    private void show(String message, boolean error) {
+    private void show(String message, PseudoClass kind) {
         if (messageLabel == null) return;
-        String icon = error ? "×" : "✓";
         String safeMessage = message == null || message.isBlank() ? i18n.text("status.ready") : message;
+        String icon = kind == ERROR ? "×" : kind == MISSING ? "!" : safeMessage.endsWith("…") ? "→" : "✓";
         String time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
                 .withLocale(i18n.getLocale()).format(LocalTime.now());
         messageLabel.setText(i18n.text("status.message", icon, safeMessage, time));
-        messageLabel.pseudoClassStateChanged(ERROR, error);
+        messageLabel.pseudoClassStateChanged(ERROR, kind == ERROR);
+        messageLabel.pseudoClassStateChanged(MISSING, kind == MISSING);
         messageLabel.setAccessibleText(safeMessage + ", " + time);
     }
 
@@ -63,6 +71,9 @@ final class StatusBarPresenter {
             languageLabel.setText(i18n.text("status.language", language));
         }
     }
+
+    /** Checked without being able to tell whether it is good. */
+    private static boolean isUndecided(String message) { return message != null && message.endsWith(": INDETERMINATE"); }
 
     private boolean isProfileLoad(String message) {
         if (message.startsWith("Loaded TR-31 profile: ")) return true;
@@ -80,6 +91,6 @@ final class StatusBarPresenter {
         String normalized = message.toLowerCase(java.util.Locale.ROOT)
                 .replaceAll("\\b0 (con |with )?(error|fall)\\p{L}*(\\(\\p{L}+\\))?", "");
         return normalized.contains("error") || normalized.contains("failed") || normalized.contains("fall")
-                || normalized.contains("blocked") || normalized.contains("invalid") || normalized.contains("no ");
+                || normalized.contains("blocked") || normalized.contains("invalid") || NOT.matcher(normalized).find();
     }
 }

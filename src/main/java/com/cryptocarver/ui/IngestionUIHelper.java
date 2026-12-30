@@ -67,6 +67,12 @@ public class IngestionUIHelper {
     }
 
     public static void populateShelfMenu(MenuButton menuButton, TextInputControl field, Label statusLabel, Runnable onSuccess, MaterialType... expectedTypes) {
+        populateShelfMenu(menuButton,
+                value -> ingestContent(value, field, statusLabel, onSuccess, "Shelf insertion rejected", expectedTypes), expectedTypes);
+    }
+
+    /** For a page that does something with what is chosen instead of writing it in a field. */
+    static void populateShelfMenu(MenuButton menuButton, java.util.function.Consumer<String> use, MaterialType... expectedTypes) {
         if (menuButton == null) return;
 
         menuButton.getItems().clear();
@@ -81,9 +87,7 @@ public class IngestionUIHelper {
 
             String displayLabel = ClipboardShelfController.name(entry) + " (" + detection.getType() + ")";
             MenuItem item = new MenuItem(displayLabel);
-            item.setOnAction(e -> {
-                ingestContent(entry.getValue(), field, statusLabel, onSuccess, "Shelf insertion rejected", expectedTypes);
-            });
+            item.setOnAction(e -> use.accept(entry.getValue()));
             menuButton.getItems().add(item);
             addedCount++;
         }

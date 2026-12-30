@@ -266,7 +266,7 @@ public class WssSecurityController {
                     xml, ks, alias, keyPass, algorithm, timestampOptions);
             wssSignOutputArea.setText(signedXml);
             if (statusReporter != null) {
-                statusReporter.updateStatus(t("module.wss.status.success"));
+                statusReporter.updateStatus(t("module.wss.status.signed"));
             }
         } catch (Exception e) {
             LOG.error("WSS Sign Error", e);
@@ -386,7 +386,7 @@ public class WssSecurityController {
             String secured = WssUsernameTokenOperations.addUsernameToken(
                     wssUsernameCreateInputArea.getText(), wssUsernameCreateNameField.getText(), password, type);
             wssUsernameCreateOutputArea.setText(secured);
-            if (statusReporter != null) statusReporter.updateStatus(t("module.wss.status.success"));
+            if (statusReporter != null) statusReporter.updateStatus(t("module.wss.status.usernameAdded"));
         } catch (Exception e) {
             LOG.error("WSS UsernameToken creation error", e);
             showError(t("module.wss.error.generic", e.getMessage()));
@@ -403,7 +403,7 @@ public class WssSecurityController {
         if (file != null) {
             try {
                 Files.writeString(file.toPath(), xml);
-                if (statusReporter != null) statusReporter.updateStatus(t("module.wss.status.success"));
+                if (statusReporter != null) statusReporter.updateStatus(t("module.wss.status.saved", file.getName()));
             } catch (Exception e) {
                 showError(t("module.wss.saveFailed", e.getMessage()));
             }
@@ -545,7 +545,7 @@ public class WssSecurityController {
         }
         report.setText(ReportText.localizeLines(result.message() + (result.technicalDetails() == null || result.technicalDetails().isBlank()
                 ? "" : "\n\n" + result.technicalDetails())));
-        if (statusReporter != null) statusReporter.updateStatus(t("module.wss.status.success"));
+        if (statusReporter != null) statusReporter.updateStatus(t(output == wssEncryptOutputArea ? "module.wss.status.encrypted" : "module.wss.status.decrypted"));
     }
 
     private void saveXmlFrom(TextArea source, String title) {

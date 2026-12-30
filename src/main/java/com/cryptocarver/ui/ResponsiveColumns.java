@@ -81,8 +81,12 @@ public final class ResponsiveColumns extends GridPane {
         if (getChildren().size() < 2) return;
         Node result = getChildren().get(1);
         double down = 0;
-        if (result instanceof ResultCard card && card.isFilling() && scroll != null) {
-            card.allowHeight(Math.floor(scroll.getViewportBounds().getHeight() - 2 * MARGIN));
+        if (result instanceof ResultCard card && scroll != null) {
+            // Beside the form it follows the page down; on top it starts where the columns do, under the tabs or a note.
+            Node page = scroll.getContent();
+            double above = page == null || !Boolean.TRUE.equals(wide) ? 0 : page.sceneToLocal(localToScene(0, 0)).getY();
+            double window = scroll.getViewportBounds().getHeight();
+            card.allowHeight(Math.floor(window - 2 * MARGIN - Math.max(0, Math.min(above - MARGIN, window / 3))));
         }
         if (Boolean.TRUE.equals(wide) && scroll != null && scroll.getContent() != null) {
             Node page = scroll.getContent();

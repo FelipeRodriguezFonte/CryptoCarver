@@ -271,11 +271,11 @@ class PageHeaderUITest {
             ComboBox<?> type = (ComboBox<?>) node("keyTypeCombo");
             type.getSelectionModel().select(type.getItems().stream().map(String::valueOf).toList().indexOf("3DES-2KEY"));
             ((Button) node("help_handleGenerateKey")).fire();
-            assertEquals("Aplicada", ((Label) node("summaryParityLabel")).getText());
-            assertEquals("Generada en local", ((Label) node("summaryOriginLabel")).getText());
+            ResultCard card = ResultCard.findShown(node("contentContainer"));
+            assertEquals("Aplicada", card.parts().get(3).value());
             I18nService.getInstance().setPreference(LanguagePreference.EN);
-            assertEquals("Applied", ((Label) node("summaryParityLabel")).getText());
-            assertEquals("Generated locally", ((Label) node("summaryOriginLabel")).getText());
+            assertEquals("Applied", card.parts().get(3).value());
+            assertTrue(card.lookupAll(".cipher-field-label").stream().anyMatch(name -> "Odd parity".equals(((Label) name).getText())));
         });
     }
 

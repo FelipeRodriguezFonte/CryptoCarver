@@ -96,7 +96,7 @@ class PaymentsToolsCharacterizationUITest {
             panel.controller().handleGenerateCvv();
             transcript.add(panel.step("dcvv bad atc", "cvvResultArea"));
         });
-        assertEquals("615f6759722763a3cdf6268c0a0d3cb75ec118c5842ab4f3504b72ba4aedb8b2", digest(transcript), String.join("\n", transcript));
+        assertEquals("c57fe154792b5743b7a5c2600401f9e12dffd8198692d48ea404973307779ad1", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
@@ -220,7 +220,7 @@ class PaymentsToolsCharacterizationUITest {
             panel.controller().handleHsmHostAnalyzeCommand();
             transcript.add(panel.step("bad header length", "hsmHostResultArea"));
         });
-        assertEquals("c8824e9915ade8ad7acec540bda45ee762321cad3855983d91bef92f482b335d", digest(transcript), String.join("\n", transcript));
+        assertEquals("3847350eb99e639a5444a36f4fcbb2ef8999cb518744053fc4dffdc7f235ca66", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
@@ -255,7 +255,7 @@ class PaymentsToolsCharacterizationUITest {
             panel.controller().handleBuildIso8583();
             transcript.add(panel.step("bad build line", "iso8583ReportArea"));
         });
-        assertEquals("5c2bccf0fc8289dd94937107aa9b740442698fa7829e3b4eebf26161600d5462", digest(transcript), String.join("\n", transcript));
+        assertEquals("76eda7166a769435988003d5a941a9c7de104ae8f7346cae4d2fcde8ff593c1f", digest(transcript), String.join("\n", transcript));
     }
 
     /** The parse report lists fields in an unstable order (it comes from crypto/); pin them sorted. */

@@ -48,6 +48,10 @@ public final class ResultCard extends VBox {
 
     /** On an area, the text of the user that it holds: a message that was decrypted is not a report, however much it looks like one. */
     private static final Object DATA = new Object();
+    /** Those that fit in the area as the page declares it. */
+    private static final int USUAL_LINES = 8;
+    /** The title, the size and the buttons of the card. */
+    private static final double AROUND_THE_VALUE = 150;
     private static final PseudoClass EARLIER = PseudoClass.getPseudoClass("earlier");
 
     private final Label title = new Label();
@@ -67,7 +71,9 @@ public final class ResultCard extends VBox {
     private final Label mainName = new Label();
     private final Label mainValue = new Label();
     private final Button mainCopy = new Button();
-    private final HBox mainLine = new HBox(8, mainValue, mainCopy);
+    /** For a value that would push everything else off the page. */
+    private final ToggleButton mainWhole = ReportView.wholeButton();
+    private final HBox mainLine = new HBox(8, mainValue, mainWhole, mainCopy);
     private final VBox mainRow = new VBox(2, mainName, mainLine);
     private final ReportView report = new ReportView();
     /** The report as text in the language of the interface, over the area that holds it as the operation wrote it; made when it is asked for. */
@@ -161,6 +167,8 @@ public final class ResultCard extends VBox {
         mainCopy.getStyleClass().addAll("quiet-button", "compact-button");
         mainCopy.setMinWidth(Region.USE_PREF_SIZE);
         mainCopy.setOnAction(event -> ReportView.copy(toCopy(returned)));
+        mainWhole.setOnAction(event -> drawMain());
+        show(mainWhole, false);
         VBox.setVgrow(value, Priority.ALWAYS);
         getChildren().addAll(header, earlier, outputTabs, verdict, mainRow, value, facts, parts, actions, extraActions, advice, report, explanation);
         I18nService.getInstance().addLocaleChangeListener(localeListener);
@@ -217,6 +225,7 @@ public final class ResultCard extends VBox {
             // What was said of the previous value is not true of this one.
             cleared();
             answered = true;
+            mainWhole.setSelected(false);
             showParts(List.of());
             if (!after.isBlank()) latest = area;
             else if (area == latest) latest = main;
@@ -281,11 +290,12 @@ public final class ResultCard extends VBox {
         showValue();
     }
 
-    /** What the columns give to a card that fills them: no more than what is in sight at once. */
+    /** What is in sight at once: neither the card that fills its columns nor a long value takes more. */
     void allowHeight(double height) {
-        if (room == height) return;
+        if (Math.abs(room - height) < 1) return;
         room = height;
         requestLayout();
+        Platform.runLater(this::showValue);
     }
 
     /** Only the value can take more: a card with just a yes or a no stays as it is. */
@@ -346,6 +356,7 @@ public final class ResultCard extends VBox {
         shownParts = values;
         parts.getChildren().setAll(values.stream().map(this::row).toList());
         show(parts, !values.isEmpty());
+        showValue();
     }
 
     List<Part> parts() { return shownParts; }
@@ -500,7 +511,7 @@ public final class ResultCard extends VBox {
         drawReport();
         boolean possible = !drawn ? GroupedHexArea.canGroup(output.getText()) : GroupedHexArea.canGroup(returned);
         show(group, possible);
-        if (returned != null) mainValue.setText(possible && group.isSelected() ? GroupedHexArea.group(returned) : returned);
+        drawMain();
         boolean on = !drawn && possible && group.isSelected();
         areas.forEach((area, grouped) -> {
             if (on && area == output) grouped.refresh();
@@ -516,6 +527,17 @@ public final class ResultCard extends VBox {
         });
         show(outputTabs, tabs.keySet().stream().filter(area -> !area.getText().isBlank()).count() > 1);
         drawActions();
+    }
+
+    private void drawMain() {
+        if (returned == null) return;
+        String beginning = ReportView.beginning(returned);
+        show(mainWhole, !beginning.equals(returned));
+        ReportView.nameWhole(mainWhole);
+        String shown = mainWhole.isSelected() ? returned : beginning;
+        if (!GroupedHexArea.canGroup(returned) || !group.isSelected()) mainValue.setText(shown);
+        else mainValue.setText(shown.equals(returned) ? GroupedHexArea.group(returned)
+                : GroupedHexArea.group(beginning.substring(0, beginning.length() - 1)) + "…");
     }
 
     private void showWritten(boolean asked) {
@@ -544,17 +566,22 @@ public final class ResultCard extends VBox {
         drawn = !read.isEmpty();
         outcome = valid == null ? ReportText.outcome(read) : null;
         if (outcome != null) read = ReportText.without(read, outcome);
-        ReportText.Row main = hasResult() && valid == null ? ReportText.main(read, wanted) : null;
+        ReportText.Row main = hasResult() && valid == null ? ReportText.main(read, showsLatest() ? wanted : List.of()) : null;
         returned = main == null ? null : main.value();
+        ReportText.Block opening = read.isEmpty() ? null : read.get(0);
         if (main != null) read = ReportText.without(read, main);
+        // The value that a report opens with takes its heading along, which still names the report.
+        boolean taken = opening instanceof ReportText.Heading && main != null && (read.isEmpty() || !read.get(0).equals(opening));
         blocks = ReportText.localize(read);
         showVerdict();
         // The first heading names the report, and there is already a place for that.
-        String heading = !blocks.isEmpty() && blocks.get(0) instanceof ReportText.Heading first ? first.text() : null;
+        String heading = taken ? ReportText.name(main)
+                : !blocks.isEmpty() && blocks.get(0) instanceof ReportText.Heading first ? first.text() : null;
         if (!ownTitle) title.setText(heading == null ? text("module.common.outputResult") : heading);
-        report.show(heading == null || ownTitle ? blocks : blocks.subList(1, blocks.size()));
+        report.show(heading == null || ownTitle || taken ? blocks : blocks.subList(1, blocks.size()));
         show(report, !blocks.isEmpty());
         mainName.setText(main == null ? "" : ReportText.name(main));
+        show(mainName, !mainName.getText().equals(title.getText()));
         show(mainRow, main != null);
         showValue();
     }
@@ -565,13 +592,18 @@ public final class ResultCard extends VBox {
         value.setVisible(something);
         value.setManaged(something && !drawn);
         value.setClip(drawn ? new javafx.scene.shape.Rectangle() : null);
-        value.setMinHeight((filling || showsReport()) && !drawn && output != null ? heightOf(output.getText()) : Region.USE_COMPUTED_SIZE);
+        long lines = drawn || output == null ? 0 : linesOf(output.getText());
+        value.setMinHeight(lines > 0 && (filling || showsReport() || lines > USUAL_LINES) ? heightOf(lines) : Region.USE_COMPUTED_SIZE);
+        // What is told of a short value goes right under it, not at the end of an empty box.
+        value.setPrefHeight(lines > 0 && lines <= 3 && !filling && !shownParts.isEmpty() ? 30 + 19 * lines : Region.USE_COMPUTED_SIZE);
     }
 
-    /** As tall as the text needs, up to most of a window: reading a report through a slot is a nuisance. */
-    private static double heightOf(String text) {
-        long lines = text.lines().mapToLong(line -> 1 + line.length() / 58).sum();
-        return Math.max(160, Math.min(620, 24 + 19 * lines));
+    private static long linesOf(String text) { return Math.max(1, text.lines().mapToLong(line -> 1 + line.length() / 58).sum()); }
+
+    /** As tall as the text needs, up to what is in sight: reading a report or a signature through a slot is a nuisance. */
+    private double heightOf(long lines) {
+        double most = room == 0 ? 620 : Math.max(240, Math.min(620, room - AROUND_THE_VALUE));
+        return Math.max(160, Math.min(most, 24 + 19 * lines));
     }
 
     /** Nothing can be done with a result until there is one. */

@@ -356,7 +356,8 @@ final class BatchRunnerCoordinator {
                 batchDetails.put("Rows", String.valueOf(lastBatchReport.results().size()));
                 batchDetails.put("Succeeded", String.valueOf(lastBatchReport.succeeded()));
                 batchDetails.put("Failed", String.valueOf(lastBatchReport.failed()));
-                reporter().publish(OperationResult.forOperation("Batch Runner").details(batchDetails).build());
+                reporter().publish(OperationResult.forOperation("Batch Runner").details(batchDetails)
+                        .status(batchStatusLabel.getText()).build());
             }
             follow(null);
         });

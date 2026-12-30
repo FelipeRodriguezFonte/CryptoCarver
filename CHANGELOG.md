@@ -72,9 +72,22 @@
   nombre que se quiera, o se borra.
 - **La firma, a la vista entera.** En Firmas digitales y en MAC, el resultado ocupa el alto que deja el formulario, sin
   pasar del de la ventana. Antes una firma RSA se leía por una ranura con la columna vacía debajo.
+- **Los valores largos, enteros o resumidos.** Un certificado, una clave o una firma enseñan cómo empiezan, con **Ver
+  todo** al lado; copiar da siempre el valor completo. Un resultado más corto que la ventana ya no se lee a través de
+  una ranura.
+- **Generar claves enseña el resultado como las demás páginas.** RSA, ECDSA, DSA, EdDSA, post-cuánticas y simétricas
+  usan la misma tarjeta: la clave arriba, la pública y la privada en dos pestañas, y su huella, su KCV y sus números
+  debajo. Se han quitado los resúmenes y los botones de copiar que lo repetían.
+- **El certificado, lo primero.** Generar o emitir un certificado enseña arriba su PEM, que es lo que se copia. La
+  demostración KEM enseña el cifrado que viaja y dice si Alice y Bob acaban con el mismo secreto.
+- **La barra de estado dice lo que ha pasado.** «PIN block generado (Format 0)» o «Mensaje SOAP firmado» en vez de
+  «Operación completada correctamente». Lo que falta por rellenar sale en ámbar, no en rojo, y una comprobación sin
+  conclusión no lleva la marca de correcto.
 
 ### Corregido
 
+- **«Usar desde Shelf» en las claves post-cuánticas importa la clave.** Solo escribía el texto en la página, y firmar
+  seguía pidiendo una clave.
 - **Todo lo que listan los nodos criptográficos del Process Designer funciona.** Se podían elegir y luego fallaban
   `DESede/CBC/PKCS7Padding` en Cifrar y Descifrar, `HmacSHA1` y `HmacMD5` en MAC, el material `PUBLIC_KEY` en Verificar
   y las claves escritas en `UTF-8`. Con una clave en `UTF-8`, el nonce va en hexadecimal. Los nombres no cambian: los
