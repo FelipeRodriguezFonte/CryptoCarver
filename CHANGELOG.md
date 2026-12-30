@@ -73,6 +73,9 @@
   `DESede/CBC/PKCS7Padding` en Cifrar y Descifrar, `HmacSHA1` y `HmacMD5` en MAC, el material `PUBLIC_KEY` en Verificar
   y las claves escritas en `UTF-8`. Con una clave en `UTF-8`, el nonce va en hexadecimal. Los nombres no cambian: los
   procesos guardados con ellos se ejecutan sin tocarlos.
+- **Seleccionar un nodo ya no cambia lo que hace.** Si el valor guardado no estaba en la lista, el inspector ponía la
+  primera opción sin avisar. El ejemplo AES-CMAC pasaba a `HmacSHA256`, y un proceso antiguo con `3DES/CBC/PKCS7Padding`,
+  a AES-GCM. Ahora se conserva y sale al final de la lista.
 
 # 2.5.0 — 2026-12-24
 

@@ -118,7 +118,10 @@ public final class NodeInspectorRenderer {
                 ComboBox<String> cb = new ComboBox<>();
                 cb.setMaxWidth(Double.MAX_VALUE);
                 cb.getItems().setAll(param.options());
-                if (currentVal != null && cb.getItems().contains(currentVal)) {
+                if (currentVal != null && !currentVal.isBlank()) {
+                    // A saved process may carry a name that is no longer listed: choosing another one for it
+                    // would change what the process does the moment its node is selected.
+                    if (!cb.getItems().contains(currentVal)) cb.getItems().add(currentVal);
                     cb.setValue(currentVal);
                 } else if (!param.options().isEmpty()) {
                     cb.setValue(param.options().get(0));

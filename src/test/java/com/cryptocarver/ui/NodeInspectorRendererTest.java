@@ -133,4 +133,30 @@ class NodeInspectorRendererTest {
             assertEquals("secretKeyPass123", new String(secrets.get("keyPassword")));
         });
     }
+
+    /** Names that earlier versions listed, or that a preset uses, and the node still runs. */
+    @Test
+    void aSavedValueThatIsNoLongerListedIsKept() throws Exception {
+        runOnFxThread(() -> {
+            for (String[] saved : new String[][] {{"MAC", "algorithm", "CMAC-AES"},
+                    {"ENCRYPT", "algorithm", "3DES/CBC/PKCS7Padding"}, {"VERIFY", "materialType", "PEM"}}) {
+                NodeDescriptor descriptor = NodeCatalog.descriptor(saved[0]).orElseThrow();
+                ProcessDefinition.Node node = new ProcessDefinition.Node("n1", saved[0], saved[0], 0, 0);
+                node.configuration.put(saved[1], saved[2]);
+
+                NodeInspectorRenderer renderer = NodeInspectorRenderer.render(descriptor, node, new VBox(), new HashMap<>());
+                renderer.save(node, new HashMap<>());
+                assertEquals(saved[2], node.configuration.get(saved[1]));
+
+                @SuppressWarnings("unchecked")
+                ComboBox<String> combo = (ComboBox<String>) renderer.getControl(saved[1]);
+                List<String> listed = descriptor.parameters().stream()
+                        .filter(parameter -> parameter.key().equals(saved[1])).findFirst().orElseThrow().options();
+                assertEquals(listed, combo.getItems().subList(0, listed.size()), "The listed values are still offered");
+                combo.setValue(listed.get(0));
+                renderer.save(node, new HashMap<>());
+                assertEquals(listed.get(0), node.configuration.get(saved[1]));
+            }
+        });
+    }
 }
