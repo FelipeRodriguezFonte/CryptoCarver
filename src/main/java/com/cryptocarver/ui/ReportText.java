@@ -238,7 +238,9 @@ final class ReportText {
             return true;
         }
 
-        private void line(String line) {
+        private void line(String text) {
+            // What a JSON result adds after the object comes as a comment.
+            String line = text.startsWith("// ") ? text.substring(3) : text;
             Matcher element8583 = ISO_8583_FIELD.matcher(line);
             if (element8583.matches()) {
                 blocks.add(new Row(element8583.group(1) + element8583.group(2).strip(), element8583.group(3), Tone.PLAIN));
@@ -340,7 +342,7 @@ final class ReportText {
         }
     }
 
-    private static List<Block> claims(String json) {
+    static List<Block> claims(String json) {
         try {
             List<Block> claims = new ArrayList<>();
             JsonParser.parseString(json).getAsJsonObject().entrySet().forEach(member -> {

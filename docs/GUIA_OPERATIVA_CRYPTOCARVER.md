@@ -36,7 +36,7 @@ el paquete resultante.
   **Cargar ejemplo**, cuando la página las tiene; la estrella de favoritas; la ayuda (`?`),
   **Guardar sesión**, **Shelf** e **Inspector**.
 - **El resultado.** Cuando lo hay, aparecen sus botones: **Copiar**, **Usar en…**, para llevarlo a
-  otra operación, **Shelf**, para guardar la operación entera, **Ampliar** y **Guardar**. Algunas operaciones
+  otra operación, **Shelf**, para guardar la operación entera, **Ampliar** y **Registrar**. Algunas operaciones
   añaden **Explicar**. En los valores hexadecimales, **Con espacios** cambia cómo se ven. Se copian
   seguidos, salvo que marques **Editar → Copiar con los espacios que se ven**; al guardar o usar en otra
   página el dato va siempre seguido.
@@ -59,7 +59,7 @@ el paquete resultante.
 
 ## Exportar la sesión
 
-**Guardar**, en un resultado, lo añade al registro del Inspector. En **⋯** se le pone nombre o se quita.
+**Registrar**, en un resultado, lo añade al registro del Inspector. En **⋯** se le pone nombre o se quita.
 **Archivo → Exportar sesión…**, o **Exportar** en el Inspector, escribe el registro entero en uno o varios de estos
 formatos, todos con el mismo contenido:
 

@@ -152,6 +152,8 @@ final class KeyStoreCoordinator extends KeysCoordinatorSupport {
         refreshPkcs11Profiles();
         if (view().pkcs11ProfileCombo() != null) {
             view().pkcs11ProfileCombo().setOnAction(e -> handlePkcs11ProfileSelection());
+            // They are changed and deleted in the other tab.
+            view().pkcs11ProfileCombo().setOnShowing(event -> refreshPkcs11Profiles());
         }
     }
 
@@ -316,14 +318,6 @@ final class KeyStoreCoordinator extends KeysCoordinatorSupport {
         refreshPkcs11Profiles();
         if (view().pkcs11ProfileCombo() != null) view().pkcs11ProfileCombo().setValue(name);
         updateStatus("PKCS#11 profile '" + name + "' saved");
-    }
-
-    void handleDeletePkcs11Profile() {
-        if (view().pkcs11ProfileCombo() == null || view().pkcs11ProfileCombo().getValue() == null) return;
-        String name = view().pkcs11ProfileCombo().getValue();
-        com.cryptocarver.model.AppSettings.getInstance().removePkcs11Profile(name);
-        refreshPkcs11Profiles();
-        updateStatus("PKCS#11 profile '" + name + "' deleted");
     }
 
     void handlePkcs11ProfileSelection() {

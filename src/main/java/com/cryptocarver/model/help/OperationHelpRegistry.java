@@ -214,11 +214,11 @@ public final class OperationHelpRegistry {
     private static OperationHelpDefinition openPgpDefinition() {
         String op = "op_openpgp";
         List<FieldHelp> fields = fields(op, List.of("user_id", "passphrase", "public_key", "secret_key", "input",
-                "signature", "output", "gnupg_status"));
+                "signature_type", "signature", "output", "gnupg_status"));
         List<String> ids = List.of("generate_key_pair", "paste_public_key", "load_public_key", "save_public_key", "inspect_public_key",
                 "use_public_key_shelf", "paste_secret_key", "load_secret_key", "save_secret_key", "inspect_secret_key",
-                "use_secret_key_shelf", "clear_secret_material", "encrypt_text", "decrypt_text", "sign_detached", "sign_attached",
-                "clear_sign", "verify_detached", "verify_attached", "verify_clear_signed", "inspect_detached_signature",
+                "use_secret_key_shelf", "clear_secret_material", "encrypt_text", "decrypt_text", "sign_text",
+                "verify_text", "inspect_detached_signature",
                 "load_input", "load_signature", "save_signature", "save_output", "encrypt_file", "decrypt_file", "sign_file",
                 "verify_file", "probe_gnupg", "verify_with_gnupg", "run_gnupg_interop", "clear_data");
         List<ActionHelp> actions = ids.stream().map(id -> {

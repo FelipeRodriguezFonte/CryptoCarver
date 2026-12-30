@@ -24,9 +24,6 @@ import java.util.concurrent.*;
  */
 @EnabledIfSystemProperty(named = "clippedTextAuditOut", matches = ".+")
 class ClippedTextAuditTool {
-    // Workbench output values are data, not interface captions. Do not read their text.
-    private static final Set<String> DATA_OUTPUT_IDS = Set.of("lblFormat", "lblAlgorithm", "lblHasPrivate",
-            "lblSubject", "lblKeySize", "lblFingerprint", "lblValidity");
     record Finding(String screen, String path, String type, String classes, String full,
                    String visible, double width, double preferred, String parent) {
         String line() {
@@ -63,9 +60,6 @@ class ClippedTextAuditTool {
             excluded.add(screen + " | " + key + " | collapsed TitledPane content"); return;
         }
         if (!node.isVisible()) { excluded.add(screen + " | " + key + " | hidden subtree"); return; }
-        if (node instanceof Labeled && node.getId() != null && DATA_OUTPUT_IDS.contains(node.getId())) {
-            excluded.add(screen + " | " + key + " | data output label (text not read)"); return;
-        }
         if (node instanceof Labeled label && label.getText() != null && !label.getText().isBlank()) {
             // Cells are data, including combo selections and list/tree/table content.
             // Header Labels and Tab header Labels remain eligible: their skins expose LabeledText.
@@ -201,14 +195,12 @@ class ClippedTextAuditTool {
         }
         if (route.equals("Key & Certificate Format Workbench")) {
             Node table = root.lookup("#keystoreTable");
-            Node grid = root.lookup("#singleItemGrid");
-            boolean tv = table.isVisible(), tm = table.isManaged(), gv = grid.isVisible(), gm = grid.isManaged();
+            boolean tv = table.isVisible(), tm = table.isManaged();
             try {
-                grid.setVisible(false); grid.setManaged(false);
                 table.setVisible(true); table.setManaged(true);
                 collect(route + " / store headers", root, counts, findings, exclusions);
             } finally {
-                table.setVisible(tv); table.setManaged(tm); grid.setVisible(gv); grid.setManaged(gm);
+                table.setVisible(tv); table.setManaged(tm);
             }
         }
     }

@@ -4,6 +4,7 @@ import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.service.I18nService;
 import javafx.application.Platform;
 import javafx.beans.DefaultProperty;
+import javafx.beans.binding.Bindings;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
@@ -13,6 +14,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tab;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.Tooltip;
@@ -100,6 +102,11 @@ public final class ResultCard extends VBox {
     private Boolean valid;
     /** Whether what is here came after the last thing the page was asked to do. */
     private boolean answered;
+    /** Whether the operation asked for last gave an error. */
+    private boolean afterError;
+    /** The tab the result came from once another one was opened, and the one that is open. */
+    private Tab origin;
+    private Tab openTab;
     /** The ways of writing what the operation returned, and the one the report uses. */
     private List<String> wanted = List.of();
     private String returned;
@@ -365,6 +372,7 @@ public final class ResultCard extends VBox {
         sizes = new int[] {inputBytes, outputBytes};
         shownAdvice = found;
         answered = true;
+        origin = null;
         markEarlier(false);
         describe();
     }
@@ -415,6 +423,7 @@ public final class ResultCard extends VBox {
         sizes = new int[] {inputBytes, 0};
         valid = passed;
         answered = true;
+        origin = null;
         markEarlier(false);
         describe();
         drawValue();
@@ -442,6 +451,7 @@ public final class ResultCard extends VBox {
         valid = null;
         ownFact = null;
         shownAdvice = null;
+        origin = null;
         markEarlier(false);
         describe();
     }
@@ -455,9 +465,29 @@ public final class ResultCard extends VBox {
     /** With no error on screen there is nothing to take the value for. */
     void errorLeft() { markEarlier(false); }
 
+    /** The page went on to another of the tabs that share this card: what is here is told by the tab it came from. */
+    void tabOpened(Tab before, Tab now) {
+        if (origin == null && output != null && !output.getText().isBlank()) origin = before;
+        openTab = now;
+        sayEarlier();
+    }
+
     private void markEarlier(boolean before) {
-        show(earlier, before);
-        pseudoClassStateChanged(EARLIER, before);
+        afterError = before;
+        sayEarlier();
+    }
+
+    private void sayEarlier() {
+        boolean fromAnother = origin != null && origin != openTab;
+        earlier.textProperty().unbind();
+        if (fromAnother && !afterError) {
+            Tab source = origin;
+            earlier.textProperty().bind(Bindings.createStringBinding(() -> text("resultCard.fromTab", source.getText()), source.textProperty()));
+        } else {
+            earlier.setText(text("resultCard.earlier"));
+        }
+        show(earlier, afterError || fromAnother);
+        pseudoClassStateChanged(EARLIER, afterError);
     }
 
     /** Whether the page writes a report here, with the value somewhere inside, instead of the value alone. */
@@ -561,6 +591,8 @@ public final class ResultCard extends VBox {
     /** The report as names and values, with what the operation returned apart from the rest. */
     private void drawReport() {
         List<ReportText.Block> read = showsReport() && !output.isEditable() && !holdsData() ? ReportText.parse(output.getText()) : List.of();
+        // The claims of a token are an object: the area keeps it as it came, and the card reads its members.
+        if (read.isEmpty() && output != null && output.getStyleClass().contains("result-claims")) read = ReportText.claims(output.getText());
         show(asText, !read.isEmpty());
         if (asText.isSelected()) read = List.of();
         drawn = !read.isEmpty();
@@ -637,7 +669,7 @@ public final class ResultCard extends VBox {
         group.setTooltip(new Tooltip(text("resultCard.group.help")));
         group.setAccessibleHelp(text("resultCard.group.help"));
         if (!ownTitle) title.setText(text("module.common.outputResult"));
-        earlier.setText(text("resultCard.earlier"));
+        sayEarlier();
         asText.setText(text("resultCard.asText"));
         asText.setTooltip(new Tooltip(text("resultCard.asText.help")));
         asText.setAccessibleHelp(text("resultCard.asText.help"));

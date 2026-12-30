@@ -23,15 +23,18 @@
                                 <ColumnConstraints hgrow="ALWAYS"/>
                             </columnConstraints>
 
-                            <Label text="Input File:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                            <HBox spacing="10" GridPane.rowIndex="0" GridPane.columnIndex="1">
-                                <TextField fx:id="asicInputPathField" promptText="File or ASiC-S container" HBox.hgrow="ALWAYS" styleClass="form-field"/>
+                            <Label text="Container:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                            <ComboBox fx:id="asicTypeCombo" GridPane.rowIndex="0" GridPane.columnIndex="1" maxWidth="Infinity" styleClass="form-field"/>
+
+                            <Label text="Input File:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                            <HBox spacing="10" GridPane.rowIndex="1" GridPane.columnIndex="1">
+                                <TextField fx:id="asicInputPathField" promptText="File to sign, or container to inspect" HBox.hgrow="ALWAYS" styleClass="form-field"/>
                                 <Button id="help_handleChooseInput" text="Choose input…" onAction="#handleChooseInput" styleClass="secondary-button" minWidth="-Infinity"/>
                             </HBox>
 
-                            <Label text="Output File:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                            <HBox spacing="10" GridPane.rowIndex="1" GridPane.columnIndex="1">
-                                <TextField fx:id="asicOutputPathField" promptText="New .asics (to create)" HBox.hgrow="ALWAYS" styleClass="form-field"/>
+                            <Label text="Output File:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                            <HBox spacing="10" GridPane.rowIndex="2" GridPane.columnIndex="1">
+                                <TextField fx:id="asicOutputPathField" promptText="New .asics or .asice (to create)" HBox.hgrow="ALWAYS" styleClass="form-field"/>
                                 <Button id="help_handleChooseOutput" text="Choose output…" onAction="#handleChooseOutput" styleClass="secondary-button" minWidth="-Infinity"/>
                             </HBox>
                         </GridPane>
@@ -71,8 +74,8 @@
                             <ComboBox GridPane.rowIndex="0" GridPane.columnIndex="1" fx:id="asicFormatCombo" prefWidth="150" styleClass="form-field"/>
                             <Label text="Baseline level:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
                             <ComboBox GridPane.rowIndex="1" GridPane.columnIndex="1" fx:id="asicLevelCombo" prefWidth="150" onAction="#handleProfileChanged" styleClass="form-field"/>
-                            <Label text="CRL/OCSP evidence:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-                            <HBox GridPane.rowIndex="2" GridPane.columnIndex="1" spacing="6" alignment="CENTER_LEFT">
+                            <Label fx:id="asicRevocationLabel" text="CRL/OCSP evidence:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                            <HBox fx:id="asicRevocationBox" GridPane.rowIndex="2" GridPane.columnIndex="1" spacing="6" alignment="CENTER_LEFT">
                                 <TextField fx:id="asicRevocationFilesField" editable="false" promptText="No local CRL/OCSP evidence selected" HBox.hgrow="ALWAYS" styleClass="form-field"/>
                                 <Button id="help_handleChooseRevocationFiles" accessibleText="Choose CRL/OCSP…" text="Choose…" onAction="#handleChooseRevocationFiles" styleClass="secondary-button" minWidth="-Infinity"/>
                             </HBox>
@@ -91,27 +94,9 @@
                         <CheckBox fx:id="asicOnlineRevocationCheck" text="Validate revocation online (OCSP/CRL) — disabled by default" selected="false" wrapText="true" minHeight="-Infinity"/>
 
                         <HBox spacing="12">
-                            <Button id="help_handleCreate" text="Create ASiC-S" onAction="#handleCreate" styleClass="primary-button" minWidth="-Infinity"/>
+                            <Button id="help_handleCreate" text="Create container" onAction="#handleCreate" styleClass="primary-button" minWidth="-Infinity"/>
                             <Button id="help_handleInspect" text="Inspect / Verify" onAction="#handleInspect" styleClass="secondary-button" minWidth="-Infinity"/>
                         </HBox>
-
-                        <Separator/>
-
-                        <Label text="ASiC-E — multiple payloads plus a SHA-256 manifest" wrapText="true" minHeight="-Infinity" styleClass="form-group-title"/>
-                        <GridPane hgap="10" vgap="9" styleClass="form-grid">
-                            <columnConstraints>
-                                <ColumnConstraints minWidth="130" prefWidth="130"/>
-                                <ColumnConstraints hgrow="ALWAYS"/>
-                            </columnConstraints>
-                            <Label text="Payload files:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                            <HBox GridPane.rowIndex="0" GridPane.columnIndex="1" spacing="6" alignment="CENTER_LEFT">
-                                <TextField fx:id="asicEPayloadsField" editable="false" promptText="No ASiC-E payload files selected" HBox.hgrow="ALWAYS" styleClass="form-field"/>
-                                <Button id="help_handleChooseAsicEPayloads" accessibleText="Choose payloads…" text="Choose…" onAction="#handleChooseAsicEPayloads" styleClass="secondary-button" minWidth="-Infinity"/>
-                            </HBox>
-                        </GridPane>
-                        <FlowPane hgap="8" vgap="8" styleClass="responsive-action-bar">
-                            <Button id="help_handleCreateE" text="Create ASiC-E" onAction="#handleCreateE" styleClass="secondary-button" minWidth="-Infinity"/>
-                        </FlowPane>
                     </VBox>
                     <ResultCard>
                         <output>

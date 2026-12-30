@@ -93,8 +93,8 @@ public final class ModuleTextCatalog {
         map.put("Add result to Shelf", "resultPanel.action.shelf.accessibleText");
         map.put("Expand", "resultPanel.action.expand");
         map.put("Expand result", "resultPanel.action.expand.accessibleText");
-        map.put("Save", "resultPanel.action.saveStep");
-        map.put("Save step", "resultPanel.action.saveStep.accessibleText");
+        map.put("Record", "resultPanel.action.saveStep");
+        map.put("Record in the session trail", "resultPanel.action.saveStep.accessibleText");
         map.put("Use as input", "resultPanel.action.chain");
         map.put("Use result as input", "resultPanel.action.chain.accessibleText");
         return map;
@@ -253,11 +253,11 @@ public final class ModuleTextCatalog {
         map.put("Manage non-secret profiles and inspect public slots, tokens and mechanisms. No credentials or token objects are requested.", "pkcs11.help");
         map.put("Profile name", "pkcs11.profileName");
         map.put("Library path", "pkcs11.libraryPath");
-        map.put("slotListIndex", "pkcs11.slotListIndex");
+        map.put("Slot index", "pkcs11.slotListIndex");
         map.put("No PKCS#11 profiles saved.", "pkcs11.empty");
         map.put("Profile name:", "pkcs11.profileNameLabel");
         map.put("Library path:", "pkcs11.libraryPathLabel");
-        map.put("slotListIndex:", "pkcs11.slotListIndexLabel");
+        map.put("Slot index:", "pkcs11.slotListIndexLabel");
         map.put("Public profile name", "pkcs11.profileNamePrompt");
         map.put("Absolute native library path", "pkcs11.libraryPathPrompt");
         map.put("Non-negative integer", "pkcs11.slotListIndexPrompt");
@@ -1046,7 +1046,7 @@ public final class ModuleTextCatalog {
         map.put("Load scenario", "module.jose.scenario.load");
         map.put("Explanation by layer", "module.jose.explain.title");
         map.put("Private Key / Secret:", "module.jose.privateOrSecret");
-        map.put("Visual Breakdown (Layer 6)", "module.jose.visualBreakdownLayer");
+        map.put("Parts of the JWE", "module.jose.visualBreakdownLayer");
         map.put("Protected Header:", "module.jose.protectedHeader");
         map.put("Encrypted Key:", "module.jose.encryptedKey");
         map.put("Decrypted CEK (Hex):", "module.jose.decryptedCek");
@@ -1065,11 +1065,11 @@ public final class ModuleTextCatalog {
         map.put("Type", "module.jose.type");
         map.put("Description", "module.jose.description");
         map.put("Unified Token Inspector", "module.jose.inspector");
-        map.put("Paste any JOSE token (JWS or JWE) to see a visual breakdown of its components.", "module.jose.inspectorHelp");
+        map.put("Paste any JOSE token (JWS or JWE) to see what each of its parts says.", "module.jose.inspectorHelp");
         map.put("Analyze Token", "module.jose.analyze");
+        map.put("Expand", "resultPanel.action.expand");
         map.put("Expand Report", "module.jose.expandReport");
         map.put("Copy Report", "module.jose.copyReport");
-        map.put("Visual Breakdown:", "module.jose.visualBreakdown");
         return map;
     }
 
@@ -1424,12 +1424,6 @@ public final class ModuleTextCatalog {
         map.put("Text/ASCII armor only; 16 MiB limit", "module.pgp.inputHelp");
         map.put("Encrypt", "module.pgp.encrypt");
         map.put("Decrypt", "module.pgp.decrypt");
-        map.put("Sign Detached", "module.pgp.signDetached");
-        map.put("Sign Attached", "module.pgp.signAttached");
-        map.put("Clear-sign", "module.pgp.clearSign");
-        map.put("Verify Detached", "module.pgp.verifyDetached");
-        map.put("Verify Attached", "module.pgp.verifyAttached");
-        map.put("Verify Clear-sign", "module.pgp.verifyClearSign");
         map.put("Verify with GnuPG", "module.pgp.verifyGpg");
         map.put("Clear data", "module.pgp.clearData");
         map.put("Binary File Operations (max. 16 MiB)", "module.pgp.fileOperations");
@@ -1502,16 +1496,14 @@ public final class ModuleTextCatalog {
         map.put("PKCS#11 Token", "module.asic.token");
         map.put("Choose key…", "module.asic.chooseKey");
         map.put("Load Token Keys", "module.asic.loadKeys");
-        map.put("Create ASiC-S", "module.asic.createS");
+        map.put("Container:", "module.asic.type");
+        map.put("Create container", "module.asic.create");
         map.put("Inspect / Verify", "module.asic.inspect");
-        map.put("ASiC-E — multiple payloads plus a SHA-256 manifest", "module.asic.experimental");
         map.put("Signature format:", "module.asic.format");
         map.put("Baseline level:", "module.asic.level");
         map.put("TSA URL:", "module.asic.tsaUrl");
         map.put("Choose CRL/OCSP…", "module.asic.chooseRevocationFiles");
         map.put("Validate revocation online (OCSP/CRL) — disabled by default", "module.asic.onlineRevocation");
-        map.put("Choose payloads…", "module.asic.choosePayloads");
-        map.put("Create ASiC-E", "module.asic.createE");
         map.put("Choose truststore…", "module.asic.chooseTruststore");
         map.put("ASiC result will appear here...", "module.asic.resultPrompt");
         return map;

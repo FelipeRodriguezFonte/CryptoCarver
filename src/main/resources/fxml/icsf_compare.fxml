@@ -45,7 +45,7 @@
         <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
             <Button fx:id="icsfCompareClearButton" id="help_handleCompareClear" onAction="#handleClear" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
         </HBox>
-        <Label fx:id="icsfCompareFeedbackLabel" text="Ready" wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
+        <Label fx:id="icsfCompareFeedbackLabel" visible="false" managed="false" wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
         <!-- What the comparison gives, and what can be saved of it. -->
         <VBox fx:id="icsfCompareResults" spacing="10">
             <Label fx:id="icsfCompareSummaryLabel" text="" wrapText="true" minHeight="-Infinity"/>

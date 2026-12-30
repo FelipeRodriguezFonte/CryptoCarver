@@ -2,7 +2,7 @@ package com.cryptocarver.ui;
 
 import com.cryptocarver.model.*;
 import com.nimbusds.jose.util.Base64URL;
-import javafx.scene.text.TextFlow;
+import javafx.scene.control.TextArea;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import java.util.List;
@@ -23,7 +23,7 @@ class JoseInspectorPrivacyCharacterizationUITest {
                     p.language(language);
                     for (String input : inputs) {
                         AppSettings.getInstance().setSecretVisibilityProfile(SecretVisibilityProfile.FULL_LAB);
-                        TextFlow flow = p.control("inspectorOutputFlow");
+                        TextArea flow = p.control("inspectorReportArea");
                         p.controller.inspectToken(input, flow);
                         assertTrue(p.controller.getInspectorReportText().contains(secret));
                         // Copy Report and Expand Report both obtain this same live report text.

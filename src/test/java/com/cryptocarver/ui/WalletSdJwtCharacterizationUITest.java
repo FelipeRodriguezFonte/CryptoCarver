@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @Tag("ui")
 @EnabledIfSystemProperty(named = "runUiTests", matches = "true")
 class WalletSdJwtCharacterizationUITest extends WalletExtractionCharacterizationSupport {
-    private static final String GOLD = "d6af52a7f5309bb4b723fd2231104e8cc3ca54c94c441dfad9aa1516cba2fa2b";
+    private static final String GOLD = "6cfbac5d99b4e43d03367062ba73c04055d3261550a05728a5acb9eb2c8cb1e9";
     @Test void sdJwtControlsReportsValidationAndReporterReplacement() throws Exception {
         withWallet(() -> {
             List<String> transcript = new ArrayList<>();

@@ -43,7 +43,7 @@
                         <ComboBox fx:id="pqcSignAlgoCombo" prefWidth="300" styleClass="form-field"/>
 
                         <Label text="Data to Sign (UTF-8):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                        <TextArea fx:id="pqcSignInputArea" prefHeight="80" styleClass="monospace-field"/>
+                        <TextArea fx:id="pqcSignInputArea" wrapText="true" prefHeight="80" styleClass="monospace-field"/>
 
                         <Button id="help_handlePQCSign" text="Sign Data" onAction="#handlePQCSign" styleClass="primary-button" minWidth="-Infinity"/>
 

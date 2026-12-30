@@ -87,15 +87,8 @@ public class KeyCertificateWorkbenchUIFlowTest {
         controller.workbenchOutputArea = new TextArea();
         controller.convertToCombo = new ComboBox<>();
         controller.storeTypeCombo = new ComboBox<>();
-        controller.lblFormat = new Label();
-        controller.lblAlgorithm = new Label();
-        controller.lblHasPrivate = new Label();
-        controller.lblSubject = new Label();
-        controller.lblKeySize = new Label();
-        controller.lblFingerprint = new Label();
-        controller.lblValidity = new Label();
         controller.keystoreTable = new TableView<>();
-        controller.singleItemGrid = new javafx.scene.layout.GridPane();
+        controller.workbenchDetectionArea = new TextArea();
         controller.validationSecondaryInput = new TextArea();
 
         controller.setStatusReporter(new com.cryptocarver.ui.StatusReporter() {

@@ -327,7 +327,7 @@ public class ModularArithmetic {
         output.append(resultBig.toString()).append("\n\n");
         output.append("Result (Binary):\n");
         output.append(resultBig.toString(2)).append("\n\n");
-        output.append("Bit Length: ").append(resultBig.bitLength()).append(" bits\n");
+        output.append("Bit Length: ").append(resultBig.bitLength()).append(resultBig.bitLength() == 1 ? " bit\n" : " bits\n");
 
         return output.toString();
     }

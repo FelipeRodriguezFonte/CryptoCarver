@@ -231,7 +231,7 @@ clear_reset: help_handleTr34Clear, help_handleTr34Reset -> key
 # module-help:op_keys_pkcs11 begin
 @op_keys_pkcs11 keys.fxml
 connect: help_handleConnectPkcs11, help_handleDisconnectPkcs11 -> library, slot, pin, report
-profile: help_handleSavePkcs11Profile, help_handleDeletePkcs11Profile, help_handleChoosePkcs11Library -> saved_profile, name, library
+profile: help_handleSavePkcs11Profile, help_handleChoosePkcs11Library -> saved_profile, name, library
 sign: help_handlePkcs11Sign, help_handlePkcs11Verify -> signing_key, signature_algorithm, data, signature
 certificate: help_handleShowPkcs11Certificate, help_handleUpdatePkcs11CertificateChain -> certificate_alias, certificate
 jwt: help_handleGeneratePkcs11Jwt -> signing_key, jwt_algorithm, jwt_payload, jwt_output
@@ -343,7 +343,7 @@ export: help_handleExport, help_handleClearExport -> export_key, export_kek, exp
 import: help_handleImport, help_handleClearImport -> import_input, import_kek, import_type, import_cv, import_variant, import_mode, report
 inspect: help_handleInspect, help_handleClearInspect -> inspect_input, report
 resolve: help_handleResolve, help_handleClearResolve -> resolve_input, resolve_kek, resolve_expected_key, resolve_expected_kcv, resolve_type, report
-result_actions: help_handleSaveReport, help_handleCopyToken, help_handleCopyKey, help_handleReset -> report
+result_actions: help_handleSaveReport, help_handleReset -> report
 .export_key: icsfExportKeyField
 .export_kek: icsfExportKekField
 .export_type: icsfExportTypeCombo
@@ -474,11 +474,11 @@ clear_reset: help_handleClear, help_handleReset -> input
 # module-help:op_pades end
 # module-help:op_asic_s begin
 @op_asic_s asic.fxml
-create: help_handleCreate -> input, output, key_source, pkcs12, token_alias, format, level, tsa_url, revocation, result
-create_e: help_handleCreateE, help_handleChooseAsicEPayloads -> payloads, output, key_source, format, level, result
-inspect: help_handleInspect -> input, truststore, revocation, online_revocation, result
+create: help_handleCreate -> container, input, output, key_source, pkcs12, token_alias, format, level, tsa_url, revocation, online_revocation, result
+inspect: help_handleInspect -> input, truststore, result
 choose_files: help_handleChooseInput, help_handleChooseOutput, help_handleChoosePkcs12, help_handleChooseRevocationFiles, help_handleChooseTrustStore, help_handleLoadTokenKeys -> input, output, pkcs12, revocation, truststore, token_alias
 clear_reset: help_handleClear, help_handleReset -> input
+.container: asicTypeCombo
 .input: asicInputPathField
 .output: asicOutputPathField
 .key_source: asicSourceLocalRadio, asicSourcePkcs11Radio
@@ -489,7 +489,6 @@ clear_reset: help_handleClear, help_handleReset -> input
 .tsa_url: asicTsaUrlField
 .revocation: asicRevocationFilesField
 .online_revocation: asicOnlineRevocationCheck
-.payloads: asicEPayloadsField
 .truststore: asicTrustStorePathField, asicTrustStorePasswordField
 .result: asicResultArea
 # module-help:op_asic_s end

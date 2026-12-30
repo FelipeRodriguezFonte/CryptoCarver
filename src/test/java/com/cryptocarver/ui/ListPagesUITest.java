@@ -20,8 +20,6 @@ import javafx.scene.control.TextInputControl;
 import javafx.scene.control.TitledPane;
 import javafx.scene.paint.Color;
 import javafx.scene.layout.Region;
-import javafx.scene.text.Text;
-import javafx.scene.text.TextFlow;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -32,11 +30,9 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
-import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -139,7 +135,7 @@ class ListPagesUITest {
     }
 
     @Test
-    void theInspectorGivesEachPartOfATokenTheColourOfTheTheme() throws Exception {
+    void theInspectorTellsThePartsOfATokenInTheCardOfTheOtherPages() throws Exception {
         open("Token Inspector");
         fx(() -> {
             assertFalse(shown("joseFormActions"));
@@ -147,15 +143,9 @@ class ListPagesUITest {
             ((ButtonBase) node("help_handleInspectToken")).fire();
         });
         fx(() -> {
-            root.applyCss();
-            TextFlow flow = (TextFlow) root.lookup(".token-breakdown");
-            Set<String> tones = flow.getChildren().stream().flatMap(part -> part.getStyleClass().stream())
-                    .filter(name -> name.startsWith("tone-")).collect(Collectors.toSet());
-            assertTrue(tones.containsAll(Set.of("tone-header", "tone-payload", "tone-output")), tones.toString());
-            for (Node part : flow.getChildren()) {
-                assertTrue(((Color) ((Text) part).getFill()).getBrightness() > 0.5,
-                        "Too dark for the dark theme: " + ((Text) part).getText());
-            }
+            String report = ((TextInputControl) node("inspectorReportArea")).getText();
+            assertTrue(report.contains("=== HEADER ===") && report.contains("=== PAYLOAD ===") && report.contains("=== SIGNATURE ==="), report);
+            assertFalse(ResultCard.findShown(root).lookupAll(".report-row").isEmpty());
         });
         open("JWA (Algorithms)");
         fx(() -> assertFalse(shown("joseFormActions")));
@@ -229,6 +219,90 @@ class ListPagesUITest {
             assertTrue(label.getText().startsWith("×"), label.getText());
             bar.showStatus("7 token(s) leídos: 0 analizados, 10 con errores, 0 código(s) de hallazgo.");
             assertTrue(label.getText().startsWith("×"), label.getText());
+        });
+    }
+
+    @Test
+    void theClaimsOfATokenAreReadOneByOne() throws Exception {
+        open("JWT (Signed)");
+        fx(() -> ((TextInputControl) node("jwtDecodedPayloadArea")).setText("{\"sub\":\"ada\",\"aud\":\"lab\"}"));
+        fx(() -> {
+            Node card = node("jwtDecodedPayloadArea");
+            while (!(card instanceof ResultCard)) card = card.getParent();
+            assertEquals(java.util.List.of("sub", "aud"), card.lookupAll(".report-view .report-name").stream()
+                    .map(name -> ((Label) name).getText()).toList());
+            assertEquals("{\"sub\":\"ada\",\"aud\":\"lab\"}", ((TextInputControl) node("jwtDecodedPayloadArea")).getText());
+        });
+    }
+
+    @Test
+    void whatIsAskedOfATokenIsNextToTheTokenThatIsChecked() throws Exception {
+        open("JWT (Signed)");
+        fx(() -> {
+            for (String asked : new String[] {"jwtAllowedAlgorithmsField", "jwtExpectedNonceField", "jwtExpectedX5tField", "jwtTrustAnchorsArea"}) {
+                assertEquals(form("jwtValidateTokenArea"), form(asked), asked);
+            }
+        });
+    }
+
+    /** The two columns that a field is in. */
+    private Node form(String id) {
+        Node node = node(id);
+        while (!(node instanceof ResponsiveColumns)) node = node.getParent();
+        return node;
+    }
+
+    @Test
+    void aContainerAsksOnlyForWhatItsLevelKeeps() throws Exception {
+        open("ASiC-S Containers");
+        fx(() -> {
+            assertFalse(shown("asicRevocationBox"));
+            ((javafx.scene.control.ComboBox<?>) node("asicLevelCombo")).getSelectionModel().select(1);
+            assertTrue(shown("asicTsaUrlField"));
+            assertFalse(shown("asicRevocationBox"));
+            ((javafx.scene.control.ComboBox<?>) node("asicLevelCombo")).getSelectionModel().select(2);
+            assertTrue(shown("asicRevocationBox") && shown("asicOnlineRevocationCheck"));
+        });
+    }
+
+    @Test
+    void aPathShowsItsEndAndAllOfItWhenPointedAt() throws Exception {
+        String path = "/a/folder/with/a/very/long/name/that/does/not/fit/in/the/field/at/all/payload.txt";
+        assertTrue(PathFields.isPath(path) && PathFields.isPath("C:\\folder\\key.p12"));
+        assertFalse(PathFields.isPath("00112233") || PathFields.isPath("/") || PathFields.isPath(null));
+        open("ASiC-S Containers");
+        fx(() -> ((TextInputControl) node("asicInputPathField")).setText(path));
+        fx(() -> { });
+        fx(() -> {
+            TextInputControl field = (TextInputControl) node("asicInputPathField");
+            assertEquals(path.length(), field.getCaretPosition());
+            assertEquals(path, field.getTooltip().getText());
+            field.setText("payload.txt");
+        });
+        fx(() -> { });
+        fx(() -> {
+            javafx.scene.control.Tooltip left = ((TextInputControl) node("asicInputPathField")).getTooltip();
+            assertTrue(left == null || !"payload.txt".equals(left.getText()), "a name that fits needs no tooltip");
+        });
+    }
+
+    @Test
+    void theMenuOfALowWindowScrollsAsOneAndKeepsTheOpenOperationInSight() throws Exception {
+        fx(() -> stage.setHeight(560));
+        open("ICSF / CCA Key Export / Import");
+        fx(() -> { });
+        fx(() -> {
+            javafx.scene.control.ScrollPane menu = (javafx.scene.control.ScrollPane) node("navigationScroll");
+            Node tree = menu.lookup(".tree-view");
+            assertTrue(((Region) tree).getHeight() > 0);
+            java.util.List<Node> bars = tree.lookupAll(".scroll-bar").stream().filter(Node::isVisible).toList();
+            boolean whole = menu.getContent().getBoundsInParent().getHeight() > menu.getViewportBounds().getHeight() + 1;
+            assertFalse(whole && !bars.isEmpty(), "one bar inside another");
+            Node open = tree.lookupAll(".tree-cell").stream().filter(cell -> ((javafx.scene.control.TreeCell<?>) cell).isSelected())
+                    .findFirst().orElseThrow();
+            javafx.geometry.Bounds row = open.localToScene(open.getBoundsInLocal());
+            javafx.geometry.Bounds place = menu.localToScene(menu.getBoundsInLocal());
+            assertTrue(row.getMinY() >= place.getMinY() - 1 && row.getMaxY() <= place.getMaxY() + 1, row + " in " + place);
         });
     }
 

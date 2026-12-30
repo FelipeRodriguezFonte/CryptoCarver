@@ -13,10 +13,10 @@
         <panes>
             <TitledPane text="OpenPGP / GPG Laboratory" expanded="true" styleClass="page-columns">
                 <ResponsiveColumns minHeight="-Infinity">
-                    <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
+                    <VBox minWidth="0" styleClass="module-pane-content">
                         <PageTabs tabClosingPolicy="UNAVAILABLE">
                             <Tab text="Keys">
-                                <VBox spacing="10" styleClass="module-pane-content">
+                                <VBox spacing="10" styleClass="page-step">
                                     <Label text="Public key, to encrypt and verify" styleClass="form-group-title" wrapText="true" minHeight="-Infinity"/>
                                     <TextArea fx:id="openPgpPublicKeyArea" id="openPgpPublicKeyArea" prefRowCount="4" wrapText="true" styleClass="monospace-field"/>
                                     <FlowPane hgap="4" vgap="4">
@@ -61,7 +61,7 @@
                                 </VBox>
                             </Tab>
                             <Tab text="Message">
-                                <VBox spacing="10" styleClass="module-pane-content">
+                                <VBox spacing="10" styleClass="page-step">
                                     <Label fx:id="openPgpNoKeysLabel" text="There is no key yet: paste it, load it or generate a pair in the Keys tab." styleClass="helper-text" wrapText="true" minHeight="-Infinity"/>
                                     <HBox spacing="6" alignment="CENTER_LEFT">
                                         <Label text="Message" styleClass="form-group-title" wrapText="true" minHeight="-Infinity"/>
@@ -70,41 +70,38 @@
                                     </HBox>
                                     <TextArea fx:id="openPgpInputArea" id="openPgpInputArea" prefRowCount="6" wrapText="true" styleClass="monospace-field"/>
                                     <Label text="Text/ASCII armor only; 16 MiB limit" styleClass="helper-text" wrapText="true" minHeight="-Infinity"/>
+                                    <FlowPane hgap="8" vgap="8" styleClass="responsive-action-bar">
+                                        <Button text="Encrypt" onAction="#handleEncrypt" styleClass="primary-button" fx:id="handleEncryptButton" id="handleEncryptButton" minWidth="-Infinity"/>
+                                        <Button text="Decrypt" onAction="#handleDecrypt" styleClass="secondary-button" fx:id="handleDecryptButton" id="handleDecryptButton" minWidth="-Infinity"/>
+                                    </FlowPane>
+                                    <Separator/>
+                                    <Label text="Signature" styleClass="form-group-title" wrapText="true" minHeight="-Infinity"/>
                                     <GridPane hgap="10" vgap="9" styleClass="form-grid">
                                         <columnConstraints>
-                                            <ColumnConstraints minWidth="90" prefWidth="90"/>
+                                            <ColumnConstraints minWidth="130" prefWidth="130"/>
                                             <ColumnConstraints hgrow="ALWAYS"/>
                                         </columnConstraints>
-                                        <Label text="Encryption:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                                        <FlowPane GridPane.rowIndex="0" GridPane.columnIndex="1" hgap="8" vgap="8" styleClass="responsive-action-bar">
-                                            <Button text="Encrypt" onAction="#handleEncrypt" styleClass="primary-button" fx:id="handleEncryptButton" id="handleEncryptButton" minWidth="-Infinity"/>
-                                            <Button text="Decrypt" onAction="#handleDecrypt" styleClass="secondary-button" fx:id="handleDecryptButton" id="handleDecryptButton" minWidth="-Infinity"/>
-                                        </FlowPane>
-                                        <Label text="Sign:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-                                        <FlowPane GridPane.rowIndex="1" GridPane.columnIndex="1" hgap="8" vgap="8" styleClass="responsive-action-bar">
-                                            <Button text="Sign Detached" onAction="#handleSignDetached" styleClass="secondary-button" fx:id="handleSignDetachedButton" id="handleSignDetachedButton" minWidth="-Infinity"/>
-                                            <Button text="Sign Attached" onAction="#handleSignAttached" styleClass="secondary-button" fx:id="handleSignAttachedButton" id="handleSignAttachedButton" minWidth="-Infinity"/>
-                                            <Button text="Clear-sign" onAction="#handleClearSign" styleClass="secondary-button" fx:id="handleClearSignButton" id="handleClearSignButton" minWidth="-Infinity"/>
-                                        </FlowPane>
-                                        <Label text="Verify:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-                                        <FlowPane GridPane.rowIndex="2" GridPane.columnIndex="1" hgap="8" vgap="8" styleClass="responsive-action-bar">
-                                            <Button text="Verify Detached" onAction="#handleVerifyDetached" styleClass="secondary-button" fx:id="handleVerifyDetachedButton" id="handleVerifyDetachedButton" minWidth="-Infinity"/>
-                                            <Button text="Verify Attached" onAction="#handleVerifyAttached" styleClass="secondary-button" fx:id="handleVerifyAttachedButton" id="handleVerifyAttachedButton" minWidth="-Infinity"/>
-                                            <Button text="Verify Clear-sign" onAction="#handleVerifyClearSigned" styleClass="secondary-button" fx:id="handleVerifyClearSignedButton" id="handleVerifyClearSignedButton" minWidth="-Infinity"/>
-                                            <Button text="Verify with GnuPG" onAction="#handleVerifyWithGnuPg" styleClass="secondary-button" fx:id="handleVerifyWithGnuPgButton" id="handleVerifyWithGnuPgButton" minWidth="-Infinity"/>
-                                        </FlowPane>
+                                        <Label text="Signature type:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                        <ComboBox GridPane.rowIndex="0" GridPane.columnIndex="1" fx:id="openPgpSignatureTypeCombo" id="openPgpSignatureTypeCombo" styleClass="form-field" maxWidth="Infinity"/>
                                     </GridPane>
-                                    <Label text="Detached signature (ASCII armor)" styleClass="form-group-title" wrapText="true" minHeight="-Infinity"/>
-                                    <TextArea fx:id="openPgpSignatureArea" id="openPgpSignatureArea" prefRowCount="3" wrapText="true" styleClass="monospace-field"/>
-                                    <FlowPane hgap="4" vgap="4">
-                                        <Button text="Load signature…" onAction="#handleLoadSignature" styleClass="quiet-button" fx:id="handleLoadSignatureButton" id="handleLoadSignatureButton" minWidth="-Infinity"/>
-                                        <Button text="Save signature…" onAction="#handleSaveSignature" styleClass="quiet-button" fx:id="handleSaveSignatureButton" id="handleSaveSignatureButton" minWidth="-Infinity"/>
-                                        <Button text="Inspect signature" onAction="#handleInspectDetachedSignature" styleClass="quiet-button" fx:id="handleInspectDetachedSignatureButton" id="handleInspectDetachedSignatureButton" minWidth="-Infinity"/>
+                                    <VBox fx:id="openPgpDetachedBox" spacing="10">
+                                        <Label text="Detached signature (ASCII armor)" styleClass="form-label" wrapText="true" minHeight="-Infinity" labelFor="$openPgpSignatureArea"/>
+                                        <TextArea fx:id="openPgpSignatureArea" id="openPgpSignatureArea" prefRowCount="3" wrapText="true" styleClass="monospace-field"/>
+                                        <FlowPane hgap="4" vgap="4">
+                                            <Button text="Load signature…" onAction="#handleLoadSignature" styleClass="quiet-button" fx:id="handleLoadSignatureButton" id="handleLoadSignatureButton" minWidth="-Infinity"/>
+                                            <Button text="Save signature…" onAction="#handleSaveSignature" styleClass="quiet-button" fx:id="handleSaveSignatureButton" id="handleSaveSignatureButton" minWidth="-Infinity"/>
+                                            <Button text="Inspect signature" onAction="#handleInspectDetachedSignature" styleClass="quiet-button" fx:id="handleInspectDetachedSignatureButton" id="handleInspectDetachedSignatureButton" minWidth="-Infinity"/>
+                                            <Button text="Verify with GnuPG" onAction="#handleVerifyWithGnuPg" styleClass="quiet-button" fx:id="handleVerifyWithGnuPgButton" id="handleVerifyWithGnuPgButton" minWidth="-Infinity"/>
+                                        </FlowPane>
+                                    </VBox>
+                                    <FlowPane hgap="8" vgap="8" styleClass="responsive-action-bar">
+                                        <Button text="Sign" onAction="#handleSign" styleClass="secondary-button" fx:id="handleSignButton" id="handleSignButton" minWidth="-Infinity"/>
+                                        <Button text="Verify" onAction="#handleVerify" styleClass="secondary-button" fx:id="handleVerifyButton" id="handleVerifyButton" minWidth="-Infinity"/>
                                     </FlowPane>
                                 </VBox>
                             </Tab>
                             <Tab text="Files">
-                                <VBox spacing="10" styleClass="module-pane-content">
+                                <VBox spacing="10" styleClass="page-step">
                                     <Label text="Each action asks for the file to read and for the one to write. They use the keys of the first tab; 16 MiB limit." styleClass="helper-text" wrapText="true" minHeight="-Infinity"/>
                                     <GridPane hgap="10" vgap="9" styleClass="form-grid">
                                         <columnConstraints>
@@ -125,7 +122,7 @@
                                 </VBox>
                             </Tab>
                             <Tab text="GnuPG">
-                                <VBox spacing="10" styleClass="module-pane-content">
+                                <VBox spacing="10" styleClass="page-step">
                                     <Label text="Compares what this page does with the gpg program of this computer, when there is one." styleClass="helper-text" wrapText="true" minHeight="-Infinity"/>
                                     <FlowPane hgap="8" vgap="8" styleClass="responsive-action-bar">
                                         <Button text="Check GnuPG…" onAction="#handleProbeGnuPg" styleClass="secondary-button" fx:id="handleProbeGnuPgButton" id="handleProbeGnuPgButton" minWidth="-Infinity"/>

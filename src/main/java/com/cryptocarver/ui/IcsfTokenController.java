@@ -400,8 +400,12 @@ public final class IcsfTokenController {
     }
 
     private void feedback(String message, boolean problem) {
+        // What went well is told by the status bar; the page only keeps what there is to solve.
+        if (!problem && statusReporter != null) statusReporter.updateStatus(message);
         if (icsfTokenFeedbackLabel == null) return;
         icsfTokenFeedbackLabel.setText(message);
+        icsfTokenFeedbackLabel.setVisible(problem || statusReporter == null);
+        icsfTokenFeedbackLabel.setManaged(icsfTokenFeedbackLabel.isVisible());
         icsfTokenFeedbackLabel.getStyleClass().removeAll("error-text", "helper-text");
         icsfTokenFeedbackLabel.getStyleClass().add(problem ? "error-text" : "helper-text");
     }

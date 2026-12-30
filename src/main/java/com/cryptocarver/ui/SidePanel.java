@@ -21,7 +21,11 @@ public class SidePanel extends VBox {
     /** The export buttons are on the page of recent operations: two rows for one page would be one too many. */
     private static final String EXPORT_HISTORY = "op_hist_export";
     private static final double ROW_HEIGHT = 26;
-    private static final double SMALLEST_HEIGHT = 84;
+    /** Eight operations: with fewer in sight, looking for one is more scrolling than reading. */
+    private static final double SMALLEST_HEIGHT = 8 * ROW_HEIGHT + 6;
+    /** What the menu leaves for the operations. */
+    private double room = Double.MAX_VALUE;
+    private Runnable onReveal = () -> { };
     private static final int RECENTS = 5;
     private final TreeView<OperationNode> navigationTree;
     private Consumer<String> onItemSelected;
@@ -163,13 +167,30 @@ public class SidePanel extends VBox {
         return text;
     }
 
-    /** As tall as its rows, so the next section follows them; when they do not fit, the tree scrolls. */
+    /**
+     * As tall as its rows, so the next section follows them. When they do not fit the tree scrolls, unless too few would
+     * be left in sight: then it keeps them all, and it is the menu that scrolls, with a single bar.
+     */
     private void fitToRows() {
         double height = navigationTree.getExpandedItemCount() * ROW_HEIGHT + 6;
+        double least = Math.min(height, SMALLEST_HEIGHT);
         navigationTree.setPrefHeight(height);
         setMaxHeight(height);
-        setMinHeight(Math.min(height, SMALLEST_HEIGHT));
+        setMinHeight(room < least ? height : least);
     }
+
+    void setRoom(double height) {
+        room = height;
+        fitToRows();
+    }
+
+    /** Told when the operation on screen has to be in sight. */
+    void setOnReveal(Runnable reveal) { onReveal = reveal; }
+
+    /** Where the row of the operation on screen starts, when the tree shows all of them; negative without one. */
+    double selectedRowTop() { return navigationTree.getSelectionModel().getSelectedIndex() * ROW_HEIGHT; }
+
+    double rowHeight() { return ROW_HEIGHT; }
 
     private com.cryptocarver.model.HistoryManager historyManager;
 
@@ -269,7 +290,10 @@ public class SidePanel extends VBox {
     private void revealSelected() {
         revealNow();
         // While the list changes its rows or its height, what it says is on screen is still what was there before.
-        javafx.application.Platform.runLater(this::revealNow);
+        javafx.application.Platform.runLater(() -> {
+            revealNow();
+            onReveal.run();
+        });
     }
 
     private void revealNow() {

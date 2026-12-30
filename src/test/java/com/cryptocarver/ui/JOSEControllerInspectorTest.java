@@ -4,12 +4,10 @@ import com.cryptocarver.crypto.JoseKeyMaterial.SecretEncoding;
 import com.cryptocarver.crypto.JweComposer;
 import com.cryptocarver.crypto.JOSEService;
 import com.cryptocarver.crypto.SignerConfig;
-import javafx.scene.text.Text;
-import javafx.scene.text.TextFlow;
+import javafx.scene.control.TextArea;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -49,8 +47,8 @@ class JOSEControllerInspectorTest {
     }
 
     private static String inspect(String token) {
-        TextFlow flow = new TextFlow();
-        new JOSEController().inspectToken(token, flow);
-        return flow.getChildren().stream().map(node -> ((Text) node).getText()).collect(Collectors.joining());
+        TextArea report = new TextArea();
+        new JOSEController().inspectToken(token, report);
+        return report.getText();
     }
 }

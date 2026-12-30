@@ -3,7 +3,6 @@ import com.cryptocarver.service.UiText;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
-import javafx.scene.text.TextFlow;
 import java.io.File;
 import java.nio.file.Files;
 import java.util.HashMap;
@@ -34,7 +33,6 @@ import com.nimbusds.jwt.*;
 import com.nimbusds.jose.util.Base64URL;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
-import javafx.scene.text.TextFlow;
 import javafx.scene.text.Text;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -56,6 +54,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import javafx.fxml.Initializable;
 import java.net.URL;
@@ -381,6 +382,27 @@ final class JoseJwtCoordinator extends JoseCoordinatorSupport {
     private void clearExplanation() {
         if (view().jwtExplanationArea() != null) view().jwtExplanationArea().clear();
         if (view().jwtVerdictLabel() != null) { view().jwtVerdictLabel().setText(""); view().jwtVerdictLabel().setStyle(""); }
+    }
+
+    private static final Pattern LAYER = Pattern.compile("(\\d+\\. .+?) \\[(.+?)]: (.+)");
+
+    /** Each layer with how it came out, and under it the reason. */
+    static List<ReportText.Block> layers(String text) {
+        List<ReportText.Block> blocks = new ArrayList<>();
+        for (String line : text.split("\n")) {
+            Matcher layer = LAYER.matcher(line);
+            if (!layer.matches()) {
+                blocks.add(new ReportText.Note(line, ReportText.Tone.PLAIN));
+                continue;
+            }
+            String status = layer.group(2);
+            ReportText.Tone tone = status.equals(t("module.jose.explain.status.PASS")) ? ReportText.Tone.GOOD
+                    : status.equals(t("module.jose.explain.status.FAIL")) ? ReportText.Tone.BAD
+                    : status.equals(t("module.jose.explain.status.WARN")) ? ReportText.Tone.WARNING : ReportText.Tone.PLAIN;
+            blocks.add(new ReportText.Row(layer.group(1), status.charAt(0) + status.substring(1).toLowerCase(Locale.ROOT), tone));
+            blocks.add(new ReportText.Note(layer.group(3), ReportText.Tone.PLAIN));
+        }
+        return blocks;
     }
 
     private void showExplanation(JwtExplanation explanation) {

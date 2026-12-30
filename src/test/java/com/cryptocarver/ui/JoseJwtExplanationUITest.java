@@ -52,6 +52,24 @@ class JoseJwtExplanationUITest {
         });
     }
 
+    @Test void eachLayerIsARowWithItsReasonUnderIt() throws Exception {
+        UiTestLifecycleExtension.onFx(() -> {
+            try (var p = new JoseCharacterizationSupport()) {
+                p.language(LanguagePreference.EN);
+                assertFalse(((javafx.scene.Node) p.control("jwtExplanationBox")).isVisible(), "there is nothing to explain yet");
+                p.combo("jwtScenarioCombo").setValue("wrongAudience");
+                p.invoke("handleLoadJwtScenario");
+                p.invoke("handleValidateJWT");
+                assertTrue(((javafx.scene.Node) p.control("jwtExplanationBox")).isVisible());
+                var blocks = JoseJwtCoordinator.layers(p.area("jwtExplanationArea").getText());
+                assertEquals(14, blocks.size(), blocks::toString);
+                assertEquals(new ReportText.Row("2. Signature and key", "Pass", ReportText.Tone.GOOD), blocks.get(2));
+                assertEquals(new ReportText.Row("4. Audience", "Fail", ReportText.Tone.BAD), blocks.get(6));
+                assertInstanceOf(ReportText.Note.class, blocks.get(7));
+            } catch (Exception e) { throw new RuntimeException(e); }
+        });
+    }
+
     @Test void validScenarioIsAcceptedAndKidMissingStillExplains() throws Exception {
         UiTestLifecycleExtension.onFx(() -> {
             try (var p = new JoseCharacterizationSupport()) {

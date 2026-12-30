@@ -12,7 +12,6 @@ import com.cryptocarver.service.KeyCertificateFormatService.DetectionResult;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.PasswordField;
 import javafx.stage.FileChooser;
@@ -26,7 +25,6 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.collections.FXCollections;
-import javafx.scene.layout.GridPane;
 
 public class KeyCertificateWorkbenchController {
 
@@ -35,23 +33,14 @@ public class KeyCertificateWorkbenchController {
     @FXML
     public PasswordField workbenchPasswordField;
     @FXML
-    public Label lblFormat;
-    @FXML
-    public Label lblAlgorithm;
-    @FXML
-    public Label lblHasPrivate;
-    @FXML
-    public Label lblSubject;
-    @FXML
-    public Label lblKeySize;
-    @FXML
-    public Label lblFingerprint;
-    @FXML
-    public Label lblValidity;
-    @FXML
     public ComboBox<String> convertToCombo;
+    /** What the material is; what it was turned into goes in the other. */
+    @FXML
+    public TextArea workbenchDetectionArea;
     @FXML
     public TextArea workbenchOutputArea;
+    @FXML
+    public ResultCard workbenchResultCard;
     @FXML
     public TextArea validationSecondaryInput;
     @FXML
@@ -68,8 +57,6 @@ public class KeyCertificateWorkbenchController {
     public TableColumn<KeyCertificateFormatService.KeystoreEntrySummary, String> colSubject;
     @FXML
     public TableColumn<KeyCertificateFormatService.KeystoreEntrySummary, String> colExpiration;
-    @FXML
-    public GridPane singleItemGrid;
 
     private StatusReporter statusReporter;
     private KeyCertificateFormatService formatService;
@@ -196,7 +183,7 @@ public class KeyCertificateWorkbenchController {
             List<ClipboardEntry> entries = ClipboardShelfManager.getInstance().getEntries();
             if (entries.isEmpty()) {
                 if (statusReporter != null) {
-                    statusReporter.showError("Clipboard Shelf", "The shelf is empty.");
+                    statusReporter.showMissing("The shelf is empty.");
                 }
                 return;
             }
@@ -275,13 +262,9 @@ public class KeyCertificateWorkbenchController {
     }
 
     private void clearUI() {
-        lblFormat.setText(UiText.localize("Unknown"));
-        lblAlgorithm.setText(UiText.localize("N/A"));
-        lblHasPrivate.setText("No");
-        lblSubject.setText(UiText.localize("N/A"));
-        lblKeySize.setText(UiText.localize("N/A"));
-        lblFingerprint.setText(UiText.localize("N/A"));
-        lblValidity.setText(UiText.localize("N/A"));
+        workbenchDetectionArea.clear();
+        workbenchOutputArea.clear();
+        showEntries(null);
         lastParsedResult = null;
         lastParsedInput = null;
         shelfOutputState = ShelfOutputState.NONE;
@@ -293,7 +276,6 @@ public class KeyCertificateWorkbenchController {
         String inputStr = workbenchInputArea.getText().trim();
         if (inputStr.isEmpty()) {
             clearUI();
-            workbenchOutputArea.clear();
             // Only when asked to analyse: loading something also comes through here.
             if (event != null) InlineValidationSupport.missing(statusReporter,
                     InlineValidationSupport.need(workbenchInputArea, "Paste the key or the certificate to analyse"));
@@ -306,7 +288,7 @@ public class KeyCertificateWorkbenchController {
         try {
             input = getRawBytes(inputStr);
         } catch (Exception e) {
-            lblFormat.setText(UiText.localize("Invalid Input"));
+            InlineValidationSupport.noResult(statusReporter, workbenchDetectionArea, "Paste PEM, JWK, OpenSSH, hexadecimal or Base64", "workbenchInputArea", e);
             return;
         }
 
@@ -332,55 +314,57 @@ public class KeyCertificateWorkbenchController {
             lastParsedResult = result;
             lastParsedInput = inputStr;
 
-            if (result.keystoreEntries != null) {
-                // It's a keystore
-                singleItemGrid.setVisible(false);
-                singleItemGrid.setManaged(false);
-                keystoreTable.setVisible(true);
-                keystoreTable.setManaged(true);
-                keystoreTable.setItems(FXCollections.observableArrayList(result.keystoreEntries));
-                lblFormat.setText(UiText.localize(result.formatString != null ? result.formatString : "Keystore"));
-            } else {
-                singleItemGrid.setVisible(true);
-                singleItemGrid.setManaged(true);
-                keystoreTable.setVisible(false);
-                keystoreTable.setManaged(false);
-
-                lblFormat.setText(UiText.localize(result.formatString != null ? result.formatString : "Unknown"));
-                lblAlgorithm.setText(result.algorithm != null ? result.algorithm : UiText.localize("N/A"));
-                lblHasPrivate.setText(UiText.localize(result.hasPrivateKey ? (result.isEncrypted ? "Yes (Encrypted)" : "Yes") : "No"));
-                lblSubject.setText(result.subject != null ? result.subject : UiText.localize("N/A"));
-                lblKeySize.setText(result.keySize > 0 ? result.keySize + " bits" : UiText.localize("N/A"));
-                lblFingerprint.setText(result.sha256Fingerprint != null ? result.sha256Fingerprint : UiText.localize("N/A"));
-                lblValidity.setText((result.notBefore != null && result.notAfter != null) ? ReportText.dates(result.notBefore + " – " + result.notAfter) : UiText.localize("N/A"));
-            }
-
-            if (statusReporter != null) {
-                statusReporter.updateStatus("Parsed as " + lblFormat.getText());
-            }
+            showEntries(result.keystoreEntries);
+            workbenchDetectionArea.setText(describe(result));
+            if (statusReporter != null) statusReporter.updateStatus("Parsed as " + UiText.localize(format(result)));
         } catch (Exception e) {
             lastParsedResult = null;
             lastParsedInput = null;
             shelfOutputState = ShelfOutputState.ERROR;
-            lblFormat.setText(ErrorWords.localize("Error: " + e.getMessage()));
+            InlineValidationSupport.noResult(statusReporter, workbenchDetectionArea, e.getMessage(), "workbenchInputArea", e);
         } finally {
             if (password != null) {
                 java.util.Arrays.fill(password, '\0');
             }
-            workbenchPasswordField.clear();
+            // An open store asks for it again with every entry that is taken out.
+            if (lastParsedResult == null || lastParsedResult.keystoreEntries == null) workbenchPasswordField.clear();
         }
     }
 
-    private void resetLabels() {
-        lblFormat.setText(UiText.localize("Unknown / Unrecognized"));
-        lblAlgorithm.setText(UiText.localize("N/A"));
-        lblHasPrivate.setText("No");
-        lblSubject.setText(UiText.localize("N/A"));
+    /** The entries of a store, to choose the one to take out. */
+    private void showEntries(List<KeyCertificateFormatService.KeystoreEntrySummary> entries) {
+        if (keystoreTable == null) return;
+        keystoreTable.setItems(FXCollections.observableArrayList(entries == null ? List.of() : entries));
+        keystoreTable.setVisible(entries != null);
+        keystoreTable.setManaged(entries != null);
+    }
+
+    private static String format(DetectionResult result) {
+        return result.formatString != null ? result.formatString : result.keystoreEntries != null ? "Keystore" : "Unknown";
+    }
+
+    /** Only what the material has: a public key has no subject and no validity to leave blank. */
+    private static String describe(DetectionResult result) {
+        StringBuilder text = new StringBuilder("Format Detected: ").append(format(result));
+        if (result.keystoreEntries != null) {
+            return text.append("\nEntries: ").append(result.keystoreEntries.size()).toString();
+        }
+        if (result.algorithm != null) text.append("\nAlgorithm: ").append(result.algorithm);
+        if (result.keySize > 0) text.append("\nKey Size: ").append(result.keySize).append(" bits");
+        text.append("\nContains Private Key: ").append(result.hasPrivateKey ? (result.isEncrypted ? "Yes (Encrypted)" : "Yes") : "No");
+        if (result.subject != null) text.append("\nSubject: ").append(result.subject);
+        if (result.sha256Fingerprint != null) text.append("\nSHA-256 Fingerprint: ").append(result.sha256Fingerprint.replace(":", ""));
+        if (result.notBefore != null && result.notAfter != null) {
+            text.append("\nValid from: ").append(result.notBefore).append("\nValid until: ").append(result.notAfter);
+        }
+        return text.toString();
     }
 
     @FXML
     private void handleConvert(ActionEvent event) {
-        if (lastParsedResult == null) {
+        if (InlineValidationSupport.incomplete(statusReporter, workbenchOutputArea, workbenchInputArea)) return;
+        // Another key may have been pasted since: what is converted is what is on screen.
+        if (lastParsedResult == null || !matchesLastParsedInput(workbenchInputArea.getText().trim())) {
             handleParse(null);
             if (lastParsedResult == null) return;
         }
@@ -390,11 +374,12 @@ public class KeyCertificateWorkbenchController {
         String targetFormat = convertToCombo.getValue();
         char[] password = null;
         try {
-            if (keystoreTable.isVisible()) {
+            if (lastParsedResult.keystoreEntries != null) {
                 // Keystore extraction
                 KeyCertificateFormatService.KeystoreEntrySummary selected = keystoreTable.getSelectionModel().getSelectedItem();
                 if (selected == null) {
-                    throw new Exception("Please select an alias from the table first.");
+                    if (statusReporter != null) statusReporter.showMissing("Please select an alias from the table first.");
+                    return;
                 }
 
                 String storeType = lastParsedResult.type == KeyCertificateFormatService.FormatType.PKCS12 ? "PKCS12" :
@@ -477,21 +462,17 @@ public class KeyCertificateWorkbenchController {
         } finally {
             if (password != null) {
                 java.util.Arrays.fill(password, '\0');
-                workbenchPasswordField.setText("");
             }
         }
     }
 
     @FXML
     private void handleValidate(ActionEvent event) {
+        if (InlineValidationSupport.incomplete(statusReporter, workbenchOutputArea, workbenchInputArea, validationSecondaryInput)) return;
+        if (lastParsedResult == null || !matchesLastParsedInput(workbenchInputArea.getText().trim())) handleParse(null);
+        if (lastParsedResult == null) return;
         shelfOutputState = ShelfOutputState.VALIDATION;
         String secondaryStr = validationSecondaryInput.getText().trim();
-        if (secondaryStr.isEmpty() || lastParsedResult == null) {
-            if (statusReporter != null) {
-                statusReporter.showError("Validation Error", "Need both primary input and secondary input to validate pair.");
-            }
-            return;
-        }
 
         byte[] secondaryBytes = getRawBytes(secondaryStr);
         boolean isValid = formatService.validatePair(lastParsedResult.rawBytes, secondaryBytes);
@@ -513,10 +494,11 @@ public class KeyCertificateWorkbenchController {
 
     @FXML
     private void handleCopyOutput(ActionEvent event) {
-        String text = workbenchOutputArea.getText();
+        TextArea shown = workbenchResultCard == null ? workbenchOutputArea : workbenchResultCard.getOutput();
+        String text = shown.getText();
         if (text == null || text.trim().isEmpty()) return;
 
-        boolean isSecret = (currentOutputClassification == OperationDetail.Classification.SECRET);
+        boolean isSecret = shown == workbenchOutputArea && (currentOutputClassification == OperationDetail.Classification.SECRET);
         if (isSecret) {
             com.cryptocarver.model.SecretVisibilityProfile vis = AppSettings.getInstance().getSecretVisibilityProfile();
             if (!AppSettings.isFullLab()) {
@@ -529,7 +511,7 @@ public class KeyCertificateWorkbenchController {
 
         javafx.scene.input.Clipboard clipboard = javafx.scene.input.Clipboard.getSystemClipboard();
         javafx.scene.input.ClipboardContent content = new javafx.scene.input.ClipboardContent();
-        content.putString(text);
+        content.putString(workbenchResultCard == null ? text : workbenchResultCard.readable(text));
         clipboard.setContent(content);
         if (statusReporter != null) {
             statusReporter.updateStatus("Output copied to system clipboard");
@@ -749,8 +731,8 @@ public class KeyCertificateWorkbenchController {
             }
 
             List<OperationDetail> details = new ArrayList<>();
-            details.add(new OperationDetail("Detected Format", lblFormat.getText(), OperationDetail.Classification.PUBLIC, false, null));
-            details.add(new OperationDetail("Algorithm", lblAlgorithm.getText(), OperationDetail.Classification.PUBLIC, false, null));
+            details.add(new OperationDetail("Detected Format", lastParsedResult == null ? "Unknown" : format(lastParsedResult), OperationDetail.Classification.PUBLIC, false, null));
+            details.add(new OperationDetail("Algorithm", lastParsedResult == null || lastParsedResult.algorithm == null ? "N/A" : lastParsedResult.algorithm, OperationDetail.Classification.PUBLIC, false, null));
 
             OperationResult result = OperationResult.forOperation("Format Workbench: " + operationSuffix)
                 .input(inputStr.getBytes(java.nio.charset.StandardCharsets.UTF_8))

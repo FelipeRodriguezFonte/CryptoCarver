@@ -63,7 +63,7 @@ public final class UiStateSnapshot {
     );
     private static final Set<String> LEGACY_SENSITIVE_TEXT_NAMES = Set.of(
             "smAcField", "derivePvvTargetPvvField", "derivePvvResultArea", "tr34ReceiveResultArea",
-            "verify1MessageArea", "verify1ResultArea", "mac0OutputArea", "asicEPayloadsField"
+            "verify1MessageArea", "verify1ResultArea", "mac0OutputArea"
     );
     /** Previous controller field names kept readable for sessions saved before selector IDs were normalized. */
     private static final Map<String, String> LEGACY_FIELD_ALIASES = Map.of(

@@ -202,12 +202,18 @@ public final class Pkcs11ProfilesController implements Pkcs11ProfilesPresenter.V
 
     private void showFeedback(String text, boolean error) {
         pkcs11FeedbackLabel.setText(InlineErrorPresenter.safeAccessibleText(text));
+        pkcs11FeedbackLabel.setVisible(error || statusReporter == null);
+        pkcs11FeedbackLabel.setManaged(pkcs11FeedbackLabel.isVisible());
         pkcs11FeedbackLabel.getStyleClass().removeAll("pkcs11-feedback-error", "pkcs11-feedback-ok");
         pkcs11FeedbackLabel.getStyleClass().add(error ? "pkcs11-feedback-error" : "pkcs11-feedback-ok");
     }
 
     private void showShellError(String title, String detail, String remedy, String field) {
-        if (statusReporter != null) statusReporter.showError(new UserFacingError(title, detail, remedy, field));
+        if (statusReporter == null) return;
+        // The banner says it, next to the field; once is enough.
+        pkcs11FeedbackLabel.setVisible(false);
+        pkcs11FeedbackLabel.setManaged(false);
+        statusReporter.showError(new UserFacingError(title, detail, remedy, field));
     }
 
     private String diagnosticStatus(Pkcs11DiagnosticResult.Status status) {

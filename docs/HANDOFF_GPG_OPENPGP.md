@@ -29,10 +29,10 @@ Cuando GnuPG está disponible, **Verify with GnuPG** importa únicamente la clav
 1. Escribir un identificador de usuario y una frase de paso; pulsar **Generate RSA Key Pair**.
 2. Para cifrar, conservar/pegar la clave pública, introducir texto y pulsar **Encrypt**.
 3. Para descifrar, pegar el bloque armored en *Input*, conservar/pegar la clave secreta y pulsar **Decrypt**.
-4. Para firmar, introducir el texto, clave secreta y frase de paso; pulsar **Sign Detached**.
-5. Para verificar, introducir el texto original, la firma detached y la clave pública; pulsar **Verify Detached**.
-6. Para una firma adjunta, usa **Sign Attached**; su resultado viaja con el contenido y se verifica con **Verify Attached**.
-7. Para texto visible firmado, usa **Clear-sign** y después **Verify Clear-sign**.
+4. Para firmar, elegir el tipo de firma, introducir el texto, la clave secreta y la frase de paso; pulsar **Sign**.
+5. Para verificar, con el mismo tipo elegido, introducir el texto (y la firma, si es *detached*) y la clave pública; pulsar **Verify**.
+6. Una firma adjunta (*attached*) viaja con el contenido.
+7. Una *clear-sign* deja el texto a la vista, con la firma debajo.
 8. Usa **Load/Save** para intercambiar llaveros armored con otras herramientas y **Inspect** para confirmar la huella antes de usarlos.
 9. **Clear visible secrets** borra de la pantalla la clave secreta y la frase de paso cuando se haya terminado la prueba.
 

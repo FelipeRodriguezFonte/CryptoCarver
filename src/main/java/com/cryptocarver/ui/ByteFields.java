@@ -11,6 +11,7 @@ import com.cryptocarver.ui.component.ByteReading.State;
 import javafx.application.Platform;
 import javafx.beans.Observable;
 import javafx.beans.binding.Bindings;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.ComboBox;
@@ -231,6 +232,9 @@ final class ByteFields {
         column.setMaxWidth(field.getMaxWidth());
         moveConstraints(parent, field, column);
         parent.getChildren().set(index, column);
+        // The button beside the field stays level with it, not with the field and its line.
+        if (parent instanceof HBox row && row.getAlignment() == Pos.CENTER_LEFT
+                && row.getChildren().stream().noneMatch(Label.class::isInstance)) row.setAlignment(Pos.TOP_LEFT);
         // An area grows with its column; a one-line field keeps its height.
         if (field instanceof TextArea) VBox.setVgrow(field, Priority.ALWAYS);
         column.getChildren().addAll(field, label);

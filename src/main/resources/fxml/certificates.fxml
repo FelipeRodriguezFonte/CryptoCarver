@@ -288,7 +288,7 @@
                         <Label text="PKCS#7 Cryptographic Message Syntax operations" styleClass="helper-text" wrapText="true" minHeight="-Infinity"/>
 
                         <Label text="Input Data / Content:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                        <TextArea fx:id="cmsInputArea" promptText="Enter raw data to Sign/Encrypt, or PKCS#7 PEM to Verify/Decrypt..." prefHeight="80" styleClass="monospace-field"/>
+                        <TextArea fx:id="cmsInputArea" wrapText="true" promptText="Enter raw data to Sign/Encrypt, or PKCS#7 PEM to Verify/Decrypt..." prefHeight="80" styleClass="monospace-field"/>
 
                         <PageTabs tabClosingPolicy="UNAVAILABLE">
                             <tabs>
@@ -306,10 +306,10 @@
 
                                             <GridPane fx:id="cmsSignLocalGrid" hgap="10" vgap="10" styleClass="form-grid">
                                                 <Label text="Signer Certificate (PEM):" GridPane.columnIndex="0" GridPane.rowIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                                <TextArea fx:id="cmsSignCertArea" promptText="-----BEGIN CERTIFICATE-----..." prefHeight="80" GridPane.columnIndex="0" GridPane.rowIndex="1" GridPane.hgrow="ALWAYS" maxWidth="Infinity" styleClass="monospace-field"/>
+                                                <TextArea fx:id="cmsSignCertArea" wrapText="true" promptText="-----BEGIN CERTIFICATE-----..." prefHeight="80" GridPane.columnIndex="0" GridPane.rowIndex="1" GridPane.hgrow="ALWAYS" maxWidth="Infinity" styleClass="monospace-field"/>
 
                                                 <Label text="Signer Private Key (PEM):" GridPane.columnIndex="1" GridPane.rowIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                                <TextArea fx:id="cmsSignKeyArea" promptText="-----BEGIN PRIVATE KEY-----..." prefHeight="80" GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.hgrow="ALWAYS" maxWidth="Infinity" styleClass="monospace-field"/>
+                                                <TextArea fx:id="cmsSignKeyArea" wrapText="true" promptText="-----BEGIN PRIVATE KEY-----..." prefHeight="80" GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.hgrow="ALWAYS" maxWidth="Infinity" styleClass="monospace-field"/>
                                                 <columnConstraints>
                                                     <ColumnConstraints percentWidth="50"/>
                                                     <ColumnConstraints percentWidth="50"/>
@@ -323,7 +323,7 @@
                                             </HBox>
 
                                             <Label text="Detached Data (for verification only):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                            <TextArea fx:id="cmsVerifyDataArea" promptText="Enter original raw data here if verifying a detached signature..." prefHeight="50" styleClass="monospace-field"/>
+                                            <TextArea fx:id="cmsVerifyDataArea" wrapText="true" promptText="Enter original raw data here if verifying a detached signature..." prefHeight="50" styleClass="monospace-field"/>
 
                                             <FlowPane prefWrapLength="620" styleClass="responsive-action-bar">
                                                  <CheckBox fx:id="cmsDetachedCheck" text="Detached Signature (Sign)"/>
@@ -362,10 +362,10 @@
 
                                             <GridPane fx:id="cmsEncryptLocalGrid" hgap="10" vgap="10" styleClass="form-grid">
                                                 <Label text="Recipient Certificate (for Encrypt):" GridPane.columnIndex="0" GridPane.rowIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                                <TextArea fx:id="cmsEncryptCertArea" promptText="-----BEGIN CERTIFICATE-----..." prefHeight="80" GridPane.columnIndex="0" GridPane.rowIndex="1" GridPane.hgrow="ALWAYS" maxWidth="Infinity" styleClass="monospace-field"/>
+                                                <TextArea fx:id="cmsEncryptCertArea" wrapText="true" promptText="-----BEGIN CERTIFICATE-----..." prefHeight="80" GridPane.columnIndex="0" GridPane.rowIndex="1" GridPane.hgrow="ALWAYS" maxWidth="Infinity" styleClass="monospace-field"/>
 
                                                 <Label text="Recipient Private Key (for Decrypt):" GridPane.columnIndex="1" GridPane.rowIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                                <TextArea fx:id="cmsDecryptKeyArea" promptText="-----BEGIN PRIVATE KEY-----..." prefHeight="80" GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.hgrow="ALWAYS" maxWidth="Infinity" styleClass="monospace-field"/>
+                                                <TextArea fx:id="cmsDecryptKeyArea" wrapText="true" promptText="-----BEGIN PRIVATE KEY-----..." prefHeight="80" GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.hgrow="ALWAYS" maxWidth="Infinity" styleClass="monospace-field"/>
                                                 <columnConstraints>
                                                     <ColumnConstraints percentWidth="50"/>
                                                     <ColumnConstraints percentWidth="50"/>

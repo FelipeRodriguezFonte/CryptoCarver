@@ -6,7 +6,6 @@ import javafx.scene.layout.VBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.GridPane;
-import javafx.scene.text.TextFlow;
 import java.io.File;
 import java.nio.file.Files;
 import java.util.HashMap;
@@ -33,7 +32,6 @@ import com.nimbusds.jwt.*;
 import com.nimbusds.jose.util.Base64URL;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
-import javafx.scene.text.TextFlow;
 import javafx.scene.text.Text;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -141,15 +139,7 @@ public class JOSEController implements Initializable {
                     .or(jwkSection.visibleProperty()));
             joseFormActions.managedProperty().bind(joseFormActions.visibleProperty());
         }
-        if (inspectorBreakdown != null && inspectorOutputFlow != null) {
-            // Nothing to break down yet: an empty dark box would look like a result.
-            inspectorBreakdown.visibleProperty().bind(
-                    javafx.beans.binding.Bindings.isNotEmpty(inspectorOutputFlow.getChildren()));
-            inspectorBreakdown.managedProperty().bind(inspectorBreakdown.visibleProperty());
-            ReportView breakdown = new ReportView();
-            breakdown.follow(inspectorOutputFlow);
-            inspectorBreakdown.getChildren().add(1, breakdown);
-        }
+        showOnlyWhatIsUsed();
         JoseInitializationCoordinator initializer = initializationCoordinator();
         initializer.bindModuleI18n();
         initializer.initializeAcceptNoneLabel();
@@ -266,6 +256,25 @@ public class JOSEController implements Initializable {
         return nodes;
     }
 
+    private void showOnlyWhatIsUsed() {
+        ReportView.standFor(jwtExplanationArea, JoseJwtCoordinator::layers);
+        ReportView.standFor(jwtFindingsArea, text -> text.lines()
+                .<ReportText.Block>map(line -> new ReportText.Note(line, ReportText.Tone.PLAIN)).toList());
+        shownWhile(jwtFindingsArea.textProperty().isNotEmpty(), jwtFindingsLabel);
+        shownWhile(jwtExplanationArea.textProperty().isNotEmpty().or(jwtFindingsArea.textProperty().isNotEmpty()), jwtExplanationBox);
+        shownWhile(jwkCurveCombo.disabledProperty().not(), jwkCurveLabel, jwkCurveCombo);
+        shownWhile(jwkSecretFormatCombo.disabledProperty().not(), jwkSecretFormatLabel, jwkSecretFormatCombo);
+        shownWhile(javafx.beans.binding.Bindings.createBooleanBinding(() -> String.valueOf(jweKeyAlgoCombo.getValue()).startsWith("PBES2"),
+                jweKeyAlgoCombo.valueProperty()), jwePbes2IterLabel, jwePbes2IterField);
+    }
+
+    private static void shownWhile(javafx.beans.value.ObservableBooleanValue wanted, javafx.scene.Node... nodes) {
+        for (javafx.scene.Node node : nodes) {
+            node.visibleProperty().bind(wanted);
+            node.managedProperty().bind(wanted);
+        }
+    }
+
     private void initializeJwaTableIfNeeded() {
         if (jwaTable != null && jwaTable.getItems().isEmpty()) initJwaTable();
     }
@@ -320,7 +329,6 @@ public class JOSEController implements Initializable {
 
     private void clearModuleData() {
         ModuleResetPolicy.clearTextInputs(joseContainer);
-        if (inspectorOutputFlow != null) inspectorOutputFlow.getChildren().clear();
     }
 
     private void restoreSafeDefaults() {
@@ -488,9 +496,7 @@ public class JOSEController implements Initializable {
 @FXML
     private ComboBox<String> jwsSerializationCombo;
 @FXML
-    private TextFlow inspectorOutputFlow;
-    @FXML
-    private javafx.scene.layout.VBox inspectorBreakdown;
+    private TextArea inspectorReportArea;
     @FXML
     private javafx.scene.layout.HBox joseFormActions;
 @FXML
@@ -621,8 +627,8 @@ public class JOSEController implements Initializable {
     private void handleClearInspector() {
         if (inspectorInputArea != null)
             inspectorInputArea.clear();
-        if (inspectorOutputFlow != null)
-            inspectorOutputFlow.getChildren().clear();
+        if (inspectorReportArea != null)
+            inspectorReportArea.clear();
     }
     @FXML
     private void handleGenerateSignedJWT() { jwtCoordinator().handleGenerateSignedJWT(); }
@@ -648,13 +654,13 @@ public class JOSEController implements Initializable {
 
     @FXML
     private void handleInspectToken() {
-        if (inspectorInputArea != null && inspectorOutputFlow != null) {
+        if (inspectorInputArea != null && inspectorReportArea != null) {
             if (isBlank(inspectorInputArea)) {
                 showValidation(t("module.jose.feedback.inputRequired"), "inspectorInputArea");
                 return;
             }
-            this.inspectToken(inspectorInputArea.getText(), inspectorOutputFlow);
-
+            inspectToken(inspectorInputArea.getText(), inspectorReportArea);
+            updateStatus(t("module.jose.feedback.inspected"));
         }
     }
     @FXML
@@ -767,7 +773,7 @@ public class JOSEController implements Initializable {
         }
     }
 
-    public String getInspectorReportText() { return inspectorCoordinator.reportText(inspectorOutputFlow); }
+    public String getInspectorReportText() { return inspectorCoordinator.reportText(inspectorReportArea); }
 
 
 
@@ -815,6 +821,10 @@ public class JOSEController implements Initializable {
     @FXML private TextArea jwtFindingsArea;
     @FXML private ComboBox<String> jwtScenarioCombo;
     @FXML private TextArea jwtExplanationArea;
+    @FXML private VBox jwtExplanationBox;
+    @FXML private Label jwtFindingsLabel;
+    @FXML private Label jwkSecretFormatLabel;
+    @FXML private Label jwePbes2IterLabel;
     @FXML private Label jwtVerdictLabel;
     @FXML private Label jwtAllowedAlgorithmsLabel;
     @FXML private TextField jwtAllowedAlgorithmsField;
@@ -891,8 +901,8 @@ public class JOSEController implements Initializable {
             TextArea headerOut, TextArea payloadOut, Label statusLabel) { jwtCoordinator().validateJWTAdvanced(tokenString, keyString, expectedIss, expectedAud, clockSkewSec, checkExpiry, oidcStrict, trustHeaderKey, advanced, secretEncoding, headerOut, payloadOut, statusLabel); }
 
     // --- Token Inspector (New Layer 6) ---
-    public void inspectToken(String token, TextFlow outputFlow) {
-        inspectorCoordinator.inspectToken(token, outputFlow);
+    public void inspectToken(String token, TextArea report) {
+        inspectorCoordinator.inspectToken(token, report);
     }
 
     // --- JWK Logic (Capa 5) ---

@@ -1,8 +1,12 @@
 package com.cryptocarver.ui;
 
 import com.cryptocarver.service.I18nService;
+import javafx.application.Platform;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
@@ -20,6 +24,9 @@ public class NavigationRail extends VBox {
 
     private final ToggleGroup toggleGroup;
     private SidePanel sidePanel;
+    private ScrollPane viewport;
+    /** Whether the section was opened after the menu was last put in its place. */
+    private boolean justOpened;
     private Consumer<Section> onSectionSelected;
     private boolean syncingSelection;
     /** Not a section: it opens the start page, which belongs to none. */
@@ -81,6 +88,7 @@ public class NavigationRail extends VBox {
         getChildren().add(homeButton);
         toggleGroup.selectedToggleProperty().addListener((observable, before, section) -> {
             if (section != null) homeButton.pseudoClassStateChanged(SELECTED, false);
+            justOpened = true;
             placeSidePanel();
         });
 
@@ -242,7 +250,46 @@ public class NavigationRail extends VBox {
         VBox.setVgrow(panel, Priority.ALWAYS);
         panel.visibleProperty().addListener((observable, before, visible) -> compact.set(!visible));
         compact.set(!panel.isVisible());
+        panel.setOnReveal(this::keepOpenInSight);
         placeSidePanel();
+    }
+
+    /** The menu goes in a place that scrolls when the window is too low for it. */
+    void setViewport(ScrollPane place) {
+        viewport = place;
+        place.viewportBoundsProperty().addListener((observable, before, bounds) -> {
+            if (sidePanel == null || before.getHeight() == bounds.getHeight()) return;
+            double sections = getChildren().stream().filter(node -> node != sidePanel && node.isManaged())
+                    .mapToDouble(node -> node.prefHeight(-1) + getSpacing()).sum();
+            sidePanel.setRoom(bounds.getHeight() - sections);
+            Platform.runLater(this::keepOpenInSight);
+        });
+    }
+
+    /** The section that is open, with what it lists; when there is no room for all of it, at least the operation on screen. */
+    private void keepOpenInSight() {
+        Node open = (Node) toggleGroup.getSelectedToggle();
+        if (open == null || viewport == null) return;
+        boolean fromItsStart = justOpened;
+        justOpened = false;
+        viewport.layout();
+        double shown = viewport.getViewportBounds().getHeight();
+        double hidden = getHeight() - shown;
+        if (hidden <= 0) return;
+        double from = viewport.getVvalue() * hidden;
+        double top = open.getBoundsInParent().getMinY();
+        boolean lists = sidePanel.isManaged() && sidePanel.getParent() == this;
+        double bottom = (lists ? sidePanel : open).getBoundsInParent().getMaxY();
+        if (bottom - top <= shown) {
+            if (bottom > from + shown) from = bottom - shown;
+            if (top < from) from = top;
+        } else {
+            double row = sidePanel.getBoundsInParent().getMinY() + Math.max(0, sidePanel.selectedRowTop());
+            double rowEnd = row + sidePanel.rowHeight();
+            if (!fromItsStart && row >= from && rowEnd <= from + shown) return;
+            from = rowEnd - top <= shown ? top : row - shown / 2;
+        }
+        viewport.setVvalue(Math.min(hidden, from) / hidden);
     }
 
     /** The start page belongs to no section, so it lists none. */

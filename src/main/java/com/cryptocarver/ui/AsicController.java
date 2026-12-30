@@ -40,20 +40,23 @@ public final class AsicController {
     @FXML private javafx.scene.layout.Pane asicLocalKeyBox;
     @FXML private javafx.scene.layout.HBox asicPkcs11Box;
     @FXML private ComboBox<String> asicPkcs11AliasCombo;
-    @FXML private TextField asicEPayloadsField;
+    @FXML private ComboBox<String> asicTypeCombo;
     @FXML private TextField asicTrustStorePathField;
     @FXML private PasswordField asicTrustStorePasswordField;
     @FXML private ComboBox<String> asicFormatCombo;
     @FXML private ComboBox<String> asicLevelCombo;
     @FXML private TextField asicTsaUrlField;
     @FXML private TextField asicRevocationFilesField;
+    @FXML private javafx.scene.control.Label asicRevocationLabel;
+    @FXML private javafx.scene.layout.HBox asicRevocationBox;
     @FXML private CheckBox asicOnlineRevocationCheck;
     @FXML private javafx.scene.layout.HBox asicTsaBox;
     @FXML private TextArea asicResultArea;
 
     private StatusReporter statusReporter;
-    private List<File> asicEPayloads = List.of();
     private List<File> asicRevocationFiles = List.of();
+    /** Between the paths of the files that go into an ASiC-E. */
+    private static final String SEPARATOR = "; ";
 
     public void setStatusReporter(StatusReporter statusReporter) {
         this.statusReporter = statusReporter;
@@ -63,6 +66,8 @@ public final class AsicController {
     private void initialize() {
         AccordionDefaults.openFirst(asicAccordion);
         moduleI18n = ModuleI18n.bind(asicRoot, ModuleTextCatalog.asic());
+        asicTypeCombo.getItems().setAll(t("module.asic.typeS"), t("module.asic.typeE"));
+        asicTypeCombo.getSelectionModel().selectFirst();
         asicFormatCombo.getItems().setAll(t("module.asic.cades"), t("module.asic.xades"));
         asicLevelCombo.getItems().setAll(t("module.asic.baselineB"), t("module.asic.baselineT"),
                 t("module.asic.baselineLt"), t("module.asic.baselineLta"));
@@ -73,7 +78,15 @@ public final class AsicController {
         OperationPages.install(asicAccordion);
     }
 
-    @FXML private void handleChooseInput() { chooseInput(asicInputPathField, "Select ASiC payload"); }
+    /** An ASiC-E takes several files; the field lists them. */
+    @FXML private void handleChooseInput() {
+        if (!severalFiles()) { chooseInput(asicInputPathField, "Select ASiC payload"); return; }
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle(UiText.localize("Select ASiC-E payload files (one or more)"));
+        List<File> selected = chooser.showOpenMultipleDialog(owner());
+        if (selected == null || selected.isEmpty()) return;
+        asicInputPathField.setText(selected.stream().map(File::getAbsolutePath).collect(java.util.stream.Collectors.joining(SEPARATOR)));
+    }
     @FXML private void handleChoosePkcs12() { chooseInput(asicPkcs12PathField, "Select PKCS#12 signing key"); }
     @FXML private void handleChooseTrustStore() { chooseInput(asicTrustStorePathField, "Select local truststore"); }
 
@@ -85,19 +98,14 @@ public final class AsicController {
     }
 
     @FXML private void handleProfileChanged() {
-        boolean tsa = asicLevelCombo != null && asicLevelCombo.getSelectionModel().getSelectedIndex() > 0;
+        int level = asicLevelCombo == null ? 0 : asicLevelCombo.getSelectionModel().getSelectedIndex();
+        boolean tsa = level > 0;
         setVisibleManaged(asicTsaBox, tsa);
+        // Only the long-term levels keep how the certificates stood.
+        for (javafx.scene.Node node : java.util.Arrays.asList(asicRevocationLabel, asicRevocationBox, asicOnlineRevocationCheck)) {
+            setVisibleManaged(node, level > 1);
+        }
         if (tsa && asicTsaUrlField.getText().isBlank()) asicTsaUrlField.setText(com.cryptocarver.model.AppSettings.getInstance().getCustomTsaUrl());
-    }
-
-    @FXML
-    private void handleChooseAsicEPayloads() {
-        FileChooser chooser = new FileChooser();
-        chooser.setTitle(UiText.localize("Select ASiC-E payload files (one or more)"));
-        List<File> selected = chooser.showOpenMultipleDialog(owner());
-        if (selected == null || selected.isEmpty()) return;
-        asicEPayloads = List.copyOf(selected);
-        if (asicEPayloadsField != null) asicEPayloadsField.setText(UiText.localize(asicEPayloads.size() + " payload file(s) selected"));
     }
 
     @FXML
@@ -122,7 +130,6 @@ public final class AsicController {
 
     private void clearModuleData() {
         ModuleResetPolicy.clearTextInputs(asicRoot);
-        asicEPayloads = List.of();
         asicRevocationFiles = List.of();
         if (asicPkcs11AliasCombo != null) asicPkcs11AliasCombo.getItems().clear();
         if (asicResultArea != null) asicResultArea.clear();
@@ -130,6 +137,7 @@ public final class AsicController {
 
     private void restoreSafeDefaults() {
         if (asicSourceLocalRadio != null) asicSourceLocalRadio.setSelected(true);
+        asicTypeCombo.getSelectionModel().selectFirst();
         asicFormatCombo.getSelectionModel().selectFirst(); asicLevelCombo.getSelectionModel().selectFirst();
         asicOnlineRevocationCheck.setSelected(false); handleProfileChanged();
         handleSourceChanged();
@@ -154,15 +162,23 @@ public final class AsicController {
     @FXML
     private void handleChooseOutput() {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle(UiText.localize("Save ASiC-S container (new file required)"));
-        chooser.setInitialFileName("signed-container.asics");
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("ASiC-S containers"), "*.asics", "*.zip"));
+        chooser.setTitle(UiText.localize("Save ASiC container (new file required)"));
+        chooser.setInitialFileName(severalFiles() ? "signed-container.asice" : "signed-container.asics");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(UiText.localize("ASiC containers"),
+                severalFiles() ? "*.asice" : "*.asics", "*.zip"));
         File file = chooser.showSaveDialog(owner());
         if (file != null) asicOutputPathField.setText(file.getAbsolutePath());
     }
 
     @FXML
     private void handleCreate() {
+        if (severalFiles()) createE();
+        else createS();
+    }
+
+    private boolean severalFiles() { return asicTypeCombo.getSelectionModel().getSelectedIndex() == 1; }
+
+    private void createS() {
         char[] password = password();
         try {
             File input = requireFile(asicInputPathField, "ASiC payload");
@@ -263,16 +279,14 @@ public final class AsicController {
     }
 
     /** Creates the CAdES ASiC-E baseline with one manifest covering every selected payload. */
-    @FXML
-    private void handleCreateE() {
+    private void createE() {
         char[] password = password();
         try {
-            if (asicEPayloads.isEmpty()) throw new FieldValidationException(
-                    t("module.asic.feedback.payloads"), "asicEPayloadsField");
+            List<File> files = payloadFiles();
             File output = requireNewFile(asicOutputPathField, "ASiC-E output");
             java.util.Map<String, byte[]> payloads = new java.util.LinkedHashMap<>();
-            for (File payload : asicEPayloads) {
-                payloads.put(payload.getName(), readBounded(payload, "asicEPayloadsField"));
+            for (File payload : files) {
+                payloads.put(payload.getName(), readBounded(payload, "asicInputPathField"));
             }
             boolean tokenSource = asicSourcePkcs11Radio != null && asicSourcePkcs11Radio.isSelected();
             byte[] container;
@@ -309,6 +323,16 @@ public final class AsicController {
         } finally {
             Arrays.fill(password, '\0');
         }
+    }
+
+    private List<File> payloadFiles() {
+        List<File> files = Arrays.stream(asicInputPathField.getText().split(SEPARATOR.strip()))
+                .map(String::strip).filter(path -> !path.isEmpty()).map(File::new).toList();
+        if (files.isEmpty()) throw new FieldValidationException(t("module.asic.feedback.payloads"), "asicInputPathField");
+        for (File file : files) {
+            if (!file.isFile()) throw new FieldValidationException(t("module.asic.feedback.fileMissing", file.getName()), "asicInputPathField");
+        }
+        return files;
     }
 
     private void chooseInput(TextField field, String title) {

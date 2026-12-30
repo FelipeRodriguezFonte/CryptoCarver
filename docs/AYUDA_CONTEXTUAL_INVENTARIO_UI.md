@@ -53,9 +53,10 @@ Controller declarado: `com.cryptocarver.ui.AsicController`.
 - `handleClearButton` — **Button**, acción; etiqueta/prompt: “Clear”; `onAction`: `#handleClear`.
 - `—` — **Button**, acción; etiqueta/prompt: “Reset Defaults”; `onAction`: `#handleReset`.
 **ASiC Containers**
-- `asicInputPathField` — **TextField**, entrada; etiqueta/prompt: “Payload file or ASiC-S container path”; `onAction`: `—`.
+- `asicTypeCombo` — **ComboBox**, entrada; etiqueta/prompt: “Container:”; `onAction`: `—`.
+- `asicInputPathField` — **TextField**, entrada; etiqueta/prompt: “File to sign, or container to inspect”; `onAction`: `—`.
 - `—` — **Button**, acción; etiqueta/prompt: “Choose input…”; `onAction`: `#handleChooseInput`.
-- `asicOutputPathField` — **TextField**, entrada; etiqueta/prompt: “New .asics output path (for create)”; `onAction`: `—`.
+- `asicOutputPathField` — **TextField**, entrada; etiqueta/prompt: “New .asics or .asice (to create)”; `onAction`: `—`.
 - `—` — **Button**, acción; etiqueta/prompt: “Choose output…”; `onAction`: `#handleChooseOutput`.
 - `asicSourceLocalRadio` — **RadioButton**, entrada; etiqueta/prompt: “Local PKCS#12”; `onAction`: `#handleSourceChanged`.
 - `asicSourcePkcs11Radio` — **RadioButton**, entrada; etiqueta/prompt: “PKCS#11 Token”; `onAction`: `#handleSourceChanged`.
@@ -70,11 +71,8 @@ Controller declarado: `com.cryptocarver.ui.AsicController`.
 - `asicRevocationFilesField` — **TextField**, salida/read-only; etiqueta/prompt: “No local CRL/OCSP evidence selected”; `onAction`: `—`; editable=false.
 - `—` — **Button**, acción; etiqueta/prompt: “Choose CRL/OCSP…”; `onAction`: `#handleChooseRevocationFiles`.
 - `asicOnlineRevocationCheck` — **CheckBox**, entrada; etiqueta/prompt: “Validate revocation online (OCSP/CRL) — disabled by default”; `onAction`: `—`.
-- `—` — **Button**, acción; etiqueta/prompt: “Create ASiC-S”; `onAction`: `#handleCreate`.
+- `—` — **Button**, acción; etiqueta/prompt: “Create container”; `onAction`: `#handleCreate`.
 - `—` — **Button**, acción; etiqueta/prompt: “Inspect / Verify”; `onAction`: `#handleInspect`.
-- `asicEPayloadsField` — **TextField**, salida/read-only; etiqueta/prompt: “No ASiC-E payload files selected”; `onAction`: `—`; editable=false.
-- `—` — **Button**, acción; etiqueta/prompt: “Choose payloads…”; `onAction`: `#handleChooseAsicEPayloads`.
-- `—` — **Button**, acción; etiqueta/prompt: “Create ASiC-E”; `onAction`: `#handleCreateE`.
 - `asicTrustStorePathField` — **TextField**, entrada; etiqueta/prompt: “Optional local truststore (.p12/.pfx or .jks)”; `onAction`: `—`.
 - `—` — **Button**, acción; etiqueta/prompt: “Choose truststore…”; `onAction`: `#handleChooseTrustStore`.
 - `asicTrustStorePasswordField` — **PasswordField**, entrada; etiqueta/prompt: “Truststore password”; `onAction`: `—`.
@@ -1418,12 +1416,9 @@ Controller declarado: `com.cryptocarver.ui.OpenPgpController`.
 - `openPgpInputArea` — **TextArea**, entrada; etiqueta/prompt: “Operations (Text / Armor)”; `onAction`: `—`.
 - `handleEncryptButton` — **Button**, acción; etiqueta/prompt: “Encrypt”; `onAction`: `#handleEncrypt`.
 - `handleDecryptButton` — **Button**, acción; etiqueta/prompt: “Decrypt”; `onAction`: `#handleDecrypt`.
-- `handleSignDetachedButton` — **Button**, acción; etiqueta/prompt: “Sign Detached”; `onAction`: `#handleSignDetached`.
-- `handleSignAttachedButton` — **Button**, acción; etiqueta/prompt: “Sign Attached”; `onAction`: `#handleSignAttached`.
-- `handleClearSignButton` — **Button**, acción; etiqueta/prompt: “Clear-sign”; `onAction`: `#handleClearSign`.
-- `handleVerifyDetachedButton` — **Button**, acción; etiqueta/prompt: “Verify Detached”; `onAction`: `#handleVerifyDetached`.
-- `handleVerifyAttachedButton` — **Button**, acción; etiqueta/prompt: “Verify Attached”; `onAction`: `#handleVerifyAttached`.
-- `handleVerifyClearSignedButton` — **Button**, acción; etiqueta/prompt: “Verify Clear-sign”; `onAction`: `#handleVerifyClearSigned`.
+- `openPgpSignatureTypeCombo` — **ComboBox**, entrada; tipo de firma: separada, adjunta o en claro.
+- `handleSignButton` — **Button**, acción; etiqueta/prompt: “Sign”; `onAction`: `#handleSign`.
+- `handleVerifyButton` — **Button**, acción; etiqueta/prompt: “Verify”; `onAction`: `#handleVerify`.
 - `handleVerifyWithGnuPgButton` — **Button**, acción; etiqueta/prompt: “Verify with GnuPG”; `onAction`: `#handleVerifyWithGnuPg`.
 - `handleClearButton` — **Button**, acción; etiqueta/prompt: “Clear data”; `onAction`: `#handleClear`.
 - `handleEncryptFileButton` — **Button**, acción; etiqueta/prompt: “Encrypt File…”; `onAction`: `#handleEncryptFile`.

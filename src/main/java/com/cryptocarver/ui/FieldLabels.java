@@ -3,13 +3,20 @@ package com.cryptocarver.ui;
 import com.cryptocarver.service.I18nService;
 import com.cryptocarver.service.UiText;
 import javafx.beans.value.ObservableValue;
+import javafx.geometry.Insets;
+import javafx.geometry.VPos;
 import javafx.scene.Node;
 import javafx.scene.control.ComboBoxBase;
 import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextInputControl;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 
 import java.util.HashSet;
 import java.util.Locale;
@@ -45,6 +52,9 @@ final class FieldLabels {
     private FieldLabels() { }
 
     static void install(Node module) {
+        MainAction.visit(module, node -> {
+            if (node instanceof GridPane grid) startWithTheBox(grid);
+        });
         Set<Node> named = new HashSet<>();
         MainAction.visit(module, node -> {
             if (node instanceof Label label && label.getLabelFor() != null) named.add(label.getLabelFor());
@@ -58,6 +68,27 @@ final class FieldLabels {
         MainAction.visit(module, node -> {
             if (node instanceof ComboBoxBase) name(node, named);
         });
+    }
+
+    /** The name of a field several lines high goes at its first line, not halfway down. */
+    private static void startWithTheBox(GridPane grid) {
+        for (Node node : grid.getChildren()) {
+            if (!(node instanceof Label label) || GridPane.getValignment(label) != null || GridPane.getMargin(label) != null) continue;
+            boolean beside = grid.getChildren().stream().anyMatch(other -> other != label && !(other instanceof Label)
+                    && place(GridPane.getRowIndex(other)) == place(GridPane.getRowIndex(label))
+                    && place(GridPane.getColumnIndex(other)) == place(GridPane.getColumnIndex(label)) + 1
+                    && isTall(other));
+            if (!beside) continue;
+            GridPane.setValignment(label, VPos.TOP);
+            GridPane.setMargin(label, new Insets(7, 0, 0, 0));
+        }
+    }
+
+    private static int place(Integer index) { return index == null ? 0 : index; }
+
+    private static boolean isTall(Node field) {
+        return field instanceof TextArea || field instanceof VBox || field instanceof FlowPane
+                || field instanceof HBox row && row.getChildren().stream().anyMatch(FieldLabels::isTall);
     }
 
     private static void name(Node field, Set<Node> named) {

@@ -112,7 +112,7 @@ class GenericUtilitiesCharacterizationUITest {
                 }
             }
         });
-        assertEquals("5253b5f1d0095ca9159de308e064dd9692182fe43250c42e6e61787acb2d8b97", digest(transcript), String.join("\n", transcript));
+        assertEquals("61c9790c4b49dd66c116feb658977f607578d8ecb0989b440bff5ce9d37872dc", digest(transcript), String.join("\n", transcript));
     }
 
     @Test

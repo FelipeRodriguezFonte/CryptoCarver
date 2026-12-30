@@ -88,6 +88,10 @@ final class BatchRunnerCoordinator {
 
     /** Fills the pane's choices. */
     void configure() {
+        if (batchStatusLabel != null) {
+            batchStatusLabel.visibleProperty().bind(batchStatusLabel.textProperty().isNotEmpty());
+            batchStatusLabel.managedProperty().bind(batchStatusLabel.visibleProperty());
+        }
         localeChangeListener = locale -> {
             if (batchStatusLabel == null) return;
             if (activeBatchTask != null && activeBatchTask.isRunning()) {

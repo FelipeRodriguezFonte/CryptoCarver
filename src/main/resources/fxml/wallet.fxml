@@ -79,7 +79,7 @@
                         </VBox>
                         <ResultCard>
                             <output>
-                                <TextArea fx:id="sdJwtVerifyOutputArea" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                                <TextArea fx:id="sdJwtVerifyOutputArea" styleClass="cipher-io-area,cipher-monospace,result-report,result-claims"/>
                             </output>
                         </ResultCard>
                     </ResponsiveColumns>
@@ -321,7 +321,7 @@
                         </VBox>
                         <ResultCard>
                             <output>
-                                <TextArea fx:id="scaEntryArea" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                                <TextArea fx:id="scaEntryArea" wrapText="true" styleClass="cipher-io-area,cipher-monospace,result-report"/>
                             </output>
                         </ResultCard>
                     </ResponsiveColumns>

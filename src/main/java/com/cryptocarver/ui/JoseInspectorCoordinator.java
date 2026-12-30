@@ -3,46 +3,54 @@ package com.cryptocarver.ui;
 import com.cryptocarver.service.ErrorWords;
 
 import com.nimbusds.jose.util.Base64URL;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
-import javafx.scene.text.Text;
-import javafx.scene.text.TextFlow;
+import javafx.scene.control.TextArea;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** Owns JOSE token inspection and its presentation in the inspector flow. */
+/** Owns JOSE token inspection and what it says of each part. */
 final class JoseInspectorCoordinator {
-    private final Map<TextFlow, Boolean> privateReports = new java.util.WeakHashMap<>();
+    private final Map<TextArea, Boolean> privateReports = new java.util.WeakHashMap<>();
 
     private static String privacyWarning() {
         return com.cryptocarver.service.I18nService.getInstance().text("module.jose.jwkPrivateHidden");
     }
 
-    public String reportText(TextFlow flow) {
-        if (flow == null) return "";
-        if (Boolean.TRUE.equals(privateReports.get(flow)) && !com.cryptocarver.model.AppSettings.isFullLab()) {
-            flow.getChildren().setAll(new Text(privacyWarning()));
-            return privacyWarning();
+    public String reportText(TextArea report) {
+        if (report == null) return "";
+        if (Boolean.TRUE.equals(privateReports.get(report)) && !com.cryptocarver.model.AppSettings.isFullLab()) {
+            report.setText(privacyWarning());
         }
-        return flow.getChildren().stream().filter(Text.class::isInstance).map(Text.class::cast)
-                .map(Text::getText).collect(java.util.stream.Collectors.joining());
+        return report.getText();
     }
 
-
-    public void inspectToken(String token, TextFlow outputFlow) {
+    public void inspectToken(String token, TextArea report) {
         boolean privateMaterial = PrivateKeyMaterialDetector.containsPrivateMaterial(token, 0);
-        privateReports.put(outputFlow, privateMaterial);
+        privateReports.put(report, privateMaterial);
         if (privateMaterial && !com.cryptocarver.model.AppSettings.isFullLab()) {
-            outputFlow.getChildren().setAll(new Text(privacyWarning()));
+            report.setText(privacyWarning());
             return;
         }
-        outputFlow.getChildren().clear();
-        inspectTokenRecursive(token, outputFlow, 0);
+        StringBuilder text = new StringBuilder();
+        inspectTokenRecursive(token, text, 0);
+        report.setText(text.toString());
     }
 
-    private void inspectTokenRecursive(String token, TextFlow outputFlow, int depth) {
+    /** A token inside another one; an address in a claim also has dots and is not one. */
+    private static boolean isToken(String payload) {
+        if (payload == null) return false;
+        if (payload.startsWith("ey")) return payload.split("\\.").length >= 3;
+        if (!payload.startsWith("{")) return false;
+        try {
+            Map<String, Object> members = com.nimbusds.jose.util.JSONObjectUtils.parse(payload);
+            return java.util.stream.Stream.of("ciphertext", "signature", "signatures").anyMatch(members::containsKey);
+        } catch (java.text.ParseException notJson) {
+            return false;
+        }
+    }
+
+    private void inspectTokenRecursive(String token, StringBuilder report, int depth) {
         if (token == null || token.trim().isEmpty())
             return;
 
@@ -52,59 +60,54 @@ final class JoseInspectorCoordinator {
 
         try {
             if (token.trim().startsWith("{")) {
-                inspectJsonSerialization(token.trim(), outputFlow, depth, prefix);
+                inspectJsonSerialization(token.trim(), report, depth, prefix);
             } else if (parts.length == 3) {
                 // JWS
-                addText(outputFlow, prefix + "[JWS Detected]\n", "title", true);
-                addSection(outputFlow, "HEADER", parts[0], "header", true, depth);
-                String payload = addSection(outputFlow, "PAYLOAD", parts[1], "payload", true, depth);
-                addSection(outputFlow, "SIGNATURE", parts[2], "output", false, depth);
+                addText(report, prefix + "[JWS Detected]\n");
+                addSection(report, "HEADER", parts[0], true, depth);
+                String payload = addSection(report, "PAYLOAD", parts[1], true, depth);
+                addSection(report, "SIGNATURE", parts[2], false, depth);
 
                 // Recursion check on Payload
-                if (payload != null && (payload.startsWith("ey") || payload.startsWith("{"))) {
-                    // Check if it looks like a token
-                    if (payload.split("\\.").length >= 3) {
-                        addText(outputFlow, "\n" + indent + "=== NESTED TOKEN IN PAYLOAD ===\n", "title", true);
-                        inspectTokenRecursive(payload, outputFlow, depth + 1);
-                    }
+                if (isToken(payload)) {
+                    addText(report, "\n" + indent + "=== NESTED TOKEN IN PAYLOAD ===\n");
+                    inspectTokenRecursive(payload, report, depth + 1);
                 }
 
             } else if (parts.length == 5) {
                 // JWE
-                addText(outputFlow, prefix + "[JWE Detected]\n", "title", true);
-                String header = addSection(outputFlow, "HEADER", parts[0], "header", true, depth);
-                addSection(outputFlow, "ENCRYPTED KEY", parts[1], "key", false, depth);
-                addSection(outputFlow, "IV", parts[2], "iv", false, depth);
-                addSection(outputFlow, "CIPHERTEXT", parts[3], "output", false, depth);
-                addSection(outputFlow, "TAG", parts[4], "tag", false, depth);
+                addText(report, prefix + "[JWE Detected]\n");
+                String header = addSection(report, "HEADER", parts[0], true, depth);
+                addSection(report, "ENCRYPTED KEY", parts[1], false, depth);
+                addSection(report, "IV", parts[2], false, depth);
+                addSection(report, "CIPHERTEXT", parts[3], false, depth);
+                addSection(report, "TAG", parts[4], false, depth);
 
                 // Hint for Nested JWE
                 if (header != null && (header.contains("\"cty\":\"JWT\"") || header.contains("\"cty\": \"JWT\""))) {
-                    addText(outputFlow, "\n" + indent
-                            + " > NOTE: Header indicates 'cty':'JWT'. This JWE contains a Nested Token (likely Signed).\n",
-                            "title", true);
-                    addText(outputFlow, indent
-                            + " > Decrypt this token in the 'JWE' tab, then inspect the result to see the inner token.\n",
-                            "title", false);
+                    addText(report, "\n" + indent
+                            + " > NOTE: Header indicates 'cty':'JWT'. This JWE contains a Nested Token (likely Signed).\n");
+                    addText(report, indent
+                            + " > Decrypt this token in the 'JWE' tab, then inspect the result to see the inner token.\n");
                 }
             } else {
-                addText(outputFlow, prefix + "Unknown/Raw Data: " + token + "\n\n", "plain");
+                addText(report, prefix + "Unknown/Raw Data: " + token + "\n\n");
             }
         } catch (Exception e) {
-            addText(outputFlow, prefix + ErrorWords.localize("Error: " + e.getMessage()) + "\n", "error");
+            addText(report, prefix + ErrorWords.localize("Error: " + e.getMessage()) + "\n");
         }
     }
 
-    private String addSection(TextFlow flow, String title, String part, String tone, boolean isJson, int depth) {
+    private String addSection(StringBuilder report, String title, String part, boolean isJson, int depth) {
 
         String indent = "  ".repeat(depth);
-        addText(flow, indent + "=== " + title + " ===\n", tone, true);
-        addText(flow, indent + "Raw: " + part + "\n", "muted");
+        addText(report, indent + "=== " + title + " ===\n");
+        addText(report, indent + "Raw: " + part + "\n");
 
         String decodedContent = null;
         try {
             if (part.isEmpty()) {
-                addText(flow, indent + "(Empty)\n\n", "plain");
+                addText(report, indent + "(Empty)\n\n");
                 return null;
             }
             Base64URL b64 = new Base64URL(part);
@@ -130,24 +133,24 @@ final class JoseInspectorCoordinator {
             }
             // Indent decoded outpu
             decoded = decoded.replace("\n", "\n" + indent);
-            addText(flow, indent + decoded + "\n\n", "plain");
+            addText(report, indent + decoded + "\n\n");
 
         } catch (Exception e) {
-            addText(flow, indent + ErrorWords.localize("Could not decode: " + e.getMessage()) + "\n\n", "error");
+            addText(report, indent + ErrorWords.localize("Could not decode: " + e.getMessage()) + "\n\n");
         }
         return decodedContent;
     }
 
     /** Breaks down JWS or JWE JSON serialization (RFC 7515 §7.2, RFC 7516 §7.2). */
-    private void inspectJsonSerialization(String json, TextFlow flow, int depth, String prefix) throws Exception {
+    private void inspectJsonSerialization(String json, StringBuilder report, int depth, String prefix) throws Exception {
         Map<String, Object> members = com.nimbusds.jose.util.JSONObjectUtils.parse(json);
         String indent = "  ".repeat(depth);
         if (members.containsKey("ciphertext")) {
             boolean general = members.containsKey("recipients");
-            addText(flow, prefix + "[JWE JSON Detected — " + (general ? "General" : "Flattened") + "]\n", "title", true);
-            addOptionalSection(flow, "PROTECTED HEADER", members.get("protected"), "header", true, depth);
-            if (members.get("unprotected") != null) addJsonMember(flow, "SHARED UNPROTECTED HEADER", members.get("unprotected"), depth);
-            addOptionalSection(flow, "AAD", members.get("aad"), "payload", true, depth);
+            addText(report, prefix + "[JWE JSON Detected — " + (general ? "General" : "Flattened") + "]\n");
+            addOptionalSection(report, "PROTECTED HEADER", members.get("protected"), true, depth);
+            if (members.get("unprotected") != null) addJsonMember(report, "SHARED UNPROTECTED HEADER", members.get("unprotected"), depth);
+            addOptionalSection(report, "AAD", members.get("aad"), true, depth);
             List<Map<String, Object>> recipients = new ArrayList<>();
             if (general) {
                 for (Map<String, Object> recipient : com.nimbusds.jose.util.JSONObjectUtils.getJSONObjectArray(members, "recipients")) {
@@ -158,19 +161,19 @@ final class JoseInspectorCoordinator {
             }
             for (int i = 0; i < recipients.size(); i++) {
                 String label = general ? "RECIPIENT " + (i + 1) + " " : "";
-                if (recipients.get(i).get("header") != null) addJsonMember(flow, label + "HEADER", recipients.get(i).get("header"), depth);
-                addOptionalSection(flow, label + "ENCRYPTED KEY", recipients.get(i).get("encrypted_key"), "key", false, depth);
+                if (recipients.get(i).get("header") != null) addJsonMember(report, label + "HEADER", recipients.get(i).get("header"), depth);
+                addOptionalSection(report, label + "ENCRYPTED KEY", recipients.get(i).get("encrypted_key"), false, depth);
             }
-            addOptionalSection(flow, "IV", members.get("iv"), "iv", false, depth);
-            addOptionalSection(flow, "CIPHERTEXT", members.get("ciphertext"), "output", false, depth);
-            addOptionalSection(flow, "TAG", members.get("tag"), "tag", false, depth);
+            addOptionalSection(report, "IV", members.get("iv"), false, depth);
+            addOptionalSection(report, "CIPHERTEXT", members.get("ciphertext"), false, depth);
+            addOptionalSection(report, "TAG", members.get("tag"), false, depth);
         } else if (members.containsKey("signatures") || members.containsKey("signature")) {
             boolean general = members.containsKey("signatures");
-            addText(flow, prefix + "[JWS JSON Detected — " + (general ? "General" : "Flattened") + "]\n", "title", true);
+            addText(report, prefix + "[JWS JSON Detected — " + (general ? "General" : "Flattened") + "]\n");
             if (members.get("payload") == null) {
-                addText(flow, indent + "=== PAYLOAD ===\n" + indent + "(Detached — not included)\n\n", "payload", true);
+                addText(report, indent + "=== PAYLOAD ===\n" + indent + "(Detached — not included)\n\n");
             } else {
-                addSection(flow, "PAYLOAD", String.valueOf(members.get("payload")), "payload", true, depth);
+                addSection(report, "PAYLOAD", String.valueOf(members.get("payload")), true, depth);
             }
             List<Map<String, Object>> signatures = new ArrayList<>();
             if (general) {
@@ -182,23 +185,23 @@ final class JoseInspectorCoordinator {
             }
             for (int i = 0; i < signatures.size(); i++) {
                 String label = general ? "SIGNATURE " + (i + 1) + " " : "";
-                addOptionalSection(flow, label + "PROTECTED HEADER", signatures.get(i).get("protected"), "header", true, depth);
-                if (signatures.get(i).get("header") != null) addJsonMember(flow, label + "UNPROTECTED HEADER", signatures.get(i).get("header"), depth);
-                addOptionalSection(flow, label + "SIGNATURE", signatures.get(i).get("signature"), "output", false, depth);
+                addOptionalSection(report, label + "PROTECTED HEADER", signatures.get(i).get("protected"), true, depth);
+                if (signatures.get(i).get("header") != null) addJsonMember(report, label + "UNPROTECTED HEADER", signatures.get(i).get("header"), depth);
+                addOptionalSection(report, label + "SIGNATURE", signatures.get(i).get("signature"), false, depth);
             }
         } else {
-            addText(flow, prefix + com.cryptocarver.service.UiText.localize("JSON without JWS/JWE members (no 'ciphertext', 'signature' or 'signatures').") + "\n\n", "plain");
+            addText(report, prefix + com.cryptocarver.service.UiText.localize("JSON without JWS/JWE members (no 'ciphertext', 'signature' or 'signatures').") + "\n\n");
         }
     }
 
-    private void addOptionalSection(TextFlow flow, String title, Object value, String tone, boolean isJson, int depth) {
-        if (value != null) addSection(flow, title, String.valueOf(value), tone, isJson, depth);
+    private void addOptionalSection(StringBuilder report, String title, Object value, boolean isJson, int depth) {
+        if (value != null) addSection(report, title, String.valueOf(value), isJson, depth);
     }
 
-    private void addJsonMember(TextFlow flow, String title, Object value, int depth) {
+    private void addJsonMember(StringBuilder report, String title, Object value, int depth) {
         String indent = "  ".repeat(depth);
-        addText(flow, indent + "=== " + title + " ===\n", "header", true);
-        addText(flow, indent + prettyJson(new com.google.gson.Gson().toJson(value)).replace("\n", "\n" + indent) + "\n\n", "plain");
+        addText(report, indent + "=== " + title + " ===\n");
+        addText(report, indent + prettyJson(new com.google.gson.Gson().toJson(value)).replace("\n", "\n" + indent) + "\n\n");
     }
 
     private static String prettyJson(String json) {
@@ -210,18 +213,7 @@ final class JoseInspectorCoordinator {
         }
     }
 
-    private void addText(TextFlow flow, String text, String tone) {
-        addText(flow, text, tone, false);
-    }
-
-    private void addText(TextFlow flow, String text, String tone, boolean bold) {
-        Text t = new Text(text);
-        // The colours are those of the theme, the same a key, an IV or a result have in its own field.
-        t.getStyleClass().add("tone-" + tone);
-        t.setFont(Font.font("Monospaced", bold ? FontWeight.BOLD : FontWeight.NORMAL, 13));
-        t.getStyleClass().add("text");
-        flow.getChildren().add(t);
-    }
+    private static void addText(StringBuilder report, String text) { report.append(text); }
 
     private String bytesToHex(byte[] bytes) {
         StringBuilder sb = new StringBuilder();

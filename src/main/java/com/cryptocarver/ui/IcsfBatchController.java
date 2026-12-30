@@ -451,7 +451,7 @@ public final class IcsfBatchController {
                     report.total(), report.analysed().size(), report.failed().size(),
                     report.findings().size());
             feedback(message, !report.failed().isEmpty());
-            if (statusReporter != null) statusReporter.updateStatus(message);
+            if (statusReporter != null && !report.failed().isEmpty()) statusReporter.updateStatus(message);
         });
         task.setOnFailed(event -> {
             if (run != generation || activeTask != task) return;
@@ -1048,8 +1048,12 @@ public final class IcsfBatchController {
     }
 
     private void feedback(String message, boolean problem) {
+        // What went well is told by the status bar; the page only keeps what there is to solve.
+        if (!problem && statusReporter != null) statusReporter.updateStatus(message);
         if (icsfBatchFeedbackLabel == null) return;
         icsfBatchFeedbackLabel.setText(message);
+        icsfBatchFeedbackLabel.setVisible(problem || statusReporter == null);
+        icsfBatchFeedbackLabel.setManaged(icsfBatchFeedbackLabel.isVisible());
         icsfBatchFeedbackLabel.getStyleClass().removeAll("error-text", "helper-text");
         icsfBatchFeedbackLabel.getStyleClass().add(problem ? "error-text" : "helper-text");
     }
