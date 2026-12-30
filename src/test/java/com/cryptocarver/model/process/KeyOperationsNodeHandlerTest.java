@@ -36,6 +36,11 @@ class KeyOperationsNodeHandlerTest {
         return FlowValue.hex(HexFormat.of().withUpperCase().formatHex(bytes).getBytes(StandardCharsets.UTF_8));
     }
 
+    /** The report says when it was made, and the two that are compared can fall on either side of a second. */
+    private static String withoutTime(String report) {
+        return report.replaceAll("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}", "<time>");
+    }
+
     @Test
     void knownVectorsDelegateToKeyFacades() throws Exception {
         ProcessDefinition.Node kcv = node("KCV");
@@ -107,8 +112,8 @@ class KeyOperationsNodeHandlerTest {
 
         byte[] token = new byte[]{0, 0, 0, 0, 5, 0, 0, 0};
         ProcessDefinition.Node icsf = node("ICSF_TOKEN_PARSE");
-        assertEquals(IcsfTokenReport.renderText(IcsfTokenParser.parse(token, Origin.INFER), Origin.INFER, token),
-                HANDLER.execute(icsf, Map.of("token", hex(token)), null).render());
+        assertEquals(withoutTime(IcsfTokenReport.renderText(IcsfTokenParser.parse(token, Origin.INFER), Origin.INFER, token)),
+                withoutTime(HANDLER.execute(icsf, Map.of("token", hex(token)), null).render()));
 
         String atallaMfk = "0123456789ABCDEF8080808080808080FEDCBA9876543210";
         String atallaKey = "0123456789ABCDEFFEDCBA9876543210";
