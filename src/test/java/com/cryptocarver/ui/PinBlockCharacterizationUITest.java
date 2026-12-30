@@ -81,7 +81,7 @@ class PinBlockCharacterizationUITest {
                 transcript.add(panel.reporter().drain(random));
             }
         });
-        assertEquals("f615cc012bcaff9851314aa00fefffc578b12affeadc81a79b5d70fc4195ecca", digest(transcript), String.join("\n", transcript));
+        assertEquals("727657eca30ef611549346ec0068e588a30e3bdca027fc8e5f4a5cd1e7d543a1", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
@@ -109,7 +109,7 @@ class PinBlockCharacterizationUITest {
                         + " " + panel.reporter().drain(false));
             }
         });
-        assertEquals("faea2685b9c0be140cb55ef3715b02f662571db9a204e9e1117ae1b3853df2cb", digest(transcript), String.join("\n", transcript));
+        assertEquals("e4ccc2ea77605e9780bf16d173819b133be6dee70d25d161d94d3a2d11929d36", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
@@ -141,7 +141,7 @@ class PinBlockCharacterizationUITest {
                 transcript.add(panel.reporter().drain(random));
             }
         });
-        assertEquals("46790cbe363ef50bae569a95410aef2ade36dacaf1f543201d3d8ec1f5b60224", digest(transcript), String.join("\n", transcript));
+        assertEquals("219e26a4e8727f055fb6a28e6c07b07ce8714ae088cefbbdd6f4171943ab0d2a", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
@@ -184,7 +184,7 @@ class PinBlockCharacterizationUITest {
             panel.controller().handleDecodeEncryptedPinBlock();
             transcript.add("iso4 wrong block " + panel.reporter().drain(false));
         });
-        assertEquals("9e1b555f8796dcd736edfca8d67057ad389534c151909eb0f57f29bdc2e191c8", digest(transcript), String.join("\n", transcript));
+        assertEquals("d5407d202a08eacc5c1eb662fcaffeb3d116edc261606f0e0476dea21f8f3eb0", digest(transcript), String.join("\n", transcript));
     }
 
     @Test

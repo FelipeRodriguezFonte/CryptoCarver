@@ -17,17 +17,17 @@ class AsymmetricKeyGenerationLogicTest {
             default -> AsymmetricKeyOperations.generateEd25519KeyPair();
         };
         var result = AsymmetricKeyGenerationLogic.material(pair, algorithm, "secp256r1");
-        assertTrue(result.publicReport().startsWith(result.publicPem().strip()), "The PEM is what one comes for");
-        assertTrue(result.privateReport().startsWith(result.privatePem().strip()));
-        String behind = result.publicReport().substring(result.publicPem().strip().length()).strip();
-        assertEquals(algorithm.equals("Ed25519"), behind.isEmpty(), behind);
+        assertTrue(result.publicReport().startsWith("=== PUBLIC KEY (PEM) ===\n" + result.publicPem().strip()), "The PEM is what one comes for");
+        assertTrue(result.privateReport().startsWith("=== PRIVATE KEY (PEM) ===\n" + result.privatePem().strip()));
+        String behind = result.publicReport();
+        assertTrue(behind.contains("SHA-256 fingerprint: " + AsymmetricKeyGenerationLogic.fingerprint(pair.getPublic())), behind);
         String number = switch (algorithm) {
             case "RSA" -> "Modulus (n):";
             case "DSA" -> "Public Key (y):";
             case "ECDSA" -> "Curve: secp256r1";
             default -> "";
         };
-        assertTrue(behind.startsWith(number), behind);
+        assertTrue(behind.contains(number), behind);
         assertArrayEquals(pair.getPublic().getEncoded(), AsymmetricKeyOperations.importPublicKeyPEMAuto(result.publicPem()).getEncoded());
         assertArrayEquals(pair.getPrivate().getEncoded(), AsymmetricKeyOperations.importPrivateKeyPEMAuto(result.privatePem()).getEncoded());
         String report = AsymmetricKeyGenerationLogic.renderGeneratedKeyPair(result.publicPem(), result.privatePem());

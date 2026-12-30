@@ -85,7 +85,7 @@ class XMLSignaturePhase2CharacterizationUITest extends EmvExtractionCharacteriza
                     + " password-cleared=" + trustPassword.getText().isEmpty() + " statuses=" + reporter.statuses);
         });
         pinTranscript("xmlsig-phase2",
-                "8de3a5f03ef1355e6dc0b62c3adc0b6d326a0a674f40395f17b61295b32aec97", transcript);
+                "fca04b13e964a82350a6f61ec263f8660c032ad17e8aa8ee604c42f5558bd74a", transcript);
     }
 
     private final class CharacterizationReporter implements StatusReporter {

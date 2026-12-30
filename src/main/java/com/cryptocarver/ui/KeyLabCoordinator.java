@@ -42,12 +42,7 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
             Button keyLabRevealBtn,
             Button keyLabArchiveBtn,
             Button keyLabUseCipherBtn,
-            Button keyLabUseMacBtn,
-            Label summarySavedStatusLabel,
-            javafx.scene.control.MenuItem rsaSendPrivateShelfBtn,
-            javafx.scene.control.MenuItem ecdsaSendPrivateShelfBtn,
-            javafx.scene.control.MenuItem dsaSendPrivateShelfBtn,
-            javafx.scene.control.MenuItem eddsaSendPrivateShelfBtn) { }
+            Button keyLabUseMacBtn) { }
 
     private final java.util.function.Supplier<View> view;
     private final KeysWorkspaceState workspace;
@@ -247,9 +242,6 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
         if (workspace.currentGeneratedKeySummary != null) {
             String status = "Saved to Key Lab (" + keyName + ")";
             workspace.currentGeneratedKeySummary.setSavedStatus(status);
-            if (view().summarySavedStatusLabel() != null) {
-                view().summarySavedStatusLabel().setText("✓ " + status);
-            }
         }
 
         updateStatus("Saved generated key to Key Lab: " + keyName + " — " + algoName + " — KCV " + kcvHex);
@@ -335,10 +327,6 @@ final class KeyLabCoordinator extends KeysCoordinatorSupport {
 
     void updateVisibilityControls() {
         boolean isFullLab = AppSettings.isFullLab();
-        if (view().rsaSendPrivateShelfBtn() != null) view().rsaSendPrivateShelfBtn().setDisable(!isFullLab);
-        if (view().ecdsaSendPrivateShelfBtn() != null) view().ecdsaSendPrivateShelfBtn().setDisable(!isFullLab);
-        if (view().dsaSendPrivateShelfBtn() != null) view().dsaSendPrivateShelfBtn().setDisable(!isFullLab);
-        if (view().eddsaSendPrivateShelfBtn() != null) view().eddsaSendPrivateShelfBtn().setDisable(!isFullLab);
         if (view().keyLabImportBytesField() != null) {
             view().keyLabImportBytesField().setDisable(!isFullLab);
             if (!isFullLab) {

@@ -13,30 +13,26 @@
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
                         <Label text="Algorithm (NIST Standards):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <ComboBox fx:id="pqcAlgorithmCombo" prefWidth="300" styleClass="form-field"/>
-                        <Button fx:id="pqcGenerateKeyBtn" text="Generate Key Pair" onAction="#handleGeneratePQCKeyPair" styleClass="primary-button" maxWidth="180"/>
+                        <Button fx:id="pqcGenerateKeyBtn" text="Generate Key Pair" onAction="#handleGeneratePQCKeyPair" styleClass="primary-button" minWidth="-Infinity"/>
                         <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
                             <Button id="help_handleImportPQCKeys" text="Import PEM Keys..." onAction="#handleImportPQCKeys" styleClass="secondary-button"/>
                             <MenuButton fx:id="pqcKeyShelfMenu" text="Use from Shelf" styleClass="secondary-button" onShowing="#handlePopulatePqcKeyShelf"/>
                         </FlowPane>
-                        <Label fx:id="pqcKeyStatusLabel" text="Ready" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                     </VBox>
-                    <VBox spacing="8" minWidth="0" styleClass="form-group-box">
-                        <TabPane tabClosingPolicy="UNAVAILABLE" prefHeight="330">
-                            <Tab text="Public Key">
-                                <TextArea fx:id="pqcPublicKeyArea" wrapText="true" editable="false" styleClass="cipher-io-area,cipher-monospace"/>
-                            </Tab>
-                            <Tab text="Private Key">
-                                <TextArea fx:id="pqcPrivateKeyArea" wrapText="true" editable="false" styleClass="cipher-io-area,cipher-monospace"/>
-                            </Tab>
-                            <Tab text="Key Details">
-                                <TextArea fx:id="pqcKeyDetailsArea" wrapText="true" editable="false" styleClass="cipher-io-area,cipher-monospace"/>
-                            </Tab>
-                        </TabPane>
-                        <FlowPane hgap="6" vgap="6" styleClass="result-actions">
-                            <Button id="help_handleExportPQCPublicKey" text="Export Public..." onAction="#handleExportPQCPublicKey" styleClass="secondary-button"/>
-                            <Button id="help_handleExportPQCPrivateKey" text="Export Private..." onAction="#handleExportPQCPrivateKey" styleClass="secondary-button"/>
-                        </FlowPane>
-                    </VBox>
+                    <ResultCard id="pqcKeyResultCard">
+                        <TextArea fx:id="pqcPublicKeyArea" accessibleText="Public Key" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                        <others>
+                            <TextArea fx:id="pqcPrivateKeyArea" accessibleText="Private Key" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                        </others>
+                        <extraActions>
+                            <MenuButton id="pqcExportMenu" text="Export…" styleClass="quiet-button">
+                                <items>
+                                    <MenuItem text="Export Public PEM…" onAction="#handleExportPQCPublicKey"/>
+                                    <MenuItem text="Export Private PEM…" onAction="#handleExportPQCPrivateKey"/>
+                                </items>
+                            </MenuButton>
+                        </extraActions>
+                    </ResultCard>
                 </ResponsiveColumns>
             </TitledPane>
 
@@ -49,7 +45,7 @@
                         <Label text="Data to Sign (UTF-8):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <TextArea fx:id="pqcSignInputArea" prefHeight="80" styleClass="monospace-field"/>
 
-                        <Button id="help_handlePQCSign" text="Sign Data" onAction="#handlePQCSign" styleClass="primary-button" maxWidth="180"/>
+                        <Button id="help_handlePQCSign" text="Sign Data" onAction="#handlePQCSign" styleClass="primary-button" minWidth="-Infinity"/>
 
 
                         <Separator/>
@@ -60,7 +56,7 @@
                             <Button id="help_handlePastePqcVerifySignature" text="Paste Signature" onAction="#handlePastePqcVerifySignature" styleClass="secondary-button"/>
                             <MenuButton fx:id="pqcVerifyShelfMenu" text="Use from Shelf" styleClass="secondary-button" onShowing="#handlePopulatePqcVerifyShelf"/>
                         </FlowPane>
-                        <Button id="help_handlePQCVerify" text="Verify Signature" onAction="#handlePQCVerify" styleClass="secondary-button" maxWidth="180"/>
+                        <Button id="help_handlePQCVerify" text="Verify Signature" onAction="#handlePQCVerify" styleClass="secondary-button" minWidth="-Infinity"/>
                     </VBox>
                     <ResultCard>
                         <output>
@@ -70,32 +66,28 @@
                 </ResponsiveColumns>
             </TitledPane>
 
-            <TitledPane text="🎓 KEM Educational Demo (Alice &amp; Bob)">
-                <VBox spacing="12" styleClass="module-pane-content">
-                    <Label text="This demo illustrates the Key Encapsulation Mechanism (KEM). It is not a full communication protocol." wrapText="true" styleClass="helper-text"/>
-
-                    <Label text="1. Alice generates a key pair (uses the ML-KEM key generated above)." styleClass="form-label,ux-inline-689e8d50bc"/>
-                    <HBox spacing="8" alignment="CENTER_LEFT">
-                        <Label text="KEM algorithm:" styleClass="form-label"/>
-                        <ComboBox fx:id="pqcKemAlgoCombo" prefWidth="300" styleClass="form-field"/>
-                    </HBox>
-
-                    <Label text="2. Bob uses Alice's public key to encapsulate a shared secret." styleClass="form-label,ux-inline-689e8d50bc"/>
-                    <Button id="help_handlePQCEncapsulate" text="Bob: Encapsulate Shared Secret" onAction="#handlePQCEncapsulate" styleClass="primary-button" maxWidth="240"/>
-                    <Label text="Encapsulation Ciphertext sent to Alice (Hex):" styleClass="form-label"/>
-                    <TextArea fx:id="pqcKemCiphertextArea" prefHeight="50" editable="false" wrapText="true" styleClass="result-area,monospace-field"/>
-                    <Label text="Bob's Shared Secret (Hex):" styleClass="form-label"/>
-                    <TextField fx:id="pqcKemSharedSecretField" editable="false" styleClass="result-area,monospace-field,form-field"/>
-
-                    <Separator/>
-
-                    <Label text="3. Alice decapsulates the ciphertext using her private key." styleClass="form-label,ux-inline-689e8d50bc"/>
-                    <Button id="help_handlePQCDecapsulate" text="Alice: Decapsulate Ciphertext" onAction="#handlePQCDecapsulate" styleClass="secondary-button" maxWidth="240"/>
-                    <Label text="Alice's Shared Secret (Hex):" styleClass="form-label"/>
-                    <TextField fx:id="pqcAliceSecretField" editable="false" styleClass="result-area,monospace-field,form-field"/>
-
-                    <Label fx:id="pqcKemStatusLabel" text="Generate an ML-KEM key pair to begin." styleClass="form-label,ux-inline-689e8d50bc"/>
-                </VBox>
+            <TitledPane text="🎓 KEM Educational Demo (Alice &amp; Bob)" styleClass="page-columns">
+                <ResponsiveColumns minHeight="-Infinity">
+                    <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
+                        <Label text="This demo illustrates the Key Encapsulation Mechanism (KEM). It is not a full communication protocol." wrapText="true" minHeight="-Infinity" styleClass="helper-text"/>
+                        <Label text="1. Alice generates a key pair on the PQC Key Generation page." wrapText="true" minHeight="-Infinity" styleClass="form-label"/>
+                        <HBox spacing="8" alignment="CENTER_LEFT">
+                            <Label text="KEM algorithm:" minWidth="-Infinity" styleClass="form-label"/>
+                            <ComboBox fx:id="pqcKemAlgoCombo" prefWidth="300" styleClass="form-field"/>
+                        </HBox>
+                        <Label text="2. Bob uses Alice's public key to encapsulate a shared secret." wrapText="true" minHeight="-Infinity" styleClass="form-label"/>
+                        <Button id="help_handlePQCEncapsulate" text="Bob: Encapsulate Shared Secret" onAction="#handlePQCEncapsulate" styleClass="primary-button" minWidth="-Infinity"/>
+                        <Label text="Encapsulation Ciphertext sent to Alice (Hex):" wrapText="true" minHeight="-Infinity" styleClass="form-label"/>
+                        <TextArea fx:id="pqcKemCiphertextArea" prefRowCount="6" wrapText="true" styleClass="cipher-io-area,monospace-field"/>
+                        <Label text="3. Alice decapsulates the ciphertext using her private key." wrapText="true" minHeight="-Infinity" styleClass="form-label"/>
+                        <Button id="help_handlePQCDecapsulate" text="Alice: Decapsulate Ciphertext" onAction="#handlePQCDecapsulate" styleClass="secondary-button" minWidth="-Infinity"/>
+                    </VBox>
+                    <ResultCard>
+                        <output>
+                            <TextArea fx:id="pqcKemSecretArea" styleClass="cipher-io-area,cipher-monospace,result-report"/>
+                        </output>
+                    </ResultCard>
+                </ResponsiveColumns>
             </TitledPane>
 
             <TitledPane text="⏱️ Benchmark &amp; Performance" styleClass="page-columns">
@@ -104,7 +96,7 @@
                         <Label text="Algorithm:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <ComboBox fx:id="pqcBenchmarkAlgoCombo" prefWidth="300" styleClass="form-field"/>
                         <HBox spacing="10" alignment="CENTER_LEFT">
-                            <Button fx:id="pqcBenchmarkBtn" text="Run Benchmark" onAction="#handlePQCBenchmark" styleClass="primary-button" maxWidth="180" minWidth="-Infinity"/>
+                            <Button fx:id="pqcBenchmarkBtn" text="Run Benchmark" onAction="#handlePQCBenchmark" styleClass="primary-button" minWidth="-Infinity"/>
                             <ProgressIndicator fx:id="pqcBenchmarkProgress" visible="false" prefWidth="20" prefHeight="20"/>
                         </HBox>
                     </VBox>

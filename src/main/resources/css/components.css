@@ -360,6 +360,10 @@
     -fx-text-fill: -cc-on-chrome-danger;
 }
 
+#statusLabel:missing {
+    -fx-text-fill: -cc-warning-text;
+}
+
 .status-context-button {
     -fx-font-size: 12px;
     -fx-text-fill: -cc-on-chrome-muted;

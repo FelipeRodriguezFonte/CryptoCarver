@@ -567,6 +567,29 @@ class ResultCardUITest {
     }
 
     @Test
+    void aKeyShowsItsBeginningAndTheRestIsOneClickAway() throws Exception {
+        page("RSA Key Generation", Map.of());
+        press();
+        for (long end = System.nanoTime() + 20_000_000_000L; System.nanoTime() < end; Thread.sleep(50)) {
+            boolean[] there = {false};
+            fx(() -> there[0] = card().hasResult());
+            if (there[0]) break;
+        }
+        settle();
+        fx(() -> {
+            Label value = (Label) card().lookup(".result-main");
+            assertTrue(value.getText().endsWith("…"), value.getText());
+            assertFalse(value.getText().contains("-----END"), value.getText());
+            assertTrue(controller.shownResultText().endsWith("-----END PUBLIC KEY-----"), "What is reused is the whole of it");
+            javafx.scene.control.ToggleButton whole = card().lookupAll(".toggle-button").stream().map(javafx.scene.control.ToggleButton.class::cast)
+                    .filter(button -> "Ver todo".equals(button.getText()) && shown(button)).findFirst().orElseThrow();
+            whole.fire();
+            assertTrue(value.getText().endsWith("-----END PUBLIC KEY-----"), value.getText());
+            assertEquals("Ver menos", whole.getText());
+        });
+    }
+
+    @Test
     void whatIsSaidOfAResultLeavesWithIt() throws Exception {
         encrypt("hola", "CBC");
         fx(() -> assertTrue(card().hasResult()));

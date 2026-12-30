@@ -77,6 +77,14 @@ final class ReportText {
 
     // ---- Reading -----------------------------------------------------------------------------
 
+    /** The PEM block a report opens with, when it is the only one in it: the rest is what there is to say about it. */
+    private static Row pem(List<Block> blocks) {
+        if (blocks.size() < 2 || !(blocks.get(0) instanceof Heading heading) || !isPem(blocks.get(1))) return null;
+        return new Row(heading.text(), ((Layout) blocks.get(1)).text(), Tone.PLAIN);
+    }
+
+    static boolean isPem(Block block) { return block instanceof Layout layout && layout.text().stripLeading().startsWith("-----BEGIN "); }
+
     /** The parts of the report; none when the text is a value, a document, or anything that is not a report. */
     static List<Block> parse(String text) {
         String whole = text == null ? "" : text.strip();
@@ -421,7 +429,9 @@ final class ReportText {
         for (Block block : blocks) {
             String value = block instanceof Row row ? row.value() : block instanceof Layout layout ? layout.text() : "";
             String compact = value.replaceAll("\\s", "");
-            if (!compact.isEmpty() && written.stream().anyMatch(compact::equalsIgnoreCase)) {
+            // Of a PEM block, the operation may have returned only what is inside.
+            String body = compact.replaceAll("-----(?:BEGIN|END)[^-]+-----", "");
+            if (!compact.isEmpty() && written.stream().anyMatch(one -> compact.equalsIgnoreCase(one) || body.equals(one))) {
                 return block instanceof Row row ? row : new Row(above == null ? "" : above.text(), value, Tone.PLAIN);
             }
             above = block instanceof Heading heading ? heading : null;
@@ -432,7 +442,7 @@ final class ReportText {
         for (Block block : blocks) {
             if (last == null && block instanceof Row row && row.tone() != Tone.WARNING && RESULT.matcher(row.name()).matches()) last = row;
         }
-        return last;
+        return last == null ? pem(blocks) : last;
     }
 
     private static final Pattern RESULT = Pattern.compile("(?i)(?:results?|resultado)\\b.{0,20}|(?:un)?wrapped(?: key)?|(?:combined|recovered|derived|generated) key|KCV(?: \\(VISA\\))?|AKB");

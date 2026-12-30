@@ -219,7 +219,7 @@ class ModulePagesUITest {
 
     @Test
     void everyPageWithAResultHasItsOwnCardWithTheSameActions() throws Exception {
-        // They show a table, a list, two keys or the steps of a lesson, not one value.
+        // They show a table, a list or the steps of a lesson, not one value.
         Set<String> without = new java.util.TreeSet<>();
         Set<String> own = new java.util.TreeSet<>();
         for (OperationDescriptor operation : OperationRegistry.getInstance().getAll()) {
@@ -250,9 +250,8 @@ class ModulePagesUITest {
         }
         assertEquals(Set.of("op_asym_ciphers", "op_gen_hash", "op_keys_format_workbench", "op_sym_ciphers"), own);
         assertEquals(Set.of("op_gen_clipboard", "op_gen_process_designer", "op_hist_export", "op_hist_recent",
-                "op_hist_saved", "op_jose_insp", "op_jose_jwa", "op_keys_dsa", "op_keys_ecdsa", "op_keys_eddsa",
-                "op_keys_icsf_batch", "op_keys_icsf_compare", "op_keys_icsf_token", "op_keys_lab", "op_keys_rsa",
-                "op_pqc_gen", "op_pqc_kem"), without);
+                "op_hist_saved", "op_jose_insp", "op_jose_jwa", "op_keys_icsf_batch", "op_keys_icsf_compare",
+                "op_keys_icsf_token", "op_keys_lab"), without);
     }
 
     @Test

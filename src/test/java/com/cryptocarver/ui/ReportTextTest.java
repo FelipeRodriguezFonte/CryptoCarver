@@ -353,6 +353,18 @@ class ReportTextTest {
     }
 
     @Test
+    void thePemUnderTheFirstHeadingIsTheMainValue() {
+        String certificate = "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----";
+        String key = "-----BEGIN PRIVATE KEY-----\nMIIE\n-----END PRIVATE KEY-----";
+        List<Block> blocks = ReportText.parse("=== ISSUED CERTIFICATE ===\n\n" + certificate + "\n\n=== PRIVATE KEY (PEM) ===\n" + key + "\nIssuer: CN=Lab");
+        Row main = ReportText.main(blocks, List.of());
+        assertEquals(certificate, main.value());
+        assertTrue(ReportText.without(blocks, main).stream().anyMatch(ReportText::isPem), "The other one stays in its place");
+        assertNull(ReportText.main(ReportText.parse("=== CHAIN ===\nCertificates: 2\n\n=== FIRST ===\n" + certificate), List.of()),
+                "One further down is only a part of what is told");
+    }
+
+    @Test
     void theReportsOfTheWalletAreReadWholeToo() {
         assertEquals(List.of(new Heading("Disclosed elements"), new Note("org.iso.18013.5.1", Tone.PLAIN),
                         new Claim("family_name", "Doe"), new Claim("issuing_country", "ES"),

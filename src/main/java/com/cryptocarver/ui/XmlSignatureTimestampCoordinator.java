@@ -88,7 +88,7 @@ final class XmlSignatureTimestampCoordinator {
             try {
                 TsaDiagnostics.TokenResult result = TsaDiagnostics.timestamp(url, "CryptoCarver TSA diagnostic".getBytes(java.nio.charset.StandardCharsets.UTF_8), "SHA-256", 15000, 20000, 1024*1024, auth);
                 TsaDiagnostics.Report report = result.report();
-                javafx.application.Platform.runLater(() -> reporter.get().showInfo("TSA Test", t("module.xml.status.success")
+                javafx.application.Platform.runLater(() -> reporter.get().showInfo("TSA Test", t("module.xml.status.tsaAnswered")
                         + "\nURL: " + publishedTsaUrl(report.url()) + "\nHTTP: " + report.httpStatus() + "\nLatency: " + report.latencyMs()
                                 + " ms\nPolicy: " + report.policyOid() + "\nImprint: " + report.imprintAlgorithmOid()
                                 + "\nToken time: " + report.generationTime() + "\nResponse: " + report.responseBytes() + " bytes"));
@@ -109,7 +109,7 @@ final class XmlSignatureTimestampCoordinator {
             return;
         }
         saveCustomTsa(url);
-        reporter.get().showInfo("TSA Saved", t("module.xml.status.success") + "\n\n" + publishedTsaUrl(url));
+        reporter.get().showInfo("TSA Saved", t("module.xml.status.tsaSaved") + "\n\n" + publishedTsaUrl(url));
     }
 
     void handleLoadTSASavedProfile() {
@@ -125,7 +125,7 @@ final class XmlSignatureTimestampCoordinator {
                     view.xmlSignTsaUrlText().get().getEditor().setText(profile.url());
                     view.xmlSignTsaUrlText().get().setValue(profile.url());
                     view.xmlSignTsaProfileNameField().get().setText(profile.name());
-                    reporter.get().updateStatus(t("module.xml.status.success") + " (" + profile.name() + ")");
+                    reporter.get().updateStatus(t("module.xml.status.tsaProfileLoaded", profile.name()));
                 }, () -> reporter.get().showError("TSA Profile", t("module.xml.profileMissing")));
     }
 
@@ -156,7 +156,7 @@ final class XmlSignatureTimestampCoordinator {
         AppSettings.getInstance().removeTsaProfile(name);
         reloadTsaProfiles();
         view.xmlSignTsaProfileNameField().get().clear();
-        reporter.get().updateStatus(t("module.xml.status.success") + " (" + name + ")");
+        reporter.get().updateStatus(t("module.xml.status.tsaProfileDeleted", name));
     }
 
     void handleBrowseTimestampFile() {

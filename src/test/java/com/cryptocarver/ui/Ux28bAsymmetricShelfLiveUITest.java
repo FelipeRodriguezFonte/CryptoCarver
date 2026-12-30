@@ -14,8 +14,9 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.MenuItem;
-import javafx.scene.control.TabPane;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.ToggleButton;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterAll;
@@ -116,16 +117,16 @@ class Ux28bAsymmetricShelfLiveUITest {
         awaitFx(() -> readFieldUnchecked(readFieldUnchecked(keysController, "workspace"), "currentRsaSummary") != null, 30_000);
 
         GeneratedAsymmetricKeySummary rsa = readField(readField(keysController, "workspace"), "currentRsaSummary");
-        TabPane rsaTabs = readField(keysController, "rsaKeyMaterialTabs");
-        MenuItem rsaPublicSend = readField(keysController, "rsaSendShelfBtn");
-        MenuItem rsaPrivateSend = readField(keysController, "rsaSendPrivateShelfBtn");
+        TextArea rsaPublicArea = readField(keysController, "rsaPublicKeyArea");
+        TextArea rsaPrivateArea = readField(keysController, "rsaPrivateKeyArea");
+        assertTrue(rsaPublicArea.isVisible(), "The public key is the one a new pair shows");
         // "Add to Shelf" moved out of the global toolbar into the result area.
         Button globalShelf = readField(mainController, "resultShelfButton");
         MenuItem shelfShortcut = readField(mainController, "clipboardShelfMenuItem");
         TextField shelfSearch = readField(readField(mainController, "clipboardShelfController"), "searchField");
 
         runAndWait(() -> {
-            rsaTabs.getSelectionModel().select(0);
+            show(rsaPublicArea);
             shelfSearch.setText("filter-does-not-match");
             globalShelf.fire();
         });
@@ -150,7 +151,7 @@ class Ux28bAsymmetricShelfLiveUITest {
 
         runAndWait(() -> mainController.navigateToModule("RSA Key Generation"));
         runAndWait(() -> {
-            rsaTabs.getSelectionModel().select(1);
+            show(rsaPrivateArea);
             globalShelf.fire();
         });
         assertEquals("Added RSA private key to Clipboard Shelf (session only).", readStatus());
@@ -167,7 +168,6 @@ class Ux28bAsymmetricShelfLiveUITest {
         runAndWait(() -> {
             AppSettings.getInstance().setSecretVisibilityProfile(SecretVisibilityProfile.MASKED);
             keysController.updateVisibilityControls();
-            assertTrue(rsaPrivateSend.isDisable());
             globalShelf.fire();
         });
         assertEquals("Action blocked: private key material requires FULL_LAB.", readStatus());
@@ -176,7 +176,6 @@ class Ux28bAsymmetricShelfLiveUITest {
         runAndWait(() -> {
             AppSettings.getInstance().setSecretVisibilityProfile(SecretVisibilityProfile.REDACTED);
             keysController.updateVisibilityControls();
-            assertTrue(rsaPrivateSend.isDisable());
             globalShelf.fire();
         });
         assertEquals("Action blocked: private key material requires FULL_LAB.", readStatus());
@@ -185,11 +184,11 @@ class Ux28bAsymmetricShelfLiveUITest {
         runAndWait(() -> {
             AppSettings.getInstance().setSecretVisibilityProfile(SecretVisibilityProfile.FULL_LAB);
             keysController.updateVisibilityControls();
-            rsaTabs.getSelectionModel().select(0);
-            rsaPublicSend.fire();
+            show(rsaPublicArea);
+            globalShelf.fire();
         });
         assertEquals("Added RSA public key to Clipboard Shelf.", readStatus());
-        assertEquals(2, countEntriesWithValue(rsa.getPublicKeyPem()), "The explicit public route must remain available");
+        assertEquals(2, countEntriesWithValue(rsa.getPublicKeyPem()), "The public key can be kept again after the profiles that hide the private one");
 
         runAndWait(() -> mainController.navigateToModule("ECDSA Key Generation"));
         Button ecdsaGenerate = findButton(readField(mainController, "keysContainer"), "Generate ECDSA Key Pair");
@@ -197,11 +196,7 @@ class Ux28bAsymmetricShelfLiveUITest {
         runAndWait(ecdsaGenerate::fire);
         GeneratedAsymmetricKeySummary ecdsa = readField(readField(keysController, "workspace"), "currentEcdsaSummary");
         assertNotNull(ecdsa, "ECDSA regression must generate a summary");
-        TabPane ecdsaTabs = readField(keysController, "ecdsaKeyMaterialTabs");
-        runAndWait(() -> {
-            ecdsaTabs.getSelectionModel().select(0);
-            globalShelf.fire();
-        });
+        runAndWait(globalShelf::fire);
         assertEquals("Added ECDSA public key to Clipboard Shelf.", readStatus());
         ClipboardEntry ecdsaPublic = onlyEntryWithValue(ecdsa.getPublicKeyPem());
         assertEquals(ClipboardEntry.Format.PEM, ecdsaPublic.getFormat());
@@ -223,6 +218,15 @@ class Ux28bAsymmetricShelfLiveUITest {
         String withoutIcon = rendered.replaceFirst("^[✓×]\\s*", "");
         int separator = withoutIcon.lastIndexOf(" · ");
         return separator < 0 ? withoutIcon : withoutIcon.substring(0, separator);
+    }
+
+    /** The tab of the result card that has this key. */
+    private static void show(TextArea key) {
+        Node card = key;
+        while (!(card instanceof ResultCard)) card = card.getParent();
+        card.lookupAll(".result-tab").stream().map(ToggleButton.class::cast)
+                .filter(tab -> tab.getText().equals(key.getAccessibleText())).findFirst().orElseThrow().fire();
+        assertTrue(key.isVisible());
     }
 
     private ClipboardEntry onlyEntryWithValue(String value) {

@@ -701,7 +701,7 @@ public final class ModuleTextCatalog {
         map.put("Verify Signature", "module.pqc.verifySignature");
         map.put("🎓 KEM Educational Demo (Alice & Bob)", "module.pqc.kemDemo");
         map.put("This demo illustrates the Key Encapsulation Mechanism (KEM). It is not a full communication protocol.", "module.pqc.kemHelp");
-        map.put("1. Alice generates a key pair (uses the ML-KEM key generated above).", "module.pqc.aliceStep");
+        map.put("1. Alice generates a key pair on the PQC Key Generation page.", "module.pqc.aliceStep");
         map.put("KEM algorithm:", "module.pqc.kemAlgorithm");
         map.put("2. Bob uses Alice's public key to encapsulate a shared secret.", "module.pqc.bobStep");
         map.put("Bob: Encapsulate Shared Secret", "module.pqc.encapsulate");
@@ -710,7 +710,6 @@ public final class ModuleTextCatalog {
         map.put("3. Alice decapsulates the ciphertext using her private key.", "module.pqc.aliceDecapsulateStep");
         map.put("Alice: Decapsulate Ciphertext", "module.pqc.decapsulate");
         map.put("Alice's Shared Secret (Hex):", "module.pqc.aliceSecretHex");
-        map.put("Generate an ML-KEM key pair to begin.", "module.pqc.kemEmpty");
         map.put("⏱️ Benchmark & Performance", "module.pqc.benchmark");
         map.put("Run Benchmark", "module.pqc.runBenchmark");
         return map;
@@ -1165,7 +1164,6 @@ public final class ModuleTextCatalog {
         map.put("Report:", "module.payments.iso8583.report");
         map.put("The field-by-field report will appear here...", "module.payments.iso8583.reportPrompt");
         map.put("No ISO 8583 message was provided.", "module.payments.iso8583.emptyMessage");
-        map.put("ISO 8583 {0} completed.", "module.payments.iso8583.completed");
         map.put("ISO 8583 operation failed: {0}", "module.payments.iso8583.error");
         map.put("Error: PIN and PAN are required.", "module.payments.error.pinPanRequired");
         map.put("Error: PIN must be 4–12 digits.", "module.payments.error.pinLength");

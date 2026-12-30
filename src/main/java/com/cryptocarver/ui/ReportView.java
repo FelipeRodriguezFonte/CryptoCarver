@@ -35,6 +35,9 @@ final class ReportView extends VBox {
     private static final int LONGEST = 4000;
     /** Bytes that nobody reads one by one: the first ones are enough to know them by. */
     private static final int MANY = 260;
+    /** The same for what comes in lines: a PEM block is all alike, another text is worth a longer look. */
+    private static final int PEM_LINES = 4;
+    private static final int LINES = 24;
     private static final double NAME_WIDTH = 170;
 
     private boolean waiting;
@@ -82,8 +85,8 @@ final class ReportView extends VBox {
         if (block instanceof ReportText.Call call) return call(call);
         List<ReportText.Field> fields = ReportText.fields((ReportText.Layout) block);
         if (!fields.isEmpty()) return new VBox(fields.stream().map(ReportView::field).toArray(Node[]::new));
-        Label layout = value(((ReportText.Layout) block).text(), "report-layout");
-        return withCopy(layout, layout.getText());
+        String text = ((ReportText.Layout) block).text();
+        return withCopy(value(text, "report-layout"), text);
     }
 
     /** "3. server-key" opens one of several alike, and has to be found at a glance while going down the page. */
@@ -252,13 +255,12 @@ final class ReportView extends VBox {
         copy.setMinWidth(Region.USE_PREF_SIZE);
         copy.setOnAction(event -> copy(value));
         HBox line = new HBox(8, shown, copy);
-        if (isMaterial(value) && value.length() > MANY && !value.contains("\n")) {
-            ToggleButton whole = new ToggleButton();
-            whole.getStyleClass().addAll("quiet-button", "compact-button");
-            whole.setMinWidth(Region.USE_PREF_SIZE);
+        String beginning = beginning(value);
+        if (!beginning.equals(value)) {
+            ToggleButton whole = wholeButton();
             Runnable draw = () -> {
-                shown.setText(whole.isSelected() ? value : value.substring(0, MANY) + "…");
-                whole.setText(I18nService.getInstance().text(whole.isSelected() ? "resultCard.less" : "resultCard.whole"));
+                shown.setText(whole.isSelected() ? value : beginning);
+                nameWhole(whole);
             };
             whole.setOnAction(event -> draw.run());
             draw.run();
@@ -267,6 +269,26 @@ final class ReportView extends VBox {
         HBox.setHgrow(shown, Priority.ALWAYS);
         line.setAlignment(Pos.BASELINE_LEFT);
         return line;
+    }
+
+    /** What is shown of a value until the reader asks for all of it; the value itself when it is short enough. */
+    static String beginning(String value) {
+        List<String> lines = value.lines().toList();
+        int most = value.startsWith("-----BEGIN ") ? PEM_LINES : LINES;
+        // One or two more lines take less than the button that would show them.
+        if (lines.size() > most + 2) return String.join("\n", lines.subList(0, most)) + "\n…";
+        return lines.size() == 1 && isMaterial(value) && value.length() > MANY ? value.substring(0, MANY) + "…" : value;
+    }
+
+    static ToggleButton wholeButton() {
+        ToggleButton whole = new ToggleButton();
+        whole.getStyleClass().addAll("quiet-button", "compact-button");
+        whole.setMinWidth(Region.USE_PREF_SIZE);
+        return whole;
+    }
+
+    static void nameWhole(ToggleButton whole) {
+        whole.setText(I18nService.getInstance().text(whole.isSelected() ? "resultCard.less" : "resultCard.whole"));
     }
 
     private static Label value(String value, String style) {

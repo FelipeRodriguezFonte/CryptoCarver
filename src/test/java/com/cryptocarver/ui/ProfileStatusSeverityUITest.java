@@ -45,4 +45,23 @@ class ProfileStatusSeverityUITest extends UiMinorFixesFixture {
             assertTrue(status().getText().contains("×"));
         });
     }
+
+    @org.junit.jupiter.api.Test
+    void whatIsMissingIsNotAFailure() throws Exception {
+        fx(() -> {
+            I18nService.getInstance().setPreference(LanguagePreference.ES);
+            StatusBarPresenter bar = new StatusBarPresenter(status(), null, null, I18nService.getInstance());
+            bar.showMissing("Introduce los datos de entrada.");
+            assertTrue(status().getText().contains("!"), status().getText());
+            assertFalse(status().getPseudoClassStates().contains(ERROR));
+            assertTrue(status().getPseudoClassStates().contains(PseudoClass.getPseudoClass("missing")));
+            bar.showStatus("XML verification: INDETERMINATE");
+            assertFalse(status().getText().contains("✓"), "It could not be told whether it is good");
+            bar.showStatus("Abono comprobado");
+            assertTrue(status().getText().contains("✓"), status().getText());
+            assertFalse(status().getPseudoClassStates().contains(PseudoClass.getPseudoClass("missing")));
+            bar.showStatus("La firma no es válida");
+            assertTrue(status().getPseudoClassStates().contains(ERROR));
+        });
+    }
 }

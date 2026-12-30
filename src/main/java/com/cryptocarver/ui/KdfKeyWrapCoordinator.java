@@ -330,7 +330,7 @@ final class KdfKeyWrapCoordinator extends KeysCoordinatorSupport {
             view().keyWrapResultArea().setText(wrapped.report());
             view().keyWrapResultArea().setManaged(true);
             view().keyWrapResultArea().setVisible(true);
-            updateStatus("AES Key Wrap " + operation.toLowerCase() + " completed");
+            updateStatus("UNWRAP".equals(operation) ? "Key unwrapped with AES Key Wrap" : "Key wrapped with AES Key Wrap");
             if (reporter() != null) {
                 reporter().publish(com.cryptocarver.model.OperationResult.forOperation("AES Key " + operation)
                     .details(java.util.List.of(

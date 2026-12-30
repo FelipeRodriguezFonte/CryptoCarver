@@ -50,6 +50,7 @@ final class PostQuantumBenchmarkCoordinator {
 
         Consumer<String> onSuccess = resultText -> {
             if (view.result() != null) view.result().setText(resultText);
+            if (statusReporter != null) statusReporter.updateStatus(t("module.pqc.benchmarked", algo));
             if (view.progress() != null) view.progress().setVisible(false);
         };
 

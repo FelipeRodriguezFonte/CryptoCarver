@@ -4,7 +4,6 @@ import com.cryptocarver.crypto.*;
 import com.cryptocarver.model.OperationResult;
 import com.cryptocarver.model.GeneratedAsymmetricKeySummary;
 import javafx.scene.control.*;
-import javafx.scene.layout.VBox;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.util.concurrent.Callable;
@@ -15,34 +14,6 @@ import java.util.function.BiFunction;
 
 final class AsymmetricKeyGenerationCoordinator extends KeysCoordinatorSupport {
     record View(
-            VBox rsaSummaryCard,
-            Label rsaSummaryAlgoLabel,
-            Label rsaSummaryFingerprintLabel,
-            Label rsaSummaryPubLenLabel,
-            Label rsaSummaryPrivLenLabel,
-            Label rsaSummaryCreatedLabel,
-            Label rsaSummarySavedStatusLabel,
-            VBox ecdsaSummaryCard,
-            Label ecdsaSummaryAlgoLabel,
-            Label ecdsaSummaryFingerprintLabel,
-            Label ecdsaSummaryPubLenLabel,
-            Label ecdsaSummaryPrivLenLabel,
-            Label ecdsaSummaryCreatedLabel,
-            Label ecdsaSummarySavedStatusLabel,
-            VBox dsaSummaryCard,
-            Label dsaSummaryAlgoLabel,
-            Label dsaSummaryFingerprintLabel,
-            Label dsaSummaryPubLenLabel,
-            Label dsaSummaryPrivLenLabel,
-            Label dsaSummaryCreatedLabel,
-            Label dsaSummarySavedStatusLabel,
-            VBox eddsaSummaryCard,
-            Label eddsaSummaryAlgoLabel,
-            Label eddsaSummaryFingerprintLabel,
-            Label eddsaSummaryPubLenLabel,
-            Label eddsaSummaryPrivLenLabel,
-            Label eddsaSummaryCreatedLabel,
-            Label eddsaSummarySavedStatusLabel,
             ComboBox<Integer> rsaKeySizeCombo,
             TextArea rsaPublicKeyArea,
             TextArea rsaPrivateKeyArea,
@@ -107,11 +78,9 @@ final class AsymmetricKeyGenerationCoordinator extends KeysCoordinatorSupport {
 
                     GeneratedAsymmetricKeySummary summary = new GeneratedAsymmetricKeySummary(keyPair, "RSA", keySize + " bits");
                     state.accept(new StateUpdate(keyPair, "RSA", summary));
-                    updateAsymmetricSummaryCard(view().rsaSummaryCard(), view().rsaSummaryAlgoLabel(), view().rsaSummaryFingerprintLabel(), view().rsaSummaryPubLenLabel(), view().rsaSummaryPrivLenLabel(), view().rsaSummaryCreatedLabel(), view().rsaSummarySavedStatusLabel(), summary);
 
                     var material = AsymmetricKeyGenerationLogic.material(keyPair, "RSA", keySize + " bits");
-                    view().rsaPublicKeyArea().setText(material.publicReport());
-                    view().rsaPrivateKeyArea().setText(material.privateReport());
+                    show(view().rsaPublicKeyArea(), view().rsaPrivateKeyArea(), material);
 
                     updateStatus("RSA-" + keySize + " key pair generated successfully");
 
@@ -177,11 +146,9 @@ final class AsymmetricKeyGenerationCoordinator extends KeysCoordinatorSupport {
 
                     GeneratedAsymmetricKeySummary summary = new GeneratedAsymmetricKeySummary(keyPair, "DSA", keySize + " bits");
                     state.accept(new StateUpdate(keyPair, "DSA", summary));
-                    updateAsymmetricSummaryCard(view().dsaSummaryCard(), view().dsaSummaryAlgoLabel(), view().dsaSummaryFingerprintLabel(), view().dsaSummaryPubLenLabel(), view().dsaSummaryPrivLenLabel(), view().dsaSummaryCreatedLabel(), view().dsaSummarySavedStatusLabel(), summary);
 
                     var material = AsymmetricKeyGenerationLogic.material(keyPair, "DSA", keySize + " bits");
-                    view().dsaPublicKeyArea().setText(material.publicReport());
-                    view().dsaPrivateKeyArea().setText(material.privateReport());
+                    show(view().dsaPublicKeyArea(), view().dsaPrivateKeyArea(), material);
 
                     updateStatus("DSA-" + keySize + " key pair generated successfully");
 
@@ -244,11 +211,9 @@ final class AsymmetricKeyGenerationCoordinator extends KeysCoordinatorSupport {
 
             GeneratedAsymmetricKeySummary summary = new GeneratedAsymmetricKeySummary(keyPair, "ECDSA", curve);
             state.accept(new StateUpdate(keyPair, "ECDSA", summary));
-            updateAsymmetricSummaryCard(view().ecdsaSummaryCard(), view().ecdsaSummaryAlgoLabel(), view().ecdsaSummaryFingerprintLabel(), view().ecdsaSummaryPubLenLabel(), view().ecdsaSummaryPrivLenLabel(), view().ecdsaSummaryCreatedLabel(), view().ecdsaSummarySavedStatusLabel(), summary);
 
             var material = AsymmetricKeyGenerationLogic.material(keyPair, "ECDSA", curve);
-            view().ecdsaFpPublicKeyArea().setText(material.publicReport());
-            view().ecdsaFpPrivateKeyArea().setText(material.privateReport());
+            show(view().ecdsaFpPublicKeyArea(), view().ecdsaFpPrivateKeyArea(), material);
 
             updateStatus("ECDSA F(p) key pair generated on curve " + curve);
 
@@ -296,11 +261,9 @@ final class AsymmetricKeyGenerationCoordinator extends KeysCoordinatorSupport {
 
             GeneratedAsymmetricKeySummary summary = new GeneratedAsymmetricKeySummary(keyPair, "Ed25519", "255 bits");
             state.accept(new StateUpdate(keyPair, "Ed25519", summary));
-            updateAsymmetricSummaryCard(view().eddsaSummaryCard(), view().eddsaSummaryAlgoLabel(), view().eddsaSummaryFingerprintLabel(), view().eddsaSummaryPubLenLabel(), view().eddsaSummaryPrivLenLabel(), view().eddsaSummaryCreatedLabel(), view().eddsaSummarySavedStatusLabel(), summary);
 
             var material = AsymmetricKeyGenerationLogic.material(keyPair, "Ed25519", "255 bits");
-            view().ed25519PublicKeyArea().setText(material.publicReport());
-            view().ed25519PrivateKeyArea().setText(material.privateReport());
+            show(view().ed25519PublicKeyArea(), view().ed25519PrivateKeyArea(), material);
 
             updateStatus("Ed25519 key pair generated successfully");
 
@@ -343,15 +306,9 @@ final class AsymmetricKeyGenerationCoordinator extends KeysCoordinatorSupport {
         handleGenerateEd25519();
     }
 
-    private void updateAsymmetricSummaryCard(VBox card, Label algoLbl, Label fpLbl, Label pubLenLbl, Label privLenLbl, Label createdLbl, Label savedLbl, GeneratedAsymmetricKeySummary summary) {
-        if (card == null || summary == null) return;
-        if (algoLbl != null) algoLbl.setText(summary.getAlgorithm() + " (" + summary.getCurveOrKeySize() + ")");
-        if (fpLbl != null) fpLbl.setText(summary.getPublicFingerprintTruncated());
-        if (pubLenLbl != null) pubLenLbl.setText(summary.getPublicKeyLength());
-        if (privLenLbl != null) privLenLbl.setText(summary.getPrivateKeyLength());
-        if (createdLbl != null) createdLbl.setText(summary.getCreatedAt());
-        if (savedLbl != null) savedLbl.setText(summary.getSavedStatus() != null ? "✓ " + summary.getSavedStatus() : "");
-        card.setVisible(true);
-        card.setManaged(true);
+    /** The public key is written last, which is the one the card then shows. */
+    private static void show(TextArea publicArea, TextArea privateArea, AsymmetricKeyGenerationLogic.Material material) {
+        privateArea.setText(material.privateReport());
+        publicArea.setText(material.publicReport());
     }
 }
