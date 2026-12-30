@@ -29,7 +29,6 @@ final class KdfKeyWrapCoordinator extends KeysCoordinatorSupport {
             Label kdfSaltBadgeLabel,
             Label kdfInfoBadgeLabel,
             ComboBox<String> keyWrapModeCombo,
-            CheckBox keyWrapUnwrapCheck,
             TextField keyWrapKekField,
             TextField keyWrapDataField,
             TextArea keyWrapResultArea) { }
@@ -316,12 +315,12 @@ final class KdfKeyWrapCoordinator extends KeysCoordinatorSupport {
         view().keyWrapModeCombo().setValue("RFC 3394 - AES Key Wrap");
     }
 
-    public void handleKeyWrap() {
+    void keyWrap(boolean unwrap) {
         if (InlineValidationSupport.missing(reporter(), InlineValidationSupport.need(view().keyWrapKekField(), "Enter the KEK"),
-                InlineValidationSupport.need(view().keyWrapDataField(), "Enter the data to wrap or unwrap"))) return;
+                InlineValidationSupport.need(view().keyWrapDataField(), unwrap ? "Enter the wrapped data" : "Enter the key to wrap"))) return;
         try {
             var wrapped = KdfKeyWrapLogic.wrap(view().keyWrapKekField().getText(), view().keyWrapDataField().getText(),
-                    view().keyWrapUnwrapCheck().isSelected(), view().keyWrapModeCombo().getValue());
+                    unwrap, view().keyWrapModeCombo().getValue());
             byte[] kek = wrapped.kek();
             byte[] data = wrapped.data();
             byte[] result = wrapped.result();

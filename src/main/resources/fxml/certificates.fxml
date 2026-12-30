@@ -105,9 +105,9 @@
                             <Label text="Path length (CA):" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
                             <TextField GridPane.rowIndex="2" GridPane.columnIndex="1" fx:id="certIssuePathLengthField" text="0" maxWidth="90" styleClass="form-field"/>
                             <Label text="Signature algorithm:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-                            <TextField GridPane.rowIndex="3" GridPane.columnIndex="1" fx:id="certIssueSignatureField" promptText="Automatic or issuer signature algorithm" styleClass="form-field"/>
+                            <TextField GridPane.rowIndex="3" GridPane.columnIndex="1" fx:id="certIssueSignatureField" promptText="Automatic or issuer algorithm" styleClass="form-field"/>
                         </GridPane>
-                        <Button id="help_handleIssueCertificateFromCsr" text="Issue Laboratory Certificate" onAction="#handleIssueCertificateFromCsr" styleClass="primary-button" maxWidth="250"/>
+                        <Button id="help_handleIssueCertificateFromCsr" text="Issue Laboratory Certificate" onAction="#handleIssueCertificateFromCsr" styleClass="primary-button"/>
                     </VBox>
                     <ResultCard>
                         <output>
@@ -153,7 +153,7 @@
                         </VBox>
 
                         <Button id="help_handleParseCertificate" text="Parse Certificate" onAction="#handleParseCertificate"
-                                styleClass="primary-button" maxWidth="180"/>
+                                styleClass="primary-button"/>
 
                     </VBox>
                     <ResultCard>
@@ -172,7 +172,7 @@
                         <TextArea fx:id="certCompareLeftArea" prefHeight="110" wrapText="true" promptText="-----BEGIN CERTIFICATE-----" styleClass="monospace-field"/>
                         <Label text="Second certificate (PEM):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <TextArea fx:id="certCompareRightArea" prefHeight="110" wrapText="true" promptText="-----BEGIN CERTIFICATE-----" styleClass="monospace-field"/>
-                        <Button id="help_handleCompareCertificates" text="Compare Certificates" onAction="#handleCompareCertificates" styleClass="primary-button" maxWidth="200"/>
+                        <Button id="help_handleCompareCertificates" text="Compare Certificates" onAction="#handleCompareCertificates" styleClass="primary-button"/>
                     </VBox>
                     <ResultCard>
                         <output>
@@ -193,7 +193,7 @@
                             <Label text="Issuer Certificate (Optional)" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextArea fx:id="valIssuerInput" promptText="Paste Issuer Certificate (for signature verification)..." prefRowCount="5" wrapText="true" styleClass="monospace-field"/>
 
-                            <Button id="help_handleValidateCertificate" text="Validate Certificate" onAction="#handleValidateCertificate" styleClass="primary-button" maxWidth="200"/>
+                            <Button id="help_handleValidateCertificate" text="Validate Certificate" onAction="#handleValidateCertificate" styleClass="primary-button"/>
 
                         </VBox>
                         <ResultCard>
@@ -219,7 +219,7 @@
                                   promptText="-----BEGIN X509 CRL-----..."/>
 
                         <Button id="help_handleValidateCertificateChain" text="Validate Chain" onAction="#handleValidateCertificateChain"
-                                styleClass="primary-button" maxWidth="180"/>
+                                styleClass="primary-button"/>
 
                     </VBox>
                     <ResultCard>

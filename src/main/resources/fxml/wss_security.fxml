@@ -64,7 +64,7 @@
                                 </FlowPane>
 
                                 <Label text="Private Key Password:" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                <PasswordField fx:id="wssSignPrivateKeyPasswordField" promptText="Leave blank if same as KeyStore" GridPane.rowIndex="3" GridPane.columnIndex="1" styleClass="form-field"/>
+                                <PasswordField fx:id="wssSignPrivateKeyPasswordField" promptText="Blank if same as KeyStore" GridPane.rowIndex="3" GridPane.columnIndex="1" styleClass="form-field"/>
                             </GridPane>
                         </VBox>
 

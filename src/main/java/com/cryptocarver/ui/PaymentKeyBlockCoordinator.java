@@ -78,7 +78,7 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
             if (view().thalesCryptogramField() != null) view().thalesCryptogramField().setText(wrapped.cryptogram());
             if (view().thalesCheckValueField() != null) view().thalesCheckValueField().setText(wrapped.checkValue());
             return ThalesLmkOperations.describe(wrapped, thalesLmk());
-        }, "Thales LMK Encrypt");
+        }, "Thales LMK Encrypt", "module.keys.thales.status.encrypted");
     }
 
     void handleThalesDecrypt() {
@@ -90,7 +90,7 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
             if (view().thalesCheckValueField() != null) view().thalesCheckValueField().setText(recovered.checkValue());
             return "Recovered key: " + recovered.cryptogram()
                     + "\nCheck value  : " + recovered.checkValue() + "\n";
-        }, "Thales LMK Decrypt");
+        }, "Thales LMK Decrypt", "module.keys.thales.status.decrypted");
     }
 
     void handleThalesDescribe() {
@@ -98,13 +98,13 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
                 ThalesLmkOperations.encrypt(thalesText(view().thalesClearKeyField()), thalesKeyTypeCode(),
                         thalesScheme(), thalesLmk(),
                         view().thalesComponentCheck() != null && view().thalesComponentCheck().isSelected()),
-                thalesLmk()), "Thales LMK");
+                thalesLmk()), "Thales LMK", "module.keys.thales.status.described");
     }
 
     void handleThalesLookup() {
         runThales(() -> ThalesLmkOperations.describe(ThalesLmkOperations.lookup(
                 thalesText(view().thalesCryptogramField()), thalesText(view().thalesCheckValueField()), thalesLmk())),
-                "Thales Key Type Lookup");
+                "Thales Key Type Lookup", "module.keys.thales.status.lookup");
     }
 
     void handleThalesLoadExample() {
@@ -144,14 +144,14 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
         return field == null || field.getText() == null ? "" : field.getText().trim();
     }
 
-    void runThales(ThalesStep step, String operation) {
+    void runThales(ThalesStep step, String operation, String status) {
         try {
             String report = step.run();
             if (view().thalesResultArea() != null) view().thalesResultArea().setText(report);
             if (reporter() != null) {
                 reporter().publish(OperationResult.forOperation(operation)
                         .output(report.getBytes(StandardCharsets.UTF_8))
-                        .status(t("module.keys.thales.status"))
+                        .status(t(status))
                         .build());
             }
         } catch (Exception e) {
@@ -185,7 +185,7 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
             if (reporter() != null) {
                 reporter().publish(OperationResult.forOperation("Thales Key Block Unwrap")
                         .output(report.getBytes(StandardCharsets.UTF_8))
-                        .status(t("module.keys.keyBlock.status"))
+                        .status(t("module.keys.keyBlock.status.unwrapped"))
                         .build());
             }
         } catch (Exception e) {
@@ -303,7 +303,7 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
             String block = AtallaAkbOperations.wrap(thalesText(view().atallaMfkField()), header, thalesText(view().atallaKeyField()));
             String report = "AKB: " + block + "\n\n" + AtallaAkbOperations.describe(
                     AtallaAkbOperations.unwrap(thalesText(view().atallaMfkField()), block));
-            atallaPublish("Atalla AKB Generate", report);
+            atallaPublish("Atalla AKB Generate", "module.keys.atalla.status.generated", report);
         } catch (Exception e) {
             InlineValidationSupport.noResult(reporter(), view().atallaResultArea(), e.getMessage(), null, e);
         }
@@ -314,7 +314,7 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
             String text = thalesText(view().atallaBlockArea());
             AtallaAkbOperations.Unwrapped unwrapped = AtallaAkbOperations.unwrap(thalesText(view().atallaMfkField()), text);
             view().atallaHeaderField().setText(unwrapped.akb().header());
-            atallaPublish("Atalla AKB Unwrap", AtallaAkbOperations.describe(unwrapped));
+            atallaPublish("Atalla AKB Unwrap", "module.keys.atalla.status.unwrapped", AtallaAkbOperations.describe(unwrapped));
         } catch (Exception e) {
             InlineValidationSupport.noResult(reporter(), view().atallaResultArea(), e.getMessage(), null, e);
         }
@@ -327,12 +327,12 @@ final class PaymentKeyBlockCoordinator extends KeysCoordinatorSupport {
         view().atallaBlockArea().setText("1PUNE000,23AE722410BC25C24BB6AD0C900A16F085927D34A8C06EB0,DA3BB9004654010D");
     }
 
-    void atallaPublish(String operation, String report) {
+    void atallaPublish(String operation, String status, String report) {
         if (view().atallaResultArea() != null) view().atallaResultArea().setText(report);
         if (reporter() != null) {
             reporter().publish(OperationResult.forOperation(operation)
                     .output(report.getBytes(StandardCharsets.UTF_8))
-                    .status("Atalla Key Block")
+                    .status(t(status))
                     .build());
         }
     }

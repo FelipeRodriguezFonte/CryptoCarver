@@ -132,7 +132,6 @@ public class CipherController implements AutoCloseable {
     private boolean contextualHelpRouteActive;
     private String activeHelpOperationId = "";
     private ContextualHelpButtonBinder moduleHelpButtons;
-    private javafx.beans.value.ChangeListener<String> fpeHelpDirectionListener;
     private javafx.beans.value.ChangeListener<String> helpKeySourceListener;
     private javafx.beans.value.ChangeListener<String> helpHsmKeyListener;
     private javafx.beans.value.ChangeListener<String> helpManualKeyListener;
@@ -140,7 +139,6 @@ public class CipherController implements AutoCloseable {
     private javafx.beans.value.ChangeListener<String> rsaHelpRefreshListener;
 
     // Format-preserving encryption workbench
-    @FXML private ComboBox<String> fpeOperationCombo;
     @FXML private ComboBox<String> fpeAlgorithmCombo;
     @FXML private ComboBox<String> fpeAlphabetPresetCombo;
     @FXML private TextField fpeKeyField;
@@ -148,7 +146,8 @@ public class CipherController implements AutoCloseable {
     @FXML private TextField fpeAlphabetField;
     @FXML private TextArea fpeInputArea;
     @FXML private TextArea fpeOutputArea;
-    @FXML private Button fpeRunButton;
+    @FXML private Button fpeEncryptButton;
+    @FXML private Button fpeDecryptButton;
 
     // Streaming file cipher UI components
     @FXML private ComboBox<String> fileCipherAlgorithmCombo;
@@ -274,7 +273,6 @@ public class CipherController implements AutoCloseable {
         moduleHelpButtons = new ContextualHelpButtonBinder(helpContextState, helpContextOpener, this::enrichPublishedHelpContext);
         installSymmetricHelpBindings();
         String fpe = "op_fpe", file = "op_sym_file", rsaOp = "op_asym_ciphers", analysis = "aux_encrypted_file_analysis";
-        moduleHelpButtons.bind(fpe, fpe, "select_algorithm", "operation", fpeOperationCombo);
         moduleHelpButtons.bind(fpe, fpe, "select_algorithm", "algorithm", fpeAlgorithmCombo);
         moduleHelpButtons.bind(fpe, fpe, "select_alphabet", "alphabet_preset", fpeAlphabetPresetCombo);
         moduleHelpButtons.bind(fpe, fpe, "select_alphabet", "alphabet", fpeAlphabetField);
@@ -282,7 +280,8 @@ public class CipherController implements AutoCloseable {
         moduleHelpButtons.bind(fpe, fpe, "select_algorithm", "tweak", fpeTweakField);
         moduleHelpButtons.bind(fpe, fpe, "encrypt", "input", fpeInputArea);
         moduleHelpButtons.bind(fpe, fpe, "encrypt", "output", fpeOutputArea);
-        moduleHelpButtons.bind(fpe, fpe, () -> "DECRYPT".equals(fpeOperationCombo.getValue()) ? "decrypt" : "encrypt", "", fpeRunButton);
+        moduleHelpButtons.bind(fpe, fpe, "encrypt", "", fpeEncryptButton);
+        moduleHelpButtons.bind(fpe, fpe, "decrypt", "", fpeDecryptButton);
 
         moduleHelpButtons.bind(file, file, "select_profile", "profile", fileCipherAlgorithmCombo);
         moduleHelpButtons.bind(file, file, "choose_source", "source", fileCipherSourceField);
@@ -321,8 +320,6 @@ public class CipherController implements AutoCloseable {
         moduleHelpButtons.bind(rsaOp, rsaOp, "encrypt", "output", cipherOutputArea);
         moduleHelpButtons.bind(rsaOp, rsaOp, "encrypt", "", asymEncryptBtn);
         moduleHelpButtons.bind(rsaOp, rsaOp, "decrypt", "", asymDecryptBtn);
-        fpeHelpDirectionListener = (observable, before, after) -> moduleHelpButtons.refreshLocalization();
-        if (fpeOperationCombo != null) fpeOperationCombo.valueProperty().addListener(fpeHelpDirectionListener);
         fileCipherHelpLinesListener = (observable, before, after) -> {
             moduleHelpButtons.refreshLocalization();
             refreshFileCipherHelpContext(Boolean.TRUE.equals(after));
@@ -387,7 +384,6 @@ public class CipherController implements AutoCloseable {
         helpContextUpdater.accept(enriched);
     }
 
-    public ComboBox<String> getFpeOperationCombo() { return fpeOperationCombo; }
     public ComboBox<String> getFpeAlgorithmCombo() { return fpeAlgorithmCombo; }
     public ComboBox<String> getFpeAlphabetPresetCombo() { return fpeAlphabetPresetCombo; }
     public TextField getFpeKeyField() { return fpeKeyField; }
@@ -440,8 +436,6 @@ public class CipherController implements AutoCloseable {
         if (moduleHelpButtons != null) moduleHelpButtons.close();
         if (fileCipherHelpLinesListener != null && fileCipherLinesCheck != null)
             fileCipherLinesCheck.selectedProperty().removeListener(fileCipherHelpLinesListener);
-        if (fpeHelpDirectionListener != null && fpeOperationCombo != null)
-            fpeOperationCombo.valueProperty().removeListener(fpeHelpDirectionListener);
         if (rsaHelpRefreshListener != null) {
             if (rsaPaddingCombo != null) rsaPaddingCombo.valueProperty().removeListener(rsaHelpRefreshListener);
             if (publicKeyArea != null) publicKeyArea.textProperty().removeListener(rsaHelpRefreshListener);
@@ -508,9 +502,6 @@ public class CipherController implements AutoCloseable {
 
     public void closeContextualHelpBindings() {
         removeHelpMaterialListeners();
-        if (fpeHelpDirectionListener != null && fpeOperationCombo != null)
-            fpeOperationCombo.valueProperty().removeListener(fpeHelpDirectionListener);
-        fpeHelpDirectionListener = null;
     }
 
     private void removeHelpMaterialListeners() {
@@ -854,14 +845,17 @@ public class CipherController implements AutoCloseable {
 
     private FpeCoordinator fpe() {
         if (fpe == null) {
-            fpe = new FpeCoordinator(new FpeCoordinator.View(fpeOperationCombo, fpeAlgorithmCombo, fpeAlphabetPresetCombo,
+            fpe = new FpeCoordinator(new FpeCoordinator.View(fpeAlgorithmCombo, fpeAlphabetPresetCombo,
                     fpeKeyField, fpeTweakField, fpeAlphabetField, fpeInputArea, fpeOutputArea), () -> statusReporter);
         }
         return fpe;
     }
 
     @FXML
-    public void handleFpe() { fpe().handleFpe(); }
+    public void handleFpeEncrypt() { fpe().run(true); }
+
+    @FXML
+    public void handleFpeDecrypt() { fpe().run(false); }
 
     private SymmetricCipherCoordinator symmetric() {
         if (symmetric == null) {

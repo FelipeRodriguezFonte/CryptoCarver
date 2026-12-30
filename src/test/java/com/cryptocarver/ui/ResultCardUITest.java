@@ -446,7 +446,7 @@ class ResultCardUITest {
 
         // This page never tells the shell what it returned.
         page("Format-Preserving Encryption", Map.of("fpeKeyField", "2B7E151628AED2A6ABF7158809CF4F3C", "fpeInputArea", "0123456789"));
-        run("cipherContainerController", "handleFpe");
+        run("cipherContainerController", "handleFpeEncrypt");
         fx(() -> assertEquals("2433477484", controller.shownResultText()));
 
         // The inspector returns an explanation and no bytes.
@@ -477,6 +477,12 @@ class ResultCardUITest {
         String offset = shownResult("genOffsetResultArea");
         fx(() -> assertEquals(List.of(), resultTabs(), "One result needs no tabs"));
 
+        fx(() -> {
+            // Each operation has its tab.
+            for (Node node = visible("genOffsetPvkField"); node != null; node = node.getParent()) {
+                if (node instanceof PageTabs tabs) { tabs.getSelectionModel().select(1); break; }
+            }
+        });
         page("PIN Utilities (Offset & PVV)", Map.of("genPvvPvkField", key, "genPvvPanField", "4123456789012345", "genPvvPinField", "1234", "genPvvKeyIndexField", "1"));
         run("paymentsContainerController", "handleGeneratePVVUtility");
         String pvv = shownResult("genPvvResultArea");
@@ -497,7 +503,7 @@ class ResultCardUITest {
     @Test
     void theResultStaysInSightWhileALongFormIsScrolled() throws Exception {
         fx(() -> root.getScene().getWindow().setHeight(720));
-        page("PIN Utilities (Offset & PVV)", Map.of());
+        page("EMV Offline Data Authentication", Map.of());
         javafx.scene.control.ScrollPane scroll = node("mainScrollPane");
         fx(() -> {
             assertEquals(0, card().getTranslateY());

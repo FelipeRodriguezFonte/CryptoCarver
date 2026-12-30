@@ -4,6 +4,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import com.cryptocarver.ui.ResultCard?>
+<?import com.cryptocarver.ui.PageTabs?>
 <?import com.cryptocarver.ui.ResponsiveColumns?>
 
 <TitledPane fx:id="asn1Pane" text="🔍 ASN.1 Decoder" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cryptocarver.ui.ASN1Controller" styleClass="page-columns">
@@ -13,7 +14,7 @@
                 <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
             </padding>
             <children>
-                <TabPane fx:id="asn1TabPane" tabClosingPolicy="UNAVAILABLE">
+                <PageTabs fx:id="asn1TabPane" tabClosingPolicy="UNAVAILABLE">
                     <tabs>
                         <Tab text="Decode">
                             <content>
@@ -124,7 +125,7 @@
                             </content>
                         </Tab>
                     </tabs>
-                </TabPane>
+                </PageTabs>
             </children>
         </VBox>
     </content>

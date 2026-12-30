@@ -239,7 +239,7 @@ class KeysSplitCharacterizationUITest {
             var notice = root.lookupAll(".label").stream()
                     .filter(Label.class::isInstance)
                     .map(Label.class::cast)
-                    .filter(label -> label.getText().contains("byte-for-byte"))
+                    .filter(label -> label.getText().contains("not a certified X9 TR-34 profile"))
                     .findFirst().orElseThrow();
             for (javafx.scene.Node node = notice; node != null; node = node.getParent()) assertTrue(node.isVisible());
         });

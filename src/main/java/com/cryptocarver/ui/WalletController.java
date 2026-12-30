@@ -473,18 +473,6 @@ public class WalletController implements Initializable {
         updateStatus(t("module.wallet.status.cleared"));
     }
 
-    /** Fills the panes with laboratory material so the module can be tried
-     *  without hunting for a credential first. No key material is included:
-     *  a key has to be generated in the Keys module and pasted. */
-    @FXML
-    private void handleLoadExample() {
-        PageExamples examples = PageExamples.shared();
-        updateStatus(t("page.example.loading"));
-        examples.load(walletContainer, examples.offered(walletContainer, "op_wallet_"),
-                () -> updateStatus(t("module.wallet.status.exampleLoaded")),
-                problem -> updateStatus(t("page.example.failed")));
-    }
-
     // --------------------------------------------------------------- helpers
 
     private static String textOf(TextField field) {

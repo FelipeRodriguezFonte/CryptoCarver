@@ -318,7 +318,7 @@
                                     </HBox>
                                     <HBox spacing="6" alignment="CENTER_LEFT">
                                         <Label text="Key ID (kid):" minWidth="-Infinity" styleClass="form-label"/>
-                                        <TextField fx:id="jwkKeyIdField" promptText="Optional / Auto" prefWidth="190" styleClass="form-field"/>
+                                        <TextField fx:id="jwkKeyIdField" promptText="Optional" prefWidth="190" styleClass="form-field"/>
                                     </HBox>
                                 </FlowPane>
 
@@ -441,7 +441,7 @@
                                     <ComboBox fx:id="jweSerializationCombo" prefWidth="150" styleClass="form-field"/>
                                     <HBox spacing="6" alignment="CENTER_LEFT">
                                         <Label text="AAD:" styleClass="form-label" minWidth="-Infinity"/>
-                                        <TextField fx:id="jweAadField" promptText="JSON serializations only · UTF-8 text" prefWidth="230" styleClass="form-field"/>
+                                        <TextField fx:id="jweAadField" promptText="JSON only · UTF-8 text" prefWidth="230" styleClass="form-field"/>
                                     </HBox>
                                 </FlowPane>
                             </GridPane>
@@ -454,15 +454,15 @@
                                             <ColumnConstraints hgrow="ALWAYS"/>
                                         </columnConstraints>
                                         <Label text="Key ID (kid):" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                        <TextField fx:id="jweKidField" promptText="Recipient key identifier" GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="form-field"/>
+                                        <TextField fx:id="jweKidField" promptText="Recipient key ID" GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="form-field"/>
                                         <Label text="Type (typ):" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                         <TextField fx:id="jweTypField" promptText="e.g. JWT" GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="form-field"/>
                                         <Label text="Content Type (cty):" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                         <TextField fx:id="jweCtyField" promptText="JWT when the payload is a signed token" GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="form-field"/>
                                         <Label text="Party U Info (apu):" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                        <TextField fx:id="jweApuField" promptText="ECDH-ES only · text, sent Base64URL-encoded" GridPane.rowIndex="3" GridPane.columnIndex="1" styleClass="form-field"/>
+                                        <TextField fx:id="jweApuField" promptText="ECDH-ES only · plain text" GridPane.rowIndex="3" GridPane.columnIndex="1" styleClass="form-field"/>
                                         <Label text="Party V Info (apv):" GridPane.rowIndex="4" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                                        <TextField fx:id="jweApvField" promptText="ECDH-ES only · text, sent Base64URL-encoded" GridPane.rowIndex="4" GridPane.columnIndex="1" styleClass="form-field"/>
+                                        <TextField fx:id="jweApvField" promptText="ECDH-ES only · plain text" GridPane.rowIndex="4" GridPane.columnIndex="1" styleClass="form-field"/>
                                         <Label text="Custom Parameters:" GridPane.rowIndex="5" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                                         <TextArea fx:id="jweCustomHeaderArea" promptText='{"x5t#S256": "...", "iss": "..."}' prefRowCount="2" GridPane.rowIndex="5" GridPane.columnIndex="1" styleClass="monospace-field"/>
                                     </GridPane>

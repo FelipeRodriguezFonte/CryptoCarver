@@ -64,9 +64,7 @@ class CipherModuleContextualHelpUITest {
                         com.cryptocarver.crypto.FormatPreservingEncryption.maximumTweakLength())),
                         "FF1 maximum tweak length is rendered from the algorithm limit");
                 assertEquals("FPE_INPUT_SENTINEL", fpeInput.getText());
-                cipher.getFpeOperationCombo().setValue("DECRYPT");
-                assertEquals("DECRYPT", state.current().selections().get(HelpContext.Selection.FPE_OPERATION).code());
-                javafx.scene.Node runHelp = ContextualHelpTestSupport.control(root, "contextHelp_op_fpe_encrypt_action");
+                javafx.scene.Node runHelp = ContextualHelpTestSupport.control(root, "contextHelp_op_fpe_decrypt_action");
                 assertNotNull(runHelp);
                 assertEquals(com.cryptocarver.service.I18nService.getInstance().text("help.action.op_fpe.decrypt.title"),
                         runHelp.getAccessibleText());

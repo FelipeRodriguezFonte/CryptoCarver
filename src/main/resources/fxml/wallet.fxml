@@ -10,7 +10,6 @@
      mnemonicParsing=false. -->
 <VBox fx:id="walletContainer" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cryptocarver.ui.WalletController" managed="false" visible="false" spacing="10" styleClass="content-container-vbox,wallet-module">
     <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
-        <Button id="help_handleLoadExample" text="Load Example" onAction="#handleLoadExample" styleClass="quiet-button,on-chrome,page-example" minWidth="-Infinity"/>
         <Button id="help_handleClear" onAction="#handleClear" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
     </HBox>
 
@@ -33,7 +32,7 @@
                             <TextField fx:id="sdJwtVctField" promptText="urn:eudi:pid:1" styleClass="form-field"/>
                             <Label text="Decoy digests:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextField fx:id="sdJwtDecoyField" text="0" prefWidth="120" styleClass="form-field"/>
-                            <Button id="help_handleSdJwtIssue" text="Issue" onAction="#handleSdJwtIssue" styleClass="primary-button" maxWidth="220"/>
+                            <Button id="help_handleSdJwtIssue" text="Issue" onAction="#handleSdJwtIssue" styleClass="primary-button"/>
                         </VBox>
                         <ResultCard>
                             <output>
@@ -49,12 +48,13 @@
                             <TextArea fx:id="sdJwtPresentInputArea" prefHeight="80" wrapText="true" promptText="Paste the issued SD-JWT"/>
                             <Label text="Claims to reveal (one per line; empty reveals all):" styleClass="form-label" wrapText="true"/>
                             <TextArea fx:id="sdJwtRevealArea" prefHeight="60" wrapText="true" promptText="given_name"/>
-                            <Label text="Key binding — audience and nonce, both or neither:" styleClass="form-label" wrapText="true"/>
+                            <Label text="Key binding audience (optional, with the nonce):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextField fx:id="sdJwtAudienceField" promptText="https://verifier.example" styleClass="form-field"/>
+                            <Label text="Key binding nonce:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextField fx:id="sdJwtNonceField" promptText="nonce from the verifier" styleClass="form-field"/>
                             <Label text="Holder private key (PEM, for the Key Binding JWT):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextArea fx:id="sdJwtHolderKeyArea" prefHeight="70" wrapText="true" promptText="-----BEGIN PRIVATE KEY-----"/>
-                            <Button id="help_handleSdJwtPresent" text="Present" onAction="#handleSdJwtPresent" styleClass="primary-button" maxWidth="220"/>
+                            <Button id="help_handleSdJwtPresent" text="Present" onAction="#handleSdJwtPresent" styleClass="primary-button"/>
                         </VBox>
                         <ResultCard>
                             <output>
@@ -75,7 +75,7 @@
                             <Label text="Expected audience and nonce (optional):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextField fx:id="sdJwtVerifyAudienceField" promptText="https://verifier.example" styleClass="form-field"/>
                             <TextField fx:id="sdJwtVerifyNonceField" promptText="nonce the verifier issued" styleClass="form-field"/>
-                            <Button id="help_handleSdJwtVerify" text="Verify" onAction="#handleSdJwtVerify" styleClass="primary-button" maxWidth="220"/>
+                            <Button id="help_handleSdJwtVerify" text="Verify" onAction="#handleSdJwtVerify" styleClass="primary-button"/>
                         </VBox>
                         <ResultCard>
                             <output>
@@ -89,7 +89,7 @@
                         <VBox minWidth="0" spacing="8" styleClass="module-pane-content">
                             <Label text="Presentation (no key needed):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextArea fx:id="sdJwtInspectInputArea" prefHeight="80" wrapText="true" promptText="Paste any SD-JWT"/>
-                            <Button id="help_handleSdJwtInspect" text="Inspect" onAction="#handleSdJwtInspect" styleClass="primary-button" maxWidth="220"/>
+                            <Button id="help_handleSdJwtInspect" text="Inspect" onAction="#handleSdJwtInspect" styleClass="primary-button"/>
                         </VBox>
                         <ResultCard>
                             <output>
@@ -125,7 +125,7 @@
                             <TextArea fx:id="mdocClaimsArea" prefHeight="90" wrapText="true" promptText="{&quot;org.iso.18013.5.1&quot;: {&quot;family_name&quot;: &quot;Doe&quot;}}"/>
                             <Label text="Validity (days):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextField fx:id="mdocValidityField" text="365" prefWidth="120" styleClass="form-field"/>
-                            <Button id="help_handleMdocIssue" text="Issue" onAction="#handleMdocIssue" styleClass="primary-button" maxWidth="220"/>
+                            <Button id="help_handleMdocIssue" text="Issue" onAction="#handleMdocIssue" styleClass="primary-button"/>
                         </VBox>
                         <ResultCard>
                             <output>
@@ -174,7 +174,7 @@
                             <ComboBox fx:id="statusListAlgoCombo" prefWidth="220" styleClass="form-field"/>
                             <Label text="Issuer private key (PEM):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextArea fx:id="statusListKeyArea" prefHeight="70" wrapText="true" promptText="-----BEGIN PRIVATE KEY-----"/>
-                            <Button id="help_handleStatusListIssue" text="Issue" onAction="#handleStatusListIssue" styleClass="primary-button" maxWidth="220"/>
+                            <Button id="help_handleStatusListIssue" text="Issue" onAction="#handleStatusListIssue" styleClass="primary-button"/>
                         </VBox>
                         <ResultCard>
                             <output>
@@ -216,7 +216,7 @@
             <VBox minWidth="0" spacing="8" styleClass="module-pane-content">
                 <Label text="Certificate (PEM or base64 DER):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                 <TextArea fx:id="eidasCertArea" prefHeight="120" wrapText="true" promptText="-----BEGIN CERTIFICATE-----"/>
-                <Button id="help_handleEidasCertInspect" text="Inspect" onAction="#handleEidasCertInspect" styleClass="primary-button" maxWidth="220"/>
+                <Button id="help_handleEidasCertInspect" text="Inspect" onAction="#handleEidasCertInspect" styleClass="primary-button"/>
             </VBox>
             <ResultCard>
                 <output>
@@ -250,7 +250,7 @@
                     <TextArea fx:id="trustedEntityListSignerCertArea" prefHeight="80" wrapText="true" promptText="-----BEGIN CERTIFICATE-----"/>
                     <Label text="Certificate to find in this JSON list (PEM or Base64 DER, optional):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                     <TextArea fx:id="trustedEntityListSearchCertArea" prefHeight="80" wrapText="true" promptText="-----BEGIN CERTIFICATE-----"/>
-                    <Button id="help_handleTrustedEntityListJsonInspect" text="Inspect JSON" onAction="#handleTrustedEntityListJsonInspect" styleClass="primary-button" maxWidth="220"/>
+                    <Button id="help_handleTrustedEntityListJsonInspect" text="Inspect JSON" onAction="#handleTrustedEntityListJsonInspect" styleClass="primary-button"/>
                 </VBox>
             </VBox>
             <ResultCard>
@@ -289,7 +289,7 @@
                         <VBox minWidth="0" spacing="8" styleClass="module-pane-content">
                             <Label text="JSON:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextArea fx:id="cborJsonArea" prefHeight="100" wrapText="true" promptText="{&quot;a&quot;: 1}"/>
-                            <Button id="help_handleCborFromJson" text="Encode" onAction="#handleCborFromJson" styleClass="primary-button" maxWidth="220"/>
+                            <Button id="help_handleCborFromJson" text="Encode" onAction="#handleCborFromJson" styleClass="primary-button"/>
                         </VBox>
                         <ResultCard>
                             <output>
@@ -317,7 +317,7 @@
                             <Label text="Payload (JSON):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextArea fx:id="scaPayloadArea" prefHeight="90" wrapText="true"
                                       promptText="{&quot;amount&quot;: &quot;123.45&quot;, &quot;currency&quot;: &quot;EUR&quot;, &quot;payee&quot;: &quot;Shop&quot;}"/>
-                            <Button id="help_handleScaBuild" text="Build" onAction="#handleScaBuild" styleClass="primary-button" maxWidth="220"/>
+                            <Button id="help_handleScaBuild" text="Build" onAction="#handleScaBuild" styleClass="primary-button"/>
                         </VBox>
                         <ResultCard>
                             <output>
@@ -338,11 +338,13 @@
                             <TextArea fx:id="scaIssuerKeyArea" prefHeight="70" wrapText="true" promptText="-----BEGIN PUBLIC KEY-----"/>
                             <Label text="Holder public key (PEM):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextArea fx:id="scaHolderKeyArea" prefHeight="70" wrapText="true" promptText="-----BEGIN PUBLIC KEY-----"/>
-                            <Label text="Expected audience, nonce and response mode:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                            <Label text="Expected audience:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextField fx:id="scaAudienceField" promptText="https://psp.example" styleClass="form-field"/>
+                            <Label text="Expected nonce:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextField fx:id="scaNonceField" promptText="nonce from the request" styleClass="form-field"/>
+                            <Label text="Expected response mode:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextField fx:id="scaResponseModeField" text="direct_post.jwt" styleClass="form-field"/>
-                            <Button id="help_handleScaVerify" text="Verify" onAction="#handleScaVerify" styleClass="primary-button" maxWidth="220"/>
+                            <Button id="help_handleScaVerify" text="Verify" onAction="#handleScaVerify" styleClass="primary-button"/>
                         </VBox>
                         <ResultCard>
                             <output>
@@ -358,7 +360,7 @@
                             <TextArea fx:id="oid4vpRequestArea" prefHeight="110" wrapText="true" promptText="Paste the request"/>
                             <Label text="Verifier public key (PEM, optional):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextArea fx:id="oid4vpKeyArea" prefHeight="70" wrapText="true" promptText="-----BEGIN PUBLIC KEY-----"/>
-                            <Button id="help_handleOid4vpInspect" text="Inspect" onAction="#handleOid4vpInspect" styleClass="primary-button" maxWidth="220"/>
+                            <Button id="help_handleOid4vpInspect" text="Inspect" onAction="#handleOid4vpInspect" styleClass="primary-button"/>
                         </VBox>
                         <ResultCard>
                             <output>

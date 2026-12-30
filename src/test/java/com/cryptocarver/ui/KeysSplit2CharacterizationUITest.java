@@ -188,9 +188,8 @@ class KeysSplit2CharacterizationUITest {
         String wrapped = text("keyWrapResultArea").split("WRAPPED:\\n", 2)[1].split("\\n", 2)[0];
         if (!padded) assertEquals(KdfWrapTestVectors.RFC3394_WRAPPED_KEY_DATA_128, wrapped);
         fx(() -> {
-            ((CheckBox) root.lookup("#keyWrapUnwrapCheck")).setSelected(true);
             text("keyWrapDataField", wrapped);
-            keys.handleKeyWrap();
+            keys.handleKeyUnwrap();
         });
         assertTrue(text("keyWrapResultArea").contains(padded ? KdfWrapTestVectors.KWP_SHORT_PLAINTEXT : KdfWrapTestVectors.KEY_DATA_128));
     }
@@ -206,8 +205,7 @@ class KeysSplit2CharacterizationUITest {
         fx(() -> {
             text("keyWrapDataField", wrapped);
             text("keyWrapKekField", "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF");
-            ((CheckBox) root.lookup("#keyWrapUnwrapCheck")).setSelected(true);
-            keys.handleKeyWrap();
+            keys.handleKeyUnwrap();
             assertNotNull(((InlineErrorPresenter) field(shell, "inlineErrorPresenter")).getCurrentError());
         });
         assertSame(previous, snapshot());

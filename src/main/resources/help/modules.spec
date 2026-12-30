@@ -91,9 +91,9 @@ generate_salt: help_handleGenerateKdfSalt -> salt
 # module-help:op_keys_kdf end
 # module-help:op_keys_wrap begin
 @op_keys_wrap keys.fxml
-execute: help_handleAesKeyWrap -> mode, direction, kek, data, result
+wrap: help_handleAesKeyWrap -> mode, kek, data, result
+unwrap: help_handleAesKeyUnwrap -> mode, kek, data, result
 .mode: keyWrapModeCombo
-.direction: keyWrapUnwrapCheck
 .kek: keyWrapKekField
 .data: keyWrapDataField
 .result: keyWrapResultArea
@@ -804,12 +804,12 @@ find_pin: help_handleDerivePinFromPvvUtility -> find_inputs, find_result
 # module-help:op_pay_dukpt begin
 @op_pay_dukpt payments.fxml
 inspect: help_handleInspectDukpt -> scheme, bdk, ksn, usage, result
-pin_block: help_handleAesDukptPinBlock -> bdk, ksn, aes_pin_block, result
+pin_block: help_handleAesDukptPinEncrypt, help_handleAesDukptPinDecrypt -> bdk, ksn, aes_pin_block, result
 .scheme: dukptSchemeCombo
 .bdk: dukptBdkField
 .ksn: dukptKsnField
 .usage: dukptTdesUsageCombo, dukptAesUsageCombo, dukptAesKeyTypeCombo
-.aes_pin_block: dukptAesPinBlockField, dukptAesPinOperationCombo
+.aes_pin_block: dukptAesPinBlockField
 .result: dukptResultArea
 # module-help:op_pay_dukpt end
 # module-help:op_pay_payshield_host_bank begin
@@ -914,7 +914,7 @@ issue: help_handleSdJwtIssue -> algorithm, issuer_key, claims, disclosable, vct,
 present: help_handleSdJwtPresent -> present_input, reveal, key_binding, holder_key, present_output
 verify: help_handleSdJwtVerify -> verify_input, verify_issuer_key, verify_holder_key, verify_expected, verify_output
 inspect: help_handleSdJwtInspect -> inspect_input, inspect_output
-clear_example: help_handleClear, help_handleLoadExample -> claims
+clear: help_handleClear -> claims
 .algorithm: sdJwtAlgoCombo
 .issuer_key: sdJwtIssuerKeyArea
 .claims: sdJwtClaimsArea
@@ -939,7 +939,7 @@ clear_example: help_handleClear, help_handleLoadExample -> claims
 @op_wallet_mdoc wallet.fxml
 issue: help_handleMdocIssue -> doc_type, digest, issuer_key, signer_cert, device_key, elements, validity, issue_output
 verify: help_handleMdocVerify, help_handleMdocInspect -> verify_input, verify_issuer_key, verify_output
-clear_example: help_handleClear, help_handleLoadExample -> elements
+clear: help_handleClear -> elements
 .doc_type: mdocDocTypeField
 .digest: mdocDigestCombo
 .issuer_key: mdocIssuerKeyArea
@@ -956,7 +956,7 @@ clear_example: help_handleClear, help_handleLoadExample -> elements
 @op_wallet_status_list wallet.fxml
 issue: help_handleStatusListIssue -> bits, statuses, uri, algorithm, key, output
 resolve: help_handleStatusListResolve, help_handleStatusListDescribe -> token, index, verify_key, resolve_output
-clear_example: help_handleClear, help_handleLoadExample -> statuses
+clear: help_handleClear -> statuses
 .bits: statusListBitsCombo
 .statuses: statusListStatusesArea
 .uri: statusListUriField
@@ -971,7 +971,7 @@ clear_example: help_handleClear, help_handleLoadExample -> statuses
 # module-help:op_wallet_eidas_cert begin
 @op_wallet_eidas_cert wallet.fxml
 inspect: help_handleEidasCertInspect -> certificate, output
-clear_example: help_handleClear, help_handleLoadExample -> certificate
+clear: help_handleClear -> certificate
 .certificate: eidasCertArea
 .output: eidasCertOutputArea
 # module-help:op_wallet_eidas_cert end
@@ -980,7 +980,7 @@ clear_example: help_handleClear, help_handleLoadExample -> certificate
 inspect: help_handleTrustedListInspect -> xml, output
 verify: help_handleTrustedListVerify -> xml, output
 find: help_handleTrustedListFind -> xml, lookup_cert, output
-clear_example: help_handleClear, help_handleLoadExample -> xml
+clear: help_handleClear -> xml
 .xml: trustedListXmlArea
 .lookup_cert: trustedListCertArea
 .output: trustedListOutputArea
@@ -988,7 +988,7 @@ clear_example: help_handleClear, help_handleLoadExample -> xml
 # module-help:op_wallet_trusted_entity_list_json begin
 @op_wallet_trusted_entity_list_json wallet.fxml
 inspect: help_handleTrustedEntityListJsonInspect -> json, signer_cert, search_cert, output
-clear_example: help_handleClear, help_handleLoadExample -> json
+clear: help_handleClear -> json
 .json: trustedEntityListJsonArea
 .signer_cert: trustedEntityListSignerCertArea
 .search_cert: trustedEntityListSearchCertArea
@@ -998,7 +998,7 @@ clear_example: help_handleClear, help_handleLoadExample -> json
 @op_wallet_cbor wallet.fxml
 inspect: help_handleCborInspect, help_handleCborToJson -> input, view, output
 from_json: help_handleCborFromJson -> json, from_json_output
-clear_example: help_handleClear, help_handleLoadExample -> input
+clear: help_handleClear -> input
 .input: cborInputArea
 .view: cborViewCombo
 .output: cborOutputArea
@@ -1010,7 +1010,7 @@ clear_example: help_handleClear, help_handleLoadExample -> input
 build: help_handleScaBuild -> type, credential_ids, payload, entry
 verify: help_handleScaVerify -> presentation, transaction_data, issuer_key, holder_key, expected, output
 inspect_request: help_handleOid4vpInspect -> request, request_key, request_output
-clear_example: help_handleClear, help_handleLoadExample -> payload
+clear: help_handleClear -> payload
 .type: scaTypeCombo
 .credential_ids: scaCredentialIdsField
 .payload: scaPayloadArea
@@ -1029,7 +1029,7 @@ clear_example: help_handleClear, help_handleLoadExample -> payload
 @op_wallet_ades wallet.fxml
 validate: help_handleAdesValidate -> file_name, document, output
 etsi_report: help_handleAdesEtsiReport -> file_name, document, output
-clear_example: help_handleClear, help_handleLoadExample -> document
+clear: help_handleClear -> document
 .file_name: adesFileNameField
 .document: adesDocumentArea
 .output: adesOutputArea

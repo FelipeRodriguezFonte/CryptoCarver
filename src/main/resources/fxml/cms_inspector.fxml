@@ -29,7 +29,7 @@
                 <FlowPane hgap="8" vgap="8" prefWrapLength="360" alignment="CENTER_LEFT">
                     <Button styleClass="secondary-button" id="help_handleSelectTruststore" text="Select Truststore..." onAction="#handleSelectTruststore" />
                     <Label fx:id="truststorePathLabel" text="No truststore selected" />
-                    <PasswordField fx:id="truststorePasswordField" prefWidth="220" promptText="Password (not saved)" />
+                    <PasswordField fx:id="truststorePasswordField" prefWidth="220" promptText="Not saved" />
                 </FlowPane>
 
                 <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">

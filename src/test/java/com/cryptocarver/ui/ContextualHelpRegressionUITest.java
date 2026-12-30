@@ -253,7 +253,7 @@ class ContextualHelpRegressionUITest {
                         assertEquals("R2_AUX_INPUT_SENTINEL", input.getText());
                         assertEquals("R2_AUX_OUTPUT_SENTINEL", output.getText());
                         assertEquals("000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F", key.getText());
-                        assertEquals(13, ((HelpContextAdapter) field(shell, "cipherHelpContextAdapter")).bindingCount());
+                        assertEquals(12, ((HelpContextAdapter) field(shell, "cipherHelpContextAdapter")).bindingCount());
                         helpMode.setSelected(false); shell.handleToggleContextualHelpMode();
                         shell.shutdown(); owner.close(); owner.setScene(null);
                         UiTestLifecycleExtension.runPending();
@@ -585,7 +585,7 @@ class ContextualHelpRegressionUITest {
                 var algorithm = cipher.getClass().getMethod("getSymmetricAlgorithmCombo").invoke(cipher);
                 @SuppressWarnings("unchecked") javafx.scene.control.ComboBox<String> combo = (javafx.scene.control.ComboBox<String>) algorithm;
                 assertTrue(adapter.isActive());
-                assertEquals(13, adapter.bindingCount());
+                assertEquals(12, adapter.bindingCount());
                 String alternate = combo.getItems().stream().filter(value -> !value.equals(combo.getValue())).findFirst().orElseThrow();
                 combo.setValue(alternate);
                 assertEquals(alternate.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9_.:-]+", "_"),

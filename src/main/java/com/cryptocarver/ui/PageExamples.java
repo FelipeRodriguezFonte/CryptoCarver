@@ -129,11 +129,6 @@ final class PageExamples {
     /** The formats that several pages ask for in the same place say nothing of which one is open. */
     private static final java.util.Set<String> SHARED = java.util.Set.of("inputFormatCombo", "outputFormatCombo");
 
-    /** The operation on screen in {@code place} among those whose id starts like {@code prefix}, or null. */
-    String offered(Node place, String prefix) {
-        return examples.keySet().stream().filter(id -> id.startsWith(prefix) && fields(place, examples.get(id)) > 0).findFirst().orElse(null);
-    }
-
     /** Fills the page; {@code done} and {@code failed} are called on the JavaFX thread. */
     void load(Node place, String operationId, Runnable done, Consumer<Throwable> failed) {
         Example shown = on(place, operationId);

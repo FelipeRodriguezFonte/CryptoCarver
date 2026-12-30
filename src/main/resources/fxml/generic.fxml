@@ -53,7 +53,7 @@
                 <Label fx:id="hashInputInfoLabel" styleClass="input-info"/>
                 <HBox spacing="8" alignment="CENTER_LEFT">
                     <Button text="Calculate Hash" fx:id="help_handleCalculateHash" onAction="#handleCalculateHash"
-                            styleClass="primary-button" maxWidth="180" minWidth="-Infinity"/>
+                            styleClass="primary-button" minWidth="-Infinity"/>
                     <Label text="The result follows what you type. Calculate also saves it in the history." wrapText="true" styleClass="helper-text"/>
                 </HBox>
                 </VBox>
@@ -186,8 +186,7 @@
                     </GridPane>
 
                     <FlowPane prefWrapLength="900" styleClass="responsive-action-bar">
-                        <Button text="Convert File" fx:id="help_handleConvertFile" onAction="#handleConvertFile"
-                                maxWidth="180" styleClass="primary-button"/>
+                        <Button text="Convert File" fx:id="help_handleConvertFile" onAction="#handleConvertFile" styleClass="primary-button"/>
                         <Button text="Compare Files (streaming)" fx:id="help_handleCompareFiles" onAction="#handleCompareFiles"
                                 maxWidth="180" styleClass="secondary-button" minWidth="-Infinity"/>
                         <Button text="Hash File SHA-256 (streaming)" minWidth="-Infinity" fx:id="help_handleHashFileStreaming" onAction="#handleHashFileStreaming"
@@ -298,8 +297,7 @@
             <ResponsiveColumns minHeight="-Infinity">
                 <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
                     <Label text="Generate random UUID (v4):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                    <Button text="Generate UUID" minWidth="-Infinity" fx:id="help_handleGenerateUUID" onAction="#handleGenerateUUID"
-                            maxWidth="180" styleClass="primary-button"/>
+                    <Button text="Generate UUID" minWidth="-Infinity" fx:id="help_handleGenerateUUID" onAction="#handleGenerateUUID" styleClass="primary-button"/>
                 </VBox>
                 <ResultCard>
                     <output>
@@ -328,7 +326,7 @@
                     </GridPane>
 
                     <Button text="Generate Random" fx:id="help_handleGenerateRandom" onAction="#handleGenerateRandom"
-                            styleClass="primary-button" maxWidth="180"/>
+                            styleClass="primary-button"/>
 
                 </VBox>
                 <ResultCard>
@@ -391,8 +389,7 @@
                         <TextField fx:id="modModulusField" GridPane.rowIndex="3" GridPane.columnIndex="1" maxWidth="Infinity" styleClass="monospace-field,form-field"/>
                     </GridPane>
 
-                    <Button text="Calculate" fx:id="help_handleModularCalculate" onAction="#handleModularCalculate"
-                            maxWidth="180" styleClass="primary-button"/>
+                    <Button text="Calculate" fx:id="help_handleModularCalculate" onAction="#handleModularCalculate" styleClass="primary-button"/>
 
                 </VBox>
                 <ResultCard>

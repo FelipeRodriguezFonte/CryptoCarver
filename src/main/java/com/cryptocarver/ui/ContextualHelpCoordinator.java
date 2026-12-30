@@ -438,14 +438,12 @@ public final class ContextualHelpCoordinator {
     }
 
     private void renderFpeApplicability() {
-        String direction = selectedCode(HelpContext.Selection.FPE_OPERATION);
         String algorithm = selectedCode(HelpContext.Selection.FPE_ALGORITHM);
         String preset = selectedCode(HelpContext.Selection.FPE_PRESET);
         String radixText = selectedCode(HelpContext.Selection.FPE_RADIX);
         String keyBytes = selectedCode(HelpContext.Selection.FPE_KEY_BYTES);
         String tweakBytes = selectedCode(HelpContext.Selection.FPE_TWEAK_BYTES);
         if (!algorithm.isBlank()) addLocalizedParagraph(text("help.fpe.currentAlgorithm") + ": " + algorithm);
-        if (!direction.isBlank()) addLocalizedParagraph(text("help.fpe.currentDirection") + ": " + direction);
         if (!preset.isBlank()) addLocalizedParagraph(text("help.fpe.currentPreset") + ": " + preset);
         if (!keyBytes.isBlank()) addLocalizedParagraph(text("help.fpe.currentKeyBytes") + ": " + keyBytes);
         if (!tweakBytes.isBlank()) addLocalizedParagraph(text("help.fpe.currentTweakBytes") + ": " + tweakBytes);

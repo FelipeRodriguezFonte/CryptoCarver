@@ -29,7 +29,6 @@ final class FieldLabels {
             Map.entry("asymmetricOutputFormatCombo", "Output format"),
             Map.entry("dukptSchemeCombo", "DUKPT scheme"),
             Map.entry("dukptAesKeyTypeCombo", "AES key type"),
-            Map.entry("dukptAesPinOperationCombo", "PIN block operation"),
             Map.entry("ebcdicDirectionCombo", "EBCDIC conversion"),
             Map.entry("keyLabStatusFilterCombo", "Status of the key"),
             Map.entry("keyLabTable", "Keys"),

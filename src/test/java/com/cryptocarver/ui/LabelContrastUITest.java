@@ -171,6 +171,7 @@ class LabelContrastUITest {
                     });
                     int expected = switch (view) {
                         case "certificates" -> 2;
+                        case "emv" -> 4;
                         case "keys" -> 8;
                         default -> 1;
                     };

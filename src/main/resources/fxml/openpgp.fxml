@@ -52,7 +52,7 @@
                                             <ColumnConstraints hgrow="ALWAYS"/>
                                         </columnConstraints>
                                         <Label text="User ID:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                                        <TextField GridPane.rowIndex="0" GridPane.columnIndex="1" fx:id="openPgpUserIdField" id="openPgpUserIdField" promptText="User ID, e.g. Alice &lt;alice@example.test&gt;" styleClass="form-field"/>
+                                        <TextField GridPane.rowIndex="0" GridPane.columnIndex="1" fx:id="openPgpUserIdField" id="openPgpUserIdField" promptText="e.g. Alice &lt;alice@example.test&gt;" styleClass="form-field"/>
                                     </GridPane>
                                     <Label text="The new secret key is protected with the passphrase above." styleClass="helper-text" wrapText="true" minHeight="-Infinity"/>
                                     <FlowPane hgap="8" vgap="8" styleClass="responsive-action-bar">
