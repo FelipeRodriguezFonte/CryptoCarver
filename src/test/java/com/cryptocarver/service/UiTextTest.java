@@ -47,6 +47,15 @@ class UiTextTest {
     }
 
     @Test
+    void theSizeOfAMacIsSaidInSpanish() {
+        I18nService spanish = service(LanguagePreference.ES);
+        assertEquals("AES CBC-MAC · tag de 8 bytes (medio último bloque) · clave: 16 bytes",
+                UiText.localize("AES CBC-MAC · 8-byte tag (half of the last block) · key: 16 bytes", spanish));
+        assertEquals("MAC antiguo o de pagos · tag de 4 bytes (medio último bloque) · clave: 8 bytes",
+                UiText.localize("Legacy/payment MAC · 4-byte tag (half of the last block) · key: 8 bytes", spanish));
+    }
+
+    @Test
     void translatesWholeTextsAndMessagesWithAVariablePart() {
         I18nService spanish = service(LanguagePreference.ES);
         assertEquals("Formato de salida:", UiText.localize("Output Format:", spanish));

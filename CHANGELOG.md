@@ -85,6 +85,9 @@
 - **El MAC de ISO 9797-1, algoritmos 2, 4 y 6, sale bien con datos que llenan sus bloques.** Los rellenos 1 y 3 añadían
   un bloque de ceros de más cuando la longitud ya era múltiplo de 8 bytes. En esos casos el MAC cambia respecto a
   versiones anteriores. Con 8 bytes o menos y relleno 1, los algoritmos 4 y 6 avisan de que necesitan dos bloques.
+- **La página de MAC dice el tamaño real.** CBC-MAC, X9.9, Retail-MAC e ISO 9797-1 algoritmo 1 dan medio bloque: 4 bytes
+  con DES y 3DES, 8 con AES. La página anunciaba el doble y ofrecía recortar a tamaños que no existen. Los algoritmos 2,
+  4 y 6 figuraban con 16 bytes y son 8. Los MAC no cambian.
 
 # 2.5.0 — 2026-12-24
 

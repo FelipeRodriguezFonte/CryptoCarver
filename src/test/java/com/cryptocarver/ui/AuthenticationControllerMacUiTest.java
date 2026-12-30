@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.crypto.MACOperations;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -27,6 +28,22 @@ class AuthenticationControllerMacUiTest {
         assertEquals(8, retail.outputBytes());
         assertEquals(4, retail.defaultTruncation());
         assertTrue(retail.warning().contains("payment-specific"));
+    }
+
+    /** The page offers to truncate up to the size it declares, so that size has to be the one of the MAC. */
+    @Test
+    void theDeclaredSizeIsTheOneOfTheMac() throws Exception {
+        for (String algorithm : MACOperations.SUPPORTED_ALGORITHMS) {
+            String expectedKey = MACOperations.getExpectedKeySize(algorithm);
+            byte[] key = new byte[expectedKey.startsWith("8 ") ? 8 : 16];
+            for (int i = 0; i < key.length; i++) key[i] = (byte) (i * 2 + 1);
+            int size = MACOperations.generate(new byte[24], key, algorithm).length;
+
+            var profile = AuthenticationController.macUiProfile(algorithm);
+            assertEquals(size, profile.outputBytes(), algorithm);
+            assertTrue(profile.info().contains(size + "-byte"), algorithm + ": " + profile.info());
+            assertTrue(profile.defaultTruncation() <= size, algorithm);
+        }
     }
 
     @Test
