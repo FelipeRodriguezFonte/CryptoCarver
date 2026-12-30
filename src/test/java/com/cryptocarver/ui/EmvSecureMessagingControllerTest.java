@@ -91,6 +91,7 @@ class EmvSecureMessagingControllerTest {
         EMVController controller = wire("Mastercard");
         controller.handleSmLoadExample();
         controller.handleSmDeriveSessionKeys();
+        get(controller, "smDataField").clear();
         get(controller, "smPinField").setText("12");
 
         controller.handleSmEncipherPin();

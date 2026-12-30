@@ -17,9 +17,8 @@ final class LocalizedChoices {
      * The lists whose options are phrases. Lists of algorithms and formats read the same in every language, and
      * lists of keys or profiles hold names the user chose, which must be shown as they are.
      */
-    static final Set<String> PHRASES = Set.of("fpeOperationCombo", "modOperationCombo", "cborViewCombo",
-            "dukptSchemeCombo", "dukptTdesUsageCombo", "dukptAesUsageCombo", "dukptAesPinOperationCombo",
-            "cvvTypeCombo", "arqcPaddingMethodCombo", "asn1TypeCombo", "asn1EncodeTypeCombo", "authMacTruncationCombo",
+    static final Set<String> PHRASES = Set.of("modOperationCombo", "cborViewCombo",
+            "dukptSchemeCombo", "dukptTdesUsageCombo", "dukptAesUsageCombo", "cvvTypeCombo", "arqcPaddingMethodCombo", "arpcMethodCombo", "asn1TypeCombo", "asn1EncodeTypeCombo", "authMacTruncationCombo",
             "ebcdicDirectionCombo", "batchOperationCombo", "endianWordSizeCombo", "asn1EncodeInputFormatCombo",
             "crlRevokeReasonCombo", "certKeyTypeCombo", "certIssueProfileCombo", "fpeAlphabetPresetCombo",
             "fileInputFormatCombo", "fileOutputFormatCombo", "manualInputFormatCombo", "manualOutputFormatCombo",

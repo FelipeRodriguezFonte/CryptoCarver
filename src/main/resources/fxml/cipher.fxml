@@ -96,26 +96,27 @@
                         <Label text="Encrypt text while preserving its alphabet and length. FF3-1 is legacy compatibility only; FPE does not authenticate data." styleClass="helper-text" wrapText="true" />
                         <GridPane hgap="12" vgap="8">
                             <columnConstraints>
-                                <ColumnConstraints minWidth="130" prefWidth="130" halignment="RIGHT" />
+                                <ColumnConstraints minWidth="130" prefWidth="130" />
                                 <ColumnConstraints hgrow="ALWAYS" />
                             </columnConstraints>
-                            <Label text="Operation:" styleClass="cipher-field-label" GridPane.columnIndex="0" GridPane.rowIndex="0" wrapText="true" minHeight="-Infinity" />
-                            <ComboBox fx:id="fpeOperationCombo" maxWidth="Infinity" styleClass="cipher-field" GridPane.columnIndex="1" GridPane.rowIndex="0" />
-                            <Label text="Algorithm:" styleClass="cipher-field-label" GridPane.columnIndex="0" GridPane.rowIndex="1" wrapText="true" minHeight="-Infinity" />
-                            <ComboBox fx:id="fpeAlgorithmCombo" maxWidth="Infinity" styleClass="cipher-field" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                            <Label text="AES key (hex):" styleClass="cipher-field-label" GridPane.columnIndex="0" GridPane.rowIndex="2" wrapText="true" minHeight="-Infinity" />
-                            <TextField fx:id="fpeKeyField" promptText="16, 24, or 32-byte AES key" styleClass="cipher-field,cipher-monospace" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                            <Label text="Tweak (hex):" styleClass="cipher-field-label" GridPane.columnIndex="0" GridPane.rowIndex="3" wrapText="true" minHeight="-Infinity" />
-                            <TextField fx:id="fpeTweakField" promptText="Optional for FF1; exactly 7 bytes for FF3-1" styleClass="cipher-field,cipher-monospace" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-                            <Label text="Alphabet:" styleClass="cipher-field-label" GridPane.columnIndex="0" GridPane.rowIndex="4" wrapText="true" minHeight="-Infinity" />
-                            <HBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="4">
+                            <Label text="Algorithm:" styleClass="cipher-field-label" GridPane.columnIndex="0" GridPane.rowIndex="0" wrapText="true" minHeight="-Infinity" />
+                            <ComboBox fx:id="fpeAlgorithmCombo" maxWidth="Infinity" styleClass="cipher-field" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                            <Label text="AES key (hex):" styleClass="cipher-field-label" GridPane.columnIndex="0" GridPane.rowIndex="1" wrapText="true" minHeight="-Infinity" />
+                            <TextField fx:id="fpeKeyField" promptText="16, 24, or 32-byte AES key" styleClass="cipher-field,cipher-monospace" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                            <Label text="Tweak (hex):" styleClass="cipher-field-label" GridPane.columnIndex="0" GridPane.rowIndex="2" wrapText="true" minHeight="-Infinity" />
+                            <TextField fx:id="fpeTweakField" promptText="Optional in FF1; 7 bytes in FF3-1" styleClass="cipher-field,cipher-monospace" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                            <Label text="Alphabet:" styleClass="cipher-field-label" GridPane.columnIndex="0" GridPane.rowIndex="3" wrapText="true" minHeight="-Infinity" />
+                            <HBox spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="3">
                                 <ComboBox fx:id="fpeAlphabetPresetCombo" prefWidth="190" />
                                 <TextField fx:id="fpeAlphabetField" promptText="Custom alphabet" HBox.hgrow="ALWAYS" styleClass="cipher-field,cipher-monospace" />
                             </HBox>
                         </GridPane>
                         <Label text="Input" styleClass="cipher-io-label" wrapText="true" minHeight="-Infinity" />
                         <TextArea fx:id="fpeInputArea" wrapText="true" styleClass="cipher-io-area,cipher-monospace" />
-                        <FlowPane styleClass="responsive-action-bar"><Button fx:id="fpeRunButton" text="Run FPE" onAction="#handleFpe" styleClass="primary-button" /></FlowPane>
+                        <FlowPane styleClass="responsive-action-bar">
+                            <Button fx:id="fpeEncryptButton" text="Encrypt" onAction="#handleFpeEncrypt" styleClass="primary-button" />
+                            <Button fx:id="fpeDecryptButton" text="Decrypt" onAction="#handleFpeDecrypt" styleClass="secondary-button" />
+                        </FlowPane>
                     </VBox>
                     <ResultCard published="false">
                         <output>
@@ -148,14 +149,14 @@
                             </HBox>
                             <Label text="Tag file:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
                             <HBox GridPane.rowIndex="3" GridPane.columnIndex="1" spacing="6" alignment="CENTER_LEFT">
-                                <TextField fx:id="fileCipherTagField" promptText="Detached AEAD tag path (.tag; required for GCM / ChaCha)" HBox.hgrow="ALWAYS" styleClass="form-field"/>
+                                <TextField fx:id="fileCipherTagField" promptText="Detached .tag file (AEAD only)" HBox.hgrow="ALWAYS" styleClass="form-field"/>
                                 <Button fx:id="fileCipherChooseTagBtn" accessibleText="Choose authentication tag file" text="Choose…" onAction="#chooseFileCipherTag" styleClass="secondary-button" minWidth="-Infinity"/>
                             </HBox>
                             <Label text="Key (hex):" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
                             <TextField GridPane.rowIndex="4" GridPane.columnIndex="1" fx:id="fileCipherKeyField" promptText="Key in hexadecimal" HBox.hgrow="ALWAYS" styleClass="monospace-field"/>
                             <Label text="IV / nonce (hex):" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
                             <HBox GridPane.rowIndex="5" GridPane.columnIndex="1" spacing="6" alignment="CENTER_LEFT">
-                                <TextField fx:id="fileCipherNonceField" promptText="IV / nonce in hexadecimal (fresh value for AEAD encryption)" HBox.hgrow="ALWAYS" styleClass="monospace-field"/>
+                                <TextField fx:id="fileCipherNonceField" promptText="Fresh for each encryption (hex)" HBox.hgrow="ALWAYS" styleClass="monospace-field"/>
                                 <Button fx:id="fileCipherGenerateNonceBtn" text="Generate" onAction="#generateFileCipherNonce" styleClass="secondary-button" minWidth="-Infinity"/>
                             </HBox>
                             <Label text="AAD (hex):" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="6" GridPane.columnIndex="0"/>

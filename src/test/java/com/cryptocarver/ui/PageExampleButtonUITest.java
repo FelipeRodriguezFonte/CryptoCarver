@@ -147,8 +147,7 @@ class PageExampleButtonUITest {
     }
 
     private boolean offersExample() {
-        return root.lookup("#examplePageButton") instanceof Button button && button.isVisible()
-                || ShownNodes.first(root.lookup("#pageToolsDock"), node -> node.getStyleClass().contains(PageTools.EXAMPLE_STYLE_CLASS)) != null;
+        return root.lookup("#examplePageButton") instanceof Button button && button.isVisible();
     }
 
     private List<ToggleButton> tabs() {

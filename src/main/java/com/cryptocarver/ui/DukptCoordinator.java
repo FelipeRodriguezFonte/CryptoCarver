@@ -26,7 +26,6 @@ final class DukptCoordinator {
             ComboBox<String> aesUsage,
             ComboBox<String> aesKeyType,
             TextField aesPinBlock,
-            ComboBox<String> aesPinOperation,
             HBox tdesOptions,
             HBox aesOptions,
             VBox aesPinBox) {
@@ -40,7 +39,6 @@ final class DukptCoordinator {
     private final ComboBox<String> dukptAesUsageCombo;
     private final ComboBox<String> dukptAesKeyTypeCombo;
     private final TextField dukptAesPinBlockField;
-    private final ComboBox<String> dukptAesPinOperationCombo;
     private final HBox dukptTdesOptionsBox;
     private final HBox dukptAesOptionsBox;
     private final VBox dukptAesPinBox;
@@ -55,7 +53,6 @@ final class DukptCoordinator {
         this.dukptAesUsageCombo = view.aesUsage();
         this.dukptAesKeyTypeCombo = view.aesKeyType();
         this.dukptAesPinBlockField = view.aesPinBlock();
-        this.dukptAesPinOperationCombo = view.aesPinOperation();
         this.dukptTdesOptionsBox = view.tdesOptions();
         this.dukptAesOptionsBox = view.aesOptions();
         this.dukptAesPinBox = view.aesPinBox();
@@ -99,7 +96,6 @@ final class DukptCoordinator {
         }
         if (dukptAesUsageCombo != null) { dukptAesUsageCombo.getItems().setAll("Data encryption (encrypt)", "Data encryption (decrypt)", "PIN encryption", "MAC generation", "MAC verification", "MAC both ways", "Key encryption", "Key derivation"); dukptAesUsageCombo.setValue("Data encryption (encrypt)"); }
         if (dukptAesKeyTypeCombo != null) { dukptAesKeyTypeCombo.getItems().setAll("AES-128", "AES-192", "AES-256"); dukptAesKeyTypeCombo.setValue("AES-128"); }
-        if (dukptAesPinOperationCombo != null) { dukptAesPinOperationCombo.getItems().setAll("Encrypt formatted PIN block", "Decrypt encrypted PIN block"); dukptAesPinOperationCombo.setValue("Encrypt formatted PIN block"); }
         updateDukptOptionsVisibility();
     }
 
@@ -225,13 +221,12 @@ final class DukptCoordinator {
         return "AES-192".equals(selection) ? AesDukpt.KeyType.AES192 : "AES-256".equals(selection) ? AesDukpt.KeyType.AES256 : AesDukpt.KeyType.AES128;
     }
 
-    void handleAesDukptPinBlock() {
+    void aesPinBlock(boolean decrypt) {
         try {
             if (dukptSchemeCombo == null || !dukptSchemeCombo.getValue().startsWith("AES")) {
                 throw new IllegalArgumentException(t("module.payments.error.aesDukptSelection"));
             }
             if (dukptBdkField == null || dukptBdkField.getText().isBlank()) throw new IllegalArgumentException(t("module.payments.error.aesDukptBdkRequired"));
-            boolean decrypt = dukptAesPinOperationCombo != null && dukptAesPinOperationCombo.getValue().startsWith("Decrypt");
             AesDukpt.KeyType type = selectedAesKeyType();
             AesDukpt.DerivedKey derived = AesDukpt.deriveWorkingKey(dukptBdkField.getText(), dukptKsnField.getText(), AesDukpt.KeyUsage.PIN_ENCRYPTION, type);
             String output = AesDukpt.cryptPinBlock(dukptBdkField.getText(), dukptKsnField.getText(), type, dukptAesPinBlockField.getText(), decrypt);

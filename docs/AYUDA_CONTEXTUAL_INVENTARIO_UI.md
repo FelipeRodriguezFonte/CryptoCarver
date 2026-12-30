@@ -291,15 +291,15 @@ Controller declarado: `com.cryptocarver.ui.CipherController`.
 - `symmetricEncryptButton` — **Button**, acción; etiqueta/prompt: “Encrypt”; `onAction`: `#handleSymmetricEncrypt`.
 - `symmetricDecryptButton` — **Button**, acción; etiqueta/prompt: “Decrypt”; `onAction`: `#handleSymmetricDecrypt`.
 **🔢 Format-Preserving Encryption (FF1 / FF3-1)**
-- `fpeOperationCombo` — **ComboBox**, entrada; etiqueta/prompt: “Operation:”; `onAction`: `—`.
 - `fpeAlgorithmCombo` — **ComboBox**, entrada; etiqueta/prompt: “Algorithm:”; `onAction`: `—`.
 - `fpeKeyField` — **TextField**, entrada; etiqueta/prompt: “16, 24, or 32-byte AES key”; `onAction`: `—`.
-- `fpeTweakField` — **TextField**, entrada; etiqueta/prompt: “Optional for FF1; exactly 7 bytes for FF3-1”; `onAction`: `—`.
+- `fpeTweakField` — **TextField**, entrada; etiqueta/prompt: “Optional in FF1; 7 bytes in FF3-1”; `onAction`: `—`.
 - `fpeAlphabetPresetCombo` — **ComboBox**, entrada; etiqueta/prompt: “fpeAlphabetPresetCombo”; `onAction`: `—`.
 - `fpeAlphabetField` — **TextField**, entrada; etiqueta/prompt: “Custom alphabet”; `onAction`: `—`.
+- `fpeEncryptButton` — **Button**, acción; etiqueta/prompt: “Encrypt”; `onAction`: `#handleFpeEncrypt`.
+- `fpeDecryptButton` — **Button**, acción; etiqueta/prompt: “Decrypt”; `onAction`: `#handleFpeDecrypt`.
 - `fpeInputArea` — **TextArea**, entrada; etiqueta/prompt: “Input”; `onAction`: `—`.
 - `fpeOutputArea` — **TextArea**, salida/read-only; etiqueta/prompt: “Output”; `onAction`: `—`; editable=false.
-- `fpeRunButton` — **Button**, acción; etiqueta/prompt: “Run FPE”; `onAction`: `#handleFpe`.
 
 El máximo de tweak FF1 que muestra la ficha procede de `FormatPreservingEncryption.maximumTweakLength()`, la misma constante de solo lectura que usa la validación del motor.
 **📁 File Cipher (Streaming)**
@@ -1161,10 +1161,10 @@ Controller declarado: `com.cryptocarver.ui.KeysController`.
 - `kdfResultArea` — **TextArea**, salida/read-only; etiqueta/prompt: “Derived key will appear here...”; `onAction`: `—`; editable=false, visible=false inicial.
 **🔗 AES Key Wrap (RFC 3394 / RFC 5649)**
 - `keyWrapModeCombo` — **ComboBox**, entrada; etiqueta/prompt: “Mode:”; `onAction`: `—`.
-- `keyWrapUnwrapCheck` — **CheckBox**, entrada; etiqueta/prompt: “Unwrap”; `onAction`: `—`.
 - `keyWrapKekField` — **TextField**, entrada; etiqueta/prompt: “KEK AES in hexadecimal (16, 24 or 32 bytes)”; `onAction`: `—`.
 - `keyWrapDataField` — **TextField**, entrada; etiqueta/prompt: “Key data / wrapped data in hexadecimal”; `onAction`: `—`.
-- `—` — **Button**, acción; etiqueta/prompt: “Execute Key Wrap”; `onAction`: `#handleAesKeyWrap`.
+- `—` — **Button**, acción; etiqueta/prompt: “Wrap”; `onAction`: `#handleAesKeyWrap`.
+- `—` — **Button**, acción; etiqueta/prompt: “Unwrap”; `onAction`: `#handleAesKeyUnwrap`.
 - `keyWrapResultArea` — **TextArea**, salida/read-only; etiqueta/prompt: “keyWrapResultArea”; `onAction`: `—`; editable=false, visible=false inicial.
 **🔒 TR-31 Key Blocks › Export (Wrap)**
 - `tr31KbpkExportField` — **TextField**, entrada; etiqueta/prompt: “Key Block Protection Key (hex)”; `onAction`: `—`.
@@ -1566,8 +1566,8 @@ Los campos y las cuatro acciones PIN tienen botones `?` creados por `PaymentsCon
 - `dukptAesKeyTypeCombo` — **ComboBox**, entrada; etiqueta/prompt: “AES key usage:”; `onAction`: `—`.
 - `—` — **Button**, acción; etiqueta/prompt: “Inspect KSN / Derive Key”; `onAction`: `#handleInspectDukpt`.
 - `dukptAesPinBlockField` — **TextField**, entrada; etiqueta/prompt: “04124389999AAAABAAAAAAAAAAAAAAAA”; `onAction`: `—`.
-- `dukptAesPinOperationCombo` — **ComboBox**, entrada; etiqueta/prompt: “dukptAesPinOperationCombo”; `onAction`: `—`.
-- `—` — **Button**, acción; etiqueta/prompt: “Process AES PIN block”; `onAction`: `#handleAesDukptPinBlock`.
+- `—` — **Button**, acción; etiqueta/prompt: “Encrypt PIN block”; `onAction`: `#handleAesDukptPinEncrypt`.
+- `—` — **Button**, acción; etiqueta/prompt: “Decrypt PIN block”; `onAction`: `#handleAesDukptPinDecrypt`.
 - `dukptResultArea` — **TextArea**, salida/read-only; etiqueta/prompt: “dukptResultArea”; `onAction`: `—`; editable=false.
 **🖥 payShield Host Command Bank**
 - `hsmHostHeaderField` — **TextField**, entrada; etiqueta/prompt: “0000”; `onAction`: `—`.
@@ -1691,7 +1691,6 @@ Controller declarado: `com.cryptocarver.ui.WalletController`.
 
 **General**
 - `—` — **Button**, acción; etiqueta/prompt: “Clear”; `onAction`: `#handleClear`.
-- `—` — **Button**, acción; etiqueta/prompt: “Load Example”; `onAction`: `#handleLoadExample`.
 **Issue**
 - `sdJwtAlgoCombo` — **ComboBox**, entrada; etiqueta/prompt: “Algorithm:”; `onAction`: `—`.
 - `sdJwtIssuerKeyArea` — **TextArea**, entrada; etiqueta/prompt: “-----BEGIN PRIVATE KEY-----”; `onAction`: `—`.

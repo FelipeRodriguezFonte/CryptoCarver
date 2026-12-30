@@ -41,7 +41,9 @@ final class EmvHceCoordinator {
     void handleHceLoadExample() {
         view.hceUdkField().get().setText("94E3194C02105E3B153438D562D5A49D");
         view.hceYearField().get().setText("26"); view.hceHoursField().get().setText("6431"); view.hceCounterField().get().setText("01");
-        view.hceMsdLukField().get().clear(); view.hceQvsdcLukField().get().clear();
+        // Every step can be tried on its own: the key that the first one derives is already in the others.
+        String luk = VisaHceOperations.limitedUseKey(view.hceUdkField().get().getText(), "26", "6431", "01");
+        view.hceMsdLukField().get().setText(luk); view.hceQvsdcLukField().get().setText(luk);
         view.hceMsdAtcField().get().setText("0001"); view.hceDeviceTypeField().get().setText("AAAA000000000001");
         view.hceAmountField().get().setText("000000001000"); view.hceOtherAmountField().get().setText("000000000000");
         view.hceCountryField().get().setText("0710"); view.hceTvrField().get().setText("0000000000");
@@ -61,7 +63,7 @@ final class EmvHceCoordinator {
             String luk = VisaHceOperations.limitedUseKey(udk, year, hours, counter);
             view.hceMsdLukField().get().setText(luk); view.hceQvsdcLukField().get().setText(luk);
             emvShow(view.hceResultArea().get(), t("module.emv.hce.lukResult", luk));
-            emvPublish("module.emv.hce.lukAction", "module.emv.hce.status", luk, true,
+            emvPublish("module.emv.hce.lukAction", "module.emv.hce.lukStatus", luk, true,
                     java.util.List.of(OperationDetail.secretDetail("UDK", udk), OperationDetail.secretDetail("LUK", luk)));
         } catch (Exception e) { InlineValidationSupport.noResult(reporter.get(), view.hceResultArea().get(), t("module.emv.hce.error", e.getMessage()), null, e); }
     }
@@ -73,7 +75,7 @@ final class EmvHceCoordinator {
             String device = emvHex(view.hceDeviceTypeField().get(), "module.emv.hce.deviceType", 8);
             String value = VisaHceOperations.msdVerificationValue(luk, atc, device);
             emvShow(view.hceResultArea().get(), t("module.emv.hce.msdResult", value));
-            emvPublish("module.emv.hce.msdAction", "module.emv.hce.status", value, false,
+            emvPublish("module.emv.hce.msdAction", "module.emv.hce.msdStatus", value, false,
                     java.util.List.of(OperationDetail.secretDetail("LUK", luk), OperationDetail.publicDetail("MSD", value)));
         } catch (Exception e) { InlineValidationSupport.noResult(reporter.get(), view.hceResultArea().get(), t("module.emv.hce.error", e.getMessage()), null, e); }
     }
@@ -94,7 +96,7 @@ final class EmvHceCoordinator {
                     + emvHex(view.hceCvrField().get(), "module.emv.hce.cvr", 4);
             String value = VisaHceOperations.qvsdcCryptogram(luk, terminal, chip);
             emvShow(view.hceResultArea().get(), t("module.emv.hce.qvsdcResult", value));
-            emvPublish("module.emv.hce.qvsdcAction", "module.emv.hce.status", value, false,
+            emvPublish("module.emv.hce.qvsdcAction", "module.emv.hce.qvsdcStatus", value, false,
                     java.util.List.of(OperationDetail.secretDetail("LUK", luk), OperationDetail.publicDetail("qVSDC", value)));
         } catch (Exception e) { InlineValidationSupport.noResult(reporter.get(), view.hceResultArea().get(), t("module.emv.hce.error", e.getMessage()), null, e); }
     }

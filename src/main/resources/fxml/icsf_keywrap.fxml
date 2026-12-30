@@ -3,6 +3,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import com.cryptocarver.ui.ResultCard?>
+<?import com.cryptocarver.ui.PageTabs?>
 <?import com.cryptocarver.ui.ResponsiveColumns?>
 
 <TitledPane fx:id="icsfKeyWrapPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
@@ -17,7 +18,7 @@
                    text="⚠ Key material is handled IN THE CLEAR here, because that is what reproducing the host's arithmetic requires. Use test keys. The reports this writes carry whole keys and whole tokens in hexadecimal."
                    wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
 
-            <TabPane fx:id="icsfKeyWrapTabs" tabClosingPolicy="UNAVAILABLE">
+            <PageTabs fx:id="icsfKeyWrapTabs" tabClosingPolicy="UNAVAILABLE">
 
                 <!-- ============================ EXPORT ============================ -->
                 <Tab fx:id="icsfKeyWrapExportTab" text="Export (CSNBKEX)">
@@ -38,7 +39,7 @@
                                       maxWidth="Infinity"/>
                             <Label text="Control Vector (hex, optional):" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
                             <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfExportCvField" GridPane.rowIndex="3" GridPane.columnIndex="1"
-                                       promptText="blank uses the Table 676 default for the key type"/>
+                                       promptText="Blank: the one of the key type"/>
                             <Label text="KEK variant:" GridPane.rowIndex="4" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
                             <ComboBox fx:id="icsfExportVariantCombo" GridPane.rowIndex="4" GridPane.columnIndex="1"
                                       maxWidth="Infinity"/>
@@ -47,7 +48,7 @@
                                       maxWidth="Infinity"/>
                             <Label text="Random number (hex, optional):" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
                             <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfExportRnField" GridPane.rowIndex="6" GridPane.columnIndex="1"
-                                       promptText="8 bytes for the CSNBKYT verification pattern; blank means zeroes"/>
+                                       promptText="8 bytes; blank means zeroes"/>
                         </GridPane>
                         <CheckBox fx:id="icsfExportHostVersionCheck"
                                   text="Byte 4 as real hosts write it (X'00' even for double and triple keys)" wrapText="true" minHeight="-Infinity"/>
@@ -71,7 +72,7 @@
                             </columnConstraints>
                             <Label text="Token or cryptogram (hex):" GridPane.rowIndex="0" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
                             <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfImportInputField" GridPane.rowIndex="0" GridPane.columnIndex="1"
-                                       promptText="a 64-byte token, or a bare 8/16/24-byte cryptogram"/>
+                                       promptText="64-byte token, or 8/16/24 bytes"/>
                             <Label text="KEK / IMPORTER (hex):" GridPane.rowIndex="1" GridPane.columnIndex="0" wrapText="true" minHeight="-Infinity"/>
                             <TextField styleClass="ux-inline-00bdf36a65" fx:id="icsfImportKekField" GridPane.rowIndex="1" GridPane.columnIndex="1"
                                        promptText="the transport key, in the clear"/>
@@ -146,7 +147,7 @@
                         </HBox>
                     </VBox>
                 </Tab>
-            </TabPane>
+            </PageTabs>
 
             <Label fx:id="icsfKeyWrapFeedbackLabel" text="Ready" wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
 

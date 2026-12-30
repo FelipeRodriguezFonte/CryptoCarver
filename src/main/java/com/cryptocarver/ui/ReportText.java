@@ -94,7 +94,9 @@ final class ReportText {
         List<Block> blocks = new Reader(lines).read();
         long said = blocks.stream().filter(block -> block instanceof Row || block instanceof Claim || block instanceof Layout layout && layout.carried()).count();
         long headings = blocks.stream().filter(block -> block instanceof Heading).count();
-        return said > 1 || said + headings > 1 || said == 1 && blocks.size() > 1 ? blocks : List.of();
+        // One line alone is a value with a colon in it, unless the page says that it is its result.
+        boolean told = blocks.size() == 1 && blocks.get(0) instanceof Row row && row.marked();
+        return told || said > 1 || said + headings > 1 || said == 1 && blocks.size() > 1 ? blocks : List.of();
     }
 
     private static final class Reader {

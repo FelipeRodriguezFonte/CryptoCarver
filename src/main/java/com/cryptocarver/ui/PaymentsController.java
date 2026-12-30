@@ -134,7 +134,7 @@ public class PaymentsController {
     @FXML private TextArea derivePvvResultArea;
     @FXML private TextField dukptBdkField, dukptKsnField, dukptAesPinBlockField;
     @FXML private TextArea dukptResultArea;
-    @FXML private ComboBox<String> dukptSchemeCombo, dukptTdesUsageCombo, dukptAesUsageCombo, dukptAesKeyTypeCombo, dukptAesPinOperationCombo;
+    @FXML private ComboBox<String> dukptSchemeCombo, dukptTdesUsageCombo, dukptAesUsageCombo, dukptAesKeyTypeCombo;
     @FXML private HBox dukptTdesOptionsBox, dukptAesOptionsBox;
     @FXML private VBox dukptAesPinBox;
 
@@ -142,7 +142,10 @@ public class PaymentsController {
     public void handleInspectDukpt() { dukpt().handleInspectDukpt(); }
 
     @FXML
-    public void handleAesDukptPinBlock() { dukpt().handleAesDukptPinBlock(); }
+    public void handleAesDukptPinEncrypt() { dukpt().aesPinBlock(false); }
+
+    @FXML
+    public void handleAesDukptPinDecrypt() { dukpt().aesPinBlock(true); }
 
     @FXML
     public void handleHsmHostCompose() { hsmHost().handleHsmHostCompose(); }
@@ -307,7 +310,7 @@ public class PaymentsController {
 
     private DukptCoordinator dukpt() {
         if (dukpt == null) {
-            dukpt = new DukptCoordinator(new DukptCoordinator.View(dukptBdkField, dukptKsnField, dukptResultArea, dukptSchemeCombo, dukptTdesUsageCombo, dukptAesUsageCombo, dukptAesKeyTypeCombo, dukptAesPinBlockField, dukptAesPinOperationCombo, dukptTdesOptionsBox, dukptAesOptionsBox, dukptAesPinBox), () -> mainController);
+            dukpt = new DukptCoordinator(new DukptCoordinator.View(dukptBdkField, dukptKsnField, dukptResultArea, dukptSchemeCombo, dukptTdesUsageCombo, dukptAesUsageCombo, dukptAesKeyTypeCombo, dukptAesPinBlockField, dukptTdesOptionsBox, dukptAesOptionsBox, dukptAesPinBox), () -> mainController);
         }
         return dukpt;
     }

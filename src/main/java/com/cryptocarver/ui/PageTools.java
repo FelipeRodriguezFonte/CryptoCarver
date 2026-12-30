@@ -15,8 +15,6 @@ import java.util.List;
 final class PageTools {
     static final String STYLE_CLASS = "page-tools";
     static final String CLEARS_STYLE_CLASS = "page-clear";
-    /** The button of a page that has examples of its own. */
-    static final String EXAMPLE_STYLE_CLASS = "page-example";
     private static final String INITIAL_TEXT = "cryptocarver.initialText";
 
     private final Pane dock;
@@ -37,7 +35,7 @@ final class PageTools {
         lent = ShownNodes.matching(place, node -> node.getStyleClass().contains(STYLE_CLASS)).stream()
                 .map(LentNode::new).toList();
         for (int at = 0; at < lent.size(); at++) lent.get(at).to(dock, at + 2);
-        boolean example = hasExample && !lentHas(EXAMPLE_STYLE_CLASS);
+        boolean example = hasExample;
         show(ownExample, example);
         show(ownClear, returnsResult && !lentHas(CLEARS_STYLE_CLASS));
         show(dock, returnsResult || example || !lent.isEmpty());

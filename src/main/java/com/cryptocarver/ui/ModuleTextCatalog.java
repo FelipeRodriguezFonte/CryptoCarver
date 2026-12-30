@@ -201,10 +201,11 @@ public final class ModuleTextCatalog {
         map.put("🔐 Key Derivation (KDF)", "module.keys.kdf");
         map.put("Derive Key", "module.keys.derive");
         map.put("🔗 AES Key Wrap (RFC 3394 / RFC 5649)", "module.keys.keyWrap");
-        map.put("Execute Key Wrap", "module.keys.executeWrap");
+        map.put("Wrap", "module.keys.wrapKey");
+        map.put("Unwrap", "module.keys.unwrapKey");
         map.put("🏛 Thales Variant LMK",
                 "module.keys.thales.title");
-        map.put("Two different things are both called a variant here. The key type variant enforces what kind of key this is and lands on the first byte of the LMK; the key scheme variant enforces the order of a multi-part key and lands on the first byte of the LMK's right half. Both are applied to the encrypting key, and each 8-byte part is encrypted separately in ECB.",
+        map.put("The key type decides the variant of the LMK's first byte; the key scheme, the one of its right half in a multi-part key. Each 8-byte part is encrypted on its own in ECB.",
                 "module.keys.thales.help");
         map.put("LMK pair:",
                 "module.keys.thales.lmk");
@@ -230,7 +231,7 @@ public final class ModuleTextCatalog {
                 "module.keys.thales.lookup");
         map.put("🧱 Thales Key Block",
                 "module.keys.keyBlock.title");
-        map.put("Same shape as an ANSI X9.143 / TR-31 block, with three differences that make a generic TR-31 reader refuse it: the version ID is a digit rather than a letter, Thales adds its own key usage codes, and it adds its own optional header blocks. The usage table is not a list of names — it says which algorithms and modes each usage permits, which is what lets a malformed header be called malformed. Give it the Key Block LMK and it also unwraps the key and checks the authenticator, which binds the header to the key: change one character of either and it stops matching.",
+        map.put("Reads a Thales Key Block and says what its usage, algorithm and mode permit. With the Key Block LMK it also recovers the key and checks the authenticator.",
                 "module.keys.keyBlock.help");
         map.put("Key block (with or without its leading S):",
                 "module.keys.keyBlock.input");
@@ -297,7 +298,7 @@ public final class ModuleTextCatalog {
         map.put("Provenance:", "icsf.token.provenance");
         map.put("Input format:", "icsf.token.inputFormat");
         map.put("Label:", "icsf.token.label");
-        map.put("Optional: names this token in History, e.g. CKDS PROD · DATAENC.ZPK.001",
+        map.put("Optional, e.g. DATAENC.ZPK.001",
                 "icsf.token.labelPrompt");
         map.put("Provenance is not derivable from the bytes, so it is declared, not detected. It "
                 + "changes how an absent MKVP or TVV is read: normal in a raw non-KDSR CKDS "
@@ -790,7 +791,7 @@ public final class ModuleTextCatalog {
         map.put("Key Alias:", "module.wss.keyAlias");
         map.put("Load Keys", "module.wss.loadKeys");
         map.put("Private Key Password:", "module.wss.privateKeyPassword");
-        map.put("Leave blank if same as KeyStore", "module.wss.privateKeyPrompt");
+        map.put("Blank if same as KeyStore", "module.wss.privateKeyPrompt");
         map.put("Sign SOAP Body", "module.wss.signBody");
         map.put("Signed SOAP Output:", "module.wss.signedOutput");
         map.put("Save Signed XML...", "module.wss.saveSigned");
@@ -880,8 +881,6 @@ public final class ModuleTextCatalog {
                 "module.wallet.lbl.credentialTypeVctOptional");
         map.put("Claims to reveal (one per line; empty reveals all):",
                 "module.wallet.lbl.claimsToRevealOne");
-        map.put("Key binding — audience and nonce, both or neither:",
-                "module.wallet.lbl.keyBindingAudienceAnd");
         map.put("Holder private key (PEM, for the Key Binding JWT):",
                 "module.wallet.lbl.holderPrivateKeyPEM");
         map.put("Holder public key (PEM, optional — needed to verify key binding):",
@@ -918,8 +917,6 @@ public final class ModuleTextCatalog {
                 "module.wallet.lbl.presentationSDJWTVC");
         map.put("Transaction data entries, one per line — every one must be covered by the Key Binding JWT:",
                 "module.wallet.lbl.transactionDataEntriesOne");
-        map.put("Expected audience, nonce and response mode:",
-                "module.wallet.lbl.expectedAudienceNonceAnd");
         map.put("Request object (a signed JAR, or the plain JSON request):",
                 "module.wallet.lbl.requestObjectASigned");
         map.put("Verifier public key (PEM, optional):",
@@ -943,7 +940,6 @@ public final class ModuleTextCatalog {
         map.put("Build transaction data", "module.wallet.buildTransactionData");
         map.put("Verify dynamic linking", "module.wallet.verifyDynamicLinking");
         map.put("Inspect an OpenID4VP request", "module.wallet.inspectOid4vp");
-        map.put("Load Example", "module.wallet.loadExample");
         return map;
     }
 
@@ -1134,7 +1130,12 @@ public final class ModuleTextCatalog {
         map.put("AES key usage:", "module.payments.aesUsage");
         map.put("Inspect KSN / Derive Key", "module.payments.inspectDerive");
         map.put("AES DUKPT PIN block (ISO 9564-4, 16 bytes; lab):", "module.payments.aesPinBlockHelp");
-        map.put("Process AES PIN block", "module.payments.processAesPin");
+        map.put("Encrypt PIN block", "module.payments.encryptAesPin");
+        map.put("Decrypt PIN block", "module.payments.decryptAesPin");
+        map.put("Scheme:", "module.payments.schemeLabel");
+        map.put("Offset", "module.payments.offsetTab");
+        map.put("PVV", "module.payments.pvvTab");
+        map.put("PIN from PVV", "module.payments.findPinTab");
         map.put("🖥 payShield Host Command Bank", "module.payments.hsmHost.title");
         map.put("Compose and inspect host frames locally. The bank never opens a socket. Command bodies remain opaque unless their field layout has been verified from a primary manual or an external vector.", "module.payments.hsmHost.help");
         map.put("Message header:", "module.payments.hsmHost.header");
@@ -1184,7 +1185,7 @@ public final class ModuleTextCatalog {
     public static Map<String, String> emv() {
         Map<String, String> map = common();
         map.put("Derive the DS partial key, calculate its OWHF2 digest and the DS Summary (OWHF1).", "module.emv.ds.help");
-        map.put("3. Summary (OWHF1)", "module.emv.ds.step3");
+        map.put("Summary (OWHF1)", "module.emv.ds.step3");
         map.put("DS Summary 1:", "module.emv.ds.summary1");
         map.put("Amount authorized:", "module.emv.ds.amount");
         map.put("Currency code:", "module.emv.ds.currency");
@@ -1199,7 +1200,10 @@ public final class ModuleTextCatalog {
         map.put("🔐 Secure Messaging (Issuer Script)", "module.emv.sm.title");
         map.put("Session keys, the enciphered PIN of a PIN change command and the command MAC, Mastercard or Visa. Each step fills the fields of the next; all of them stay editable.", "module.emv.sm.help");
         map.put("Scheme:", "module.emv.sm.scheme");
-        map.put("1. Card and session keys", "module.emv.sm.step1");
+        map.put("Card and session keys", "module.emv.sm.step1");
+        map.put("1. Session keys", "module.emv.sm.tab1");
+        map.put("2. New PIN", "module.emv.sm.tab2");
+        map.put("3. Command MAC", "module.emv.sm.tab3");
         map.put("MK-SMI (Mastercard):", "module.emv.sm.mkSmi");
         map.put("MK-SMC (Mastercard):", "module.emv.sm.mkSmc");
         map.put("PAN/SqNr (Mastercard):", "module.emv.sm.panSeq");
@@ -1209,30 +1213,30 @@ public final class ModuleTextCatalog {
         map.put("SK MAC:", "module.emv.sm.skMac");
         map.put("SK ENC:", "module.emv.sm.skEnc");
         map.put("Derive Session Keys", "module.emv.sm.deriveSessionKeys");
-        map.put("2. PIN change data", "module.emv.sm.step2");
+        map.put("PIN change data", "module.emv.sm.step2");
         map.put("New PIN:", "module.emv.sm.newPin");
         map.put("UDK A (Visa):", "module.emv.sm.udkA");
         map.put("Encipher PIN", "module.emv.sm.encipherPin");
-        map.put("3. Command MAC", "module.emv.sm.step3");
         map.put("CLA INS P1 P2 Lc:", "module.emv.sm.header");
         map.put("Command data:", "module.emv.sm.data");
         map.put("Generate MAC", "module.emv.sm.generateMac");
-        map.put("Issuer MAC master key, 16 bytes", "module.emv.sm.prompt.mkSmi");
-        map.put("Issuer encryption master key, 16 bytes", "module.emv.sm.prompt.mkSmc");
-        map.put("16 digits of PAN and sequence number", "module.emv.sm.prompt.panSeq");
-        map.put("Card MAC key, 16 bytes", "module.emv.sm.prompt.udkSmi");
-        map.put("Card encryption key, 16 bytes", "module.emv.sm.prompt.udkSmc");
+        map.put("Issuer key, 16 bytes", "module.emv.sm.prompt.mkSmc");
+        map.put("PAN and sequence, 16 digits", "module.emv.sm.prompt.panSeq");
+        map.put("Card key, 16 bytes", "module.emv.sm.prompt.udkSmc");
         map.put("Application cryptogram, 8 bytes", "module.emv.sm.prompt.ac");
         map.put("Filled by Derive Session Keys", "module.emv.sm.prompt.sessionKey");
         map.put("4 to 12 digits", "module.emv.sm.prompt.pin");
-        map.put("Card key the Visa PIN block is bound to, 16 bytes", "module.emv.sm.prompt.udkA");
+        map.put("Visa card key, 16 bytes", "module.emv.sm.prompt.udkA");
         map.put("5 bytes, e.g. 8424000210", "module.emv.sm.prompt.header");
         map.put("Filled by Encipher PIN", "module.emv.sm.prompt.data");
         map.put("📱 Visa HCE", "module.emv.hce.title");
         map.put("Derive a limited-use key, then calculate MSD and qVSDC values. Each result remains editable in the next step.", "module.emv.hce.help");
-        map.put("1. Limited-use key (LUK)", "module.emv.hce.step1");
-        map.put("2. MSD verification value", "module.emv.hce.step2");
-        map.put("3. qVSDC cryptogram", "module.emv.hce.step3");
+        map.put("Limited-use key (LUK)", "module.emv.hce.step1");
+        map.put("1. LUK", "module.emv.hce.tab1");
+        map.put("2. MSD", "module.emv.hce.tab2");
+        map.put("3. qVSDC", "module.emv.hce.tab3");
+        map.put("MSD verification value", "module.emv.hce.step2");
+        map.put("qVSDC cryptogram", "module.emv.hce.step3");
         map.put("UDK:", "module.emv.hce.udk");
         map.put("Year:", "module.emv.hce.year");
         map.put("Hours since January 1:", "module.emv.hce.hours");
@@ -1255,15 +1259,14 @@ public final class ModuleTextCatalog {
         map.put("Derive LUK", "module.emv.hce.lukAction");
         map.put("Calculate MSD", "module.emv.hce.msdAction");
         map.put("Calculate qVSDC", "module.emv.hce.qvsdcAction");
-        map.put("16 bytes of card key in hex", "module.emv.hce.prompt.udk");
+        map.put("16 bytes in hex", "module.emv.hce.prompt.udk");
         map.put("1 or 2 decimal digits", "module.emv.hce.prompt.year");
         map.put("4 decimal digits", "module.emv.hce.prompt.hours");
         map.put("2 decimal digits", "module.emv.hce.prompt.counter");
-        map.put("16-byte LUK in hex; filled by step 1", "module.emv.hce.prompt.luk");
+        map.put("16 bytes, from step 1", "module.emv.hce.prompt.luk");
         map.put("2 bytes in hex", "module.emv.hce.prompt.atc");
         map.put("8 bytes in hex", "module.emv.hce.prompt.deviceType");
         map.put("6 bytes in hex", "module.emv.hce.prompt.amount");
-        map.put("6 bytes in hex (other amount)", "module.emv.hce.prompt.otherAmount");
         map.put("2 bytes in hex (country)", "module.emv.hce.prompt.country");
         map.put("5 bytes in hex", "module.emv.hce.prompt.tvr");
         map.put("2 bytes in hex (currency)", "module.emv.hce.prompt.currency");
@@ -1279,19 +1282,20 @@ public final class ModuleTextCatalog {
         map.put("CAP Token", "module.emv.cap.title");
         map.put("Compresses token data with the IPB. The PAN sequence number is included only when IAF bit 40 is set.", "module.emv.cap.help");
         map.put("Calculate CAP token", "module.emv.cap.action");
-                map.put("1. DS partial key (DSPK)", "module.emv.ds.step1");
-        map.put("2. Digest (OWHF2)", "module.emv.ds.step2");
+        map.put("DS partial key (DSPK)", "module.emv.ds.step1");
+        map.put("1. DSPK", "module.emv.ds.tab1");
+        map.put("2. Digest", "module.emv.ds.tab2");
+        map.put("3. Summary", "module.emv.ds.tab3");
+        map.put("Digest (OWHF2)", "module.emv.ds.step2");
         map.put("DS ID:", "module.emv.ds.id");
         map.put("Operator ID:", "module.emv.ds.operatorId");
         map.put("DS input:", "module.emv.ds.input");
         map.put("Derive DSPK", "module.emv.ds.dspkAction");
         map.put("Calculate digest", "module.emv.ds.digestAction");
         map.put("At least 6 bytes in hex", "module.emv.ds.prompt.id");
-        map.put("8-byte operator ID in hex", "module.emv.ds.prompt.operatorId");
-        map.put("8-byte DS input in hex", "module.emv.ds.prompt.input");
         map.put("🧾 Offline Data Authentication (SDA/DDA/CDA)",
                 "module.emv.oda.title");
-        map.put("Each key is recovered from the certificate above it: the CA key opens tag 90, the issuer key it yields opens tag 9F46, and the ICC key that yields checks the dynamic signature. The static data is part of the ICC certificate's own hash, so an AFL assembled wrongly fails while recovering the key, not where anyone looks for it. SDA proves an issuer signed this data once and nothing about the card in front of you.",
+        map.put("The CA key opens the issuer certificate (tag 90), the issuer key opens the ICC certificate (tag 9F46), and the ICC key checks the dynamic signature.",
                 "module.emv.oda.help");
         map.put("Certificate chain",
                 "module.emv.oda.chain");
@@ -1391,7 +1395,7 @@ public final class ModuleTextCatalog {
         map.put("Load Content file...", "module.cms.loadContent");
         map.put("Truststore (Optional, for PKIX path validation):", "module.cms.truststore");
         map.put("Select Truststore...", "module.cms.selectTruststore");
-        map.put("Password (not saved)", "module.cms.passwordPrompt");
+        map.put("Not saved", "module.cms.passwordPrompt");
         map.put("Validate revocation online (OCSP/CRL)", "module.cms.onlineRevocation");
         map.put("Inspect CMS", "module.cms.inspect");
         map.put("Export Report", "module.cms.export");

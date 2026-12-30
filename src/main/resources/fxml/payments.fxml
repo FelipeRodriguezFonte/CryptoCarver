@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import com.cryptocarver.ui.PageTabs?>
 <?import com.cryptocarver.ui.ResponsiveColumns?>
 <?import com.cryptocarver.ui.ResultCard?>
 
@@ -70,7 +71,7 @@
                             <ComboBox fx:id="pinBlockFormatCombo" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
                             <Label fx:id="pinBlockPaddingLabel" text="Padding:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="4" wrapText="true" minHeight="-Infinity"/>
                             <ComboBox fx:id="pinBlockPaddingCombo" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
-                            <Button fx:id="encodePinBlockButton" text="Encode PIN Block" onAction="#handleEncodePinBlock" styleClass="primary-button" maxWidth="180" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+                            <Button fx:id="encodePinBlockButton" text="Encode PIN Block" onAction="#handleEncodePinBlock" styleClass="primary-button" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
 
                             <Separator GridPane.columnIndex="0" GridPane.rowIndex="6" GridPane.columnSpan="2"/>
 
@@ -113,7 +114,7 @@
                             <TextField fx:id="encPanFieldEncode" promptText="13-19 digits" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
                             <Label text="Encryption Key (Hex):" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="3" wrapText="true" minHeight="-Infinity"/>
                             <TextField fx:id="encPinBlockKeyField" promptText="16/32/48 hex (TDES)" styleClass="monospace-field,form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
-                            <Button fx:id="encodeEncryptedPinBlockButton" text="Encode" onAction="#handleEncodeEncryptedPinBlock" styleClass="primary-button" maxWidth="150" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                            <Button fx:id="encodeEncryptedPinBlockButton" text="Encode" onAction="#handleEncodeEncryptedPinBlock" styleClass="primary-button" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
 
                             <Separator GridPane.columnIndex="0" GridPane.rowIndex="5" GridPane.columnSpan="2"/>
 
@@ -160,7 +161,7 @@
                                 <HBox spacing="6" alignment="CENTER_LEFT"><Label text="Pad Char:" styleClass="form-label" minWidth="-Infinity"/><TextField fx:id="ibm3624PadField" text="F" styleClass="form-field" prefWidth="50"/></HBox>
                             </FlowPane>
 
-                            <Button id="help_handleGenerateIbm3624Pin" text="Generate PIN" onAction="#handleGenerateIbm3624Pin" styleClass="primary-button" maxWidth="150" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
+                            <Button id="help_handleGenerateIbm3624Pin" text="Generate PIN" onAction="#handleGenerateIbm3624Pin" styleClass="primary-button" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
 
                             <Separator GridPane.columnIndex="0" GridPane.rowIndex="8" GridPane.columnSpan="2"/>
 
@@ -181,54 +182,64 @@
             <TitledPane text="🔑 PIN Utilities (Offset &amp; PVV)" styleClass="page-columns">
                 <ResponsiveColumns minHeight="-Infinity">
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
-                        <GridPane hgap="10" vgap="9" styleClass="form-grid">
-                            <columnConstraints>
-                                <ColumnConstraints minWidth="160" prefWidth="160"/>
-                                <ColumnConstraints hgrow="ALWAYS"/>
-                            </columnConstraints>
-                            <Label text="Generate Offset (IBM 3624)" styleClass="form-label,ux-inline-689e8d50bc" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.columnSpan="2" wrapText="true" minHeight="-Infinity"/>
-                            <Label text="PVK (Hex):" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="1" wrapText="true" minHeight="-Infinity"/>
-                            <TextField fx:id="genOffsetPvkField" promptText="16/32 hex chars" styleClass="monospace-field,form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
-                            <Label text="Dec Table (16 digits):" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="2" wrapText="true" minHeight="-Infinity"/>
-                            <TextField fx:id="genOffsetDecTableField" text="0123456789012345" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
-                            <Label text="PAN:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="3" wrapText="true" minHeight="-Infinity"/>
-                            <TextField fx:id="genOffsetPanField" promptText="13-19 digits" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
-                            <Label text="Desired PIN:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="4" wrapText="true" minHeight="-Infinity"/>
-                            <TextField fx:id="genOffsetPinField" promptText="4-12 digits" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
-
-                            <FlowPane hgap="8" vgap="8" prefWrapLength="360" alignment="CENTER_LEFT" GridPane.columnIndex="0" GridPane.rowIndex="5" GridPane.columnSpan="2">
-                                <HBox spacing="6" alignment="CENTER_LEFT"><Label text="Start Pos:" styleClass="form-label" minWidth="-Infinity"/><TextField fx:id="genOffsetStartField" text="0" styleClass="form-field" prefWidth="50"/></HBox>
-                                <HBox spacing="6" alignment="CENTER_LEFT"><Label text="Length:" styleClass="form-label" minWidth="-Infinity"/><TextField fx:id="genOffsetLengthField" text="16" styleClass="form-field" prefWidth="50"/></HBox>
-                                <HBox spacing="6" alignment="CENTER_LEFT"><Label text="Pad Char:" styleClass="form-label" minWidth="-Infinity"/><TextField fx:id="genOffsetPadField" text="F" styleClass="form-field" prefWidth="50"/></HBox>
-                            </FlowPane>
-                            <Button id="help_handleGenerateOffsetUtility" text="Generate Offset" onAction="#handleGenerateOffsetUtility" styleClass="primary-button" maxWidth="150" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
-
-                            <Separator GridPane.columnIndex="0" GridPane.rowIndex="8" GridPane.columnSpan="2"/>
-
-                            <Label text="Generate PVV (VISA)" styleClass="form-label,ux-inline-689e8d50bc" GridPane.columnIndex="0" GridPane.rowIndex="9" GridPane.columnSpan="2" wrapText="true" minHeight="-Infinity"/>
-                            <Label text="PVK (Hex):" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="10" wrapText="true" minHeight="-Infinity"/>
-                            <TextField fx:id="genPvvPvkField" promptText="16/32 hex chars" styleClass="monospace-field,form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="10"/>
-                            <Label text="PAN:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="11" wrapText="true" minHeight="-Infinity"/>
-                            <TextField fx:id="genPvvPanField" promptText="13-19 digits" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="11"/>
-                            <Label text="PIN:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="12" wrapText="true" minHeight="-Infinity"/>
-                            <TextField fx:id="genPvvPinField" promptText="4 digits" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="12"/>
-                            <Label text="PVK Index:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="13" wrapText="true" minHeight="-Infinity"/>
-                            <TextField fx:id="genPvvKeyIndexField" promptText="0-9 (Optional)" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="13"/>
-                            <Button id="help_handleGeneratePVVUtility" text="Generate PVV" onAction="#handleGeneratePVVUtility" styleClass="secondary-button" maxWidth="150" GridPane.columnIndex="1" GridPane.rowIndex="14"/>
-
-                            <Separator GridPane.columnIndex="0" GridPane.rowIndex="16" GridPane.columnSpan="2"/>
-
-                            <Label text="Derive PIN from PVV (VISA)" styleClass="form-label,ux-inline-689e8d50bc" GridPane.columnIndex="0" GridPane.rowIndex="17" GridPane.columnSpan="2" wrapText="true" minHeight="-Infinity"/>
-                            <Label text="PVK (Hex):" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="18" wrapText="true" minHeight="-Infinity"/>
-                            <TextField fx:id="derivePvvPvkField" promptText="16/32 hex chars" styleClass="monospace-field,form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="18"/>
-                            <Label text="PAN:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="19" wrapText="true" minHeight="-Infinity"/>
-                            <TextField fx:id="derivePvvPanField" promptText="13-19 digits" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="19"/>
-                            <Label text="Target PVV:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="20" wrapText="true" minHeight="-Infinity"/>
-                            <TextField fx:id="derivePvvTargetPvvField" promptText="4 digits" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="20"/>
-                            <Label text="PVK Index:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="21" wrapText="true" minHeight="-Infinity"/>
-                            <TextField fx:id="derivePvvKeyIndexField" promptText="0-9 (Optional)" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="21"/>
-                            <Button id="help_handleDerivePinFromPvvUtility" text="Find PIN" onAction="#handleDerivePinFromPvvUtility" styleClass="secondary-button" maxWidth="150" GridPane.columnIndex="1" GridPane.rowIndex="22"/>
-                        </GridPane>
+                        <PageTabs tabClosingPolicy="UNAVAILABLE">
+                            <Tab text="Offset">
+                                <VBox minWidth="0" spacing="12" styleClass="page-step">
+                                    <GridPane hgap="10" vgap="9" styleClass="form-grid">
+                                        <columnConstraints><ColumnConstraints minWidth="160" prefWidth="160"/><ColumnConstraints hgrow="ALWAYS"/></columnConstraints>
+                                        <Label text="Generate Offset (IBM 3624)" styleClass="form-label,ux-inline-689e8d50bc" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.columnSpan="2" wrapText="true" minHeight="-Infinity"/>
+                                        <Label text="PVK (Hex):" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="1" wrapText="true" minHeight="-Infinity"/>
+                                        <TextField fx:id="genOffsetPvkField" promptText="16/32 hex chars" styleClass="monospace-field,form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                                        <Label text="Dec Table (16 digits):" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="2" wrapText="true" minHeight="-Infinity"/>
+                                        <TextField fx:id="genOffsetDecTableField" text="0123456789012345" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                                        <Label text="PAN:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="3" wrapText="true" minHeight="-Infinity"/>
+                                        <TextField fx:id="genOffsetPanField" promptText="13-19 digits" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                                        <Label text="Desired PIN:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="4" wrapText="true" minHeight="-Infinity"/>
+                                        <TextField fx:id="genOffsetPinField" promptText="4-12 digits" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                                        <FlowPane hgap="8" vgap="8" prefWrapLength="360" alignment="CENTER_LEFT" GridPane.columnIndex="0" GridPane.rowIndex="5" GridPane.columnSpan="2">
+                                            <HBox spacing="6" alignment="CENTER_LEFT"><Label text="Start Pos:" styleClass="form-label" minWidth="-Infinity"/><TextField fx:id="genOffsetStartField" text="0" styleClass="form-field" prefWidth="50"/></HBox>
+                                            <HBox spacing="6" alignment="CENTER_LEFT"><Label text="Length:" styleClass="form-label" minWidth="-Infinity"/><TextField fx:id="genOffsetLengthField" text="16" styleClass="form-field" prefWidth="50"/></HBox>
+                                            <HBox spacing="6" alignment="CENTER_LEFT"><Label text="Pad Char:" styleClass="form-label" minWidth="-Infinity"/><TextField fx:id="genOffsetPadField" text="F" styleClass="form-field" prefWidth="50"/></HBox>
+                                        </FlowPane>
+                                    </GridPane>
+                                    <Button id="help_handleGenerateOffsetUtility" text="Generate Offset" onAction="#handleGenerateOffsetUtility" styleClass="primary-button"/>
+                                </VBox>
+                            </Tab>
+                            <Tab text="PVV">
+                                <VBox minWidth="0" spacing="12" styleClass="page-step">
+                                    <GridPane hgap="10" vgap="9" styleClass="form-grid">
+                                        <columnConstraints><ColumnConstraints minWidth="160" prefWidth="160"/><ColumnConstraints hgrow="ALWAYS"/></columnConstraints>
+                                        <Label text="Generate PVV (VISA)" styleClass="form-label,ux-inline-689e8d50bc" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.columnSpan="2" wrapText="true" minHeight="-Infinity"/>
+                                        <Label text="PVK (Hex):" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="1" wrapText="true" minHeight="-Infinity"/>
+                                        <TextField fx:id="genPvvPvkField" promptText="16/32 hex chars" styleClass="monospace-field,form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                                        <Label text="PAN:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="2" wrapText="true" minHeight="-Infinity"/>
+                                        <TextField fx:id="genPvvPanField" promptText="13-19 digits" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                                        <Label text="PIN:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="3" wrapText="true" minHeight="-Infinity"/>
+                                        <TextField fx:id="genPvvPinField" promptText="4 digits" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                                        <Label text="PVK Index:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="4" wrapText="true" minHeight="-Infinity"/>
+                                        <TextField fx:id="genPvvKeyIndexField" promptText="0-9 (Optional)" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                                    </GridPane>
+                                    <Button id="help_handleGeneratePVVUtility" text="Generate PVV" onAction="#handleGeneratePVVUtility" styleClass="primary-button"/>
+                                </VBox>
+                            </Tab>
+                            <Tab text="PIN from PVV">
+                                <VBox minWidth="0" spacing="12" styleClass="page-step">
+                                    <GridPane hgap="10" vgap="9" styleClass="form-grid">
+                                        <columnConstraints><ColumnConstraints minWidth="160" prefWidth="160"/><ColumnConstraints hgrow="ALWAYS"/></columnConstraints>
+                                        <Label text="Derive PIN from PVV (VISA)" styleClass="form-label,ux-inline-689e8d50bc" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.columnSpan="2" wrapText="true" minHeight="-Infinity"/>
+                                        <Label text="PVK (Hex):" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="1" wrapText="true" minHeight="-Infinity"/>
+                                        <TextField fx:id="derivePvvPvkField" promptText="16/32 hex chars" styleClass="monospace-field,form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                                        <Label text="PAN:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="2" wrapText="true" minHeight="-Infinity"/>
+                                        <TextField fx:id="derivePvvPanField" promptText="13-19 digits" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                                        <Label text="Target PVV:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="3" wrapText="true" minHeight="-Infinity"/>
+                                        <TextField fx:id="derivePvvTargetPvvField" promptText="4 digits" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                                        <Label text="PVK Index:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="4" wrapText="true" minHeight="-Infinity"/>
+                                        <TextField fx:id="derivePvvKeyIndexField" promptText="0-9 (Optional)" styleClass="form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                                    </GridPane>
+                                    <Button id="help_handleDerivePinFromPvvUtility" text="Find PIN" onAction="#handleDerivePinFromPvvUtility" styleClass="primary-button"/>
+                                </VBox>
+                            </Tab>
+                        </PageTabs>
                     </VBox>
                     <ResultCard>
                         <output>
@@ -245,7 +256,10 @@
             <TitledPane text="🔐 DUKPT KSN, TDES &amp; AES" styleClass="page-columns">
                 <ResponsiveColumns minHeight="-Infinity">
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
-                        <ComboBox fx:id="dukptSchemeCombo" prefWidth="260" styleClass="form-field"/>
+                        <HBox spacing="8" alignment="CENTER_LEFT">
+                            <Label text="Scheme:" styleClass="form-label" minWidth="-Infinity"/>
+                            <ComboBox fx:id="dukptSchemeCombo" prefWidth="260" styleClass="form-field"/>
+                        </HBox>
                         <GridPane hgap="10" vgap="9" styleClass="form-grid">
                             <columnConstraints>
                                 <ColumnConstraints minWidth="120" prefWidth="120"/>
@@ -254,7 +268,7 @@
                             <Label text="BDK (hex):" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="0" wrapText="true" minHeight="-Infinity"/>
                             <TextField fx:id="dukptBdkField" promptText="Optional for KSN inspection" styleClass="monospace-field,form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
                             <Label text="KSN (hex):" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="1" wrapText="true" minHeight="-Infinity"/>
-                            <TextField fx:id="dukptKsnField" promptText="TDES FFFF9876543210E00008 · AES 123456789012345600000005" styleClass="monospace-field,form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                            <TextField fx:id="dukptKsnField" promptText="10 bytes (TDES) or 12 bytes (AES)" styleClass="monospace-field,form-field" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
                         </GridPane>
 
                         <HBox fx:id="dukptTdesOptionsBox" spacing="8" alignment="CENTER_LEFT">
@@ -272,10 +286,10 @@
                             <Separator/>
                             <Label text="AES DUKPT PIN block (ISO 9564-4, 16 bytes; lab):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <TextField fx:id="dukptAesPinBlockField" promptText="04124389999AAAABAAAAAAAAAAAAAAAA" styleClass="monospace-field,form-field" maxWidth="Infinity"/>
-                            <HBox spacing="8" alignment="CENTER_LEFT">
-                                <ComboBox fx:id="dukptAesPinOperationCombo" prefWidth="205" styleClass="form-field"/>
-                                <Button id="help_handleAesDukptPinBlock" text="Process AES PIN block" onAction="#handleAesDukptPinBlock" styleClass="primary-button" minWidth="-Infinity"/>
-                            </HBox>
+                            <FlowPane hgap="8" vgap="8" styleClass="responsive-action-bar">
+                                <Button id="help_handleAesDukptPinEncrypt" text="Encrypt PIN block" onAction="#handleAesDukptPinEncrypt" styleClass="secondary-button"/>
+                                <Button id="help_handleAesDukptPinDecrypt" text="Decrypt PIN block" onAction="#handleAesDukptPinDecrypt" styleClass="secondary-button"/>
+                            </FlowPane>
                         </VBox>
                     </VBox>
                     <ResultCard>

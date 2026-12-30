@@ -31,8 +31,9 @@ class EmvHceCharacterizationUITest extends EmvExtractionCharacterizationSupport 
                 assertEquals("26",text(c,"hceYearField"));
                 assertEquals("6431",text(c,"hceHoursField"));
                 assertEquals("01",text(c,"hceCounterField"));
-                assertEquals("",text(c,"hceMsdLukField"));
-                assertEquals("",text(c,"hceQvsdcLukField"));
+                String ready=text(c,"hceMsdLukField");
+                assertEquals(ready,text(c,"hceQvsdcLukField"),"Each step can be tried on its own");
+                assertTrue(ready.matches("[0-9A-F]{32}"));
                 assertEquals("",text(c,"hceResultArea"),"The example is not a result");
                 // Replace the shipped example UDK before any operation publishes a result.
                 ((TextInputControl)get(c,"hceUdkField")).setText(KEY);
@@ -73,12 +74,13 @@ class EmvHceCharacterizationUITest extends EmvExtractionCharacterizationSupport 
                 for(String field:List.of("hceYearField","hceHoursField","hceCounterField")) {
                     c.handleHceLoadExample(); ((TextInputControl)get(c,"hceUdkField")).setText(KEY);
                     ((TextInputControl)get(c,field)).setText("X");
+                    String ready=text(c,"hceMsdLukField");
                     OperationResult before=published(); c.handleHceLuk();
                     String key=field.equals("hceYearField")?"module.emv.hce.yearInvalid":
                             field.equals("hceHoursField")?"module.emv.hce.hoursInvalid":"module.emv.hce.counterInvalid";
                     String expected=I18nService.getInstance().text("module.emv.hce.error",I18nService.getInstance().text(key));
                     assertEquals("",text(c,"hceResultArea")); assertEquals(expected,ShownError.in(shell,expected)); assertSame(before,published());
-                    assertEquals("",text(c,"hceMsdLukField")); assertEquals("",text(c,"hceQvsdcLukField"));
+                    assertEquals(ready,text(c,"hceMsdLukField")); assertEquals(ready,text(c,"hceQvsdcLukField"));
                     lines.add(language+" "+field+" invalid="+expected+" published=false");
                 }
                 c.handleHceLoadExample(); ((TextInputControl)get(c,"hceUdkField")).setText(KEY);c.handleHceLuk();

@@ -159,7 +159,7 @@ final class EmvSessionKeyCoordinator {
                                 OperationDetail.publicDetail("Scheme", view.smSchemeCombo().get().getValue()),
                                 OperationDetail.secretDetail("SK MAC", skMac),
                                 OperationDetail.secretDetail("SK ENC", skEnc)))
-                        .status(text("module.emv.sm.status")).build());
+                        .status(text("module.emv.sm.keysStatus")).build());
             }
         } catch (Exception e) {
             InlineValidationSupport.noResult(reporter.get(), view.smResultArea().get(), text("module.emv.sm.error", e.getMessage()), null, e);

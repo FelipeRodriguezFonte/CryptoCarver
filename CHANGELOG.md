@@ -86,6 +86,14 @@
 - **«Cargar ejemplo», siempre en la cabecera y en todas las pestañas.** EMV, Thales, Atalla, payShield y los lotes ICSF
   tenían su propio botón dentro del formulario. Verificar un JWT, descifrar un JWE, comprobar un mensaje COSE, generar
   un ARQC o decodificar un Track 2 no tenían ejemplo. Al cargarlo se borra el resultado anterior.
+- **El botón principal, siempre a mano.** En un formulario más largo que la ventana, los botones se repiten al pie hasta
+  que se llega a ellos. En una ventana estrecha, al pulsarlos la página baja hasta el resultado.
+- **Un botón por operación.** FPE, AES Key Wrap y el PIN block de DUKPT tienen «Cifrar» y «Descifrar», o «Envolver» y
+  «Desenvolver», en vez de una lista o una casilla que había que mirar antes de ejecutar.
+- **Los procesos por pasos, en pestañas.** Secure messaging, Visa HCE y el almacenamiento de datos de Mastercard enseñan
+  un paso cada vez, y cada uno se puede probar solo. Offset, PVV y la búsqueda del PIN también van en pestañas.
+- **Cada campo, con su etiqueta y su ayuda entera.** La audiencia, el nonce y la contraseña de la TSA compartían etiqueta,
+  y cuarenta textos de ayuda salían cortados.
 
 ### Corregido
 

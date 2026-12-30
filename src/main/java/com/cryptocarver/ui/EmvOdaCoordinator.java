@@ -48,7 +48,7 @@ final class EmvOdaCoordinator {
                 report.append('\n').append(EmvOdaOperations.describe(recoverIcc(issuer)));
             }
             return report.toString();
-        }, "EMV ODA Key Recovery");
+        }, "EMV ODA Key Recovery", "module.emv.oda.status.keys");
     }
 
     void handleOdaVerifySda() {
@@ -60,7 +60,7 @@ final class EmvOdaCoordinator {
             }
             return EmvOdaOperations.describe(EmvOdaOperations.verifyStaticApplicationData(
                     text(view.odaSsadArea().get()), issuer.issuerPublicKey(), text(view.odaStaticDataArea().get())));
-        }, "EMV SDA");
+        }, "EMV SDA", "module.emv.oda.status.sda");
     }
 
     void handleOdaVerifyDda() {
@@ -72,7 +72,7 @@ final class EmvOdaCoordinator {
             }
             return EmvOdaOperations.describe(EmvOdaOperations.verifyDynamicApplicationData(
                     text(view.odaSdadArea().get()), icc.iccPublicKey(), text(view.odaTerminalDataField().get())));
-        }, "EMV DDA");
+        }, "EMV DDA", "module.emv.oda.status.dda");
     }
 
     void handleOdaVerifyCda() {
@@ -85,7 +85,7 @@ final class EmvOdaCoordinator {
             return EmvOdaOperations.describe(EmvOdaOperations.verifyCombinedApplicationData(
                     text(view.odaSdadArea().get()), icc.iccPublicKey(), text(view.odaTerminalDataField().get()),
                     text(view.odaCidField().get()), text(view.odaTransactionDataArea().get())));
-        }, "EMV CDA");
+        }, "EMV CDA", "module.emv.oda.status.cda");
     }
 
     /** A whole test card, with the keys of its scheme, its issuer and its chip. */
@@ -164,14 +164,14 @@ final class EmvOdaCoordinator {
         return generator.generateKeyPair();
     }
 
-    private void runOda(OdaStep step, String operation) {
+    private void runOda(OdaStep step, String operation, String status) {
         try {
             String report = step.run();
             if (view.odaResultArea().get() != null) view.odaResultArea().get().setText(report);
             if (reporter.get() != null) {
                 reporter.get().publish(OperationResult.forOperation(operation)
                         .output(report.getBytes(java.nio.charset.StandardCharsets.UTF_8))
-                        .status(t("module.emv.oda.status"))
+                        .status(t(status))
                         .build());
             }
         } catch (Exception e) {

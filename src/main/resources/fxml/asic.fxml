@@ -25,13 +25,13 @@
 
                             <Label text="Input File:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <HBox spacing="10" GridPane.rowIndex="0" GridPane.columnIndex="1">
-                                <TextField fx:id="asicInputPathField" promptText="Payload file or ASiC-S container path" HBox.hgrow="ALWAYS" styleClass="form-field"/>
+                                <TextField fx:id="asicInputPathField" promptText="File or ASiC-S container" HBox.hgrow="ALWAYS" styleClass="form-field"/>
                                 <Button id="help_handleChooseInput" text="Choose input…" onAction="#handleChooseInput" styleClass="secondary-button" minWidth="-Infinity"/>
                             </HBox>
 
                             <Label text="Output File:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <HBox spacing="10" GridPane.rowIndex="1" GridPane.columnIndex="1">
-                                <TextField fx:id="asicOutputPathField" promptText="New .asics output path (for create)" HBox.hgrow="ALWAYS" styleClass="form-field"/>
+                                <TextField fx:id="asicOutputPathField" promptText="New .asics (to create)" HBox.hgrow="ALWAYS" styleClass="form-field"/>
                                 <Button id="help_handleChooseOutput" text="Choose output…" onAction="#handleChooseOutput" styleClass="secondary-button" minWidth="-Infinity"/>
                             </HBox>
                         </GridPane>
@@ -78,7 +78,7 @@
                             </HBox>
                             <Label text="Truststore:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
                             <HBox GridPane.rowIndex="3" GridPane.columnIndex="1" spacing="6" alignment="CENTER_LEFT">
-                                <TextField fx:id="asicTrustStorePathField" promptText="Optional local truststore (.p12/.pfx or .jks)" HBox.hgrow="ALWAYS" styleClass="form-field"/>
+                                <TextField fx:id="asicTrustStorePathField" promptText="Optional: .p12, .pfx or .jks" HBox.hgrow="ALWAYS" styleClass="form-field"/>
                                 <Button id="help_handleChooseTrustStore" accessibleText="Choose truststore…" text="Choose…" onAction="#handleChooseTrustStore" styleClass="secondary-button" minWidth="-Infinity"/>
                             </HBox>
                             <Label text="Truststore password:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="4" GridPane.columnIndex="0"/>

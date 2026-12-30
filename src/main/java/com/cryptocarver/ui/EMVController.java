@@ -401,7 +401,7 @@ public class EMVController {
     private void initialize() {
         moduleI18n = ModuleI18n.bind(emvContainer, ModuleTextCatalog.emv());
         PageExamples.addPart(smSchemeCombo, this::handleSmLoadExample);
-        PageExamples.addPart(hceUdkField, this::handleHceLoadExample);
+        for (TextField step : new TextField[]{hceUdkField, hceMsdLukField, hceQvsdcLukField}) PageExamples.addPart(step, this::handleHceLoadExample);
         PageExamples.addPart(dsIdField, this::handleDsLoadExample);
         PageExamples.addPart(dnPanField, this::handleIccDnLoadExample);
         PageExamples.addPart(capIpbField, this::handleCapLoadExample);
@@ -413,6 +413,10 @@ public class EMVController {
         if (smSchemeCombo != null) {
             smSchemeCombo.getItems().setAll(SM_MASTERCARD, SM_VISA);
             smSchemeCombo.getSelectionModel().selectFirst();
+            // What the other scheme asks for is not to be filled in.
+            var visa = smSchemeCombo.valueProperty().isEqualTo(SM_VISA);
+            for (TextInputControl only : new TextInputControl[]{smMkSmiField, smMkSmcField, smPanSeqField, smCommandNumberField}) only.disableProperty().bind(visa);
+            smUdkAField.disableProperty().bind(visa.not());
         }
         OperationPages.install(emvContainer);
         OperationPages.addTabs(AccordionDefaults.find(emvContainer), emvCalculations());
@@ -603,7 +607,7 @@ public class EMVController {
         try {
             String value = MastercardDataStorage.partialKey(emvDsId());
             emvShow(dsResultArea, t("module.emv.ds.dspkResult", value));
-            emvPublish("module.emv.ds.dspkAction", "module.emv.ds.status", value, true,
+            emvPublish("module.emv.ds.dspkAction", "module.emv.ds.dspkStatus", value, true,
                     java.util.List.of(OperationDetail.secretDetail("DSPK", value)));
         } catch (Exception e) { noResult(dsResultArea, t("module.emv.ds.error", e.getMessage()), null, e); }
     }
@@ -615,7 +619,7 @@ public class EMVController {
             String input = emvHex(dsInputField, "module.emv.ds.input", 8);
             String value = MastercardDataStorage.owhf2(id, oid, input);
             emvShow(dsResultArea, t("module.emv.ds.digestResult", value));
-            emvPublish("module.emv.ds.digestAction", "module.emv.ds.status", value, false,
+            emvPublish("module.emv.ds.digestAction", "module.emv.ds.digestStatus", value, false,
                     java.util.List.of(OperationDetail.publicDetail("Digest", value)));
         } catch (Exception e) { noResult(dsResultArea, t("module.emv.ds.error", e.getMessage()), null, e); }
     }
@@ -628,7 +632,7 @@ public class EMVController {
                     emvHex(dsRcpField, "module.emv.ds.rcp", 1), emvHex(dsGacField, "module.emv.ds.gac", 1),
                     emvHex(dsDsUnField, "module.emv.ds.dsUn", 4), emvHex(dsUnField, "module.emv.ds.un", 4));
             emvShow(dsResultArea, t("module.emv.ds.summaryResult", value));
-            emvPublish("module.emv.ds.summaryAction", "module.emv.ds.status", value, false,
+            emvPublish("module.emv.ds.summaryAction", "module.emv.ds.summaryStatus", value, false,
                     java.util.List.of(OperationDetail.publicDetail("DS Summary", value)));
         } catch (Exception e) { noResult(dsResultArea, t("module.emv.ds.error", e.getMessage()), null, e); }
     }

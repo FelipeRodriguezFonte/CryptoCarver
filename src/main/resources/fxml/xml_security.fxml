@@ -88,27 +88,29 @@
                             </FlowPane>
 
                             <Label text="TSA Auth:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                            <FlowPane hgap="8" vgap="8" prefWrapLength="360" alignment="CENTER_LEFT" GridPane.rowIndex="1" GridPane.columnIndex="1">
-                                <ComboBox fx:id="xmlSignTsaAuthTypeCombo" promptText="Auth Type" prefWidth="100" styleClass="form-field"/>
-                                <TextField fx:id="xmlSignTsaUserField" promptText="User" prefWidth="100" styleClass="form-field"/>
-                                <PasswordField fx:id="xmlSignTsaPasswordField" promptText="Password/Token (Ephemeral)" prefWidth="210" styleClass="form-field"/>
-                            </FlowPane>
+                            <ComboBox fx:id="xmlSignTsaAuthTypeCombo" promptText="Auth Type" prefWidth="160" GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="form-field"/>
 
-                            <Label text="TSA Profile:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                            <HBox spacing="8" GridPane.rowIndex="2" GridPane.columnIndex="1">
+                            <Label text="TSA user:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                            <TextField fx:id="xmlSignTsaUserField" promptText="User" GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="form-field"/>
+
+                            <Label text="TSA password:" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                            <PasswordField fx:id="xmlSignTsaPasswordField" promptText="Not saved" GridPane.rowIndex="3" GridPane.columnIndex="1" styleClass="form-field"/>
+
+                            <Label text="TSA Profile:" GridPane.rowIndex="4" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                            <HBox spacing="8" GridPane.rowIndex="4" GridPane.columnIndex="1">
                                 <ComboBox fx:id="xmlSignTsaProfileCombo" promptText="Saved TSA profile" HBox.hgrow="ALWAYS" styleClass="form-field"/>
                                 <Button id="help_handleLoadTSASavedProfile" text="Load" onAction="#handleLoadTSASavedProfile" styleClass="secondary-button" minWidth="-Infinity"/>
                                 <Button id="help_handleDeleteTSASavedProfile" text="Delete" onAction="#handleDeleteTSASavedProfile" styleClass="secondary-button" minWidth="-Infinity"/>
                             </HBox>
 
-                            <Label text="Save New Profile:" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                            <HBox spacing="8" GridPane.rowIndex="3" GridPane.columnIndex="1">
+                            <Label text="Save New Profile:" GridPane.rowIndex="5" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                            <HBox spacing="8" GridPane.rowIndex="5" GridPane.columnIndex="1">
                                 <TextField fx:id="xmlSignTsaProfileNameField" promptText="Profile name" HBox.hgrow="ALWAYS" styleClass="form-field"/>
                                 <Button id="help_handleSaveTSASavedProfile" text="Save Profile" onAction="#handleSaveTSASavedProfile" styleClass="secondary-button" minWidth="-Infinity"/>
                             </HBox>
                         </GridPane>
 
-                        <Button id="help_handleSignXML" text="Sign XML" onAction="#handleSignXML" styleClass="primary-button" maxWidth="180"/>
+                        <Button id="help_handleSignXML" text="Sign XML" onAction="#handleSignXML" styleClass="primary-button"/>
 
                     </VBox>
                     <ResultCard>
@@ -180,10 +182,12 @@
 
                             <Label text="TrustStore (optional):" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <HBox spacing="8" GridPane.rowIndex="1" GridPane.columnIndex="1">
-                                <TextField fx:id="xmlTimestampTrustStoreField" promptText="Truststore path" HBox.hgrow="ALWAYS" styleClass="form-field"/>
+                                <TextField fx:id="xmlTimestampTrustStoreField" promptText=".p12 / .jks" HBox.hgrow="ALWAYS" styleClass="form-field"/>
                                 <Button id="help_handleBrowseTimestampTrustStore" styleClass="secondary-button" text="Choose…" accessibleText="Choose timestamp trust store" onAction="#handleBrowseTimestampTrustStore" minWidth="-Infinity"/>
-                                <PasswordField fx:id="xmlTimestampTrustStorePasswordField" promptText="Password" styleClass="form-field"/>
                             </HBox>
+
+                            <Label text="TrustStore password:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                            <PasswordField fx:id="xmlTimestampTrustStorePasswordField" promptText="Password" GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="form-field"/>
                         </GridPane>
 
                         <HBox spacing="8">
@@ -230,7 +234,7 @@
                             <PasswordField fx:id="xmlVerifyTrustStorePasswordField" promptText="TrustStore password" GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="form-field"/>
                         </GridPane>
 
-                        <Button id="help_handleVerifyXML" text="Verify XML" onAction="#handleVerifyXML" styleClass="primary-button" maxWidth="180"/>
+                        <Button id="help_handleVerifyXML" text="Verify XML" onAction="#handleVerifyXML" styleClass="primary-button"/>
 
                     </VBox>
                     <ResultCard>

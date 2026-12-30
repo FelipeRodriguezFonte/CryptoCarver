@@ -236,7 +236,8 @@
                 </HBox>
 
                 <!-- Scrollable Content -->
-                <ScrollPane fx:id="mainScrollPane" fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="content-scroll-pane">
+                <StackPane VBox.vgrow="ALWAYS" minHeight="0">
+                <ScrollPane fx:id="mainScrollPane" fitToWidth="true" styleClass="content-scroll-pane">
                     <VBox fx:id="contentContainer" spacing="0" styleClass="content-container-vbox">
 
                         <!-- Quick Start Container -->
@@ -331,6 +332,9 @@
 
                     </VBox>
                 </ScrollPane>
+                <!-- The main button of a form longer than the window, while it is out of sight -->
+                <FlowPane fx:id="pageActionBar" hgap="8" vgap="8" maxHeight="-Infinity" StackPane.alignment="BOTTOM_LEFT" managed="false" visible="false" styleClass="page-action-bar"/>
+                </StackPane>
 
                 <!-- What the last operation returned. Below the page, so that it does not move the form -->
                 <HBox fx:id="resultSummaryBar" spacing="12" alignment="CENTER_LEFT" managed="false" visible="false" styleClass="result-summary-bar">

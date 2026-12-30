@@ -274,7 +274,7 @@
                             <PasswordField GridPane.rowIndex="4" GridPane.columnIndex="1" fx:id="keyStoreKeyPasswordField" promptText="Only if it is not that of the store" styleClass="form-field"/>
                         </GridPane>
                         <CheckBox fx:id="keyStoreUnsafeExtractCheck" text="Unsafe extraction: show exportable private/secret keys in clear (laboratory only)" wrapText="true" minHeight="-Infinity" styleClass="ux-inline-db352fe452"/>
-                        <Button id="help_handleInspectKeyStore" text="Inspect KeyStore" onAction="#handleInspectKeyStore" styleClass="primary-button" maxWidth="160"/>
+                        <Button id="help_handleInspectKeyStore" text="Inspect KeyStore" onAction="#handleInspectKeyStore" styleClass="primary-button"/>
                     </VBox>
                     <ResultCard>
                         <output>
@@ -307,7 +307,7 @@
                                 </HBox>
                                 <Label text="Library:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
                                 <HBox GridPane.rowIndex="2" GridPane.columnIndex="1" spacing="6" alignment="CENTER_LEFT">
-                                    <TextField fx:id="pkcs11LibraryField" promptText="Native PKCS#11 library (.dylib, .so or .dll)" HBox.hgrow="ALWAYS" styleClass="form-field"/>
+                                    <TextField fx:id="pkcs11LibraryField" promptText="Library .dylib, .so or .dll" HBox.hgrow="ALWAYS" styleClass="form-field"/>
                                     <Button id="help_handleChoosePkcs11Library" text="Choose…" onAction="#handleChoosePkcs11Library" styleClass="secondary-button" minWidth="-Infinity"/>
                                 </HBox>
                                 <Label text="Slot index:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
@@ -401,7 +401,7 @@
                                 </Tab>
                                 <Tab text="Wrap keys">
                                     <VBox spacing="8" styleClass="module-pane-content">
-                                        <Label text="Wraps a token key object under another token key's public part without ever exposing raw key bytes to the JVM. Only tokens whose CKA_EXTRACTABLE attribute is true for the target key allow this — a rejection here is the token correctly enforcing that boundary, not an error." styleClass="helper-text" wrapText="true" minHeight="-Infinity"/>
+                                        <Label text="Wraps a key object of the token under the public part of another. The token allows it only when CKA_EXTRACTABLE is true for the key." styleClass="helper-text" wrapText="true" minHeight="-Infinity"/>
                                         <GridPane hgap="10" vgap="9" styleClass="form-grid">
                                             <columnConstraints>
                                                 <ColumnConstraints minWidth="130" prefWidth="130"/>
@@ -466,7 +466,7 @@
                         <TextArea fx:id="keyComparePublicArea" prefHeight="110" wrapText="true" promptText="-----BEGIN PUBLIC KEY----- / -----BEGIN CERTIFICATE-----" styleClass="monospace-field"/>
                         <Label text="Private key (PEM):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <TextArea fx:id="keyComparePrivateArea" prefHeight="110" wrapText="true" promptText="-----BEGIN PRIVATE KEY-----" styleClass="monospace-field"/>
-                        <Button id="help_handleCompareKeyPair" text="Compare Pair" onAction="#handleCompareKeyPair" styleClass="primary-button" maxWidth="150"/>
+                        <Button id="help_handleCompareKeyPair" text="Compare Pair" onAction="#handleCompareKeyPair" styleClass="primary-button"/>
                     </VBox>
                     <ResultCard>
                         <output>
@@ -590,13 +590,15 @@
                         <HBox spacing="8" alignment="CENTER_LEFT">
                             <Label styleClass="ux-inline-ba9ea6419e" text="Mode:" minWidth="-Infinity"/>
                             <ComboBox styleClass="ux-inline-ba9ea6419e" fx:id="keyWrapModeCombo" prefWidth="210"/>
-                            <CheckBox styleClass="ux-inline-ba9ea6419e" fx:id="keyWrapUnwrapCheck" text="Unwrap"/>
                         </HBox>
                         <Label text="KEK (hex):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <TextField fx:id="keyWrapKekField" promptText="KEK AES in hexadecimal (16, 24 or 32 bytes)" HBox.hgrow="ALWAYS" styleClass="monospace-field"/>
                         <Label text="Data (hex):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <TextField fx:id="keyWrapDataField" promptText="Key data / wrapped data in hexadecimal" HBox.hgrow="ALWAYS" styleClass="monospace-field"/>
-                        <Button id="help_handleAesKeyWrap" text="Execute Key Wrap" onAction="#handleAesKeyWrap" styleClass="primary-button" maxWidth="170"/>
+                        <FlowPane hgap="8" vgap="8" styleClass="responsive-action-bar">
+                            <Button id="help_handleAesKeyWrap" text="Wrap" onAction="#handleAesKeyWrap" styleClass="primary-button"/>
+                            <Button id="help_handleAesKeyUnwrap" text="Unwrap" onAction="#handleAesKeyUnwrap" styleClass="secondary-button"/>
+                        </FlowPane>
                     </VBox>
                     <ResultCard>
                         <output>
@@ -694,7 +696,7 @@
             <TitledPane text="🏛 Thales Variant LMK" styleClass="page-columns">
                 <ResponsiveColumns minHeight="-Infinity">
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
-                        <Label text="Two different things are both called a variant here. The key type variant enforces what kind of key this is and lands on the first byte of the LMK; the key scheme variant enforces the order of a multi-part key and lands on the first byte of the LMK's right half. Both are applied to the encrypting key, and each 8-byte part is encrypted separately in ECB."
+                        <Label text="The key type decides the variant of the LMK's first byte; the key scheme, the one of its right half in a multi-part key. Each 8-byte part is encrypted on its own in ECB."
                                wrapText="true" styleClass="form-label" minHeight="-Infinity"/>
                         <GridPane hgap="10" vgap="9" styleClass="form-grid">
                             <columnConstraints>
@@ -702,11 +704,11 @@
                                 <ColumnConstraints hgrow="ALWAYS"/>
                             </columnConstraints>
                             <Label text="LMK pair:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                            <TextField fx:id="thalesLmkField" promptText="Double length (32 hex) or triple length (48 hex)" maxWidth="Infinity"
+                            <TextField fx:id="thalesLmkField" promptText="32 or 48 hex characters" maxWidth="Infinity"
                                        GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="monospace-field,form-field"/>
 
                             <Label text="Key type code:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                            <TextField fx:id="thalesKeyTypeField" promptText="209 is MK-SMI: variant 2 of pair code 09, LMK 28-29" maxWidth="Infinity"
+                            <TextField fx:id="thalesKeyTypeField" promptText="e.g. 209 for MK-SMI" maxWidth="Infinity"
                                        GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="monospace-field,form-field"/>
 
                             <Label text="Key scheme:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
@@ -747,7 +749,7 @@
             <TitledPane text="🧱 Thales Key Block" styleClass="page-columns">
                 <ResponsiveColumns minHeight="-Infinity">
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
-                        <Label text="Same shape as an ANSI X9.143 / TR-31 block, with three differences that make a generic TR-31 reader refuse it: the version ID is a digit rather than a letter, Thales adds its own key usage codes, and it adds its own optional header blocks. The usage table is not a list of names — it says which algorithms and modes each usage permits, which is what lets a malformed header be called malformed. Give it the Key Block LMK and it also unwraps the key and checks the authenticator, which binds the header to the key: change one character of either and it stops matching." wrapText="true" styleClass="form-label" minHeight="-Infinity"/>
+                        <Label text="Reads a Thales Key Block and says what its usage, algorithm and mode permit. With the Key Block LMK it also recovers the key and checks the authenticator." wrapText="true" styleClass="form-label" minHeight="-Infinity"/>
                         <Label text="Key block (with or without its leading S):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <TextArea fx:id="keyBlockInputArea" prefHeight="80" wrapText="true"
                                   promptText="S00072V2TG22N0003..." styleClass="monospace-field"/>
@@ -772,7 +774,7 @@
             <TitledPane text="🏷 Atalla Key Block (AKB)" styleClass="page-columns">
                 <ResponsiveColumns minHeight="-Infinity">
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
-                        <Label text="An AKB is header, key under the MFK, MAC. The 8-character header says what the key may be used for, and it is also the CBC initialisation vector, so changing one character changes the whole block. Pick a working-key template or choose each header byte; the meaning of every byte is listed below (Utimaco AJ560-9004A). The tables are advisory: the block is built whatever the header says." wrapText="true" styleClass="form-label" minHeight="-Infinity"/>
+                        <Label text="Pick a working-key template or choose each byte of the header: it says what the key may be used for (Utimaco AJ560-9004A). The block is built whatever it says." wrapText="true" styleClass="form-label" minHeight="-Infinity"/>
                         <Label text="Working-key template (table 2-9):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <ComboBox fx:id="atallaTemplateCombo" maxWidth="Infinity"/>
                         <GridPane hgap="8" vgap="4">
@@ -912,7 +914,7 @@
                 <VBox spacing="12">
                     <VBox styleClass="warning-box" spacing="4">
                         <Label text="TR-34-inspired laboratory key distribution" styleClass="warning-title" wrapText="true" minHeight="-Infinity"/>
-                        <Label text="Signs then envelopes the key with CMS (RSA), the same mechanism TR-34 uses conceptually — including an optional two-pass binding nonce for replay protection. Not a byte-for-byte ANSI X9 TR-34-2019 implementation (no standards-exact ASN.1/PDU profile) and not verified against real KDH/KRD interop — do not use to load a production HSM."
+                        <Label text="Signs the key and then envelopes it with CMS (RSA), as TR-34 does, with an optional binding nonce. It is not a certified X9 TR-34 profile: do not use it to load a production HSM."
                                styleClass="warning-text" wrapText="true" minHeight="-Infinity"/>
                     </VBox>
                     <PageTabs tabClosingPolicy="UNAVAILABLE">

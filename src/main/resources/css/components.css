@@ -142,6 +142,19 @@
     -fx-spacing: 8px;
 }
 
+/* The main button, at the foot while a long form hides it */
+.page-action-bar {
+    -fx-background-color: -cc-bg-surface;
+    -fx-border-color: -cc-border;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 8 20;
+}
+
+/* What a step of an operation asks for, under the tabs of its steps */
+.page-step {
+    -fx-padding: 14 0 0 0;
+}
+
 .format-flow-label {
     -fx-text-fill: -cc-text-secondary;
     -fx-font-weight: bold;

@@ -209,7 +209,7 @@ public class KeysController {
                             kdfInputField, kdfSaltField, kdfInfoField, kdfIterationsField,
                             kdfOutputLengthField, kdfResultArea, kdfInputHelpLabel,
                             kdfIterationsLabel, kdfSaltBox, kdfInfoBox, kdfInputBadgeLabel, kdfSaltBadgeLabel,
-                            kdfInfoBadgeLabel, keyWrapModeCombo, keyWrapUnwrapCheck, keyWrapKekField,
+                            kdfInfoBadgeLabel, keyWrapModeCombo, keyWrapKekField,
                             keyWrapDataField, keyWrapResultArea),
                     () -> mainController, this::showError, this::updateStatus, this::t);
         }
@@ -407,7 +407,6 @@ public class KeysController {
     @FXML private Label kdfInfoBadgeLabel;
 
     @FXML private ComboBox<String> keyWrapModeCombo;
-    @FXML private CheckBox keyWrapUnwrapCheck;
     @FXML private TextField keyWrapKekField;
     @FXML private TextField keyWrapDataField;
     @FXML private TextArea keyWrapResultArea;
@@ -501,7 +500,7 @@ public class KeysController {
                 pkcs11UnwrapResultArea);
         initializeKDF(kdfAlgorithmCombo, kdfInputFormatCombo, kdfSaltFormatCombo, kdfInfoFormatCombo,
                 kdfInputField, kdfSaltField, kdfInfoField, kdfIterationsField, kdfOutputLengthField, kdfResultArea);
-        initializeKeyWrap(keyWrapModeCombo, keyWrapUnwrapCheck, keyWrapKekField, keyWrapDataField, keyWrapResultArea);
+        initializeKeyWrap(keyWrapModeCombo, keyWrapKekField, keyWrapDataField, keyWrapResultArea);
         initializeTR31(tr31KbpkExportField, tr31KeyToWrapField, tr31VersionCombo, tr31UsageCombo,
                 tr31AlgorithmCombo, tr31ModeCombo, tr31ExportabilityCombo, tr31OptionalBlocksField,
                 tr31ExportResultArea, tr31KbpkImportField, tr31KeyBlockField, tr31KeyLengthField,
@@ -701,6 +700,8 @@ public class KeysController {
     @FXML private void handleDeleteKeyStoreProfile() { keyStoreCoordinator().handleDeleteKeyStoreProfile(); }
     @FXML private void handleLoadKeyStoreProfile() { keyStoreCoordinator().handleLoadKeyStoreProfile(); }
     @FXML private void handleAesKeyWrap() { handleKeyWrap(); }
+
+    @FXML private void handleAesKeyUnwrap() { handleKeyUnwrap(); }
     @FXML public void handleGenerateECDSA() { handleGenerateECDSAFp(); }
 
     private void showError(String title, String message) {
@@ -1177,17 +1178,18 @@ public class KeysController {
     @FXML
     public void handleGenerateKdfSalt() { kdfKeyWrapCoordinator().handleGenerateKdfSalt(); }
 
-    public void initializeKeyWrap(ComboBox<String> modeCombo, CheckBox unwrapCheck, TextField kekField,
+    public void initializeKeyWrap(ComboBox<String> modeCombo, TextField kekField,
             TextField dataField, TextArea resultArea) {
         this.keyWrapModeCombo = modeCombo;
-        this.keyWrapUnwrapCheck = unwrapCheck;
         this.keyWrapKekField = kekField;
         this.keyWrapDataField = dataField;
         this.keyWrapResultArea = resultArea;
         kdfKeyWrapCoordinator().initializeKeyWrap();
     }
 
-    public void handleKeyWrap() { kdfKeyWrapCoordinator().handleKeyWrap(); }
+    public void handleKeyWrap() { kdfKeyWrapCoordinator().keyWrap(false); }
+
+    public void handleKeyUnwrap() { kdfKeyWrapCoordinator().keyWrap(true); }
 
     public void handleDeriveKey() { kdfKeyWrapCoordinator().handleDeriveKey(); }
 

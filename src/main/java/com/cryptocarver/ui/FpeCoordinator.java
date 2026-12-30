@@ -15,8 +15,7 @@ final class FpeCoordinator {
     private static final Logger LOG = LoggerFactory.getLogger(FpeCoordinator.class);
 
     /** The panel's controls, injected into CipherController from cipher.fxml. */
-    record View(ComboBox<String> operation,
-            ComboBox<String> algorithm,
+    record View(ComboBox<String> algorithm,
             ComboBox<String> alphabetPreset,
             TextField key,
             TextField tweak,
@@ -25,7 +24,6 @@ final class FpeCoordinator {
             TextArea output) {
     }
 
-    private final ComboBox<String> fpeOperationCombo;
     private final ComboBox<String> fpeAlgorithmCombo;
     private final ComboBox<String> fpeAlphabetPresetCombo;
     private final TextField fpeKeyField;
@@ -36,7 +34,6 @@ final class FpeCoordinator {
     private final Supplier<StatusReporter> reporter;
 
     FpeCoordinator(View view, Supplier<StatusReporter> reporter) {
-        this.fpeOperationCombo = view.operation();
         this.fpeAlgorithmCombo = view.algorithm();
         this.fpeAlphabetPresetCombo = view.alphabetPreset();
         this.fpeKeyField = view.key();
@@ -52,9 +49,7 @@ final class FpeCoordinator {
     }
 
     void configure() {
-        if (fpeOperationCombo != null) fpeOperationCombo.getItems().setAll("ENCRYPT", "DECRYPT");
         if (fpeAlgorithmCombo != null) fpeAlgorithmCombo.getItems().setAll("FF1", "FF3_1");
-        if (fpeOperationCombo != null) fpeOperationCombo.setValue("ENCRYPT");
         if (fpeAlgorithmCombo != null) fpeAlgorithmCombo.setValue("FF1");
         if (fpeAlphabetPresetCombo != null) {
             fpeAlphabetPresetCombo.getItems().setAll("Decimal (0-9)", "Alphanumeric", "ASCII printable", "Custom");
@@ -72,7 +67,7 @@ final class FpeCoordinator {
         }
     }
 
-    void handleFpe() {
+    void run(boolean encrypt) {
         try {
             String input = fpeInputArea == null ? "" : fpeInputArea.getText();
             String alphabet = fpeAlphabetField == null ? "" : fpeAlphabetField.getText();
@@ -80,7 +75,6 @@ final class FpeCoordinator {
             byte[] tweak = fpeTweakField.getText().trim().isEmpty()
                     ? new byte[0] : DataConverter.hexToBytes(fpeTweakField.getText().trim());
             FormatPreservingEncryption.Algorithm algorithm = FormatPreservingEncryption.Algorithm.valueOf(fpeAlgorithmCombo.getValue());
-            boolean encrypt = "ENCRYPT".equals(fpeOperationCombo.getValue());
             String result = encrypt
                     ? FormatPreservingEncryption.encrypt(algorithm, input, key, alphabet, tweak)
                     : FormatPreservingEncryption.decrypt(algorithm, input, key, alphabet, tweak);

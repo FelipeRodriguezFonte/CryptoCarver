@@ -88,6 +88,8 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
      */
     private String lastPublishedOperation = "";
     private com.cryptocarver.model.OperationResult lastPublishedResultSnapshot;
+    @FXML private FlowPane pageActionBar;
+    private PageActionBar actionBar;
     private final PublishedFacts publishedFacts = new PublishedFacts(
             () -> java.util.Objects.equals(this.lastPublishedScreen, this.currentActiveOperation) ? resultCard() : null);
     /** Screen that was active when {@link #lastPublishedResultSnapshot} was published. */
@@ -521,7 +523,6 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                             cipherContainerController.getPaddingCombo());
                     cipherHelpContextAdapter.bindSelection(HelpContext.Selection.KEY_SOURCE,
                             cipherContainerController.getSymKeySourceCombo());
-                    cipherHelpContextAdapter.bindSelection(HelpContext.Selection.FPE_OPERATION, cipherContainerController.getFpeOperationCombo());
                     cipherHelpContextAdapter.bindSelection(HelpContext.Selection.FPE_ALGORITHM, cipherContainerController.getFpeAlgorithmCombo());
                     cipherHelpContextAdapter.bindSelection(HelpContext.Selection.FPE_PRESET,
                             cipherContainerController.getFpeAlphabetPresetCombo(), value ->
@@ -786,7 +787,11 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         });
         if (mainContentArea != null) mainContentArea.addEventFilter(javafx.event.ActionEvent.ACTION, event -> {
             if (event.getTarget() instanceof javafx.scene.Node started) publishedFacts.started(started, contentContainer);
+            if (event.getTarget() instanceof Button && actionBar != null) actionBar.pressed();
         });
+        if (mainScrollPane != null && contentContainer != null && pageActionBar != null) {
+            actionBar = new PageActionBar(mainScrollPane, contentContainer, pageActionBar);
+        }
         installShelfPanel();
         for (ModuleHost host : moduleHosts()) if (host != null) host.setOnLoaded(this::prepareModule);
         InspectorChrome.showSessionLogWhenUsable(sessionTrailCountLabel, inspectorAddSessionStepButton,
@@ -2502,6 +2507,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @Override
     public void publish(com.cryptocarver.model.OperationResult result) {
         resultPublicationCoordinator().publish(result);
+        if (actionBar != null) actionBar.published(resultCard());
     }
 
     private ResultPublicationCoordinator resultPublicationCoordinator() {

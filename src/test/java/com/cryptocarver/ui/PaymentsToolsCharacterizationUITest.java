@@ -165,20 +165,19 @@ class PaymentsToolsCharacterizationUITest {
                 transcript.add(panel.step("aes " + usage, "dukptResultArea"));
             }
             panel.set("dukptAesPinBlockField", "441234AAAAAAAAAA0123456789ABCDEF");
-            panel.controller().handleAesDukptPinBlock();
+            panel.controller().handleAesDukptPinEncrypt();
             String encrypted = panel.text("dukptResultArea");
             transcript.add(panel.step("aes pin encrypt", "dukptResultArea"));
             String block = encrypted.lines().filter(line -> line.toLowerCase().contains("output"))
                     .map(line -> line.substring(line.lastIndexOf(' ') + 1)).findFirst().orElse("");
-            panel.combo("dukptAesPinOperationCombo").setValue("Decrypt encrypted PIN block");
             panel.set("dukptAesPinBlockField", block);
-            panel.controller().handleAesDukptPinBlock();
+            panel.controller().handleAesDukptPinDecrypt();
             transcript.add(panel.step("aes pin decrypt", "dukptResultArea"));
             panel.set("dukptBdkField", "");
-            panel.controller().handleAesDukptPinBlock();
+            panel.controller().handleAesDukptPinDecrypt();
             transcript.add(panel.step("aes pin without bdk", null));
             panel.combo("dukptSchemeCombo").setValue("TDES (legacy, 10-byte KSN)");
-            panel.controller().handleAesDukptPinBlock();
+            panel.controller().handleAesDukptPinDecrypt();
             transcript.add(panel.step("aes pin with tdes scheme", null));
 
             for (PaymentProfile.ProfileType type : List.of(PaymentProfile.ProfileType.DUKPT_TDES,
@@ -190,7 +189,7 @@ class PaymentsToolsCharacterizationUITest {
                 transcript.add(panel.step("profile inspect", "dukptResultArea"));
             }
         });
-        assertEquals("0d9fe20724fde8e1f985dc39944835326f8f925c6e23df06ff5b4068159521a7", digest(transcript), String.join("\n", transcript));
+        assertEquals("d26707471b18293ba9be9a7d15b76345a4d5fd4d810321eb7e3a5dc01697e92c", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
@@ -310,7 +309,7 @@ class PaymentsToolsCharacterizationUITest {
                 out.append(' ').append(id).append('=').append(box.isVisible()).append('/').append(box.isManaged());
             }
             for (String id : List.of("dukptSchemeCombo", "dukptTdesUsageCombo", "dukptAesUsageCombo",
-                    "dukptAesKeyTypeCombo", "dukptAesPinOperationCombo")) {
+                    "dukptAesKeyTypeCombo")) {
                 out.append(' ').append(id).append('=').append(combo(id).getValue());
             }
             out.append(" bdk=").append(text("dukptBdkField")).append(" ksn=").append(text("dukptKsnField"));

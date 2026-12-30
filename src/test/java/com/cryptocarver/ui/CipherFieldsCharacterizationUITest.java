@@ -233,23 +233,21 @@ class CipherFieldsCharacterizationUITest {
             panel.field("fpeKeyField").setText(KEY_128);
             panel.field("fpeTweakField").setText("");
             panel.area("fpeInputArea").setText("0123456789");
-            panel.controller().handleFpe();
+            panel.controller().handleFpeEncrypt();
             String ciphertext = panel.area("fpeOutputArea").getText();
             transcript.add("ff1 encrypt " + ciphertext);
-            panel.combo("fpeOperationCombo").setValue("DECRYPT");
             panel.area("fpeInputArea").setText(ciphertext);
-            panel.controller().handleFpe();
+            panel.controller().handleFpeDecrypt();
             transcript.add("ff1 decrypt " + panel.area("fpeOutputArea").getText());
 
             panel.combo("fpeAlgorithmCombo").setValue("FF3_1");
-            panel.combo("fpeOperationCombo").setValue("ENCRYPT");
             panel.field("fpeTweakField").setText("00112233445566");
             panel.area("fpeInputArea").setText("4000123412341234");
-            panel.controller().handleFpe();
+            panel.controller().handleFpeEncrypt();
             transcript.add("ff3-1 encrypt " + panel.area("fpeOutputArea").getText());
 
             panel.field("fpeKeyField").setText("");
-            panel.controller().handleFpe();
+            panel.controller().handleFpeEncrypt();
             transcript.add(panel.reporter().drain());
         });
         assertEquals("97f34ae3302c5f8ecccabc8a0fc16228a9593ed04098e35fe37fdaa494c23278", digest(transcript), String.join("\n", transcript));

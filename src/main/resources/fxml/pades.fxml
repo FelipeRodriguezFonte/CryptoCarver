@@ -95,7 +95,7 @@
 
                             <Label text="Truststore:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <HBox GridPane.rowIndex="0" GridPane.columnIndex="1" spacing="6" alignment="CENTER_LEFT">
-                                <TextField fx:id="padesTrustStorePathField" promptText="Truststore (.p12 / .pfx / .jks), optional" HBox.hgrow="ALWAYS" styleClass="form-field"/>
+                                <TextField fx:id="padesTrustStorePathField" promptText="Optional: .p12, .pfx or .jks" HBox.hgrow="ALWAYS" styleClass="form-field"/>
                                 <Button id="help_handleChooseTrustStore" text="Choose…" onAction="#handleChooseTrustStore" styleClass="secondary-button" minWidth="-Infinity"/>
                             </HBox>
                             <Label text="Truststore password:" styleClass="form-label" wrapText="true" minHeight="-Infinity" GridPane.rowIndex="1" GridPane.columnIndex="0"/>

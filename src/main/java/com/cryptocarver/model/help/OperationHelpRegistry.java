@@ -177,10 +177,9 @@ public final class OperationHelpRegistry {
 
     private static OperationHelpDefinition fpeDefinition() {
         String op = "op_fpe";
-        List<FieldHelp> fields = fields(op, List.of("operation", "algorithm", "key", "alphabet_preset",
+        List<FieldHelp> fields = fields(op, List.of("algorithm", "key", "alphabet_preset",
                 "alphabet", "tweak", "input", "output"));
         List<OptionHelp> options = new java.util.ArrayList<>();
-        for (String code : List.of("ENCRYPT", "DECRYPT")) options.add(option(op, "operation", code));
         for (FormatPreservingEncryption.Algorithm code : FormatPreservingEncryption.Algorithm.values())
             options.add(option(op, "algorithm", code.name()));
         for (String code : List.of("Decimal (0-9)", "Alphanumeric", "ASCII printable", "Custom"))
