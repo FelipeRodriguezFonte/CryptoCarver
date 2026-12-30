@@ -497,7 +497,7 @@ public class MACOperations {
     /**
      * Validate key size for algorithm
      */
-    private static void validateKeySize(byte[] key, String algorithm) {
+    public static void validateKeySize(byte[] key, String algorithm) {
         int keyBits = key.length * 8;
 
         if (algorithm.startsWith("HMAC-")) {
