@@ -231,7 +231,6 @@
                         <HBox spacing="8" alignment="CENTER_LEFT">
                             <Label text="Scheme:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                             <ComboBox fx:id="smSchemeCombo" prefWidth="180" styleClass="form-field"/>
-                            <Button id="help_handleSmLoadExample" text="Load Example" onAction="#handleSmLoadExample" styleClass="secondary-button" maxWidth="140" minWidth="-Infinity"/>
                         </HBox>
 
                         <Label text="1. Card and session keys" styleClass="form-label,ux-inline-689e8d50bc" wrapText="true" minHeight="-Infinity"/>
@@ -317,7 +316,6 @@
                 <ResponsiveColumns minHeight="-Infinity">
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
                         <Label text="Derive a limited-use key, then calculate MSD and qVSDC values. Each result remains editable in the next step." wrapText="true" styleClass="form-label" minHeight="-Infinity"/>
-                        <Button id="help_handleHceLoadExample" text="Load Example" onAction="#handleHceLoadExample" styleClass="secondary-button" maxWidth="140"/>
                         <Label text="1. Limited-use key (LUK)" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <GridPane hgap="10" vgap="9" styleClass="form-grid">
                             <columnConstraints><ColumnConstraints minWidth="210" prefWidth="210"/><ColumnConstraints hgrow="ALWAYS"/></columnConstraints>
@@ -409,7 +407,6 @@
                 <ResponsiveColumns minHeight="-Infinity">
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
                         <Label text="Derive the DS partial key, calculate its OWHF2 digest and the DS Summary (OWHF1)." wrapText="true" styleClass="form-label" minHeight="-Infinity"/>
-                        <Button id="help_handleDsLoadExample" text="Load Example" onAction="#handleDsLoadExample" styleClass="secondary-button" maxWidth="140"/>
                         <Label text="1. DS partial key (DSPK)" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
                         <GridPane hgap="10" vgap="9" styleClass="form-grid">
                             <columnConstraints><ColumnConstraints minWidth="210" prefWidth="210"/><ColumnConstraints hgrow="ALWAYS"/></columnConstraints>
@@ -469,7 +466,6 @@
                 <ResponsiveColumns minHeight="-Infinity">
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
                         <Label text="Calculate the Mastercard ICC Dynamic Number from MK-DN, PAN/PSN, ATC and UN." wrapText="true" styleClass="form-label" minHeight="-Infinity"/>
-                        <Button id="help_handleIccDnLoadExample" text="Load Example" onAction="#handleIccDnLoadExample" styleClass="secondary-button" maxWidth="140"/>
                         <GridPane hgap="10" vgap="9" styleClass="form-grid">
                             <columnConstraints><ColumnConstraints minWidth="210" prefWidth="210"/><ColumnConstraints hgrow="ALWAYS"/></columnConstraints>
                             <Label text="MK-DN:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/><PasswordField fx:id="dnMkField" GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="monospace-field,form-field"/>
@@ -492,7 +488,6 @@
                 <ResponsiveColumns minHeight="-Infinity">
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
                         <Label text="Compresses token data with the IPB. The PAN sequence number is included only when IAF bit 40 is set." wrapText="true" styleClass="form-label" minHeight="-Infinity"/>
-                        <Button id="help_handleCapLoadExample" text="Load Example" onAction="#handleCapLoadExample" styleClass="secondary-button" maxWidth="140"/>
                         <GridPane hgap="10" vgap="9" styleClass="form-grid">
                             <columnConstraints><ColumnConstraints minWidth="210" prefWidth="210"/><ColumnConstraints hgrow="ALWAYS"/></columnConstraints>
                             <Label text="IPB:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/><TextField fx:id="capIpbField" GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="monospace-field,form-field"/>
@@ -573,9 +568,6 @@
                                wrapText="true" styleClass="form-label" minHeight="-Infinity"/>
 
                         <HBox spacing="8">
-                            <Button id="help_handleOdaIssueTestCard" text="Issue Test Card" onAction="#handleOdaIssueTestCard"
-                                    styleClass="secondary-button" minWidth="-Infinity"/>
-                            <Button id="help_handleOdaClear" text="Clear ODA" onAction="#handleOdaClear" styleClass="secondary-button" maxWidth="120" minWidth="-Infinity"/>
                         </HBox>
 
                         <Separator/>

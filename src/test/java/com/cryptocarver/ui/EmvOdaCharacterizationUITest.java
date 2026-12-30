@@ -60,7 +60,7 @@ class EmvOdaCharacterizationUITest extends EmvExtractionCharacterizationSupport 
                 lines.add(profile+" tampered-static-data=failed");
                 int history=shell.getHistoryManager().getHistoryItems().size();
                 var shelfBefore=List.copyOf(shelf.getEntries());
-                c.handleOdaClear();
+                c.handleClear();
                 for(String field:FIELDS) assertEquals("",((TextInputControl)get(c,field)).getText());
                 assertEquals(history,shell.getHistoryManager().getHistoryItems().size());
                 assertEquals(shelfBefore,shelf.getEntries());
@@ -68,6 +68,6 @@ class EmvOdaCharacterizationUITest extends EmvExtractionCharacterizationSupport 
             }
             assertTrue(violations.isEmpty(),String.join("\n",violations));
         });
-        pinTranscript("emv-oda-75","e4727d95744bb9d97da8f648c5b0fc6de2951edfcf2c908208dc5f657178d8dd",lines);
+        pinTranscript("emv-oda-75","6de5da4ff8a26db6c68d83077186f1ba9ab72313c4eab3b855d00bf3c36d2cd2",lines);
     }
 }

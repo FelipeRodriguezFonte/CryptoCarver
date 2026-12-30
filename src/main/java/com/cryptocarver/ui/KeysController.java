@@ -474,6 +474,9 @@ public class KeysController {
     @FXML
     private void initialize() {
         moduleI18n = ModuleI18n.bind(keysRoot, ModuleTextCatalog.keys());
+        PageExamples.addPart(thalesLmkField, this::handleThalesLoadExample);
+        PageExamples.addPart(keyBlockInputArea, this::handleKeyBlockExample);
+        PageExamples.addPart(atallaMfkField, this::handleAtallaExample);
         initializeIcsfOrientation();
         initializeRsaKexControls();
         initializeThalesControls();

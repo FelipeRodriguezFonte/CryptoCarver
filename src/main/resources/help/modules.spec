@@ -185,7 +185,6 @@ use: eddsaUseMenu -> public_key, private_key
 @op_keys_atalla_akb keys.fxml
 generate: help_handleAtallaGenerate -> template, header_bytes, header, mfk, key, result
 unwrap: help_handleAtallaUnwrap -> mfk, block, result
-example: help_handleAtallaExample -> header
 .template: atallaTemplateCombo
 .header_bytes: atalla0Combo, atalla1Combo, atalla2Combo, atalla3Combo, atalla4Combo, atalla5Combo, atalla6Combo, atalla7Combo
 .header: atallaHeaderField, atallaMeaningArea
@@ -274,7 +273,6 @@ encrypt: help_handleThalesEncrypt -> lmk, key_type, scheme, clear_key, component
 decrypt: help_handleThalesDecrypt -> lmk, key_type, cryptogram, component, result
 describe: help_handleThalesDescribe -> key_type, scheme, result
 lookup: help_handleThalesLookup -> lmk, cryptogram, check_value, result
-example: help_handleThalesLoadExample -> lmk
 .lmk: thalesLmkField
 .key_type: thalesKeyTypeField
 .scheme: thalesSchemeCombo
@@ -288,7 +286,6 @@ example: help_handleThalesLoadExample -> lmk
 @op_pay_thales_key_block keys.fxml
 inspect: help_handleKeyBlockInspect -> block, result
 unwrap: help_handleKeyBlockUnwrap -> block, lmk, result
-example: help_handleKeyBlockExample -> block
 .block: keyBlockInputArea
 .lmk: keyBlockLmkField
 .result: keyBlockResultArea
@@ -310,7 +307,7 @@ clear_reset: help_handleClear, help_handleReset -> input, origin
 # module-help:op_keys_icsf_batch begin
 @op_keys_icsf_batch icsf_batch.fxml
 analyze: help_handleAnalyze -> origin, reading, input, statistics, findings, inventory, report
-load: help_handleLoadFile, help_handleLoadSample -> input
+load: help_handleLoadFile -> input
 save: help_handleSaveText, help_handleSaveCsv, help_handleSaveSnapshot -> include_detail, report, inventory
 filter: help_handleClearFilter -> filter, inventory, findings
 open_detail: help_handleOpenDetail, help_handleBackToInventory -> inventory, detail
@@ -819,7 +816,6 @@ pin_block: help_handleAesDukptPinBlock -> bdk, ksn, aes_pin_block, result
 @op_pay_payshield_host_bank payments.fxml
 compose: help_handleHsmHostCompose -> header, command_code, body, trailer, tcp_prefix, result
 analyze: help_handleHsmHostAnalyzeCommand, help_handleHsmHostAnalyzeResponse -> captured_frame, header_length, tcp_prefix, result
-example: help_handleHsmHostLoadExample -> command_code
 .header: hsmHostHeaderField
 .command_code: hsmHostCommandCodeField
 .body: hsmHostBodyField
@@ -854,11 +850,11 @@ build_dol: help_handleBuildDol -> dol_template, dol_values, dol_result
 derive_keys: help_handleDeriveSessionKey -> imk, card, icc_method, atc, session_result
 arqc: help_handleGenerateARQC -> arqc_session_key, terminal_data, transaction_fields, arqc_padding, arqc_result
 arpc: help_handleGenerateARPC, help_handleVerifyARQC -> arpc_session_key, arqc, arc, arpc_options, arpc_result
-secure_messaging: help_handleSmDeriveSessionKeys, help_handleSmEncipherPin, help_handleSmGenerateMac, help_handleSmLoadExample -> sm_scheme, sm_keys, sm_pin, sm_command, sm_result
-visa_hce: help_handleHceLuk, help_handleHceMsd, help_handleHceQvsdc, help_handleHceLoadExample -> hce_luk, hce_msd, hce_qvsdc, hce_result
-data_storage: help_handleDsDspk, help_handleDsDigest, help_handleDsSummary, help_handleDsLoadExample -> ds_inputs, ds_result
-dynamic_number: help_handleIccDnCalculate, help_handleIccDnLoadExample -> dn_inputs, dn_result
-cap_token: help_handleCapCalculate, help_handleCapLoadExample -> cap_inputs, cap_result
+secure_messaging: help_handleSmDeriveSessionKeys, help_handleSmEncipherPin, help_handleSmGenerateMac -> sm_scheme, sm_keys, sm_pin, sm_command, sm_result
+visa_hce: help_handleHceLuk, help_handleHceMsd, help_handleHceQvsdc -> hce_luk, hce_msd, hce_qvsdc, hce_result
+data_storage: help_handleDsDspk, help_handleDsDigest, help_handleDsSummary -> ds_inputs, ds_result
+dynamic_number: help_handleIccDnCalculate -> dn_inputs, dn_result
+cap_token: help_handleCapCalculate -> cap_inputs, cap_result
 track2: help_handleEncodeTrack2, help_handleDecodeTrack2 -> track2_encode, track2_decode, track2_result
 clear_reset: help_handleClear, help_handleReset -> imk
 .imk: imkField
@@ -901,7 +897,6 @@ recover: help_handleOdaRecoverKeys -> ca_key, issuer_certificate, icc_certificat
 verify_sda: help_handleOdaVerifySda -> ca_key, issuer_certificate, static_data, ssad, result
 verify_dda: help_handleOdaVerifyDda -> ca_key, issuer_certificate, icc_certificate, sdad, terminal_data, result
 verify_cda: help_handleOdaVerifyCda -> ca_key, issuer_certificate, icc_certificate, sdad, terminal_data, cda_data, result
-test_card: help_handleOdaIssueTestCard, help_handleOdaClear -> ca_key
 .ca_key: odaCaModulusArea, odaCaExponentField
 .issuer_certificate: odaIssuerCertificateArea, odaIssuerRemainderField, odaIssuerExponentField
 .icc_certificate: odaIccCertificateArea, odaIccRemainderField, odaIccExponentField

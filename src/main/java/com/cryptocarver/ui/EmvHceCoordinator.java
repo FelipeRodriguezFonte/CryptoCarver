@@ -49,7 +49,6 @@ final class EmvHceCoordinator {
         view.hceTypeField().get().setText("00"); view.hceUnField().get().setText("30901B6A");
         view.hceAipField().get().setText("3C00"); view.hceQvsdcAtcField().get().setText("0055");
         view.hceCvrField().get().setText("03A4A082");
-        emvShow(view.hceResultArea().get(), t("module.emv.hce.exampleLoaded"));
     }
 
     void handleHceLuk() {

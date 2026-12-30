@@ -228,8 +228,6 @@ public final class ModuleTextCatalog {
                 "module.keys.thales.describe");
         map.put("Find Key Type",
                 "module.keys.thales.lookup");
-        map.put("Load Manual Example",
-                "module.keys.thales.loadExample");
         map.put("🧱 Thales Key Block",
                 "module.keys.keyBlock.title");
         map.put("Same shape as an ANSI X9.143 / TR-31 block, with three differences that make a generic TR-31 reader refuse it: the version ID is a digit rather than a letter, Thales adds its own key usage codes, and it adds its own optional header blocks. The usage table is not a list of names — it says which algorithms and modes each usage permits, which is what lets a malformed header be called malformed. Give it the Key Block LMK and it also unwraps the key and checks the authenticator, which binds the header to the key: change one character of either and it stops matching.",
@@ -339,7 +337,6 @@ public final class ModuleTextCatalog {
                 "icsf.batch.inputPrompt");
         map.put("Analyze batch", "icsf.batch.analyze");
         map.put("Load File…", "icsf.batch.loadFile");
-        map.put("Load Example Batch", "icsf.batch.loadSample");
         map.put("Save Report (.txt)…", "icsf.batch.saveText");
         map.put("Save Inventory (.csv)…", "icsf.batch.saveCsv");
         map.put("For labelled TXT files, select the reading above. Repeat a label on its own line followed by one hex line or two host rows (high then low). Blank lines may separate records.", "icsf.batch.labelHint");
@@ -1150,7 +1147,6 @@ public final class ModuleTextCatalog {
         map.put("Compose Command", "module.payments.hsmHost.compose");
         map.put("Analyze Command", "module.payments.hsmHost.analyzeCommand");
         map.put("Analyze Response", "module.payments.hsmHost.analyzeResponse");
-        map.put("Load NC Example", "module.payments.hsmHost.loadExample");
         map.put("ISO 8583 Message Inspector", "module.payments.iso8583.title");
         map.put("Parse and build ISO 8583 messages with version-aware field dictionaries, bitmap and length encoding.", "module.payments.iso8583.help");
         map.put("Build input: one MTI line followed by field=value lines (for example, 3=000000).", "module.payments.iso8583.buildHelp");
@@ -1203,7 +1199,6 @@ public final class ModuleTextCatalog {
         map.put("🔐 Secure Messaging (Issuer Script)", "module.emv.sm.title");
         map.put("Session keys, the enciphered PIN of a PIN change command and the command MAC, Mastercard or Visa. Each step fills the fields of the next; all of them stay editable.", "module.emv.sm.help");
         map.put("Scheme:", "module.emv.sm.scheme");
-        map.put("Load Example", "module.emv.sm.loadExample");
         map.put("1. Card and session keys", "module.emv.sm.step1");
         map.put("MK-SMI (Mastercard):", "module.emv.sm.mkSmi");
         map.put("MK-SMC (Mastercard):", "module.emv.sm.mkSmc");
@@ -1298,10 +1293,6 @@ public final class ModuleTextCatalog {
                 "module.emv.oda.title");
         map.put("Each key is recovered from the certificate above it: the CA key opens tag 90, the issuer key it yields opens tag 9F46, and the ICC key that yields checks the dynamic signature. The static data is part of the ICC certificate's own hash, so an AFL assembled wrongly fails while recovering the key, not where anyone looks for it. SDA proves an issuer signed this data once and nothing about the card in front of you.",
                 "module.emv.oda.help");
-        map.put("Issue Test Card",
-                "module.emv.oda.issueTestCard");
-        map.put("Clear ODA",
-                "module.emv.oda.clear");
         map.put("Certificate chain",
                 "module.emv.oda.chain");
         map.put("Signatures",

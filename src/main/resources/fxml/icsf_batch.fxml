@@ -42,7 +42,6 @@
         <FlowPane prefWrapLength="900" hgap="8" vgap="4" styleClass="responsive-action-bar">
             <Button fx:id="icsfBatchAnalyzeButton" id="help_handleAnalyze" text="Analyze batch" onAction="#handleAnalyze" styleClass="primary-button"/>
             <Button id="help_handleLoadFile" text="Load File…" onAction="#handleLoadFile" styleClass="secondary-button"/>
-            <Button id="help_handleLoadSample" text="Load Example Batch" onAction="#handleLoadSample" styleClass="secondary-button"/>
             <ProgressIndicator fx:id="icsfBatchProgress" progress="-1" prefWidth="22" prefHeight="22"
                                visible="false" managed="false"/>
             <Button fx:id="icsfBatchCancelButton" id="help_handleCancel" text="Cancel" onAction="#handleCancel"

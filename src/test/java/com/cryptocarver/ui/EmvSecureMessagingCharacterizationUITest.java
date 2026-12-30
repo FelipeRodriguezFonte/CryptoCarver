@@ -55,7 +55,7 @@ class EmvSecureMessagingCharacterizationUITest extends EmvExtractionCharacteriza
             }
             assertTrue(violations.isEmpty(),String.join("\n",violations));
         });
-        pinTranscript("emv-sm-75", "1fddbe0e74ac769692e229cc638067924e109be447fa9648c34987d82bc92d25", lines);
+        pinTranscript("emv-sm-75", "9106ff81d5e28ab4b0ce76cb9b2c446d9c59d6319d90660a7b276c307b45fa9c", lines);
     }
     private static void AppProfile(SecretVisibilityProfile p) {
         com.cryptocarver.model.AppSettings.getInstance().setSecretVisibilityProfile(p);

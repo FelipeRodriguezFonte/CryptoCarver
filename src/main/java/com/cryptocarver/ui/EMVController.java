@@ -400,6 +400,12 @@ public class EMVController {
     @FXML
     private void initialize() {
         moduleI18n = ModuleI18n.bind(emvContainer, ModuleTextCatalog.emv());
+        PageExamples.addPart(smSchemeCombo, this::handleSmLoadExample);
+        PageExamples.addPart(hceUdkField, this::handleHceLoadExample);
+        PageExamples.addPart(dsIdField, this::handleDsLoadExample);
+        PageExamples.addPart(dnPanField, this::handleIccDnLoadExample);
+        PageExamples.addPart(capIpbField, this::handleCapLoadExample);
+        PageExamples.addPart(odaCaModulusArea, this::handleOdaIssueTestCard);
         atcField = emvAtcField;
         setupARQCPaddingMethods();
         setupARPCMethods();
@@ -591,7 +597,6 @@ public class EMVController {
             dsCurrencyField.setText("840"); dsRcpField.setText("80"); dsGacField.setText("01");
             dsDsUnField.setText("11223344"); dsUnField.setText("11223344");
         }
-        emvShow(dsResultArea, t("module.emv.ds.exampleLoaded"));
     }
 
     public void handleDsDspk() {
@@ -631,7 +636,6 @@ public class EMVController {
     public void handleIccDnLoadExample() {
         dnMkField.setText("0123456789ABCDEFFEDCBA9876543210"); dnPanField.setText("4111111111111111");
         dnAtcField.setText("0001"); dnUnField.setText("00000000");
-        emvShow(dnResultArea, t("module.emv.iccDn.exampleLoaded"));
     }
 
     public void handleIccDnCalculate() {
@@ -648,7 +652,6 @@ public class EMVController {
         capIpbField.setText("00007FFFFF00000000000000000000208000"); capIafField.setText("40");
         capPanSnField.setText("00"); capCidField.setText("80"); capAtcField.setText("0001");
         capAcField.setText("5AC19AC9FE1360F3"); capIadField.setText("06010A03A41000");
-        emvShow(capResultArea, t("module.emv.cap.exampleLoaded"));
     }
 
     public void handleCapCalculate() {
@@ -790,8 +793,6 @@ public class EMVController {
     @FXML
     public void handleOdaIssueTestCard() { emvOdaCoordinator().handleOdaIssueTestCard(); }
 
-    @FXML
-    public void handleOdaClear() { emvOdaCoordinator().handleOdaClear(); }
 
     /** EMV allows exponent 3 and 65537 only; a bench card uses 3, as most do. */
 

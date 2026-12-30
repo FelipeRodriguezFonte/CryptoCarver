@@ -88,8 +88,9 @@ final class EmvOdaCoordinator {
         }, "EMV CDA");
     }
 
+    /** A whole test card, with the keys of its scheme, its issuer and its chip. */
     void handleOdaIssueTestCard() {
-        runOda(() -> {
+        try {
             java.security.KeyPair ca = odaKeyPair(1024);
             java.security.KeyPair issuer = odaKeyPair(768);
             java.security.KeyPair icc = odaKeyPair(512);
@@ -135,18 +136,9 @@ final class EmvOdaCoordinator {
             set(view.odaTerminalDataField().get(), TEST_UNPREDICTABLE_NUMBER);
             set(view.odaCidField().get(), "80");
             set(view.odaTransactionDataArea().get(), transactionData);
-
-            return t("module.emv.oda.testCardIssued");
-        }, "EMV ODA Test Card");
-    }
-
-    void handleOdaClear() {
-        for (TextInputControl field : new TextInputControl[] {
-                view.odaCaModulusArea().get(), view.odaCaExponentField().get(), view.odaIssuerCertificateArea().get(), view.odaIssuerRemainderField().get(),
-                view.odaIssuerExponentField().get(), view.odaIccCertificateArea().get(), view.odaIccRemainderField().get(), view.odaIccExponentField().get(),
-                view.odaStaticDataArea().get(), view.odaPanField().get(), view.odaSsadArea().get(), view.odaSdadArea().get(), view.odaTerminalDataField().get(),
-                view.odaCidField().get(), view.odaTransactionDataArea().get(), view.odaResultArea().get()}) {
-            if (field != null) field.clear();
+        } catch (Exception e) {
+            InlineValidationSupport.noResult(reporter.get(), view.odaResultArea().get(),
+                    t("module.emv.oda.error", String.valueOf(e.getMessage())), null, e);
         }
     }
 
