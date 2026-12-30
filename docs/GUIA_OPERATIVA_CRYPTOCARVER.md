@@ -38,11 +38,16 @@ el paquete resultante.
 - **El resultado.** Cuando lo hay, aparecen sus botones: **Copiar**, **Usar en…**, para llevarlo a
   otra operación, **Shelf**, para guardar la operación entera, **Ampliar** y **Registrar**. Algunas operaciones
   añaden **Explicar**. En los valores hexadecimales, **Con espacios** cambia cómo se ven. Se copian
-  seguidos, salvo que marques **Editar → Copiar con los espacios que se ven**; al guardar o usar en otra
+  seguidos, salvo que marques **Operación → Copiar con los espacios que se ven**; al guardar o usar en otra
   página el dato va siempre seguido.
 - **Los informes.** Cuando la operación devuelve varios datos, el principal va arriba con su botón
   de copiar y el resto en filas. Si se comprobaba algo, arriba se lee si es válido. **Ver como
   texto** muestra el informe sin dibujar.
+
+- **La barra de menús.** **Ir** lleva a cualquier operación, por secciones. **Operación** reúne lo que se hace
+  con la página abierta: ejecutar, cargar el ejemplo, limpiar, copiar o registrar el resultado y marcarla como
+  favorita. **Archivo** guarda, recupera y exporta la sesión, y **Laboratorio** tiene los ejercicios, las
+  evidencias y los perfiles de prueba. Lo que no se puede usar en ese momento sale en gris.
 
 ## Shelf
 

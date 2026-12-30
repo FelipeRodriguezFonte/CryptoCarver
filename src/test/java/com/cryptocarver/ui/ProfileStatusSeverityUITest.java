@@ -22,7 +22,7 @@ class ProfileStatusSeverityUITest extends UiMinorFixesFixture {
             I18nService.getInstance().setPreference(locale);
             for (String id : new String[]{"dukpt_tdes_pos_1", "dukpt_tdes_neg_1", "tr31_neg_2"}) {
                 var profile = profile(id); loadProfile(profile);
-                assertTrue(status().getText().contains(profile.getName()));
+                assertTrue(status().getText().contains(LaboratoryMenuCoordinator.nameOf(profile)));
                 assertFalse(status().getPseudoClassStates().contains(ERROR), "Valid profile load marked as error: " + status().getText());
                 assertTrue(status().getText().contains("✓"));
             }

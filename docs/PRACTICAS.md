@@ -6,7 +6,7 @@ sintéticos, el resultado esperado y unos criterios. No hay motor nuevo, ni red,
 ## Convención del código de ejercicio
 
 `<id>@<versión>`, por ejemplo `icsf-provenance@1`. Al elegir una práctica en
-**Archivo → Iniciar sesión de ejercicio** el código se rellena solo y no se puede editar.
+**Laboratorio → Iniciar sesión de ejercicio** el código se rellena solo y no se puede editar.
 La versión es la del conjunto de pruebas y la rúbrica: la entrega conserva la suya. Si la
 rúbrica instalada es de otra versión (o de otra práctica), todos los criterios salen
 *no evaluable* con la causa "versión de rúbrica distinta"; nunca se evalúa contra otra versión.

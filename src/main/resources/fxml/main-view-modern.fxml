@@ -20,58 +20,44 @@
         <VBox>
             <MenuBar fx:id="mainMenuBar" styleClass="main-menu-bar">
                 <Menu fx:id="fileMenu" text="File">
-                    <MenuItem fx:id="importKeyMenuItem" text="Import Key..." onAction="#handleImportKey" accelerator="Shortcut+O" />
-                    <SeparatorMenuItem />
-                    <MenuItem fx:id="exportScreenMenuItem" text="Export Screen Configuration..." onAction="#handleExportScreenConfiguration" />
-                    <MenuItem fx:id="importScreenMenuItem" text="Import Screen Configuration..." onAction="#handleImportScreenConfiguration" />
-                    <SeparatorMenuItem />
-                    <MenuItem fx:id="saveSessionMenuItem" text="Save Session" onAction="#handleSaveSession" accelerator="Shortcut+S" />
+                    <MenuItem fx:id="saveSessionMenuItem" text="Save Session..." onAction="#handleSaveSession" accelerator="Shortcut+S" />
+                    <MenuItem fx:id="savedSessionsMenuItem" text="%menu.savedSessions" onAction="#handleShowSavedSessions" />
                     <MenuItem fx:id="exportSessionTrailMenuItem" text="Export Session Trail..." onAction="#handleExportSessionTrail" />
                     <MenuItem fx:id="exportHistoryMenuItem" text="Export History..." onAction="#handleExportHistory" />
                     <SeparatorMenuItem />
-                    <MenuItem fx:id="startExerciseSessionMenuItem" text="Start Exercise Session..." onAction="#handleStartExerciseSession" />
-                    <MenuItem fx:id="exportEvidenceMenuItem" text="Export Evidence..." onAction="#handleExportEvidence" disable="true" />
-                    <MenuItem fx:id="reviewEvidenceMenuItem" text="Review Evidence..." onAction="#handleReviewEvidence" />
+                    <MenuItem fx:id="importKeyMenuItem" text="Import JWK or PEM Key..." onAction="#handleImportKey" accelerator="Shortcut+O" />
                     <SeparatorMenuItem />
+                    <MenuItem fx:id="importScreenMenuItem" text="Import Screen Configuration..." onAction="#handleImportScreenConfiguration" />
+                    <MenuItem fx:id="exportScreenMenuItem" text="Export Screen Configuration..." onAction="#handleExportScreenConfiguration" />
+                    <SeparatorMenuItem id="exitSeparator" />
                     <MenuItem fx:id="exitMenuItem" text="Exit" onAction="#handleExit" accelerator="Shortcut+Q" />
                 </Menu>
 
                 <Menu fx:id="editMenu" text="%menu.edit">
-                    <MenuItem fx:id="runOperationMenuItem" text="Run Operation" onAction="#handleRunMainAction" accelerator="Shortcut+Enter" />
-                    <SeparatorMenuItem />
                     <NativeTextEditMenuItem text="%menu.undo" operation="UNDO" />
                     <NativeTextEditMenuItem text="%menu.redo" operation="REDO" />
                     <SeparatorMenuItem />
                     <NativeTextEditMenuItem text="%menu.cut" operation="CUT" />
                     <NativeTextEditMenuItem text="%menu.copy" operation="COPY" />
                     <NativeTextEditMenuItem text="%menu.paste" operation="PASTE" />
-                    <NativeTextEditMenuItem text="%menu.selectAll" operation="SELECT_ALL" />
                     <SeparatorMenuItem />
-                    <MenuItem fx:id="clearInputMenuItem" text="Clear Input" onAction="#handleClearInput" />
-                    <MenuItem fx:id="clearOutputMenuItem" text="Clear Output" onAction="#handleClearOutput" accelerator="Shortcut+Shift+O" />
-                    <MenuItem fx:id="copyOutputMenuItem" text="Copy Output" onAction="#handleCopyOutput" accelerator="Shortcut+Shift+C" />
-                    <CheckMenuItem fx:id="copyAsShownMenuItem" text="Copy with the Spaces Shown" onAction="#handleToggleCopyAsShown" />
-                    <MenuItem fx:id="addToShelfMenuItem" text="Add Output to Clipboard Shelf" onAction="#handleAddCurrentOutputToShelf" />
-                    <MenuItem fx:id="clipboardShelfMenuItem" text="Open Clipboard Shelf" onAction="#handleToggleShelfPanel" accelerator="Shortcut+Shift+V" />
+                    <NativeTextEditMenuItem text="%menu.selectAll" operation="SELECT_ALL" />
                 </Menu>
 
                 <Menu fx:id="viewMenu" text="View">
-                    <MenuItem fx:id="quickStartMenuItem" text="Quick Start" onAction="#handleQuickStart" accelerator="Shortcut+Shift+H" />
-                    <MenuItem fx:id="navigateBackMenuItem" text="Go Back" onAction="#handleNavigateBack" accelerator="Shortcut+Alt+Left" />
-                    <MenuItem fx:id="navigateForwardMenuItem" text="Go Forward" onAction="#handleNavigateForward" accelerator="Shortcut+Alt+Right" />
-                    <MenuItem fx:id="toggleFavoriteMenuItem" text="Toggle Favorite" onAction="#handleToggleFavorite" accelerator="Shortcut+Shift+F" />
-                    <MenuItem fx:id="commandPaletteMenuItem" text="Command Palette..." onAction="#handleOpenCommandPalette" accelerator="Shortcut+K" />
+                    <CheckMenuItem fx:id="toggleSidePanelMenuItem" text="Side Panel" onAction="#handleToggleSidePanel" accelerator="Shortcut+B" />
+                    <CheckMenuItem fx:id="toggleInspectorMenuItem" text="Inspector" onAction="#handleToggleInspector" accelerator="Shortcut+I" />
+                    <CheckMenuItem fx:id="clipboardShelfMenuItem" text="Shelf" onAction="#handleToggleShelfPanel" accelerator="Shortcut+Shift+V" />
                     <SeparatorMenuItem/>
-                    <CheckMenuItem fx:id="presentationModeMenuItem" text="Presentation Mode" onAction="#handleTogglePresentationMode" accelerator="Shortcut+Shift+P" />
-                    <MenuItem fx:id="toggleSidePanelMenuItem" text="Toggle Side Panel" onAction="#handleToggleSidePanel" accelerator="Shortcut+B" />
-                    <MenuItem fx:id="toggleInspectorMenuItem" text="Toggle Inspector" onAction="#handleToggleInspector" accelerator="Shortcut+I" />
                     <MenuItem fx:id="expandResultMenuItem" text="Expand Result" onAction="#handleOpenExpandedResultViewer" accelerator="Shortcut+Shift+E" />
                     <MenuItem fx:id="expandTableMenuItem" text="Expand Table" onAction="#handleOpenExpandedTableViewer" accelerator="Shortcut+Shift+T" />
                     <SeparatorMenuItem/>
                     <MenuItem fx:id="zoomInMenuItem" text="Zoom In (Font)" onAction="#handleIncreaseFontSize" accelerator="Shortcut+PLUS" />
                     <MenuItem fx:id="zoomOutMenuItem" text="Zoom Out (Font)" onAction="#handleDecreaseFontSize" accelerator="Shortcut+MINUS" />
+                    <MenuItem fx:id="zoomResetMenuItem" text="%menu.zoomReset" onAction="#handleNormalFontSize" accelerator="Shortcut+0" />
                     <SeparatorMenuItem/>
-                    <MenuItem fx:id="resetViewMenuItem" text="Reset to Defaults" onAction="#handleResetView"/>
+                    <CheckMenuItem fx:id="presentationModeMenuItem" text="Presentation Mode" onAction="#handleTogglePresentationMode" accelerator="Shortcut+Shift+P" />
+                    <MenuItem fx:id="resetViewMenuItem" text="Reset View" onAction="#handleResetView"/>
                     <SeparatorMenuItem/>
                     <Menu fx:id="languageMenu" text="Language">
                         <fx:define><ToggleGroup fx:id="languagePreferenceGroup"/></fx:define>
@@ -83,25 +69,52 @@
                     <Menu fx:id="appearanceMenu" text="Appearance"/>
                 </Menu>
 
+                <!-- OperationsMenu.fill adds the sections with their operations. -->
+                <Menu fx:id="goMenu" text="%menu.go">
+                    <MenuItem fx:id="quickStartMenuItem" text="Quick Start" onAction="#handleQuickStart" accelerator="Shortcut+Shift+H" />
+                    <MenuItem fx:id="navigateBackMenuItem" text="Go Back" onAction="#handleNavigateBack" accelerator="Shortcut+Alt+Left" />
+                    <MenuItem fx:id="navigateForwardMenuItem" text="Go Forward" onAction="#handleNavigateForward" accelerator="Shortcut+Alt+Right" />
+                    <SeparatorMenuItem/>
+                    <MenuItem fx:id="commandPaletteMenuItem" text="Command Palette..." onAction="#handleOpenCommandPalette" accelerator="Shortcut+K" />
+                </Menu>
+
+                <Menu fx:id="operationMenu" text="%menu.operation">
+                    <MenuItem fx:id="runOperationMenuItem" text="Run Operation" onAction="#handleRunMainAction" accelerator="Shortcut+Enter" />
+                    <MenuItem fx:id="loadExampleMenuItem" text="%menu.loadExample" onAction="#handleLoadPageExample" />
+                    <MenuItem fx:id="clearInputMenuItem" text="Clear Page" onAction="#handleClearInput" />
+                    <SeparatorMenuItem />
+                    <MenuItem fx:id="copyOutputMenuItem" text="Copy Output" onAction="#handleCopyOutput" accelerator="Shortcut+Shift+C" />
+                    <CheckMenuItem fx:id="copyAsShownMenuItem" text="Copy with the Spaces Shown" onAction="#handleToggleCopyAsShown" />
+                    <MenuItem fx:id="recordResultMenuItem" text="%menu.recordResult" onAction="#handleSaveCurrentResultAsSessionStep" />
+                    <MenuItem fx:id="addToShelfMenuItem" text="Add Output to Shelf" onAction="#handleAddCurrentOutputToShelf" />
+                    <MenuItem fx:id="clearOutputMenuItem" text="Clear Output" onAction="#handleClearOutput" accelerator="Shortcut+Shift+O" />
+                    <SeparatorMenuItem />
+                    <CheckMenuItem fx:id="toggleFavoriteMenuItem" text="Favorite" onAction="#handleToggleFavorite" accelerator="Shortcut+Shift+F" />
+                </Menu>
+
+                <!-- LaboratoryMenuCoordinator adds the test profiles before the last separator. -->
                 <Menu fx:id="laboratoryMenu" text="%menu.laboratory" userData="laboratory">
-                    <MenuItem fx:id="laboratoryQuickStartMenuItem" text="%menu.quickStart" onAction="#handleQuickStart" />
+                    <MenuItem fx:id="startExerciseSessionMenuItem" text="Start Exercise Session..." onAction="#handleStartExerciseSession" />
+                    <MenuItem fx:id="exportEvidenceMenuItem" text="Export Evidence..." onAction="#handleExportEvidence" disable="true" />
+                    <MenuItem fx:id="reviewEvidenceMenuItem" text="Review Evidence..." onAction="#handleReviewEvidence" />
+                    <SeparatorMenuItem />
+                    <MenuItem fx:id="clearKeyCacheMenuItem" text="Delete All Lab Keys..." onAction="#handleClearLabKeyCache"/>
                 </Menu>
 
                 <Menu fx:id="toolsMenu" text="Tools">
                     <MenuItem fx:id="epochMenuItem" text="Epoch Converter" onAction="#handleEpochConverter" accelerator="Shortcut+T"/>
                     <MenuItem fx:id="jsonMenuItem" text="JSON Formatter" onAction="#handleJsonFormatter" accelerator="Shortcut+J"/>
                     <MenuItem fx:id="byteInspectorMenuItem" text="Byte Inspector" onAction="#handleByteInspector"/>
-                    <SeparatorMenuItem/>
-                    <MenuItem fx:id="clearKeyCacheMenuItem" text="Clear Lab Key Cache" onAction="#handleClearLabKeyCache"/>
                 </Menu>
 
                 <Menu fx:id="securityMenu" text="Security">
                     <fx:define>
                         <ToggleGroup fx:id="visibilityProfileGroup"/>
                     </fx:define>
-                    <RadioMenuItem fx:id="visibilityFullLabMenuItem" text="%menu.visibility.full" toggleGroup="$visibilityProfileGroup" selected="true" onAction="#handleVisibilityFullLab" />
-                    <RadioMenuItem fx:id="visibilityMaskedMenuItem" text="%menu.visibility.masked" toggleGroup="$visibilityProfileGroup" onAction="#handleVisibilityMasked" />
-                    <RadioMenuItem fx:id="visibilityRedactedMenuItem" text="%menu.visibility.redacted" toggleGroup="$visibilityProfileGroup" onAction="#handleVisibilityRedacted" />
+                    <!-- The user data is the name of the SecretVisibilityProfile. -->
+                    <RadioMenuItem fx:id="visibilityFullLabMenuItem" text="%menu.visibility.full" userData="FULL_LAB" toggleGroup="$visibilityProfileGroup" selected="true" onAction="#handleVisibilityFullLab" />
+                    <RadioMenuItem fx:id="visibilityMaskedMenuItem" text="%menu.visibility.masked" userData="MASKED" toggleGroup="$visibilityProfileGroup" onAction="#handleVisibilityMasked" />
+                    <RadioMenuItem fx:id="visibilityRedactedMenuItem" text="%menu.visibility.redacted" userData="REDACTED" toggleGroup="$visibilityProfileGroup" onAction="#handleVisibilityRedacted" />
                 </Menu>
 
                 <Menu fx:id="helpMenu" text="Help">
@@ -110,9 +123,9 @@
                     <CheckMenuItem fx:id="contextualHelpModeMenuItem" text="Contextual help mode" onAction="#handleToggleContextualHelpMode" />
                     <SeparatorMenuItem />
                     <MenuItem fx:id="shortcutsMenuItem" text="Keyboard Shortcuts..." onAction="#handleShowKeyboardShortcuts" accelerator="F1" />
-                    <SeparatorMenuItem />
-                    <MenuItem fx:id="diagnosticsMenuItem" text="Diagnostics" onAction="#handleDiagnostics"/>
-                    <MenuItem fx:id="aboutMenuItem" text="About" onAction="#handleAbout"/>
+                    <MenuItem fx:id="diagnosticsMenuItem" text="Diagnostics..." onAction="#handleDiagnostics"/>
+                    <SeparatorMenuItem id="aboutSeparator" />
+                    <MenuItem fx:id="aboutMenuItem" text="About CryptoCarver" onAction="#handleAbout"/>
                 </Menu>
             </MenuBar>
         </VBox>

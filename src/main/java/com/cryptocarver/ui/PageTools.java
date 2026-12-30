@@ -1,10 +1,12 @@
 package com.cryptocarver.ui;
 
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.layout.Pane;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The buttons that act on a whole page, such as clearing it. A page declares them in a row with the
@@ -41,9 +43,17 @@ final class PageTools {
         show(dock, returnsResult || example || !lent.isEmpty());
     }
 
-    private boolean lentHas(String styleClass) {
-        return lent.stream().anyMatch(row -> ShownNodes.first(row.node(),
-                node -> node.getStyleClass().contains(styleClass)) != null);
+    private boolean lentHas(String styleClass) { return lentWith(styleClass) != null; }
+
+    private Node lentWith(String styleClass) {
+        return lent.stream().map(row -> ShownNodes.first(row.node(), node -> node.getStyleClass().contains(styleClass)))
+                .filter(java.util.Objects::nonNull).findFirst().orElse(null);
+    }
+
+    /** The button that clears the page on screen, its own or the one of the shell. */
+    Optional<Button> clearButton() {
+        if (lentWith(CLEARS_STYLE_CLASS) instanceof Button own) return Optional.of(own);
+        return ownClear instanceof Button shell && shell.isVisible() ? Optional.of(shell) : Optional.empty();
     }
 
     /** Keeps what each field of a module says before anybody writes in it. */

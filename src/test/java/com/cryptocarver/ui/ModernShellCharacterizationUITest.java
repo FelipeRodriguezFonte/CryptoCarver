@@ -184,9 +184,8 @@ class ModernShellCharacterizationUITest {
         }
         for (KeyboardShortcutEntry entry : KeyboardShortcutRegistry.getShortcuts()) {
             javafx.scene.input.KeyCombination expected = javafx.scene.input.KeyCombination.valueOf(entry.getKeyCombination());
-            boolean registered = menuItems.stream().anyMatch(item -> expected.equals(item.getAccelerator())
-                    && (locale.getLanguage().equals("es")
-                    || KeyboardShortcutRegistry.findShortcutByAction(item.getText()).filter(found -> found == entry).isPresent()));
+            // One entry of the menus each, whatever the language of their texts.
+            boolean registered = menuItems.stream().filter(item -> expected.equals(item.getAccelerator())).count() == 1;
             if (entry.getActionName().equals("Toggle Favorite")) {
                 Button favorite = (Button) readField(controller, "favoriteToggleBtn");
                 registered &= favorite.getTooltip().getText().contains(entry.getDisplayCombination());
@@ -211,7 +210,7 @@ class ModernShellCharacterizationUITest {
                 expectedShortcut("Shift+F1", "Help for this operation",
                         "Open help for the focused control, or for the operation when the control has none"),
                 expectedShortcut("Shortcut+S", "Save Session", "Save current workspace state to session file"),
-                expectedShortcut("Shortcut+O", "Import Key", "Import cryptographic key or certificate file"),
+                expectedShortcut("Shortcut+O", "Import Key", "Open a file with a JWK or PEM key on the JWK page"),
                 expectedShortcut("Shortcut+Q", "Exit Application", "Close CryptoCarver workbench"),
                 expectedShortcut("Shortcut+Shift+O", "Clear Output", "Clear output results in active view"),
                 expectedShortcut("Shortcut+Shift+C", "Copy Output", "Copy operation result text to system clipboard"),
@@ -221,6 +220,7 @@ class ModernShellCharacterizationUITest {
                 expectedShortcut("Shortcut+Shift+T", "Expand Table", "Open expanded table data viewer"),
                 expectedShortcut("Shortcut+PLUS", "Zoom In (Font)", "Increase application interface font size"),
                 expectedShortcut("Shortcut+MINUS", "Zoom Out (Font)", "Decrease application interface font size"),
+                expectedShortcut("Shortcut+0", "Normal Size (Font)", "Return the interface font to its normal size"),
                 expectedShortcut("Shortcut+T", "Epoch Converter", "Open Unix timestamp epoch conversion tool"),
                 expectedShortcut("Shortcut+J", "JSON Formatter", "Open JSON formatter and validator tool"),
                 expectedShortcut("Shortcut+Shift+H", "Quick Start", "Navigate to Laboratory Quick Start dashboard"),

@@ -249,31 +249,24 @@ class CommandPaletteCharacterizationTest {
     }
 
     @Test
-    void laboratoryQuickStartItemNavigatesToItsScreen() throws Exception {
-        AtomicReference<Menu> lab = new AtomicReference<>();
+    void goMenuOpensTheStartPage() throws Exception {
         AtomicReference<VBox> quickStart = new AtomicReference<>();
         runFx(() -> {
-            MenuBar menuBar = field(controller, "mainMenuBar");
-            lab.set(menuBar.getMenus().stream().filter(menu -> "laboratory".equals(menu.getUserData())).findFirst().orElseThrow());
             quickStart.set(field(controller, "quickStartContainer"));
-            lab.get().getItems().get(0).fire();
+            ((Menu) field(controller, "goMenu")).getItems().get(0).fire();
         });
         assertTrue(quickStart.get().isVisible());
     }
 
     @Test
-    void laboratoryFallbackMenuLocalizesAndRoutesEveryProfile() throws Exception {
+    void laboratoryMenuLocalizesAndRoutesEveryProfile() throws Exception {
         AtomicReference<Menu> lab = new AtomicReference<>();
         List<String> routes = new java.util.ArrayList<>();
         runFx(() -> {
             I18nService.getInstance().setPreference(LanguagePreference.ES);
-            MenuBar menuBar = new MenuBar();
-            LaboratoryMenuCoordinator coordinator = new LaboratoryMenuCoordinator(menuBar, () -> { }, routes::add,
-                    () -> null, () -> null, () -> null);
-            coordinator.setup();
-            lab.set(menuBar.getMenus().get(0));
-            assertEquals("Laboratorio", lab.get().getText());
-            assertEquals("Inicio", lab.get().getItems().get(0).getText());
+            lab.set(new Menu());
+            new LaboratoryMenuCoordinator(lab.get(), routes::add, () -> null, () -> null, () -> null,
+                    new DialogService(), () -> null).setup();
             for (javafx.scene.control.MenuItem item : lab.get().getItems()) {
                 if (item instanceof Menu profileMenu) {
                     assertEquals("Cargar datos", profileMenu.getItems().get(0).getText());
@@ -299,7 +292,7 @@ class CommandPaletteCharacterizationTest {
             I18nService.getInstance().setPreference(LanguagePreference.ES);
         });
         assertEquals("Laboratorio", lab.get().getText());
-        assertEquals("Inicio", lab.get().getItems().get(0).getText());
+        assertEquals("Iniciar sesión de ejercicio...", lab.get().getItems().get(0).getText());
         runFx(() -> controller.handleOpenCommandPalette());
         assertTrue(results.get().getItems().stream().map(item -> ((com.cryptocarver.model.CommandItem) item).getTitle()).anyMatch(title -> title.contains("Hash")));
     }

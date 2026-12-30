@@ -88,7 +88,8 @@ comparativos de laboratorio, no mediciones de capacidad de producción.
 
 El menú **Laboratorio** carga datos de ejemplo para DUKPT, PIN, EMV, TR-31 y Secure
 Messaging. **Cargar datos** solo rellena campos; **Ejecutar y verificar** calcula y
-contrasta el resultado con el vector esperado. Estos vectores no
+contrasta el resultado con el vector esperado, sin tocar la página. Los de Secure Messaging
+solo se verifican: su página no tiene formulario para ellos. Estos vectores no
 sustituyen pruebas de certificación de redes de pago.
 
 ## 7. Histórico, recetas y exportación

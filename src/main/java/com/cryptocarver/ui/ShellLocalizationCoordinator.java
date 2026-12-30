@@ -119,11 +119,10 @@ final class ShellLocalizationCoordinator {
     view.text(controls.shortcutsMenuItem(), "menu.shortcuts");
     view.text(controls.diagnosticsMenuItem(), "menu.diagnostics");
     view.text(controls.aboutMenuItem(), "menu.about");
-    view.text(controls.laboratoryQuickStartMenuItem(), "menu.quickStart");
     view.text(controls.languageSystemMenuItem(), "app.language.system");
     view.text(controls.languageEsMenuItem(), "app.language.es");
     view.text(controls.languageEnMenuItem(), "app.language.en");
-    view.text(controls.toolbarSaveSessionButton(), "menu.saveSession");
+    view.text(controls.toolbarSaveSessionButton(), "toolbar.saveSession");
     view.text(controls.toolbarClearButton(), "toolbar.clear");
     view.text(controls.toolbarExpandButton(), "toolbar.expand");
     view.text(controls.toolbarShelfButton(), "toolbar.addShelf");
@@ -164,7 +163,6 @@ final class ShellLocalizationCoordinator {
     view.text(controls.commandSelectLabel(), "command.select");
     view.text(controls.commandCancelLabel(), "command.cancel");
     view.text(controls.commandTitleLabel(), "command.title");
-    view.laboratoryMenu(controls.laboratoryMenu());
     view.languageItems(controls.languageSystemMenuItem(), controls.languageEsMenuItem(), controls.languageEnMenuItem());
     view.themes(controls.appearanceMenu());
     view.toolbarSearch(controls.toolbarSearchButton(), commandShortcut);
@@ -256,7 +254,6 @@ final class ShellLocalizationCoordinator {
       MenuItem shortcutsMenuItem,
       MenuItem diagnosticsMenuItem,
       MenuItem aboutMenuItem,
-      MenuItem laboratoryQuickStartMenuItem,
       RadioMenuItem languageSystemMenuItem,
       RadioMenuItem languageEsMenuItem,
       RadioMenuItem languageEnMenuItem,
@@ -320,9 +317,6 @@ final class ShellLocalizationCoordinator {
     for (TextBinding binding : view.textBindings()) {
       setText(binding.control(), binding.key());
     }
-    if (view.laboratoryMenu() != null) {
-      localizeLaboratoryMenu(view.laboratoryMenu());
-    }
     select(view.languageSystem(), i18n.getPreference() == LanguagePreference.SYSTEM);
     select(view.languageSpanish(), i18n.getPreference() == LanguagePreference.ES);
     select(view.languageEnglish(), i18n.getPreference() == LanguagePreference.EN);
@@ -384,25 +378,6 @@ final class ShellLocalizationCoordinator {
   void setText(Label label, String key) {
     if (label != null) {
       label.setText(i18n.text(key));
-    }
-  }
-
-  void localizeLaboratoryMenu(Menu menu) {
-    menu.setText(i18n.text("menu.laboratory"));
-    if (!menu.getItems().isEmpty()) {
-      setText(menu.getItems().get(0), "menu.quickStart");
-    }
-    for (MenuItem item : menu.getItems()) {
-      if (item instanceof Menu profile) {
-        for (MenuItem profileItem : profile.getItems()) {
-          if ("Load Data".equals(profileItem.getText()) || "Cargar datos".equals(profileItem.getText())) {
-            setText(profileItem, "menu.loadData");
-          } else if ("Run and Verify".equals(profileItem.getText())
-              || "Ejecutar y verificar".equals(profileItem.getText())) {
-            setText(profileItem, "menu.runVerify");
-          }
-        }
-      }
     }
   }
 
@@ -479,7 +454,6 @@ final class ShellLocalizationCoordinator {
     private final List<NodeTextBinding> accessibleHelpBindings = new ArrayList<>();
     private final List<PromptBinding> promptBindings = new ArrayList<>();
     private final List<TooltipBinding> tooltipBindings = new ArrayList<>();
-    private Menu laboratoryMenu;
     private RadioMenuItem languageSystem;
     private RadioMenuItem languageSpanish;
     private RadioMenuItem languageEnglish;
@@ -529,7 +503,6 @@ final class ShellLocalizationCoordinator {
     List<NodeTextBinding> accessibleHelpBindings() { return accessibleHelpBindings; }
     List<PromptBinding> promptBindings() { return promptBindings; }
     List<TooltipBinding> tooltipBindings() { return tooltipBindings; }
-    Menu laboratoryMenu() { return laboratoryMenu; }
     RadioMenuItem languageSystem() { return languageSystem; }
     RadioMenuItem languageSpanish() { return languageSpanish; }
     RadioMenuItem languageEnglish() { return languageEnglish; }
@@ -538,7 +511,6 @@ final class ShellLocalizationCoordinator {
     String commandPaletteShortcut() { return commandPaletteShortcut; }
     Runnable finishPainting() { return finishPainting; }
 
-    View laboratoryMenu(Menu value) { laboratoryMenu = value; return this; }
     View languageItems(RadioMenuItem system, RadioMenuItem spanish, RadioMenuItem english) {
       languageSystem = system;
       languageSpanish = spanish;

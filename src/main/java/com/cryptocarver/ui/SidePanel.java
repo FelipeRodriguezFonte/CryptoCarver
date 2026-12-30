@@ -1,7 +1,7 @@
 package com.cryptocarver.ui;
 
-import com.cryptocarver.model.MenuPlace;
 import com.cryptocarver.model.OperationDescriptor;
+import com.cryptocarver.model.OperationMenu;
 import com.cryptocarver.model.OperationRegistry;
 import com.cryptocarver.model.OperationTexts;
 import com.cryptocarver.service.I18nService;
@@ -13,13 +13,10 @@ import javafx.scene.layout.VBox;
 
 import java.util.List;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 /** The operations of the open section, listed under its row in the {@link NavigationRail}. */
 public class SidePanel extends VBox {
 
-    /** The export buttons are on the page of recent operations: two rows for one page would be one too many. */
-    private static final String EXPORT_HISTORY = "op_hist_export";
     private static final double ROW_HEIGHT = 26;
     /** Eight operations: with fewer in sight, looking for one is more scrolling than reading. */
     private static final double SMALLEST_HEIGHT = 8 * ROW_HEIGHT + 6;
@@ -212,51 +209,9 @@ public class SidePanel extends VBox {
         rootItem = new TreeItem<>(new OperationNode(localizedSection(section)));
 
         switch (section) {
-            case PROCESS_DESIGNER:
-                buildProcessDesignerTree();
-                break;
-            case CIPHER:
-                buildCategoryTree("Cipher");
-                break;
-            case GENERIC:
-                buildCategoryTree("Generic");
-                break;
-            case AUTHENTICATION:
-                buildCategoryTree("Authentication");
-                break;
-            case KEYS:
-                buildKeysTree(); // Custom grouping for keys
-                break;
-            case POST_QUANTUM:
-                buildCategoryTree("Post-Quantum");
-                break;
-            case XML_SECURITY:
-                buildCategoryTree("XML Security");
-                break;
-            case CERTIFICATES:
-                buildCategoryTree("Certificates");
-                break;
-            case JOSE:
-                buildCategoryTree("JOSE");
-                break;
-            case COSE:
-                buildCategoryTree("COSE");
-                break;
-            case WALLET:
-                buildCategoryTree("Wallet");
-                break;
-            case PAYMENTS:
-                buildCategoryTree("Payments");
-                break;
-            case ASN1:
-                buildCategoryTree("ASN1");
-                break;
-            case HISTORY:
-                buildHistoryTree();
-                break;
-            case SEARCH:
-                rootItem.getChildren().add(new TreeItem<>(new OperationNode(I18nService.getInstance().text("side.quickSearch"))));
-                break;
+            case HISTORY -> buildHistoryTree();
+            case SEARCH -> rootItem.getChildren().add(new TreeItem<>(new OperationNode(I18nService.getInstance().text("side.quickSearch"))));
+            default -> listOperations(section);
         }
 
         firstPrimaryOperation = section == NavigationRail.Section.SEARCH ? null : findFirstSelectableLeaf(rootItem);
@@ -388,7 +343,7 @@ public class SidePanel extends VBox {
     }
 
     private void buildHistoryTree() {
-        buildCategoryTree("History");
+        listOperations(NavigationRail.Section.HISTORY);
         if (historyManager == null || historyManager.getHistoryItems().isEmpty()) {
             rootItem.getChildren().add(new TreeItem<>(new OperationNode(I18nService.getInstance().text("side.emptyHistory"))));
         } else {
@@ -396,56 +351,18 @@ public class SidePanel extends VBox {
         }
     }
 
-    private void buildProcessDesignerTree() {
-        OperationDescriptor desc = OperationRegistry.getInstance().resolveNavigation("Process Designer").orElse(null);
-        if (desc != null) {
-            rootItem.getChildren().add(new TreeItem<>(new OperationNode(desc)));
-        } else {
-            rootItem.getChildren().add(new TreeItem<>(new OperationNode(I18nService.getInstance().text("nav.processDesigner"))));
-        }
-    }
-
-    private void buildCategoryTree(String category) {
-        List<OperationDescriptor> ops = OperationRegistry.getInstance().getAll().stream()
-                .filter(o -> category.equals(o.getCategory()) && !EXPORT_HISTORY.equals(o.getId()))
-                .collect(Collectors.toList());
-        for (OperationDescriptor op : ops) {
-            rootItem.getChildren().add(new TreeItem<>(new OperationNode(op)));
-        }
-    }
-
-    private void buildKeysTree() {
-        TreeItem<OperationNode> symmetric = new TreeItem<>(new OperationNode(I18nService.getInstance().text(MenuPlace.SYMMETRIC_KEYS)));
-        TreeItem<OperationNode> asymmetric = new TreeItem<>(new OperationNode(I18nService.getInstance().text(MenuPlace.ASYMMETRIC_KEYS)));
-        TreeItem<OperationNode> tools = new TreeItem<>(new OperationNode(I18nService.getInstance().text(MenuPlace.KEY_TOOLS)));
-
-        List<OperationDescriptor> keysOps = OperationRegistry.getInstance().getAll().stream()
-                .filter(o -> "Keys".equals(o.getCategory()))
-                .collect(Collectors.toList());
-
-        for (OperationDescriptor op : keysOps) {
-            if ("op_keys_atalla_akb".equals(op.getId())) {
-                continue;
+    /** The groups of the section, or its operations when it has none. */
+    private void listOperations(NavigationRail.Section section) {
+        for (OperationMenu.Group group : OperationMenu.of(section.textKey())) {
+            TreeItem<OperationNode> place = rootItem;
+            if (group.key() != null) {
+                place = new TreeItem<>(new OperationNode(I18nService.getInstance().text(group.key())));
+                rootItem.getChildren().add(place);
             }
-            TreeItem<OperationNode> group = switch (MenuPlace.of(op).groupKey()) {
-                case MenuPlace.ASYMMETRIC_KEYS -> asymmetric;
-                case MenuPlace.KEY_TOOLS -> tools;
-                default -> symmetric;
-            };
-            group.getChildren().add(new TreeItem<>(new OperationNode(op)));
+            for (OperationDescriptor operation : group.operations()) {
+                place.getChildren().add(new TreeItem<>(new OperationNode(operation)));
+            }
         }
-
-        // The Thales tools also appear under Payments. Reuse their descriptors here
-        // so the symmetric-key sidebar links to the existing panes without duplicating
-        // operation IDs or changing the Payments navigation.
-        for (String id : List.of("op_pay_thales_lmk", "op_pay_thales_key_block")) {
-            OperationRegistry.getInstance().getById(id)
-                    .ifPresent(op -> symmetric.getChildren().add(new TreeItem<>(new OperationNode(op))));
-        }
-        OperationRegistry.getInstance().getById("op_keys_atalla_akb")
-                .ifPresent(op -> symmetric.getChildren().add(new TreeItem<>(new OperationNode(op))));
-
-        rootItem.getChildren().addAll(symmetric, asymmetric, tools);
     }
 
     private void expandAll(TreeItem<?> item) {
@@ -462,13 +379,7 @@ public class SidePanel extends VBox {
     }
 
     private String localizedSection(NavigationRail.Section section) {
-        String key = switch (section) {
-            case POST_QUANTUM -> "postQuantum";
-            case XML_SECURITY -> "xmlSecurity";
-            case PROCESS_DESIGNER -> "processDesigner";
-            default -> section.name().toLowerCase(java.util.Locale.ROOT);
-        };
-        return I18nService.getInstance().text("nav." + key);
+        return I18nService.getInstance().text(section.textKey());
     }
 
     /** Refreshes labels and tooltips; the section and the marked operation stay. */

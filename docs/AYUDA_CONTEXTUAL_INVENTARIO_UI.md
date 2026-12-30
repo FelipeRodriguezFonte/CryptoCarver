@@ -1315,42 +1315,45 @@ Controller declarado: `com.cryptocarver.ui.KeysController`.
 Controller declarado: `com.cryptocarver.ui.ModernMainController`.
 
 **General**
-- `importKeyMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Import Key...”; `onAction`: `#handleImportKey`.
+- `importKeyMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Import JWK or PEM Key...”; `onAction`: `#handleImportKey`.
 - `exportScreenMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Export Screen Configuration...”; `onAction`: `#handleExportScreenConfiguration`.
 - `importScreenMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Import Screen Configuration...”; `onAction`: `#handleImportScreenConfiguration`.
-- `saveSessionMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Save Session”; `onAction`: `#handleSaveSession`.
-- `exportSessionTrailMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Export Session...”; `onAction`: `#handleExportSessionTrail`.
+- `saveSessionMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Save Session...”; `onAction`: `#handleSaveSession`.
+- `exportSessionTrailMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Export Session Trail...”; `onAction`: `#handleExportSessionTrail`.
 - `exportHistoryMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Export History...”; `onAction`: `#handleExportHistory`.
 - `exitMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Exit”; `onAction`: `#handleExit`.
-- `clearInputMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Clear Input”; `onAction`: `#handleClearInput`.
+- `clearInputMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Clear Page”; `onAction`: `#handleClearInput`.
 - `clearOutputMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Clear Output”; `onAction`: `#handleClearOutput`.
 - `copyOutputMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Copy Output”; `onAction`: `#handleCopyOutput`.
 - `copyAsShownMenuItem` — **CheckMenuItem**, acción; etiqueta/prompt: “Copy with the Spaces Shown”; `onAction`: `#handleToggleCopyAsShown`.
-- `addToShelfMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Add Output to Clipboard Shelf”; `onAction`: `#handleAddCurrentOutputToShelf`.
-- `clipboardShelfMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Open Clipboard Shelf”; `onAction`: `#handleOpenClipboardShelf`.
+- `addToShelfMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Add Output to Shelf”; `onAction`: `#handleAddCurrentOutputToShelf`.
+- `clipboardShelfMenuItem` — **CheckMenuItem**, acción; etiqueta/prompt: “Shelf”; `onAction`: `#handleToggleShelfPanel`.
 - `quickStartMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Quick Start”; `onAction`: `#handleQuickStart`.
 - `commandPaletteMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Command Palette...”; `onAction`: `#handleOpenCommandPalette`.
-- `toggleSidePanelMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Toggle Side Panel”; `onAction`: `#handleToggleSidePanel`.
-- `toggleInspectorMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Toggle Inspector”; `onAction`: `#handleToggleInspector`.
+- `toggleSidePanelMenuItem` — **CheckMenuItem**, acción; etiqueta/prompt: “Side Panel”; `onAction`: `#handleToggleSidePanel`.
+- `toggleInspectorMenuItem` — **CheckMenuItem**, acción; etiqueta/prompt: “Inspector”; `onAction`: `#handleToggleInspector`.
 - `expandResultMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Expand Result”; `onAction`: `#handleOpenExpandedResultViewer`.
 - `expandTableMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Expand Table”; `onAction`: `#handleOpenExpandedTableViewer`.
 - `zoomInMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Zoom In (Font)”; `onAction`: `#handleIncreaseFontSize`.
 - `zoomOutMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Zoom Out (Font)”; `onAction`: `#handleDecreaseFontSize`.
-- `resetViewMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Reset to Defaults”; `onAction`: `#handleResetView`.
+- `resetViewMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Reset View”; `onAction`: `#handleResetView`.
 - `languageSystemMenuItem` — **RadioMenuItem**, acción; etiqueta/prompt: “System”; `onAction`: `#handleLanguageSystem`.
 - `languageEsMenuItem` — **RadioMenuItem**, acción; etiqueta/prompt: “Español”; `onAction`: `#handleLanguageEs`.
 - `languageEnMenuItem` — **RadioMenuItem**, acción; etiqueta/prompt: “English”; `onAction`: `#handleLanguageEn`.
-- `laboratoryQuickStartMenuItem` — **MenuItem**, acción; etiqueta/prompt: “%menu.quickStart”; `onAction`: `#handleQuickStart`.
 - `epochMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Epoch Converter”; `onAction`: `#handleEpochConverter`.
 - `jsonMenuItem` — **MenuItem**, acción; etiqueta/prompt: “JSON Formatter”; `onAction`: `#handleJsonFormatter`.
 - `byteInspectorMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Byte Inspector”; `onAction`: `#handleByteInspector`.
-- `clearKeyCacheMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Clear Lab Key Cache”; `onAction`: `#handleClearLabKeyCache`.
+- `clearKeyCacheMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Delete All Lab Keys...”; `onAction`: `#handleClearLabKeyCache`.
 - `visibilityFullLabMenuItem` — **RadioMenuItem**, acción; etiqueta/prompt: “%menu.visibility.full”; `onAction`: `#handleVisibilityFullLab`.
 - `visibilityMaskedMenuItem` — **RadioMenuItem**, acción; etiqueta/prompt: “%menu.visibility.masked”; `onAction`: `#handleVisibilityMasked`.
 - `visibilityRedactedMenuItem` — **RadioMenuItem**, acción; etiqueta/prompt: “%menu.visibility.redacted”; `onAction`: `#handleVisibilityRedacted`.
 - `shortcutsMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Keyboard Shortcuts...”; `onAction`: `#handleShowKeyboardShortcuts`.
-- `diagnosticsMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Diagnostics”; `onAction`: `#handleDiagnostics`.
-- `aboutMenuItem` — **MenuItem**, acción; etiqueta/prompt: “About”; `onAction`: `#handleAbout`.
+- `diagnosticsMenuItem` — **MenuItem**, acción; etiqueta/prompt: “Diagnostics...”; `onAction`: `#handleDiagnostics`.
+- `aboutMenuItem` — **MenuItem**, acción; etiqueta/prompt: “About CryptoCarver”; `onAction`: `#handleAbout`.
+- `savedSessionsMenuItem` — **MenuItem**, acción; etiqueta/prompt: “%menu.savedSessions”; `onAction`: `#handleShowSavedSessions`.
+- `zoomResetMenuItem` — **MenuItem**, acción; etiqueta/prompt: “%menu.zoomReset”; `onAction`: `#handleNormalFontSize`.
+- `loadExampleMenuItem` — **MenuItem**, acción; etiqueta/prompt: “%menu.loadExample”; `onAction`: `#handleLoadPageExample`.
+- `recordResultMenuItem` — **MenuItem**, acción; etiqueta/prompt: “%menu.recordResult”; `onAction`: `#handleSaveCurrentResultAsSessionStep`.
 - `—` — **Button**, acción; etiqueta/prompt: “☰”; `onAction`: `#handleToggleSidePanel`.
 - `toolbarSearchButton` — **Button**, acción; etiqueta/prompt: “Search operations”; `onAction`: `#handleOpenCommandPalette`.
 - `toolbarSaveSessionButton` — **Button**, acción; etiqueta/prompt: “Save Session”; `onAction`: `#handleSaveSession`.

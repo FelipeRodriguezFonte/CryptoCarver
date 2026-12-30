@@ -74,7 +74,7 @@ abstract class UiMinorFixesFixture {
 
     void loadProfile(PaymentProfile profile) throws Exception {
         Menu laboratory = field(shell, "laboratoryMenu");
-        Menu entry = laboratory.getItems().stream().filter(item -> item instanceof Menu && profile.getName().equals(item.getText()))
+        Menu entry = laboratory.getItems().stream().filter(item -> item instanceof Menu && LaboratoryMenuCoordinator.nameOf(profile).equals(item.getText()))
                 .map(item -> (Menu)item).findFirst().orElseThrow();
         entry.getItems().get(0).fire();
     }
