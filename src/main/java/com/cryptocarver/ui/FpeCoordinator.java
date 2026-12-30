@@ -68,6 +68,7 @@ final class FpeCoordinator {
     }
 
     void run(boolean encrypt) {
+        if (InlineValidationSupport.incomplete(reporter(), fpeOutputArea, fpeKeyField, fpeInputArea)) return;
         try {
             String input = fpeInputArea == null ? "" : fpeInputArea.getText();
             String alphabet = fpeAlphabetField == null ? "" : fpeAlphabetField.getText();

@@ -141,6 +141,7 @@ EN	PIN Utilities (Offset & PVV)	PAYMENTS	PIN Utilities	🔑 PIN Utilities (Offse
 EN	PIN Verification	PAYMENTS	PIN Generation	🔑 PIN Generation (IBM 3624)	Payments > PIN Verification
 EN	PKCS#11 Profiles	KEYS_SYMMETRIC	PKCS#11 Profiles	🔐 PKCS#11 Profiles & Public Inventory	Keys > Symmetric > PKCS#11 Profiles
 EN	PKCS#11 Token	KEYS_SYMMETRIC	PKCS#11 Token	🔐 PKCS#11 Token	Keys > Tools > PKCS#11 Token
+EN	PQC Benchmark	POST_QUANTUM	Benchmark	⏱️ Benchmark & Performance	Post-Quantum > PQC Benchmark
 EN	PQC Key Export	POST_QUANTUM	Key Generation	🔑 PQC Key Generation	Post-Quantum > PQC Key Export
 EN	PQC Key Generation	POST_QUANTUM	Key Generation	🔑 PQC Key Generation	Post-Quantum > PQC Key Generation
 EN	PQC Key Import	POST_QUANTUM	Key Generation	🔑 PQC Key Generation	Post-Quantum > PQC Key Import
@@ -339,6 +340,7 @@ ES	PIN Utilities (Offset & PVV)	PAYMENTS	PIN Utilities	🔑 Utilidades de PIN (O
 ES	PIN Verification	PAYMENTS	PIN Generation	🔑 Generación de PIN (IBM 3624)	Pagos > PIN Verification
 ES	PKCS#11 Profiles	KEYS_SYMMETRIC	PKCS#11 Profiles	🔐 Perfiles PKCS#11 e inventario público	Claves > Simétricas > Perfiles PKCS#11
 ES	PKCS#11 Token	KEYS_SYMMETRIC	PKCS#11 Token	🔐 Token PKCS#11	Claves > Herramientas > Token PKCS#11
+ES	PQC Benchmark	POST_QUANTUM	Benchmark	⏱️ Benchmark y rendimiento	Post-cuántica > Rendimiento PQC
 ES	PQC Key Export	POST_QUANTUM	Key Generation	🔑 Generación de claves PQC	Post-cuántica > PQC Key Export
 ES	PQC Key Generation	POST_QUANTUM	Key Generation	🔑 Generación de claves PQC	Post-cuántica > Generación de claves PQC
 ES	PQC Key Import	POST_QUANTUM	Key Generation	🔑 Generación de claves PQC	Post-cuántica > PQC Key Import

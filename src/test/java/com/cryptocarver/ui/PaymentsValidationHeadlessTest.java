@@ -67,7 +67,6 @@ class PaymentsValidationHeadlessTest {
     void advancedPaymentsFeedbackUsesDistinctLocalizedKeys() throws Exception {
         String[] keys = {
                 "module.payments.error.aesDukptSelection",
-                "module.payments.error.aesDukptBdkRequired",
                 "module.payments.error.controlsNotInitialized",
                 "module.payments.error.invalidStartPosition",
                 "module.payments.error.invalidLength",

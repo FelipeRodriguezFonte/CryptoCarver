@@ -187,7 +187,7 @@ final class JoseInspectorCoordinator {
                 addOptionalSection(flow, label + "SIGNATURE", signatures.get(i).get("signature"), "output", false, depth);
             }
         } else {
-            addText(flow, prefix + "JSON without JWS/JWE members (no 'ciphertext', 'signature' or 'signatures').\n\n", "plain");
+            addText(flow, prefix + com.cryptocarver.service.UiText.localize("JSON without JWS/JWE members (no 'ciphertext', 'signature' or 'signatures').") + "\n\n", "plain");
         }
     }
 

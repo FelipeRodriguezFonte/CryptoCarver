@@ -604,6 +604,7 @@ public class EMVController {
     }
 
     public void handleDsDspk() {
+        if (InlineValidationSupport.incomplete(mainController, dsResultArea, dsIdField)) return;
         try {
             String value = MastercardDataStorage.partialKey(emvDsId());
             emvShow(dsResultArea, t("module.emv.ds.dspkResult", value));
@@ -613,6 +614,7 @@ public class EMVController {
     }
 
     public void handleDsDigest() {
+        if (InlineValidationSupport.incomplete(mainController, dsResultArea, dsIdField, dsOperatorIdField, dsInputField)) return;
         try {
             String id = emvDsId();
             String oid = emvHex(dsOperatorIdField, "module.emv.ds.operatorId", 8);
@@ -625,6 +627,7 @@ public class EMVController {
     }
 
     public void handleDsSummary() {
+        if (InlineValidationSupport.incomplete(mainController, dsResultArea, dsIdField, dsSummary1Field, dsAmountField, dsCurrencyField, dsRcpField, dsGacField, dsDsUnField, dsUnField)) return;
         try {
             String value = MastercardDataStorage.summary(emvDsId(),
                     emvHex(dsSummary1Field, "module.emv.ds.summary1", 8),
@@ -643,6 +646,7 @@ public class EMVController {
     }
 
     public void handleIccDnCalculate() {
+        if (InlineValidationSupport.incomplete(mainController, dnResultArea, dnMkField, dnPanField, dnAtcField, dnUnField)) return;
         try {
             String sk = MastercardIccDynamicNumber.sessionKey(dnMkField.getText(), dnPanField.getText());
             String dn = MastercardIccDynamicNumber.dynamicNumber(sk, dnAtcField.getText(), dnUnField.getText());

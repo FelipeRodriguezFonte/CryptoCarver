@@ -69,6 +69,8 @@ final class EmvSecureMessagingCoordinator {
     }
 
     void handleSmEncipherPin() {
+        if (smVisa() ? InlineValidationSupport.incomplete(reporter.get(), view.smResultArea().get(), view.smSkEncField().get(), view.smPinField().get(), view.smUdkAField().get())
+                : InlineValidationSupport.incomplete(reporter.get(), view.smResultArea().get(), view.smSkEncField().get(), view.smPinField().get())) return;
         try {
             String pin = view.smPinField().get().getText() == null ? "" : view.smPinField().get().getText().trim();
             if (!pin.matches("\\d{4,12}")) throw new IllegalArgumentException(t("module.emv.sm.pinInvalid"));
@@ -87,6 +89,7 @@ final class EmvSecureMessagingCoordinator {
     }
 
     void handleSmGenerateMac() {
+        if (InlineValidationSupport.incomplete(reporter.get(), view.smResultArea().get(), view.smAcField().get(), view.smAtcField().get(), view.smSkMacField().get(), view.smHeaderField().get(), view.smDataField().get())) return;
         try {
             String mac = EmvSecureMessaging.commandMac(smText(view.smSkMacField().get()), smText(view.smHeaderField().get()), smText(view.smAtcField().get()),
                     smText(view.smAcField().get()), smText(view.smDataField().get()));

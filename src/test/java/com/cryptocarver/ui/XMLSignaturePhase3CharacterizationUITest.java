@@ -169,7 +169,7 @@ class XMLSignaturePhase3CharacterizationUITest extends EmvExtractionCharacteriza
             transcript.add("token-invalid " + reporter.drain() + " report-empty=" + report.getText().isEmpty());
         });
         pinTranscript("xmlsig-phase3",
-                "8a7af289fe833437c28f103b45cd23109adb7bb34d64a42b1867ca1c6d2fabfa", transcript);
+                "a1cf994045d9515e5864d861632b47a67d09c0a9a4c72d551117a04c7816f8cc", transcript);
     }
 
     private byte[] localTimestampToken(byte[] data) throws Exception {

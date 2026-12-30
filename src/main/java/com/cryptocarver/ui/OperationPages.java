@@ -16,6 +16,7 @@ import javafx.scene.layout.Pane;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * Shows one operation of a module at a time, as a page. The navigation tree already lists the
@@ -82,7 +83,10 @@ final class OperationPages {
      * Shows tabs above the module while one of {@code tasks} is open. Meant for the tasks the tree
      * does not list one by one: without the folded headers nothing else would lead to them.
      */
-    static void addTabs(Accordion module, List<TitledPane> tasks) {
+    static void addTabs(Accordion module, List<TitledPane> tasks) { addTabs(module, tasks, module::setExpandedPane); }
+
+    /** @param press what a tab does; when the tree has an entry for its task, going there also changes the name on top */
+    static void addTabs(Accordion module, List<TitledPane> tasks, Consumer<TitledPane> press) {
         if (tasks.size() < 2 || !(module.getParent() instanceof Pane parent)) return;
         FlowPane tabs = new FlowPane();
         tabs.getStyleClass().add(TABS_STYLE_CLASS);
@@ -94,7 +98,7 @@ final class OperationPages {
             tab.setMnemonicParsing(false);
             tab.setToggleGroup(group);
             tab.setOnAction(event -> {
-                module.setExpandedPane(task);
+                press.accept(task);
                 // Pressing the open tab again must not leave the row without a selected one.
                 tab.setSelected(true);
             });

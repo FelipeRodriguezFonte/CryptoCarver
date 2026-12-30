@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The Key Block pane, driven through the controller. */
@@ -65,11 +66,18 @@ class ThalesKeyBlockPaneTest {
         KeysController controller = wire();
         controller.handleKeyBlockExample();
         field(controller, "keyBlockLmkField").setText("");
+        List<String> asked = new ArrayList<>();
+        set(controller, "mainController", new StatusReporter() {
+            @Override public void updateStatus(String message) { }
+            @Override public void updateInspector(String operation, byte[] input, byte[] output,
+                                                  List<com.cryptocarver.model.OperationDetail> details) { }
+            @Override public void showError(String title, String message) { asked.add(message); }
+        });
 
         controller.handleKeyBlockUnwrap();
 
-        assertTrue(area(controller, "keyBlockResultArea").getText().toLowerCase().contains("lmk"),
-                area(controller, "keyBlockResultArea").getText());
+        assertEquals(1, asked.size(), asked.toString());
+        assertEquals("", area(controller, "keyBlockResultArea").getText());
     }
 
     @Test

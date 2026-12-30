@@ -124,6 +124,7 @@ final class DukptCoordinator {
     }
 
     void handleInspectDukpt() {
+        if (InlineValidationSupport.incomplete(reporter(), dukptResultArea, dukptKsnField)) return;
         try {
             if (dukptSchemeCombo != null && dukptSchemeCombo.getValue().startsWith("AES")) { inspectAesDukpt(); return; }
             DukptKsn.Parsed ksn = DukptKsn.parseTdes(dukptKsnField.getText());
@@ -226,7 +227,7 @@ final class DukptCoordinator {
             if (dukptSchemeCombo == null || !dukptSchemeCombo.getValue().startsWith("AES")) {
                 throw new IllegalArgumentException(t("module.payments.error.aesDukptSelection"));
             }
-            if (dukptBdkField == null || dukptBdkField.getText().isBlank()) throw new IllegalArgumentException(t("module.payments.error.aesDukptBdkRequired"));
+            if (InlineValidationSupport.incomplete(reporter(), dukptResultArea, dukptBdkField, dukptKsnField, dukptAesPinBlockField)) return;
             AesDukpt.KeyType type = selectedAesKeyType();
             AesDukpt.DerivedKey derived = AesDukpt.deriveWorkingKey(dukptBdkField.getText(), dukptKsnField.getText(), AesDukpt.KeyUsage.PIN_ENCRYPTION, type);
             String output = AesDukpt.cryptPinBlock(dukptBdkField.getText(), dukptKsnField.getText(), type, dukptAesPinBlockField.getText(), decrypt);

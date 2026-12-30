@@ -703,7 +703,7 @@ public final class OpenPgpController {
             File file = chooser.showSaveDialog(openPgpOutputArea.getScene() == null ? null : openPgpOutputArea.getScene().getWindow());
             if (file == null) return;
             Files.writeString(file.toPath(), text, StandardCharsets.UTF_8);
-            if (statusReporter != null) statusReporter.showInfo("OpenPGP artifact saved", file.getName());
+            if (statusReporter != null) statusReporter.updateStatus("OpenPGP artifact saved: " + file.getName());
         } catch (Exception error) {
             showError("OpenPGP key saving", error.getMessage());
         }

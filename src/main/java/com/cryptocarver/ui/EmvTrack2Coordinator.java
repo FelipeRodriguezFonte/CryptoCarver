@@ -37,11 +37,7 @@ final class EmvTrack2Coordinator {
             String discretionaryData = view.discretionaryData().get().getText().trim();
             TextArea resultArea = view.resultArea().get();
 
-            if (pan.isEmpty() || expiry.isEmpty() || serviceCode.isEmpty()) {
-                InlineValidationSupport.noResult(reporter.get(), resultArea, text("module.emv.feedback.trackRequired"),
-                        InlineValidationSupport.firstEmpty(view.pan().get(), view.expiry().get(), view.serviceCode().get()), null);
-                return;
-            }
+            if (InlineValidationSupport.incomplete(reporter.get(), resultArea, view.pan().get(), view.expiry().get(), view.serviceCode().get())) return;
 
             StringBuilder result = new StringBuilder();
             result.append("TRACK 2 ENCODING\n");
@@ -89,11 +85,7 @@ final class EmvTrack2Coordinator {
             String track2Input = view.track2Input().get().getText().trim().replaceAll("\\s+", "");
             TextArea resultArea = view.resultArea().get();
 
-            if (track2Input.isEmpty()) {
-                InlineValidationSupport.noResult(reporter.get(), resultArea, text("module.emv.feedback.trackDataRequired"),
-                        view.track2Input().get().getId(), null);
-                return;
-            }
+            if (InlineValidationSupport.incomplete(reporter.get(), resultArea, view.track2Input().get())) return;
             if (!track2Input.matches("(?i)[0-9]{12,19}(?:D|=)[0-9]{7}[0-9A-F]*")) {
                 InlineValidationSupport.noResult(reporter.get(), resultArea, text("module.emv.track2.invalid"),
                         view.track2Input().get().getId(), null);

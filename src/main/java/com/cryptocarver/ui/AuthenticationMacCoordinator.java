@@ -72,10 +72,6 @@ final class AuthenticationMacCoordinator {
 
             AuthenticationDataFormatter.write(view.outputArea().get(), view.outputFormat().get(), mac, mainController);
 
-            mainController.showInfo("Success",
-                    String.format("MAC generated successfully!\nAlgorithm: %s\nMAC size: %d bytes",
-                            algorithm, mac.length));
-
             Map<String, String> details = new HashMap<>();
             details.put("Algorithm", algorithm);
             details.put("Data Size", data.length + " bytes");
@@ -137,10 +133,7 @@ final class AuthenticationMacCoordinator {
             }
 
             boolean valid = MACOperations.constantTimeEquals(calculatedMac, providedMac);
-            if (valid) {
-                mainController.showInfo("Verification Success",
-                        "✅ MAC is VALID!\n\nThe data has not been tampered with.");
-            } else {
+            if (!valid) {
                 mainController.showError(new UserFacingError("Verification Failed",
                         "MAC is INVALID! The data may have been tampered with or the wrong key was used.",
                         "Check MAC key and message content.",

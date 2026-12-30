@@ -144,10 +144,7 @@ public final class HistoryCoordinator {
     public void chooseAndExport() {
         HistoryManager history = historyManager();
         if (history.getHistoryItems().isEmpty()) {
-            Alert alert = LocalizedDialogSupport.alert(Alert.AlertType.INFORMATION,
-                    "dialog.exportHistory.title", "dialog.exportHistory.emptyHeader",
-                    i18n.text("dialog.exportHistory.emptyContent"));
-            alert.showAndWait();
+            status.accept(i18n.text("dialog.exportHistory.emptyContent"));
             return;
         }
         export(history.getHistoryItems(), "dialog.exportHistory.title", com.cryptocarver.model.AppSettings.getInstance().getSecretVisibilityProfile());

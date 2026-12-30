@@ -94,6 +94,18 @@
   un paso cada vez, y cada uno se puede probar solo. Offset, PVV y la búsqueda del PIN también van en pestañas.
 - **Cada campo, con su etiqueta y su ayuda entera.** La audiencia, el nonce y la contraseña de la TSA compartían etiqueta,
   y cuarenta textos de ayuda salían cortados.
+- **Lo que falta, por su nombre.** Al ejecutar sin rellenar un campo, el aviso dice cuál: «Faltan «PAN» y «Caducidad
+  (AAMM)»», en ámbar y con el cursor en el primero. Antes salía como error, a veces en el sitio del resultado.
+- **Menos ventanas que cerrar.** «Clave guardada», «Metadatos exportados» o «Firma válida» se dicen en la barra de
+  estado. Solo se abre una ventana para decidir algo o para un aviso que hay que leer.
+- **El título sigue a la pestaña** en ASN.1 y Post-cuántica, y el rendimiento de los algoritmos poscuánticos tiene su
+  entrada en el menú y en el buscador.
+- **ISO 8583, campo a campo y en filas.** Cada elemento con su nombre y su valor; el tipo y la longitud siguen en «Ver
+  como texto».
+- **El conversor de Epoch, en los dos sentidos.** Se escribe la marca de tiempo o la fecha y cambia la otra. También el
+  formateador JSON tiene «Copiar».
+- **Más textos en español.** Etiquetas EMV, comandos de payShield, campos ISO 8583 y verificación de UsernameToken.
+- **El tipo de curva vuelve a salir** en los detalles de una clave ECDSA; se quedaba en blanco.
 
 ### Corregido
 

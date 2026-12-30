@@ -94,6 +94,7 @@ final class EmvArqcCoordinator {
             String un = "";
 
             if (!rawData.isEmpty()) {
+                if (InlineValidationSupport.incomplete(reporter.get(), arqcResultArea, skARQCField)) return;
                 txData = rawData;
                 atc = atcARQCField.getText().trim();
             } else {
@@ -108,10 +109,7 @@ final class EmvArqcCoordinator {
                 txType = txTypeField.getText().trim().replaceAll("\\s+", "");
                 un = unField.getText().trim().replaceAll("\\s+", "");
 
-                if (sk.isEmpty() || amount.isEmpty()) {
-                    arqcResultArea.setText(text("module.emv.feedback.arqcRequired"));
-                    return;
-                }
+                if (InlineValidationSupport.incomplete(reporter.get(), arqcResultArea, skARQCField, amountField)) return;
 
                 if (amountOther.isEmpty()) amountOther = "000000000000";
                 if (currency.isEmpty()) currency = "0978";

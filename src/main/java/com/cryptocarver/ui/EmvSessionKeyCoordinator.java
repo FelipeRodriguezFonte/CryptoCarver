@@ -55,12 +55,7 @@ final class EmvSessionKeyCoordinator {
             String panSeq = view.panSeqFieldSession().get().getText().trim();
             String atc = view.atcField().get().getText().trim().replaceAll("\\s+", "");
 
-            if (imk.isEmpty() || pan.isEmpty()) {
-                InlineValidationSupport.noResult(reporter.get(), view.sessionKeyResultArea().get(),
-                        text("module.emv.feedback.sessionRequired"),
-                        InlineValidationSupport.firstEmpty(view.imkField().get(), view.panFieldSession().get()), null);
-                return;
-            }
+            if (InlineValidationSupport.incomplete(reporter.get(), view.sessionKeyResultArea().get(), view.imkField().get(), view.panFieldSession().get())) return;
 
             if (panSeq.isEmpty()) {
                 panSeq = "00";
@@ -117,6 +112,10 @@ final class EmvSessionKeyCoordinator {
     }
 
     void handleSmDeriveSessionKeys() {
+        boolean fromMaster = !smVisa() && !(smText(view.smMkSmiField().get()) + smText(view.smMkSmcField().get())).isEmpty();
+        if (smVisa() ? InlineValidationSupport.incomplete(reporter.get(), view.smResultArea().get(), view.smAtcField().get(), view.smUdkSmiField().get(), view.smUdkSmcField().get())
+                : fromMaster ? InlineValidationSupport.incomplete(reporter.get(), view.smResultArea().get(), view.smAcField().get(), view.smMkSmiField().get(), view.smMkSmcField().get(), view.smPanSeqField().get())
+                : InlineValidationSupport.incomplete(reporter.get(), view.smResultArea().get(), view.smAcField().get(), view.smUdkSmiField().get(), view.smUdkSmcField().get())) return;
         try {
             StringBuilder report = new StringBuilder();
             String skMac;
@@ -128,7 +127,7 @@ final class EmvSessionKeyCoordinator {
                 report.append("Visa: session key = UDK with ATC ").append(atc)
                         .append(" XORed into the left half and its complement into the right\n");
             } else {
-                if (!smText(view.smMkSmiField().get()).isEmpty() || !smText(view.smMkSmcField().get()).isEmpty()) {
+                if (fromMaster) {
                     String panSeq = smText(view.smPanSeqField().get());
                     view.smUdkSmiField().get().setText(EmvSecureMessaging.mastercardUdk(smText(view.smMkSmiField().get()), panSeq));
                     view.smUdkSmcField().get().setText(EmvSecureMessaging.mastercardUdk(smText(view.smMkSmcField().get()), panSeq));

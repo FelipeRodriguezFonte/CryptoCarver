@@ -15,7 +15,7 @@ class OperationHelpRegistryTest {
     @Test void resolvesEveryCatalogOperationAndMarksUnwrittenEntriesIncomplete() {
         OperationHelpRegistry help = OperationHelpRegistry.getInstance();
         var operations = OperationRegistry.getInstance().getAll();
-        assertEquals(101, operations.size());
+        assertEquals(102, operations.size());
         for (var operation : operations) {
             OperationHelpDefinition definition = help.resolve(operation.getId());
             assertEquals(operation.getId(), definition.operationId());

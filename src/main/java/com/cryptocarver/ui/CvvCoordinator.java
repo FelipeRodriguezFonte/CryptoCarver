@@ -105,11 +105,7 @@ final class CvvCoordinator {
             }
 
             // Validate inputs
-            if (cvkA.isEmpty() || cvkB.isEmpty() || pan.isEmpty() || expiry.isEmpty() || serviceCode.isEmpty()) {
-                rejected(t("module.payments.error.cvvRequired"), InlineValidationSupport.firstEmpty(
-                        cvkAField, cvkBField, panFieldCvv, expiryDateField, serviceCodeField));
-                return;
-            }
+            if (InlineValidationSupport.incomplete(reporter(), cvvResultArea, cvkAField, cvkBField, panFieldCvv, expiryDateField, serviceCodeField)) return;
 
             if (!cvkA.matches("[0-9A-Fa-f]{16}")) {
                 rejected(t("module.payments.error.cvkAInvalid"), cvkAField.getId());
@@ -223,11 +219,7 @@ final class CvvCoordinator {
             // But we don't have a specific "Input CVV to Verify" field.
             // We can add a TextInputDialog.
 
-            if (cvkA.isEmpty() || cvkB.isEmpty() || pan.isEmpty() || expiry.isEmpty() || serviceCode.isEmpty()) {
-                rejected(t("module.payments.error.cvvRequired"), InlineValidationSupport.firstEmpty(
-                        cvkAField, cvkBField, panFieldCvv, expiryDateField, serviceCodeField));
-                return;
-            }
+            if (InlineValidationSupport.incomplete(reporter(), cvvResultArea, cvkAField, cvkBField, panFieldCvv, expiryDateField, serviceCodeField)) return;
             if (!cvkA.matches("[0-9A-Fa-f]{16}")) {
                 rejected(t("module.payments.error.cvkAInvalid"), cvkAField.getId());
                 return;

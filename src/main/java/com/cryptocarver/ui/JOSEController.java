@@ -610,7 +610,7 @@ public class JOSEController implements Initializable {
     private void handleOpenExpandedInspectorReport() {
         String report = getInspectorReportText();
         if (report.isBlank()) {
-            showInfo("No report available", "Analyze a token before opening the expanded viewer.");
+            if (statusReporter != null) statusReporter.showMissing("Analyze a token before opening the expanded viewer.");
             return;
         }
         javafx.stage.Window owner = jwtPayloadArea == null || jwtPayloadArea.getScene() == null

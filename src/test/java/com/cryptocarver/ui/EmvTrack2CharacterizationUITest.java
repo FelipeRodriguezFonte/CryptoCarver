@@ -152,7 +152,8 @@ class EmvTrack2CharacterizationUITest {
                     resultArea.clear();
                     controller.handleEncodeTrack2();
                     assertEquals("", resultArea.getText());
-                    String expectedRequired = I18nService.getInstance().text("module.emv.feedback.trackRequired");
+                    String expectedRequired = language == LanguagePreference.EN ? "Missing “PAN”, “Expiry (YYMM)” and “Service Code”"
+                            : "Faltan «PAN», «Caducidad (AAMM)» y «Código de servicio»";
                     String required = concise(ShownError.in(shell, expectedRequired));
                     boolean requiredLocalized = required.equals(expectedRequired);
                     if (!requiredLocalized) localizationFailures.add(language + " encode-required is not localized");

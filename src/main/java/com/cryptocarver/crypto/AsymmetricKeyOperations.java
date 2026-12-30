@@ -336,9 +336,9 @@ public class AsymmetricKeyOperations {
             info.append("  y: ").append(q.getAffineYCoord().toBigInteger().toString(16).toUpperCase()).append("\n\n");
 
             info.append("Curve Type: ");
-            if (params.getCurve() instanceof ECCurve.Fp) {
+            if (org.bouncycastle.math.ec.ECAlgorithms.isFpCurve(params.getCurve())) {
                 info.append("F(p) - Prime Field\n");
-            } else if (params.getCurve() instanceof ECCurve.F2m) {
+            } else if (org.bouncycastle.math.ec.ECAlgorithms.isF2mCurve(params.getCurve())) {
                 info.append("F(2^m) - Binary Field\n");
             }
             info.append("\n");
@@ -356,9 +356,9 @@ public class AsymmetricKeyOperations {
             info.append(d.toString(16).toUpperCase()).append("\n\n");
 
             info.append("Curve Type: ");
-            if (params.getCurve() instanceof ECCurve.Fp) {
+            if (org.bouncycastle.math.ec.ECAlgorithms.isFpCurve(params.getCurve())) {
                 info.append("F(p) - Prime Field\n");
-            } else if (params.getCurve() instanceof ECCurve.F2m) {
+            } else if (org.bouncycastle.math.ec.ECAlgorithms.isF2mCurve(params.getCurve())) {
                 info.append("F(2^m) - Binary Field\n");
             }
             info.append("\n");

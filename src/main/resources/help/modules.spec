@@ -637,16 +637,19 @@ encode: help_handleEncodeASN1 -> type, value_format, value, output
 .value: asn1EncodeInputArea
 .output: asn1EncodeOutputArea
 # module-help:op_asn1_enc end
+# module-help:op_pqc_bench begin
+@op_pqc_bench pqc.fxml
+benchmark: pqcBenchmarkBtn -> benchmark_algorithm, benchmark
+.benchmark_algorithm: pqcBenchmarkAlgoCombo
+.benchmark: pqcBenchmarkArea
+# module-help:op_pqc_bench end
 # module-help:op_pqc_gen begin
 @op_pqc_gen pqc.fxml
 generate: pqcGenerateKeyBtn -> algorithm, public_key, private_key
 import_export: help_handleImportPQCKeys, pqcExportMenu, pqcKeyShelfMenu -> public_key, private_key
-benchmark: pqcBenchmarkBtn -> benchmark_algorithm, benchmark
 .algorithm: pqcAlgorithmCombo
 .public_key: pqcPublicKeyArea
 .private_key: pqcPrivateKeyArea
-.benchmark_algorithm: pqcBenchmarkAlgoCombo
-.benchmark: pqcBenchmarkArea
 # module-help:op_pqc_gen end
 # module-help:op_pqc_kem begin
 @op_pqc_kem pqc.fxml

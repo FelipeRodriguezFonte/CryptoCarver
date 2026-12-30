@@ -52,6 +52,7 @@ debería manejar secretos. El estado debe coincidir con `OperationRegistry`.
 | Claves | HSM y almacenes | ICSF / CCA Key Export / Import | `op_keys_icsf_keywrap` | EXPERIMENTAL | HIGH | ICSF, CCA, CSNBKEX, CSNBKIM, KEK |
 | Post-Quantum | Claves y firmas | PQC Key Generation | `op_pqc_gen` | EXPERIMENTAL | HIGH | ML-KEM, Kyber, ML-DSA, Dilithium |
 | Post-Quantum | Claves y firmas | PQC Sign/Verify | `op_pqc_sign` | EXPERIMENTAL | HIGH | SLH-DSA, SPHINCS+ |
+| Post-Quantum | Claves y firmas | PQC Benchmark | `op_pqc_bench` | EXPERIMENTAL | LOW | benchmark, performance, speed |
 | Seguridad XML | Firmas XML | Sign XML (XAdES) | `op_xml_sign` | STABLE | HIGH | XAdES |
 | Seguridad XML | Firmas XML | Verify XML (XAdES) | `op_xml_verify` | STABLE | LOW | — |
 | Seguridad XML | Inspección y tiempo | Inspect Signed XML | `op_xml_inspect` | STABLE | LOW | — |

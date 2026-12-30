@@ -94,13 +94,8 @@ class SpecializedFeedbackHeadlessTest {
                 "JoseJwtCoordinator", List.of("module.jose.feedback.statusDetachedGenerated",
                         "module.jose.feedback.statusJwtGenerated", "module.jose.feedback.statusJwtValidation",
                         "module.jose.feedback.statusNested"),
-                "EmvSessionKeyCoordinator", List.of("module.emv.feedback.sessionRequired"),
-                "EmvArqcCoordinator", List.of("module.emv.feedback.arqcRequired",
-                        "module.emv.feedback.arqcAmountRequired", "module.emv.feedback.arqcValid"),
-                "EmvArpcCoordinator", List.of("module.emv.feedback.arpcRequired",
-                        "module.emv.error.arpcSessionKeyLength"),
-                "EmvTrack2Coordinator", List.of("module.emv.feedback.trackRequired",
-                        "module.emv.feedback.trackDataRequired"));
+                "EmvArqcCoordinator", List.of("module.emv.feedback.arqcAmountRequired", "module.emv.feedback.arqcValid"),
+                "EmvArpcCoordinator", List.of("module.emv.error.arpcSessionKeyLength"));
         for (Map.Entry<String, List<String>> entry : coordinatorKeys.entrySet()) {
             String source = Files.readString(Path.of(
                     "src/main/java/com/cryptocarver/ui/" + entry.getKey() + ".java"));

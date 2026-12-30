@@ -56,6 +56,8 @@ class PageExampleButtonUITest {
             "op_keys_pkcs11 > PKCS#11 Token > Sign",
             "op_keys_pkcs11 > PKCS#11 Token > Wrap keys",
             "op_keys_rsa",
+            "op_pqc_bench > Benchmark & Performance",
+            "op_pqc_bench > PQC Key Generation",
             "op_pqc_gen > Benchmark & Performance",
             "op_pqc_gen > PQC Key Generation",
             "op_pqc_kem > Benchmark & Performance",

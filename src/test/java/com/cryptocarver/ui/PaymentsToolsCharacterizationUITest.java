@@ -96,7 +96,7 @@ class PaymentsToolsCharacterizationUITest {
             panel.controller().handleGenerateCvv();
             transcript.add(panel.step("dcvv bad atc", "cvvResultArea"));
         });
-        assertEquals("34526171316f39c1955099ccae1a6ed5062c65e34e01ea35d966d4e7801befd4", digest(transcript), String.join("\n", transcript));
+        assertEquals("11d991af437393de5a34bf2e3e1ba3b5988596d175645e2dc10d9aef936770f1", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
@@ -189,7 +189,7 @@ class PaymentsToolsCharacterizationUITest {
                 transcript.add(panel.step("profile inspect", "dukptResultArea"));
             }
         });
-        assertEquals("d26707471b18293ba9be9a7d15b76345a4d5fd4d810321eb7e3a5dc01697e92c", digest(transcript), String.join("\n", transcript));
+        assertEquals("356ae6582e2c851be218aa1c7f90701580451cbc9996ed13a0297296ceb07775", digest(transcript), String.join("\n", transcript));
     }
 
     @Test

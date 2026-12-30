@@ -1222,6 +1222,8 @@ public final class ModuleTextCatalog {
         map.put("Generate MAC", "module.emv.sm.generateMac");
         map.put("Issuer key, 16 bytes", "module.emv.sm.prompt.mkSmc");
         map.put("PAN and sequence, 16 digits", "module.emv.sm.prompt.panSeq");
+        map.put("Expiry (YYMM):", "module.payments.expiry");
+        map.put("Service Code:", "module.payments.serviceCode");
         map.put("Card key, 16 bytes", "module.emv.sm.prompt.udkSmc");
         map.put("Application cryptogram, 8 bytes", "module.emv.sm.prompt.ac");
         map.put("Filled by Derive Session Keys", "module.emv.sm.prompt.sessionKey");
