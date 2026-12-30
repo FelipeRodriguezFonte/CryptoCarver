@@ -1,11 +1,16 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.service.I18nService;
 import javafx.event.ActionEvent;
-import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextInputControl;
+import javafx.scene.input.Clipboard;
+import javafx.stage.Stage;
 import javafx.stage.Window;
+
+import java.util.List;
 
 /**
  * A menu item for the standard text-editing commands.
@@ -32,6 +37,13 @@ public final class NativeTextEditMenuItem extends MenuItem {
         this.operation = operation;
     }
 
+    /** Its name in the current language. */
+    void localize() {
+        if (operation == null) return;
+        setText(I18nService.getInstance().text("menu." + (operation == Operation.SELECT_ALL ? "selectAll"
+                : operation.name().toLowerCase(java.util.Locale.ROOT))));
+    }
+
     private void perform(ActionEvent ignored) {
         TextInputControl input = focusedTextInput();
         if (input == null || operation == null) return;
@@ -45,13 +57,34 @@ public final class NativeTextEditMenuItem extends MenuItem {
         }
     }
 
+    /** Whether it would do something in the field where the cursor is. */
+    boolean canPerform() {
+        TextInputControl input = focusedTextInput();
+        if (input == null || operation == null) return false;
+        boolean selection = input.getSelection().getLength() > 0 && !(input instanceof PasswordField);
+        return switch (operation) {
+            case UNDO -> input.isEditable() && input.isUndoable();
+            case REDO -> input.isEditable() && input.isRedoable();
+            case CUT -> input.isEditable() && selection;
+            case COPY -> selection;
+            case PASTE -> input.isEditable() && Clipboard.getSystemClipboard().hasString();
+            case SELECT_ALL -> input.getLength() > 0;
+        };
+    }
+
     private TextInputControl focusedTextInput() {
-        if (getParentMenu() == null || getParentMenu().getParentPopup() == null) return null;
-        Window owner = getParentMenu().getParentPopup().getOwnerWindow();
-        if (owner == null) return null;
-        Scene scene = owner.getScene();
-        if (scene == null) return null;
-        Node focusOwner = scene.getFocusOwner();
-        return focusOwner instanceof TextInputControl input ? input : null;
+        Window window = windowInUse();
+        Scene scene = window == null ? null : window.getScene();
+        return scene != null && scene.getFocusOwner() instanceof TextInputControl input ? input : null;
+    }
+
+    /** The menu bar of macOS is outside the window and opens no popup of JavaFX to ask for its owner. */
+    private Window windowInUse() {
+        if (getParentMenu() != null && getParentMenu().getParentPopup() != null
+                && getParentMenu().getParentPopup().getOwnerWindow() != null) {
+            return getParentMenu().getParentPopup().getOwnerWindow();
+        }
+        List<Window> windows = Window.getWindows().stream().filter(window -> window instanceof Stage && window.isShowing()).toList();
+        return windows.stream().filter(Window::isFocused).findFirst().orElse(windows.size() == 1 ? windows.get(0) : null);
     }
 }

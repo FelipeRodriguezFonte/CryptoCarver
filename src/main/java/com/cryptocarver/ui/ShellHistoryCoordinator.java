@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.BiConsumer;
-import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -27,18 +26,10 @@ public final class ShellHistoryCoordinator {
                        BiConsumer<String, List<OperationDetail>> showInspector,
                        Function<List<OperationDetail>, List<OperationDetail>> visibleDetails,
                        Supplier<StatusReporter> statusReporter, Supplier<Window> owner,
-                       DialogService dialogs, I18nService i18n,
-                       Supplier<String> noActiveOperationStatus, Supplier<String> inputClearedStatus,
-                       BooleanSupplier emvVisible, Supplier<Runnable> clearEmv,
-                       BooleanSupplier cipherVisible, Supplier<Runnable> clearCipher,
-                       BooleanSupplier authenticationVisible, Supplier<Runnable> clearAuthentication,
-                       BooleanSupplier keysVisible, Supplier<Runnable> clearKeys,
-                       BooleanSupplier genericVisible, Supplier<Runnable> clearGeneric,
-                       BooleanSupplier processDesignerVisible, Supplier<Runnable> clearProcessDesigner,
-                       BooleanSupplier certificatesVisible, Runnable clearPublishedResultSnapshot) {
+                       DialogService dialogs, I18nService i18n) {
         public View {
             Objects.requireNonNull(historyManager); Objects.requireNonNull(statusReporter);
-            Objects.requireNonNull(currentOperation); Objects.requireNonNull(clearPublishedResultSnapshot);
+            Objects.requireNonNull(currentOperation);
         }
     }
 
@@ -97,22 +88,5 @@ public final class ShellHistoryCoordinator {
             if (!current.isVisible()) return false;
         }
         return true;
-    }
-
-    public void clearInput() {
-        StatusReporter reporter = view.statusReporter().get();
-        if (view.currentOperation().get() == null) {
-            reporter.updateStatus(view.noActiveOperationStatus().get());
-            return;
-        }
-        if (view.emvVisible().getAsBoolean()) view.clearEmv().get().run();
-        else if (view.cipherVisible().getAsBoolean()) view.clearCipher().get().run();
-        else if (view.authenticationVisible().getAsBoolean()) view.clearAuthentication().get().run();
-        else if (view.keysVisible().getAsBoolean()) view.clearKeys().get().run();
-        else if (view.genericVisible().getAsBoolean()) view.clearGeneric().get().run();
-        else if (view.processDesignerVisible().getAsBoolean()) view.clearProcessDesigner().get().run();
-        else if (view.certificatesVisible().getAsBoolean()) { /* Certificate clearing is not implemented. */ }
-        view.clearPublishedResultSnapshot().run();
-        reporter.updateStatus(view.inputClearedStatus().get());
     }
 }

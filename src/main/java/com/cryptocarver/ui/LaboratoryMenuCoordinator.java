@@ -1,82 +1,86 @@
 package com.cryptocarver.ui;
 
-import com.cryptocarver.service.UiText;
 import com.cryptocarver.crypto.PaymentProfileVerifier;
+import com.cryptocarver.crypto.VerificationResult;
 import com.cryptocarver.model.payments.PaymentProfile;
 import com.cryptocarver.model.payments.PaymentProfileManager;
+import com.cryptocarver.service.ErrorWords;
 import com.cryptocarver.service.I18nService;
+import com.cryptocarver.service.UiText;
+import javafx.scene.Node;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Label;
+import javafx.scene.control.Menu;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.SeparatorMenuItem;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+import javafx.stage.Window;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Menu;
-import javafx.scene.control.MenuBar;
-import javafx.scene.control.MenuItem;
-import javafx.scene.control.SeparatorMenuItem;
 
-/** Builds the optional profile entries in the shell's Laboratory menu. */
+/** The test profiles of the Laboratory menu: each one fills in its page or checks what it should give. */
 public final class LaboratoryMenuCoordinator {
-    private final MenuBar menuBar;
-    private final Runnable showQuickStart;
+    private static final String PROFILE = "laboratory.profile";
+
+    private final Menu menu;
     private final Consumer<String> navigate;
     private final Supplier<KeysController> keysController;
     private final Supplier<EMVController> emvController;
     private final Supplier<PaymentsController> paymentsController;
+    private final DialogService dialogs;
+    private final Supplier<Window> owner;
 
-    public LaboratoryMenuCoordinator(MenuBar menuBar, Runnable showQuickStart, Consumer<String> navigate,
+    public LaboratoryMenuCoordinator(Menu menu, Consumer<String> navigate,
             Supplier<KeysController> keysController, Supplier<EMVController> emvController,
-            Supplier<PaymentsController> paymentsController) {
-        this.menuBar = menuBar;
-        this.showQuickStart = showQuickStart;
+            Supplier<PaymentsController> paymentsController, DialogService dialogs, Supplier<Window> owner) {
+        this.menu = menu;
         this.navigate = navigate;
         this.keysController = keysController;
         this.emvController = emvController;
         this.paymentsController = paymentsController;
+        this.dialogs = dialogs;
+        this.owner = owner;
     }
 
-    /** Marks a Laboratory menu that already lists the profiles, so setup never adds them twice. */
-    private static final String PROFILES_ADDED = "laboratory.profilesAdded";
-
+    /** Lists the profiles before the last block of the menu; called again, it puts them in the current language. */
     public void setup() {
-        if (menuBar == null) {
-            return;
+        if (menu == null) return;
+        menu.getItems().removeIf(item -> item.getProperties().containsKey(PROFILE));
+        List<MenuItem> added = new ArrayList<>();
+        PaymentProfile.ProfileType kind = null;
+        for (PaymentProfile profile : PaymentProfileManager.getAllProfiles()) {
+            if (profile.getType() != kind) added.add(new SeparatorMenuItem());
+            kind = profile.getType();
+            added.add(createProfileMenu(profile));
         }
-        Menu existing = menuBar.getMenus().stream()
-                .filter(menu -> "laboratory".equals(menu.getUserData()))
-                .findFirst().orElse(null);
-        if (existing != null) {
-            // The shell FXML declares the menu with Quick Start; the profiles still come from here.
-            addProfiles(existing);
-            return;
+        added.forEach(item -> item.getProperties().put(PROFILE, Boolean.TRUE));
+        int end = menu.getItems().size();
+        for (int place = 0; place < menu.getItems().size(); place++) {
+            if (menu.getItems().get(place) instanceof SeparatorMenuItem) end = place;
         }
-        I18nService i18n = I18nService.getInstance();
-        Menu labMenu = new Menu(i18n.text("menu.laboratory"));
-        labMenu.setUserData("laboratory");
-        labMenu.setStyle("-fx-text-fill: white;");
-        MenuItem quickStartItem = new MenuItem(i18n.text("menu.quickStart"));
-        quickStartItem.setOnAction(event -> showQuickStart.run());
-        labMenu.getItems().add(quickStartItem);
-        addProfiles(labMenu);
-        menuBar.getMenus().add(labMenu);
+        menu.getItems().addAll(end, added);
     }
 
-    private void addProfiles(Menu labMenu) {
-        if (labMenu.getProperties().containsKey(PROFILES_ADDED)) {
-            return;
-        }
-        labMenu.getProperties().put(PROFILES_ADDED, Boolean.TRUE);
-        labMenu.getItems().add(new SeparatorMenuItem());
-        for (PaymentProfile profile : PaymentProfileManager.getAllProfiles()) {
-            labMenu.getItems().add(createProfileMenu(profile));
-        }
-    }
+    static String nameOf(PaymentProfile profile) { return UiText.localize(profile.getName()); }
 
     private Menu createProfileMenu(PaymentProfile profile) {
-        // The profile name already says its kind; the enum name lost its underscore in the
-        // native menu bar, which reads "_" as a mnemonic marker.
-        Menu profileMenu = new Menu(profile.getName());
+        Menu profileMenu = new Menu();
+        // The native menu bar reads "_" as a mnemonic marker.
         profileMenu.setMnemonicParsing(false);
+        profileMenu.setText(nameOf(profile));
         MenuItem loadItem = new MenuItem(I18nService.getInstance().text("menu.loadData"));
         loadItem.setOnAction(event -> loadProfile(profile));
+        // No page of Payments has a form for them: they can only be checked.
+        loadItem.setDisable(profile.getType() == PaymentProfile.ProfileType.SECURE_MESSAGING);
         MenuItem verifyItem = new MenuItem(I18nService.getInstance().text("menu.runVerify"));
         verifyItem.setOnAction(event -> verifyProfile(profile));
         profileMenu.getItems().addAll(loadItem, verifyItem);
@@ -103,7 +107,6 @@ public final class LaboratoryMenuCoordinator {
                 controller.loadProfile(profile);
             }
         }
-        System.out.println("Loaded profile: " + profile.getName());
     }
 
     /** Opens the Payments pane the profile fills, not just the module's first pane. */
@@ -116,22 +119,64 @@ public final class LaboratoryMenuCoordinator {
     }
 
     private void verifyProfile(PaymentProfile profile) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle(UiText.localize("Laboratory Verification"));
-        alert.setHeaderText(profile.getName());
-        com.cryptocarver.crypto.VerificationResult result = PaymentProfileVerifier.verify(profile);
-        StringBuilder content = new StringBuilder();
-        content.append(result.getMessage()).append("\n\n");
-        content.append("--- Profile Details ---\n");
-        content.append("Parameters: ").append(profile.getParameters()).append("\n");
-        content.append("Inputs: ").append(profile.getInputs()).append("\n");
-        content.append("Expected Outputs: ").append(profile.getOutputs()).append("\n");
-        alert.setAlertType(result.isSuccess() ? Alert.AlertType.INFORMATION : Alert.AlertType.ERROR);
-        alert.setContentText(content.toString());
-        if (!System.getProperty("java.awt.headless", "false").equals("true") && !Boolean.getBoolean("test.mode")) {
-            alert.showAndWait();
-        } else {
+        VerificationResult result = PaymentProfileVerifier.verify(profile);
+        if (Boolean.getBoolean("java.awt.headless") || Boolean.getBoolean("test.mode")) {
             System.out.println("TEST MODE: Alert suppressed. Result: " + result.isSuccess() + ", Message: " + result.getMessage());
+            return;
         }
+        ScrollPane scroll = new ScrollPane(report(profile, result));
+        scroll.setFitToWidth(true);
+        scroll.setPrefViewportWidth(620);
+        scroll.setPrefViewportHeight(360);
+        scroll.getStyleClass().add("transparent-scroll");
+        dialogs.show(result.isSuccess() ? Alert.AlertType.INFORMATION : Alert.AlertType.ERROR, owner.get(),
+                "Laboratory Verification", nameOf(profile), scroll, ButtonType.OK);
+    }
+
+    /** What the profile is, what it should give and whether it does. */
+    static Node report(PaymentProfile profile, VerificationResult result) {
+        boolean failureExpected = profile.getExpectedResult() == PaymentProfile.ExpectedResult.FAILURE;
+        I18nService i18n = I18nService.getInstance();
+        Label verdict = new Label((result.isSuccess() ? "✓ " : "× ") + i18n.text(!result.isSuccess() ? "labProfile.failed"
+                : failureExpected ? "labProfile.verifiedError" : "labProfile.verified"));
+        verdict.getStyleClass().add("heading-text");
+        GridPane rows = new GridPane();
+        rows.setHgap(14);
+        rows.setVgap(6);
+        // The verifier closes its message with the reason: what the calculation answered.
+        int reason = result.getMessage() == null ? -1 : result.getMessage().indexOf(": ");
+        if (reason >= 0) row(rows, i18n.text("labProfile.reason"), ErrorWords.localize(result.getMessage().substring(reason + 2)));
+        block(rows, i18n.text("labProfile.parameters"), profile.getParameters());
+        block(rows, i18n.text("labProfile.inputs"), profile.getInputs());
+        block(rows, i18n.text("labProfile.outputs"), profile.getOutputs());
+        return new VBox(12, verdict, rows);
+    }
+
+    private static void block(GridPane rows, String title, Map<String, String> values) {
+        if (values == null || values.isEmpty()) return;
+        Label heading = new Label(title);
+        heading.getStyleClass().add("heading-text");
+        rows.add(heading, 0, rows.getRowCount(), 2, 1);
+        values.forEach((name, value) -> row(rows, fieldName(name), UiText.localize(value)));
+    }
+
+    private static String fieldName(String name) {
+        I18nService i18n = I18nService.getInstance();
+        String key = "labProfile.field." + name;
+        return i18n.getBundle().containsKey(key) ? i18n.text(key) : name;
+    }
+
+    private static void row(GridPane rows, String name, String value) {
+        Label label = new Label(name);
+        label.getStyleClass().add("quick-start-description");
+        label.setMinWidth(Region.USE_PREF_SIZE);
+        Label content = new Label(value == null ? "" : value);
+        content.setWrapText(true);
+        content.setMinHeight(Region.USE_PREF_SIZE);
+        GridPane.setHgrow(content, Priority.ALWAYS);
+        GridPane.setValignment(label, javafx.geometry.VPos.TOP);
+        int place = rows.getRowCount();
+        rows.add(label, 0, place);
+        rows.add(content, 1, place);
     }
 }

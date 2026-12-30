@@ -59,6 +59,13 @@ final class StatusBarPresenter {
         messageLabel.setAccessibleText(safeMessage + ", " + time);
     }
 
+    /** Marks the menu entry of {@code profile}, which has its name as user data. */
+    static void mark(javafx.scene.control.ToggleGroup entries, SecretVisibilityProfile profile) {
+        if (entries == null || profile == null) return;
+        entries.getToggles().stream().filter(entry -> profile.name().equals(entry.getUserData())).findFirst()
+                .ifPresent(entries::selectToggle);
+    }
+
     void refreshContext(SecretVisibilityProfile profile) {
         if (visibilityButton != null) {
             SecretVisibilityProfile safeProfile = profile == null ? SecretVisibilityProfile.FULL_LAB : profile;

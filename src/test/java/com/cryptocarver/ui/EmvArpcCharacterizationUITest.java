@@ -150,7 +150,7 @@ class EmvArpcCharacterizationUITest {
                     I18nService.getInstance().setPreference(language);
                     controller.loadProfile(profile);
                     String expected = I18nService.getInstance().text(
-                            "module.payments.status.profileLoaded", profile.getName());
+                            "module.payments.status.profileLoaded", LaboratoryMenuCoordinator.nameOf(profile));
                     Labeled status = (Labeled) root.lookup("#statusLabel");
                     boolean loadedStatus = status != null && status.getText().contains(expected)
                             && status.getAccessibleText().startsWith(expected + ", ");

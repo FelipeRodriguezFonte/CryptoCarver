@@ -111,7 +111,7 @@ class ModernMainShellLocalizationCharacterizationTest {
   }
 
   @Test
-  void laboratoryMenuLocalizesItsLabelAndQuickStartAction() throws Exception {
+  void laboratoryMenuLocalizesItsLabelAndItsEntries() throws Exception {
     AtomicReference<Menu> laboratory = new AtomicReference<>();
     runFx(
         () -> {
@@ -124,7 +124,7 @@ class ModernMainShellLocalizationCharacterizationTest {
           I18nService.getInstance().setPreference(LanguagePreference.ES);
         });
     assertEquals("Laboratorio", laboratory.get().getText());
-    assertEquals("Inicio", laboratory.get().getItems().get(0).getText());
+    assertEquals("Iniciar sesión de ejercicio...", laboratory.get().getItems().get(0).getText());
   }
 
   @Test
@@ -147,9 +147,7 @@ class ModernMainShellLocalizationCharacterizationTest {
             .toList();
     assertEquals(
         com.cryptocarver.model.payments.PaymentProfileManager.getAllProfiles().size(), profiles.size());
-    assertEquals(
-        com.cryptocarver.model.payments.PaymentProfileManager.getAllProfiles().get(0).getName(),
-        profiles.get(0).getText());
+    assertEquals("DUKPT TDES: PIN básico", profiles.get(0).getText());
     assertEquals("Cargar datos", profiles.get(0).getItems().get(0).getText());
     assertEquals("Ejecutar y verificar", profiles.get(0).getItems().get(1).getText());
   }

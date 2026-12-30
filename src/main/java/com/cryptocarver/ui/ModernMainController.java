@@ -363,10 +363,10 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML private CheckMenuItem copyAsShownMenuItem;
     @FXML private MenuItem addToShelfMenuItem;
     @FXML private MenuItem quickStartMenuItem;
-    @FXML private MenuItem clipboardShelfMenuItem;
+    @FXML private CheckMenuItem clipboardShelfMenuItem;
     @FXML private MenuItem commandPaletteMenuItem;
-    @FXML private MenuItem toggleSidePanelMenuItem;
-    @FXML private MenuItem toggleInspectorMenuItem;
+    @FXML private CheckMenuItem toggleSidePanelMenuItem;
+    @FXML private CheckMenuItem toggleInspectorMenuItem;
     @FXML private MenuItem expandResultMenuItem;
     @FXML private MenuItem expandTableMenuItem;
     @FXML private MenuItem zoomInMenuItem;
@@ -382,7 +382,12 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML private MenuItem shortcutsMenuItem;
     @FXML private MenuItem diagnosticsMenuItem;
     @FXML private MenuItem aboutMenuItem;
-    @FXML private MenuItem laboratoryQuickStartMenuItem;
+    @FXML private MenuItem savedSessionsMenuItem;
+    @FXML private MenuItem zoomResetMenuItem;
+    @FXML private MenuItem loadExampleMenuItem;
+    @FXML private MenuItem recordResultMenuItem;
+    @FXML private Menu goMenu;
+    @FXML private Menu operationMenu;
     @FXML private Button toolbarSearchButton;
     @FXML private VBox sidebar;
     @FXML private Button toolbarSaveSessionButton;
@@ -915,7 +920,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                 value -> navigationRouter = value, value -> navigationChrome = value, value -> inlineErrorPresenter = value,
                 value -> statusBarPresenter = value, value -> navigationController = value, value -> i18nListener = value);
         var actions = new ShellStartupCoordinator.Actions(this::setupWindowLifecycleListeners, this::setupLaboratoryMenu,
-                this::initializeCommandPalette, this::syncMenuBarAccelerators, this::installResponsiveLayoutSupport,
+                this::initializeCommandPalette, this::followMenus, this::installResponsiveLayoutSupport,
                 this::applyLocalization, this::initializeHistory, this::refreshSessionTrailUI, this::loadSymmetricKeysContent,
                 this::showSymmetricKeys, this::restoreStartupLastRoute, this::applyFontSize, this::installResultViewerSupport,
                 this::installTableViewerSupport, this::handleItemSelected, this::startupPhaseCompleted, isShutdown::get);
@@ -928,6 +933,11 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     public void applyLocalization() {
         bindShellTexts();
         shellLocalizationCoordinator.applyLocalization(localizationView(), localizationState);
+        if (editMenu != null) {
+            for (MenuItem item : editMenu.getItems()) if (item instanceof NativeTextEditMenuItem edit) edit.localize();
+        }
+        OperationsMenu.fill(goMenu, this::navigateToModule);
+        laboratoryMenuCoordinator().setup();
         if (operationHelpMenuItem != null) operationHelpMenuItem.setText(i18n.text("help.operation.open"));
         if (copyAsShownMenuItem != null) {
             copyAsShownMenuItem.setText(i18n.text("menu.copyAsShown"));
@@ -1033,6 +1043,12 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         view.text(navigateForwardMenuItem, "menu.forward");
         view.text(toggleFavoriteMenuItem, "menu.favorite");
         view.text(presentationModeMenuItem, "menu.presentation");
+        view.text(goMenu, "menu.go");
+        view.text(operationMenu, "menu.operation");
+        view.text(savedSessionsMenuItem, "menu.savedSessions");
+        view.text(zoomResetMenuItem, "menu.zoomReset");
+        view.text(loadExampleMenuItem, "menu.loadExample");
+        view.text(recordResultMenuItem, "menu.recordResult");
         nameNavigationButton(navigateBackBtn, "menu.back", "Go Back");
         nameNavigationButton(navigateForwardBtn, "menu.forward", "Go Forward");
         return view;
@@ -1059,7 +1075,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                 zoomOutMenuItem, resetViewMenuItem, visibilityFullLabMenuItem, visibilityMaskedMenuItem,
                 visibilityRedactedMenuItem, epochMenuItem, jsonMenuItem, byteInspectorMenuItem,
                 clearKeyCacheMenuItem, shortcutsMenuItem, diagnosticsMenuItem, aboutMenuItem,
-                laboratoryQuickStartMenuItem, languageSystemMenuItem, languageEsMenuItem, languageEnMenuItem,
+                languageSystemMenuItem, languageEsMenuItem, languageEnMenuItem,
                 toolbarSaveSessionButton,
                 toolbarClearButton, toolbarExpandButton, toolbarShelfButton, toolbarCopyButton,
                 inputFormatLabel, outputFormatLabel, resultSaveStepButton, inspectorSessionTrailTitle,
@@ -1095,14 +1111,28 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML private void handleLanguageEs() { shellLocalizationCoordinator.setLanguage(LanguagePreference.ES); }
     @FXML private void handleLanguageEn() { shellLocalizationCoordinator.setLanguage(LanguagePreference.EN); }
 
+    /** The entries of the Security menu, over the button: the menu bar of macOS cannot be opened from here. */
     @FXML
     private void handleOpenSecurityMenu() {
-        if (securityMenu != null) securityMenu.show();
+        if (visibilityProfileGroup == null || statusVisibilityButton == null) return;
+        ContextMenu choices = new ContextMenu();
+        for (Toggle toggle : visibilityProfileGroup.getToggles()) {
+            if (!(toggle instanceof RadioMenuItem entry)) continue;
+            RadioMenuItem choice = new RadioMenuItem(entry.getText());
+            choice.setSelected(entry.isSelected());
+            choice.setOnAction(event -> {
+                entry.setSelected(true);
+                entry.fire();
+            });
+            choices.getItems().add(choice);
+        }
+        choices.show(statusVisibilityButton, javafx.geometry.Side.TOP, 0, 0);
     }
 
     private void refreshStatusBarContext() {
         // What can be seen has changed, and the Shelf shows values too.
         if (shelfPanel != null) shelfPanel.refresh();
+        StatusBarPresenter.mark(visibilityProfileGroup, com.cryptocarver.model.AppSettings.getInstance().getSecretVisibilityProfile());
         if (statusBarPresenter != null) {
             statusBarPresenter.refreshContext(com.cryptocarver.model.AppSettings.getInstance().getSecretVisibilityProfile());
         }
@@ -1286,6 +1316,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         inspectorPanel.setManaged(!open);
         inspectorHiddenForCompactLayout = false;
         if (!open) inspectorTabs.getSelectionModel().select(inspectorShelfTab);
+        markPanels();
     }
 
     private void installShelfPanel() {
@@ -1531,6 +1562,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         if (currentActiveOperation == null || currentActiveOperation.isBlank()) return;
         if (navigationChrome != null) navigationChrome.toggleFavorite(currentActiveOperation);
         if (startPage != null) startPage.refreshShortcuts();
+        markFavorite();
     }
     private void updateFavoriteToggleState(String operationName) {
         if (navigationChrome != null) navigationChrome.updateFavoriteOnly(operationName);
@@ -2097,22 +2129,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                     this::navigateToModule, this::handleItemSelected, () -> this,
                     (operation, details) -> updateInspector(operation, null, null, details),
                     this::visibleOperationDetails, () -> this, () -> windowOf(mainPane),
-                    dialogService, i18n, () -> i18n.text("status.noActiveOperation"),
-                    () -> i18n.text("status.inputCleared"),
-                    () -> isContainerVisible(emvContainer) && emvController != null,
-                    () -> () -> emvController.handleClear(),
-                    () -> isContainerVisible(cipherContainer) && cipherController != null,
-                    () -> () -> cipherController.handleClear(),
-                    () -> isContainerVisible(authenticationContainer) && authenticationContainerController != null,
-                    () -> () -> authenticationContainerController.handleClear(),
-                    () -> isContainerVisible(keysContainer) && keysController != null,
-                    () -> () -> { if (keysController.isSymmetricSectionVisible()) keysController.handleClear();
-                        else keysController.handleClearAsymmetric(); },
-                    () -> isContainerVisible(genericContainer) && genericContainerController != null,
-                    () -> () -> genericContainerController.handleClear(),
-                    () -> isContainerVisible(processDesignerContainer) && processDesignerContainerController != null,
-                    () -> () -> processDesignerContainerController.handleClearCanvas(),
-                    () -> isContainerVisible(certificatesContainer), this::clearPublishedResultSnapshot));
+                    dialogService, i18n));
         }
         return shellHistoryCoordinator;
     }
@@ -2273,11 +2290,14 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
 
     @FXML
     private void handleClearInput() {
-        if (quickStartContainer != null && quickStartContainer.isVisible()) {
-            startPage().clear();
-            return;
-        }
-        shellHistoryCoordinator().clearInput();
+        if (quickStartContainer != null && quickStartContainer.isVisible()) startPage().clear();
+        else if (isContainerVisible(processDesignerContainer) && processDesignerContainerController != null) processDesignerContainerController.handleClearCanvas();
+        else shownClearButton().ifPresentOrElse(Button::fire, () -> updateStatus(i18n.text("page.clear.none")));
+    }
+
+    /** The one of the page or, for the pages without it, the one of the header. */
+    private java.util.Optional<Button> shownClearButton() {
+        return pageTools == null ? java.util.Optional.empty() : pageTools.clearButton();
     }
 
     private void showPageStatus() {
@@ -2728,6 +2748,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         if (!visible) showSidebar(true);
         sidePanel.setVisible(!visible);
         sidePanel.setManaged(!visible);
+        markPanels();
         updateStatus(visible ? "Side panel hidden" : "Side panel shown");
     }
 
@@ -2737,6 +2758,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         inspectorPanel.setVisible(!visible);
         inspectorPanel.setManaged(!visible);
         inspectorHiddenForCompactLayout = false;
+        markPanels();
         updateStatus(visible ? "Inspector hidden" : "Inspector shown");
     }
 
@@ -2747,7 +2769,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML private MenuItem runOperationMenuItem;
     @FXML private MenuItem navigateBackMenuItem;
     @FXML private MenuItem navigateForwardMenuItem;
-    @FXML private MenuItem toggleFavoriteMenuItem;
+    @FXML private CheckMenuItem toggleFavoriteMenuItem;
     @FXML private CheckMenuItem presentationModeMenuItem;
     @FXML private Button navigateBackBtn;
     @FXML private Button navigateForwardBtn;
@@ -2800,6 +2822,12 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         if (rootStackPane == null) return;
         rootStackPane.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, event -> {
             if (!event.isShortcutDown() || event.isShiftDown()) return;
+            // On a keyboard whose plus is Shift+=, and on the numeric one, the shortcut of the menu does not match.
+            if (event.getCode() == javafx.scene.input.KeyCode.EQUALS || event.getCode() == javafx.scene.input.KeyCode.ADD) {
+                event.consume();
+                handleIncreaseFontSize();
+                return;
+            }
             boolean back = event.getCode() == javafx.scene.input.KeyCode.OPEN_BRACKET || "[".equals(event.getText());
             boolean forward = event.getCode() == javafx.scene.input.KeyCode.CLOSE_BRACKET || "]".equals(event.getText());
             if (!back && !forward) return;
@@ -2861,10 +2889,13 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         inspectorPanel.setVisible(false);
         inspectorPanel.setManaged(false);
         inspectorHiddenForCompactLayout = false;
+        currentFontSize = NORMAL_FONT_SIZE;
+        applyFontSize();
         updateStatus("View reset to defaults");
     }
 
-    private int currentFontSize = 14;
+    private static final int NORMAL_FONT_SIZE = 14;
+    private int currentFontSize = NORMAL_FONT_SIZE;
 
     @FXML
     public void handleIncreaseFontSize() {
@@ -2882,6 +2913,13 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
             applyFontSize();
             updateStatus("Font size decreased to " + currentFontSize + "px");
         }
+    }
+
+    @FXML
+    public void handleNormalFontSize() {
+        currentFontSize = NORMAL_FONT_SIZE;
+        applyFontSize();
+        updateStatus(i18n.text("status.zoomNormal"));
     }
 
     private void applyFontSize() {
@@ -3224,9 +3262,18 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
 
     @FXML
     private void handleClearLabKeyCache() {
-        com.cryptocarver.crypto.hsm.SimulatedHsmProvider.getInstance().clear();
+        var lab = com.cryptocarver.crypto.hsm.SimulatedHsmProvider.getInstance();
+        int keys = lab.listKeyIds(true).size();
+        if (keys == 0) {
+            updateStatus(i18n.text("labKeys.deleteAll.none"));
+            return;
+        }
+        if (!Boolean.getBoolean("test.mode") && !dialogService.confirmDestructive(windowOf(mainPane), i18n.text("labKeys.deleteAll.title"),
+                i18n.text("labKeys.deleteAll.consequence", String.valueOf(keys)), i18n.text("labKeys.deleteAll.confirm"))) return;
+        lab.clear();
         refreshHsmKeyCombos();
-        updateStatus("Lab Key Cache cleared");
+        if (keysController != null) keysController.refreshKeyLabTable();
+        updateStatus(i18n.text("labKeys.deleteAll.done", String.valueOf(keys)));
     }
 
     /** Adds the latest completed result to the current session's ordered trail. */
@@ -3278,6 +3325,9 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                 () -> mainPane, this::updateStatus, this::showWarning, i18n);
         return evidenceSessionCoordinator;
     }
+
+    @FXML
+    private void handleShowSavedSessions() { navigateToModule("Saved Sessions"); }
 
     @FXML
     public void handleStartExerciseSession() { evidenceSessionCoordinator().handleStart(); }
@@ -3467,8 +3517,8 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
 
     private LaboratoryMenuCoordinator laboratoryMenuCoordinator() {
         if (laboratoryMenuCoordinator == null) {
-            laboratoryMenuCoordinator = new LaboratoryMenuCoordinator(mainMenuBar, this::showQuickStart,
-                    this::handleItemSelected, () -> keysController, () -> emvController, () -> paymentsController);
+            laboratoryMenuCoordinator = new LaboratoryMenuCoordinator(laboratoryMenu, this::handleItemSelected,
+                    () -> keysController, () -> emvController, () -> paymentsController, dialogService, () -> windowOf(mainPane));
         }
         return laboratoryMenuCoordinator;
     }
@@ -3560,18 +3610,54 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML private ListView<com.cryptocarver.model.CommandItem> commandResultsListView;
     @FXML private Label commandEmptyLabel;
 
-    private void syncMenuBarAccelerators() {
-        if (mainMenuBar == null) return;
-        for (javafx.scene.control.Menu menu : mainMenuBar.getMenus()) {
-            for (javafx.scene.control.MenuItem item : menu.getItems()) {
-                if (item == null || item.getText() == null) continue;
-                com.cryptocarver.model.KeyboardShortcutRegistry.findShortcutByAction(item.getText()).ifPresent(s -> {
-                    try {
-                        item.setAccelerator(javafx.scene.input.KeyCombination.valueOf(s.getKeyCombination()));
-                    } catch (Exception ignored) {}
-                });
-            }
+    /** The menus say what can be done now: what is open, what is chosen and what there is to act on. */
+    private void followMenus() {
+        MenuAvailability available = new MenuAvailability()
+                .when(exportSessionTrailMenuItem, () -> sessionTrailState.size() > 0)
+                .when(exportHistoryMenuItem, () -> !getHistoryManager().getHistoryItems().isEmpty())
+                .when(expandResultMenuItem, this::hasShownResult)
+                .when(expandTableMenuItem, () -> resultViewerCoordinator != null && resultViewerCoordinator.hasFocusedTable())
+                .when(zoomInMenuItem, () -> currentFontSize < 24)
+                .when(zoomOutMenuItem, () -> currentFontSize > 8)
+                .when(zoomResetMenuItem, () -> currentFontSize != NORMAL_FONT_SIZE)
+                .when(runOperationMenuItem, () -> MainAction.find(cipherActionDock, contentContainer).filter(button -> !button.isDisabled()).isPresent())
+                .when(loadExampleMenuItem, () -> examplePageButton != null && examplePageButton.isVisible() && !examplePageButton.isDisabled())
+                .when(clearInputMenuItem, () -> quickStartContainer.isVisible() || isContainerVisible(processDesignerContainer) || shownClearButton().isPresent())
+                .when(copyOutputMenuItem, this::hasShownResult)
+                .when(recordResultMenuItem, () -> lastPublishedResultSnapshot != null)
+                .when(addToShelfMenuItem, this::hasCurrentResult)
+                .when(clearOutputMenuItem, this::hasShownResult)
+                .when(toggleFavoriteMenuItem, () -> currentActiveOperation != null && !currentActiveOperation.isBlank())
+                .when(clearKeyCacheMenuItem, () -> !com.cryptocarver.crypto.hsm.SimulatedHsmProvider.getInstance().listKeyIds(true).isEmpty());
+        for (MenuItem item : editMenu == null ? java.util.List.<MenuItem>of() : editMenu.getItems()) {
+            if (item instanceof NativeTextEditMenuItem edit) available.when(edit, edit::canPerform);
         }
+        available.follow(fileMenu, editMenu, viewMenu, operationMenu, laboratoryMenu);
+        if (operationMenu != null) operationMenu.addEventHandler(Menu.ON_SHOWING, event -> markFavorite());
+        if (inspectorPanel != null) inspectorPanel.visibleProperty().addListener(observable -> markPanels());
+        if (sidePanel != null) sidePanel.visibleProperty().addListener(observable -> markPanels());
+        if (sidebar != null) sidebar.visibleProperty().addListener(observable -> markPanels());
+        if (inspectorTabs != null) inspectorTabs.getSelectionModel().selectedItemProperty().addListener(observable -> markPanels());
+        markPanels();
+    }
+
+    private boolean hasShownResult() {
+        String shown = shownResultText();
+        return hasCurrentResult() || shown != null && !shown.isBlank();
+    }
+
+    private void markPanels() {
+        if (toggleSidePanelMenuItem == null || toggleInspectorMenuItem == null || clipboardShelfMenuItem == null) return;
+        boolean inspector = inspectorPanel != null && inspectorPanel.isVisible();
+        toggleSidePanelMenuItem.setSelected(sidePanel != null && sidePanel.isVisible() && sidebar.isVisible());
+        toggleInspectorMenuItem.setSelected(inspector);
+        clipboardShelfMenuItem.setSelected(inspector && inspectorTabs != null
+                && inspectorTabs.getSelectionModel().getSelectedItem() == inspectorShelfTab);
+    }
+
+    private void markFavorite() {
+        if (toggleFavoriteMenuItem != null) toggleFavoriteMenuItem.setSelected(currentActiveOperation != null
+                && AppSettings.getInstance().isFavorite(currentActiveOperation));
     }
 
     private void initializeCommandPalette() {

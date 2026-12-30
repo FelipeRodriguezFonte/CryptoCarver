@@ -83,14 +83,7 @@ final class ShellStartupCoordinator {
         });
         step(view, "status", () -> services.status().accept(new StatusBarPresenter(controls.status(), controls.visibility(), controls.language(), i18n)));
         step(view, "visibility", () -> {
-            if (controls.visibilityGroup() != null) {
-                var profile = AppSettings.getInstance().getSecretVisibilityProfile();
-                for (Toggle toggle : controls.visibilityGroup().getToggles()) {
-                    if (toggle instanceof RadioMenuItem item && item.getText().contains(profile.name())) {
-                        item.setSelected(true); break;
-                    }
-                }
-            }
+            StatusBarPresenter.mark(controls.visibilityGroup(), AppSettings.getInstance().getSecretVisibilityProfile());
         });
         step(view, "responsive", actions.responsive());
         step(view, "navigation", () -> {

@@ -106,9 +106,26 @@
   formateador JSON tiene «Copiar».
 - **Más textos en español.** Etiquetas EMV, comandos de payShield, campos ISO 8583 y verificación de UsernameToken.
 - **El tipo de curva vuelve a salir** en los detalles de una clave ECDSA; se quedaba en blanco.
+- **La barra de menús, ordenada por lo que se hace.** **Ir** lleva a cualquier operación, por secciones. **Operación**
+  reúne ejecutar, cargar el ejemplo, limpiar, copiar, registrar y marcar como favorita. Los ejercicios y las evidencias
+  pasan de Archivo a **Laboratorio**, con los perfiles por familias y en español. Son nuevos «Sesiones guardadas» y
+  «Tamaño normal de letra» (`⌘0`). Los paneles, el modo presentación y la favorita llevan su marca, y lo que no se puede
+  usar sale en gris.
+- **El menú de la aplicación en macOS** dice «Ocultar CryptoCarver» y «Salir de CryptoCarver», en el idioma elegido, y
+  tiene «Acerca de», que ya no se repite en Ayuda.
+- **El resultado de un perfil de laboratorio, en filas y en español.** Era un volcado de texto en inglés.
 
 ### Corregido
 
+- **Editar funciona en macOS.** Deshacer, Cortar, Copiar, Pegar y Seleccionar todo no hacían nada desde la barra de
+  menús; solo con el teclado.
+- **Borrar las claves del laboratorio pregunta antes.** Las quitaba también del disco sin avisar, y el nombre solo
+  hablaba de una caché. Ahora dice cuántas son.
+- **La visibilidad de los valores.** El menú Seguridad marcaba «todo a la vista» al arrancar aunque estuviera guardada
+  otra, y el botón de la barra inferior no abría nada en macOS.
+- **«Limpiar la página» limpia la página abierta.** En certificados, JOSE o ASN.1 decía que lo había hecho y no tocaba
+  nada.
+- **Las claves de los perfiles EMV ya no se escriben en la consola** al verificarlos.
 - **El menú lateral, sin una barra dentro de otra.** Si la ventana es baja se desplaza el menú entero, y la operación
   abierta queda a la vista.
 - **JWT, JWE y JWK, un campo por línea.** Las listas ya no salen cortadas y solo se ve lo que se usa: la curva con una

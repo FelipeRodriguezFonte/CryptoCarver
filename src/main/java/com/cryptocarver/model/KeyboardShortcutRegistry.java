@@ -18,7 +18,7 @@ public class KeyboardShortcutRegistry {
             new KeyboardShortcutEntry("Keyboard Shortcuts", "F1", "Show application keyboard shortcuts reference", "Help"),
             new KeyboardShortcutEntry("Help for this operation", "Shift+F1", "Open help for the focused control, or for the operation when the control has none", "Help"),
             new KeyboardShortcutEntry("Save Session", "Shortcut+S", "Save current workspace state to session file", "File"),
-            new KeyboardShortcutEntry("Import Key", "Shortcut+O", "Import cryptographic key or certificate file", "File"),
+            new KeyboardShortcutEntry("Import Key", "Shortcut+O", "Open a file with a JWK or PEM key on the JWK page", "File"),
             new KeyboardShortcutEntry("Exit Application", "Shortcut+Q", "Close CryptoCarver workbench", "File"),
             new KeyboardShortcutEntry("Clear Output", "Shortcut+Shift+O", "Clear output results in active view", "Edit"),
             new KeyboardShortcutEntry("Copy Output", "Shortcut+Shift+C", "Copy operation result text to system clipboard", "Edit"),
@@ -28,6 +28,7 @@ public class KeyboardShortcutRegistry {
             new KeyboardShortcutEntry("Expand Table", "Shortcut+Shift+T", "Open expanded table data viewer", "View"),
             new KeyboardShortcutEntry("Zoom In (Font)", "Shortcut+PLUS", "Increase application interface font size", "View"),
             new KeyboardShortcutEntry("Zoom Out (Font)", "Shortcut+MINUS", "Decrease application interface font size", "View"),
+            new KeyboardShortcutEntry("Normal Size (Font)", "Shortcut+0", "Return the interface font to its normal size", "View"),
             new KeyboardShortcutEntry("Epoch Converter", "Shortcut+T", "Open Unix timestamp epoch conversion tool", "Tools"),
             new KeyboardShortcutEntry("JSON Formatter", "Shortcut+J", "Open JSON formatter and validator tool", "Tools"),
             new KeyboardShortcutEntry("Quick Start", "Shortcut+Shift+H", "Navigate to Laboratory Quick Start dashboard", "View"),
@@ -41,14 +42,7 @@ public class KeyboardShortcutRegistry {
 
     public static Optional<KeyboardShortcutEntry> findShortcutByAction(String actionName) {
         if (actionName == null || actionName.isBlank()) return Optional.empty();
-        String clean = actionName.replace("...", "").trim().toLowerCase();
-        return SHORTCUTS.stream()
-                .filter(s -> {
-                    String regClean = s.getActionName().toLowerCase();
-                    return regClean.equalsIgnoreCase(clean)
-                            || regClean.startsWith(clean)
-                            || clean.startsWith(regClean);
-                })
-                .findFirst();
+        String name = actionName.replace("...", "").trim();
+        return SHORTCUTS.stream().filter(shortcut -> shortcut.getActionName().equalsIgnoreCase(name)).findFirst();
     }
 }

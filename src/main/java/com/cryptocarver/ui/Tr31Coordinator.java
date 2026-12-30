@@ -334,7 +334,7 @@ final class Tr31Coordinator {
             if (view.tr31OptionalBlocksField() != null && p.getInputs().containsKey("optionalBlocks")) {
                 view.tr31OptionalBlocksField().setText(p.getInputs().get("optionalBlocks"));
             }
-            updateStatus("Loaded TR-31 profile: " + p.getName());
+            updateStatus("Loaded TR-31 profile: " + LaboratoryMenuCoordinator.nameOf(p));
         }
     }
 

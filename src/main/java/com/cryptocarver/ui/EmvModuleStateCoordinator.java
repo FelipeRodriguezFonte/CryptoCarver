@@ -105,7 +105,7 @@ final class EmvModuleStateCoordinator {
             }
             StatusReporter statusReporter = reporter.get();
             if (statusReporter != null) {
-                statusReporter.updateStatus(text("module.payments.status.profileLoaded", profile.getName()));
+                statusReporter.updateStatus(text("module.payments.status.profileLoaded", LaboratoryMenuCoordinator.nameOf(profile)));
             }
             System.out.println("Loaded EMV profile: " + profile.getName());
         } else if (profile.getType() == PaymentProfile.ProfileType.SECURE_MESSAGING) {

@@ -75,6 +75,16 @@ public class NavigationRail extends VBox {
         public String getLabel() {
             return label;
         }
+
+        /** The key of its name in the texts of the interface, the same that {@code MenuPlace} gives. */
+        public String textKey() {
+            return "nav." + switch (this) {
+                case POST_QUANTUM -> "postQuantum";
+                case XML_SECURITY -> "xmlSecurity";
+                case PROCESS_DESIGNER -> "processDesigner";
+                default -> name().toLowerCase(java.util.Locale.ROOT);
+            };
+        }
     }
 
     public NavigationRail() {
@@ -201,12 +211,7 @@ public class NavigationRail extends VBox {
     }
 
     private String localizedLabel(Section section) {
-        return I18nService.getInstance().text("nav." + switch (section) {
-            case POST_QUANTUM -> "postQuantum";
-            case XML_SECURITY -> "xmlSecurity";
-            case PROCESS_DESIGNER -> "processDesigner";
-            default -> section.name().toLowerCase(java.util.Locale.ROOT);
-        });
+        return I18nService.getInstance().text(section.textKey());
     }
 
     /** Reapplies only user-visible rail labels; section identity and routes remain unchanged. */

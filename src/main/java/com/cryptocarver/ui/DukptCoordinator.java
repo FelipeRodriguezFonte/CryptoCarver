@@ -250,7 +250,7 @@ final class DukptCoordinator {
         loadedDukptExpectedWorkingKey = p.getOutputs().get("workingKey");
         if (dukptBdkField != null && p.getInputs().containsKey("bdk")) dukptBdkField.setText(p.getInputs().get("bdk"));
         if (dukptKsnField != null && p.getInputs().containsKey("ksn")) dukptKsnField.setText(p.getInputs().get("ksn"));
-        updateStatus(t("module.payments.status.profileLoaded", p.getName()));
+        updateStatus(t("module.payments.status.profileLoaded", LaboratoryMenuCoordinator.nameOf(p)));
     }
 
     /** Fills the DUKPT panel from an AES laboratory profile and remembers its expected working key. */
@@ -266,6 +266,6 @@ final class DukptCoordinator {
         }
         if (dukptBdkField != null && p.getInputs().containsKey("bdk")) dukptBdkField.setText(p.getInputs().get("bdk"));
         if (dukptKsnField != null && p.getInputs().containsKey("ksn")) dukptKsnField.setText(p.getInputs().get("ksn"));
-        updateStatus(t("module.payments.status.profileLoaded", p.getName()));
+        updateStatus(t("module.payments.status.profileLoaded", LaboratoryMenuCoordinator.nameOf(p)));
     }
 }

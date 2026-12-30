@@ -13,7 +13,14 @@ public final class NativePlatformIntegration {
     public static void configure(Stage stage, Scene scene, Node root) {
         if (isMac()) {
             MenuBar menuBar = root.lookup(".main-menu-bar") instanceof MenuBar value ? value : null;
-            if (menuBar != null) menuBar.setUseSystemMenuBar(true);
+            if (menuBar != null) {
+                menuBar.setUseSystemMenuBar(true);
+                try {
+                    MacApplicationMenu.install(stage, menuBar);
+                } catch (LinkageError unavailable) {
+                    // Without access to that menu, its entries stay in the ones of the application.
+                }
+            }
             stage.setUserData("native-menu-bar");
         }
         AccessibilitySupport.enrich(root);
