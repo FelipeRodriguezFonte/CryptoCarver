@@ -1,7 +1,8 @@
 package com.cryptocarver.model.payments;
 
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -80,8 +81,8 @@ public class PaymentProfile {
                 }
                 break;
             case SECURE_MESSAGING:
-                if (!builder.inputs.containsKey("sessionKey") || !builder.inputs.containsKey("apdu")) {
-                    throw new IllegalArgumentException("SECURE_MESSAGING requires 'sessionKey' and 'apdu' inputs");
+                if (!builder.inputs.keySet().containsAll(List.of("sessionKey", "header", "atc", "ac", "data"))) {
+                    throw new IllegalArgumentException("SECURE_MESSAGING requires 'sessionKey', 'header', 'atc', 'ac' and 'data' inputs");
                 }
                 if (!builder.parameters.containsKey("algorithm")) {
                     throw new IllegalArgumentException("SECURE_MESSAGING requires 'algorithm' parameter");
@@ -98,9 +99,9 @@ public class PaymentProfile {
         this.type = builder.type;
         this.expectedResult = builder.expectedResult;
         this.expectedErrorFragment = builder.expectedErrorFragment;
-        this.parameters = Collections.unmodifiableMap(new HashMap<>(builder.parameters));
-        this.inputs = Collections.unmodifiableMap(new HashMap<>(builder.inputs));
-        this.outputs = Collections.unmodifiableMap(new HashMap<>(builder.outputs));
+        this.parameters = Collections.unmodifiableMap(new LinkedHashMap<>(builder.parameters));
+        this.inputs = Collections.unmodifiableMap(new LinkedHashMap<>(builder.inputs));
+        this.outputs = Collections.unmodifiableMap(new LinkedHashMap<>(builder.outputs));
     }
 
     public String getId() { return id; }
@@ -134,9 +135,9 @@ public class PaymentProfile {
         private ExpectedResult expectedResult = ExpectedResult.SUCCESS;
         private String expectedErrorFragment = null;
 
-        private final Map<String, String> parameters = new HashMap<>();
-        private final Map<String, String> inputs = new HashMap<>();
-        private final Map<String, String> outputs = new HashMap<>();
+        private final Map<String, String> parameters = new LinkedHashMap<>();
+        private final Map<String, String> inputs = new LinkedHashMap<>();
+        private final Map<String, String> outputs = new LinkedHashMap<>();
 
         public Builder(String id, String name, String version, ProfileType type) {
             this.id = id;

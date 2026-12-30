@@ -175,17 +175,6 @@ class PinGenerationCharacterizationUITest {
         assertEquals("7e6cef547f41178f507ed03d1d0427de7af849abc3904a586fa3ca9dd46537d4", digest(transcript), String.join("\n", transcript));
     }
 
-    @Test
-    void secureMessagingProfilesSayTheyCannotBeLoadedHere() throws Exception {
-        withPanel(panel -> {
-            var profile = com.cryptocarver.model.payments.PaymentProfileManager.getProfilesByType(
-                    com.cryptocarver.model.payments.PaymentProfile.ProfileType.SECURE_MESSAGING).get(0);
-            panel.controller().loadProfile(profile);
-            String reported = panel.reporter().drain();
-            assertTrue(reported.contains("was not loaded"), reported);
-        });
-    }
-
     private static String digest(List<String> transcript) throws Exception {
         byte[] hash = MessageDigest.getInstance("SHA-256")
                 .digest(String.join("\n", transcript).getBytes(StandardCharsets.UTF_8));

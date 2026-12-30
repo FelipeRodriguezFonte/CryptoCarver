@@ -331,10 +331,10 @@ final class Tr31Coordinator {
             if (view.tr31KeyToWrapField() != null && p.getInputs().containsKey("keyToWrap")) {
                 view.tr31KeyToWrapField().setText(p.getInputs().get("keyToWrap"));
             }
-            if (view.tr31OptionalBlocksField() != null && p.getInputs().containsKey("optionalBlocks")) {
-                view.tr31OptionalBlocksField().setText(p.getInputs().get("optionalBlocks"));
+            if (view.tr31OptionalBlocksField() != null) {
+                view.tr31OptionalBlocksField().setText(p.getInputs().getOrDefault("optionalBlocks", ""));
             }
-            updateStatus("Loaded TR-31 profile: " + LaboratoryMenuCoordinator.nameOf(p));
+            updateStatus(t("module.payments.status.profileLoaded", LaboratoryMenuCoordinator.nameOf(p)));
         }
     }
 

@@ -40,6 +40,7 @@ public class PaymentOperations {
         String effective = padding == null ? selected.defaultPadding() : PinBlockPadding.normalize(padding);
         java.util.function.IntSupplier digits = effective == null ? randomDigit
                 : PinBlockPadding.supplier(effective, randomDigit);
+        requireIsoPin(selected, pin, pan);
         return switch (selected) {
             case ISO0, ANSI, VISA1, ECI1 -> encodePinBlockISO0(pin, pan);
             case ISO1, ECI4 -> encodePinBlockISO1(pin, pan);
@@ -57,6 +58,18 @@ public class PaymentOperations {
             case PLUS, VISA4 -> encodePinBlockPlus(pin, pan);
             case EUROPAY -> encodePinBlockEuropay(pin, pan);
         };
+    }
+
+    /** ISO 9564-1: 4 to 12 digits. The length takes one nibble, so a longer PIN gave a block that says something else. */
+    private static void requireIsoPin(PinBlockFormat format, String pin, String pan) {
+        switch (format) {
+            case ISO0, ANSI, VISA1, ECI1, ISO1, ECI4, ISO2, ISO3 -> {
+                if (pin == null || pin.length() < 4 || pin.length() > 12)
+                    throw new IllegalArgumentException("PIN length must be between 4 and 12: `" + (pin == null ? 0 : pin.length()) + "`");
+            }
+            default -> { return; }
+        }
+        if (format.usesPan() && (pan == null || pan.length() < 13)) throw new IllegalArgumentException("PAN must be at least 13 digits");
     }
 
     /** Historical Docutel test hook: supplies decimal padding digits. */

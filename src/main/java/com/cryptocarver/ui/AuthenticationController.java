@@ -412,44 +412,6 @@ public class AuthenticationController {
         updateMacPresentation("HMAC-SHA256");
     }
 
-    /**
-     * Loads a reproducible Secure Messaging vector into the real Modern UI MAC
-     * controls. These controls live in Authentication, not in Payments.
-     */
-    public void loadSecureMessagingProfile(com.cryptocarver.model.payments.PaymentProfile profile) {
-        if (profile == null) {
-            throw new IllegalArgumentException("Laboratory profile is required");
-        }
-        if (profile.getType() != com.cryptocarver.model.payments.PaymentProfile.ProfileType.SECURE_MESSAGING) {
-            throw new IllegalArgumentException("Profile is not a Secure Messaging vector");
-        }
-
-        if (authMacKeyField != null) {
-            authMacKeyField.setText(profile.getInput("sessionKey"));
-        }
-        if (authInputArea != null) {
-            authInputArea.setText(profile.getInput("apdu"));
-        }
-
-        String requestedAlgorithm = profile.getParameter("algorithm");
-        if (authMacAlgorithmCombo != null && requestedAlgorithm != null) {
-            if (requestedAlgorithm.contains("Algorithm 3")) {
-                authMacAlgorithmCombo.setValue("ANSI-X9.19");
-            } else {
-            String selected = authMacAlgorithmCombo.getItems().stream()
-                    .filter(item -> item.equalsIgnoreCase(requestedAlgorithm)
-                            || item.toLowerCase().contains(requestedAlgorithm.toLowerCase())
-                            || requestedAlgorithm.toLowerCase().contains(item.toLowerCase()))
-                    .findFirst()
-                    .orElse(null);
-            if (selected != null) {
-                authMacAlgorithmCombo.setValue(selected);
-            }
-            }
-        }
-        mainController.updateStatus("Loaded Secure Messaging laboratory profile: " + profile.getName());
-    }
-
     static record MacUiProfile(int outputBytes, String info, String warning,
                                boolean nonceRequired, int defaultTruncation) { }
 

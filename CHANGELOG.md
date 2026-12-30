@@ -117,6 +117,12 @@
 
 ### Corregido
 
+- **Cada perfil del Laboratorio abre su página.** Los de TR-31 abrían la generación de claves, los de EMV siempre la
+  clave de sesión y los de secure messaging no se podían cargar. Ahora se abre la pestaña que toca, sin restos ni
+  avisos de lo anterior, y la barra de estado dice qué botón pulsar.
+- **Los perfiles «no válidos» fallan también en la página.** Tres daban un resultado como si nada. Un PIN block ISO con
+  un PIN de menos de 4 o más de 12 dígitos ya no se genera, tampoco en el Process Designer.
+- **DUKPT solo compara con el perfil mientras los datos sean los suyos.** Al cambiar la BDK o el KSN seguía haciéndolo.
 - **Editar funciona en macOS.** Deshacer, Cortar, Copiar, Pegar y Seleccionar todo no hacían nada desde la barra de
   menús; solo con el teclado.
 - **Borrar las claves del laboratorio pregunta antes.** Las quitaba también del disco sin avisar, y el nombre solo

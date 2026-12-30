@@ -327,6 +327,7 @@ public class EMVController {
                     () -> emvDolResultArea,
                     () -> arqcPaddingMethodCombo,
                     () -> arpcMethodCombo,
+                    () -> iccMethodCombo,
                     () -> emvArqcState), () -> mainController);
         }
         return emvModuleStateCoordinator;
@@ -759,7 +760,10 @@ public class EMVController {
         return arpcResultArea != null ? arpcResultArea.getText() : "";
     }
 
-    public void loadProfile(com.cryptocarver.model.payments.PaymentProfile p) { emvModuleStateCoordinator().loadProfile(p); }
+    public void loadProfile(com.cryptocarver.model.payments.PaymentProfile p) {
+        if (p.getType() == com.cryptocarver.model.payments.PaymentProfile.ProfileType.SECURE_MESSAGING) emvSecureMessagingCoordinator().loadProfile(p);
+        else emvModuleStateCoordinator().loadProfile(p);
+    }
 
     // =====================================================================
     // Offline Data Authentication — EMV Book 2 clauses 5 and 6

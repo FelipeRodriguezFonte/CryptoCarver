@@ -2334,6 +2334,13 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         });
     }
 
+    /** The page as it is opened for the first time, for data that comes from outside it. */
+    private void startPageAfresh() {
+        PageTools.clear(contentContainer);
+        clearOutputs();
+        if (inlineErrorPresenter != null) inlineErrorPresenter.discard();
+    }
+
     /** For the pages that have no button of their own to clear them. */
     @FXML
     private void handleClearPage() {
@@ -3518,7 +3525,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     private LaboratoryMenuCoordinator laboratoryMenuCoordinator() {
         if (laboratoryMenuCoordinator == null) {
             laboratoryMenuCoordinator = new LaboratoryMenuCoordinator(laboratoryMenu, this::handleItemSelected,
-                    () -> keysController, () -> emvController, () -> paymentsController, dialogService, () -> windowOf(mainPane));
+                    () -> contentContainer, this::startPageAfresh, this::updateStatus, () -> keysController, () -> emvController, () -> paymentsController, dialogService, () -> windowOf(mainPane));
         }
         return laboratoryMenuCoordinator;
     }

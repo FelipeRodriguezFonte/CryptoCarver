@@ -82,14 +82,12 @@ final class StatusBarPresenter {
     /** Checked without being able to tell whether it is good. */
     private static boolean isUndecided(String message) { return message != null && message.endsWith(": INDETERMINATE"); }
 
+    /** The name of a profile may say that something is not valid: that is what it is for. */
     private boolean isProfileLoad(String message) {
-        if (message.startsWith("Loaded TR-31 profile: ")) return true;
-        String marker = "{profile}";
-        String template = i18n.text("module.payments.status.profileLoaded", marker);
-        int slot = template.indexOf(marker);
-        return slot >= 0 && message.startsWith(template.substring(0, slot))
-                && message.endsWith(template.substring(slot + marker.length()))
-                && message.length() > template.length() - marker.length();
+        return java.util.stream.Stream.of("module.payments.status.profileLoaded", "module.payments.status.profileLoaded.press")
+                .map(key -> java.util.Arrays.stream(i18n.text(key, "\0", "\0").split("\0", -1)).map(java.util.regex.Pattern::quote)
+                        .collect(java.util.stream.Collectors.joining(".+")))
+                .anyMatch(message::matches);
     }
 
     private boolean isError(String message) {

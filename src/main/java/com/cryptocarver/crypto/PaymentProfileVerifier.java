@@ -59,9 +59,7 @@ public class PaymentProfileVerifier {
     private static void verifyDukptTdes(PaymentProfile p) throws Exception {
         String bdk = p.getInput("bdk");
         String ksn = p.getInput("ksn");
-        if (ksn.length() > 20) throw new IllegalArgumentException("KSN too long for TDES");
-        if (bdk.length() != 32) throw new IllegalArgumentException("BDK length invalid");
-
+        DukptKsn.parseTdes(ksn);
         String ipek = DukptKsn.deriveIpek(bdk, ksn);
 
         if (p.getOutputs().containsKey("ipek")) {
@@ -83,33 +81,19 @@ public class PaymentProfileVerifier {
     private static void verifyDukptAes(PaymentProfile p) throws Exception {
         String bdk = p.getInput("bdk");
         String ksn = p.getInput("ksn");
-        if (ksn.length() != 24) {
-            throw new IllegalArgumentException("KSN size mismatch for AES DUKPT");
+        String usage = p.getParameters().getOrDefault("usage", "");
+        AesDukpt.KeyUsage keyUsage = usage.contains("MAC") ? AesDukpt.KeyUsage.MAC_GENERATION
+                : usage.contains("Data") ? AesDukpt.KeyUsage.DATA_ENCRYPTION_ENCRYPT : AesDukpt.KeyUsage.PIN_ENCRYPTION;
+        String workingKey = AesDukpt.deriveWorkingKey(bdk, ksn, keyUsage, aesKeyType(p)).workingKeyHex();
+        if (p.getOutputs().containsKey("workingKey") && !p.getOutput("workingKey").equalsIgnoreCase(workingKey)) {
+            throw new Exception("AES Working key mismatch");
         }
+    }
 
+    /** The size of the key that is derived, which the name of the scheme ends with: "DUKPT AES-128". */
+    private static AesDukpt.KeyType aesKeyType(PaymentProfile p) {
         String scheme = p.getParameter("scheme");
-        if (scheme != null && scheme.contains("192") && bdk.length() != 48) {
-            throw new IllegalArgumentException("BDK size mismatch for AES-192");
-        } else if (scheme != null && scheme.contains("256") && bdk.length() != 64) {
-            throw new IllegalArgumentException("BDK size mismatch for AES-256");
-        }
-
-        if (p.getOutputs().containsKey("workingKey")) {
-            AesDukpt.KeyUsage usageEnum;
-            String usage = p.getParameter("usage");
-            if (usage.contains("MAC")) {
-                usageEnum = AesDukpt.KeyUsage.MAC_GENERATION;
-            } else if (usage.contains("Data") || usage.contains("data")) {
-                usageEnum = AesDukpt.KeyUsage.DATA_ENCRYPTION_ENCRYPT;
-            } else {
-                usageEnum = AesDukpt.KeyUsage.PIN_ENCRYPTION;
-            }
-
-            AesDukpt.DerivedKey derivedKey = AesDukpt.deriveWorkingKey(bdk, ksn, usageEnum, AesDukpt.KeyType.fromBytes(bdk.length() / 2));
-            if (!p.getOutput("workingKey").equalsIgnoreCase(derivedKey.workingKeyHex())) {
-                throw new Exception("AES Working key mismatch");
-            }
-        }
+        return scheme.endsWith("256") ? AesDukpt.KeyType.AES256 : scheme.endsWith("192") ? AesDukpt.KeyType.AES192 : AesDukpt.KeyType.AES128;
     }
 
     private static void verifyTr31(PaymentProfile p) throws Exception {
@@ -150,15 +134,9 @@ public class PaymentProfileVerifier {
         String panSeq = p.getInput("panSeq");
         String atc = p.getInput("atc");
 
-        if (pan.length() < 12) throw new IllegalArgumentException("PAN too short");
-        if (imk.length() < 32) throw new IllegalArgumentException("IMK too short");
-
         String iccMasterKey = EMVOperations.deriveICCMasterKey(imk, pan, panSeq,
                 EMVOperations.IccMasterKeyMethod.AUTO).key();
         String sessionKey = EMVOperations.deriveSessionKey(iccMasterKey, atc, "");
-
-        System.out.println("EMV ICC Master Key: " + iccMasterKey);
-        System.out.println("EMV Session Key: " + sessionKey);
 
         if (p.getOutputs().containsKey("iccMasterKey")) {
             if (!p.getOutput("iccMasterKey").equalsIgnoreCase(iccMasterKey)) {
@@ -174,7 +152,6 @@ public class PaymentProfileVerifier {
         if (p.getInputs().containsKey("transactionData")) {
             String txnData = p.getInput("transactionData");
             String arqc = EMVOperations.generateARQC(sessionKey, txnData, 1);
-            System.out.println("EMV ARQC: " + arqc);
             if (p.getOutputs().containsKey("arqc")) {
                 if (!p.getOutput("arqc").equalsIgnoreCase(arqc)) {
                     throw new Exception("ARQC mismatch");
@@ -237,8 +214,6 @@ public class PaymentProfileVerifier {
             String pan = p.getInput("pan");
             String key = p.getInput("key");
             String pin = p.getInput("pin") != null ? p.getInput("pin") : p.getOutput("pin");
-            if (pin != null && pin.length() > 12) throw new IllegalArgumentException("PIN length must be <= 12");
-            if (format.contains("0") && (pan == null || pan.length() < 12)) throw new IllegalArgumentException("Format 0 requires PAN");
 
             boolean iso4 = format.replace("ISO ", "").replace("ISO-", "").trim().equals("4");
             if (iso4 && key != null) {
@@ -269,14 +244,14 @@ public class PaymentProfileVerifier {
                 if (!p.getOutput("pin").equals(decodedPin)) {
                     throw new Exception("Decoded PIN mismatch");
                 }
-            } else if (key != null && p.getOutputs().containsKey("pinBlock")) {
+            } else if (key != null) {
                 String clearPinBlock = PaymentOperations.encodePinBlock(pin, pan == null ? "" : pan, "Format " + format.replace("ISO ", "") + " (ISO-" + format.replace("ISO ", "") + ")");
                 byte[] keyBytes = DataConverter.hexToBytes(key);
                 byte[] clearBytes = DataConverter.hexToBytes(clearPinBlock);
                 byte[] encBytes = PaymentOperations.encryptDesEcb(clearBytes, keyBytes);
                 String pinBlock = DataConverter.bytesToHex(encBytes).toUpperCase();
 
-                if (!p.getOutput("pinBlock").equalsIgnoreCase(pinBlock)) {
+                if (p.getOutputs().containsKey("pinBlock") && !p.getOutput("pinBlock").equalsIgnoreCase(pinBlock)) {
                     throw new Exception("PIN block mismatch");
                 }
             }
@@ -284,13 +259,8 @@ public class PaymentProfileVerifier {
     }
 
     private static void verifySecureMessaging(PaymentProfile p) throws Exception {
-        String sessionKey = p.getInput("sessionKey");
-        String command = p.getInput("apdu");
-
-        if (sessionKey == null || command == null) throw new IllegalArgumentException("Missing sessionKey or apdu");
-        if (sessionKey.length() < 16) throw new IllegalArgumentException("Session Key too short");
-
-        String mac = EMVOperations.generateScriptMAC(sessionKey, command);
+        String mac = EmvSecureMessaging.commandMac(p.getInput("sessionKey"), p.getInput("header"), p.getInput("atc"),
+                p.getInput("ac"), p.getInput("data"));
 
         if (p.getOutputs().containsKey("mac")) {
             if (!p.getOutput("mac").equalsIgnoreCase(mac)) {

@@ -41,6 +41,12 @@ final class SuggestionOpener {
         return true;
     }
 
+    /** Opens the tab and the section that hold {@code field} of the operation on screen. */
+    static void open(Node root, String field) {
+        TextInputControl target = fieldOnScreen(ModuleHelpInstaller.nodesById(root).getOrDefault(field, List.of()));
+        if (target != null) reveal(root, target, Collections.newSetFromMap(new IdentityHashMap<>()));
+    }
+
     /** Two screens may use the same identifier; the one that navigation has just opened counts. */
     private static TextInputControl fieldOnScreen(List<Node> candidates) {
         TextInputControl first = null;

@@ -7,8 +7,10 @@ import com.cryptocarver.model.payments.PaymentProfileManager;
 import com.cryptocarver.service.ErrorWords;
 import com.cryptocarver.service.I18nService;
 import com.cryptocarver.service.UiText;
+import javafx.application.Platform;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
@@ -33,17 +35,27 @@ public final class LaboratoryMenuCoordinator {
 
     private final Menu menu;
     private final Consumer<String> navigate;
+    private final Supplier<Node> page;
+    private final Runnable clearPage;
+    private final Consumer<String> status;
     private final Supplier<KeysController> keysController;
     private final Supplier<EMVController> emvController;
     private final Supplier<PaymentsController> paymentsController;
     private final DialogService dialogs;
     private final Supplier<Window> owner;
 
-    public LaboratoryMenuCoordinator(Menu menu, Consumer<String> navigate,
-            Supplier<KeysController> keysController, Supplier<EMVController> emvController,
+    /**
+     * @param page where the operations are shown
+     * @param clearPage leaves the page on screen as it is opened for the first time
+     */
+    LaboratoryMenuCoordinator(Menu menu, Consumer<String> navigate, Supplier<Node> page, Runnable clearPage,
+            Consumer<String> status, Supplier<KeysController> keysController, Supplier<EMVController> emvController,
             Supplier<PaymentsController> paymentsController, DialogService dialogs, Supplier<Window> owner) {
         this.menu = menu;
         this.navigate = navigate;
+        this.page = page;
+        this.clearPage = clearPage;
+        this.status = status;
         this.keysController = keysController;
         this.emvController = emvController;
         this.paymentsController = paymentsController;
@@ -79,43 +91,61 @@ public final class LaboratoryMenuCoordinator {
         profileMenu.setText(nameOf(profile));
         MenuItem loadItem = new MenuItem(I18nService.getInstance().text("menu.loadData"));
         loadItem.setOnAction(event -> loadProfile(profile));
-        // No page of Payments has a form for them: they can only be checked.
-        loadItem.setDisable(profile.getType() == PaymentProfile.ProfileType.SECURE_MESSAGING);
         MenuItem verifyItem = new MenuItem(I18nService.getInstance().text("menu.runVerify"));
         verifyItem.setOnAction(event -> verifyProfile(profile));
         profileMenu.getItems().addAll(loadItem, verifyItem);
         return profileMenu;
     }
 
-    private void loadProfile(PaymentProfile profile) {
-        if (profile.getType() == PaymentProfile.ProfileType.TR31) {
-            navigate.accept("Symmetric Keys");
-            KeysController controller = keysController.get();
-            if (controller != null) {
-                controller.loadProfile(profile);
+    /** The page of a profile, a field of the tab that has its data and, when it is not the main one, the button to press. */
+    record Place(String route, String field, String button) {
+        /** The side menu has one entry for them all; the field says which of its tabs. */
+        private static final String EMV_ROUTE = "EMV Operations";
+
+        static Place of(PaymentProfile profile) {
+            return switch (profile.getType()) {
+                case TR31 -> new Place("TR-31 Key Blocks", "tr31KbpkExportField", null);
+                case DUKPT_TDES, DUKPT_AES -> new Place("DUKPT TDES / AES", "dukptBdkField", null);
+                case PIN -> ofPin(profile);
+                case EMV -> ofEmv(profile);
+                case SECURE_MESSAGING -> new Place(EMV_ROUTE, "smSkMacField", null);
+            };
+        }
+
+        private static Place ofPin(PaymentProfile profile) {
+            boolean encodes = !profile.getInputs().containsKey("pinBlock");
+            if (!profile.getInputs().containsKey("key")) {
+                return new Place("Clear PIN Blocks", encodes ? "pinField" : "pinBlockField", encodes ? null : "decodePinBlockButton");
             }
-        } else if (profile.getType() == PaymentProfile.ProfileType.EMV) {
-            navigate.accept("EMV Tool");
-            EMVController controller = emvController.get();
-            if (controller != null) {
-                controller.loadProfile(profile);
-            }
-        } else {
-            navigate.accept(paymentsRoute(profile));
-            PaymentsController controller = paymentsController.get();
-            if (controller != null) {
-                controller.loadProfile(profile);
-            }
+            return new Place("Encrypted PIN Blocks", encodes ? "encPinField" : "encPinBlockFieldDecode",
+                    encodes ? null : "decodeEncryptedPinBlockButton");
+        }
+
+        /** Without a session key there is nothing to do in the pages of the cryptograms: what is wrong shows where it is derived. */
+        private static Place ofEmv(PaymentProfile profile) {
+            boolean derived = !EmvSessionKeyCoordinator.deriveLaboratorySessionKey(profile).isEmpty();
+            return new Place(EMV_ROUTE, !derived ? "imkField" : profile.getInputs().containsKey("arqc") ? "skARPCField" : "skARQCField", null);
         }
     }
 
-    /** Opens the Payments pane the profile fills, not just the module's first pane. */
-    static String paymentsRoute(PaymentProfile profile) {
-        return switch (profile.getType()) {
-            case DUKPT_TDES, DUKPT_AES -> "DUKPT TDES / AES";
-            case PIN -> profile.getInputs().containsKey("key") ? "Encrypted PIN Blocks" : "Clear PIN Blocks";
-            default -> "Payments";
-        };
+    private void loadProfile(PaymentProfile profile) {
+        Place place = Place.of(profile);
+        navigate.accept(place.route());
+        SuggestionOpener.open(page.get(), place.field());
+        // What the page had, its result included, is not of this profile.
+        clearPage.run();
+        switch (profile.getType()) {
+            case TR31 -> keysController.get().loadProfile(profile);
+            case EMV, SECURE_MESSAGING -> emvController.get().loadProfile(profile);
+            default -> paymentsController.get().loadProfile(profile);
+        }
+        Node button = ShownNodes.first(page.get(), node -> node instanceof Button
+                && (place.button() == null ? node.getStyleClass().contains("primary-button") : place.button().equals(node.getId())));
+        if (button == null) return;
+        status.accept(I18nService.getInstance()
+                .text("module.payments.status.profileLoaded.press", nameOf(profile), ((Button) button).getText()));
+        // After the navigation, which leaves the focus on the page it opened first.
+        Platform.runLater(button::requestFocus);
     }
 
     private void verifyProfile(PaymentProfile profile) {

@@ -87,10 +87,10 @@ comparativos de laboratorio, no mediciones de capacidad de producción.
 ## 6. Pagos y perfiles de laboratorio
 
 El menú **Laboratorio** carga datos de ejemplo para DUKPT, PIN, EMV, TR-31 y Secure
-Messaging. **Cargar datos** solo rellena campos; **Ejecutar y verificar** calcula y
-contrasta el resultado con el vector esperado, sin tocar la página. Los de Secure Messaging
-solo se verifican: su página no tiene formulario para ellos. Estos vectores no
-sustituyen pruebas de certificación de redes de pago.
+Messaging. **Cargar datos** abre la página de la operación, la limpia, rellena sus campos y
+dice qué botón pulsar; **Ejecutar y verificar** calcula y contrasta el resultado con el
+vector esperado, sin tocar la página. Los perfiles «no válidos» están para ver el aviso que
+dan. Estos vectores no sustituyen pruebas de certificación de redes de pago.
 
 ## 7. Histórico, recetas y exportación
 
