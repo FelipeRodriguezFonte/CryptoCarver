@@ -62,6 +62,7 @@ class LaboratoryProfilesUITest extends UiMinorFixesFixture {
         if (!press.find()) return "it does not say what to press: " + status().getText();
         Button button = (Button) ShownNodes.first(content(), node -> node instanceof Button found && press.group(1).equals(found.getText()));
         if (button == null) return "there is no " + press.group(1);
+        if (stage.getScene().getFocusOwner() != button) return "the focus is on " + stage.getScene().getFocusOwner();
         button.fire();
         String result = fields().stream().filter(field -> !field.isEditable()).map(TextInputControl::getText).collect(Collectors.joining("\n"));
         boolean warned = this.<HBox>field(shell, "errorBanner").isVisible();

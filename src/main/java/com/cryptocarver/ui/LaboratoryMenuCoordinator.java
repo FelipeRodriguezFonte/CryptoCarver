@@ -7,6 +7,7 @@ import com.cryptocarver.model.payments.PaymentProfileManager;
 import com.cryptocarver.service.ErrorWords;
 import com.cryptocarver.service.I18nService;
 import com.cryptocarver.service.UiText;
+import javafx.application.Platform;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -140,8 +141,11 @@ public final class LaboratoryMenuCoordinator {
         }
         Node button = ShownNodes.first(page.get(), node -> node instanceof Button
                 && (place.button() == null ? node.getStyleClass().contains("primary-button") : place.button().equals(node.getId())));
-        if (button != null) status.accept(I18nService.getInstance()
+        if (button == null) return;
+        status.accept(I18nService.getInstance()
                 .text("module.payments.status.profileLoaded.press", nameOf(profile), ((Button) button).getText()));
+        // After the navigation, which leaves the focus on the page it opened first.
+        Platform.runLater(button::requestFocus);
     }
 
     private void verifyProfile(PaymentProfile profile) {
