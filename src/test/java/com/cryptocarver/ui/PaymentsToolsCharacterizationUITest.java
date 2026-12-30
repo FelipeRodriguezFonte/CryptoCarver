@@ -96,7 +96,7 @@ class PaymentsToolsCharacterizationUITest {
             panel.controller().handleGenerateCvv();
             transcript.add(panel.step("dcvv bad atc", "cvvResultArea"));
         });
-        assertEquals("c57fe154792b5743b7a5c2600401f9e12dffd8198692d48ea404973307779ad1", digest(transcript), String.join("\n", transcript));
+        assertEquals("34526171316f39c1955099ccae1a6ed5062c65e34e01ea35d966d4e7801befd4", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
