@@ -68,7 +68,7 @@ class B052B1ProcessDesignerHelpUITest {
                                 "connect_ports", "reverse_connection_ports",
                                 "delete_selection", "clear_canvas", "toggle_inspector_inspector", "focus_mode_focus_mode",
                                 "zoom_in_zoom", "zoom_fit_zoom", "snap_to_grid_snap_to_grid", "expand_results_result",
-                                "open_window_canvas", "save_node_settings_parameters", "search_palette_palette")) {
+                                "open_window_canvas", "search_palette_palette")) {
                             javafx.scene.Node helpButton = ContextualHelpTestSupport.control(root, "contextHelp_op_gen_process_designer_" + actionField);
                             assertNotNull(helpButton, actionField + " help button at width=" + width);
                             // The progress of a run is only on screen while something runs.

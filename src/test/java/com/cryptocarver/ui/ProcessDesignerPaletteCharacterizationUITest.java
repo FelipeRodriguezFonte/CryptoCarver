@@ -114,7 +114,10 @@ class ProcessDesignerPaletteCharacterizationUITest {
             HBox card = (HBox) palette.getChildren().stream().filter(HBox.class::isInstance).findFirst().orElseThrow();
             // Change model size after the card was built: placement must read current state.
             controller.handleAddConsoleOutput();
+            // Nothing follows an output, so with one selected the blocks go to their own place, unconnected.
+            ProcessDefinition.Node shown = controller.nodes.get(controller.nodes.size() - 1);
             for (int click = 0; click < 2; click++) {
+                controller.select(shown);
                 int count = controller.nodes.size();
                 card.fireEvent(new MouseEvent(MouseEvent.MOUSE_CLICKED, 0, 0, 10, 10,
                         MouseButton.PRIMARY, 2, false, false, false, false,

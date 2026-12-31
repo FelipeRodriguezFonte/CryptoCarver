@@ -154,8 +154,8 @@ class B05HelpCatalogTest {
                 }
             }
         }
-        assertEquals(30, parameterCount);
-        assertEquals(146, optionCount);
+        assertEquals(32, parameterCount);
+        assertEquals(156, optionCount);
 
         String[][] parameterFacts = {
                 {"console_input.value", "literal emitted as bytes", "Texto literal multilínea"},
@@ -525,7 +525,7 @@ class B05HelpCatalogTest {
                 "layout", "clear", "reset", "reverse_connection", "connect", "create_node", "configure_node",
                 "edit_menu", "presets", "sha256_preset", "base64_preset", "aes_gcm_preset", "aes_cmac_preset",
                 "zoom_in", "zoom_out", "zoom_reset", "zoom_fit", "snap_to_grid", "toggle_inspector",
-                "focus_mode", "expand_results", "open_window", "save_node_settings", "search_palette");
+                "focus_mode", "expand_results", "open_window", "search_palette");
         for (String id : expected) {
             ActionHelp action = definition.actions().stream().filter(candidate -> candidate.id().equals(id))
                     .findFirst().orElseThrow(() -> new AssertionError("Missing Process Designer action " + id));

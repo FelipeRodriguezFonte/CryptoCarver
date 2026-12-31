@@ -41,6 +41,7 @@ final class ProcessSelectionCoordinator {
                 Supplier<Map<String, Map<String, char[]>>> transientSecrets,
                 Consumer<NodeInspectorRenderer> setDynamicInspectorRenderer,
                 Consumer<ProcessDefinition.Node> updateRepresentationContract,
+                Consumer<String> settingChanged,
                 Runnable redraw,
                 Supplier<Button> connectSelectedButton,
                 Supplier<MenuButton> connectMenuButton,
@@ -70,6 +71,7 @@ final class ProcessSelectionCoordinator {
             Objects.requireNonNull(transientSecrets);
             Objects.requireNonNull(setDynamicInspectorRenderer);
             Objects.requireNonNull(updateRepresentationContract);
+            Objects.requireNonNull(settingChanged);
             Objects.requireNonNull(redraw);
             Objects.requireNonNull(connectSelectedButton);
             Objects.requireNonNull(connectMenuButton);
@@ -122,10 +124,7 @@ final class ProcessSelectionCoordinator {
                     node,
                     dynamicInspectorContainer,
                     secrets,
-                    key -> {
-                        view.updateRepresentationContract().accept(view.selectedNode().get());
-                        view.redraw().run();
-                    }
+                    view.settingChanged()
             );
             view.setDynamicInspectorRenderer().accept(renderer);
         }

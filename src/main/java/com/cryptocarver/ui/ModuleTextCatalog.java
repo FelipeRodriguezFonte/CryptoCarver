@@ -556,7 +556,6 @@ public final class ModuleTextCatalog {
         map.put("Public Material Path", "module.process.publicMaterialPath");
         map.put("Material Type", "module.process.materialType");
         map.put("Secrets are not stored in process files.", "module.process.secretsNotStored");
-        map.put("Save block settings", "module.process.saveBlock");
         map.put("Select 2 blocks to connect", "module.process.selectTwo");
         map.put("Connect to...", "module.process.connectTo");
         map.put("Reverse selected connection", "module.process.reverseSelected");

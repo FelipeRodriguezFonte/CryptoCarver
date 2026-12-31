@@ -39,6 +39,8 @@ final class ProcessPaletteCoordinator {
                 Function<String, String> text,
                 Supplier<Integer> nodeCount,
                 NodeAdder addNode,
+                NodeAdder dropNode,
+                DropHint dropHint,
                 Consumer<ProcessDefinition.Node> selectNode,
                 BiConsumer<NodeDescriptor, VBox> paletteNodeCreated) {
         View {
@@ -46,6 +48,8 @@ final class ProcessPaletteCoordinator {
             Objects.requireNonNull(text);
             Objects.requireNonNull(nodeCount);
             Objects.requireNonNull(addNode);
+            Objects.requireNonNull(dropNode);
+            Objects.requireNonNull(dropHint);
             Objects.requireNonNull(selectNode);
             Objects.requireNonNull(paletteNodeCreated);
         }
@@ -54,6 +58,12 @@ final class ProcessPaletteCoordinator {
     @FunctionalInterface
     interface NodeAdder {
         ProcessDefinition.Node add(String type, String label, double x, double y);
+    }
+
+    /** Told where a block is being dragged over the canvas, and {@code over} false once it leaves. */
+    @FunctionalInterface
+    interface DropHint {
+        void at(boolean over, double x, double y);
     }
 
     void buildPalette(View view, String filter) {
@@ -151,8 +161,10 @@ final class ProcessPaletteCoordinator {
         canvas.setOnDragOver(event -> {
             if (!event.getDragboard().hasContent(BLOCK_TYPE)) return;
             event.acceptTransferModes(TransferMode.COPY);
+            view.get().dropHint().at(true, event.getX(), event.getY());
             event.consume();
         });
+        canvas.setOnDragExited(event -> view.get().dropHint().at(false, 0, 0));
         canvas.setOnDragDropped(event -> {
             if (!event.getDragboard().hasContent(BLOCK_TYPE)) return;
             drop(view.get(), (String) event.getDragboard().getContent(BLOCK_TYPE), event.getX(), event.getY());
@@ -161,10 +173,10 @@ final class ProcessPaletteCoordinator {
         });
     }
 
-    /** Adds a block with its middle at the given point of the canvas. */
+    /** Adds a block at the given point of the canvas, or in the middle of the connection that passes there. */
     void drop(View view, String type, double x, double y) {
-        NodeCatalog.descriptor(type).ifPresent(descriptor -> view.selectNode().accept(view.addNode().add(type,
-                view.text().apply(descriptor.labelKey()), Math.max(0, x - 75), Math.max(0, y - 35))));
+        NodeCatalog.descriptor(type).ifPresent(descriptor -> view.selectNode().accept(view.dropNode().add(type,
+                view.text().apply(descriptor.labelKey()), x, y)));
     }
 
     private static void add(Supplier<Integer> nodeCount, NodeAdder addNode, Consumer<ProcessDefinition.Node> selectNode,

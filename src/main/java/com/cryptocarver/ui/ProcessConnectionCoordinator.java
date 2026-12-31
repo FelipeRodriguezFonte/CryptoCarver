@@ -1,5 +1,6 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.model.process.FlowRepresentations;
 import com.cryptocarver.model.process.ProcessDefinition;
 import com.cryptocarver.model.process.ProcessEngine;
 import com.cryptocarver.model.process.ProcessNodeHandler;
@@ -249,6 +250,41 @@ final class ProcessConnectionCoordinator {
         view.updateSelectionUi().run();
         view.redraw().run();
         view.recordStateChange().accept("Connect nodes", before);
+    }
+
+    /** Connects a block just added to the one that was selected, when what comes out of that one fits. */
+    boolean connectNew(View view, ProcessDefinition.Node from, ProcessDefinition.Node added) {
+        ProcessNodeHandler.PortDefinition port = FlowRepresentations.mainInput(added);
+        if (port == null || !fits(view.outputRepresentationOf().apply(from), port)) return false;
+        connectionsFor(view).add(new ProcessDefinition.Connection(from.id, added.id, port.name()));
+        return true;
+    }
+
+    /** Puts a block just added in the middle of a connection, when both halves fit; otherwise nothing changes. */
+    boolean insert(View view, ProcessDefinition.Connection connection, ProcessDefinition.Node added) {
+        ProcessDefinition.Node from = nodeOf(view, connection.from);
+        ProcessDefinition.Node to = nodeOf(view, connection.to);
+        if (from == null || to == null) return false;
+        List<ProcessDefinition.Connection> connections = connectionsFor(view);
+        int place = connections.indexOf(connection);
+        if (place < 0 || !connectNew(view, from, added)) return false;
+        ProcessNodeHandler.PortDefinition target = connection.targetPort == null ? FlowRepresentations.mainInput(to)
+                : ProcessEngine.getHandlerFor(to.type).inputPorts(to).stream()
+                        .filter(port -> port.name().equals(connection.targetPort)).findFirst().orElse(null);
+        if (target == null || !fits(view.outputRepresentationOf().apply(added), target)) {
+            connections.remove(connections.size() - 1);
+            return false;
+        }
+        connections.set(place, new ProcessDefinition.Connection(added.id, connection.to, connection.targetPort));
+        return true;
+    }
+
+    private static boolean fits(Representation outgoing, ProcessNodeHandler.PortDefinition port) {
+        return outgoing == null || port.acceptedRepresentations().isEmpty() || port.acceptedRepresentations().contains(outgoing);
+    }
+
+    private static ProcessDefinition.Node nodeOf(View view, String id) {
+        return view.nodes().get().stream().filter(node -> node.id.equals(id)).findFirst().orElse(null);
     }
 
     private static List<ProcessDefinition.Connection> connectionsFor(View view) { return view.connections().get(); }
