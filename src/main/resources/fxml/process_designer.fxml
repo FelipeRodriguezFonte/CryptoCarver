@@ -122,7 +122,7 @@
                             <TableColumn fx:id="inputCol" text="Input" prefWidth="115" sortable="false"/>
                             <TableColumn fx:id="outputCol" text="Output" prefWidth="115" sortable="false"/>
                             <TableColumn fx:id="statusCol" text="Status" prefWidth="125" sortable="false"/>
-                            <TableColumn fx:id="durationCol" text="Duration" prefWidth="75" sortable="false"/>
+                            <TableColumn fx:id="durationCol" text="Duration" prefWidth="95" sortable="false"/>
                         </columns>
                     </TableView>
                 </VBox>
