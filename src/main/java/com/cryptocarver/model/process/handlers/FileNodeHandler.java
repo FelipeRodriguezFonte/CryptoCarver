@@ -3,6 +3,7 @@ package com.cryptocarver.model.process.handlers;
 import com.cryptocarver.model.process.ExecutionContext;
 import com.cryptocarver.model.process.FileWritePolicy;
 import com.cryptocarver.model.process.FlowValue;
+import com.cryptocarver.model.process.OutputFormat;
 import com.cryptocarver.model.process.ProcessDefinition;
 import com.cryptocarver.model.process.ProcessNodeHandler;
 import java.util.List;
@@ -46,13 +47,19 @@ public class FileNodeHandler implements ProcessNodeHandler {
                 "💾",
                 List.of(
                     new com.cryptocarver.model.process.NodeParameter("path", "module.process.param.path", com.cryptocarver.model.process.ParameterKind.FILE_SAVE, ""),
+                    OutputFormat.parameter(),
                     new com.cryptocarver.model.process.NodeParameter("writeMode", "module.process.param.mode", com.cryptocarver.model.process.ParameterKind.COMBO,
-                        List.of("BINARY", "TEXT"), "BINARY"),
+                        List.of("BINARY", "TEXT"), "BINARY", false, null, "outputFormat=AUTO"),
                     new com.cryptocarver.model.process.NodeParameter("charset", "module.process.param.charset", com.cryptocarver.model.process.ParameterKind.COMBO,
                         List.of("UTF-8", "ISO-8859-1", "US-ASCII", "UTF-16"), "UTF-8", false, null, "writeMode=TEXT")
                 )
             )
         );
+    }
+
+    @Override
+    public void validateConfiguration(ProcessDefinition.Node node) throws IllegalArgumentException {
+        if ("FILE_OUTPUT".equals(node.type)) OutputFormat.validate(node);
     }
 
     @Override
@@ -67,7 +74,7 @@ public class FileNodeHandler implements ProcessNodeHandler {
             String mode = node.configuration.getOrDefault("readMode", "BINARY");
             return "TEXT".equals(mode) ? Representation.TEXT_UTF8 : Representation.BINARY;
         }
-        return inputs.getOrDefault("input", Representation.BINARY);
+        return OutputFormat.representation(node, inputs.getOrDefault("input", Representation.BINARY));
     }
 
     private java.io.File resolveFile(ProcessDefinition.Node node) {
@@ -92,7 +99,7 @@ public class FileNodeHandler implements ProcessNodeHandler {
                 return FlowValue.binary(bytes);
             }
         } else {
-            FlowValue input = inputs.getOrDefault("input", FlowValue.binary(new byte[0]));
+            FlowValue input = OutputFormat.apply(node, inputs.getOrDefault("input", FlowValue.binary(new byte[0])));
             if (context.fileWritePolicy() == com.cryptocarver.model.process.FileWritePolicy.FAIL_IF_EXISTS && file.exists()) {
                 throw new IllegalStateException("File already exists: " + file.getAbsolutePath());
             }

@@ -20,6 +20,11 @@
   ECB, los modos sin relleno, 3DES en ECB, DES, ChaCha20, XChaCha20-Poly1305 y Salsa20, también dentro del sobre. MAC
   gana HMAC-SHA384, 3DES-CMAC, AES-GMAC con su nonce, Poly1305, CBC-MAC y los MAC bancarios. Firmar y Verificar ganan
   RSA-PSS y ECDSA con SHA-384.
+- **Las salidas del Process Designer tienen formato.** La salida de consola y la de archivo escriben en Hex, Base64,
+  Base64URL o texto UTF-8, siempre a partir de los bytes. En «Automático» hacen lo mismo que antes.
+- **Montar un proceso con menos pasos.** Un bloque que se suelta sobre una conexión se intercala en ella, y el que se
+  añade con otro seleccionado queda conectado a él si encaja. Los cambios de un bloque se aplican al hacerlos, sin botón
+  de guardar, y su panel dice qué le llega y qué sale de verdad.
 - **Ocho temas.** Además de Sistema, Claro y Oscuro: Papel, Cielo, Medianoche, Violeta, Terminal y Alto contraste. Se
   eligen en **Ver → Apariencia**, cada uno con su muestra, y cambian al momento en todas las ventanas.
 - **Ocho temas más, con la barra lateral en color.** Claros: Amanecer (Rosé Pine Dawn), Latte (Catppuccin) y Berenjena

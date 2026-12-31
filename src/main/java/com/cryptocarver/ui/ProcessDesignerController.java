@@ -1,6 +1,7 @@
 package com.cryptocarver.ui;
 
 import com.cryptocarver.service.UiText;
+import com.cryptocarver.model.process.FlowRepresentations;
 import com.cryptocarver.model.process.NodeCatalog;
 import com.cryptocarver.model.process.NodeDescriptor;
 import com.cryptocarver.model.process.NodeExecutionEvent;
@@ -64,7 +65,6 @@ public class ProcessDesignerController {
     @FXML private Button zoomOutButton;
     @FXML private Button resetZoomButton;
     @FXML private Button zoomFitButton;
-    @FXML private Button saveNodeSettingsButton;
     @FXML private Button clearCanvasInspectorButton;
     @FXML Button cancelProcessButton;
     @FXML private Button inspectorToggleButton;
@@ -106,11 +106,15 @@ public class ProcessDesignerController {
     final LinkedHashSet<String> selectedNodeIds = new LinkedHashSet<>();
     private ProcessDefinition.Node selected;
     private ProcessDefinition.Connection selectedConnection;
+    /** The process as it was before what is being changed in the inspector, or null. */
+    private ProcessDefinition editedFrom;
     private boolean inspectorVisible = true;
     private boolean focusMode = false;
     private double currentZoom = 1.0;
     private final Scale canvasScale = new Scale(1.0, 1.0, 0, 0);
     private boolean snapToGrid = true;
+    /** From the left side of a block to that of the next one. */
+    private static final double BLOCK_STEP = 230;
     private ProcessExecutionCoordinator processExecutionCoordinator;
     private ProcessPaletteCoordinator processPaletteCoordinator;
     private ProcessCanvasEventsCoordinator processCanvasEventsCoordinator;
@@ -159,6 +163,14 @@ public class ProcessDesignerController {
                     button.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
                 }
             }
+        }
+
+        if (nodeNameField != null) {
+            nodeNameField.textProperty().addListener((observed, before, now) -> {
+                if (selected != null && !now.isBlank() && !now.trim().equals(selected.label == null ? "" : selected.label.trim()))
+                    settingChanged(false);
+            });
+            recordEditsWhenLeft(nodeNameField);
         }
 
         // Canvas Scale & Zoom setup
@@ -237,7 +249,6 @@ public class ProcessDesignerController {
         bindProcessHelp("connect", "target_port", connectMenuButton);
         bindProcessHelp("reverse_connection", "connection", reverseConnectionButton);
         bindProcessHelp("delete", "selection", deleteSelectedButton);
-        bindProcessHelp("save_node_settings", "parameters", saveNodeSettingsButton);
         bindProcessHelp("clear", "clear_canvas", clearCanvasInspectorButton);
         bindProcessHelp("configure_node", "node", selectedNodeLabel);
         bindProcessHelp("configure_node", "node_name", nodeNameField);
@@ -385,7 +396,7 @@ public class ProcessDesignerController {
 
     private ProcessPaletteCoordinator.View paletteView() {
         return new ProcessPaletteCoordinator.View(() -> paletteItemsContainer, this::t,
-                () -> nodes.size(), this::addNode, node -> { select(node); redraw(); }, this::bindPaletteNodeHelp);
+                () -> nodes.size(), this::addBlock, this::dropBlock, this::hintDrop, node -> { select(node); redraw(); }, this::bindPaletteNodeHelp);
     }
 
     private void buildPalette() {
@@ -477,12 +488,13 @@ public class ProcessDesignerController {
     }
 
     private void recordStateChange(String desc, ProcessDefinition before) {
+        recordEdits(before);
         undoRedoCoordinator.recordStateChange(desc, before, undoRedoView());
     }
 
-    @FXML public void handleUndo() { undoRedoCoordinator.undo(undoRedoView()); }
+    @FXML public void handleUndo() { recordEdits(toDefinition()); undoRedoCoordinator.undo(undoRedoView()); }
 
-    @FXML public void handleRedo() { undoRedoCoordinator.redo(undoRedoView()); }
+    @FXML public void handleRedo() { recordEdits(toDefinition()); undoRedoCoordinator.redo(undoRedoView()); }
 
     private ProcessUndoRedoCoordinator.View undoRedoView() {
         return new ProcessUndoRedoCoordinator.View(this::toDefinition, this::load);
@@ -545,8 +557,9 @@ public class ProcessDesignerController {
                 () -> nodeNameField,
                 () -> dynamicInspectorContainer,
                 () -> transientSecrets,
-                renderer -> { dynamicInspectorRenderer = renderer; refreshSelectedNodeHelpBindings(); },
+                renderer -> { dynamicInspectorRenderer = renderer; recordTextEditsWhenLeft(renderer); refreshSelectedNodeHelpBindings(); },
                 this::updateRepresentationContract,
+                key -> settingChanged(!(getInspectorControl(key) instanceof TextInputControl)),
                 this::redraw,
                 () -> connectSelectedButton,
                 () -> connectMenuButton,
@@ -562,23 +575,60 @@ public class ProcessDesignerController {
                 key -> t(key));
     }
 
+    /** Every change is applied as it is made; this one closes it, so that it is one step to undo. */
     private void saveSelectedNodeSettings() {
+        if (selected != null) {
+            applyEdits();
+            updateRepresentationContract(selected);
+        }
+        recordEdits(toDefinition());
+    }
+
+    /** Takes what the inspector says into the selected block, without a step to undo yet. */
+    private void applyEdits() {
         if (selected == null) return;
-        ProcessDefinition before = snapshot(toDefinition());
+        if (editedFrom == null) editedFrom = snapshot(toDefinition());
         if (nodeNameField != null && !nodeNameField.getText().isBlank()) {
             selected.label = nodeNameField.getText().trim();
             selectedNodeLabel.setText(ProcessSelectionCoordinator.titleOf(selected, this::t));
         }
-        if (dynamicInspectorRenderer != null) {
+        if (dynamicInspectorRenderer != null && dynamicInspectorRenderer.edits(selected)) {
             Map<String, char[]> sec = transientSecrets.computeIfAbsent(selected.id, k -> new HashMap<>());
             dynamicInspectorRenderer.save(selected, sec);
         }
-        updateRepresentationContract(selected);
-        before.nodes.stream().filter(n -> n.id.equals(selected.id)).findFirst().ifPresent(bn -> {
-            if (!bn.configuration.equals(selected.configuration) || !Objects.equals(bn.label, selected.label)) {
-                recordStateChange("Change configuration", before);
-            }
-        });
+    }
+
+    /** @param complete whether the change is whole, as an option is; what is typed is once the field is left */
+    private void settingChanged(boolean complete) {
+        if (selected == null) return;
+        applyEdits();
+        if (complete) recordEdits(toDefinition());
+        redraw();
+    }
+
+    private void recordTextEditsWhenLeft(NodeInspectorRenderer renderer) {
+        renderer.getControls().values().stream().filter(TextInputControl.class::isInstance).forEach(this::recordEditsWhenLeft);
+    }
+
+    private void recordEditsWhenLeft(Control field) {
+        field.focusedProperty().addListener((observed, before, focused) -> { if (!focused) recordEdits(toDefinition()); });
+    }
+
+    /** One step to undo for what the inspector has changed until {@code after}. */
+    private void recordEdits(ProcessDefinition after) {
+        ProcessDefinition before = editedFrom;
+        editedFrom = null;
+        if (before == null) return;
+        boolean changed = before.nodes.stream().anyMatch(old -> after.nodes.stream().anyMatch(now -> now.id.equals(old.id)
+                && (!Objects.equals(now.label, old.label) || !settingsOf(now).equals(settingsOf(old)))));
+        if (changed) undoRedoCoordinator.recordStateChange("Change configuration", before, after);
+    }
+
+    /** A setting that a saved process does not mention has its default value: writing it down changes nothing. */
+    private static Map<String, String> settingsOf(ProcessDefinition.Node node) {
+        Map<String, String> settings = NodeCatalog.defaultConfiguration(node.type);
+        settings.putAll(node.configuration);
+        return settings;
     }
 
     public Control getInspectorControl(String key) {
@@ -590,7 +640,10 @@ public class ProcessDesignerController {
     }
 
     // --- Redraw and Node/Connection Rendering ---
-    void redraw() { processCanvasRenderer().redraw(canvasView()); }
+    void redraw() {
+        processCanvasRenderer().redraw(canvasView());
+        updateRepresentationContract(selected);
+    }
 
     private ProcessCanvasRenderer processCanvasRenderer() {
         if (processCanvasRenderer == null) processCanvasRenderer = new ProcessCanvasRenderer();
@@ -686,6 +739,71 @@ public class ProcessDesignerController {
         return node;
     }
 
+    /** Adds a block of the list next to the selected one and connects them, when they fit. */
+    private ProcessDefinition.Node addBlock(String type, String label, double x, double y) {
+        return addWith(type, label, x, y, (source, node) -> {
+            if (!connectToSelected(source, node)) return;
+            node.x = source.x + BLOCK_STEP;
+            node.y = source.y;
+            while (nodes.stream().anyMatch(other -> other != node
+                    && Math.abs(other.x - node.x) < 160 && Math.abs(other.y - node.y) < 80)) node.y += 100;
+        });
+    }
+
+    /** Adds a block where it is dropped: inside the connection that passes there, or after the selected block. */
+    private ProcessDefinition.Node dropBlock(String type, String label, double x, double y) {
+        ProcessDefinition.Connection connection = processCanvasRenderer().connectionAt(workflowCanvas, x, y);
+        return addWith(type, label, Math.max(0, x - 75), Math.max(0, y - 35), (source, node) -> {
+            if (connection == null) {
+                connectToSelected(source, node);
+            } else if (connectionCoordinator.insert(connectionView(), connection, node)) {
+                makeRoom(connection, node);
+                selectedNodeIds.clear();
+            } else if (executionOutputArea != null) {
+                executionOutputArea.setText(t("module.process.feedback.notInserted", node.label,
+                        nodeLabel(connection.from), nodeLabel(connection.to)));
+            }
+        });
+    }
+
+    private void hintDrop(boolean over, double x, double y) {
+        processCanvasRenderer().markDropTarget(workflowCanvas,
+                over ? processCanvasRenderer().connectionAt(workflowCanvas, x, y) : null, selectedConnection);
+    }
+
+    private ProcessDefinition.Node addWith(String type, String label, double x, double y,
+            java.util.function.BiConsumer<ProcessDefinition.Node, ProcessDefinition.Node> connect) {
+        saveSelectedNodeSettings();
+        ProcessDefinition before = snapshot(toDefinition());
+        ProcessDefinition.Node node = new ProcessDefinition.Node(UUID.randomUUID().toString(), type, label, x, y);
+        node.configuration.putAll(NodeCatalog.defaultConfiguration(type));
+        nodes.add(node);
+        connect.accept(selected, node);
+        updateCanvasGeometry();
+        redraw();
+        recordStateChange("Add node " + type, before);
+        return node;
+    }
+
+    private boolean connectToSelected(ProcessDefinition.Node source, ProcessDefinition.Node node) {
+        if (source == null || isOutputNode(source) || !connectionCoordinator.connectNew(connectionView(), source, node)) return false;
+        selectedNodeIds.clear();
+        return true;
+    }
+
+    /** Puts an inserted block between its two neighbours and moves what is to the right when it does not fit. */
+    private void makeRoom(ProcessDefinition.Connection split, ProcessDefinition.Node node) {
+        ProcessDefinition.Node from = nodes.stream().filter(n -> n.id.equals(split.from)).findFirst().orElseThrow();
+        ProcessDefinition.Node to = nodes.stream().filter(n -> n.id.equals(split.to)).findFirst().orElseThrow();
+        if (to.x <= from.x) return;
+        double edge = to.x;
+        double missing = 2 * BLOCK_STEP - (edge - from.x);
+        if (missing <= 0) return;
+        node.x = from.x + BLOCK_STEP;
+        node.y = Math.round((from.y + to.y) / 20) * 10;
+        nodes.stream().filter(other -> other != node && other != from && other.x >= edge).forEach(other -> other.x += missing);
+    }
+
     ProcessDefinition toDefinition() {
         ProcessDefinition definition = new ProcessDefinition();
         definition.name = processNameField != null ? processNameField.getText().trim() : "Untitled process";
@@ -753,44 +871,35 @@ public class ProcessDesignerController {
         return safe.isBlank() ? "process" : safe;
     }
 
+    /** What reaches the block and what comes out of it, as it is connected and set up now. */
     private void updateRepresentationContract(ProcessDefinition.Node node) {
         if (inputContractLabel == null || outputContractLabel == null || node == null) return;
-        String input = "Input: BINARY";
-        String output = "Output: BINARY";
-        if ("CONSOLE_INPUT".equals(node.type)) {
-            input = "Input: N/A";
-            output = "Output: TEXT_UTF8";
-        } else if ("FILE_INPUT".equals(node.type)) {
-            input = "Input: N/A";
-            output = "Output: BINARY or TEXT_UTF8";
-        } else if ("UTF8_ENCODE".equals(node.type)) {
-            input = "Input: TEXT_UTF8";
-            output = "Output: BINARY (UTF-8 bytes)";
-        } else if ("UTF8_DECODE".equals(node.type)) {
-            input = "Input: BINARY (UTF-8 bytes)";
-            output = "Output: TEXT_UTF8";
-        } else if ("VERIFY".equals(node.type)) {
-            output = "Output: TEXT_UTF8 (VALID/INVALID)";
-        } else if (node.type.endsWith("_ENCODE")) {
-            output = "Output: " + node.type.replace("_ENCODE", "");
-        } else if (node.type.endsWith("_DECODE")) {
-            input = "Input: " + node.type.replace("_DECODE", "") + " or TEXT_UTF8";
-        }
-        inputContractLabel.setText(UiText.localize(input).replace('_', ' '));
-        outputContractLabel.setText(UiText.localize(output).replace('_', ' '));
-        boolean receives = !input.endsWith("N/A");
-        inputContractLabel.setVisible(receives); inputContractLabel.setManaged(receives);
-        outputContractLabel.setVisible(true); outputContractLabel.setManaged(true);
+        FlowRepresentations flow = new FlowRepresentations(toDefinition());
+        com.cryptocarver.model.process.ProcessNodeHandler.PortDefinition port = FlowRepresentations.mainInput(node);
+        Map<String, Representation> inputs = flow.inputs(node);
+        boolean connected = port != null && inputs.containsKey(port.name());
+        show(inputContractLabel, port == null ? null : connected
+                ? t("module.process.flow.input", formatName(inputs.get(port.name()))) : t("module.process.flow.inputMissing"));
+        // Nothing comes out of a block that waits for its data and writes it as it comes.
+        boolean unknown = isOutputNode(node) && !connected
+                && com.cryptocarver.model.process.OutputFormat.representation(node, null) == null;
+        show(outputContractLabel, unknown ? null : t("module.process.flow.output", formatName(flow.output(node))));
+    }
+
+    private static void show(Label label, String text) {
+        label.setText(text == null ? "" : text);
+        label.setVisible(text != null);
+        label.setManaged(text != null);
+    }
+
+    private static String formatName(Representation representation) {
+        return representation == null ? "—" : UiText.localize(representation.name()).replace('_', ' ');
     }
 
     private void updateSelectionUi() { selectionCoordinator.updateSelectionUi(selectionView()); }
 
     private Representation outputRepresentationOf(ProcessDefinition.Node node) {
-        try {
-            return ProcessEngine.getHandlerFor(node.type).outputRepresentation(node, Map.of());
-        } catch (RuntimeException ignored) {
-            return null;
-        }
+        return new FlowRepresentations(toDefinition()).output(node);
     }
 
     private String nodeLabel(String id) {
@@ -831,7 +940,7 @@ public class ProcessDesignerController {
     private void connectToPort(String targetPort) { connectionCoordinator.connectToPort(connectionView(), targetPort); }
 
     @FXML public void handleConnectSelected() { connectToPort(null); }
-    @FXML public void handleSaveNodeSettings() { saveSelectedNodeSettings(); redraw(); }
+    public void handleSaveNodeSettings() { saveSelectedNodeSettings(); redraw(); }
 
     @FXML public void handleDeleteSelected() {
         ProcessDefinition before = toDefinition();

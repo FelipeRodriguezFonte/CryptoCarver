@@ -99,6 +99,7 @@ final class ProcessCanvasRenderer {
         }
     }
 
+    private static final double DROP_REACH = 25;
     private final Map<String, StackPane> views = new LinkedHashMap<>();
     private final List<Circle> inputPortHandles = new ArrayList<>();
 
@@ -131,6 +132,40 @@ final class ProcessCanvasRenderer {
         }
 
         view.updateCanvasGeometry().run();
+    }
+
+    /** The connection that passes by a point of the canvas, or null. */
+    ProcessDefinition.Connection connectionAt(Pane canvas, double x, double y) {
+        CubicCurve nearest = null;
+        double best = DROP_REACH;
+        for (javafx.scene.Node child : canvas.getChildren()) {
+            if (!(child instanceof CubicCurve curve) || !(curve.getUserData() instanceof ProcessDefinition.Connection)) continue;
+            for (int step = 0; step <= 60; step++) {
+                double t = step / 60.0;
+                double u = 1 - t;
+                double curveX = u * u * u * curve.getStartX() + 3 * u * u * t * curve.getControlX1()
+                        + 3 * u * t * t * curve.getControlX2() + t * t * t * curve.getEndX();
+                double curveY = u * u * u * curve.getStartY() + 3 * u * u * t * curve.getControlY1()
+                        + 3 * u * t * t * curve.getControlY2() + t * t * t * curve.getEndY();
+                double distance = Math.hypot(curveX - x, curveY - y);
+                if (distance <= best) {
+                    best = distance;
+                    nearest = curve;
+                }
+            }
+        }
+        return nearest == null ? null : (ProcessDefinition.Connection) nearest.getUserData();
+    }
+
+    /** Marks the connection where the block being dragged would go; null marks none. */
+    void markDropTarget(Pane canvas, ProcessDefinition.Connection target, ProcessDefinition.Connection selected) {
+        for (javafx.scene.Node child : canvas.getChildren()) {
+            if (!(child instanceof CubicCurve curve) || !(curve.getUserData() instanceof ProcessDefinition.Connection connection)) continue;
+            boolean marked = connection == target || connection == selected;
+            curve.getStyleClass().remove("active");
+            if (marked) curve.getStyleClass().add("active");
+            curve.setStrokeWidth(marked ? 4.0 : 2.5);
+        }
     }
 
     void removeView(String nodeId) {

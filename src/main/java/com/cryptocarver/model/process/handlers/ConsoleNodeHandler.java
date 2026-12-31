@@ -2,6 +2,7 @@ package com.cryptocarver.model.process.handlers;
 
 import com.cryptocarver.model.process.ExecutionContext;
 import com.cryptocarver.model.process.FlowValue;
+import com.cryptocarver.model.process.OutputFormat;
 import com.cryptocarver.model.process.ProcessDefinition;
 import com.cryptocarver.model.process.ProcessNodeHandler;
 import java.util.List;
@@ -38,9 +39,14 @@ public class ConsoleNodeHandler implements ProcessNodeHandler {
                 "module.process.type.consoleOutput",
                 "module.process.desc.consoleOutput",
                 "📺",
-                List.of()
+                List.of(OutputFormat.parameter())
             )
         );
+    }
+
+    @Override
+    public void validateConfiguration(ProcessDefinition.Node node) throws IllegalArgumentException {
+        if ("CONSOLE_OUTPUT".equals(node.type)) OutputFormat.validate(node);
     }
 
     @Override
@@ -52,7 +58,7 @@ public class ConsoleNodeHandler implements ProcessNodeHandler {
     @Override
     public Representation outputRepresentation(ProcessDefinition.Node node, Map<String, Representation> inputs) {
         if ("CONSOLE_INPUT".equals(node.type)) return Representation.TEXT_UTF8;
-        return inputs.getOrDefault("input", Representation.BINARY);
+        return OutputFormat.representation(node, inputs.getOrDefault("input", Representation.BINARY));
     }
 
     @Override
@@ -62,7 +68,7 @@ public class ConsoleNodeHandler implements ProcessNodeHandler {
             String cs = node.configuration.getOrDefault("charset", "UTF-8");
             return FlowValue.text(val, java.nio.charset.Charset.forName(cs));
         } else {
-            return inputs.getOrDefault("input", FlowValue.binary(new byte[0]));
+            return OutputFormat.apply(node, inputs.getOrDefault("input", FlowValue.binary(new byte[0])));
         }
     }
 }

@@ -39,9 +39,11 @@ final class ProcessUndoRedoCoordinator {
     }
 
     void recordStateChange(String description, ProcessDefinition before, View view) {
-        ProcessDefinition beforeSnapshot = snapshot(before);
-        ProcessDefinition afterSnapshot = snapshot(view.currentDefinition().get());
-        push(new SnapshotEntry(description, beforeSnapshot, afterSnapshot));
+        recordStateChange(description, before, view.currentDefinition().get());
+    }
+
+    void recordStateChange(String description, ProcessDefinition before, ProcessDefinition after) {
+        push(new SnapshotEntry(description, snapshot(before), snapshot(after)));
     }
 
     void undo(View view) {

@@ -33,8 +33,8 @@ import static org.junit.jupiter.api.Assertions.*;
 @EnabledIfSystemProperty(named = "runUiTests", matches = "true")
 class ModuleI18nSkinDeferredContainersUITest {
 
-    private static final String LABEL = "Save block settings";
-    private static final String KEY = "module.process.saveBlock";
+    private static final String LABEL = "Expand results";
+    private static final String KEY = "module.process.expandResults";
 
     @BeforeAll
     static void startJavaFx() throws Exception {

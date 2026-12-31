@@ -126,6 +126,10 @@ public final class NodeInspectorRenderer {
                 } else if (!param.options().isEmpty()) {
                     cb.setValue(param.options().get(0));
                 }
+                cb.setConverter(new javafx.util.StringConverter<>() {
+                    @Override public String toString(String option) { return optionName(param.key(), option); }
+                    @Override public String fromString(String name) { return name; }
+                });
                 cb.valueProperty().addListener((obs, oldV, newV) -> onValueChanged(param.key()));
                 return cb;
             }
@@ -274,6 +278,17 @@ public final class NodeInspectorRenderer {
             return tic.getText();
         }
         return "";
+    }
+
+    /** Whether these are the controls of that block, and not of the one that was selected before. */
+    boolean edits(ProcessDefinition.Node other) { return node == other; }
+
+    /** The name an option has of its own, or its code. */
+    private static String optionName(String key, String option) {
+        if (option == null) return "";
+        String name = "module.process.option." + key + "." + option;
+        ResourceBundle bundle = I18nService.getInstance().getBundle();
+        return bundle != null && bundle.containsKey(name) ? t(name) : option;
     }
 
     public Control getControl(String key) {

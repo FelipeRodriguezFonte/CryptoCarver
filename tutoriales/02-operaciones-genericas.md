@@ -125,7 +125,7 @@ Añade deliberadamente una fila malformada antes de usar un lote real: el inform
 1. Abre **Diseñador de procesos** en el menú lateral.
 2. Comprueba que cada enlace conecta formatos compatibles; por ejemplo, texto UTF-8 con un nodo que espere bytes.
 3. Escribe una entrada de laboratorio y pulsa **Simulación**. Revisa nodos listos, bloqueados y el número de acciones reales: debe ser cero.
-4. Cuando el flujo básico esté estable, añade explícitamente una salida Base64 si quieres `Texto → SHA-256 → Base64`; no supongas que una vista hexadecimal es una codificación Base64.
+4. Cuando el flujo básico esté estable, elige **Base64** en el **Formato de salida** de la Salida de consola si quieres `Texto → SHA-256 → Base64`; no supongas que una vista hexadecimal es una codificación Base64.
 
 ![Simulación del flujo de hash en el Diseñador de procesos](imagenes/cryptocarver-02-process-dry-run.jpeg)
 

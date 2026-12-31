@@ -102,7 +102,6 @@
                                     <VBox styleClass="ux-inline-1193ccbe1f" fx:id="dynamicInspectorContainer" spacing="4"/>
                                 </content>
                             </ScrollPane>
-                            <Button fx:id="saveNodeSettingsButton" text="Save block settings" onAction="#handleSaveNodeSettings" styleClass="secondary-button" maxWidth="1.7976931348623157E308"/>
                         </VBox>
                     </items>
                 </SplitPane>
