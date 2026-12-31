@@ -3,6 +3,7 @@ package com.cryptocarver.model.process.handlers;
 import com.cryptocarver.crypto.KeyOperations;
 import com.cryptocarver.crypto.MACOperations;
 import com.cryptocarver.model.process.ExecutionContext;
+import com.cryptocarver.model.process.FlowConversion;
 import com.cryptocarver.model.process.FlowValue;
 import com.cryptocarver.model.process.NodeDescriptor;
 import com.cryptocarver.model.process.NodeParameter;
@@ -195,8 +196,9 @@ public class PlumbingNodeHandler implements ProcessNodeHandler {
                 yield FlowValue.binary(unpadded);
             }
             case "XOR" -> {
-                byte[] a = inputs.get("a").bytes();
-                byte[] b = inputs.get("b").bytes();
+                // The bytes that a hexadecimal or Base64 value stands for, not its letters.
+                byte[] a = FlowConversion.decode(inputs.get("a"));
+                byte[] b = FlowConversion.decode(inputs.get("b"));
                 if (a.length != b.length) {
                     throw new IllegalArgumentException("Arrays must have the same length for XOR (a=" + a.length + ", b=" + b.length + ")");
                 }

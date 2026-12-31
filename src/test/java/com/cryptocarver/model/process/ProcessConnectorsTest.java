@@ -93,6 +93,23 @@ class ProcessConnectorsTest {
         assertTrue(!typed.isBlank());
     }
 
+    /** 0F0F and FF00 are two bytes each, however they are written. */
+    @Test
+    void xorWorksOnBytesAndNotOnTheLettersThatWriteThem() throws Exception {
+        byte[] a = {0x0F, 0x0F};
+        byte[] b = {(byte) 0xFF, 0x00};
+        byte[] expected = {(byte) 0xF0, 0x0F};
+        List<Representation> forms = List.of(Representation.BINARY, Representation.HEX, Representation.BASE64, Representation.BASE64URL);
+        for (Representation first : forms) {
+            for (Representation second : forms) {
+                FlowValue result = run(node("XOR"), Map.of("a", FlowConversion.encode(a, first), "b", FlowConversion.encode(b, second)));
+                assertEquals(Representation.BINARY, result.representation());
+                assertArrayEquals(expected, result.bytes(), first + " " + second);
+            }
+        }
+        assertArrayEquals(new byte[] {3}, run(node("XOR"), Map.of("a", text("A"), "b", text("B"))).bytes());
+    }
+
     @Test
     void anInputThatTheOptionTakesAwayIsExplained() {
         ProcessDefinition definition = new ProcessDefinition();

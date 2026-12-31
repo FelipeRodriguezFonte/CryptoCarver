@@ -47,7 +47,8 @@ public final class FlowConversion {
         };
     }
 
-    static byte[] decode(FlowValue value) {
+    /** The bytes that the value stands for: those that hexadecimal or Base64 write, or the value itself. */
+    public static byte[] decode(FlowValue value) {
         return switch (value.representation()) {
             case HEX -> Encoded.hex(value.render().replaceAll("\\s", ""));
             case BASE64 -> Encoded.base64(value.render().replaceAll("\\s", ""));
