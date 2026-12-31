@@ -2170,6 +2170,15 @@
 .process-port-name { -fx-font-size: 12px; -fx-text-fill: -cc-text-secondary; }
 .process-connection { -fx-stroke: -cc-accent; }
 .process-connection.active { -fx-stroke: -cc-warning; }
+.process-conversion {
+    -fx-font-size: 12px;
+    -fx-text-fill: -cc-text;
+    -fx-background-color: -cc-bg-surface;
+    -fx-background-radius: 3;
+    -fx-border-color: -cc-accent;
+    -fx-border-radius: 3;
+    -fx-padding: 0 4 0 4;
+}
 .process-marker {
     -fx-font-size: 12px;
     -fx-font-weight: bold;

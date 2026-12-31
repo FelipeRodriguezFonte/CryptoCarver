@@ -404,7 +404,7 @@ public class ProcessDesignerController {
 
     private ProcessPaletteCoordinator.View paletteView() {
         return new ProcessPaletteCoordinator.View(() -> paletteItemsContainer, this::t,
-                () -> nodes.size(), this::addBlock, this::dropBlock, this::hintDrop, node -> { select(node); redraw(); }, this::bindPaletteNodeHelp);
+                () -> nodes.size(), this::addBlock, this::dropBlock, this::hintDrop, node -> { select(nextToEdit(node)); redraw(); }, this::bindPaletteNodeHelp);
     }
 
     private void buildPalette() {
@@ -437,8 +437,8 @@ public class ProcessDesignerController {
         double maxX = 1200;
         double maxY = 800;
         for (ProcessDefinition.Node n : nodes) {
-            maxX = Math.max(maxX, n.x + 220 + 200);
-            maxY = Math.max(maxY, n.y + 120 + 200);
+            maxX = Math.max(maxX, n.x + ProcessBlockGeometry.WIDTH + 270);
+            maxY = Math.max(maxY, n.y + ProcessBlockGeometry.height(n) + 250);
         }
         workflowCanvas.setPrefWidth(maxX);
         workflowCanvas.setPrefHeight(maxY);
@@ -754,20 +754,26 @@ public class ProcessDesignerController {
     /** Adds a block of the list next to the selected one and connects them, when they fit. */
     private ProcessDefinition.Node addBlock(String type, String label, double x, double y) {
         return addWith(type, label, x, y, (source, node) -> {
-            if (!connectToSelected(source, node)) return;
-            node.x = source.x + BLOCK_STEP;
+            if (connectToSelected(source, node)) {
+                node.x = source.x + BLOCK_STEP;
+            } else if (feedSelected(node, source)) {
+                double missing = BLOCK_STEP + 20 - source.x;
+                if (missing > 0) nodes.stream().filter(other -> other != node).forEach(other -> other.x += missing);
+                node.x = source.x - BLOCK_STEP;
+            } else {
+                return;
+            }
             node.y = source.y;
-            while (nodes.stream().anyMatch(other -> other != node
-                    && Math.abs(other.x - node.x) < 160 && Math.abs(other.y - node.y) < 80)) node.y += 100;
+            while (nodes.stream().anyMatch(other -> other != node && ProcessBlockGeometry.collide(node, other))) node.y += 20;
         });
     }
 
     /** Adds a block where it is dropped: inside the connection that passes there, or after the selected block. */
     private ProcessDefinition.Node dropBlock(String type, String label, double x, double y) {
         ProcessDefinition.Connection connection = processCanvasRenderer().connectionAt(workflowCanvas, x, y);
-        return addWith(type, label, Math.max(0, x - 75), Math.max(0, y - 35), (source, node) -> {
+        return addWith(type, label, Math.max(0, x - ProcessBlockGeometry.WIDTH / 2), Math.max(0, y - 35), (source, node) -> {
             if (connection == null) {
-                connectToSelected(source, node);
+                if (!connectToSelected(source, node)) feedSelected(node, source);
             } else if (connectionCoordinator.insert(connectionView(), connection, node)) {
                 makeRoom(connection, node);
                 selectedNodeIds.clear();
@@ -801,6 +807,22 @@ public class ProcessDesignerController {
         if (source == null || isOutputNode(source) || !connectionCoordinator.connectNew(connectionView(), source, node)) return false;
         selectedNodeIds.clear();
         return true;
+    }
+
+    /** A key, a nonce or a text added with the block that waits for it selected goes into that block. */
+    private boolean feedSelected(ProcessDefinition.Node node, ProcessDefinition.Node target) {
+        if (target == null || !ProcessBlockGeometry.ports(node).isEmpty()
+                || !connectionCoordinator.connectNew(connectionView(), node, target)) return false;
+        selectedNodeIds.clear();
+        return true;
+    }
+
+    /** What stays selected after adding a block: a generator needs nothing more, so the block it feeds goes on. */
+    private ProcessDefinition.Node nextToEdit(ProcessDefinition.Node added) {
+        if ("CONSOLE_INPUT".equals(added.type) || "FILE_INPUT".equals(added.type)
+                || !ProcessBlockGeometry.ports(added).isEmpty()) return added;
+        return connections.stream().filter(connection -> connection.from.equals(added.id)).findFirst()
+                .flatMap(connection -> nodes.stream().filter(node -> node.id.equals(connection.to)).findFirst()).orElse(added);
     }
 
     /** Puts an inserted block between its two neighbours and moves what is to the right when it does not fit. */
@@ -969,7 +991,7 @@ public class ProcessDesignerController {
         ProcessDefinition.Connection connection = selectedConnection != null ? selectedConnection : connectionBetweenSelectedNodes();
         if (connection != null) {
             connections.remove(connection);
-            executionOutputArea.setText(t("module.process.deletedConnection", connection.targetPort));
+            executionOutputArea.setText(t("module.process.deletedConnection", portLabel(connection.targetPort)));
             selectedConnection = null;
             updateSelectionUi();
             redraw();
@@ -1271,7 +1293,7 @@ public class ProcessDesignerController {
 
     private String problemOf(String id) {
         String problem = problems.get(id);
-        return problem == null ? null : com.cryptocarver.service.ErrorWords.localize(problem);
+        return problem == null ? null : ProcessPortNames.localize(problem);
     }
 
     /** Asks before a run replaces files; the tests answer it. */
@@ -1309,9 +1331,5 @@ public class ProcessDesignerController {
         }
     }
 
-    private String portLabel(String name) {
-        String key = "module.process.port." + name;
-        java.util.ResourceBundle bundle = I18nService.getInstance().getBundle();
-        return bundle != null && bundle.containsKey(key) ? t(key) : name;
-    }
+    private String portLabel(String name) { return ProcessPortNames.of(name); }
 }

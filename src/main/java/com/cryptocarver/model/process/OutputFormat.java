@@ -3,8 +3,6 @@ package com.cryptocarver.model.process;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
-import java.util.Base64;
-import java.util.HexFormat;
 import java.util.List;
 
 /** How an output block writes what reaches it: always from the bytes, never from the letters of another encoding. */
@@ -32,14 +30,10 @@ public final class OutputFormat {
 
     public static FlowValue apply(ProcessDefinition.Node node, FlowValue value) {
         if (isAuto(node) || value.representation() == Representation.valueOf(of(node))) return value;
-        byte[] bytes = decoded(value);
-        return switch (Representation.valueOf(of(node))) {
-            case HEX -> FlowValue.hex(HexFormat.of().withUpperCase().formatHex(bytes).getBytes(StandardCharsets.US_ASCII));
-            case BASE64 -> FlowValue.base64(Base64.getEncoder().encode(bytes));
-            case BASE64URL -> FlowValue.base64Url(Base64.getUrlEncoder().withoutPadding().encode(bytes));
-            case TEXT_UTF8 -> FlowValue.text(text(bytes), StandardCharsets.UTF_8);
-            default -> value;
-        };
+        byte[] bytes = FlowConversion.decode(value);
+        Representation target = Representation.valueOf(of(node));
+        return target == Representation.TEXT_UTF8 ? FlowValue.text(text(bytes), StandardCharsets.UTF_8)
+                : FlowConversion.encode(bytes, target);
     }
 
     private static boolean isAuto(ProcessDefinition.Node node) { return AUTO.equals(of(node)); }
@@ -47,15 +41,6 @@ public final class OutputFormat {
     private static String of(ProcessDefinition.Node node) {
         String format = node.configuration == null ? null : node.configuration.get(KEY);
         return format == null || format.isBlank() ? AUTO : format;
-    }
-
-    private static byte[] decoded(FlowValue value) {
-        return switch (value.representation()) {
-            case HEX -> Encoded.hex(value.render().replaceAll("\\s", ""));
-            case BASE64 -> Encoded.base64(value.render().replaceAll("\\s", ""));
-            case BASE64URL -> Encoded.base64Url(value.render().replaceAll("\\s", ""));
-            default -> value.bytes();
-        };
     }
 
     /** Bytes that are not text would be written as question marks, and the value would be lost without a word. */

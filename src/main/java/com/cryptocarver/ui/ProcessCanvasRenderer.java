@@ -1,11 +1,13 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.model.process.FlowRepresentations;
 import com.cryptocarver.model.process.NodeCatalog;
 import com.cryptocarver.model.process.NodeDescriptor;
 import com.cryptocarver.model.process.ProcessDefinition;
 import com.cryptocarver.model.process.ProcessEngine;
 import com.cryptocarver.model.process.ProcessNodeHandler;
 import com.cryptocarver.model.process.Representation;
+import com.cryptocarver.service.I18nService;
 import com.cryptocarver.service.UiText;
 import javafx.geometry.Insets;
 import javafx.geometry.Point2D;
@@ -119,12 +121,13 @@ final class ProcessCanvasRenderer {
             reps = ProcessEngine.validate(ProcessUndoRedoCoordinator.snapshot(view.currentDefinition().get()));
         } catch (Exception ignored) { }
 
+        FlowRepresentations flow = new FlowRepresentations(view.currentDefinition().get());
         for (ProcessDefinition.Connection connection : view.connections().get()) {
             ProcessDefinition.Node from = view.nodes().get().stream()
                     .filter(node -> node.id.equals(connection.from)).findFirst().orElse(null);
             ProcessDefinition.Node to = view.nodes().get().stream()
                     .filter(node -> node.id.equals(connection.to)).findFirst().orElse(null);
-            if (from != null && to != null) addConnectionView(view, connection, from, to);
+            if (from != null && to != null) addConnectionView(view, connection, from, to, flow);
         }
 
         for (ProcessDefinition.Node node : view.nodes().get()) {
@@ -198,13 +201,14 @@ final class ProcessCanvasRenderer {
         Label label = new Label(node.label);
         label.setWrapText(true);
         label.setTextAlignment(TextAlignment.CENTER);
+        label.setAlignment(Pos.CENTER);
         label.setMaxSize(135, 40);
         label.getStyleClass().add("process-block-name");
         StackPane.setAlignment(label, Pos.TOP_CENTER);
         StackPane.setMargin(label, new Insets(6, 0, 0, 0));
 
         // What kind of block it is and, once it is connected, what comes out of it.
-        Label produces = new Label(rep == null ? "" : UiText.localize(rep.name()).replace('_', ' '));
+        Label produces = new Label(rep == null ? "" : name(rep));
         produces.setGraphic(IconRegistry.processCategory(NodeCatalog.descriptor(node.type)
                 .map(NodeDescriptor::category).orElse("")));
         produces.getStyleClass().add("process-block-output");
@@ -214,12 +218,13 @@ final class ProcessCanvasRenderer {
         StackPane nodeView = new StackPane(label, produces);
         nodeView.setLayoutX(node.x);
         nodeView.setLayoutY(node.y);
-        nodeView.setPrefSize(150, 70);
+        double height = ProcessBlockGeometry.height(node);
+        nodeView.setPrefSize(ProcessBlockGeometry.WIDTH, height);
 
-        List<ProcessNodeHandler.PortDefinition> ports = ProcessEngine.getHandlerFor(node.type).inputPorts(node);
+        List<ProcessNodeHandler.PortDefinition> ports = ProcessBlockGeometry.ports(node);
         for (int index = 0; index < ports.size(); index++) {
             ProcessNodeHandler.PortDefinition port = ports.get(index);
-            double yOffset = ports.size() == 1 ? 0 : (index - (ports.size() - 1) / 2.0) * 16;
+            double yOffset = ProcessBlockGeometry.portY(index, ports.size()) - height / 2;
 
             Circle inHandle = new Circle(5);
             inHandle.getStyleClass().add("process-port");
@@ -248,9 +253,11 @@ final class ProcessCanvasRenderer {
             inputPortHandles.add(inHandle);
 
             if (ports.size() > 1) {
-                Label inputLabel = new Label("• " + view.portLabel().apply(port.name()));
+                Label inputLabel = new Label(view.portLabel().apply(port.name()));
                 inputLabel.getStyleClass().add("process-port-name");
-                inputLabel.setTranslateX(-44);
+                inputLabel.setMaxWidth(ProcessBlockGeometry.WIDTH - 28);
+                StackPane.setAlignment(inputLabel, Pos.CENTER_LEFT);
+                StackPane.setMargin(inputLabel, new Insets(0, 0, 0, 14));
                 inputLabel.setTranslateY(yOffset);
                 nodeView.getChildren().add(inputLabel);
             }
@@ -267,7 +274,8 @@ final class ProcessCanvasRenderer {
             if (view.connectionDragging().getAsBoolean()) {
                 ProcessDefinition.Node dragSource = view.connectionDragSourceNode().get();
                 Point2D local = view.workflowCanvas().get().sceneToLocal(event.getSceneX(), event.getSceneY());
-                view.updateInteractiveCurve().update(dragSource.x + 150, dragSource.y + 35, local.getX(), local.getY());
+                view.updateInteractiveCurve().update(ProcessBlockGeometry.outputX(dragSource),
+                        ProcessBlockGeometry.outputY(dragSource), local.getX(), local.getY());
             }
             event.consume();
         });
@@ -292,8 +300,7 @@ final class ProcessCanvasRenderer {
                 } else {
                     ProcessDefinition.Node target = view.nodes().get().stream()
                             .filter(candidate -> !candidate.id.equals(dragSource.id))
-                            .filter(candidate -> local.getX() >= candidate.x && local.getX() <= candidate.x + 150
-                                    && local.getY() >= candidate.y && local.getY() <= candidate.y + 70)
+                            .filter(candidate -> ProcessBlockGeometry.contains(candidate, local.getX(), local.getY()))
                             .findFirst().orElse(null);
                     if (target != null) {
                         view.completeConnectionDragAtScreen().drop(dragSource, target,
@@ -317,7 +324,7 @@ final class ProcessCanvasRenderer {
             Label sourceMarker = new Label(UiText.localize("SOURCE"));
             sourceMarker.getStyleClass().add("process-marker");
             sourceMarker.setTranslateX(46);
-            sourceMarker.setTranslateY(-25);
+            sourceMarker.setTranslateY(10 - height / 2);
             nodeView.getChildren().add(sourceMarker);
         }
         String problem = view.problem().apply(node.id);
@@ -395,12 +402,12 @@ final class ProcessCanvasRenderer {
                 ProcessDefinition.Connection connection = (ProcessDefinition.Connection) curve.getUserData();
                 if (connection != null) {
                     if (connection.from.equals(node.id)) {
-                        curve.setStartX(node.x + 150);
-                        curve.setStartY(node.y + 35);
+                        curve.setStartX(ProcessBlockGeometry.outputX(node));
+                        curve.setStartY(ProcessBlockGeometry.outputY(node));
                         updateCurveControls(curve);
                     } else if (connection.to.equals(node.id)) {
                         curve.setEndX(node.x);
-                        curve.setEndY(node.y + 35);
+                        curve.setEndY(ProcessBlockGeometry.inputY(node, connection.targetPort));
                         updateCurveControls(curve);
                     }
                 }
@@ -409,38 +416,12 @@ final class ProcessCanvasRenderer {
     }
 
     private void addConnectionView(View view, ProcessDefinition.Connection connection,
-                                   ProcessDefinition.Node from, ProcessDefinition.Node to) {
-        double startX = from.x + 150;
-        double startY = from.y + 35;
-        double endX = to.x;
-        double endY = to.y + 35;
-
-        if (connection.targetPort != null) {
-            List<ProcessNodeHandler.PortDefinition> targetPorts = ProcessEngine.getHandlerFor(to.type).inputPorts(to);
-            int portIndex = -1;
-            for (int index = 0; index < targetPorts.size(); index++) {
-                if (connection.targetPort.equals(targetPorts.get(index).name())) {
-                    portIndex = index;
-                    break;
-                }
-            }
-            if (portIndex >= 0) endY += (portIndex - (targetPorts.size() - 1) / 2.0) * 13;
-
-            // A block with one input needs no name for it.
-            if (targetPorts.size() > 1) {
-                Label portLabel = new Label(view.portLabel().apply(connection.targetPort));
-                portLabel.getStyleClass().add("process-marker");
-                portLabel.setLayoutX(endX - 35);
-                portLabel.setLayoutY(endY - 15);
-                view.workflowCanvas().get().getChildren().add(portLabel);
-            }
-        }
-
+                                   ProcessDefinition.Node from, ProcessDefinition.Node to, FlowRepresentations flow) {
         CubicCurve curve = new CubicCurve();
-        curve.setStartX(startX);
-        curve.setStartY(startY);
-        curve.setEndX(endX);
-        curve.setEndY(endY);
+        curve.setStartX(ProcessBlockGeometry.outputX(from));
+        curve.setStartY(ProcessBlockGeometry.outputY(from));
+        curve.setEndX(to.x);
+        curve.setEndY(ProcessBlockGeometry.inputY(to, connection.targetPort));
         updateCurveControls(curve);
         curve.setFill(null);
 
@@ -451,5 +432,32 @@ final class ProcessCanvasRenderer {
         curve.setUserData(connection);
         curve.setOnMouseClicked(event -> view.selectConnection().accept(connection));
         view.workflowCanvas().get().getChildren().add(curve);
+
+        Representation leaving = flow.output(from);
+        Representation arriving = flow.arriving(connection);
+        if (leaving != null && arriving != null && leaving != arriving) {
+            view.workflowCanvas().get().getChildren().add(conversionView(view, connection, curve, leaving, arriving));
+        }
+    }
+
+    /** Says in the middle of the line that the value changes on its way, and follows the line when a block moves. */
+    private static Label conversionView(View view, ProcessDefinition.Connection connection, CubicCurve curve,
+                                        Representation leaving, Representation arriving) {
+        Label conversion = new Label("→ " + name(arriving));
+        conversion.getStyleClass().add("process-conversion");
+        conversion.setUserData(connection);
+        conversion.layoutXProperty().bind(curve.startXProperty().add(curve.endXProperty())
+                .subtract(conversion.widthProperty()).divide(2));
+        conversion.layoutYProperty().bind(curve.startYProperty().add(curve.endYProperty())
+                .subtract(conversion.heightProperty()).divide(2));
+        String explained = I18nService.getInstance().text("module.process.flow.converted", name(leaving), name(arriving));
+        conversion.setAccessibleText(explained);
+        Tooltip.install(conversion, new Tooltip(explained));
+        conversion.setOnMouseClicked(event -> view.selectConnection().accept(connection));
+        return conversion;
+    }
+
+    private static String name(Representation representation) {
+        return UiText.localize(representation.name()).replace('_', ' ');
     }
 }

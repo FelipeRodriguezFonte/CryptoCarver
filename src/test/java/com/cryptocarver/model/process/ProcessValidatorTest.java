@@ -169,7 +169,7 @@ class ProcessValidatorTest {
         ProcessDefinition def = new ProcessDefinition();
         ProcessDefinition.Node n1 = new ProcessDefinition.Node("n1", "CONSOLE_INPUT", "Text Input", 0, 0);
         n1.configuration.put("value", "Hello");
-        ProcessDefinition.Node n2 = new ProcessDefinition.Node("n2", "HEX_ENCODE", "Hex Encode", 0, 0);
+        ProcessDefinition.Node n2 = new ProcessDefinition.Node("n2", "CONSOLE_OUTPUT", "Text shown", 0, 0);
         ProcessDefinition.Node n3 = new ProcessDefinition.Node("n3", "DECRYPT", "Decrypt Node", 0, 0);
         n3.configuration.put("algorithm", "AES/ECB/PKCS5Padding");
         n3.configuration.put("keyFormat", "HEX");

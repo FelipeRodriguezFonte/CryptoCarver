@@ -1,6 +1,8 @@
 package com.cryptocarver.ui;
 
+import com.cryptocarver.model.process.FlowConversion;
 import com.cryptocarver.model.process.FlowRepresentations;
+import com.cryptocarver.model.process.PortSuggestion;
 import com.cryptocarver.model.process.ProcessDefinition;
 import com.cryptocarver.model.process.ProcessEngine;
 import com.cryptocarver.model.process.ProcessNodeHandler;
@@ -13,9 +15,11 @@ import javafx.scene.layout.Pane;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.CubicCurve;
 
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -76,10 +80,10 @@ final class ProcessConnectionCoordinator {
     void startConnectionDrag(View view, ProcessDefinition.Node sourceNode) {
         connectionDragSourceNode = sourceNode;
         interactiveConnectionCurve = new CubicCurve();
-        interactiveConnectionCurve.setStartX(sourceNode.x + 150);
-        interactiveConnectionCurve.setStartY(sourceNode.y + 35);
-        interactiveConnectionCurve.setEndX(sourceNode.x + 150);
-        interactiveConnectionCurve.setEndY(sourceNode.y + 35);
+        interactiveConnectionCurve.setStartX(ProcessBlockGeometry.outputX(sourceNode));
+        interactiveConnectionCurve.setStartY(ProcessBlockGeometry.outputY(sourceNode));
+        interactiveConnectionCurve.setEndX(ProcessBlockGeometry.outputX(sourceNode));
+        interactiveConnectionCurve.setEndY(ProcessBlockGeometry.outputY(sourceNode));
         view.updateCurveControls().accept(interactiveConnectionCurve);
         interactiveConnectionCurve.setFill(null);
         interactiveConnectionCurve.getStyleClass().addAll("process-connection", "active");
@@ -94,12 +98,8 @@ final class ProcessConnectionCoordinator {
                     circle.setOpacity(0.3);
                     continue;
                 }
-                boolean occupied = view.connections().get().stream()
-                        .anyMatch(connection -> connection.to.equals(data.node().id)
-                                && data.port().name().equals(connection.targetPort));
-                boolean compatible = !occupied && (sourceRepresentation == null
-                        || data.port().acceptedRepresentations().isEmpty()
-                        || data.port().acceptedRepresentations().contains(sourceRepresentation));
+                boolean occupied = occupied(view, data.node()).contains(data.port().name());
+                boolean compatible = !occupied && FlowConversion.fits(sourceRepresentation, data.port());
                 circle.setOpacity(compatible ? 1.0 : 0.3);
             }
         }
@@ -145,12 +145,10 @@ final class ProcessConnectionCoordinator {
         if (destinationHandler == null) return;
         List<ProcessNodeHandler.PortDefinition> ports = destinationHandler.inputPorts(to);
         Representation sourceRepresentation = view.outputRepresentationOf().apply(from);
+        Set<String> occupied = occupied(view, to);
         List<ProcessNodeHandler.PortDefinition> available = ports.stream()
-                .filter(port -> view.connections().get().stream()
-                        .noneMatch(connection -> connection.to.equals(to.id)
-                                && port.name().equals(connection.targetPort)))
-                .filter(port -> sourceRepresentation == null
-                        || port.acceptedRepresentations().contains(sourceRepresentation))
+                .filter(port -> !occupied.contains(port.name()))
+                .filter(port -> FlowConversion.fits(sourceRepresentation, port))
                 .toList();
 
         if (available.isEmpty()) {
@@ -191,7 +189,7 @@ final class ProcessConnectionCoordinator {
         } else {
             TextArea output = view.executionOutputArea().get();
             if (output != null) {
-                String portsText = available.stream().map(ProcessNodeHandler.PortDefinition::name)
+                String portsText = available.stream().map(port -> view.portLabel().apply(port.name()))
                         .collect(java.util.stream.Collectors.joining(", "));
                 output.setText(view.text().apply("module.process.feedback.ambiguousPorts",
                         new Object[] {portsText}));
@@ -218,7 +216,7 @@ final class ProcessConnectionCoordinator {
                     .anyMatch(connection -> connection.to.equals(destination) && port.equals(connection.targetPort));
             if (occupied) {
                 view.executionOutputArea().get().setText(view.text().apply("module.process.connectionOccupied",
-                        new Object[] {effectivePort, view.nodeLabel().apply(destination)}));
+                        new Object[] {view.portLabel().apply(effectivePort), view.nodeLabel().apply(destination)}));
                 return;
             }
         } else {
@@ -242,21 +240,26 @@ final class ProcessConnectionCoordinator {
         view.setSelectedNode().accept(selected);
         selectedNodeIds.clear();
         if (selected != null) selectedNodeIds.add(selected.id);
-        String portText = targetPort != null ? " [" + targetPort + "]" : "";
+        String portText = targetPort != null ? named(view, targetPort) : "";
         view.executionOutputArea().get().setText(view.text().apply("module.process.connected", new Object[] {
                 view.nodeLabel().apply(source), view.nodeLabel().apply(destination), portText
-                        + (keepReusableKeySourceSelected ? ". Select another crypto node to reuse this key." : "")
+                        + (keepReusableKeySourceSelected ? ". " + view.text().apply("module.process.reuseKey", new Object[0]) : "")
         }));
         view.updateSelectionUi().run();
         view.redraw().run();
         view.recordStateChange().accept("Connect nodes", before);
     }
 
-    /** Connects a block just added to the one that was selected, when what comes out of that one fits. */
+    /** Connects a block just added to the one that was selected, in the input where what comes out of it belongs. */
     boolean connectNew(View view, ProcessDefinition.Node from, ProcessDefinition.Node added) {
-        ProcessNodeHandler.PortDefinition port = FlowRepresentations.mainInput(added);
-        if (port == null || !fits(view.outputRepresentationOf().apply(from), port)) return false;
-        connectionsFor(view).add(new ProcessDefinition.Connection(from.id, added.id, port.name()));
+        ProcessNodeHandler.PortDefinition port = PortSuggestion.best(from, view.outputRepresentationOf().apply(from),
+                added, occupied(view, added));
+        if (port == null) return false;
+        link(view, from.id, added, port.name());
+        String portText = ProcessBlockGeometry.ports(added).size() > 1 ? named(view, port.name()) : "";
+        TextArea output = view.executionOutputArea().get();
+        if (output != null) output.setText(view.text().apply("module.process.connected",
+                new Object[] {from.label, added.label, portText}));
         return true;
     }
 
@@ -268,20 +271,33 @@ final class ProcessConnectionCoordinator {
         List<ProcessDefinition.Connection> connections = connectionsFor(view);
         int place = connections.indexOf(connection);
         if (place < 0 || !connectNew(view, from, added)) return false;
-        ProcessNodeHandler.PortDefinition target = connection.targetPort == null ? FlowRepresentations.mainInput(to)
-                : ProcessEngine.getHandlerFor(to.type).inputPorts(to).stream()
-                        .filter(port -> port.name().equals(connection.targetPort)).findFirst().orElse(null);
-        if (target == null || !fits(view.outputRepresentationOf().apply(added), target)) {
+        ProcessNodeHandler.PortDefinition target = FlowRepresentations.portOf(to, connection.targetPort);
+        if (target == null || !FlowConversion.fits(view.outputRepresentationOf().apply(added), target)) {
             connections.remove(connections.size() - 1);
+            added.configuration.remove("keyFromFlow");
             return false;
         }
         connections.set(place, new ProcessDefinition.Connection(added.id, connection.to, connection.targetPort));
         return true;
     }
 
-    private static boolean fits(Representation outgoing, ProcessNodeHandler.PortDefinition port) {
-        return outgoing == null || port.acceptedRepresentations().isEmpty() || port.acceptedRepresentations().contains(outgoing);
+    private static void link(View view, String from, ProcessDefinition.Node to, String port) {
+        connectionsFor(view).add(new ProcessDefinition.Connection(from, to.id, port));
+        if ("key".equals(port)) to.configuration.put("keyFromFlow", "true");
     }
+
+    /** The inputs already taken. */
+    private static Set<String> occupied(View view, ProcessDefinition.Node node) {
+        Set<String> taken = new HashSet<>();
+        for (ProcessDefinition.Connection connection : connectionsFor(view)) {
+            if (!connection.to.equals(node.id)) continue;
+            ProcessNodeHandler.PortDefinition port = FlowRepresentations.portOf(node, connection.targetPort);
+            taken.add(port == null ? connection.targetPort : port.name());
+        }
+        return taken;
+    }
+
+    private static String named(View view, String port) { return " [" + view.portLabel().apply(port) + "]"; }
 
     private static ProcessDefinition.Node nodeOf(View view, String id) {
         return view.nodes().get().stream().filter(node -> node.id.equals(id)).findFirst().orElse(null);

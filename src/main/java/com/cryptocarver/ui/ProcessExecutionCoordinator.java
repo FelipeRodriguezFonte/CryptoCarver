@@ -15,7 +15,6 @@ import com.cryptocarver.model.process.ProcessValidator;
 import com.cryptocarver.model.process.Representation;
 import com.cryptocarver.model.process.StepValidationResult;
 import com.cryptocarver.model.process.handlers.FileNodeHandler;
-import com.cryptocarver.service.ErrorWords;
 import com.cryptocarver.service.UiText;
 import javafx.application.Platform;
 import javafx.scene.control.Button;
@@ -168,7 +167,7 @@ final class ProcessExecutionCoordinator {
                         .map(node -> node.type).findFirst().orElse("-");
                 table.getItems().add(new ProcessExecutionRow(id, String.valueOf(index++),
                         ProcessNotices.name(definition, id, view.text()), type, "-", "-", validation.status().name(), "-",
-                        validation.status() == StepValidationResult.Status.READY ? null : ErrorWords.localize(validation.message())));
+                        validation.status() == StepValidationResult.Status.READY ? null : ProcessPortNames.localize(validation.message())));
             }
         }
         view.executionOutputArea().get().setText(ProcessNotices.report(definition, summary, simulated, view.text()));
@@ -313,7 +312,7 @@ final class ProcessExecutionCoordinator {
     /** Names the block that failed, when it was one, before saying what happened. */
     private static String failureText(View view, Collection<NodeExecutionEvent> events, Exception failure) {
         NodeExecutionEvent failed = failedStep(events);
-        String reason = ErrorWords.localize(message(failure));
+        String reason = ProcessPortNames.localize(message(failure));
         return failed == null ? view.text().format("module.process.feedback.failed", reason)
                 : view.text().format("module.process.failedAt", failed.nodeLabel().replace("\n", " "), reason);
     }

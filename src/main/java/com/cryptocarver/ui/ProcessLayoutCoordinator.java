@@ -51,7 +51,7 @@ final class ProcessLayoutCoordinator {
         for (ProcessDefinition.Node node : definition.nodes) nodesById.putIfAbsent(node.id, node);
 
         Map<String, Integer> depthMap = new HashMap<>();
-        Map<Integer, Integer> layerCounts = new HashMap<>();
+        Map<Integer, Double> nextY = new HashMap<>();
         for (String id : order) {
             int maxParentDepth = -1;
             for (ProcessDefinition.Connection connection : definition.connections) {
@@ -62,13 +62,12 @@ final class ProcessLayoutCoordinator {
             }
             int depth = maxParentDepth + 1;
             depthMap.put(id, depth);
-            int row = layerCounts.getOrDefault(depth, 0);
-            layerCounts.put(depth, row + 1);
 
             ProcessDefinition.Node node = nodesById.get(id);
             if (node != null) {
                 node.x = 60 + depth * 220;
-                node.y = 80 + row * 110;
+                node.y = nextY.getOrDefault(depth, 80.0);
+                nextY.put(depth, node.y + ProcessBlockGeometry.height(node) + 40);
             }
         }
 
