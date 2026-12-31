@@ -25,22 +25,34 @@ public class JOSEService {
 
     /** Signs an arbitrary payload as compact JWS (unlike generateSignedJWT, no claims parsing). */
     public static String signJws(String payload, String algorithm, String key) throws Exception {
+        return signJws(payload, algorithm, key, JoseKeyMaterial.SecretEncoding.UTF8);
+    }
+
+    /** {@code secretEncoding} decodes HMAC secrets; RSA/EC keys ignore it. */
+    public static String signJws(String payload, String algorithm, String key,
+            JoseKeyMaterial.SecretEncoding secretEncoding) throws Exception {
         JWSAlgorithm selected = JWSAlgorithm.parse(algorithm);
         if ("none".equalsIgnoreCase(selected.getName())) return JoseNoneJws.compact(payload);
         JWSObject object = new JWSObject(new JWSHeader(selected), new Payload(payload));
-        object.sign(createSigner(selected, key));
+        object.sign(createSigner(selected, key, secretEncoding));
         return object.serialize();
     }
 
     /** Verifies compact JWS and returns its authenticated payload. */
     public static String verifyJws(String token, String algorithm, String key) throws Exception {
+        return verifyJws(token, algorithm, key, JoseKeyMaterial.SecretEncoding.UTF8);
+    }
+
+    /** {@code secretEncoding} decodes HMAC secrets; RSA/EC keys ignore it. */
+    public static String verifyJws(String token, String algorithm, String key,
+            JoseKeyMaterial.SecretEncoding secretEncoding) throws Exception {
         JWSAlgorithm selected = JWSAlgorithm.parse(algorithm);
         if ("none".equalsIgnoreCase(selected.getName())) return JoseNoneJws.payloadIfUnsigned(token);
         JWSObject object = JWSObject.parse(token);
         if (!selected.equals(object.getHeader().getAlgorithm())) {
             throw new IllegalArgumentException("Header algorithm does not match selection");
         }
-        JWSVerifier verifier = createVerifier(selected, key);
+        JWSVerifier verifier = createVerifier(selected, key, secretEncoding);
         if (!object.verify(verifier)) throw new JOSEException("JWS signature verification failed");
         return object.getPayload().toString();
     }
@@ -48,18 +60,32 @@ public class JOSEService {
     /** Encrypts an arbitrary payload as compact JWE. */
     public static String encryptJwe(String payload, String keyAlgorithm, String contentAlgorithm,
                                     String key) throws Exception {
+        return encryptJwe(payload, keyAlgorithm, contentAlgorithm, key, JoseKeyMaterial.SecretEncoding.UTF8);
+    }
+
+    /** {@code secretEncoding} decodes the shared key of {@code dir}; RSA keys ignore it. */
+    public static String encryptJwe(String payload, String keyAlgorithm, String contentAlgorithm,
+                                    String key, JoseKeyMaterial.SecretEncoding secretEncoding) throws Exception {
         JWEAlgorithm alg = requireStrongJweAlgorithm(keyAlgorithm);
         EncryptionMethod enc = EncryptionMethod.parse(contentAlgorithm);
         JWEObject object = new JWEObject(new JWEHeader(alg, enc), new Payload(payload));
-        object.encrypt(createEncrypter(alg, key));
+        object.encrypt(JWEAlgorithm.DIR.equals(alg)
+                ? new DirectEncrypter(JoseKeyMaterial.secret(key, secretEncoding)) : createEncrypter(alg, key));
         return object.serialize();
     }
 
     /** Decrypts compact JWE and returns the authenticated plaintext. */
     public static String decryptJwe(String token, String key) throws Exception {
+        return decryptJwe(token, key, JoseKeyMaterial.SecretEncoding.UTF8);
+    }
+
+    /** {@code secretEncoding} decodes the shared key of {@code dir}; RSA keys ignore it. */
+    public static String decryptJwe(String token, String key,
+            JoseKeyMaterial.SecretEncoding secretEncoding) throws Exception {
         JWEObject object = JWEObject.parse(token);
         JWEAlgorithm alg = requireStrongJweAlgorithm(object.getHeader().getAlgorithm().getName());
-        object.decrypt(createDecrypter(alg, key));
+        object.decrypt(JWEAlgorithm.DIR.equals(alg)
+                ? new DirectDecrypter(JoseKeyMaterial.secret(key, secretEncoding)) : createDecrypter(alg, key));
         return object.getPayload().toString();
     }
 

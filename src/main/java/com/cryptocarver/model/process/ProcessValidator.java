@@ -157,6 +157,8 @@ public final class ProcessValidator {
 
         if (targetPort == null || targetPort.isEmpty()) {
             if (targetPorts.size() == 1) return targetPorts.get(0).name();
+            ProcessNodeHandler.PortDefinition only = FlowRepresentations.onlyRequired(targetPorts);
+            if (only != null) return only.name();
             return "payload";
         }
 
@@ -198,6 +200,14 @@ public final class ProcessValidator {
         if ("encrypt".equals(type) || "decrypt".equals(type)) {
             String problem = unusedCipherPort(config.getOrDefault("algorithm", "AES/GCM/NoPadding"), ports);
             if (problem != null) return StepValidationResult.blocked(node.id, "algorithm", problem);
+        }
+
+        // An option can take an input away while something is still connected to it.
+        for (String bound : ports.keySet()) {
+            if (handler.inputPorts(node).stream().noneMatch(port -> port.name().equals(bound))) {
+                return StepValidationResult.blocked(node.id, bound, "Its input '" + bound
+                        + "' is not used with the options chosen. Remove the connection.");
+            }
         }
 
         if ("hash".equals(type) && (config.get("algorithm") == null || config.get("algorithm").isBlank())) {

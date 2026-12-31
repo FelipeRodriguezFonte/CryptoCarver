@@ -2,6 +2,7 @@ package com.cryptocarver.model.process.handlers;
 
 import com.cryptocarver.crypto.COSEOperations;
 import com.cryptocarver.crypto.JOSEService;
+import com.cryptocarver.crypto.JoseKeyMaterial;
 import com.cryptocarver.crypto.SignerConfig;
 import com.cryptocarver.model.process.*;
 
@@ -48,14 +49,16 @@ public final class JoseCoseNodeHandler implements ProcessNodeHandler {
 
     @Override public List<PortDefinition> inputPorts(ProcessDefinition.Node node) {
         Set<Representation> any = Representation.standardValues();
+        // A token is text and a COSE message is bytes.
+        Set<Representation> message = node.type.startsWith("COSE_") ? Set.of(Representation.BINARY) : any;
         return switch (node.type) {
             case "JWS_SIGN", "JWE_ENCRYPT", "COSE_MAC0", "COSE_ENCRYPT0" -> List.of(port("payload", any, true), port(keyName(node.type), any, false));
-            case "JWS_VERIFY", "JWE_DECRYPT", "COSE_VERIFY_MAC0", "COSE_DECRYPT0" -> List.of(port("message", any, true), port(keyName(node.type), any, false));
+            case "JWS_VERIFY", "JWE_DECRYPT", "COSE_VERIFY_MAC0", "COSE_DECRYPT0" -> List.of(port("message", message, true), port(keyName(node.type), any, false));
             case "JWS_DETACHED_SIGN" -> List.of(port("payload", any, true), port("key", any, false));
             case "JWS_DETACHED_VERIFY" -> List.of(port("message", any, true), port("payload", any, true), port("key", any, false));
             case "JWT_INSPECT" -> List.of(port("message", any, true));
             case "COSE_SIGN1" -> List.of(port("payload", any, true), port("privateKey", any, false), port("publicKey", any, false));
-            case "COSE_VERIFY1" -> List.of(port("message", any, true), port("publicKey", any, false));
+            case "COSE_VERIFY1" -> List.of(port("message", message, true), port("publicKey", any, false));
             default -> throw new IllegalArgumentException("Unsupported JOSE/COSE node: " + node.type);
         };
     }
@@ -96,17 +99,18 @@ public final class JoseCoseNodeHandler implements ProcessNodeHandler {
     }
 
     @Override public FlowValue execute(ProcessDefinition.Node node, Map<String, FlowValue> inputs, ExecutionContext context) throws Exception {
+        FlowKey key = FlowKey.of(node, inputs, keyName(node.type));
         return switch (node.type) {
-            case "JWS_SIGN" -> text(JOSEService.signJws(string(inputs, "payload"), value(node, "algorithm", "HS256"), setting(node, inputs, "key")));
-            case "JWS_VERIFY" -> text(JOSEService.verifyJws(string(inputs, "message"), value(node, "algorithm", "HS256"), setting(node, inputs, "key")));
-            case "JWS_DETACHED_SIGN" -> text(JOSEService.generateDetachedJWS(string(inputs, "payload"), List.of(new SignerConfig(value(node, "algorithm", "HS256"), setting(node, inputs, "key"))), "Compact", Boolean.parseBoolean(value(node, "unencodedPayload", "false"))));
+            case "JWS_SIGN" -> text(JOSEService.signJws(string(inputs, "payload"), value(node, "algorithm", "HS256"), key.text(), key.encoding()));
+            case "JWS_VERIFY" -> text(JOSEService.verifyJws(string(inputs, "message"), value(node, "algorithm", "HS256"), key.text(), key.encoding()));
+            case "JWS_DETACHED_SIGN" -> text(JOSEService.generateDetachedJWS(string(inputs, "payload"), List.of(new SignerConfig(value(node, "algorithm", "HS256"), key.text(), key.encoding())), "Compact", Boolean.parseBoolean(value(node, "unencodedPayload", "false"))));
             case "JWS_DETACHED_VERIFY" -> {
                 String payload = string(inputs, "payload");
-                if (!JOSEService.verifyDetachedJWS(string(inputs, "message"), payload, value(node, "algorithm", "HS256"), setting(node, inputs, "key"))) throw new IllegalArgumentException("Detached JWS verification failed");
+                if (!JOSEService.verifyDetachedJWS(string(inputs, "message"), payload, value(node, "algorithm", "HS256"), key.text(), key.encoding())) throw new IllegalArgumentException("Detached JWS verification failed");
                 yield text(payload);
             }
-            case "JWE_ENCRYPT" -> text(JOSEService.encryptJwe(string(inputs, "payload"), value(node, "keyAlgorithm", "dir"), value(node, "contentAlgorithm", "A256GCM"), setting(node, inputs, "cek")));
-            case "JWE_DECRYPT" -> text(JOSEService.decryptJwe(string(inputs, "message"), setting(node, inputs, "cek")));
+            case "JWE_ENCRYPT" -> text(JOSEService.encryptJwe(string(inputs, "payload"), value(node, "keyAlgorithm", "dir"), value(node, "contentAlgorithm", "A256GCM"), key.text(), key.encoding()));
+            case "JWE_DECRYPT" -> text(JOSEService.decryptJwe(string(inputs, "message"), key.text(), key.encoding()));
             case "JWT_INSPECT" -> text(JOSEService.inspectJwt(string(inputs, "message")));
             case "COSE_SIGN1" -> FlowValue.binary(COSEOperations.sign1(bytes(inputs, "payload"), privateKey(node, inputs), optionalPublicKey(node, inputs), COSEOperations.SignAlgorithm.valueOf(value(node, "algorithm", "ES256"))));
             case "COSE_VERIFY1" -> {
@@ -135,15 +139,14 @@ public final class JoseCoseNodeHandler implements ProcessNodeHandler {
     private static PortDefinition port(String n, Set<Representation> r, boolean required) { return new PortDefinition(n, r, required); }
     private static String keyName(String type) { return type.contains("JWE") || type.contains("ENCRYPT0") || type.contains("DECRYPT0") ? "cek" : "key"; }
     private static String value(ProcessDefinition.Node n, String k, String d) { return n.configuration.getOrDefault(k, d); }
-    private static void supplied(ProcessDefinition.Node n, String k) { if (!n.configuration.containsKey(k) && !"true".equalsIgnoreCase(n.configuration.get(k + "FromFlow")) && !NodeCatalog.isSupplied(n, k)) throw new IllegalArgumentException(k + " is required"); }
+    private static void supplied(ProcessDefinition.Node n, String k) { if (value(n, k, "").isBlank() && !"true".equalsIgnoreCase(n.configuration.get(k + "FromFlow")) && !NodeCatalog.isSupplied(n, k)) throw new IllegalArgumentException(k + " is required"); }
     private static void enumValue(ProcessDefinition.Node n, String k, Set<String> allowed) { if (!allowed.contains(value(n, k, ""))) throw new IllegalArgumentException("Unsupported " + k); }
     private static byte[] bytes(Map<String, FlowValue> in, String k) { FlowValue v = in.get(k); if (v == null) throw new IllegalArgumentException(k + " is required"); return v.bytes(); }
     private static String string(Map<String, FlowValue> in, String k) { FlowValue v = in.get(k); if (v == null) throw new IllegalArgumentException(k + " is required"); return new String(v.bytes(), v.charset() == null ? StandardCharsets.UTF_8 : v.charset()); }
-    private static String setting(ProcessDefinition.Node n, Map<String, FlowValue> in, String k) { FlowValue v = in.get(k); return v == null ? n.configuration.get(k) : new String(v.bytes(), v.charset() == null ? StandardCharsets.UTF_8 : v.charset()); }
     private static byte[] secretBytes(ProcessDefinition.Node n, Map<String, FlowValue> in, String k) { FlowValue v = in.get(k); return v == null ? Objects.requireNonNull(n.configuration.get(k), k + " is required").getBytes(StandardCharsets.UTF_8) : v.bytes(); }
-    private static PrivateKey privateKey(ProcessDefinition.Node n, Map<String, FlowValue> in) throws Exception { return (PrivateKey) decodeKey(settingBytes(n, in, "privateKey"), value(n, "algorithm", "ES256"), true); }
-    private static PublicKey publicKey(ProcessDefinition.Node n, Map<String, FlowValue> in) throws Exception { return (PublicKey) decodeKey(settingBytes(n, in, "publicKey"), value(n, "algorithm", "ES256"), false); }
-    private static PublicKey optionalPublicKey(ProcessDefinition.Node n, Map<String, FlowValue> in) throws Exception { return in.containsKey("publicKey") || n.configuration.containsKey("publicKey") ? publicKey(n, in) : null; }
+    private static PrivateKey privateKey(ProcessDefinition.Node n, Map<String, FlowValue> in) throws Exception { if (in.containsKey("privateKey")) return JoseKeyMaterial.privateKey(FlowKey.of(in.get("privateKey")).text()); return (PrivateKey) decodeKey(settingBytes(n, in, "privateKey"), value(n, "algorithm", "ES256"), true); }
+    private static PublicKey publicKey(ProcessDefinition.Node n, Map<String, FlowValue> in) throws Exception { if (in.containsKey("publicKey")) return JoseKeyMaterial.publicKey(FlowKey.of(in.get("publicKey")).text()); return (PublicKey) decodeKey(settingBytes(n, in, "publicKey"), value(n, "algorithm", "ES256"), false); }
+    private static PublicKey optionalPublicKey(ProcessDefinition.Node n, Map<String, FlowValue> in) throws Exception { return in.containsKey("publicKey") || !value(n, "publicKey", "").isBlank() ? publicKey(n, in) : null; }
     private static byte[] settingBytes(ProcessDefinition.Node n, Map<String, FlowValue> in, String k) { FlowValue v = in.get(k); if (v != null) return v.bytes(); String s = n.configuration.get(k); if (s == null) throw new IllegalArgumentException(k + " is required"); return decodePemOrBase64(s); }
     private static java.security.Key decodeKey(byte[] encoded, String algorithm, boolean privatePart) throws Exception { String factory = algorithm.startsWith("ES") ? "EC" : algorithm.equals("EDDSA") ? "Ed25519" : "RSA"; KeyFactory kf = KeyFactory.getInstance(factory); return privatePart ? kf.generatePrivate(new PKCS8EncodedKeySpec(encoded)) : kf.generatePublic(new X509EncodedKeySpec(encoded)); }
     private static byte[] decodePemOrBase64(String value) { String normalized = value.replaceAll("-----BEGIN [^-]+-----|-----END [^-]+-----|\\s", ""); return Base64.getDecoder().decode(normalized); }

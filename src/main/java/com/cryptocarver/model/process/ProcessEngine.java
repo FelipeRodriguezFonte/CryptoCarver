@@ -104,6 +104,10 @@ public final class ProcessEngine {
                     // Existing process files predate the optional key port. Their sole inbound link is payload.
                     assignedPort = "payload";
                     conn.targetPort = assignedPort;
+                } else if (FlowRepresentations.onlyRequired(targetPorts) != null) {
+                    // The block had one input when the file was saved; the ones it has gained since are optional.
+                    assignedPort = FlowRepresentations.onlyRequired(targetPorts).name();
+                    conn.targetPort = assignedPort;
                 } else if (targetPorts.size() > 1) {
                     throw new ProcessNodeException(conn.to, "Connection to multi-port node requires explicit targetPort: " + conn.to);
                 } else {

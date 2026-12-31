@@ -125,16 +125,17 @@ public class UtilityInspectionNodeHandler implements ProcessNodeHandler {
     public List<PortDefinition> inputPorts(ProcessDefinition.Node node) {
         Set<Representation> allReps = Representation.standardValues();
         return switch (node.type) {
-            case "ASN1_DECODE", "CHECK_DIGIT_CALC", "CHECK_DIGIT_VERIFY", "BYTE_STATISTICS" -> List.of(
+            // DER is bytes: written in hexadecimal or Base64 it has to be converted on its way in.
+            case "ASN1_DECODE" -> List.of(new PortDefinition("input", Set.of(Representation.BINARY), true));
+            case "CHECK_DIGIT_CALC", "CHECK_DIGIT_VERIFY", "BYTE_STATISTICS" -> List.of(
                     new PortDefinition("input", allReps, true)
             );
             case "MODULAR_ARITHMETIC" -> {
                 String op = node.configuration.getOrDefault("operation", "ADD").trim().toUpperCase();
                 boolean isUnary = "ADDITIVE_INVERSE".equals(op) || "MULTIPLICATIVE_INVERSE".equals(op);
-                yield List.of(
-                        new PortDefinition("a", allReps, true),
-                        new PortDefinition("b", allReps, !isUnary)
-                );
+                Set<Representation> number = Set.of(Representation.BINARY, Representation.HEX, Representation.TEXT_UTF8);
+                PortDefinition a = new PortDefinition("a", number, true);
+                yield isUnary ? List.of(a) : List.of(a, new PortDefinition("b", number, true));
             }
             case "UUID_GENERATE" -> List.of();
             default -> List.of();

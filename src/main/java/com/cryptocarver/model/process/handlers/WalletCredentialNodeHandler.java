@@ -136,13 +136,15 @@ public final class WalletCredentialNodeHandler implements ProcessNodeHandler {
 
     @Override public List<PortDefinition> inputPorts(ProcessDefinition.Node node) {
         Set<Representation> any = Representation.standardValues();
+        Set<Representation> binary = Set.of(Representation.BINARY);
         return switch (node.type) {
             case "SDJWT_ISSUE", "SDJWT_ISSUE_VC" -> List.of(port("claims", any, true), port("key", any, false));
             case "SDJWT_PRESENT" -> List.of(port("sdJwt", any, true), port("holderKey", any, false));
             case "SDJWT_VERIFY" -> List.of(port("presentation", any, true), port("issuerPublicKey", any, false));
             case "SDJWT_INSPECT" -> List.of(port("presentation", any, true));
-            case "STATUS_LIST_RESOLVE", "STATUS_LIST_DESCRIBE" -> List.of(port("statusListToken", any, true));
-            case "CBOR_INSPECT", "CBOR_TO_JSON" -> List.of(port("cbor", any, true));
+            case "STATUS_LIST_RESOLVE" -> List.of(port("statusListToken", any, true), port("issuerPublicKey", any, false));
+            case "STATUS_LIST_DESCRIBE" -> List.of(port("statusListToken", any, true));
+            case "CBOR_INSPECT", "CBOR_TO_JSON" -> List.of(port("cbor", binary, true));
             case "CBOR_FROM_JSON" -> List.of(port("json", any, true));
             case "EIDAS_CERT_INSPECT" -> List.of(port("certificate", any, true));
             case "TRUSTED_LIST_INSPECT", "TRUSTED_LIST_VERIFY" -> List.of(port("trustedList", any, true));
@@ -152,10 +154,11 @@ public final class WalletCredentialNodeHandler implements ProcessNodeHandler {
                     port("certificateToFind", any, false));
             case "TRUSTED_LIST_FIND_CERT" -> List.of(port("trustedList", any, true), port("certificate", any, true));
             case "MDOC_ISSUE" -> List.of(port("claims", any, true), port("key", any, false));
-            case "MDOC_VERIFY", "MDOC_INSPECT" -> List.of(port("mdoc", any, true));
+            case "MDOC_VERIFY" -> List.of(port("mdoc", binary, true), port("issuerPublicKey", any, false));
+            case "MDOC_INSPECT" -> List.of(port("mdoc", binary, true));
             case "SCA_TRANSACTION_DATA" -> List.of(port("payload", any, true));
-            case "SCA_VERIFY" -> List.of(port("presentation", any, true));
-            case "OID4VP_INSPECT" -> List.of(port("request", any, true));
+            case "SCA_VERIFY" -> List.of(port("presentation", any, true), port("issuerPublicKey", any, false));
+            case "OID4VP_INSPECT" -> List.of(port("request", any, true), port("issuerPublicKey", any, false));
             case "ADES_VALIDATE" -> List.of(port("document", any, true));
             default -> throw new IllegalArgumentException("Unsupported wallet node: " + node.type);
         };
@@ -188,7 +191,8 @@ public final class WalletCredentialNodeHandler implements ProcessNodeHandler {
                 boolean wantsBinding = !value(node, "audience", "").isBlank()
                         || !value(node, "nonce", "").isBlank()
                         || NodeCatalog.isSupplied(node, "holderKey")
-                        || node.configuration.containsKey("holderKey");
+                        || node.configuration.containsKey("holderKeyFromFlow")
+                        || !value(node, "holderKey", "").isBlank();
                 if (wantsBinding) {
                     supplied(node, "holderKey");
                     if (value(node, "audience", "").isBlank() || value(node, "nonce", "").isBlank()) {
@@ -335,7 +339,7 @@ public final class WalletCredentialNodeHandler implements ProcessNodeHandler {
 
             case "MDOC_VERIFY" -> text(MdocOperations.describe(
                     bytes(inputs, "mdoc"),
-                    JOSEService.requireEcPublicKey(JWSAlgorithm.ES256, value(node, "issuerPublicKey", "")),
+                    JOSEService.requireEcPublicKey(JWSAlgorithm.ES256, setting(node, inputs, "issuerPublicKey")),
                     java.time.Instant.now(), I18nService.getInstance().getLocale()));
 
             case "MDOC_INSPECT" -> text(MdocOperations.describe(
@@ -375,7 +379,7 @@ public final class WalletCredentialNodeHandler implements ProcessNodeHandler {
             }
 
             case "OID4VP_INSPECT" -> {
-                String key = value(node, "issuerPublicKey", "");
+                String key = setting(node, inputs, "issuerPublicKey");
                 yield text(OpenId4VpInspector.describe(string(inputs, "request"),
                         blankToNull(key) == null ? null : JOSEService.createVerifier(
                                 JWSAlgorithm.parse(value(node, "algorithm", "ES256")), key),
@@ -534,7 +538,7 @@ public final class WalletCredentialNodeHandler implements ProcessNodeHandler {
     }
 
     private static void supplied(ProcessDefinition.Node n, String k) {
-        if (!n.configuration.containsKey(k)
+        if (value(n, k, "").isBlank()
                 && !"true".equalsIgnoreCase(n.configuration.get(k + "FromFlow"))
                 && !NodeCatalog.isSupplied(n, k)) {
             throw new IllegalArgumentException(k + " is required");
@@ -570,10 +574,9 @@ public final class WalletCredentialNodeHandler implements ProcessNodeHandler {
         return new String(v.bytes(), v.charset() == null ? StandardCharsets.UTF_8 : v.charset());
     }
 
+    /** Only keys are read this way. */
     private static String setting(ProcessDefinition.Node n, Map<String, FlowValue> in, String k) {
-        FlowValue v = in.get(k);
-        return v == null ? n.configuration.get(k)
-                : new String(v.bytes(), v.charset() == null ? StandardCharsets.UTF_8 : v.charset());
+        return FlowKey.of(n, in, k).text();
     }
 
     private static FlowValue text(String value) {

@@ -111,9 +111,9 @@ public final class KeyOperationsNodeHandler implements ProcessNodeHandler {
     @Override
     public Representation outputRepresentation(ProcessDefinition.Node node, Map<String, Representation> inputs) {
         return switch (node.type.toUpperCase(Locale.ROOT)) {
-            case "KCV", "KEY_COMBINE_XOR", "COMPONENT_SELECT", "PARITY_ADJUST", "PARITY_CHECK" -> Representation.HEX;
+            case "KCV", "KEY_COMBINE_XOR", "COMPONENT_SELECT", "PARITY_ADJUST" -> Representation.HEX;
             case "KEY_SPLIT_XOR" -> Representation.HEX_COMPONENTS;
-            case "TR31_WRAP", "TR31_PARSE_HEADER", "ICSF_TOKEN_PARSE", "KEY_MATERIAL_INSPECT",
+            case "PARITY_CHECK", "TR31_WRAP", "TR31_PARSE_HEADER", "ICSF_TOKEN_PARSE", "KEY_MATERIAL_INSPECT",
                     "ATALLA_AKB_WRAP", "ATALLA_AKB_PARSE_HEADER" -> Representation.TEXT_UTF8;
             case "TR31_UNWRAP", "ATALLA_AKB_UNWRAP",
                     "SAFENET_KM_ENCRYPT", "SAFENET_KM_DECRYPT",
@@ -184,7 +184,7 @@ public final class KeyOperationsNodeHandler implements ProcessNodeHandler {
             case "ATALLA_AKB_WRAP" -> {
                 requireInput(node, "mfk"); requireInput(node, "key");
                 String hdr = node.configuration.get("header");
-                if (hdr != null && !hdr.isBlank() && hdr.trim().length() != 8) {
+                if (!node.configuration.containsKey("headerFromFlow") && hdr != null && !hdr.isBlank() && hdr.trim().length() != 8) {
                     throw new IllegalArgumentException("Invalid AKB header length");
                 }
             }
@@ -202,11 +202,11 @@ public final class KeyOperationsNodeHandler implements ProcessNodeHandler {
             }
             case "FUTUREX_MFK_ENCRYPT" -> {
                 requireInput(node, "mfk"); requireInput(node, "key");
-                integer(node, "modifier", 0, 0, 4);
+                integer(node, "modifier", 0, 0, FuturexMfkOperations.VERIFIED_MODIFIERS);
             }
             case "FUTUREX_MFK_DECRYPT" -> {
                 requireInput(node, "mfk"); requireInput(node, "cryptogram");
-                integer(node, "modifier", 0, 0, 4);
+                integer(node, "modifier", 0, 0, FuturexMfkOperations.VERIFIED_MODIFIERS);
             }
             case "ICSF_TOKEN_PARSE" -> requireInput(node, "token");
             case "AES_KEYWRAP_3394", "AES_KEYWRAP_5649" -> { requireInput(node, "kek"); requireInput(node, "keyData"); validateConfiguredAesLengths(node); }
@@ -252,11 +252,11 @@ public final class KeyOperationsNodeHandler implements ProcessNodeHandler {
                         .getBytes(StandardCharsets.UTF_8));
                 case "TR31_PARSE_HEADER" -> text(TR31Operations.parseHeader(stringBytes(inputs, node, "keyBlock")));
                 case "ATALLA_AKB_WRAP" -> text(AtallaAkbOperations.wrap(stringBytes(inputs, node, "mfk"),
-                        setting(node, "header", "1PUNE000"), stringBytes(inputs, node, "key"),
+                        akbHeader(node, inputs), stringBytes(inputs, node, "key"),
                         setting(node, "padding", "").isBlank() && !inputs.containsKey("padding") ? null : stringBytes(inputs, node, "padding")));
                 case "ATALLA_AKB_UNWRAP" -> FlowValue.hex(AtallaAkbOperations.unwrap(stringBytes(inputs, node, "mfk"),
                         stringBytes(inputs, node, "keyBlock")).clearKey().getBytes(StandardCharsets.UTF_8));
-                case "ATALLA_AKB_PARSE_HEADER" -> text(AtallaAkbHeader.decode(setting(node, "header", "").isBlank() && inputs.containsKey("header") ? inputs.get("header").render().trim().split(",")[0] : setting(node, "header", "1PUNE000").split(",")[0]));
+                case "ATALLA_AKB_PARSE_HEADER" -> text(AtallaAkbHeader.decode(akbHeader(node, inputs).split(",")[0]));
                 case "SAFENET_KM_ENCRYPT" -> FlowValue.hex(SafeNetKmOperations.encrypt(
                         stringBytes(inputs, node, "key"), stringBytes(inputs, node, "km"),
                         setting(node, "format", "11"), setting(node, "variant", "00")).cryptogram().getBytes(StandardCharsets.UTF_8));
@@ -265,11 +265,11 @@ public final class KeyOperationsNodeHandler implements ProcessNodeHandler {
                         setting(node, "format", "11"), setting(node, "variant", "00")).cryptogram().getBytes(StandardCharsets.UTF_8));
                 case "FUTUREX_MFK_ENCRYPT" -> FlowValue.hex(FuturexMfkOperations.encrypt(
                         stringBytes(inputs, node, "key"), stringBytes(inputs, node, "mfk"),
-                        integer(node, "modifier", 0, 0, 4)).cryptogram().getBytes(StandardCharsets.UTF_8));
+                        integer(node, "modifier", 0, 0, FuturexMfkOperations.VERIFIED_MODIFIERS)).cryptogram().getBytes(StandardCharsets.UTF_8));
                 case "FUTUREX_MFK_DECRYPT" -> FlowValue.hex(FuturexMfkOperations.decrypt(
                         stringBytes(inputs, node, "cryptogram"), stringBytes(inputs, node, "mfk"),
-                        integer(node, "modifier", 0, 0, 4)).cryptogram().getBytes(StandardCharsets.UTF_8));
-                case "ICSF_TOKEN_PARSE" -> parseToken(node, inputs.get("token"));
+                        integer(node, "modifier", 0, 0, FuturexMfkOperations.VERIFIED_MODIFIERS)).cryptogram().getBytes(StandardCharsets.UTF_8));
+                case "ICSF_TOKEN_PARSE" -> parseToken(node, bytes(node, inputs, "token"));
                 case "KEYPAIR_GENERATE", "RSA_KEYPAIR_GENERATE" -> binary(generateKeyPair(node).getPrivate().getEncoded());
                 case "KEY_MATERIAL_INSPECT" -> text(KeyMaterialInspector.describeKey(decodeKey(node, bytes(node, inputs, "key"))));
                 default -> throw new IllegalArgumentException("Unsupported key operation");
@@ -283,11 +283,16 @@ public final class KeyOperationsNodeHandler implements ProcessNodeHandler {
         }
     }
 
-    private static FlowValue parseToken(ProcessDefinition.Node node, FlowValue token) {
-        byte[] raw = decodeHexValue(token, "token");
+    private static FlowValue parseToken(ProcessDefinition.Node node, byte[] raw) {
         Origin origin = Origin.fromValue(setting(node, "origin", "inferir"));
         com.cryptocarver.crypto.icsf.ParseResult result = IcsfTokenParser.parse(raw, origin);
         return text(IcsfTokenReport.renderText(result, origin, raw));
+    }
+
+    /** The inspector always holds a header, the usual one to begin with: the connected one goes first. */
+    private static String akbHeader(ProcessDefinition.Node node, Map<String, FlowValue> inputs) {
+        FlowValue connected = inputs.get("header");
+        return connected != null ? connected.render().trim() : setting(node, "header", "1PUNE000");
     }
 
     private static Key decodeKey(ProcessDefinition.Node node, byte[] encoded) throws Exception {
@@ -457,7 +462,7 @@ public final class KeyOperationsNodeHandler implements ProcessNodeHandler {
 
     private static void validateConfiguredHex(ProcessDefinition.Node node, String field) {
         String value = node.configuration.get(field);
-        if (value == null || value.isBlank()) return;
+        if (value == null || value.isBlank() || node.configuration.containsKey(field + "FromFlow")) return;
         // Component bundles and wrapped blobs have their own framing; ordinary
         // key inputs are deliberately strict HEX and never silently converted.
         if ("components".equals(field) || "wrapped".equals(field)) return;
