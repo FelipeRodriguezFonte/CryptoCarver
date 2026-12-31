@@ -524,6 +524,7 @@ class B05HelpCatalogTest {
         Set<String> expected = Set.of("run", "dry_run", "cancel", "load", "save", "undo", "redo", "duplicate",
                 "layout", "clear", "reset", "reverse_connection", "connect", "create_node", "configure_node",
                 "edit_menu", "presets", "sha256_preset", "base64_preset", "aes_gcm_preset", "aes_cmac_preset",
+                        "file_digest_preset", "sign_verify_preset", "tr31_preset", "pin_block_preset", "cvv_preset",
                 "zoom_in", "zoom_out", "zoom_reset", "zoom_fit", "snap_to_grid", "toggle_inspector",
                 "focus_mode", "expand_results", "open_window", "search_palette");
         for (String id : expected) {
@@ -536,7 +537,8 @@ class B05HelpCatalogTest {
             assertFalse(en.getProperty(action.descriptionKey()).contains("Aplica la acción"), id + " generic description");
         }
         for (var expectedMenu : Map.of("edit_menu", Set.of("undo", "redo", "duplicate", "layout", "clear", "reset"),
-                "presets", Set.of("sha256_preset", "base64_preset", "aes_gcm_preset", "aes_cmac_preset")).entrySet()) {
+                "presets", Set.of("sha256_preset", "base64_preset", "aes_gcm_preset", "aes_cmac_preset",
+                        "file_digest_preset", "sign_verify_preset", "tr31_preset", "pin_block_preset", "cvv_preset")).entrySet()) {
             ActionHelp menu = definition.actions().stream().filter(action -> action.id().equals(expectedMenu.getKey()))
                     .findFirst().orElseThrow();
             assertEquals(expectedMenu.getValue(), menu.options().stream().map(OptionHelp::code).collect(Collectors.toSet()));

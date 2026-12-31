@@ -38,7 +38,7 @@ class ProcessDesignerConnectionsClearUITest {
         Platform.setImplicitExit(false);
     }
 
-    private static void check(Check check) throws Exception {
+    static void check(Check check) throws Exception {
         CountDownLatch done = new CountDownLatch(1);
         Throwable[] failure = new Throwable[1];
         Platform.runLater(() -> {

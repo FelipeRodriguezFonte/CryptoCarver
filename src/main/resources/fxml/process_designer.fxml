@@ -33,13 +33,19 @@
                         <MenuItem text="Reset Defaults" onAction="#handleResetDefaults"/>
                     </items>
                 </MenuButton>
-                <MenuButton fx:id="presetsMenuButton" text="Presets" styleClass="secondary-button">
+                <MenuButton fx:id="presetsMenuButton" text="Templates" styleClass="secondary-button">
                     <items>
                         <MenuItem text="SHA-256 text digest" onAction="#handleLoadSha256Preset"/>
+                        <MenuItem text="File digest" onAction="#handleLoadFileDigestPreset"/>
                         <MenuItem text="Base64 text encode" onAction="#handleLoadBase64Preset"/>
                         <SeparatorMenuItem/>
                         <MenuItem text="AES-GCM encrypt and decrypt" onAction="#handleLoadAesGcmRoundTripPreset"/>
                         <MenuItem text="AES-CMAC" onAction="#handleLoadAesCmacPreset"/>
+                        <MenuItem text="Sign and verify" onAction="#handleLoadSignVerifyPreset"/>
+                        <SeparatorMenuItem/>
+                        <MenuItem text="TR-31 key block" onAction="#handleLoadTr31Preset"/>
+                        <MenuItem text="PIN block" onAction="#handleLoadPinBlockPreset"/>
+                        <MenuItem text="Card CVV" onAction="#handleLoadCvvPreset"/>
                     </items>
                 </MenuButton>
             </HBox>

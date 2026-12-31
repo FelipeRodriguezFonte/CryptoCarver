@@ -134,6 +134,7 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
                 }
                 break;
             case "VERIFY":
+                if (Boolean.parseBoolean(node.configuration.getOrDefault("keyFromFlow", "false"))) break;
                 String materialPath = node.configuration.get("materialPath");
                 String materialType = node.configuration.getOrDefault("materialType", "CERTIFICATE");
                 if (materialPath == null) {
@@ -230,7 +231,8 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
             case "VERIFY":
                 return List.of(
                     new PortDefinition("payload", Representation.standardValues(), true),
-                    new PortDefinition("signature", Set.of(Representation.BINARY), true)
+                    new PortDefinition("signature", Set.of(Representation.BINARY), true),
+                    new PortDefinition("key", Set.of(Representation.BINARY), false)
                 );
             case "DECRYPT":
                 return getCryptoPorts(node, Set.of(Representation.BINARY));
@@ -294,7 +296,7 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
                 return handleSign(node, payload.bytes(), inputs.get("key"));
             case "VERIFY":
                 FlowValue signature = inputs.getOrDefault("signature", FlowValue.binary(new byte[0]));
-                return handleVerify(node, payload.bytes(), signature.bytes());
+                return handleVerify(node, payload.bytes(), signature.bytes(), inputs.get("key"));
             default:
                 throw new IllegalArgumentException("Unknown operation: " + node.type);
         }
@@ -508,17 +510,18 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
         return FlowValue.binary(signature);
     }
 
-    private FlowValue handleVerify(ProcessDefinition.Node node, byte[] payload, byte[] signature) throws Exception {
+    private FlowValue handleVerify(ProcessDefinition.Node node, byte[] payload, byte[] signature, FlowValue flowKey) throws Exception {
         String algo = node.configuration.getOrDefault("algorithm", "SHA256withRSA");
         String materialType = node.configuration.getOrDefault("materialType", "CERTIFICATE");
         String materialPath = node.configuration.get("materialPath");
 
-        if (materialPath == null) {
+        if (flowKey == null && materialPath == null) {
             throw new IllegalArgumentException("Public material path is required for VERIFY.");
         }
 
-        PublicKey publicKey = readPublicKey(materialPath, materialType);
         String internalAlgo = signatureOperation(algo);
+        PublicKey publicKey = flowKey == null ? readPublicKey(materialPath, materialType)
+                : publicKeyOf(flowKey.bytes(), SignatureOperations.getExpectedKeyType(internalAlgo));
 
         try {
             boolean isValid = SignatureOperations.verify(payload, signature, publicKey, internalAlgo);
@@ -526,6 +529,21 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
         } catch (Exception e) {
             // "Una firma inválida es un resultado criptográfico válido: devolver INVALID, no lanzar excepción."
             return FlowValue.text("INVALID", StandardCharsets.UTF_8);
+        }
+    }
+
+    /** A public key, or the public half of the pair that the key generators give as PKCS#8. */
+    private static PublicKey publicKeyOf(byte[] encoded, String keyType) throws Exception {
+        java.security.KeyFactory factory = java.security.KeyFactory.getInstance(keyType, "BC");
+        try {
+            return factory.generatePublic(new java.security.spec.X509EncodedKeySpec(encoded));
+        } catch (java.security.spec.InvalidKeySpecException notPublic) {
+            try {
+                return AsymmetricKeyOperations.derivePublicKey(
+                        factory.generatePrivate(new java.security.spec.PKCS8EncodedKeySpec(encoded)));
+            } catch (java.security.spec.InvalidKeySpecException notPrivate) {
+                throw new IllegalArgumentException("The connected key does not match the signature algorithm", notPrivate);
+            }
         }
     }
 
