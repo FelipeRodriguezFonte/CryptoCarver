@@ -1,0 +1,73 @@
+/* Tokyo Night: oscuro, con la paleta del tema del mismo nombre. Va encima de theme-dark.css. */
+.root, #rootStackPane, .cc-dialog-pane {
+    -cc-bg-app: #1a1b26;
+    -cc-bg-surface: #1f2335;
+    -cc-bg-surface-raised: #292e42;
+    -cc-bg-sunken: #24283b;
+    -cc-border: #3b4261;
+    -cc-border-strong: #565f89;
+    -cc-text: #c0caf5;
+    -cc-text-secondary: #b0b7d9;
+    -cc-text-disabled: #8c94b9;
+    -cc-accent: #7aa2f7;
+    -cc-accent-hover: #95b5f9;
+    -cc-on-accent: #0c0c11;
+    -cc-focus-ring: #ff9e64;
+    -cc-selection: #33467c;
+    -cc-chrome-bg: #24283b;
+    -cc-chrome-hover: #33467c;
+    -cc-chrome-header: #1a1b26;
+    -cc-on-chrome: #c0caf5;
+    -cc-on-chrome-muted: #b0b7d9;
+    -cc-on-chrome-danger: #fbb4c1;
+    -cc-success: #9ece6a;
+    -cc-success-bg: #2b322f;
+    -cc-success-text: #cae4ad;
+    -cc-warning: #e0af68;
+    -cc-warning-bg: #342e2f;
+    -cc-warning-text: #eed3ac;
+    -cc-danger: #f7768e;
+    -cc-danger-bg: #372734;
+    -cc-danger-text: #fbb4c1;
+    -cc-info: #7dcfff;
+    -cc-info-bg: #273242;
+    -cc-info-text: #b8e5ff;
+    -cc-secret: #f7768e;
+    -cc-role-key: #e0af68;
+    -cc-role-key-bg: #342e2f;
+    -cc-role-iv: #7dcfff;
+    -cc-role-iv-bg: #273242;
+    -cc-role-data: #b0b7d9;
+    -cc-role-output: #bb9af7;
+    -cc-role-output-bg: #2f2c41;
+    -fx-base: #292e42;
+    -fx-control-inner-background: #1f2335;
+    -fx-selection-bar-non-focused: #33467c;
+    -cc-alpha-03: rgba(122,162,247,0.14);
+}
+
+/* La barra lateral lleva sus propios colores. */
+.workspace-tree-pane {
+    -cc-chrome-bg: linear-gradient(to bottom, #2c3f86, #3d2160);
+    -cc-chrome-hover: #23214e;
+    -cc-on-chrome: #dbe2ff;
+    -cc-on-chrome-muted: #b6bbe0;
+    -cc-bg-surface: #2b275e;
+    -cc-bg-surface-raised: #2b275e;
+    -cc-bg-sunken: #23214e;
+    -cc-border: #6d6a9a;
+    -cc-border-strong: #9a98b9;
+    -cc-text: #dbe2ff;
+    -cc-text-secondary: #b6bbe0;
+    -cc-text-disabled: #b6bbe0;
+    -cc-accent: #7dcfff;
+    -cc-accent-hover: #97d9ff;
+    -cc-on-accent: #1b0f2b;
+    -cc-focus-ring: #7dcfff;
+    -cc-selection: #23214e;
+    -cc-warning: #7dcfff;
+    -cc-alpha-01: rgba(255,255,255,0.12);
+    -cc-alpha-02: rgba(255,255,255,0.16);
+    -fx-base: #2b275e;
+    -fx-control-inner-background: #2b275e;
+}

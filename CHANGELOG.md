@@ -22,6 +22,9 @@
   RSA-PSS y ECDSA con SHA-384.
 - **Ocho temas.** Además de Sistema, Claro y Oscuro: Papel, Cielo, Medianoche, Violeta, Terminal y Alto contraste. Se
   eligen en **Ver → Apariencia**, cada uno con su muestra, y cambian al momento en todas las ventanas.
+- **Ocho temas más, con la barra lateral en color.** Claros: Amanecer (Rosé Pine Dawn), Latte (Catppuccin) y Berenjena
+  (el morado de Slack). Oscuros: Dracula, Nord, Tokyo Night, Gruvbox y Neón (SynthWave '84). Los tonos que no se leían
+  bien se han oscurecido o aclarado lo justo.
 - **El histórico, sin «Más…».** Lo que se hace con las operaciones elegidas está debajo de la lista (exportar, añadir
   al Shelf, comparar, etiquetar y eliminar). Lo que afecta a todo, arriba, junto al número de operaciones.
 - **El histórico se exporta igual.** Se eligen las operaciones y salen con sus datos y sus nombres en los mismos tres

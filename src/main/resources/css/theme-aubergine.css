@@ -1,0 +1,71 @@
+/* Berenjena: claro, con la barra lateral en el morado de Slack. Va encima de theme-light.css. */
+.root, #rootStackPane, .cc-dialog-pane {
+    -cc-bg-app: #f8f4f9;
+    -cc-bg-surface: #fdfbfd;
+    -cc-bg-surface-raised: #ffffff;
+    -cc-bg-sunken: #efe7f0;
+    -cc-border: #dfd2e1;
+    -cc-border-strong: #aa96ad;
+    -cc-text: #1d1c1d;
+    -cc-text-secondary: #5c4f5e;
+    -cc-text-disabled: #6d5f6f;
+    -cc-accent: #611f69;
+    -cc-accent-hover: #4e1954;
+    -cc-on-accent: #ffffff;
+    -cc-focus-ring: #1264a3;
+    -cc-selection: #ead9ec;
+    -cc-navigation-text-background: #5c4f5e;
+    -cc-chrome-bg: #efe7f0;
+    -cc-chrome-hover: #ead9ec;
+    -cc-chrome-header: #f8f4f9;
+    -cc-on-chrome: #1d1c1d;
+    -cc-on-chrome-muted: #5c4f5e;
+    -cc-on-chrome-danger: #6a0a25;
+    -cc-success: #1c6b49;
+    -cc-success-bg: #d9e4e0;
+    -cc-success-text: #0f3b28;
+    -cc-warning: #8a5300;
+    -cc-warning-bg: #ebe0d5;
+    -cc-warning-text: #4c2e00;
+    -cc-danger: #c01343;
+    -cc-danger-bg: #f3d6df;
+    -cc-danger-text: #6a0a25;
+    -cc-info: #1264a3;
+    -cc-info-bg: #d7e3ef;
+    -cc-info-text: #0a375a;
+    -cc-secret: #c01343;
+    -cc-role-key: #8a5300;
+    -cc-role-key-bg: #ebe0d5;
+    -cc-role-iv: #1264a3;
+    -cc-role-iv-bg: #d7e3ef;
+    -cc-role-data: #5c4f5e;
+    -cc-role-output: #7c2d86;
+    -cc-role-output-bg: #e8daea;
+    -cc-alpha-03: rgba(97,31,105,0.14);
+}
+
+/* La barra lateral lleva sus propios colores. */
+.workspace-tree-pane {
+    -cc-chrome-bg: linear-gradient(to bottom, #5a1a61, #2f0a33);
+    -cc-chrome-hover: #69416e;
+    -cc-on-chrome: #ffffff;
+    -cc-on-chrome-muted: #d6cbd7;
+    -cc-bg-surface: #2c0c30;
+    -cc-bg-surface-raised: #2c0c30;
+    -cc-bg-sunken: #69416e;
+    -cc-border: #78547d;
+    -cc-border-strong: #a288a4;
+    -cc-text: #ffffff;
+    -cc-text-secondary: #d6cbd7;
+    -cc-text-disabled: #d6cbd7;
+    -cc-accent: #ecb22e;
+    -cc-accent-hover: #f0c158;
+    -cc-on-accent: #150417;
+    -cc-focus-ring: #ecb22e;
+    -cc-selection: #69416e;
+    -cc-warning: #ecb22e;
+    -cc-alpha-01: rgba(255,255,255,0.12);
+    -cc-alpha-02: rgba(255,255,255,0.16);
+    -fx-base: #2c0c30;
+    -fx-control-inner-background: #2c0c30;
+}
