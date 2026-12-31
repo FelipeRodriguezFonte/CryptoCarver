@@ -46,6 +46,7 @@ public class ProcessDesignerController {
     @FXML private TextField processNameField;
     @FXML private Label selectedNodeLabel;
     @FXML private Label inputContractLabel;
+    @FXML private Label nodeProblemLabel;
     @FXML private Label outputContractLabel;
     @FXML VBox nodeNameFieldGroup;
     @FXML TextField nodeNameField;
@@ -137,7 +138,9 @@ public class ProcessDesignerController {
     private final ProcessSelectionCoordinator selectionCoordinator = new ProcessSelectionCoordinator();
     private final ProcessConnectionCoordinator connectionCoordinator = new ProcessConnectionCoordinator();
     private ProcessCanvasRenderer processCanvasRenderer;
-    private ProcessPreflightPresenter processPreflightPresenter;
+    /** Block to what stops it, in English, since the last simulation or run. */
+    private final Map<String, String> problems = new java.util.LinkedHashMap<>();
+    private boolean problemsFromRun;
 
     public Runnable onExecutionFinished;
     public java.util.function.Consumer<NodeExecutionEvent> onNodeExecutionEvent;
@@ -153,6 +156,11 @@ public class ProcessDesignerController {
         };
         I18nService.getInstance().addLocaleChangeListener(localeChangeListener);
         configureExecutionStatusTable();
+        if (executionStatusTable != null) {
+            executionStatusTable.getSelectionModel().selectedItemProperty().addListener((observed, before, row) -> {
+                if (row != null && isBlock(row.getNodeId()) && (selected == null || !selected.id.equals(row.getNodeId()))) openBlock(row.getNodeId());
+            });
+        }
         if (executionStatusTable != null) executionStatusTable.setPlaceholder(new Label(t("module.process.executionPlaceholder")));
         // The narrow inspector must accommodate localized captions on GTK and macOS.
         if (nodeInspector != null) {
@@ -488,6 +496,7 @@ public class ProcessDesignerController {
     }
 
     private void recordStateChange(String desc, ProcessDefinition before) {
+        forgetRunFailure();
         recordEdits(before);
         undoRedoCoordinator.recordStateChange(desc, before, undoRedoView());
     }
@@ -601,6 +610,7 @@ public class ProcessDesignerController {
     /** @param complete whether the change is whole, as an option is; what is typed is once the field is left */
     private void settingChanged(boolean complete) {
         if (selected == null) return;
+        forgetRunFailure();
         applyEdits();
         if (complete) recordEdits(toDefinition());
         redraw();
@@ -641,6 +651,7 @@ public class ProcessDesignerController {
 
     // --- Redraw and Node/Connection Rendering ---
     void redraw() {
+        reviewProblems();
         processCanvasRenderer().redraw(canvasView());
         updateRepresentationContract(selected);
     }
@@ -673,7 +684,8 @@ public class ProcessDesignerController {
                 this::updateCanvasGeometry,
                 () -> validationCounter++,
                 this::recordStateChange,
-                this::portLabel);
+                this::portLabel,
+                this::problemOf);
     }
 
     private void startConnectionDrag(ProcessDefinition.Node sourceNode) { connectionCoordinator.startConnectionDrag(connectionView(), sourceNode); }
@@ -850,13 +862,22 @@ public class ProcessDesignerController {
         selectedConnection = null;
         selectedNodeIds.clear();
         transientSecrets.clear();
+        forgetRunFailure();
         updateSelectionUi();
         updateCanvasGeometry();
         redraw();
     }
 
+    /** Another process: neither the last run nor the inspector goes on showing the one before. */
+    private void open(ProcessDefinition definition) {
+        load(definition);
+        clearRunPanel();
+        if (!nodes.isEmpty()) select(nodes.get(0));
+        redraw();
+    }
+
     private void loadPreset(ProcessDefinition preset) {
-        load(preset);
+        open(preset);
         if (executionOutputArea != null) {
             executionOutputArea.setText(t("module.process.presetLoaded", preset.name));
         }
@@ -873,6 +894,7 @@ public class ProcessDesignerController {
 
     /** What reaches the block and what comes out of it, as it is connected and set up now. */
     private void updateRepresentationContract(ProcessDefinition.Node node) {
+        if (nodeProblemLabel != null) show(nodeProblemLabel, node == null ? null : problemOf(node.id));
         if (inputContractLabel == null || outputContractLabel == null || node == null) return;
         FlowRepresentations flow = new FlowRepresentations(toDefinition());
         com.cryptocarver.model.process.ProcessNodeHandler.PortDefinition port = FlowRepresentations.mainInput(node);
@@ -993,6 +1015,7 @@ public class ProcessDesignerController {
             selected = null;
             selectedConnection = null;
             transientSecrets.clear();
+            clearRunPanel();
             if (workflowCanvas != null) workflowCanvas.getChildren().clear();
             updateSelectionUi();
             updateCanvasGeometry();
@@ -1026,11 +1049,11 @@ public class ProcessDesignerController {
     @FXML public void handleAddWssVerifySignature() { addNode("WSS_VERIFY_SIGNATURE", "WSS Verify Signature", 280, 180); }
     @FXML public void handleAddWssUsernameToken() { addNode("WSS_USERNAME_TOKEN_ADD", "Add WSS UsernameToken", 280, 180); }
     @FXML public void handleAddWssVerifyUsernameToken() { addNode("WSS_USERNAME_TOKEN_VERIFY", "Verify WSS UsernameToken", 280, 180); }
-    @FXML public void handleAddAesKeyGenerate() { addNode("AES_KEY_GENERATE", "Generate AES key", 180, 180); }
+    @FXML public void handleAddAesKeyGenerate() { addNode("AES_KEY_GENERATE", UiText.localize("Generate AES key"), 180, 180); }
     @FXML public void handleAddPbkdf2() { addNode("KDF_PBKDF2", "PBKDF2", 240, 180); }
     @FXML public void handleAddRsaKeypairGenerate() { addNode("RSA_KEYPAIR_GENERATE", "Generate RSA key pair", 180, 180); }
     @FXML public void handleAddRandomBytes() { addNode("RANDOM_BYTES", "Random bytes", 60, 180); }
-    @FXML public void handleAddBase64Encode() { addNode("BASE64_ENCODE", "Base64 Encode", 250, 150); }
+    @FXML public void handleAddBase64Encode() { addNode("BASE64_ENCODE", UiText.localize("Base64 Encode"), 250, 150); }
     @FXML public void handleAddBase64Decode() { addNode("BASE64_DECODE", "Base64 Decode", 250, 150); }
     @FXML public void handleAddBase64UrlEncode() { addNode("BASE64URL_ENCODE", "Base64URL Encode", 250, 150); }
     @FXML public void handleAddBase64UrlDecode() { addNode("BASE64URL_DECODE", "Base64URL Decode", 250, 150); }
@@ -1077,7 +1100,7 @@ public class ProcessDesignerController {
     // --- Presets ---
     @FXML public void handleLoadSha256Preset() {
         ProcessDefinition preset = new ProcessDefinition();
-        preset.name = "SHA-256 text digest";
+        preset.name = UiText.localize("SHA-256 text digest");
         ProcessDefinition.Node input = new ProcessDefinition.Node("input", "CONSOLE_INPUT", UiText.localize("Console input"), 60, 160);
         input.configuration.put("value", "Hello, CryptoForge");
         ProcessDefinition.Node hash = new ProcessDefinition.Node("hash", "HASH", "SHA-256", 260, 160);
@@ -1091,10 +1114,10 @@ public class ProcessDesignerController {
 
     @FXML public void handleLoadBase64Preset() {
         ProcessDefinition preset = new ProcessDefinition();
-        preset.name = "Base64 text encode";
+        preset.name = UiText.localize("Base64 text encode");
         ProcessDefinition.Node input = new ProcessDefinition.Node("input", "CONSOLE_INPUT", UiText.localize("Console input"), 60, 160);
         input.configuration.put("value", "Hello, CryptoForge");
-        ProcessDefinition.Node encode = new ProcessDefinition.Node("encode", "BASE64_ENCODE", "Base64 Encode", 260, 160);
+        ProcessDefinition.Node encode = new ProcessDefinition.Node("encode", "BASE64_ENCODE", UiText.localize("Base64 Encode"), 260, 160);
         ProcessDefinition.Node output = new ProcessDefinition.Node("output", "CONSOLE_OUTPUT", UiText.localize("Console output"), 460, 160);
         preset.nodes.addAll(List.of(input, encode, output));
         preset.connections.add(new ProcessDefinition.Connection("input", "encode", "input"));
@@ -1104,26 +1127,26 @@ public class ProcessDesignerController {
 
     @FXML public void handleLoadAesGcmRoundTripPreset() {
         ProcessDefinition preset = new ProcessDefinition();
-        preset.name = "AES-GCM encrypt and decrypt";
-        ProcessDefinition.Node input = new ProcessDefinition.Node("input", "CONSOLE_INPUT", "Plaintext", 40, 140);
+        preset.name = UiText.localize("AES-GCM encrypt and decrypt");
+        ProcessDefinition.Node input = new ProcessDefinition.Node("input", "CONSOLE_INPUT", UiText.localize("Plaintext"), 40, 140);
         input.configuration.put("value", "Hello, CryptoForge");
-        ProcessDefinition.Node key = new ProcessDefinition.Node("key", "AES_KEY_GENERATE", "Generate AES key", 220, 300);
+        ProcessDefinition.Node key = new ProcessDefinition.Node("key", "AES_KEY_GENERATE", UiText.localize("Generate AES key"), 220, 300);
         key.configuration.put("keySize", "256");
         key.configuration.put("keyAlgorithm", "AES");
-        ProcessDefinition.Node iv = new ProcessDefinition.Node("iv", "RANDOM_BYTES", "Random 12-byte IV", 220, 40);
+        ProcessDefinition.Node iv = new ProcessDefinition.Node("iv", "RANDOM_BYTES", UiText.localize("Random 12-byte IV"), 220, 40);
         iv.configuration.put("length", "12");
-        ProcessDefinition.Node encrypt = new ProcessDefinition.Node("encrypt", "ENCRYPT", "Encrypt AES-GCM", 410, 140);
+        ProcessDefinition.Node encrypt = new ProcessDefinition.Node("encrypt", "ENCRYPT", UiText.localize("Encrypt AES-GCM"), 410, 140);
         encrypt.configuration.put("algorithm", "AES/GCM/NoPadding");
         encrypt.configuration.put("keyFormat", "HEX");
         encrypt.configuration.put("generateNonce", "false");
         encrypt.configuration.put("outputFormat", "RAW");
-        ProcessDefinition.Node decrypt = new ProcessDefinition.Node("decrypt", "DECRYPT", "Decrypt AES-GCM", 620, 140);
+        ProcessDefinition.Node decrypt = new ProcessDefinition.Node("decrypt", "DECRYPT", UiText.localize("Decrypt AES-GCM"), 620, 140);
         decrypt.configuration.put("algorithm", "AES/GCM/NoPadding");
         decrypt.configuration.put("keyFormat", "HEX");
         decrypt.configuration.put("generateNonce", "false");
         decrypt.configuration.put("outputFormat", "RAW");
-        ProcessDefinition.Node decode = new ProcessDefinition.Node("decode", "UTF8_DECODE", "Decode UTF-8", 820, 140);
-        ProcessDefinition.Node output = new ProcessDefinition.Node("output", "CONSOLE_OUTPUT", "Recovered text", 1000, 140);
+        ProcessDefinition.Node decode = new ProcessDefinition.Node("decode", "UTF8_DECODE", UiText.localize("Decode UTF-8"), 820, 140);
+        ProcessDefinition.Node output = new ProcessDefinition.Node("output", "CONSOLE_OUTPUT", UiText.localize("Recovered text"), 1000, 140);
         preset.nodes.addAll(List.of(input, key, iv, encrypt, decrypt, decode, output));
         preset.connections.add(new ProcessDefinition.Connection("input", "encrypt", "payload"));
         preset.connections.add(new ProcessDefinition.Connection("key", "encrypt", "key"));
@@ -1139,15 +1162,15 @@ public class ProcessDesignerController {
     @FXML public void handleLoadAesCmacPreset() {
         ProcessDefinition preset = new ProcessDefinition();
         preset.name = "AES-CMAC";
-        ProcessDefinition.Node input = new ProcessDefinition.Node("input", "CONSOLE_INPUT", "Message", 60, 140);
+        ProcessDefinition.Node input = new ProcessDefinition.Node("input", "CONSOLE_INPUT", UiText.localize("Message"), 60, 140);
         input.configuration.put("value", "Hello, CryptoForge");
-        ProcessDefinition.Node key = new ProcessDefinition.Node("key", "AES_KEY_GENERATE", "Generate AES key", 260, 280);
+        ProcessDefinition.Node key = new ProcessDefinition.Node("key", "AES_KEY_GENERATE", UiText.localize("Generate AES key"), 260, 280);
         key.configuration.put("keySize", "256");
         key.configuration.put("keyAlgorithm", "AES");
         ProcessDefinition.Node mac = new ProcessDefinition.Node("mac", "MAC", "CMAC-AES", 420, 140);
         mac.configuration.put("algorithm", "CMAC-AES");
         mac.configuration.put("keyFormat", "HEX");
-        ProcessDefinition.Node output = new ProcessDefinition.Node("output", "CONSOLE_OUTPUT", "CMAC output", 640, 140);
+        ProcessDefinition.Node output = new ProcessDefinition.Node("output", "CONSOLE_OUTPUT", UiText.localize("CMAC output"), 640, 140);
         preset.nodes.addAll(List.of(input, key, mac, output));
         preset.connections.add(new ProcessDefinition.Connection("input", "mac", "payload"));
         preset.connections.add(new ProcessDefinition.Connection("key", "mac", "key"));
@@ -1187,7 +1210,7 @@ public class ProcessDesignerController {
         File file = chooser.showOpenDialog(workflowCanvas.getScene().getWindow());
         if (file == null) return;
         try {
-            load(ProcessDefinitionCodec.deserialize(Files.readString(file.toPath(), StandardCharsets.UTF_8)));
+            open(ProcessDefinitionCodec.deserialize(Files.readString(file.toPath(), StandardCharsets.UTF_8)));
         } catch (Exception e) {
             fileFailed(t("module.process.openFailed", e.getMessage()), e);
         }
@@ -1211,22 +1234,64 @@ public class ProcessDesignerController {
                 () -> inputCol, () -> outputCol, () -> statusCol, () -> durationCol, () -> inspectCol,
                 () -> runProcessButton, () -> cancelProcessButton, () -> processProgressBar,
                 () -> processStatusLabel, () -> executionOutputArea, () -> selected, this::getInspectorControl,
-                this::nodeLabel, this::t, this::showPreflightFailure,
+                this::nodeLabel, this::t, this::showProblems, files -> confirmOverwrite.test(files),
                 () -> onNodeExecutionEvent, () -> onExecutionFinished);
     }
 
-    private void showPreflightFailure(String message) {
-        processPreflightPresenter().show(preflightView(), message);
+    /** Marks the blocks that stop the process, and opens the first one when it could not start. */
+    private void showProblems(Map<String, String> found, boolean fromRun) {
+        problems.clear();
+        problems.putAll(found);
+        problemsFromRun = fromRun;
+        if (!problemsFromRun) found.keySet().stream().filter(this::isBlock).findFirst().ifPresent(this::openBlock);
+        redraw();
     }
 
-    private ProcessPreflightPresenter processPreflightPresenter() {
-        if (processPreflightPresenter == null) processPreflightPresenter = new ProcessPreflightPresenter();
-        return processPreflightPresenter;
+    private boolean isBlock(String id) { return nodes.stream().anyMatch(node -> node.id.equals(id)); }
+
+    private void openBlock(String id) {
+        selectedNodeIds.clear();
+        selectNodeById(id);
     }
 
-    private ProcessPreflightPresenter.View preflightView() {
-        return new ProcessPreflightPresenter.View(() -> executionStatusTable, () -> executionOutputArea,
-                message -> t("module.process.feedback.failed", message));
+    /** What has been put right since the last check loses its mark; the rest keeps it, with what it needs now. */
+    private void reviewProblems() {
+        if (problems.isEmpty() || problemsFromRun) return;
+        ProcessDefinition definition = toExecutableDefinition();
+        Map<String, String> now = ProcessNotices.byBlock(com.cryptocarver.model.process.ProcessValidator.dryRun(definition));
+        problems.keySet().retainAll(now.keySet());
+        problems.replaceAll((id, before) -> now.get(id));
+    }
+
+    /** A failure while running cannot be checked again without running: any change to the process puts its mark away. */
+    private void forgetRunFailure() {
+        if (problemsFromRun) problems.clear();
+        problemsFromRun = false;
+    }
+
+    private String problemOf(String id) {
+        String problem = problems.get(id);
+        return problem == null ? null : com.cryptocarver.service.ErrorWords.localize(problem);
+    }
+
+    /** Asks before a run replaces files; the tests answer it. */
+    java.util.function.Predicate<List<File>> confirmOverwrite = this::askOverwrite;
+
+    private boolean askOverwrite(List<File> files) {
+        javafx.stage.Window owner = workflowCanvas == null || workflowCanvas.getScene() == null ? null : workflowCanvas.getScene().getWindow();
+        return dialogService.confirmDestructive(owner, t("module.process.overwrite.title"),
+                t("module.process.overwrite.detail", files.stream().map(File::getPath).collect(java.util.stream.Collectors.joining("\n"))),
+                t("module.process.overwrite.confirm"));
+    }
+
+    /** What the last run left on screen says nothing about another process. */
+    private void clearRunPanel() {
+        problems.clear();
+        problemsFromRun = false;
+        if (executionStatusTable != null) executionStatusTable.getItems().clear();
+        if (executionOutputArea != null) executionOutputArea.clear();
+        if (processProgressBar != null) processProgressBar.setProgress(0);
+        if (processStatusLabel != null) processStatusLabel.setText("");
     }
 
     String renderExecutionResult(ProcessDefinition definition, Map<String, com.cryptocarver.model.process.FlowValue> result,

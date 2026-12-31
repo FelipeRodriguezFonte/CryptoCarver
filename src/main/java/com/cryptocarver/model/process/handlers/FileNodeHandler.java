@@ -77,11 +77,31 @@ public class FileNodeHandler implements ProcessNodeHandler {
         return OutputFormat.representation(node, inputs.getOrDefault("input", Representation.BINARY));
     }
 
-    private java.io.File resolveFile(ProcessDefinition.Node node) {
+    /** The file of a block, or null while it has none. */
+    public static java.io.File fileOf(ProcessDefinition.Node node) {
         String path = node.configuration.get("filePath");
-        if (path == null) path = node.configuration.get("path"); // fallback for tests
-        if (path == null) throw new IllegalArgumentException("No filePath configured for " + node.id);
-        return new java.io.File(path);
+        if (path == null) path = node.configuration.get("path");
+        return path == null || path.isBlank() ? null : new java.io.File(path);
+    }
+
+    /** What stops a block from reading or writing its file, or null. It only looks: it creates nothing. */
+    public static String problem(ProcessDefinition.Node node) {
+        java.io.File file = fileOf(node);
+        if (file == null) return "The file path is missing";
+        if (file.isDirectory()) return "The path is a folder, not a file: " + file.getPath();
+        if ("FILE_INPUT".equalsIgnoreCase(node.type)) {
+            if (!file.exists()) return "The file does not exist: " + file.getPath();
+            return file.canRead() ? null : "The file cannot be read: " + file.getPath();
+        }
+        java.io.File folder = file.getAbsoluteFile().getParentFile();
+        if (folder != null && !folder.isDirectory()) return "The folder does not exist: " + folder.getPath();
+        return file.exists() && !file.canWrite() ? "The file cannot be written: " + file.getPath() : null;
+    }
+
+    private static java.io.File resolveFile(ProcessDefinition.Node node) {
+        String problem = problem(node);
+        if (problem != null) throw new IllegalArgumentException(problem);
+        return fileOf(node);
     }
 
     @Override

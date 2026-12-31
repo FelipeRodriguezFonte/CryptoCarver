@@ -88,7 +88,7 @@ public final class ProcessEngine {
         for (ProcessDefinition.Connection conn : definition.connections) {
             if (!ids.contains(conn.from)) throw new IllegalArgumentException("Connection from unknown node: " + conn.from);
             if (!ids.contains(conn.to)) throw new IllegalArgumentException("Connection to unknown node: " + conn.to);
-            if (conn.from.equals(conn.to)) throw new IllegalArgumentException("Self-link on node: " + conn.from);
+            if (conn.from.equals(conn.to)) throw new ProcessNodeException(conn.from, "Self-link on node: " + conn.from);
 
             ProcessDefinition.Node targetNode = nodeMap.get(conn.to);
             ProcessNodeHandler targetHandler = getHandlerFor(targetNode.type);
@@ -105,9 +105,9 @@ public final class ProcessEngine {
                     assignedPort = "payload";
                     conn.targetPort = assignedPort;
                 } else if (targetPorts.size() > 1) {
-                    throw new IllegalArgumentException("Connection to multi-port node requires explicit targetPort: " + conn.to);
+                    throw new ProcessNodeException(conn.to, "Connection to multi-port node requires explicit targetPort: " + conn.to);
                 } else {
-                    throw new IllegalArgumentException("Connection to node with no input ports: " + conn.to);
+                    throw new ProcessNodeException(conn.to, "Connection to node with no input ports: " + conn.to);
                 }
             } else {
                 boolean portExists = targetPorts.stream().anyMatch(p -> p.name().equals(conn.targetPort));
@@ -117,13 +117,13 @@ public final class ProcessEngine {
                         assignedPort = "input";
                         conn.targetPort = assignedPort;
                     } else {
-                        throw new IllegalArgumentException("Unknown target port '" + assignedPort + "' on node: " + describe(targetNode));
+                        throw new ProcessNodeException(conn.to, "Unknown target port '" + assignedPort + "' on node: " + describe(targetNode));
                     }
                 }
             }
 
             if (portBindings.get(conn.to).containsKey(assignedPort)) {
-                throw new IllegalArgumentException("Multiple connections to the same port '" + assignedPort
+                throw new ProcessNodeException(conn.to, "Multiple connections to the same port '" + assignedPort
                         + "' on node: " + describe(nodeMap.get(conn.to)));
             }
             portBindings.get(conn.to).put(assignedPort, conn.from);
@@ -135,7 +135,11 @@ public final class ProcessEngine {
 
         // Validate configuration after graph ports are known: a key may be supplied by an upstream key-material node.
         for (ProcessDefinition.Node node : definition.nodes) {
-            getHandlerFor(node.type).validateConfiguration(node);
+            try {
+                getHandlerFor(node.type).validateConfiguration(node);
+            } catch (IllegalArgumentException e) {
+                throw new ProcessNodeException(node.id, e.getMessage(), e);
+            }
         }
 
         // Validate missing required ports
@@ -144,7 +148,7 @@ public final class ProcessEngine {
             ProcessNodeHandler handler = getHandlerFor(node.type);
             for (ProcessNodeHandler.PortDefinition port : handler.inputPorts(node)) {
                 if (port.required() && !portBindings.get(id).containsKey(port.name())) {
-                    throw new IllegalArgumentException("Missing required connection to port '" + port.name() + "' on node: " + node.label);
+                    throw new ProcessNodeException(node.id, "Missing required connection to port '" + port.name() + "' on node: " + node.label);
                 }
             }
         }
@@ -191,7 +195,7 @@ public final class ProcessEngine {
                     .findFirst().orElseThrow();
 
                 if (!portDef.acceptedRepresentations().contains(outRep)) {
-                    throw new IllegalArgumentException(String.format("Invalid connection: port '%s' on '%s' expects %s but receives %s from '%s'", targetPortName, targetNode.label, portDef.acceptedRepresentations(), outRep, sourceNode.label));
+                    throw new ProcessNodeException(targetNode.id, String.format("Invalid connection: port '%s' on '%s' expects %s but receives %s from '%s'", targetPortName, targetNode.label, portDef.acceptedRepresentations(), outRep, sourceNode.label));
                 }
 
                 int in = inDegree.get(neighbor) - 1;
@@ -216,6 +220,7 @@ public final class ProcessEngine {
         Set<String> completed = new HashSet<>();
 
         int stepCount = 1;
+        String failedId = null;
 
         try {
             while (completed.size() < definition.nodes.size()) {
@@ -273,6 +278,7 @@ public final class ProcessEngine {
                         if (context != null && context.isCancelled()) {
                             return values;
                         }
+                        failedId = node.id;
                         if (context.eventListener() != null) {
                             context.eventListener().accept(new NodeExecutionEvent(
                                 node.id, stepCount, node.label, node.type, NodeExecutionState.ERROR, Duration.ofNanos(System.nanoTime() - start),
@@ -290,10 +296,10 @@ public final class ProcessEngine {
         } catch (Exception e) {
             // Mark remaining nodes as skipped
             for (ProcessDefinition.Node node : definition.nodes) {
-                if (!completed.contains(node.id)) {
+                if (!completed.contains(node.id) && !node.id.equals(failedId)) {
                     if (context.eventListener() != null) {
                         context.eventListener().accept(new NodeExecutionEvent(
-                            node.id, stepCount, node.label, node.type, NodeExecutionState.SKIPPED, Duration.ZERO,
+                            node.id, ++stepCount, node.label, node.type, NodeExecutionState.SKIPPED, Duration.ZERO,
                             null, 0, null, 0, "Skipped due to previous error"
                         ));
                     }

@@ -72,7 +72,8 @@ final class ProcessCanvasRenderer {
                 Runnable updateCanvasGeometry,
                 Runnable incrementValidationCounter,
                 BiConsumer<String, ProcessDefinition> recordStateChange,
-                Function<String, String> portLabel) {
+                Function<String, String> portLabel,
+                Function<String, String> problem) {
         View {
             java.util.Objects.requireNonNull(workflowCanvas);
             java.util.Objects.requireNonNull(nodes);
@@ -96,6 +97,7 @@ final class ProcessCanvasRenderer {
             java.util.Objects.requireNonNull(incrementValidationCounter);
             java.util.Objects.requireNonNull(recordStateChange);
             java.util.Objects.requireNonNull(portLabel);
+            java.util.Objects.requireNonNull(problem);
         }
     }
 
@@ -317,6 +319,17 @@ final class ProcessCanvasRenderer {
             sourceMarker.setTranslateX(46);
             sourceMarker.setTranslateY(-25);
             nodeView.getChildren().add(sourceMarker);
+        }
+        String problem = view.problem().apply(node.id);
+        if (problem != null) {
+            nodeView.getStyleClass().add("problem");
+            Label problemMarker = new Label("!");
+            problemMarker.getStyleClass().addAll("process-marker", "problem");
+            StackPane.setAlignment(problemMarker, Pos.BOTTOM_RIGHT);
+            StackPane.setMargin(problemMarker, new Insets(0, 8, 6, 0));
+            nodeView.getChildren().add(problemMarker);
+            nodeView.setAccessibleHelp(problem);
+            Tooltip.install(nodeView, new Tooltip(problem));
         }
 
         final double[] dragStartPos = new double[4];

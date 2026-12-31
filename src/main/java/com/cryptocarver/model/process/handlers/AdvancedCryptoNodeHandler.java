@@ -250,11 +250,16 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
 
         if ("ENCRYPT".equals(node.type) || "DECRYPT".equals(node.type)) {
             String algorithm = node.configuration.getOrDefault("algorithm", "AES/GCM/NoPadding");
-            SymmetricCipherSpec spec = SymmetricCipherSpec.fromAlgorithm(algorithm);
-            if (spec.ivLength > 0) {
+            SymmetricCipherSpec spec = null;
+            try {
+                spec = SymmetricCipherSpec.fromAlgorithm(algorithm);
+            } catch (IllegalArgumentException unknown) {
+                // An opened file may name any algorithm: the block is drawn with every port, and validation refuses it.
+            }
+            if (spec == null || spec.ivLength > 0) {
                 ports.add(new PortDefinition("iv", Set.of(Representation.BINARY), false));
             }
-            if (spec.aead) {
+            if (spec == null || spec.aead) {
                 ports.add(new PortDefinition("aad", Representation.standardValues(), false));
             }
         }
@@ -545,9 +550,9 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
         }
 
         if ("HEX".equals(format)) {
-            return HexFormat.of().parseHex(keyStr);
+            return com.cryptocarver.model.process.Encoded.hex(keyStr);
         } else if ("BASE64".equals(format)) {
-            return Base64.getDecoder().decode(keyStr.trim());
+            return com.cryptocarver.model.process.Encoded.base64(keyStr.trim());
         } else if ("UTF-8".equals(format)) {
             return keyStr.getBytes(StandardCharsets.UTF_8);
         } else {
@@ -644,9 +649,9 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
     private byte[] decodeConfiguredIv(ProcessDefinition.Node node, String ivString) {
         String format = node.configuration.getOrDefault("keyFormat", "HEX");
         if ("HEX".equals(format) || "UTF-8".equals(format)) {
-            return HexFormat.of().parseHex(ivString.trim());
+            return com.cryptocarver.model.process.Encoded.hex(ivString.trim());
         } else if ("BASE64".equals(format)) {
-            return Base64.getDecoder().decode(ivString.trim());
+            return com.cryptocarver.model.process.Encoded.base64(ivString.trim());
         } else {
             throw new IllegalArgumentException("Unknown nonce format: " + format);
         }

@@ -91,6 +91,7 @@
                         <!-- Node inspector: only what describes and configures the selected block -->
                         <VBox styleClass="module-pane-content" fx:id="nodeInspector" spacing="6" minWidth="-1" prefWidth="300" SplitPane.resizableWithParent="false">
                             <Label styleClass="ux-inline-601a4c676b" fx:id="selectedNodeLabel" wrapText="true"/>
+                            <Label styleClass="process-problem" fx:id="nodeProblemLabel" wrapText="true" minHeight="-Infinity" managed="false" visible="false"/>
                             <Label styleClass="ux-inline-25e6beb3a5" fx:id="inputContractLabel" managed="false" visible="false"/>
                             <Label styleClass="ux-inline-25e6beb3a5" fx:id="outputContractLabel" managed="false" visible="false"/>
                             <VBox fx:id="nodeNameFieldGroup" spacing="2">
@@ -116,11 +117,11 @@
                     <TableView styleClass="ux-inline-ab4da656fa" fx:id="executionStatusTable" prefHeight="110" minHeight="0" VBox.vgrow="ALWAYS">
                         <columns>
                             <TableColumn fx:id="stepCol" text="#" prefWidth="42" sortable="false"/>
-                            <TableColumn fx:id="stepNameCol" text="Step" prefWidth="150" sortable="false"/>
-                            <TableColumn fx:id="operationCol" text="Operation" prefWidth="130" sortable="false"/>
+                            <TableColumn fx:id="stepNameCol" text="Step" prefWidth="140" sortable="false"/>
+                            <TableColumn fx:id="operationCol" text="Operation" prefWidth="125" sortable="false"/>
                             <TableColumn fx:id="inputCol" text="Input" prefWidth="115" sortable="false"/>
                             <TableColumn fx:id="outputCol" text="Output" prefWidth="115" sortable="false"/>
-                            <TableColumn fx:id="statusCol" text="Status" prefWidth="90" sortable="false"/>
+                            <TableColumn fx:id="statusCol" text="Status" prefWidth="125" sortable="false"/>
                             <TableColumn fx:id="durationCol" text="Duration" prefWidth="95" sortable="false"/>
                         </columns>
                     </TableView>

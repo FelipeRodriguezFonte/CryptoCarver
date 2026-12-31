@@ -1,5 +1,8 @@
 package com.cryptocarver.model.process;
 
+import com.cryptocarver.model.process.handlers.FileNodeHandler;
+import com.cryptocarver.model.process.handlers.SymmetricCipherSpec;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -86,6 +89,8 @@ public final class ProcessValidator {
             if (!ids.add(node.id)) {
                 results.add(StepValidationResult.blocked(node.id, "id", "Duplicate node ID: " + node.id));
             }
+            // As in the engine: where a key or an IV comes from is read from the connections, not from an earlier run.
+            node.configuration.keySet().removeIf(key -> key.endsWith("FromFlow"));
             nodeMap.put(node.id, node);
         }
 
@@ -106,6 +111,7 @@ public final class ProcessValidator {
             if (ids.contains(conn.to) && ids.contains(conn.from)) {
                 String targetPort = effectiveTargetPort(conn, nodeMap);
                 portBindings.get(conn.to).put(targetPort, conn.from);
+                nodeMap.get(conn.to).configuration.put(targetPort + "FromFlow", "true");
             }
         }
 
@@ -125,16 +131,7 @@ public final class ProcessValidator {
             try {
                 ProcessEngine.validate(definition);
             } catch (IllegalArgumentException ex) {
-                String targetId = "workflow";
-                if (definition.nodes != null) {
-                    for (ProcessDefinition.Node n : definition.nodes) {
-                        if (ex.getMessage() != null && (ex.getMessage().contains(n.label) || ex.getMessage().contains(n.id))) {
-                            targetId = n.id;
-                            break;
-                        }
-                    }
-                }
-                final String tid = targetId;
+                final String tid = ex instanceof ProcessNodeException located ? located.nodeId() : "workflow";
                 results.removeIf(r -> r.targetNodeId().equals(tid));
                 results.add(StepValidationResult.blocked(tid, "connection", ex.getMessage()));
             }
@@ -187,11 +184,20 @@ public final class ProcessValidator {
         String type = node.type.toLowerCase();
 
         if ("console_input".equals(type) && (config.get("value") == null || config.get("value").isBlank())) {
-            return StepValidationResult.incomplete(node.id, "nodeValueArea", "Console input text is empty");
+            return StepValidationResult.warning(node.id, "nodeValueArea", "The text is empty: 0 bytes are processed");
         }
 
-        if ("file_input".equals(type) && (config.get("path") == null || config.get("path").isBlank()) && !ports.containsKey("input") && !ports.containsKey("payload")) {
-            return StepValidationResult.incomplete(node.id, "nodePathField", "File read path is required");
+        if ("file_input".equals(type) || "file_output".equals(type)) {
+            String problem = FileNodeHandler.problem(node);
+            if (problem != null) {
+                return FileNodeHandler.fileOf(node) == null ? StepValidationResult.incomplete(node.id, "path", problem)
+                        : StepValidationResult.blocked(node.id, "path", problem);
+            }
+        }
+
+        if ("encrypt".equals(type) || "decrypt".equals(type)) {
+            String problem = unusedCipherPort(config.getOrDefault("algorithm", "AES/GCM/NoPadding"), ports);
+            if (problem != null) return StepValidationResult.blocked(node.id, "algorithm", problem);
         }
 
         if ("hash".equals(type) && (config.get("algorithm") == null || config.get("algorithm").isBlank())) {
@@ -219,7 +225,9 @@ public final class ProcessValidator {
 
         for (ProcessNodeHandler.PortDefinition port : handler.inputPorts(node)) {
             if (port.required() && !ports.containsKey(port.name())) {
-                return StepValidationResult.incomplete(node.id, port.name(), "Missing required connection to port '" + port.name() + "' on node: " + node.label);
+                return StepValidationResult.incomplete(node.id, port.name(), "payload".equals(port.name()) || "input".equals(port.name())
+                        ? "No data reaches it: connect a block to its input"
+                        : "Nothing is connected to its input '" + port.name() + "'");
             }
         }
 
@@ -237,6 +245,23 @@ public final class ProcessValidator {
         }
 
         return StepValidationResult.ready(node.id, node.label + " step configured (" + node.type + ")");
+    }
+
+    /** A value connected to a cipher that has no use for it would be lost without a word. */
+    private static String unusedCipherPort(String algorithm, Map<String, String> ports) {
+        SymmetricCipherSpec spec;
+        try {
+            spec = SymmetricCipherSpec.fromAlgorithm(algorithm);
+        } catch (IllegalArgumentException e) {
+            return e.getMessage();
+        }
+        if (!spec.aead && ports.containsKey("aad")) {
+            return "It has AAD connected, but " + algorithm + " does not support AAD. Remove the connection or change the algorithm.";
+        }
+        if (spec.ivLength == 0 && ports.containsKey("iv")) {
+            return "It has an IV connected, but " + algorithm + " does not use an IV. Remove the connection.";
+        }
+        return null;
     }
 
     private static boolean isValidHex(String str) {

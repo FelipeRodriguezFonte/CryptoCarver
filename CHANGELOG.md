@@ -25,6 +25,12 @@
 - **Montar un proceso con menos pasos.** Un bloque que se suelta sobre una conexión se intercala en ella, y el que se
   añade con otro seleccionado queda conectado a él si encaja. Los cambios de un bloque se aplican al hacerlos, sin botón
   de guardar, y su panel dice qué le llega y qué sale de verdad.
+- **Un proceso que no puede ejecutarse dice qué le falta.** Ejecutar hace antes las mismas comprobaciones que la
+  simulación: marca en el lienzo los bloques por corregir, abre el primero y explica qué necesita cada uno. La marca se
+  va al arreglarlo. Si falla a mitad, el error nombra el bloque. Los mensajes salen en español y la simulación ya no
+  enseña identificadores internos ni da por bueno un archivo sin ruta o que no existe.
+- **Los procesos no reemplazan archivos sin preguntar.** «Salida de archivo» pide confirmación si el archivo ya existe.
+- **Abrir otro proceso limpia la ejecución anterior.** Los preajustes tienen los nombres de sus bloques en español.
 - **Ocho temas.** Además de Sistema, Claro y Oscuro: Papel, Cielo, Medianoche, Violeta, Terminal y Alto contraste. Se
   eligen en **Ver → Apariencia**, cada uno con su muestra, y cambian al momento en todas las ventanas.
 - **Ocho temas más, con la barra lateral en color.** Claros: Amanecer (Rosé Pine Dawn), Latte (Catppuccin) y Berenjena

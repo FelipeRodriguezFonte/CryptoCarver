@@ -46,7 +46,7 @@ class ErrorWordsTest {
     /** Sources whose exceptions do not reach the screen, or that speak another way. */
     private static final Pattern NOT_ON_SCREEN = Pattern.compile(
             // Their own texts, by code.
-            ".*/icsf/.*|.*/process/.*|CryptoCarverCli\\.java|LocalApiServer\\.java"
+            ".*/icsf/.*|CryptoCarverCli\\.java|LocalApiServer\\.java"
             // ShellTextResolver gives these their own entries, error.wrap.*.
             + "|ui/UserFacingErrorMapper\\.java"
             // Checked against files that come with the program: help, exercises, vectors, forms, message schemas.
