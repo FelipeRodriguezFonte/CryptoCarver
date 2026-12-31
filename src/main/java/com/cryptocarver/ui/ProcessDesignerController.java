@@ -898,11 +898,20 @@ public class ProcessDesignerController {
         redraw();
     }
 
+    /** A template takes the place of what is on the canvas, which Undo brings back. */
     private void loadPreset(ProcessDefinition preset) {
+        saveSelectedNodeSettings();
+        ProcessDefinition before = snapshot(toDefinition());
+        showPreset(preset);
+        recordStateChange("Load template", before);
+    }
+
+    private void showPreset(ProcessDefinition preset) {
         open(preset);
-        if (executionOutputArea != null) {
-            executionOutputArea.setText(t("module.process.presetLoaded", preset.name));
-        }
+        if (executionOutputArea == null) return;
+        boolean needsFile = preset.nodes.stream().anyMatch(node -> "FILE_INPUT".equals(node.type)
+                && com.cryptocarver.model.process.handlers.FileNodeHandler.fileOf(node) == null);
+        executionOutputArea.setText(t(needsFile ? "module.process.presetNeedsFile" : "module.process.presetLoaded", preset.name));
     }
 
     private String normalizedProcessName(String name) {
@@ -1049,7 +1058,7 @@ public class ProcessDesignerController {
     @FXML public void handleResetDefaults() {
         ModuleResetPolicy.apply(processDesignerRoot, ModuleResetPolicy.Action.RESET_DEFAULTS, null, () -> {
             handleClearCanvas();
-            handleLoadSha256Preset();
+            showPreset(ProcessTemplates.sha256());
         });
         if (processStatusLabel != null) processStatusLabel.setText(t("module.common.resetStatus"));
     }
@@ -1119,86 +1128,16 @@ public class ProcessDesignerController {
         selectionCoordinator.selectNodeById(selectionView(), nodeId);
     }
 
-    // --- Presets ---
-    @FXML public void handleLoadSha256Preset() {
-        ProcessDefinition preset = new ProcessDefinition();
-        preset.name = UiText.localize("SHA-256 text digest");
-        ProcessDefinition.Node input = new ProcessDefinition.Node("input", "CONSOLE_INPUT", UiText.localize("Console input"), 60, 160);
-        input.configuration.put("value", "Hello, CryptoForge");
-        ProcessDefinition.Node hash = new ProcessDefinition.Node("hash", "HASH", "SHA-256", 260, 160);
-        hash.configuration.put("algorithm", "SHA-256");
-        ProcessDefinition.Node output = new ProcessDefinition.Node("output", "CONSOLE_OUTPUT", UiText.localize("Console output"), 460, 160);
-        preset.nodes.addAll(List.of(input, hash, output));
-        preset.connections.add(new ProcessDefinition.Connection("input", "hash", "payload"));
-        preset.connections.add(new ProcessDefinition.Connection("hash", "output", "input"));
-        loadPreset(preset);
-    }
-
-    @FXML public void handleLoadBase64Preset() {
-        ProcessDefinition preset = new ProcessDefinition();
-        preset.name = UiText.localize("Base64 text encode");
-        ProcessDefinition.Node input = new ProcessDefinition.Node("input", "CONSOLE_INPUT", UiText.localize("Console input"), 60, 160);
-        input.configuration.put("value", "Hello, CryptoForge");
-        ProcessDefinition.Node encode = new ProcessDefinition.Node("encode", "BASE64_ENCODE", UiText.localize("Base64 Encode"), 260, 160);
-        ProcessDefinition.Node output = new ProcessDefinition.Node("output", "CONSOLE_OUTPUT", UiText.localize("Console output"), 460, 160);
-        preset.nodes.addAll(List.of(input, encode, output));
-        preset.connections.add(new ProcessDefinition.Connection("input", "encode", "input"));
-        preset.connections.add(new ProcessDefinition.Connection("encode", "output", "input"));
-        loadPreset(preset);
-    }
-
-    @FXML public void handleLoadAesGcmRoundTripPreset() {
-        ProcessDefinition preset = new ProcessDefinition();
-        preset.name = UiText.localize("AES-GCM encrypt and decrypt");
-        ProcessDefinition.Node input = new ProcessDefinition.Node("input", "CONSOLE_INPUT", UiText.localize("Plaintext"), 40, 140);
-        input.configuration.put("value", "Hello, CryptoForge");
-        ProcessDefinition.Node key = new ProcessDefinition.Node("key", "AES_KEY_GENERATE", UiText.localize("Generate AES key"), 220, 300);
-        key.configuration.put("keySize", "256");
-        key.configuration.put("keyAlgorithm", "AES");
-        ProcessDefinition.Node iv = new ProcessDefinition.Node("iv", "RANDOM_BYTES", UiText.localize("Random 12-byte IV"), 220, 40);
-        iv.configuration.put("length", "12");
-        ProcessDefinition.Node encrypt = new ProcessDefinition.Node("encrypt", "ENCRYPT", UiText.localize("Encrypt AES-GCM"), 410, 140);
-        encrypt.configuration.put("algorithm", "AES/GCM/NoPadding");
-        encrypt.configuration.put("keyFormat", "HEX");
-        encrypt.configuration.put("generateNonce", "false");
-        encrypt.configuration.put("outputFormat", "RAW");
-        ProcessDefinition.Node decrypt = new ProcessDefinition.Node("decrypt", "DECRYPT", UiText.localize("Decrypt AES-GCM"), 620, 140);
-        decrypt.configuration.put("algorithm", "AES/GCM/NoPadding");
-        decrypt.configuration.put("keyFormat", "HEX");
-        decrypt.configuration.put("generateNonce", "false");
-        decrypt.configuration.put("outputFormat", "RAW");
-        ProcessDefinition.Node decode = new ProcessDefinition.Node("decode", "UTF8_DECODE", UiText.localize("Decode UTF-8"), 820, 140);
-        ProcessDefinition.Node output = new ProcessDefinition.Node("output", "CONSOLE_OUTPUT", UiText.localize("Recovered text"), 1000, 140);
-        preset.nodes.addAll(List.of(input, key, iv, encrypt, decrypt, decode, output));
-        preset.connections.add(new ProcessDefinition.Connection("input", "encrypt", "payload"));
-        preset.connections.add(new ProcessDefinition.Connection("key", "encrypt", "key"));
-        preset.connections.add(new ProcessDefinition.Connection("key", "decrypt", "key"));
-        preset.connections.add(new ProcessDefinition.Connection("iv", "encrypt", "iv"));
-        preset.connections.add(new ProcessDefinition.Connection("iv", "decrypt", "iv"));
-        preset.connections.add(new ProcessDefinition.Connection("encrypt", "decrypt", "payload"));
-        preset.connections.add(new ProcessDefinition.Connection("decrypt", "decode", "input"));
-        preset.connections.add(new ProcessDefinition.Connection("decode", "output", "input"));
-        loadPreset(preset);
-    }
-
-    @FXML public void handleLoadAesCmacPreset() {
-        ProcessDefinition preset = new ProcessDefinition();
-        preset.name = "AES-CMAC";
-        ProcessDefinition.Node input = new ProcessDefinition.Node("input", "CONSOLE_INPUT", UiText.localize("Message"), 60, 140);
-        input.configuration.put("value", "Hello, CryptoForge");
-        ProcessDefinition.Node key = new ProcessDefinition.Node("key", "AES_KEY_GENERATE", UiText.localize("Generate AES key"), 260, 280);
-        key.configuration.put("keySize", "256");
-        key.configuration.put("keyAlgorithm", "AES");
-        ProcessDefinition.Node mac = new ProcessDefinition.Node("mac", "MAC", "CMAC-AES", 420, 140);
-        mac.configuration.put("algorithm", "CMAC-AES");
-        mac.configuration.put("keyFormat", "HEX");
-        ProcessDefinition.Node output = new ProcessDefinition.Node("output", "CONSOLE_OUTPUT", UiText.localize("CMAC output"), 640, 140);
-        preset.nodes.addAll(List.of(input, key, mac, output));
-        preset.connections.add(new ProcessDefinition.Connection("input", "mac", "payload"));
-        preset.connections.add(new ProcessDefinition.Connection("key", "mac", "key"));
-        preset.connections.add(new ProcessDefinition.Connection("mac", "output", "input"));
-        loadPreset(preset);
-    }
+    // --- Templates ---
+    @FXML public void handleLoadSha256Preset() { loadPreset(ProcessTemplates.sha256()); }
+    @FXML public void handleLoadFileDigestPreset() { loadPreset(ProcessTemplates.fileDigest()); }
+    @FXML public void handleLoadBase64Preset() { loadPreset(ProcessTemplates.base64()); }
+    @FXML public void handleLoadAesGcmRoundTripPreset() { loadPreset(ProcessTemplates.aesGcm()); }
+    @FXML public void handleLoadAesCmacPreset() { loadPreset(ProcessTemplates.aesCmac()); }
+    @FXML public void handleLoadSignVerifyPreset() { loadPreset(ProcessTemplates.signAndVerify()); }
+    @FXML public void handleLoadTr31Preset() { loadPreset(ProcessTemplates.tr31()); }
+    @FXML public void handleLoadPinBlockPreset() { loadPreset(ProcessTemplates.pinBlock()); }
+    @FXML public void handleLoadCvvPreset() { loadPreset(ProcessTemplates.cvv()); }
 
     // --- Save and Load Process Files ---
     @FXML public void handleSaveProcess() {

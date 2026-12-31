@@ -37,7 +37,7 @@ public final class B05HelpCatalog {
             spec("op_gen_manual", "manual.conversion", "input,input_format,output,output_format,ebcdic_conversion,ebcdic_direction,code_page,word_size,compression,shift,template", "convert,swap,endian,compress,decompress,shift_left,shift_right,extract_trace_hex,manage_templates"),
             spec("op_gen_compressed_hex", "compressed.hex", "input,output", "expand,compress,clear"),
             spec("op_gen_batch", "batch.runner", "input_format,source_column,destination_column,operation,algorithm,record_encoding,key,iv_nonce,aad,charset,stop_on_error,compact,input,dry_run,progress,status,results,export_format", "load_input,dry_run,run,cancel,reset,export,select_operation"),
-            spec("op_gen_process_designer", "process.designer", "process_name,process_file,node_name,palette,canvas,node,ports,target_port,connection,selection,clear_canvas,parameters,run_mode,progress,status,status_summary,result,validation,zoom,snap_to_grid,inspector,focus_mode", "run,dry_run,cancel,load,save,undo,redo,duplicate,layout,delete,clear,reset,reverse_connection,connect,create_node,configure_node,edit_menu,presets,sha256_preset,base64_preset,aes_gcm_preset,aes_cmac_preset,zoom_in,zoom_out,zoom_reset,zoom_fit,snap_to_grid,toggle_inspector,focus_mode,open_results,expand_results,open_window,search_palette"),
+            spec("op_gen_process_designer", "process.designer", "process_name,process_file,node_name,palette,canvas,node,ports,target_port,connection,selection,clear_canvas,parameters,run_mode,progress,status,status_summary,result,validation,zoom,snap_to_grid,inspector,focus_mode", "run,dry_run,cancel,load,save,undo,redo,duplicate,layout,delete,clear,reset,reverse_connection,connect,create_node,configure_node,edit_menu,presets,sha256_preset,base64_preset,aes_gcm_preset,aes_cmac_preset,file_digest_preset,sign_verify_preset,tr31_preset,pin_block_preset,cvv_preset,zoom_in,zoom_out,zoom_reset,zoom_fit,snap_to_grid,toggle_inspector,focus_mode,open_results,expand_results,open_window,search_palette"),
             spec("op_gen_file", "file.conversion", "source_path,destination_path,comparison_path,input_format,output_format,encoding,result", "choose_source,choose_destination,convert,compare,hash_file,preview"),
             spec("op_gen_random", "random.generator", "byte_count,format,output", "generate,select_format"),
             spec("op_gen_check_digits", "check.digits", "algorithm,input,result", "calculate,validate,select_algorithm"),
@@ -192,7 +192,8 @@ public final class B05HelpCatalog {
     private static List<OptionHelp> processMenuOptions(String menu) {
         List<String> codes = menu.equals("edit_menu")
                 ? List.of("undo", "redo", "duplicate", "layout", "clear", "reset")
-                : List.of("sha256_preset", "base64_preset", "aes_gcm_preset", "aes_cmac_preset");
+                : List.of("sha256_preset", "file_digest_preset", "base64_preset", "aes_gcm_preset", "aes_cmac_preset",
+                        "sign_verify_preset", "tr31_preset", "pin_block_preset", "cvv_preset");
         return codes.stream().map(code -> new OptionHelp(code,
                 "help.option.op_gen_process_designer.menu." + menu + "." + code,
                 "", "canvas")).toList();

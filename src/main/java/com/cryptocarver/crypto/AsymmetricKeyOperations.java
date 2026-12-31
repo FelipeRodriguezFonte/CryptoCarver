@@ -468,6 +468,7 @@ public class AsymmetricKeyOperations {
             java.security.spec.ECPublicKeySpec spec = new java.security.spec.ECPublicKeySpec(w, params);
             return KeyFactory.getInstance(privateKey.getAlgorithm(), "BC").generatePublic(spec);
         }
+        if (privateKey instanceof org.bouncycastle.jcajce.interfaces.EdDSAPrivateKey edDsa) return edDsa.getPublicKey();
         throw new IllegalArgumentException("Cannot derive public key from this private key type: " + privateKey.getClass().getName());
     }
 

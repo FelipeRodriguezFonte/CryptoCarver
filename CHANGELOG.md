@@ -37,6 +37,11 @@
   enseña identificadores internos ni da por bueno un archivo sin ruta o que no existe.
 - **Los procesos no reemplazan archivos sin preguntar.** «Salida de archivo» pide confirmación si el archivo ya existe.
 - **Abrir otro proceso limpia la ejecución anterior.** Los preajustes tienen los nombres de sus bloques en español.
+- **Plantillas para lo habitual.** Los preajustes pasan a llamarse «Plantillas» y hay cinco nuevas: hash de un archivo,
+  firmar y verificar, bloque de clave TR-31, bloque PIN y CVV de tarjeta. Traen datos de prueba y generan sus claves, así
+  que se ejecutan tal cual; la del archivo solo pide elegirlo. Deshacer recupera el proceso que sustituyen.
+- **Verificar acepta la clave por una conexión.** Una clave pública, o el par del que salió la firma: toma su parte
+  pública. Antes solo la leía de un archivo.
 - **Ocho temas.** Además de Sistema, Claro y Oscuro: Papel, Cielo, Medianoche, Violeta, Terminal y Alto contraste. Se
   eligen en **Ver → Apariencia**, cada uno con su muestra, y cambian al momento en todas las ventanas.
 - **Ocho temas más, con la barra lateral en color.** Claros: Amanecer (Rosé Pine Dawn), Latte (Catppuccin) y Berenjena
