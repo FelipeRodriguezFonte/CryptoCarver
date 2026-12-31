@@ -189,7 +189,7 @@ public class AdvancedCryptoNodeHandler implements ProcessNodeHandler {
             new com.cryptocarver.model.process.NodeParameter("keyFormat", "module.process.param.keyFormat", com.cryptocarver.model.process.ParameterKind.COMBO, keyFormats, "HEX"),
             new com.cryptocarver.model.process.NodeParameter("key", "module.process.param.manualKey", com.cryptocarver.model.process.ParameterKind.PASSWORD, List.of(), "", true, null, null),
             new com.cryptocarver.model.process.NodeParameter("nonce", "module.process.param.nonce", com.cryptocarver.model.process.ParameterKind.HEX, ""),
-            new com.cryptocarver.model.process.NodeParameter("outputFormat", "module.process.param.outputFormat", com.cryptocarver.model.process.ParameterKind.COMBO, outputFormats, "RAW")
+            new com.cryptocarver.model.process.NodeParameter("outputFormat", "module.process.param.cipherInputFormat", com.cryptocarver.model.process.ParameterKind.COMBO, outputFormats, "RAW")
         );
 
         List<com.cryptocarver.model.process.NodeParameter> macParams = List.of(

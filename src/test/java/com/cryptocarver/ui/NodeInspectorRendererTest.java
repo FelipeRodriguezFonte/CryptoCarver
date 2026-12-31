@@ -5,6 +5,7 @@ import com.cryptocarver.model.process.NodeDescriptor;
 import com.cryptocarver.model.process.NodeParameter;
 import com.cryptocarver.model.process.ParameterKind;
 import com.cryptocarver.model.process.ProcessDefinition;
+import com.cryptocarver.service.I18nService;
 import javafx.application.Platform;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
@@ -156,6 +157,32 @@ class NodeInspectorRendererTest {
                 combo.setValue(listed.get(0));
                 renderer.save(node, new HashMap<>());
                 assertEquals(listed.get(0), node.configuration.get(saved[1]));
+            }
+        });
+    }
+
+    /** The names tell what the cipher blocks give and take; the saved codes stay, so earlier processes still open. */
+    @Test
+    void theCipherFormatIsNamedByWhatItHoldsAndSavedByItsCode() throws Exception {
+        runOnFxThread(() -> {
+            java.util.ResourceBundle texts = I18nService.getInstance().getBundle();
+            for (String[] block : new String[][] {{"ENCRYPT", "module.process.param.outputFormat"},
+                    {"DECRYPT", "module.process.param.cipherInputFormat"}}) {
+                NodeDescriptor descriptor = NodeCatalog.descriptor(block[0]).orElseThrow();
+                ProcessDefinition.Node node = new ProcessDefinition.Node("n1", block[0], block[0], 0, 0);
+                NodeInspectorRenderer renderer = NodeInspectorRenderer.render(descriptor, node, new VBox(), new HashMap<>());
+
+                Label label = (Label) renderer.getGroup("outputFormat").getChildren().get(0);
+                assertEquals(texts.getString(block[1]), label.getText());
+                @SuppressWarnings("unchecked")
+                ComboBox<String> combo = (ComboBox<String>) renderer.getControl("outputFormat");
+                for (String code : List.of("RAW", "ENVELOPE")) {
+                    assertEquals(texts.getString("module.process.option.outputFormat." + code),
+                            combo.getConverter().toString(code));
+                }
+                combo.setValue("ENVELOPE");
+                renderer.save(node, new HashMap<>());
+                assertEquals("ENVELOPE", node.configuration.get("outputFormat"));
             }
         });
     }
