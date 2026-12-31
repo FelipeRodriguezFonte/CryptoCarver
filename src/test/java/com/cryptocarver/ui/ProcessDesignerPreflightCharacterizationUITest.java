@@ -108,7 +108,7 @@ class ProcessDesignerPreflightCharacterizationUITest {
             assertTrue(isolatedHistory.getHistoryItems().isEmpty());
             assertEquals(originalShelf, shelf.getEntries());
         });
-        assertTranscript("1234b586aacd1d973763894b18878d474d46a5849630a6a8e3b061ff0137cf74", transcript);
+        assertTranscript("f29c951e636b8386e60dd42032a8a4c2c83ae82dec2fbc280d95bfec397531bc", transcript);
     }
 
     private void characterizeFailure(Fixture fixture, SecretVisibilityProfile profile, FailureCase failureCase,
@@ -148,7 +148,6 @@ class ProcessDesignerPreflightCharacterizationUITest {
         javafx.scene.control.Button run = (javafx.scene.control.Button) fixture.scene.lookup("#runProcessButton");
         javafx.scene.control.Button cancel = (javafx.scene.control.Button) fixture.scene.lookup("#cancelProcessButton");
         ProgressBar progress = (ProgressBar) fixture.scene.lookup("#processProgressBar");
-        String statusBefore = status.getText();
         boolean runDisabledBefore = run.isDisable();
         boolean cancelDisabledBefore = cancel.isDisable();
         double progressBefore = progress.getProgress();
@@ -159,13 +158,15 @@ class ProcessDesignerPreflightCharacterizationUITest {
 
         assertEquals(failureCase.algorithm, cipher.configuration.get("algorithm"));
         assertArrayEquals(TEST_ONLY_SECRET.toCharArray(), controller.getTransientSecret(cipher.id, "key"));
-        assertEquals(failureCase.expectedOutput, output.getText());
-        assertEquals(1, table.getItems().size());
-        ProcessExecutionRow row = table.getItems().get(0);
-        assertEquals(List.of("validation", "-", "Validation", "PRE-FLIGHT", "-", "-", "ERROR", "0 ms"),
+        assertTrue(output.getText().startsWith("The process has not been run."), output.getText());
+        assertTrue(output.getText().contains("Synthetic cipher: " + failureCase.expectedOutput), output.getText());
+        assertEquals(2, table.getItems().size());
+        ProcessExecutionRow row = table.getItems().get(1);
+        assertEquals(List.of(cipher.id, "2", "Synthetic cipher", "ENCRYPT", "-", "-", "BLOCKED", "-"),
                 List.of(row.getNodeId(), row.getStep(), row.getStepName(), row.getOperation(), row.getInput(),
                         row.getOutput(), row.getStatus(), row.getDuration()));
-        assertEquals(statusBefore, status.getText());
+        assertEquals("Not run: 0 to complete, 1 with errors", status.getText());
+        assertTrue(fixture.scene.getRoot().lookupAll(".process-block.problem").size() == 1, "the block is marked on the canvas");
         assertEquals(runDisabledBefore, run.isDisable());
         assertEquals(cancelDisabledBefore, cancel.isDisable());
         assertEquals(progressBefore, progress.getProgress(), 0.001);
@@ -189,7 +190,7 @@ class ProcessDesignerPreflightCharacterizationUITest {
         assertFalse(status.getText().contains(TEST_ONLY_SECRET));
         assertTrue(isolatedHistory.getHistoryItems().isEmpty());
         assertEquals(originalShelf, shelf.getEntries());
-        transcript.add(profile + " " + failureCase.transcript + " row=PRE-FLIGHT/ERROR status=unchanged controls=unchanged"
+        transcript.add(profile + " " + failureCase.transcript + " row=ENCRYPT/BLOCKED status=not-run controls=unchanged"
                 + " secret=inspector-safe telemetry=" + (profile == SecretVisibilityProfile.MASKED ? "masked" : "omitted")
                 + " history=empty shelf=unchanged");
     }
@@ -264,11 +265,11 @@ class ProcessDesignerPreflightCharacterizationUITest {
 
     private enum FailureCase {
         UNKNOWN_ALGORITHM("SYNTHETIC_UNKNOWN_CIPHER", "invalid-algorithm",
-                "Process failed: Error on Synthetic cipher: Unsupported encryption algorithm: SYNTHETIC_UNKNOWN_CIPHER"),
+                "Unsupported encryption algorithm: SYNTHETIC_UNKNOWN_CIPHER"),
         AAD_WITH_CBC("AES/CBC/PKCS7Padding", "aad-on-cbc",
-                "Process failed: Validation error: Synthetic cipher is connected to an aad port, but AES/CBC/PKCS7Padding does not support AAD. Remove the connection or change the algorithm."),
+                "It has AAD connected, but AES/CBC/PKCS7Padding does not support AAD. Remove the connection or change the algorithm."),
         IV_WITH_ECB("AES/ECB/PKCS7Padding", "iv-on-ecb",
-                "Process failed: Validation error: Synthetic cipher is connected to an iv port, but AES/ECB/PKCS7Padding does not use an IV. Remove the connection.");
+                "It has an IV connected, but AES/ECB/PKCS7Padding does not use an IV. Remove the connection.");
 
         private final String algorithm;
         private final String transcript;

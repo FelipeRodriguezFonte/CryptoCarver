@@ -51,9 +51,9 @@ public final class OutputFormat {
 
     private static byte[] decoded(FlowValue value) {
         return switch (value.representation()) {
-            case HEX -> HexFormat.of().parseHex(value.render().replaceAll("\\s", ""));
-            case BASE64 -> Base64.getDecoder().decode(value.render().replaceAll("\\s", ""));
-            case BASE64URL -> Base64.getUrlDecoder().decode(value.render().replaceAll("\\s", ""));
+            case HEX -> Encoded.hex(value.render().replaceAll("\\s", ""));
+            case BASE64 -> Encoded.base64(value.render().replaceAll("\\s", ""));
+            case BASE64URL -> Encoded.base64Url(value.render().replaceAll("\\s", ""));
             default -> value.bytes();
         };
     }

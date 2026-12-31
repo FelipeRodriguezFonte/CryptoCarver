@@ -2,6 +2,7 @@ package com.cryptocarver.ui;
 
 import com.cryptocarver.model.AppSettings;
 import com.cryptocarver.model.SecretVisibilityProfile;
+import com.cryptocarver.model.process.DryRunSummary;
 import com.cryptocarver.model.process.ExecutionContext;
 import com.cryptocarver.model.process.FileWritePolicy;
 import com.cryptocarver.model.process.FlowValue;
@@ -12,7 +13,8 @@ import com.cryptocarver.model.process.ProcessDefinition;
 import com.cryptocarver.model.process.ProcessEngine;
 import com.cryptocarver.model.process.ProcessValidator;
 import com.cryptocarver.model.process.Representation;
-import com.cryptocarver.model.process.handlers.SymmetricCipherSpec;
+import com.cryptocarver.model.process.StepValidationResult;
+import com.cryptocarver.model.process.handlers.FileNodeHandler;
 import com.cryptocarver.service.ErrorWords;
 import com.cryptocarver.service.UiText;
 import javafx.application.Platform;
@@ -27,14 +29,18 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.TextInputControl;
 import javafx.stage.Window;
 
+import java.io.File;
 import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /** Coordinates process dry runs, execution, telemetry, and result presentation. */
@@ -64,7 +70,8 @@ final class ProcessExecutionCoordinator {
                 Function<String, Control> inspectorControl,
                 Function<String, String> nodeLabel,
                 TextFormatter text,
-                Consumer<String> showPreflightFailure,
+                BiConsumer<Map<String, String>, Boolean> markProblems,
+                Predicate<List<File>> confirmOverwrite,
                 Supplier<Consumer<NodeExecutionEvent>> onNodeExecutionEvent,
                 Supplier<Runnable> onExecutionFinished) {
         View {
@@ -88,7 +95,8 @@ final class ProcessExecutionCoordinator {
             Objects.requireNonNull(inspectorControl);
             Objects.requireNonNull(nodeLabel);
             Objects.requireNonNull(text);
-            Objects.requireNonNull(showPreflightFailure);
+            Objects.requireNonNull(markProblems);
+            Objects.requireNonNull(confirmOverwrite);
             Objects.requireNonNull(onNodeExecutionEvent);
             Objects.requireNonNull(onExecutionFinished);
         }
@@ -143,42 +151,45 @@ final class ProcessExecutionCoordinator {
     void dryRun(View view) {
         view.saveSelectedNodeSettings().run();
         ProcessDefinition definition = view.executableDefinition().get();
-        com.cryptocarver.model.process.DryRunSummary summary = ProcessValidator.dryRun(definition);
-        // The executable definition is ephemeral; discard its sensitive configuration before presentation.
-        for (ProcessDefinition.Node node : definition.nodes) {
-            for (String sensitiveKey : NodeCatalog.allSensitiveKeys()) node.configuration.remove(sensitiveKey);
-        }
+        DryRunSummary summary = ProcessValidator.dryRun(definition);
+        discardSecrets(definition);
+        showChecks(view, definition, summary, true);
+    }
 
+    /** What a simulation and a run that cannot start have in common: the state of each block and what it needs. */
+    private void showChecks(View view, ProcessDefinition definition, DryRunSummary summary, boolean simulated) {
         TableView<ProcessExecutionRow> table = view.executionStatusTable().get();
         if (table != null) {
             table.getItems().clear();
             int index = 1;
-            for (com.cryptocarver.model.process.StepValidationResult validation : summary.stepValidations()) {
-                table.getItems().add(new ProcessExecutionRow(
-                        validation.targetNodeId(), String.valueOf(index++), view.nodeLabel().apply(validation.targetNodeId()),
-                        "DRY-RUN", "-", "-", validation.status().name(), "0 ms", validation.message()));
+            for (StepValidationResult validation : summary.stepValidations()) {
+                String id = validation.targetNodeId();
+                String type = definition.nodes.stream().filter(node -> node.id != null && node.id.equals(id))
+                        .map(node -> node.type).findFirst().orElse("-");
+                table.getItems().add(new ProcessExecutionRow(id, String.valueOf(index++),
+                        ProcessNotices.name(definition, id, view.text()), type, "-", "-", validation.status().name(), "-",
+                        validation.status() == StepValidationResult.Status.READY ? null : ErrorWords.localize(validation.message())));
             }
         }
-
-        StringBuilder output = new StringBuilder();
-        output.append("=== PROCESS DESIGNER DRY RUN ===\n");
-        output.append("Total Steps: ").append(summary.totalSteps()).append('\n');
-        output.append("Status Breakdown: Ready=").append(summary.readyCount())
-                .append(", Warning=").append(summary.warningCount())
-                .append(", Incomplete=").append(summary.incompleteCount())
-                .append(", Blocked=").append(summary.blockedCount()).append('\n');
-        if (summary.firstBlockedReason() != null) output.append("First Blocked Reason: ").append(summary.firstBlockedReason()).append('\n');
-        output.append("\nResolved Dependencies:\n");
-        for (String dependency : summary.resolvedDependencies()) output.append("  - ").append(dependency).append('\n');
-        output.append("\nExecution Order:\n");
-        for (String stepId : summary.executionOrder()) {
-            output.append("  - ").append(view.nodeLabel().apply(stepId)).append(" [").append(stepId).append("]\n");
-        }
-        output.append("\n(Dry Run simulation finished: 0 cryptographic operations executed, 0 files written, 0 history entries created)");
-
-        view.executionOutputArea().get().setText(output.toString());
+        view.executionOutputArea().get().setText(ProcessNotices.report(definition, summary, simulated, view.text()));
         Label status = view.processStatusLabel().get();
-        if (status != null) status.setText(view.text().format("module.process.drySummary", summary.readyCount(), summary.blockedCount()));
+        if (status != null) {
+            status.setText(view.text().format(simulated ? "module.process.drySummary" : "module.process.notRunSummary",
+                    summary.readyCount() + summary.warningCount(), summary.incompleteCount(), summary.blockedCount()));
+        }
+        view.markProblems().accept(ProcessNotices.byBlock(summary), false);
+    }
+
+    /** The executable definition is ephemeral, but nothing sensitive stays in it once it has been used. */
+    private static void discardSecrets(ProcessDefinition definition) {
+        for (ProcessDefinition.Node node : definition.nodes) {
+            for (String sensitiveKey : NodeCatalog.allSensitiveKeys()) node.configuration.remove(sensitiveKey);
+        }
+    }
+
+    private static List<File> filesToOverwrite(ProcessDefinition definition) {
+        return definition.nodes.stream().filter(node -> "FILE_OUTPUT".equals(node.type)).map(FileNodeHandler::fileOf)
+                .filter(file -> file != null && file.exists()).distinct().toList();
     }
 
     void cancel(View view) {
@@ -192,34 +203,22 @@ final class ProcessExecutionCoordinator {
     void run(View view) {
         view.saveSelectedNodeSettings().run();
         ProcessDefinition definition = view.executableDefinition().get();
+        DryRunSummary checks = ProcessValidator.dryRun(definition);
+        if (!ProcessNotices.problems(checks).isEmpty()) {
+            discardSecrets(definition);
+            showChecks(view, definition, checks, false);
+            return;
+        }
+        List<File> existing = filesToOverwrite(definition);
+        if (!existing.isEmpty() && !view.confirmOverwrite().test(existing)) {
+            discardSecrets(definition);
+            return;
+        }
+        view.markProblems().accept(Map.of(), false);
         view.executionOutputArea().get().clear();
         TableView<ProcessExecutionRow> table = view.executionStatusTable().get();
         if (table != null) table.getItems().clear();
 
-        for (ProcessDefinition.Node node : definition.nodes) {
-            if ("ENCRYPT".equals(node.type) || "DECRYPT".equals(node.type)) {
-                String algorithm = node.configuration.getOrDefault("algorithm", "AES/GCM/NoPadding");
-                SymmetricCipherSpec spec;
-                try {
-                    spec = SymmetricCipherSpec.fromAlgorithm(algorithm);
-                } catch (Exception exception) {
-                    view.showPreflightFailure().accept(view.text().format("module.process.feedback.nodeError", node.label, exception.getMessage()));
-                    return;
-                }
-                boolean hasAadConnection = definition.connections.stream()
-                        .anyMatch(connection -> connection.to.equals(node.id) && "aad".equals(connection.targetPort));
-                if (!spec.aead && hasAadConnection) {
-                    view.showPreflightFailure().accept(view.text().format("module.process.feedback.aad", node.label, algorithm));
-                    return;
-                }
-                boolean hasIvConnection = definition.connections.stream()
-                        .anyMatch(connection -> connection.to.equals(node.id) && "iv".equals(connection.targetPort));
-                if (spec.ivLength == 0 && hasIvConnection) {
-                    view.showPreflightFailure().accept(view.text().format("module.process.feedback.iv", node.label, algorithm));
-                    return;
-                }
-            }
-        }
         // Referenced for i18n feedback test contract: "module.process.feedback.ivLabel"
 
         processCancellationRequested = false;
@@ -234,7 +233,8 @@ final class ProcessExecutionCoordinator {
 
         Queue<NodeExecutionEvent> events = new ConcurrentLinkedQueue<>();
         ExecutionContext context = new ExecutionContext(
-                FileWritePolicy.ALLOW_OVERWRITE,
+                // A file that appears between the question and the writing is not replaced without asking.
+                existing.isEmpty() ? FileWritePolicy.FAIL_IF_EXISTS : FileWritePolicy.ALLOW_OVERWRITE,
                 event -> {
                     events.add(event);
                     Consumer<NodeExecutionEvent> listener = view.onNodeExecutionEvent().get();
@@ -286,19 +286,36 @@ final class ProcessExecutionCoordinator {
                         if (currentStatus != null) currentStatus.setText(view.text().format("module.process.completed"));
                     } else {
                         if (currentProgress != null) currentProgress.setProgress(0.0);
-                        if (currentStatus != null) currentStatus.setText(ErrorWords.localize(view.text().format("module.process.failed", finalFailure.getMessage())));
+                        if (currentStatus != null) currentStatus.setText(failureText(view, events, finalFailure));
+                        NodeExecutionEvent failed = failedStep(events);
+                        if (failed != null) view.markProblems().accept(Map.of(failed.nodeId(), message(finalFailure)), true);
                     }
 
                     renderExecutionResult(view, definition, finalResult, events, finalFailure);
                     // Remove transient secrets after the trace and result table have consumed the definition.
-                    for (ProcessDefinition.Node node : definition.nodes) {
-                        for (String sensitiveKey : NodeCatalog.allSensitiveKeys()) node.configuration.remove(sensitiveKey);
-                    }
+                    discardSecrets(definition);
                     Runnable finished = view.onExecutionFinished().get();
                     if (finished != null) finished.run();
                 });
             }
         }).start();
+    }
+
+    private static NodeExecutionEvent failedStep(Collection<NodeExecutionEvent> events) {
+        return events.stream().filter(event -> event.state() == NodeExecutionState.ERROR).findFirst().orElse(null);
+    }
+
+    private static String message(Exception failure) {
+        String message = failure.getMessage();
+        return message == null || message.isBlank() ? failure.getClass().getSimpleName() : message;
+    }
+
+    /** Names the block that failed, when it was one, before saying what happened. */
+    private static String failureText(View view, Collection<NodeExecutionEvent> events, Exception failure) {
+        NodeExecutionEvent failed = failedStep(events);
+        String reason = ErrorWords.localize(message(failure));
+        return failed == null ? view.text().format("module.process.feedback.failed", reason)
+                : view.text().format("module.process.failedAt", failed.nodeLabel().replace("\n", " "), reason);
     }
 
     String renderExecutionResult(View view, ProcessDefinition definition, Map<String, FlowValue> result,
@@ -333,7 +350,7 @@ final class ProcessExecutionCoordinator {
         }
 
         StringBuilder trace = new StringBuilder(failure == null ? view.text().format("module.process.completed") + "\n"
-                : ErrorWords.localize(view.text().format("module.process.feedback.failed", failure.getMessage())) + "\n");
+                : failureText(view, events, failure) + "\n");
         for (NodeExecutionEvent event : finalEvents.values()) {
             trace.append('\n').append('[').append(event.step()).append("] ")
                     .append(event.nodeLabel().replace("\n", " ")).append(" · ").append(typeName(event.nodeType()))

@@ -146,7 +146,7 @@ class ProcessDesignerExecutionCharacterizationUITest {
                 String dryOutput = normalizeDryRun(((TextArea) fixture.scene.lookup("#executionOutputArea")).getText());
                 List<String> dryRows = table.getItems().stream()
                         .map(row -> row.getOperation() + "/" + row.getStatus()).toList();
-                assertTrue(dryOutput.contains("PROCESS DESIGNER DRY RUN"));
+                assertTrue(dryOutput.contains("Ready to run."));
                 assertEquals(3, table.getItems().size());
                 assertTrue(dryRows.stream().allMatch(row -> row.endsWith("/READY")), dryRows.toString());
                 transcript.add("dry status=" + status.getText() + " rows=" + dryRows + " trace=" + dryOutput);
@@ -154,7 +154,7 @@ class ProcessDesignerExecutionCharacterizationUITest {
         } finally {
             closeFixture(fixture);
         }
-        assertTranscript("0219f3c7253f77e77c442e0ed90eac07fc011f590295ad57096739ae31cb35c7", transcript);
+        assertTranscript("a06be0676d83db4055dc37970277e2ed3782af0742dd935915bace10c5cff0ff", transcript);
     }
 
     @Test
@@ -232,7 +232,6 @@ class ProcessDesignerExecutionCharacterizationUITest {
                 Button run = (Button) fixture.scene.lookup("#runProcessButton");
                 Button cancel = (Button) fixture.scene.lookup("#cancelProcessButton");
                 ProgressBar progress = (ProgressBar) fixture.scene.lookup("#processProgressBar");
-                String previousStatus = status.getText();
                 boolean previousRunDisabled = run.isDisable();
                 boolean previousCancelDisabled = cancel.isDisable();
                 double previousProgress = progress.getProgress();
@@ -240,24 +239,24 @@ class ProcessDesignerExecutionCharacterizationUITest {
                 TextArea output = (TextArea) fixture.scene.lookup("#executionOutputArea");
                 TableView<ProcessExecutionRow> table = (TableView<ProcessExecutionRow>) fixture.scene.lookup("#executionStatusTable");
                 assertEquals(1, table.getItems().size());
-                assertEquals("ERROR", table.getItems().get(0).getStatus());
-                assertEquals("PRE-FLIGHT", table.getItems().get(0).getOperation());
-                assertTrue(output.getText().contains("failed"));
+                assertEquals("BLOCKED", table.getItems().get(0).getStatus());
+                assertEquals("ENCRYPT", table.getItems().get(0).getOperation());
+                assertTrue(output.getText().contains("Synthetic preflight cipher: Unsupported encryption algorithm"), output.getText());
                 assertFalse(output.getText().contains(SYNTHETIC_KEY));
-                assertEquals(previousStatus, status.getText());
+                assertEquals("Not run: 0 to complete, 1 with errors", status.getText());
                 assertEquals(previousRunDisabled, run.isDisable());
                 assertEquals(previousCancelDisabled, cancel.isDisable());
                 assertEquals(previousProgress, progress.getProgress(), 0.001);
                 assertTrue(preflightEvents.isEmpty());
                 assertTrue(isolatedHistory.getHistoryItems().isEmpty());
                 assertEquals(originalShelf, shelf.getEntries());
-                transcript.add("preflight row=PRE-FLIGHT/ERROR status=unchanged controls=unchanged events=0 secret=clear-absent"
+                transcript.add("preflight row=ENCRYPT/BLOCKED status=not-run controls=unchanged events=0 secret=clear-absent"
                         + " output=" + normalizeExceptionText(output.getText()) + " history=empty shelf=unchanged");
             });
         } finally {
             closeFixture(fixture);
         }
-        assertTranscript("c8160b2b00c26b16ef19b4a43063f2c9685e058e112806dbbacf9f810596f5d1", transcript);
+        assertTranscript("9c1eef102d03ec818f22069062eec2e7005dbe0b4016e159a1b77bbe6331feac", transcript);
     }
 
     private void configureEncryptionFixture(Fixture fixture) {

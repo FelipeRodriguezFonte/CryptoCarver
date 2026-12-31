@@ -97,12 +97,11 @@ class ProcessDesignerUX12UITest {
                 // 2. Execute Dry Run
                 controller.handleDryRunProcess();
                 String text = controller.executionOutputArea.getText();
-                assertTrue(text.contains("PROCESS DESIGNER DRY RUN"), "Output must contain header");
-                assertTrue(text.contains("Total Steps: 2"), "Output must report Total Steps: 2 but was: " + text);
-                assertTrue(text.contains("Resolved Dependencies:"), "Output must show resolved dependencies");
-                assertTrue(text.contains("Execution Order:"), "Output must show execution order");
-                assertTrue(text.contains("0 cryptographic operations executed, 0 files written, 0 history entries created"),
-                        "Dry Run must explicitly confirm zero side effects");
+                assertTrue(text.contains("no operation is executed and no file is written"), "The simulation must say it has no effects: " + text);
+                assertEquals(2, controller.executionStatusTable.getItems().size());
+                assertTrue(text.contains("To complete or correct:"), "Output must list what is missing: " + text);
+                assertTrue(text.contains(": No data reaches it: connect a block to its input"), "Output must say what each block needs: " + text);
+                assertFalse(text.matches("(?s).*[0-9a-f]{8}-[0-9a-f]{4}-.*"), "No internal identifiers: " + text);
 
                 stage.close();
             } catch (Exception e) {

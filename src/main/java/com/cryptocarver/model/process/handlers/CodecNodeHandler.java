@@ -149,15 +149,15 @@ public class CodecNodeHandler implements ProcessNodeHandler {
             case "HEX_ENCODE":
                 return FlowValue.hex(java.util.HexFormat.of().formatHex(input.bytes()).getBytes(java.nio.charset.StandardCharsets.UTF_8));
             case "HEX_DECODE":
-                return FlowValue.binary(java.util.HexFormat.of().parseHex(input.render()));
+                return FlowValue.binary(com.cryptocarver.model.process.Encoded.hex(input.render()));
             case "BASE64_ENCODE":
                 return FlowValue.base64(java.util.Base64.getEncoder().encodeToString(input.bytes()).getBytes(java.nio.charset.StandardCharsets.UTF_8));
             case "BASE64_DECODE":
-                return FlowValue.binary(java.util.Base64.getDecoder().decode(input.render().trim()));
+                return FlowValue.binary(com.cryptocarver.model.process.Encoded.base64(input.render().trim()));
             case "BASE64URL_ENCODE":
                 return FlowValue.base64Url(java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(input.bytes()).getBytes(java.nio.charset.StandardCharsets.UTF_8));
             case "BASE64URL_DECODE":
-                return FlowValue.binary(java.util.Base64.getUrlDecoder().decode(input.render().trim()));
+                return FlowValue.binary(com.cryptocarver.model.process.Encoded.base64Url(input.render().trim()));
             case "UTF8_ENCODE": {
                 java.nio.charset.Charset sourceCharset = input.charset() != null
                         ? input.charset() : java.nio.charset.StandardCharsets.UTF_8;

@@ -2163,6 +2163,7 @@
 }
 .process-block.active { -fx-border-color: -cc-accent; -fx-border-width: 2; }
 .process-block.source { -fx-background-color: -cc-warning-bg; -fx-border-color: -cc-warning; -fx-border-width: 2; }
+.process-block.problem { -fx-border-color: -cc-danger; -fx-border-width: 2; }
 .process-block-name { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -cc-text; -fx-padding: 0 12 0 12; }
 .process-block-output { -fx-font-size: 12px; -fx-text-fill: -cc-text-secondary; -fx-graphic-text-gap: 5; }
 .process-port { -fx-fill: -cc-accent; -fx-cursor: crosshair; }
@@ -2177,6 +2178,8 @@
     -fx-background-radius: 3;
     -fx-padding: 0 4 0 4;
 }
+.process-marker.problem { -fx-text-fill: -cc-danger-text; -fx-background-color: -cc-danger-bg; }
+.process-problem { -fx-text-fill: -cc-danger-text; }
 
 /* --- The Shelf beside the page --- */
 .shelf-panel {
