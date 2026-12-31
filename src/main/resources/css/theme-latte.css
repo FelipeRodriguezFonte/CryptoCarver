@@ -1,0 +1,71 @@
+/* Latte: claro, con la paleta Catppuccin Latte y la barra lateral de malva a azul. Va encima de theme-light.css. */
+.root, #rootStackPane, .cc-dialog-pane {
+    -cc-bg-app: #eff1f5;
+    -cc-bg-surface: #f8f9fb;
+    -cc-bg-surface-raised: #ffffff;
+    -cc-bg-sunken: #e6e9ef;
+    -cc-border: #ccd0da;
+    -cc-border-strong: #9ca0b0;
+    -cc-text: #33364d;
+    -cc-text-secondary: #5a5d75;
+    -cc-text-disabled: #63667a;
+    -cc-accent: #8538ea;
+    -cc-accent-hover: #6a2dbb;
+    -cc-on-accent: #ffffff;
+    -cc-focus-ring: #1e66f5;
+    -cc-selection: #e0d6f8;
+    -cc-navigation-text-background: #5a5d75;
+    -cc-chrome-bg: #e6e9ef;
+    -cc-chrome-hover: #e0d6f8;
+    -cc-chrome-header: #eff1f5;
+    -cc-on-chrome: #33364d;
+    -cc-on-chrome-muted: #5a5d75;
+    -cc-on-chrome-danger: #6a081d;
+    -cc-success: #2f7620;
+    -cc-success-bg: #dbebda;
+    -cc-success-text: #1a4112;
+    -cc-warning: #8f5b13;
+    -cc-warning-bg: #f4e8d7;
+    -cc-warning-text: #4f320a;
+    -cc-danger: #c10e34;
+    -cc-danger-bg: #f2d4dc;
+    -cc-danger-text: #6a081d;
+    -cc-info: #1a5ad8;
+    -cc-info-bg: #d5e1fa;
+    -cc-info-text: #0e3277;
+    -cc-secret: #c10e34;
+    -cc-role-key: #8f5b13;
+    -cc-role-key-bg: #f4e8d7;
+    -cc-role-iv: #1a5ad8;
+    -cc-role-iv-bg: #d5e1fa;
+    -cc-role-data: #5a5d75;
+    -cc-role-output: #9a4e86;
+    -cc-role-output-bg: #f6e4f3;
+    -cc-alpha-03: rgba(133,56,234,0.14);
+}
+
+/* La barra lateral lleva sus propios colores. */
+.workspace-tree-pane {
+    -cc-chrome-bg: linear-gradient(to bottom, #7428d8, #1b57d6);
+    -cc-chrome-hover: #312c92;
+    -cc-on-chrome: #ffffff;
+    -cc-on-chrome-muted: #dddcf7;
+    -cc-bg-surface: #3b34b0;
+    -cc-bg-surface-raised: #3b34b0;
+    -cc-bg-sunken: #312c92;
+    -cc-border: #7b75e2;
+    -cc-border-strong: #a4a0eb;
+    -cc-text: #ffffff;
+    -cc-text-secondary: #dddcf7;
+    -cc-text-disabled: #dddcf7;
+    -cc-accent: #f9e2af;
+    -cc-accent-hover: #fae8bf;
+    -cc-on-accent: #0c2760;
+    -cc-focus-ring: #f9e2af;
+    -cc-selection: #312c92;
+    -cc-warning: #f9e2af;
+    -cc-alpha-01: rgba(255,255,255,0.12);
+    -cc-alpha-02: rgba(255,255,255,0.16);
+    -fx-base: #3b34b0;
+    -fx-control-inner-background: #3b34b0;
+}

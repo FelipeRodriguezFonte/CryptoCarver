@@ -127,7 +127,7 @@ class MenuBarUITest {
             // Proper names, standards and the languages, which are always written in their own.
             same.removeIf(text -> List.of("Inspector", "Shelf", "Español", "English").contains(text));
             same.removeIf(text -> OperationRegistry.getInstance().getAll().stream().anyMatch(operation -> OperationTexts.title(operation).equals(text)));
-            same.removeIf(text -> text.matches("[A-Z0-9 ./:-]+|Wallet / eIDAS|Terminal"));
+            same.removeIf(text -> text.matches("[A-Z0-9 ./:-]+|Wallet / eIDAS|Terminal|Dracula|Gruvbox|Latte|Nord|Tokyo Night"));
             assertEquals(java.util.Set.of(), same);
         });
     }

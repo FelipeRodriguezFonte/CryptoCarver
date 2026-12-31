@@ -1,0 +1,73 @@
+/* Nord: oscuro, con la paleta de nordtheme.com. Va encima de theme-dark.css. */
+.root, #rootStackPane, .cc-dialog-pane {
+    -cc-bg-app: #2e3440;
+    -cc-bg-surface: #353c4a;
+    -cc-bg-surface-raised: #3b4252;
+    -cc-bg-sunken: #373e4d;
+    -cc-border: #4c566a;
+    -cc-border-strong: #7b88a1;
+    -cc-text: #fafbfc;
+    -cc-text-secondary: #d8dee9;
+    -cc-text-disabled: #aeb8ca;
+    -cc-accent: #88c0d0;
+    -cc-accent-hover: #a0cdd9;
+    -cc-on-accent: #15171d;
+    -cc-focus-ring: #ebcb8b;
+    -cc-selection: #47586e;
+    -cc-chrome-bg: #373e4d;
+    -cc-chrome-hover: #47586e;
+    -cc-chrome-header: #2e3440;
+    -cc-on-chrome: #fafbfc;
+    -cc-on-chrome-muted: #d8dee9;
+    -cc-on-chrome-danger: #eacbce;
+    -cc-success: #a3be8c;
+    -cc-success-bg: #3d464a;
+    -cc-success-text: #ccdbc0;
+    -cc-warning: #ebcb8b;
+    -cc-warning-bg: #47484a;
+    -cc-warning-text: #f4e2bf;
+    -cc-danger: #d9a0a6;
+    -cc-danger-bg: #413a45;
+    -cc-danger-text: #eacbce;
+    -cc-info: #88c0d0;
+    -cc-info-bg: #3a4653;
+    -cc-info-text: #bedce5;
+    -cc-secret: #d9a0a6;
+    -cc-role-key: #ebcb8b;
+    -cc-role-key-bg: #47484a;
+    -cc-role-iv: #88c0d0;
+    -cc-role-iv-bg: #3a4653;
+    -cc-role-data: #d8dee9;
+    -cc-role-output: #c3a5bd;
+    -cc-role-output-bg: #3f404e;
+    -fx-base: #3b4252;
+    -fx-control-inner-background: #353c4a;
+    -fx-selection-bar-non-focused: #47586e;
+    -cc-alpha-03: rgba(136,192,208,0.14);
+}
+
+/* La barra lateral lleva sus propios colores. */
+.workspace-tree-pane {
+    -cc-chrome-bg: linear-gradient(to bottom, #3f6a8c, #2b3a50);
+    -cc-chrome-hover: #24384b;
+    -cc-on-chrome: #eceff4;
+    -cc-on-chrome-muted: #e3e7ec;
+    -cc-bg-surface: #2b435a;
+    -cc-bg-surface-raised: #2b435a;
+    -cc-bg-sunken: #24384b;
+    -cc-border: #6e8297;
+    -cc-border-strong: #9aa8b6;
+    -cc-text: #eceff4;
+    -cc-text-secondary: #e3e7ec;
+    -cc-text-disabled: #e3e7ec;
+    -cc-accent: #b5e3ee;
+    -cc-accent-hover: #c4e9f1;
+    -cc-on-accent: #131a24;
+    -cc-focus-ring: #b5e3ee;
+    -cc-selection: #24384b;
+    -cc-warning: #b5e3ee;
+    -cc-alpha-01: rgba(255,255,255,0.12);
+    -cc-alpha-02: rgba(255,255,255,0.16);
+    -fx-base: #2b435a;
+    -fx-control-inner-background: #2b435a;
+}

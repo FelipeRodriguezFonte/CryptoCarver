@@ -1,0 +1,73 @@
+/* Gruvbox: oscuro y cálido, con la paleta del tema del mismo nombre. Va encima de theme-dark.css. */
+.root, #rootStackPane, .cc-dialog-pane {
+    -cc-bg-app: #282828;
+    -cc-bg-surface: #32302f;
+    -cc-bg-surface-raised: #3c3836;
+    -cc-bg-sunken: #363331;
+    -cc-border: #504945;
+    -cc-border-strong: #7c6f64;
+    -cc-text: #fbf1c7;
+    -cc-text-secondary: #d5c4a1;
+    -cc-text-disabled: #b3a48e;
+    -cc-accent: #fabd2f;
+    -cc-accent-hover: #fbca59;
+    -cc-on-accent: #121212;
+    -cc-focus-ring: #8ec07c;
+    -cc-selection: #5a4a26;
+    -cc-chrome-bg: #363331;
+    -cc-chrome-hover: #5a4a26;
+    -cc-chrome-header: #282828;
+    -cc-on-chrome: #fbf1c7;
+    -cc-on-chrome-muted: #d5c4a1;
+    -cc-on-chrome-danger: #fdb7af;
+    -cc-success: #b8bb26;
+    -cc-success-bg: #3b3b28;
+    -cc-success-text: #d8da88;
+    -cc-warning: #fe8019;
+    -cc-warning-bg: #443326;
+    -cc-warning-text: #feb980;
+    -cc-danger: #fc7c6d;
+    -cc-danger-bg: #432c2a;
+    -cc-danger-text: #fdb7af;
+    -cc-info: #88a99c;
+    -cc-info-bg: #343837;
+    -cc-info-text: #bed0c9;
+    -cc-secret: #fc7c6d;
+    -cc-role-key: #fe8019;
+    -cc-role-key-bg: #443326;
+    -cc-role-iv: #88a99c;
+    -cc-role-iv-bg: #343837;
+    -cc-role-data: #d5c4a1;
+    -cc-role-output: #d68da1;
+    -cc-role-output-bg: #3e3437;
+    -fx-base: #3c3836;
+    -fx-control-inner-background: #32302f;
+    -fx-selection-bar-non-focused: #5a4a26;
+    -cc-alpha-03: rgba(250,189,47,0.14);
+}
+
+/* La barra lateral lleva sus propios colores. */
+.workspace-tree-pane {
+    -cc-chrome-bg: linear-gradient(to bottom, #8a3a08, #3a2015);
+    -cc-chrome-hover: #431f0a;
+    -cc-on-chrome: #fbf1c7;
+    -cc-on-chrome-muted: #d9c69e;
+    -cc-bg-surface: #50250b;
+    -cc-bg-surface-raised: #50250b;
+    -cc-bg-sunken: #431f0a;
+    -cc-border: #8e6851;
+    -cc-border-strong: #b09686;
+    -cc-text: #fbf1c7;
+    -cc-text-secondary: #d9c69e;
+    -cc-text-disabled: #d9c69e;
+    -cc-accent: #fabd2f;
+    -cc-accent-hover: #fbca59;
+    -cc-on-accent: #1a0e09;
+    -cc-focus-ring: #fabd2f;
+    -cc-selection: #431f0a;
+    -cc-warning: #fabd2f;
+    -cc-alpha-01: rgba(255,255,255,0.12);
+    -cc-alpha-02: rgba(255,255,255,0.16);
+    -fx-base: #50250b;
+    -fx-control-inner-background: #50250b;
+}

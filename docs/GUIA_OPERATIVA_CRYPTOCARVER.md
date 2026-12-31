@@ -137,8 +137,10 @@ En **Seguridad XML → Verificar XML (XAdES)** pegue el XML firmado y pulse **Ve
 ## Temas
 
 **Ver → Apariencia** cambia los colores de todas las ventanas al momento, y se recuerda. **Sistema** sigue al
-sistema operativo. Los claros son **Claro**, **Papel** y **Cielo**. Los oscuros, **Oscuro**, **Medianoche**,
-**Violeta**, **Terminal** y **Alto contraste**, que marca todos los bordes.
+sistema operativo. Los claros son **Claro**, **Papel**, **Cielo**, **Amanecer**, **Latte** y **Berenjena**. Los
+oscuros, **Oscuro**, **Medianoche**, **Violeta**, **Dracula**, **Nord**, **Tokyo Night**, **Gruvbox**, **Neón**,
+**Terminal** y **Alto contraste**, que marca todos los bordes. De Amanecer a Berenjena y de Dracula a Neón, la barra
+lateral va en color.
 
 ## Histórico, sesiones y secretos
 

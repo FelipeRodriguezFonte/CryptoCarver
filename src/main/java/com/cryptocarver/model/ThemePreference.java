@@ -12,9 +12,17 @@ public enum ThemePreference {
     LIGHT(false, "#eef0ef", "#0d5c4a"),
     PAPER(false, "#f2eadb", "#8c3f14"),
     SKY(false, "#eaf0f7", "#0b4f9c"),
+    DAWN(false, "#faf4ed", "#975366"),
+    LATTE(false, "#eff1f5", "#8538ea"),
+    AUBERGINE(false, "#f8f4f9", "#611f69"),
     DARK(true, "#121514", "#6fd3b4"),
     MIDNIGHT(true, "#0c1220", "#8ab8ff"),
     VIOLET(true, "#17121f", "#c9a2f7"),
+    DRACULA(true, "#282a36", "#ff7cc7"),
+    NORD(true, "#2e3440", "#88c0d0"),
+    TOKYO(true, "#1a1b26", "#7aa2f7"),
+    GRUVBOX(true, "#282828", "#fabd2f"),
+    SYNTHWAVE(true, "#262335", "#ff7edb"),
     TERMINAL(true, "#050805", "#4ade80"),
     CONTRAST(true, "#000000", "#ffd84d");
 

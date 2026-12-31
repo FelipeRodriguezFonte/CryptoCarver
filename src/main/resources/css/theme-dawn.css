@@ -1,0 +1,71 @@
+/* Amanecer: claro, con la paleta Rosé Pine Dawn y la barra lateral de rosa a lirio. Va encima de theme-light.css. */
+.root, #rootStackPane, .cc-dialog-pane {
+    -cc-bg-app: #faf4ed;
+    -cc-bg-surface: #fffaf3;
+    -cc-bg-surface-raised: #fffdfa;
+    -cc-bg-sunken: #f2e9e1;
+    -cc-border: #dfdad9;
+    -cc-border-strong: #aaa5b3;
+    -cc-text: #464261;
+    -cc-text-secondary: #625e7c;
+    -cc-text-disabled: #68657e;
+    -cc-accent: #975366;
+    -cc-accent-hover: #794252;
+    -cc-on-accent: #ffffff;
+    -cc-focus-ring: #286983;
+    -cc-selection: #f3dcd9;
+    -cc-navigation-text-background: #625e7c;
+    -cc-chrome-bg: #f2e9e1;
+    -cc-chrome-hover: #f3dcd9;
+    -cc-chrome-header: #faf4ed;
+    -cc-on-chrome: #464261;
+    -cc-on-chrome-muted: #625e7c;
+    -cc-on-chrome-danger: #512d37;
+    -cc-success: #4a6e4d;
+    -cc-success-bg: #e4e6db;
+    -cc-success-text: #293c2a;
+    -cc-warning: #8c5e1f;
+    -cc-warning-bg: #fcebd4;
+    -cc-warning-text: #4d3411;
+    -cc-danger: #945164;
+    -cc-danger-bg: #f3e2e0;
+    -cc-danger-text: #512d37;
+    -cc-info: #286983;
+    -cc-info-bg: #dde3e1;
+    -cc-info-text: #163a48;
+    -cc-secret: #945164;
+    -cc-role-key: #8c5e1f;
+    -cc-role-key-bg: #fcebd4;
+    -cc-role-iv: #286983;
+    -cc-role-iv-bg: #dde3e1;
+    -cc-role-data: #625e7c;
+    -cc-role-output: #705f84;
+    -cc-role-output-bg: #ede6e7;
+    -cc-alpha-03: rgba(151,83,102,0.14);
+}
+
+/* La barra lateral lleva sus propios colores. */
+.workspace-tree-pane {
+    -cc-chrome-bg: linear-gradient(to bottom, #f8d3c5, #dccbea);
+    -cc-chrome-hover: #f3e5ea;
+    -cc-on-chrome: #3b3756;
+    -cc-on-chrome-muted: #5e546e;
+    -cc-bg-surface: #f1e0e6;
+    -cc-bg-surface-raised: #f1e0e6;
+    -cc-bg-sunken: #f3e5ea;
+    -cc-border: #a8959c;
+    -cc-border-strong: #75686c;
+    -cc-text: #3b3756;
+    -cc-text-secondary: #5e546e;
+    -cc-text-disabled: #5e546e;
+    -cc-accent: #8f3a55;
+    -cc-accent-hover: #722e44;
+    -cc-on-accent: #ffffff;
+    -cc-focus-ring: #8f3a55;
+    -cc-selection: #f3e5ea;
+    -cc-warning: #8f3a55;
+    -cc-alpha-01: rgba(255,255,255,0.45);
+    -cc-alpha-02: rgba(255,255,255,0.55);
+    -fx-base: #f1e0e6;
+    -fx-control-inner-background: #f1e0e6;
+}
