@@ -31,6 +31,8 @@ public final class Iso8583NodeHandler implements ProcessNodeHandler {
     public static final String INSPECT = "ISO8583_INSPECT";
     public static final Set<String> TYPES = Set.of(PARSE, BUILD, INSPECT);
     private static final Set<Representation> TEXT = Set.of(Representation.TEXT_UTF8);
+    /** A message with a binary bitmap is read in hexadecimal. */
+    private static final Set<Representation> HEX_OR_TEXT = Set.of(Representation.HEX, Representation.TEXT_UTF8);
     private static final List<String> VERSIONS = List.of("1987", "1993");
     private static final List<String> BITMAPS = List.of("BINARY", "HEX_ASCII");
     private static final List<String> LENGTHS = List.of("ASCII", "BCD");
@@ -64,7 +66,8 @@ public final class Iso8583NodeHandler implements ProcessNodeHandler {
 
     @Override public List<PortDefinition> inputPorts(ProcessDefinition.Node node) {
         return switch (node.type.toUpperCase(Locale.ROOT)) {
-            case PARSE, INSPECT -> List.of(new PortDefinition("message", TEXT, true));
+            case PARSE, INSPECT -> List.of(new PortDefinition("message",
+                    "BINARY".equals(setting(node, "bitmapEncoding", "HEX_ASCII")) ? HEX_OR_TEXT : TEXT, true));
             case BUILD -> List.of(new PortDefinition("fields", TEXT, false));
             default -> List.of();
         };
@@ -131,7 +134,7 @@ public final class Iso8583NodeHandler implements ProcessNodeHandler {
     private static String text(ProcessDefinition.Node node, Map<String, FlowValue> inputs, String key) {
         FlowValue value = inputs.get(key);
         if (value != null) {
-            if (value.representation() != Representation.TEXT_UTF8) throw new IllegalArgumentException("ISO 8583 input must be UTF-8 text");
+            if (!HEX_OR_TEXT.contains(value.representation())) throw new IllegalArgumentException("ISO 8583 input must be UTF-8 text");
             return value.render();
         }
         String configured = node.configuration.get(key);

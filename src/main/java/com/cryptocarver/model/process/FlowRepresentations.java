@@ -94,6 +94,12 @@ public final class FlowRepresentations {
                 .orElse(ports.size() == 1 ? ports.get(0) : null);
     }
 
+    /** The one input the block cannot do without, or null when there is none or more than one. */
+    static ProcessNodeHandler.PortDefinition onlyRequired(List<ProcessNodeHandler.PortDefinition> ports) {
+        List<ProcessNodeHandler.PortDefinition> required = ports.stream().filter(ProcessNodeHandler.PortDefinition::required).toList();
+        return required.size() == 1 ? required.get(0) : null;
+    }
+
     private static String mainInputName(ProcessDefinition.Node node) {
         ProcessNodeHandler.PortDefinition port = mainInput(node);
         return port == null ? "input" : port.name();

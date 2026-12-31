@@ -30,6 +30,8 @@ public final class HsmHostCommandNodeHandler implements ProcessNodeHandler {
     public static final Set<String> TYPES = Set.of(
             "HSM_HOST_COMPOSE", "HSM_HOST_PARSE_COMMAND", "HSM_HOST_PARSE_RESPONSE");
     private static final Set<Representation> TEXT = Set.of(Representation.TEXT_UTF8);
+    /** A frame with the TCP length is read in hexadecimal. */
+    private static final Set<Representation> HEX_OR_TEXT = Set.of(Representation.HEX, Representation.TEXT_UTF8);
     private static final List<String> COMMAND_CODES = Arrays.stream(PayShieldCommand.values())
             .map(Enum::name).toList();
 
@@ -80,7 +82,7 @@ public final class HsmHostCommandNodeHandler implements ProcessNodeHandler {
     public List<PortDefinition> inputPorts(ProcessDefinition.Node node) {
         return switch (node.type) {
             case "HSM_HOST_PARSE_COMMAND", "HSM_HOST_PARSE_RESPONSE" ->
-                    List.of(new PortDefinition("frame", TEXT, false));
+                    List.of(new PortDefinition("frame", bool(node, "tcpPrefix") ? HEX_OR_TEXT : TEXT, false));
             default -> List.of();
         };
     }
@@ -208,7 +210,7 @@ public final class HsmHostCommandNodeHandler implements ProcessNodeHandler {
     private static String runtimeText(ProcessDefinition.Node node, Map<String, FlowValue> inputs, String key) {
         FlowValue input = inputs.get(key);
         if (input != null) {
-            if (input.representation() != Representation.TEXT_UTF8) {
+            if (!HEX_OR_TEXT.contains(input.representation())) {
                 throw new IllegalArgumentException("HSM host frame input must be text");
             }
             return input.render().trim();

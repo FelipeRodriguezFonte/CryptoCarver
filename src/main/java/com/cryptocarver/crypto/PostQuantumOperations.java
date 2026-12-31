@@ -147,6 +147,27 @@ public class PostQuantumOperations {
                 .generatePublic(new X509EncodedKeySpec(encoded));
     }
 
+    /** A public key, or the public half of the pair that {@link #generateKeyPair} gives as PKCS#8. */
+    public static PublicKey publicKeyOf(String algorithm, byte[] encoded) throws Exception {
+        try {
+            return importPublicKey(algorithm, encoded);
+        } catch (java.security.spec.InvalidKeySpecException notPublic) {
+            var pair = org.bouncycastle.pqc.crypto.util.PrivateKeyFactory.createKey(encoded);
+            org.bouncycastle.crypto.params.AsymmetricKeyParameter half;
+            if (pair instanceof org.bouncycastle.pqc.crypto.crystals.kyber.KyberPrivateKeyParameters kem) {
+                half = new org.bouncycastle.pqc.crypto.crystals.kyber.KyberPublicKeyParameters(kem.getParameters(), kem.getPublicKey());
+            } else if (pair instanceof org.bouncycastle.pqc.crypto.crystals.dilithium.DilithiumPrivateKeyParameters dsa) {
+                half = dsa.getPublicKeyParameters();
+            } else if (pair instanceof org.bouncycastle.pqc.crypto.sphincsplus.SPHINCSPlusPrivateKeyParameters slh) {
+                half = new org.bouncycastle.pqc.crypto.sphincsplus.SPHINCSPlusPublicKeyParameters(slh.getParameters(), slh.getPublicKey());
+            } else {
+                throw new IllegalArgumentException("The connected key does not match the algorithm", notPublic);
+            }
+            return importPublicKey(algorithm, org.bouncycastle.pqc.crypto.util.SubjectPublicKeyInfoFactory
+                    .createSubjectPublicKeyInfo(half).getEncoded());
+        }
+    }
+
     public static PrivateKey importPrivateKey(String algorithm, byte[] encoded) throws Exception {
         return KeyFactory.getInstance(normalizeKeyFactoryAlgorithm(algorithm), "BCPQC")
                 .generatePrivate(new PKCS8EncodedKeySpec(encoded));

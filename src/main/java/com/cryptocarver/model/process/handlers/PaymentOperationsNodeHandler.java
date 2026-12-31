@@ -74,9 +74,9 @@ public final class PaymentOperationsNodeHandler implements ProcessNodeHandler {
     @Override
     public List<PortDefinition> inputPorts(ProcessDefinition.Node node) {
         return switch (node.type.toUpperCase(Locale.ROOT)) {
-            case "PIN_BLOCK_ENCODE" -> List.of(textPort("pin"), textPort("pan"));
-            case "PIN_BLOCK_DECODE" -> List.of(hexPort("pinBlock"), textPort("pan"));
-            case "PIN_BLOCK_TRANSLATE" -> List.of(hexPort("pinBlock"), textPort("pan"));
+            case "PIN_BLOCK_ENCODE" -> withPan(textPort("pin"), usesPan(node, "format"));
+            case "PIN_BLOCK_DECODE" -> withPan(hexPort("pinBlock"), usesPan(node, "format"));
+            case "PIN_BLOCK_TRANSLATE" -> withPan(hexPort("pinBlock"), usesPan(node, "sourceFormat") || usesPan(node, "targetFormat"));
             case "CVV_GENERATE" -> List.of(hexPort("cvkA"), hexPort("cvkB"), textPort("pan"), textPort("expiry"), textPort("serviceCode"));
             case "CVV_VERIFY" -> List.of(hexPort("cvkA"), hexPort("cvkB"), textPort("pan"), textPort("expiry"), textPort("serviceCode"), textPort("inputCvv"));
             case "DCVV_GENERATE" -> List.of(hexPort("cvkA"), hexPort("cvkB"), textPort("pan"), textPort("panSeq"), textPort("expiry"), textPort("serviceCode"), textPort("atc"));
@@ -91,10 +91,12 @@ public final class PaymentOperationsNodeHandler implements ProcessNodeHandler {
             case "EMV_SESSION_KEY" -> List.of(hexPort("mkac"), hexPort("atc"), hexPort("un"));
             case "EMV_ARQC_GENERATE" -> List.of(hexPort("sk"), hexPort("transactionData"));
             case "EMV_ARQC_VERIFY" -> List.of(hexPort("sk"), hexPort("arqc"), hexPort("transactionData"));
-            case "EMV_ARPC" -> List.of(hexPort("sk"), hexPort("arqc"), textPort("arc"), hexPort("csu"));
+            case "EMV_ARPC" -> List.of(hexPort("sk"), hexPort("arqc"),
+                    "1".equals(setting(node, "method", "1")) ? textPort("arc") : hexPort("csu"));
             case "EMV_SM_CARD_KEY" -> List.of(hexPort("smMk"), textPort("smPanSeq"));
-            case "EMV_SM_SESSION_KEY" -> List.of(hexPort("smUdk"), hexPort("smAc"), hexPort("atc"));
-            case "EMV_SM_PIN" -> List.of(hexPort("sk"), textPort("pin"), hexPort("smUdkEnc"));
+            case "EMV_SM_SESSION_KEY" -> List.of(hexPort("smUdk"), hexPort(isVisa(node) ? "atc" : "smAc"));
+            case "EMV_SM_PIN" -> isVisa(node)
+                    ? List.of(hexPort("sk"), textPort("pin"), hexPort("smUdkEnc")) : List.of(hexPort("sk"), textPort("pin"));
             case "EMV_SM_MAC" -> List.of(hexPort("sk"), hexPort("smHeader"), hexPort("atc"), hexPort("smAc"), hexPort("smData"));
             case "VISA_HCE_LUK" -> List.of(hexPort("smUdk"));
             case "MC_DS_PARTIAL_KEY" -> List.of(hexPort("dsId"));
@@ -107,7 +109,7 @@ public final class PaymentOperationsNodeHandler implements ProcessNodeHandler {
             case "EMV_TLV_PARSE" -> List.of(hexPort("input"));
             case "TRACK2_ENCODE" -> List.of(textPort("pan"), textPort("expiry"), textPort("serviceCode"), textPort("discretionary"));
             case "TRACK2_PARSE" -> List.of(textPort("track2"));
-            case "EMV_ODA_STATIC_DATA" -> List.of(textPort("records"), hexPort("aip"), hexPort("sdaTagList"));
+            case "EMV_ODA_STATIC_DATA" -> List.of(hexOrTextPort("records"), hexPort("aip"), hexPort("sdaTagList"));
             case "EMV_ODA_RECOVER_ISSUER_KEY" -> List.of(hexPort("certificate"), hexPort("remainder"),
                     hexPort("keyExponent"), hexPort("caModulus"), hexPort("caExponent"), textPort("pan"));
             case "EMV_ODA_RECOVER_ICC_KEY" -> List.of(hexPort("certificate"), hexPort("remainder"),
@@ -126,7 +128,7 @@ public final class PaymentOperationsNodeHandler implements ProcessNodeHandler {
                     hexPort("iccDynamicData"), hexPort("terminalData"));
             case "THALES_LMK_ENCRYPT" -> List.of(hexPort("clearKey"), hexPort("lmk"));
             case "THALES_LMK_DECRYPT", "THALES_LMK_DESCRIBE" -> List.of(hexPort("cryptogram"), hexPort("lmk"));
-            case "THALES_LMK_LOOKUP" -> List.of(hexPort("cryptogram"), hexPort("lmk"), textPort("checkValue"));
+            case "THALES_LMK_LOOKUP" -> List.of(hexPort("cryptogram"), hexPort("lmk"), hexOrTextPort("checkValue"));
             case "THALES_KCV" -> List.of(hexPort("clearKey"));
             case "THALES_KEY_BLOCK_PARSE" -> List.of(textPort("keyBlock"));
             case "THALES_KEY_BLOCK_HEADER" -> List.of();
@@ -136,6 +138,23 @@ public final class PaymentOperationsNodeHandler implements ProcessNodeHandler {
 
     private static PortDefinition textPort(String name) { return new PortDefinition(name, TEXT, false); }
     private static PortDefinition hexPort(String name) { return new PortDefinition(name, HEX, false); }
+    /** Hexadecimal that may also be typed, such as a check value read from a paper or several records. */
+    private static PortDefinition hexOrTextPort(String name) {
+        return new PortDefinition(name, Set.of(Representation.HEX, Representation.TEXT_UTF8), false);
+    }
+    private static List<PortDefinition> withPan(PortDefinition data, boolean usesPan) {
+        return usesPan ? List.of(data, textPort("pan")) : List.of(data);
+    }
+    private static boolean usesPan(ProcessDefinition.Node node, String formatKey) {
+        try {
+            return PinBlockFormat.fromName(setting(node, formatKey, PIN_FORMATS.get(0))).usesPan();
+        } catch (IllegalArgumentException unknown) {
+            return true; // An opened file may name any format: validation refuses it.
+        }
+    }
+    private static boolean isVisa(ProcessDefinition.Node node) {
+        return "VISA".equalsIgnoreCase(setting(node, "smScheme", "MASTERCARD"));
+    }
 
     @Override
     public Representation outputRepresentation(ProcessDefinition.Node node, Map<String, Representation> inputs) {
@@ -341,7 +360,7 @@ public final class PaymentOperationsNodeHandler implements ProcessNodeHandler {
                 case "TRACK2_ENCODE" -> text(PaymentOperations.encodeTrack2(text(node, inputs, "pan"), text(node, inputs, "expiry"), text(node, inputs, "serviceCode"), textOptional(node, inputs, "discretionary")));
                 case "TRACK2_PARSE" -> text(PaymentOperations.parseTrack2(text(node, inputs, "track2")));
                 case "EMV_ODA_STATIC_DATA" -> hex(EmvOdaOperations.staticDataToBeAuthenticated(
-                        records(textOptional(node, inputs, "records")),
+                        records(hexOrText(node, inputs, "records")),
                         hexTextOptional(node, inputs, "aip"),
                         hexTextOptional(node, inputs, "sdaTagList")).hex());
                 case "EMV_ODA_RECOVER_ISSUER_KEY" -> text(EmvOdaOperations.describe(
@@ -398,7 +417,7 @@ public final class PaymentOperationsNodeHandler implements ProcessNodeHandler {
                                 Boolean.parseBoolean(setting(node, "component", "false"))),
                         lmk(node, inputs)));
                 case "THALES_LMK_LOOKUP" -> text(ThalesLmkOperations.describe(ThalesLmkOperations.lookup(
-                        hexText(node, inputs, "cryptogram"), text(node, inputs, "checkValue"),
+                        hexText(node, inputs, "cryptogram"), hexOrText(node, inputs, "checkValue"),
                         lmk(node, inputs))));
                 case "THALES_KCV" -> hex(ThalesLmkOperations.checkValue(hexText(node, inputs, "clearKey")));
                 case "THALES_KEY_BLOCK_PARSE" -> text(ThalesKeyBlockOperations.describe(
@@ -441,6 +460,10 @@ public final class PaymentOperationsNodeHandler implements ProcessNodeHandler {
         if (value != null) return text(node, inputs, name);
         return node.configuration.getOrDefault(name, "").trim();
     }
+    private static String hexOrText(ProcessDefinition.Node node, Map<String, FlowValue> inputs, String name) {
+        FlowValue value = inputs.get(name);
+        return value != null && value.representation() == Representation.HEX ? value.render().trim() : text(node, inputs, name);
+    }
     private static String hexText(ProcessDefinition.Node node, Map<String, FlowValue> inputs, String name) {
         FlowValue value = inputs.get(name);
         if (value != null) {
@@ -456,7 +479,7 @@ public final class PaymentOperationsNodeHandler implements ProcessNodeHandler {
         return csu == null || csu.isBlank() ? "00000000" : csu;
     }
     private static String hexTextOptional(ProcessDefinition.Node node, Map<String, FlowValue> inputs, String name) {
-        if (!inputs.containsKey(name) && !node.configuration.containsKey(name)) return "";
+        if (!inputs.containsKey(name) && node.configuration.getOrDefault(name, "").isBlank()) return "";
         return hexText(node, inputs, name);
     }
     /** AFL records, one per line or comma separated; order is what the terminal read. */
@@ -497,15 +520,20 @@ public final class PaymentOperationsNodeHandler implements ProcessNodeHandler {
     private static void pinFormat(ProcessDefinition.Node node, String key) {
         PinBlockFormat.fromName(setting(node, key, PIN_FORMATS.get(0)));
     }
+    /** Whether the value the block uses is the typed one: the inspector leaves empty what is not filled in, and a connection goes first. */
+    private static boolean typed(ProcessDefinition.Node node, String key) {
+        return !node.configuration.getOrDefault(key, "").isBlank()
+                && !"true".equalsIgnoreCase(node.configuration.get(key + "FromFlow"));
+    }
     private static void decimal(ProcessDefinition.Node node, String key, int min, int max) {
-        if (node.configuration.containsKey(key) && !decimalValue(node.configuration.get(key), min, max)) throw new IllegalArgumentException("Invalid decimal payment input");
+        if (typed(node, key) && !decimalValue(node.configuration.get(key), min, max)) throw new IllegalArgumentException("Invalid decimal payment input");
     }
     private static void hexDigits(ProcessDefinition.Node node, String key, int min, int max) {
-        if (node.configuration.containsKey(key) && !node.configuration.get(key).matches("[0-9A-Fa-f]{" + min + "," + max + "}"))
+        if (typed(node, key) && !node.configuration.get(key).matches("[0-9A-Fa-f]{" + min + "," + max + "}"))
             throw new IllegalArgumentException("Invalid hexadecimal payment input");
     }
     private static void pan(ProcessDefinition.Node node, String key) {
-        if (!node.configuration.containsKey(key)) return;
+        if (!typed(node, key)) return;
         String value = node.configuration.get(key);
         if (!validPan(value)) throw new IllegalArgumentException("Invalid PAN");
     }
@@ -523,7 +551,7 @@ public final class PaymentOperationsNodeHandler implements ProcessNodeHandler {
             case "expiry" -> { if (!decimalValue(value, 4, 4)) throw new IllegalArgumentException("Invalid decimal payment input"); }
             case "serviceCode" -> { if (!decimalValue(value, 3, 3)) throw new IllegalArgumentException("Invalid decimal payment input"); }
             case "panSeq" -> { if (!decimalValue(value, 1, 2)) throw new IllegalArgumentException("Invalid decimal payment input"); }
-            case "atc" -> { if (!decimalValue(value, 1, 16)) throw new IllegalArgumentException("Invalid decimal payment input"); }
+            case "atc" -> { if (!value.matches("[0-9A-Fa-f]{1,4}")) throw new IllegalArgumentException("Invalid hexadecimal payment input"); }
             case "pvki" -> { if (!decimalValue(value, 1, 1)) throw new IllegalArgumentException("Invalid decimal payment input"); }
             case "inputCvv" -> { if (!decimalValue(value, 3, 3)) throw new IllegalArgumentException("Invalid decimal payment input"); }
             case "pvv" -> { if (!decimalValue(value, 4, 6)) throw new IllegalArgumentException("Invalid decimal payment input"); }
@@ -532,19 +560,21 @@ public final class PaymentOperationsNodeHandler implements ProcessNodeHandler {
         }
     }
     private static void validateConfiguredHex(ProcessDefinition.Node node, String key) {
+        if (!typed(node, key)) return;
         String value = node.configuration.get(key); if (value != null && !value.isBlank() && !value.matches("(?i)[0-9a-f]+") ) throw new IllegalArgumentException("Invalid payment hexadecimal input");
         if (value != null && (value.length() & 1) != 0) throw new IllegalArgumentException("Invalid payment hexadecimal input");
     }
     private static void hexLength(ProcessDefinition.Node node, String key, int bytes) {
-        if (!node.configuration.containsKey(key)) return; if (node.configuration.get(key).length() != bytes * 2) throw new IllegalArgumentException("Invalid payment hexadecimal length");
+        if (!typed(node, key)) return; if (node.configuration.get(key).length() != bytes * 2) throw new IllegalArgumentException("Invalid payment hexadecimal length");
     }
     private static void pinBlock(ProcessDefinition.Node node, String key, String format) {
-        if (!node.configuration.containsKey(key)) return;
+        if (!typed(node, key)) return;
         int expected = PinBlockFormat.fromName(format) == PinBlockFormat.ISO4 ? 32 : 16;
         hexLength(node, key, expected / 2);
     }
 
     private static NodeParameter secret(String key, String label) { return new NodeParameter(key, label, ParameterKind.PASSWORD, List.of(), "", true, null, null); }
+    private static NodeParameter secretWhen(String key, String condition) { return NodeParameter.sensitivePassword(key, "module.process.param.payment." + key, condition); }
     private static NodeParameter combo(String key, String label, List<String> options, String value) { return new NodeParameter(key, label, ParameterKind.COMBO, options, value); }
     private static NodeParameter textParam(String key, String label, String value) { return new NodeParameter(key, label, ParameterKind.TEXT, value); }
     private static NodeParameter number(String key, String label, String value) { return new NodeParameter(key, label, ParameterKind.NUMBER, value); }
@@ -575,8 +605,8 @@ public final class PaymentOperationsNodeHandler implements ProcessNodeHandler {
         result.add(descriptor("EMV_ARQC_GENERATE", "emvArqcGenerate", "emvArqcGenerate", params(secret("sk", "module.process.param.payment.sk"), secret("transactionData", "module.process.param.payment.transactionData"), combo("paddingMethod", "module.process.param.payment.paddingMethod", List.of("1", "2"), "2"))));
         result.add(descriptor("EMV_ARQC_VERIFY", "emvArqcVerify", "emvArqcVerify", params(secret("sk", "module.process.param.payment.sk"), secret("arqc", "module.process.param.payment.arqc"), secret("transactionData", "module.process.param.payment.transactionData"), combo("paddingMethod", "module.process.param.payment.paddingMethod", List.of("1", "2"), "2"))));
         result.add(descriptor("EMV_SM_CARD_KEY", "emvSmCardKey", "emvSmCardKey", params(secret("smMk", "module.process.param.payment.smMk"), textParam("smPanSeq", "module.process.param.payment.smPanSeq", ""))));
-        result.add(descriptor("EMV_SM_SESSION_KEY", "emvSmSessionKey", "emvSmSessionKey", params(combo("smScheme", "module.process.param.payment.smScheme", SM_SCHEMES, "MASTERCARD"), secret("smUdk", "module.process.param.payment.smUdk"), secret("smAc", "module.process.param.payment.smAc"), number("smCommandNumber", "module.process.param.payment.smCommandNumber", "0"), secret("atc", "module.process.param.payment.atc"))));
-        result.add(descriptor("EMV_SM_PIN", "emvSmPin", "emvSmPin", params(combo("smScheme", "module.process.param.payment.smScheme", SM_SCHEMES, "MASTERCARD"), secret("sk", "module.process.param.payment.sk"), secret("pin", "module.process.param.payment.pin"), secret("smUdkEnc", "module.process.param.payment.smUdkEnc"))));
+        result.add(descriptor("EMV_SM_SESSION_KEY", "emvSmSessionKey", "emvSmSessionKey", params(combo("smScheme", "module.process.param.payment.smScheme", SM_SCHEMES, "MASTERCARD"), secret("smUdk", "module.process.param.payment.smUdk"), secretWhen("smAc", "smScheme=MASTERCARD"), new NodeParameter("smCommandNumber", "module.process.param.payment.smCommandNumber", ParameterKind.NUMBER, "0", "smScheme=MASTERCARD"), secretWhen("atc", "smScheme=VISA"))));
+        result.add(descriptor("EMV_SM_PIN", "emvSmPin", "emvSmPin", params(combo("smScheme", "module.process.param.payment.smScheme", SM_SCHEMES, "MASTERCARD"), secret("sk", "module.process.param.payment.sk"), secret("pin", "module.process.param.payment.pin"), secretWhen("smUdkEnc", "smScheme=VISA"))));
         result.add(descriptor("EMV_SM_MAC", "emvSmMac", "emvSmMac", params(secret("sk", "module.process.param.payment.sk"), textParam("smHeader", "module.process.param.payment.smHeader", ""), secret("atc", "module.process.param.payment.atc"), secret("smAc", "module.process.param.payment.smAc"), textParam("smData", "module.process.param.payment.smData", ""))));
         result.add(descriptor("MC_DS_PARTIAL_KEY", "mcDsPartialKey", "mcDsPartialKey", params(textParam("dsId", "module.process.param.payment.dsId", ""))));
         result.add(descriptor("MC_DS_SUMMARY", "mcDsSummary", "mcDsSummary", params(textParam("dsId", "module.process.param.payment.dsId", ""), textParam("dsSummary1", "module.process.param.payment.dsSummary1", ""), textParam("dsAmount", "module.process.param.payment.dsAmount", ""), textParam("dsCurrency", "module.process.param.payment.dsCurrency", ""), textParam("dsRcp", "module.process.param.payment.dsRcp", ""), textParam("dsGac", "module.process.param.payment.dsGac", "01"), textParam("dsUn", "module.process.param.payment.dsUn", ""), secret("un", "module.process.param.payment.un"))));
@@ -586,7 +616,7 @@ public final class PaymentOperationsNodeHandler implements ProcessNodeHandler {
         result.add(descriptor("VISA_HCE_LUK", "visaHceLuk", "visaHceLuk", params(secret("smUdk", "module.process.param.payment.smUdk"), textParam("hceYear", "module.process.param.payment.hceYear", ""), textParam("hceHours", "module.process.param.payment.hceHours", ""), textParam("hceCounter", "module.process.param.payment.hceCounter", "01"))));
         result.add(descriptor("VISA_HCE_MSD", "visaHceMsd", "visaHceMsd", params(secret("luk", "module.process.param.payment.luk"), secret("atc", "module.process.param.payment.atc"), textParam("deviceType", "module.process.param.payment.deviceType", ""))));
         result.add(descriptor("VISA_HCE_QVSDC", "visaHceQvsdc", "visaHceQvsdc", params(secret("luk", "module.process.param.payment.luk"), textParam("terminalData", "module.process.param.payment.terminalData", ""), textParam("iccData", "module.process.param.payment.iccData", ""))));
-        result.add(descriptor("EMV_ARPC", "emvArpc", "emvArpc", params(secret("sk", "module.process.param.payment.sk"), secret("arqc", "module.process.param.payment.arqc"), secret("arc", "module.process.param.payment.arc"), secret("csu", "module.process.param.payment.csu"), combo("method", "module.process.param.payment.method", List.of("1", "2"), "1"))));
+        result.add(descriptor("EMV_ARPC", "emvArpc", "emvArpc", params(secret("sk", "module.process.param.payment.sk"), secret("arqc", "module.process.param.payment.arqc"), secretWhen("arc", "method=1"), secretWhen("csu", "method=2"), combo("method", "module.process.param.payment.method", List.of("1", "2"), "1"))));
         result.add(descriptor("EMV_TLV_PARSE", "emvTlvParse", "emvTlvParse", params(secret("input", "module.process.param.payment.emvData"))));
         result.add(descriptor("TRACK2_ENCODE", "track2Encode", "track2Encode", params(secret("pan", "module.process.param.payment.pan"), textParam("expiry", "module.process.param.payment.expiry", ""), textParam("serviceCode", "module.process.param.payment.serviceCode", ""), secret("discretionary", "module.process.param.payment.discretionary"))));
         result.add(descriptor("TRACK2_PARSE", "track2Parse", "track2Parse", params(secret("track2", "module.process.param.payment.track2"))));
