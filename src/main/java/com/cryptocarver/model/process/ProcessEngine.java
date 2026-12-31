@@ -168,11 +168,9 @@ public final class ProcessEngine {
             ProcessNodeHandler sourceHandler = getHandlerFor(sourceNode.type);
 
             Map<String, Representation> inputsForSource = new HashMap<>();
-            if (inDegree.get(curr) > 0) {
-                // Not zero-in initially, it was processed
-                for (Map.Entry<String, String> entry : portBindings.get(curr).entrySet()) {
-                    inputsForSource.put(entry.getKey(), repMap.getOrDefault(entry.getValue(), Representation.BINARY));
-                }
+            for (Map.Entry<String, String> entry : portBindings.get(curr).entrySet()) {
+                inputsForSource.put(entry.getKey(), FlowConversion.arriving(
+                        repMap.getOrDefault(entry.getValue(), Representation.BINARY), accepted(sourceNode, entry.getKey())));
             }
             Representation outRep = sourceHandler.outputRepresentation(sourceNode, inputsForSource);
             repMap.put(curr, outRep);
@@ -181,21 +179,10 @@ public final class ProcessEngine {
                 ProcessDefinition.Node targetNode = nodeMap.get(neighbor);
                 ProcessNodeHandler targetHandler = getHandlerFor(targetNode.type);
 
-                String targetPortName = null;
-                for (Map.Entry<String, String> entry : portBindings.get(neighbor).entrySet()) {
-                    if (entry.getValue().equals(curr)) {
-                        targetPortName = entry.getKey();
-                        break;
+                for (ProcessNodeHandler.PortDefinition port : targetHandler.inputPorts(targetNode)) {
+                    if (curr.equals(portBindings.get(neighbor).get(port.name())) && !FlowConversion.fits(outRep, port)) {
+                        throw new ProcessNodeException(targetNode.id, String.format("Invalid connection: port '%s' on '%s' expects %s but receives %s from '%s'", port.name(), targetNode.label, port.acceptedRepresentations(), outRep, sourceNode.label));
                     }
-                }
-
-                final String pName = targetPortName;
-                ProcessNodeHandler.PortDefinition portDef = targetHandler.inputPorts(targetNode).stream()
-                    .filter(p -> p.name().equals(pName))
-                    .findFirst().orElseThrow();
-
-                if (!portDef.acceptedRepresentations().contains(outRep)) {
-                    throw new ProcessNodeException(targetNode.id, String.format("Invalid connection: port '%s' on '%s' expects %s but receives %s from '%s'", targetPortName, targetNode.label, portDef.acceptedRepresentations(), outRep, sourceNode.label));
                 }
 
                 int in = inDegree.get(neighbor) - 1;
@@ -259,6 +246,7 @@ public final class ProcessEngine {
                     try {
                         ProcessNodeHandler handler = getHandlerFor(node.type);
 
+                        inputs.replaceAll((port, value) -> FlowConversion.convert(value, accepted(node, port)));
                         FlowValue output = handler.execute(node, inputs, context);
                         values.put(node.id, output);
 
@@ -349,6 +337,11 @@ public final class ProcessEngine {
             }
         }
         return inputs;
+    }
+
+    private static Set<Representation> accepted(ProcessDefinition.Node node, String port) {
+        return getHandlerFor(node.type).inputPorts(node).stream().filter(definition -> definition.name().equals(port))
+                .findFirst().map(ProcessNodeHandler.PortDefinition::acceptedRepresentations).orElse(Set.of());
     }
 
     private static boolean inputsReady(ProcessDefinition.Node node, ProcessDefinition definition, Set<String> completed) {

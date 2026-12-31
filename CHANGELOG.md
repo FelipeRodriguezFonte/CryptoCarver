@@ -25,6 +25,12 @@
 - **Montar un proceso con menos pasos.** Un bloque que se suelta sobre una conexión se intercala en ella, y el que se
   añade con otro seleccionado queda conectado a él si encaja. Los cambios de un bloque se aplican al hacerlos, sin botón
   de guardar, y su panel dice qué le llega y qué sale de verdad.
+- **Las conexiones de un proceso convierten el formato.** Entre binario, hexadecimal y Base64 el valor llega como lo lee
+  el bloque siguiente, y la línea lo dice («→ Hex»). El texto no se convierte: «1234» puede ser texto o bytes.
+- **Cada bloque enseña sus entradas por su nombre.** Los bloques crecen con ellas («Datos», «Clave», «IV / nonce»), una por
+  línea y sin tapar el título. Al añadir un bloque, cada valor va a su sitio: la clave a la clave, los bytes aleatorios
+  al IV. También con los bloques de pagos y de claves.
+- **Un bloque de salida en mitad de un proceso ya no se toma siempre por binario** al comprobar si encaja con el siguiente.
 - **Un proceso que no puede ejecutarse dice qué le falta.** Ejecutar hace antes las mismas comprobaciones que la
   simulación: marca en el lienzo los bloques por corregir, abre el primero y explica qué necesita cada uno. La marca se
   va al arreglarlo. Si falla a mitad, el error nombra el bloque. Los mensajes salen en español y la simulación ya no

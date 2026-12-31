@@ -4,7 +4,6 @@ import com.cryptocarver.model.process.DryRunSummary;
 import com.cryptocarver.model.process.ProcessDefinition;
 import com.cryptocarver.model.process.StepValidationResult;
 import com.cryptocarver.model.process.StepValidationResult.Status;
-import com.cryptocarver.service.ErrorWords;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -57,7 +56,7 @@ final class ProcessNotices {
         report.append('\n').append(heading).append('\n');
         for (StepValidationResult step : steps) {
             report.append("  • ").append(name(definition, step.targetNodeId(), text)).append(": ")
-                    .append(ErrorWords.localize(step.message())).append('\n');
+                    .append(ProcessPortNames.localize(step.message())).append('\n');
         }
     }
 

@@ -162,8 +162,7 @@ final class ProcessSelectionCoordinator {
                         .filter(port -> view.connections().get().stream()
                                 .noneMatch(connection -> connection.to.equals(destination.id)
                                         && port.name().equals(connection.targetPort)))
-                        .filter(port -> sourceRepresentation == null
-                                || port.acceptedRepresentations().contains(sourceRepresentation))
+                        .filter(port -> com.cryptocarver.model.process.FlowConversion.fits(sourceRepresentation, port))
                         .toList();
 
                 if (availablePorts.size() > 1) {

@@ -42,19 +42,51 @@ public final class FlowRepresentations {
             String port = connection.targetPort == null || connection.targetPort.isEmpty()
                     ? mainInputName(node) : connection.targetPort;
             definition.nodes.stream().filter(source -> source.id.equals(connection.from)).findFirst()
-                    .ifPresent(source -> inputs.put(port, output(source)));
+                    .ifPresent(source -> inputs.put(port, arriving(output(source), node, port)));
         }
         return inputs;
     }
 
+    /** What the connection hands over, once converted to what its port reads; null when it cannot be told or does not fit. */
+    public Representation arriving(ProcessDefinition.Connection connection) {
+        ProcessDefinition.Node to = nodeOf(connection.to);
+        ProcessDefinition.Node from = nodeOf(connection.from);
+        if (to == null || from == null) return null;
+        Representation leaving = output(from);
+        ProcessNodeHandler.PortDefinition port = portOf(to, connection.targetPort);
+        return leaving == null || port == null ? null : FlowConversion.arriving(leaving, port.acceptedRepresentations());
+    }
+
+    /** What does not fit is shown as it leaves, which is what has to be looked at. */
+    private static Representation arriving(Representation leaving, ProcessDefinition.Node node, String name) {
+        ProcessNodeHandler.PortDefinition port = leaving == null ? null : portOf(node, name);
+        Representation converted = port == null ? null : FlowConversion.arriving(leaving, port.acceptedRepresentations());
+        return converted == null ? leaving : converted;
+    }
+
+    private ProcessDefinition.Node nodeOf(String id) {
+        return definition.nodes.stream().filter(node -> node.id.equals(id)).findFirst().orElse(null);
+    }
+
+    /** The port a connection names, as the engine reads it: old files name none, or call the data of any block payload. */
+    public static ProcessNodeHandler.PortDefinition portOf(ProcessDefinition.Node node, String name) {
+        if (name == null || name.isEmpty()) return mainInput(node);
+        List<ProcessNodeHandler.PortDefinition> ports = ports(node);
+        return ports.stream().filter(port -> port.name().equals(name)).findFirst().orElse(
+                "payload".equals(name) && ports.size() == 1 && "input".equals(ports.get(0).name()) ? ports.get(0) : null);
+    }
+
+    private static List<ProcessNodeHandler.PortDefinition> ports(ProcessDefinition.Node node) {
+        try {
+            return ProcessEngine.getHandlerFor(node.type).inputPorts(node);
+        } catch (RuntimeException notConfigured) {
+            return List.of();
+        }
+    }
+
     /** The port that takes the data, not the key or the IV; null for a block without inputs. */
     public static ProcessNodeHandler.PortDefinition mainInput(ProcessDefinition.Node node) {
-        List<ProcessNodeHandler.PortDefinition> ports;
-        try {
-            ports = ProcessEngine.getHandlerFor(node.type).inputPorts(node);
-        } catch (RuntimeException unknownType) {
-            return null;
-        }
+        List<ProcessNodeHandler.PortDefinition> ports = ports(node);
         for (String data : List.of("payload", "input")) {
             for (ProcessNodeHandler.PortDefinition port : ports) if (data.equals(port.name())) return port;
         }

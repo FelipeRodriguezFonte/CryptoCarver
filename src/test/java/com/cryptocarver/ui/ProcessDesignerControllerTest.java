@@ -306,7 +306,7 @@ class ProcessDesignerControllerTest {
             controller.select(encrypt);
             controller.select(aadSource);
             controller.select(encrypt);
-            assertTrue(controller.connectMenuButton.getItems().stream().anyMatch(item -> item.getText().equals("Connect to aad")));
+            assertTrue(controller.connectMenuButton.getItems().stream().anyMatch(item -> item.getText().equals("Connect to AAD")));
             aadSource.configuration.put("value", "header-v1");
             java.lang.reflect.Method connect = ProcessDesignerController.class.getDeclaredMethod("connectToPort", String.class);
             connect.setAccessible(true);
@@ -325,7 +325,7 @@ class ProcessDesignerControllerTest {
             controller.handleSaveNodeSettings();
             controller.select(aadSource);
             controller.select(encrypt);
-            assertTrue(controller.connectMenuButton.getItems().stream().noneMatch(item -> item.getText().equals("Connect to aad")));
+            assertTrue(controller.connectMenuButton.getItems().stream().noneMatch(item -> item.getText().equals("Connect to AAD")));
         });
     }
 

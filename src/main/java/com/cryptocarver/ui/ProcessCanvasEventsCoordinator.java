@@ -132,7 +132,8 @@ final class ProcessCanvasEventsCoordinator {
             if (connectionDragging.getAsBoolean()) {
                 ProcessDefinition.Node sourceNode = connectionDragSourceNode.get();
                 Point2D local = workflowCanvas.sceneToLocal(event.getSceneX(), event.getSceneY());
-                updateInteractiveCurve.update(sourceNode.x + 150, sourceNode.y + 35, local.getX(), local.getY());
+                updateInteractiveCurve.update(ProcessBlockGeometry.outputX(sourceNode),
+                        ProcessBlockGeometry.outputY(sourceNode), local.getX(), local.getY());
             }
         });
     }
