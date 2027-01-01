@@ -379,6 +379,51 @@ class PageUndoUITest {
         assertEquals("mine", fx(() -> field("pqcSignInputArea").getText()));
     }
 
+    /** An operation would go on without what its page proposes, also in what an option hides. */
+    @ParameterizedTest
+    @CsvSource({"Hashing, hashOutputLengthField", "Key Derivation (KDF), kdfIterationsField",
+            "Message Authentication Codes, authMacNonceField", "mdoc / mDL, mdocDocTypeField",
+            "AdES Validation, adesFileNameField", "SCA / OpenID4VP, scaCredentialIdsField",
+            "CMS/PKCS#7 Operations, cmsCadesTsaUrlField"})
+    void whatThePageProposesIsThereAgain(String page, String proposed) throws Exception {
+        open(page);
+        String first = fx(() -> field(proposed).getText());
+        fx(() -> { field(proposed).setText("77"); return null; });
+        clear();
+        assertEquals(first, fx(() -> field(proposed).getText()));
+        undo();
+        assertEquals("77", fx(() -> field(proposed).getText()));
+    }
+
+    /** They have a button of their own to be forgotten. */
+    @Test
+    void clearingOpenPgpKeepsItsKeys() throws Exception {
+        open("OpenPGP (GPG Compatible)");
+        TabPane tabs = fx(() -> (TabPane) ShownNodes.first(node("contentContainer"), TabPane.class::isInstance));
+        List<String> keys = List.of("openPgpPublicKeyArea", "openPgpSecretKeyArea", "openPgpPassphraseField");
+        fx(() -> {
+            for (String key : keys) field(key).setText("the " + key);
+            field("openPgpInputArea").setText("a message");
+            field("openPgpOutputArea").setText("a result");
+            return null;
+        });
+        clear();
+        fx(() -> {
+            for (String key : keys) assertEquals("the " + key, field(key).getText());
+            assertEquals("a message", field("openPgpInputArea").getText(), "It is in another tab");
+            assertEquals("", field("openPgpOutputArea").getText());
+            tabs.getSelectionModel().select(1);
+            return null;
+        });
+        settle();
+        clear();
+        fx(() -> {
+            for (String key : keys) assertEquals("the " + key, field(key).getText());
+            assertEquals("", field("openPgpInputArea").getText());
+            return null;
+        });
+    }
+
     @Test
     void aGeneratedKeyIsNotLost() throws Exception {
         open("RSA Key Generation");
