@@ -60,6 +60,8 @@ el paquete resultante.
   con la página abierta: ejecutar, cargar el ejemplo, limpiar, restablecer, copiar o guardar el resultado y marcarla como
   favorita. **Archivo** guarda, recupera y exporta la sesión, y **Laboratorio** tiene los ejercicios, las
   evidencias y los perfiles de prueba. Lo que no se puede usar en ese momento sale en gris.
+- **Diseñador de procesos.** Para añadir un bloque, haga doble clic en la lista o arrástrelo al lienzo. Con el
+  teclado, `↓` pasa del buscador a la lista, las flechas la recorren e Intro añade el bloque.
 
 ## Shelf
 

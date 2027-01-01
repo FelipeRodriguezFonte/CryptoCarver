@@ -122,7 +122,7 @@ public final class OperationSearchTerms {
             terms("op_pay_iso8583", "mensaje financiero", "analizar mensaje", "autorización"),
             terms("op_asn1_dec", "decodificar ASN.1", "analizar ASN.1", "DER"),
             terms("op_asn1_enc", "codificar ASN.1", "DER"),
-            terms("op_hist_recent", "historial", "histórico", "operaciones recientes"),
+            terms("op_hist_recent", "historial", "histórico", "operaciones recientes", "exportar historial", "exportar histórico", "export history"),
             terms("op_hist_saved", "sesiones guardadas", "historial"),
             terms("op_hist_export", "exportar historial", "exportar histórico"),
             terms("op_auth_mac", "código de autenticación", "autenticar mensaje", "HMAC-SHA256", "RFC 4231",

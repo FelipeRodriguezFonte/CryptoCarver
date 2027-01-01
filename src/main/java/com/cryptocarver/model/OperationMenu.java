@@ -26,8 +26,8 @@ public final class OperationMenu {
                 .forEach(group -> groups.put(group, new ArrayList<>()));
         for (OperationDescriptor operation : OperationRegistry.getInstance().getAll()) {
             MenuPlace place = MenuPlace.of(operation);
-            if (place == null || !listedIn(sectionKey, operation, place)) continue;
-            if (EXPORT_HISTORY.equals(operation.getId()) || ATALLA.equals(operation.getId())) continue;
+            if (place == null || !place.sectionKey().equals(sectionKey)) continue;
+            if (isOtherName(operation) || ATALLA.equals(operation.getId())) continue;
             groups.computeIfAbsent(place.groupKey(), key -> new ArrayList<>()).add(operation);
         }
         if (keys) ALSO_SYMMETRIC_KEYS.forEach(id -> OperationRegistry.getInstance().getById(id)
@@ -37,9 +37,6 @@ public final class OperationMenu {
         return listed;
     }
 
-    /** The process designer has a section of its own and is also one of the generic operations. */
-    private static boolean listedIn(String sectionKey, OperationDescriptor operation, MenuPlace place) {
-        return place.sectionKey().equals(sectionKey)
-                || "nav.generic".equals(sectionKey) && "Generic".equals(operation.getCategory());
-    }
+    /** Kept for what was saved with it, such as a favourite, but not listed: another operation opens the same page. */
+    public static boolean isOtherName(OperationDescriptor operation) { return EXPORT_HISTORY.equals(operation.getId()); }
 }

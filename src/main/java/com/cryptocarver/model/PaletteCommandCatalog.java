@@ -51,7 +51,7 @@ public final class PaletteCommandCatalog {
         for (OperationDescriptor descriptor : OperationRegistry.getInstance().getAll()) {
             String list = recents.contains(descriptor) ? "command.category.recent"
                     : favorites.contains(descriptor) ? "command.category.favorite" : "command.category.navigation";
-            if (UiNavigationRegistry.resolve(descriptor.getNavigationPath()).isEmpty()) {
+            if (OperationMenu.isOtherName(descriptor) || UiNavigationRegistry.resolve(descriptor.getNavigationPath()).isEmpty()) {
                 continue;
             }
             if ("op_auth_mac".equals(descriptor.getId())) {

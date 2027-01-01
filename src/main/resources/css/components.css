@@ -1543,7 +1543,7 @@
 }
 
 .ux-inline-25e6beb3a5 {
-    -fx-font-size: 12px; -fx-text-fill: -cc-inline-999;
+    -fx-font-size: 12px; -fx-text-fill: -cc-text-secondary;
 }
 
 .ux-inline-283ebdf400 {
@@ -1728,10 +1728,10 @@
 }
 
 /* Process Designer: preserve palette icons and wrap captions in the narrow column. */
-#paletteItemsContainer > HBox > .label {
+#paletteItemsContainer > .process-palette-item > .label {
     -fx-min-width: 18px;
 }
-#paletteItemsContainer > HBox > VBox > .label,
+#paletteItemsContainer > .process-palette-item > VBox > .label,
 #paletteItemsContainer > .label {
     -fx-wrap-text: true;
 }
@@ -2169,6 +2169,13 @@
     -fx-cursor: hand;
 }
 .process-palette-item:hover { -fx-background-color: -cc-selection; }
+.process-palette-item:focused {
+    -fx-background-color: -cc-selection;
+    -fx-border-color: -cc-accent;
+    -fx-border-width: 2;
+    -fx-border-radius: 4;
+    -fx-border-insets: 0;
+}
 .process-canvas { -fx-background: -cc-bg-sunken; -fx-border-color: -cc-border; }
 /* The sheet shows the grid the blocks snap to, every second line. */
 .process-canvas-area {
