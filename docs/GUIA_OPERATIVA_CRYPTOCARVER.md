@@ -35,6 +35,10 @@ el paquete resultante.
 - **La cabecera.** Muestra la ruta de la operación y sus acciones: **Limpiar**, **Restablecer** y
   **Cargar ejemplo**, cuando la página las tiene; la estrella de favoritas; la ayuda (`?`),
   **Guardar sesión**, **Shelf** e **Inspector**.
+- **Abrir un archivo.** Los campos que piden un certificado, una clave o un documento llevan
+  **Abrir archivo…**; también puedes arrastrar el archivo hasta el campo. Uno binario (DER) entra
+  escrito como lo lee la operación. En Validación AdES y en las listas de confianza el campo solo
+  nombra el archivo y se usan sus bytes tal cual.
 - **Deshacer.** **Limpiar** vacía solo la página abierta. Si al limpiar, o al cargar un ejemplo, se
   pierde algo que habías escrito, durante unos segundos puedes recuperarlo con **Deshacer** en el
   aviso, con **Editar → Deshacer** o con `⌘Z` (`Ctrl+Z` en Windows y Linux). Vuelven los datos; el

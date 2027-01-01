@@ -97,6 +97,11 @@ public class ASN1Controller {
         moduleI18n = ModuleI18n.bind(asn1Pane, ModuleTextCatalog.asn1());
         setupASN1TreeView();
         followTabs();
+        FileFields.whenOpened(asn1InputArea, name -> {
+            String opened = asn1InputArea.getText().strip();
+            asn1InputFormatCombo.setValue(opened.startsWith("-----BEGIN") ? "Base64 (PEM)"
+                    : opened.replaceAll("\\s+", "").matches("[0-9A-Fa-f]+") ? "Hexadecimal" : "Base64");
+        });
     }
 
     private void initializeASN1() {

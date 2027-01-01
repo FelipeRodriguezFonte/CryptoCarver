@@ -922,7 +922,7 @@ public final class ModuleTextCatalog {
                 "module.wallet.lbl.verifierPublicKeyPEM");
         map.put("File name — DSS picks its validator from the extension, so an ASiC handed over as \"document\" is read as a plain zip:",
                 "module.wallet.lbl.fileNameDSSPicks");
-        map.put("Signed document (base64 or hexadecimal):",
+        map.put("Signed document:",
                 "module.wallet.lbl.signedDocumentBase64Or");
         map.put("Inspect only", "module.wallet.btn.inspectOnly");
         map.put("Resolve index", "module.wallet.btn.resolveIndex");

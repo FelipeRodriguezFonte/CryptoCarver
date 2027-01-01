@@ -44,6 +44,7 @@ final class ByteFields {
     static final String INFO_STYLE_CLASS = "input-info";
     private static final String ERROR_STYLE_CLASS = "input-info-error";
     private static final String FIELD_ERROR_STYLE_CLASS = "input-field-error";
+    private static final String COLUMN_STYLE_CLASS = "input-with-info";
     private static final String INFO_KEY = "cryptocarver.byteInfo";
 
     private static final Map<String, Function<String, ByteReading>> CATALOGUE = new LinkedHashMap<>();
@@ -220,12 +221,20 @@ final class ByteFields {
         }
     }
 
-    /** The field gets a column of its own, so the line stays closer to it than to the next field. */
     private static boolean placeUnder(TextInputControl field, Label label) {
-        if (!(field.getParent() instanceof Pane parent)) return false;
+        VBox column = columnOf(field);
+        if (column == null) return false;
+        column.getChildren().add(label);
+        return true;
+    }
+
+    /** The field gets a column of its own, so what goes under it stays closer to it than to the next field. */
+    static VBox columnOf(TextInputControl field) {
+        if (!(field.getParent() instanceof Pane parent)) return null;
+        if (parent instanceof VBox already && already.getStyleClass().contains(COLUMN_STYLE_CLASS)) return already;
         int index = parent.getChildren().indexOf(field);
         VBox column = new VBox(2);
-        column.getStyleClass().add("input-with-info");
+        column.getStyleClass().add(COLUMN_STYLE_CLASS);
         column.visibleProperty().bind(field.visibleProperty());
         column.managedProperty().bind(field.managedProperty());
         column.setMinWidth(field.getMinWidth());
@@ -237,8 +246,8 @@ final class ByteFields {
                 && row.getChildren().stream().noneMatch(Label.class::isInstance)) row.setAlignment(Pos.TOP_LEFT);
         // An area grows with its column; a one-line field keeps its height.
         if (field instanceof TextArea) VBox.setVgrow(field, Priority.ALWAYS);
-        column.getChildren().addAll(field, label);
-        return true;
+        column.getChildren().add(field);
+        return column;
     }
 
     private static void moveConstraints(Pane parent, Node field, Node column) {

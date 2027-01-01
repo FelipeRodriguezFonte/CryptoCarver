@@ -1824,6 +1824,18 @@
     -fx-text-fill: -cc-danger-text;
 }
 
+.text-input:dropping {
+    -fx-border-color: -cc-accent;
+    -fx-border-width: 2px;
+    -fx-border-radius: 4px;
+}
+
+.button.open-file-button {
+    -fx-font-size: 12px;
+    -fx-min-height: 24px;
+    -fx-padding: 2px 8px;
+}
+
 .result-panel:compact {
     -fx-padding: 0;
     -fx-background-color: transparent;

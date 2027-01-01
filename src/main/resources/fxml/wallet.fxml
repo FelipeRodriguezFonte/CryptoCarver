@@ -381,8 +381,8 @@
             <VBox minWidth="0" spacing="8" styleClass="module-pane-content">
                 <Label text="File name — DSS picks its validator from the extension, so an ASiC handed over as &quot;document&quot; is read as a plain zip:" styleClass="form-label" wrapText="true"/>
                 <TextField fx:id="adesFileNameField" text="document.p7m" styleClass="form-field"/>
-                <Label text="Signed document (base64 or hexadecimal):" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                <TextArea fx:id="adesDocumentArea" prefHeight="140" wrapText="true" promptText="Paste the signed document"/>
+                <Label text="Signed document:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                <TextArea fx:id="adesDocumentArea" prefHeight="140" wrapText="true" promptText="Open its file, or paste it in Base64 or hexadecimal"/>
                 <HBox spacing="8">
                     <Button id="help_handleAdesValidate" text="Validate" onAction="#handleAdesValidate" styleClass="primary-button" minWidth="-Infinity"/>
                     <Button id="help_handleAdesEtsiReport" text="ETSI report" onAction="#handleAdesEtsiReport" styleClass="secondary-button" minWidth="-Infinity"/>
