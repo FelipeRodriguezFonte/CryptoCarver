@@ -67,6 +67,7 @@ public final class IcsfInventoryCompareController {
 
     /** A snapshot on one side, with where it came from. */
     private record Loaded(ParsedSnapshot parsed, String name) { }
+    private record Sides(Loaded before, Loaded after) { }
 
     /** The category filter's choices; a {@code null} kind is "all". */
     private record KindChoice(DiffKind kind) { }
@@ -122,6 +123,11 @@ public final class IcsfInventoryCompareController {
         setUpTable();
         showEmpty();
         PageExamples.addPart(icsfCompareRoot, this::loadExample);
+        PageUndo.remember(icsfCompareRoot, () -> new Sides(before, after), sides -> {
+            generation++;
+            setSide(Side.BEFORE, sides.before());
+            setSide(Side.AFTER, sides.after());
+        });
         // Until two inventories are compared there is nothing to read or to save.
         icsfCompareResults.visibleProperty().bind(icsfCompareSummaryLabel.textProperty().isNotEmpty());
         icsfCompareResults.managedProperty().bind(icsfCompareResults.visibleProperty());

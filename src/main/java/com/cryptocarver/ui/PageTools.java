@@ -65,15 +65,21 @@ final class PageTools {
         });
     }
 
-    /** Leaves the page on screen as it was when it was opened for the first time. */
+    /** Leaves the page that is open as it was when it was opened for the first time, also in what its options hide. */
     static void clear(Node place) {
-        ShownNodes.visit(place, node -> {
-            if (node instanceof TextInputControl field && !field.textProperty().isBound()) {
-                Object initial = field.getProperties().get(INITIAL_TEXT);
-                String text = initial == null ? "" : initial.toString();
-                if (!text.equals(field.getText())) field.setText(text);
-            }
+        ShownNodes.visitPage(place, node -> {
+            if (node instanceof TextInputControl field) startAgain(field);
         });
+    }
+
+    /** What the field said before anybody wrote in it. */
+    static String initialText(TextInputControl field) {
+        Object initial = field.getProperties().get(INITIAL_TEXT);
+        return initial == null ? "" : initial.toString();
+    }
+
+    static void startAgain(TextInputControl field) {
+        if (!field.textProperty().isBound() && !initialText(field).equals(field.getText())) field.setText(initialText(field));
     }
 
     private static void show(Node node, boolean visible) {

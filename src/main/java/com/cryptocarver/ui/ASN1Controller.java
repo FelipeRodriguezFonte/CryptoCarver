@@ -350,10 +350,8 @@ public class ASN1Controller {
     }
 
     private void clearModuleData() {
-        asn1InputArea.clear();
-        forgetStructure();
-        if (asn1EncodeInputArea != null) asn1EncodeInputArea.clear();
-        if (asn1EncodeOutputArea != null) asn1EncodeOutputArea.clear();
+        ModuleResetPolicy.clearTextInputs(asn1Pane);
+        if (asn1InputArea.getText().isBlank()) forgetStructure();
     }
 
     /** Clears only this module's editable material and results. */

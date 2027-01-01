@@ -35,6 +35,10 @@ el paquete resultante.
 - **La cabecera.** Muestra la ruta de la operación y sus acciones: **Limpiar**, **Restablecer** y
   **Cargar ejemplo**, cuando la página las tiene; la estrella de favoritas; la ayuda (`?`),
   **Guardar sesión**, **Shelf** e **Inspector**.
+- **Deshacer.** **Limpiar** vacía solo la página abierta. Si al limpiar, o al cargar un ejemplo, se
+  pierde algo que habías escrito, durante unos segundos puedes recuperarlo con **Deshacer** en el
+  aviso, con **Editar → Deshacer** o con `⌘Z` (`Ctrl+Z` en Windows y Linux). Vuelven los datos; el
+  resultado hay que calcularlo otra vez.
 - **El resultado.** Cuando lo hay, aparecen sus botones: **Copiar**, **Usar en…**, para llevarlo a
   otra operación, **Shelf**, para guardar la operación entera, **Ampliar** y **Registrar**. Algunas operaciones
   añaden **Explicar**. En los valores hexadecimales, **Con espacios** cambia cómo se ven. Se copian

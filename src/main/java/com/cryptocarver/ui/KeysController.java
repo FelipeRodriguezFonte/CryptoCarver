@@ -670,10 +670,16 @@ public class KeysController {
     public void fillTR31KeyBlockInput(String value) { tr31Coordinator().fillTR31KeyBlockInput(value); }
 
     @FXML
-    public void handleTR31Clear() { tr31Coordinator().handleTR31Clear(); }
+    public void handleTR31Clear() {
+        ModuleResetPolicy.clearTextInputs(symmetricKeysContainer);
+        tr31Coordinator().handleTR31Clear();
+    }
 
     @FXML
-    public void handleTR31Reset() { tr31Coordinator().handleTR31Reset(); }
+    public void handleTR31Reset() {
+        ModuleResetPolicy.clearTextInputs(symmetricKeysContainer);
+        tr31Coordinator().handleTR31Reset();
+    }
 
     private void setSectionVisible(VBox section, boolean visible) {
         if (section != null) {
@@ -1131,10 +1137,16 @@ public class KeysController {
     public void handleRsaKexImport() { rsaKexCoordinator().handleRsaKexImport(); }
 
     @FXML
-    public void handleRsaKexClear() { rsaKexCoordinator().handleRsaKexClear(); }
+    public void handleRsaKexClear() {
+        ModuleResetPolicy.clearTextInputs(symmetricKeysContainer);
+        rsaKexCoordinator().handleRsaKexClear();
+    }
 
     @FXML
-    public void handleRsaKexReset() { rsaKexCoordinator().handleRsaKexReset(); }
+    public void handleRsaKexReset() {
+        ModuleResetPolicy.clearTextInputs(symmetricKeysContainer);
+        rsaKexCoordinator().handleRsaKexReset();
+    }
 
     @FXML private TextArea tr34SenderPrivateKeyArea;
     @FXML private TextArea tr34SenderCertArea;
@@ -1161,10 +1173,16 @@ public class KeysController {
     public void handleTr34GenerateChallenge() { tr34Coordinator().handleTr34GenerateChallenge(); }
 
     @FXML
-    public void handleTr34Clear() { tr34Coordinator().handleTr34Clear(); }
+    public void handleTr34Clear() {
+        ModuleResetPolicy.clearTextInputs(symmetricKeysContainer);
+        tr34Coordinator().handleTr34Clear();
+    }
 
     @FXML
-    public void handleTr34Reset() { tr34Coordinator().handleTr34Reset(); }
+    public void handleTr34Reset() {
+        ModuleResetPolicy.clearTextInputs(symmetricKeysContainer);
+        tr34Coordinator().handleTr34Reset();
+    }
 
     public void initializeKDF(ComboBox<String> algorithmCombo,
             ComboBox<String> inputFormatCombo,

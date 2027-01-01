@@ -205,7 +205,7 @@ class EmvArpcCharacterizationUITest {
                 shell.handleAddCurrentOutputToShelf();
                 int historyBefore = shell.getHistoryManager().getHistoryItems().size();
                 List<ClipboardEntry> shelfBefore = List.copyOf(shelf.getEntries());
-                controller.handleClear();
+                clearEachPage(controller);
                 boolean inputsEmpty = controllerTextInputsEmpty(controller);
                 boolean outputEmpty = controller.getOutputText().isBlank();
                 boolean sharedHistoryPreserved = historyBefore == shell.getHistoryManager().getHistoryItems().size();
@@ -226,7 +226,7 @@ class EmvArpcCharacterizationUITest {
                 boolean cacheCleared = verifyAfterClear.equals(expectedVerify);
                 transcript.add("clear arqc-cache=" + (cacheCleared ? "cleared" : "residual"));
                 if (!cacheCleared) violations.add("module clear retained generated ARQC verification cache");
-                controller.handleClear();
+                clearEachPage(controller);
                 if (!controllerTextInputsEmpty(controller)) violations.add("second module clear left local EMV material");
             });
         } finally {
@@ -288,6 +288,15 @@ class EmvArpcCharacterizationUITest {
         ((TextField) get(controller, "unField")).setText("12345678");
         ((TextField) get(controller, "iccDataField")).setText("1800000103A4A000");
         ((TextArea) get(controller, "arqcTerminalDataField")).clear();
+    }
+
+    /** Clearing is of the page that is open, so each one is opened. */
+    private void clearEachPage(EMVController controller) throws Exception {
+        javafx.scene.control.Accordion pages = AccordionDefaults.find((javafx.scene.Node) get(controller, "emvContainer"));
+        for (javafx.scene.control.TitledPane page : List.copyOf(pages.getPanes())) {
+            pages.setExpandedPane(page);
+            controller.handleClear();
+        }
     }
 
     private boolean controllerTextInputsEmpty(EMVController controller) throws Exception {

@@ -20,9 +20,13 @@ public final class ToastService {
 
     public static ToastHandle show(Node owner, String message) { return show(owner, message, null); }
 
-    public static ToastHandle show(Node owner, String message, Runnable undo) {
+    public static ToastHandle show(Node owner, String message, Runnable undo) { return show(owner, message, undo, () -> { }); }
+
+    /** {@code gone} runs when the notice leaves, for what is only kept while it can be undone. */
+    static ToastHandle show(Node owner, String message, Runnable undo, Runnable gone) {
         Objects.requireNonNull(owner, "owner");
         if (!(owner.getScene() != null && owner.getScene().getRoot() instanceof Pane root)) {
+            gone.run();
             return ToastHandle.empty();
         }
         Label text = new Label(message == null ? "" : message);
@@ -33,7 +37,7 @@ public final class ToastService {
         if (undo != null) {
             Button action = new Button(com.cryptocarver.service.I18nService.getInstance().text("toast.undo"));
             action.getStyleClass().add("cc-toast-action");
-            action.setOnAction(event -> { undo.run(); remove(root, box); });
+            action.setOnAction(event -> { undo.run(); remove(root, box); gone.run(); });
             box.getChildren().add(action);
         }
         // As big as what it says: stretched over the window it would take every click until it went away.
@@ -44,9 +48,9 @@ public final class ToastService {
         FadeTransition in = new FadeTransition(Duration.millis(140), box);
         in.setFromValue(0); in.setToValue(1); in.play();
         PauseTransition pause = new PauseTransition(Duration.seconds(undo == null ? 4 : 8));
-        pause.setOnFinished(event -> remove(root, box));
+        pause.setOnFinished(event -> { remove(root, box); gone.run(); });
         pause.play();
-        return new ToastHandle(() -> { pause.stop(); remove(root, box); });
+        return new ToastHandle(() -> { pause.stop(); remove(root, box); gone.run(); });
     }
 
     private static void remove(Pane root, Node node) {

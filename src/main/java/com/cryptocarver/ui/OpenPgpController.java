@@ -14,6 +14,7 @@ import com.cryptocarver.model.OperationResult;
 
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.Accordion;
 import javafx.scene.control.PasswordField;
@@ -624,9 +625,9 @@ public final class OpenPgpController {
 
     @FXML
     private void handleClear() {
-        openPgpInputArea.clear();
-        openPgpSignatureArea.clear();
-        openPgpOutputArea.clear();
+        // The keys stay: they have a button of their own, and a generated one is nowhere else.
+        java.util.Set<Node> data = java.util.Set.of(openPgpInputArea, openPgpSignatureArea, openPgpOutputArea);
+        ShownNodes.visitPage(openPgpRoot, node -> { if (data.contains(node)) PageTools.startAgain((TextInputControl) node); });
     }
 
     @FXML

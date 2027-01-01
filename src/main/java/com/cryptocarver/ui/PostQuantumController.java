@@ -139,6 +139,7 @@ public class PostQuantumController {
 
         PageExamples.addPart(pqcKemAlgoCombo, () -> makeExampleKeys(pqcKemAlgoCombo));
         PageExamples.addPart(pqcSignAlgoCombo, () -> makeExampleKeys(pqcSignAlgoCombo));
+        PageUndo.remember(pqcAccordion, keyState::held, keyState::hold);
 
         // Populate Key Gen combo
         pqcAlgorithmCombo.getItems().addAll("--- Key Encapsulation (KEM) ---");

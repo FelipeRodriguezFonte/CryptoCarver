@@ -54,8 +54,10 @@ final class XmlSignatureTimestampCoordinator {
         return com.cryptocarver.service.I18nService.getInstance().text(key, args);
     }
 
-    void clearLastTimestampToken() {
-        lastTimestampToken = null;
+    /** The token to save is that of the report: it goes with it, and not with the data of another page. */
+    void forgetTokenWithoutReport() {
+        TextArea report = view.xmlTimestampReportArea().get();
+        if (report == null || report.getText().isBlank()) lastTimestampToken = null;
     }
 
     TsaAuthCredentials getTsaCredentials() {

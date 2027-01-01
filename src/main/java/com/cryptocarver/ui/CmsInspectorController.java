@@ -53,6 +53,31 @@ public class CmsInspectorController {
     public void initialize() {
         moduleI18n = ModuleI18n.bind(cmsInspectorRoot, ModuleTextCatalog.cmsInspector());
         IngestionUIHelper.bindField(cmsInputArea, null, com.cryptocarver.model.MaterialDetectionResult.MaterialType.TEXT_UNKNOWN, com.cryptocarver.model.MaterialDetectionResult.MaterialType.HEX, com.cryptocarver.model.MaterialDetectionResult.MaterialType.BASE64);
+        // The example is written in the field, and a file loaded before would be read instead of it.
+        PageExamples.addPart(cmsInputArea, () -> use(new Loaded(null, null, contentFileBytes,
+                cmsContentPathLabel.getText(), truststoreFile, cmsDetachedCheck.isSelected())));
+        PageUndo.remember(cmsInspectorRoot, this::loaded, this::use);
+    }
+
+    /** What was read from files, which the fields only name, and whether the content is asked for apart. */
+    private record Loaded(byte[] cms, String cmsName, byte[] content, String contentName, File truststore, boolean detached) { }
+
+    private Loaded loaded() {
+        return new Loaded(cmsFileBytes, cmsFileBytes == null ? null : cmsFilePathLabel.getText(),
+                contentFileBytes, contentFileBytes == null ? null : cmsContentPathLabel.getText(),
+                truststoreFile, cmsContentArea.isVisible());
+    }
+
+    private void use(Loaded files) {
+        cmsFileBytes = files.cms();
+        cmsInputArea.setEditable(cmsFileBytes == null);
+        cmsFilePathLabel.setText(cmsFileBytes == null ? t("module.cms.noFile") : files.cmsName());
+        contentFileBytes = files.content();
+        cmsContentArea.setEditable(contentFileBytes == null);
+        cmsContentPathLabel.setText(contentFileBytes == null ? t("module.cms.noFile") : files.contentName());
+        truststoreFile = files.truststore();
+        truststorePathLabel.setText(truststoreFile == null ? t("module.cms.noTruststore") : truststoreFile.getName());
+        askForContent(files.detached());
     }
 
     public void init(StatusReporter reporter) {
@@ -85,7 +110,10 @@ public class CmsInspectorController {
 
     @FXML
     void handleDetachedToggle(ActionEvent event) {
-        boolean selected = cmsDetachedCheck.isSelected();
+        askForContent(cmsDetachedCheck.isSelected());
+    }
+
+    private void askForContent(boolean selected) {
         cmsDetachedFileBox.setVisible(selected);
         cmsDetachedFileBox.setManaged(selected);
         cmsContentArea.setVisible(selected);
@@ -271,6 +299,7 @@ public class CmsInspectorController {
         if (cmsFilePathLabel != null) cmsFilePathLabel.setText(t("module.cms.noFile"));
         if (cmsContentPathLabel != null) cmsContentPathLabel.setText(t("module.cms.noFile"));
         if (truststorePathLabel != null) truststorePathLabel.setText(t("module.cms.noTruststore"));
+        if (cmsDetachedCheck != null) cmsDetachedCheck.setSelected(false);
         if (cmsDetachedFileBox != null) { cmsDetachedFileBox.setVisible(false); cmsDetachedFileBox.setManaged(false); }
         if (cmsContentArea != null) { cmsContentArea.clear(); cmsContentArea.setEditable(true); cmsContentArea.setVisible(false); cmsContentArea.setManaged(false); }
         if (cmsInputArea != null) { cmsInputArea.clear(); cmsInputArea.setEditable(true); }

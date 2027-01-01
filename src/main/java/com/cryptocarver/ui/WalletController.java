@@ -448,28 +448,7 @@ public class WalletController implements Initializable {
 
     @FXML
     private void handleClear() {
-        clear(sdJwtIssuerKeyArea, sdJwtClaimsArea, sdJwtDisclosableArea, sdJwtIssueOutputArea,
-                sdJwtPresentInputArea, sdJwtRevealArea, sdJwtHolderKeyArea, sdJwtPresentOutputArea,
-                sdJwtVerifyInputArea, sdJwtVerifyIssuerKeyArea, sdJwtVerifyHolderKeyArea, sdJwtVerifyOutputArea,
-                sdJwtInspectInputArea, sdJwtInspectOutputArea,
-                mdocIssuerKeyArea, mdocSignerCertArea, mdocDeviceKeyArea, mdocClaimsArea, mdocIssueOutputArea,
-                mdocVerifyInputArea, mdocVerifyIssuerKeyArea, mdocVerifyOutputArea,
-                statusListStatusesArea, statusListKeyArea, statusListOutputArea,
-                statusListTokenArea, statusListVerifyKeyArea, statusListResolveOutputArea,
-                eidasCertArea, eidasCertOutputArea,
-                trustedListXmlArea, trustedEntityListJsonArea, trustedEntityListSignerCertArea,
-                trustedEntityListSearchCertArea, trustedListCertArea, trustedListOutputArea,
-                cborInputArea, cborOutputArea, cborJsonArea, cborFromJsonOutputArea,
-                scaPayloadArea, scaEntryArea, scaPresentationArea, scaTransactionDataArea,
-                scaIssuerKeyArea, scaHolderKeyArea, scaOutputArea,
-                oid4vpRequestArea, oid4vpKeyArea, oid4vpOutputArea,
-                adesDocumentArea, adesOutputArea);
-        clear(sdJwtVctField, sdJwtAudienceField, sdJwtNonceField,
-                sdJwtVerifyAudienceField, sdJwtVerifyNonceField,
-                statusListUriField, statusListIndexField,
-                scaAudienceField, scaNonceField);
-        if (sdJwtDecoyField != null) sdJwtDecoyField.setText("0");
-        if (mdocValidityField != null) mdocValidityField.setText("365");
+        ModuleResetPolicy.clearTextInputs(walletContainer);
         updateStatus(t("module.wallet.status.cleared"));
     }
 
@@ -489,18 +468,6 @@ public class WalletController implements Initializable {
 
     private static boolean isBlank(String value) {
         return value == null || value.isBlank();
-    }
-
-    private static void clear(TextArea... areas) {
-        for (TextArea area : areas) {
-            if (area != null) area.clear();
-        }
-    }
-
-    private static void clear(TextField... fields) {
-        for (TextField field : fields) {
-            if (field != null) field.clear();
-        }
     }
 
     private void updateStatus(String message) {

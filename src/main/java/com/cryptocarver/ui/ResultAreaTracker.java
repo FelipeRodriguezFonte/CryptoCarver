@@ -118,16 +118,9 @@ final class ResultAreaTracker {
         if (root == null || !root.isVisible()) return 0;
         int cleared = 0;
         if (root instanceof TextInputControl control && !control.isEditable()
-                && !control.getText().isEmpty()) {
-            String id = control.getId();
-            if (id != null) {
-                String name = id.toLowerCase(Locale.ROOT);
-                if (name.contains("output") || name.contains("result") || name.contains("report")
-                        || name.contains("generatedkey")) {
-                    control.clear();
-                    cleared++;
-                }
-            }
+                && !control.getText().isEmpty() && isNamedAsOutput(control)) {
+            control.clear();
+            cleared++;
         }
         if (root instanceof TitledPane pane && pane.getContent() != null) {
             if (pane.isExpanded()) cleared += clearVisibleOutputs(pane.getContent());
@@ -141,6 +134,12 @@ final class ResultAreaTracker {
             for (Node child : parent.getChildrenUnmodifiable()) cleared += clearVisibleOutputs(child);
         }
         return cleared;
+    }
+
+    static boolean isNamedAsOutput(TextInputControl control) {
+        if (control.getId() == null) return false;
+        String name = control.getId().toLowerCase(Locale.ROOT);
+        return name.contains("output") || name.contains("result") || name.contains("report") || name.contains("generatedkey");
     }
 
     static boolean isKeyPairResultArea(TextArea area) {
