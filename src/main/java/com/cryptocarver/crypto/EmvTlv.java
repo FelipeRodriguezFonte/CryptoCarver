@@ -5,31 +5,154 @@ import java.util.Map;
 import java.util.LinkedHashMap;
 import java.util.ArrayList;
 
-/** Minimal strict BER-TLV parser with a practical EMV tag dictionary. */
+/** Minimal strict BER-TLV parser with the EMV tag dictionary. */
 public final class EmvTlv {
     private EmvTlv() { }
-    private static final Map<String, String> NAMES = Map.ofEntries(
-            Map.entry("4F", "Application Identifier (AID)"), Map.entry("50", "Application Label"),
-            Map.entry("57", "Track 2 Equivalent Data"), Map.entry("5A", "Application PAN"),
-            Map.entry("5F2A", "Transaction Currency Code"), Map.entry("5F34", "PAN Sequence Number"),
-            Map.entry("5F36", "Transaction Currency Exponent"), Map.entry("5F24", "Application Expiration Date"),
-            Map.entry("82", "Application Interchange Profile"), Map.entry("84", "Dedicated File Name"),
-            Map.entry("8A", "Authorization Response Code"), Map.entry("91", "Issuer Authentication Data"),
-            Map.entry("95", "Terminal Verification Results"), Map.entry("9A", "Transaction Date"),
-            Map.entry("9C", "Transaction Type"), Map.entry("9F02", "Amount, Authorised"),
-            Map.entry("9F03", "Amount, Other"), Map.entry("9F10", "Issuer Application Data"),
-            Map.entry("9F1A", "Terminal Country Code"), Map.entry("9F26", "Application Cryptogram"),
-            Map.entry("9F27", "Cryptogram Information Data"), Map.entry("9F36", "Application Transaction Counter"),
-            Map.entry("9F37", "Unpredictable Number"), Map.entry("9F38", "Processing Options Data Object List (PDOL)"),
-            Map.entry("8C", "Card Risk Management Data Object List 1 (CDOL1)"),
-            Map.entry("8D", "Card Risk Management Data Object List 2 (CDOL2)"),
-            Map.entry("70", "EMV Record Template"), Map.entry("77", "Response Message Template Format 2"));
+    private static final Map<String, String> NAMES = new java.util.HashMap<>();
+    private static final Map<String, Integer> FIXED_LENGTHS = new java.util.HashMap<>();
 
-    private static final Map<String, Integer> FIXED_LENGTHS = Map.ofEntries(
-            Map.entry("5F2A", 2), Map.entry("5F24", 3), Map.entry("5F34", 1), Map.entry("5F36", 1),
-            Map.entry("82", 2), Map.entry("8A", 2), Map.entry("95", 5), Map.entry("9A", 3), Map.entry("9C", 1),
-            Map.entry("9F02", 6), Map.entry("9F03", 6), Map.entry("9F1A", 2), Map.entry("9F26", 8),
-            Map.entry("9F27", 1), Map.entry("9F36", 2), Map.entry("9F37", 4));
+    /** The data elements of EMV Book 3, annex A; those that each payment system defines for itself (9F50 to 9F7F) are not here. */
+    static {
+        // Application
+        tag("4F", "Application Identifier (AID)");
+        tag("50", "Application Label");
+        tag("57", "Track 2 Equivalent Data");
+        tag("5A", "Application PAN");
+        tag("5F20", "Cardholder Name");
+        tag("5F24", "Application Expiration Date", 3);
+        tag("5F25", "Application Effective Date", 3);
+        tag("5F28", "Issuer Country Code", 2);
+        tag("5F2D", "Language Preference");
+        tag("5F30", "Service Code", 2);
+        tag("5F34", "PAN Sequence Number", 1);
+        tag("5F50", "Issuer URL");
+        tag("5F53", "International Bank Account Number (IBAN)");
+        tag("5F54", "Bank Identifier Code (BIC)");
+        tag("5F55", "Issuer Country Code (alpha-2)", 2);
+        tag("5F56", "Issuer Country Code (alpha-3)", 3);
+        tag("5F57", "Account Type", 1);
+        tag("42", "Issuer Identification Number (IIN)", 3);
+        tag("82", "Application Interchange Profile", 2);
+        tag("84", "Dedicated File Name");
+        tag("87", "Application Priority Indicator", 1);
+        tag("88", "Short File Identifier (SFI)", 1);
+        tag("8C", "Card Risk Management Data Object List 1 (CDOL1)");
+        tag("8D", "Card Risk Management Data Object List 2 (CDOL2)");
+        tag("8E", "Cardholder Verification Method (CVM) List");
+        tag("8F", "Certification Authority Public Key Index (card)", 1);
+        tag("90", "Issuer Public Key Certificate");
+        tag("92", "Issuer Public Key Remainder");
+        tag("93", "Signed Static Application Data");
+        tag("94", "Application File Locator (AFL)");
+        tag("97", "Transaction Certificate Data Object List (TDOL)");
+        tag("9D", "Directory Definition File (DDF) Name");
+        tag("9F05", "Application Discretionary Data");
+        tag("9F07", "Application Usage Control", 2);
+        tag("9F08", "Application Version Number (card)", 2);
+        tag("9F0B", "Cardholder Name, Extended");
+        tag("9F0D", "Issuer Action Code, Default", 5);
+        tag("9F0E", "Issuer Action Code, Denial", 5);
+        tag("9F0F", "Issuer Action Code, Online", 5);
+        tag("9F10", "Issuer Application Data");
+        tag("9F11", "Issuer Code Table Index", 1);
+        tag("9F12", "Application Preferred Name");
+        tag("9F13", "Last Online Application Transaction Counter Register", 2);
+        tag("9F14", "Lower Consecutive Offline Limit", 1);
+        tag("9F17", "PIN Try Counter", 1);
+        tag("9F19", "Token Requestor ID", 6);
+        tag("9F1F", "Track 1 Discretionary Data");
+        tag("9F20", "Track 2 Discretionary Data");
+        tag("9F23", "Upper Consecutive Offline Limit", 1);
+        tag("9F24", "Payment Account Reference (PAR)", 29);
+        tag("9F25", "Last 4 Digits of PAN", 2);
+        tag("9F26", "Application Cryptogram", 8);
+        tag("9F27", "Cryptogram Information Data", 1);
+        tag("9F2D", "ICC PIN Encipherment Public Key Certificate");
+        tag("9F2E", "ICC PIN Encipherment Public Key Exponent");
+        tag("9F2F", "ICC PIN Encipherment Public Key Remainder");
+        tag("9F32", "Issuer Public Key Exponent");
+        tag("9F36", "Application Transaction Counter", 2);
+        tag("9F38", "Processing Options Data Object List (PDOL)");
+        tag("9F3B", "Application Reference Currency");
+        tag("9F42", "Application Currency Code", 2);
+        tag("9F43", "Application Reference Currency Exponent");
+        tag("9F44", "Application Currency Exponent", 1);
+        tag("9F45", "Data Authentication Code", 2);
+        tag("9F46", "ICC Public Key Certificate");
+        tag("9F47", "ICC Public Key Exponent");
+        tag("9F48", "ICC Public Key Remainder");
+        tag("9F49", "Dynamic Data Authentication Data Object List (DDOL)");
+        tag("9F4A", "Static Data Authentication Tag List");
+        tag("9F4B", "Signed Dynamic Application Data");
+        tag("9F4C", "ICC Dynamic Number");
+        tag("9F4D", "Log Entry", 2);
+        tag("9F4F", "Log Format");
+        // Terminal and transaction
+        tag("5F2A", "Transaction Currency Code", 2);
+        tag("5F36", "Transaction Currency Exponent", 1);
+        tag("81", "Amount, Authorised (Binary)", 4);
+        tag("95", "Terminal Verification Results", 5);
+        tag("98", "Transaction Certificate Hash Value", 20);
+        tag("99", "Transaction PIN Data");
+        tag("9A", "Transaction Date", 3);
+        tag("9B", "Transaction Status Information", 2);
+        tag("9C", "Transaction Type", 1);
+        tag("9F01", "Acquirer Identifier", 6);
+        tag("9F02", "Amount, Authorised", 6);
+        tag("9F03", "Amount, Other", 6);
+        tag("9F04", "Amount, Other (Binary)", 4);
+        tag("9F06", "Application Identifier (terminal)");
+        tag("9F09", "Application Version Number (terminal)", 2);
+        tag("9F15", "Merchant Category Code", 2);
+        tag("9F16", "Merchant Identifier", 15);
+        tag("9F1A", "Terminal Country Code", 2);
+        tag("9F1B", "Terminal Floor Limit", 4);
+        tag("9F1C", "Terminal Identification", 8);
+        tag("9F1D", "Terminal Risk Management Data");
+        tag("9F1E", "Interface Device (IFD) Serial Number", 8);
+        tag("9F21", "Transaction Time", 3);
+        tag("9F22", "Certification Authority Public Key Index (terminal)", 1);
+        tag("9F33", "Terminal Capabilities", 3);
+        tag("9F34", "Cardholder Verification Method (CVM) Results", 3);
+        tag("9F35", "Terminal Type", 1);
+        tag("9F37", "Unpredictable Number", 4);
+        tag("9F39", "Point-of-Service (POS) Entry Mode", 1);
+        tag("9F3A", "Amount, Reference Currency", 4);
+        tag("9F3C", "Transaction Reference Currency Code", 2);
+        tag("9F3D", "Transaction Reference Currency Exponent", 1);
+        tag("9F40", "Additional Terminal Capabilities", 5);
+        tag("9F41", "Transaction Sequence Counter");
+        tag("9F4E", "Merchant Name and Location");
+        // Issuer
+        tag("71", "Issuer Script Template 1");
+        tag("72", "Issuer Script Template 2");
+        tag("86", "Issuer Script Command");
+        tag("89", "Authorisation Code", 6);
+        tag("8A", "Authorization Response Code", 2);
+        tag("91", "Issuer Authentication Data");
+        tag("9F18", "Issuer Script Identifier", 4);
+        // Templates
+        tag("61", "Application Template");
+        tag("6F", "File Control Information (FCI) Template");
+        tag("70", "EMV Record Template");
+        tag("73", "Directory Discretionary Template");
+        tag("77", "Response Message Template Format 2");
+        tag("80", "Response Message Template Format 1");
+        tag("83", "Command Template");
+        tag("A5", "FCI Proprietary Template");
+        tag("BF0C", "FCI Issuer Discretionary Data");
+    }
+
+    private static void tag(String tag, String name) { NAMES.put(tag, name); }
+    private static void tag(String tag, String name, int length) {
+        tag(tag, name);
+        FIXED_LENGTHS.put(tag, length);
+    }
+
+    /** Those that the summary tells. */
+    private static final List<String> SUMMARY = List.of("9F02", "9F03", "5F2A", "9F1A", "9A", "9C", "9F36", "9F27", "9F26");
+    /** What the terminal puts in: with any of it, the data are those of a transaction. */
+    private static final List<String> OF_A_TRANSACTION = List.of("5F2A", "95", "9A", "9C", "9F02", "9F03", "9F37");
 
     public record Item(String tag, String name, int length, String value, boolean constructed, List<Item> children) { }
     /** A non-cryptographic structural assessment of a decoded EMV data set. */
@@ -45,11 +168,13 @@ public final class EmvTlv {
             case "9F02", "9F03" -> "amount minor units: " + bcd(value);
             case "5A" -> "PAN: " + bcd(value).replaceAll("F$", "");
             case "5F24" -> bcdDate("expiry", value);
+            case "5F25" -> bcdDate("date", value);
             case "9A" -> bcdDate("date", value);
-            case "5F2A" -> numericCode("currency", value, EmvTlv::currencyName);
-            case "9F1A" -> numericCode("country", value, EmvTlv::countryName);
+            case "5F2A", "9F42" -> numericCode("currency", value, EmvTlv::currencyName);
+            case "9F1A", "5F28" -> numericCode("country", value, EmvTlv::countryName);
             case "9F36" -> "counter: " + Integer.parseInt(value, 16);
-            case "50" -> "label: " + new String(hexToBytes(value), java.nio.charset.StandardCharsets.US_ASCII);
+            case "5F2D" -> "language: " + new String(hexToBytes(value), java.nio.charset.StandardCharsets.US_ASCII);
+            case "50", "9F12" -> "label: " + new String(hexToBytes(value), java.nio.charset.StandardCharsets.US_ASCII);
             case "57" -> "track 2: " + bcd(value).replace('D', '=');
             case "9F27" -> "cryptogram type: " + cryptogramType(value);
             case "9C" -> "transaction type: " + transactionType(value);
@@ -71,10 +196,17 @@ public final class EmvTlv {
                 warnings.add(item.tag() + " declares " + item.length() + " bytes; EMV commonly expects " + expected);
             }
         }
-        if (!firstValues.containsKey("9F02")) warnings.add("9F02 Amount, Authorised is not present");
-        if (!firstValues.containsKey("9F26")) warnings.add("9F26 Application Cryptogram is not present");
+        // A card that says what it is, or a record of it, has neither of them.
+        boolean transaction = OF_A_TRANSACTION.stream().anyMatch(firstValues::containsKey);
+        if (transaction && !firstValues.containsKey("9F02")) warnings.add("9F02 Amount, Authorised is not present");
+        if ((transaction || firstValues.containsKey("9F27")) && !firstValues.containsKey("9F26")) warnings.add("9F26 Application Cryptogram is not present");
         if (firstValues.containsKey("9F26") && !firstValues.containsKey("9F27")) warnings.add("9F26 is present without 9F27 Cryptogram Information Data");
         return new Analysis(roots.size(), flat.size(), valueBytes, Map.copyOf(firstValues), List.copyOf(warnings));
+    }
+
+    /** Whether {@link #transactionSummary} has something to tell: what a card says of itself has none of it. */
+    public static boolean hasTransactionFields(Analysis analysis) {
+        return SUMMARY.stream().anyMatch(analysis.firstValues()::containsKey);
     }
 
     /** Formats the key transaction fields without treating this as an ARQC verification. */

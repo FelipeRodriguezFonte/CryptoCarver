@@ -73,9 +73,11 @@ public class EMVController {
             EmvTlv.Analysis analysis = EmvTlv.analyze(emvTlvInputArea.getText());
             StringBuilder report = new StringBuilder("--- EMV BER-TLV Inspector ---\n")
                     .append("Top-level objects: ").append(analysis.topLevelItems()).append(" | Total objects: ").append(analysis.totalItems())
-                    .append(" | Value bytes: ").append(analysis.totalValueBytes()).append("\n\n")
-                    .append("TRANSACTION SUMMARY (informative; not cryptogram validation)\n")
-                    .append(EmvTlv.transactionSummary(analysis)).append("\n");
+                    .append(" | Value bytes: ").append(analysis.totalValueBytes()).append("\n\n");
+            if (EmvTlv.hasTransactionFields(analysis)) {
+                report.append("TRANSACTION SUMMARY (informative; not cryptogram validation)\n")
+                        .append(EmvTlv.transactionSummary(analysis)).append("\n");
+            }
             if (!analysis.warnings().isEmpty()) {
                 report.append("STRUCTURAL WARNINGS\n");
                 for (String warning : analysis.warnings()) report.append("- ").append(warning).append("\n");

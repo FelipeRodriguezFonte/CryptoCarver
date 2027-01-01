@@ -1141,9 +1141,11 @@ public final class ModuleTextCatalog {
         map.put("Command code:", "module.payments.hsmHost.commandCode");
         map.put("Command body:", "module.payments.hsmHost.body");
         map.put("Message trailer (optional):", "module.payments.hsmHost.trailer");
-        map.put("Header length for analysis:", "module.payments.hsmHost.headerLength");
+        map.put("Header length:", "module.payments.hsmHost.headerLength");
+        map.put("Compose", "module.payments.hsmHost.composeTab");
+        map.put("Analyze", "module.payments.hsmHost.analyzeTab");
         map.put("Two-byte TCP length prefix", "module.payments.hsmHost.tcpPrefix");
-        map.put("Captured frame:", "module.payments.hsmHost.capturedFrame");
+        map.put("Frame:", "module.payments.hsmHost.capturedFrame");
         map.put("Compose Command", "module.payments.hsmHost.compose");
         map.put("Analyze Command", "module.payments.hsmHost.analyzeCommand");
         map.put("Analyze Response", "module.payments.hsmHost.analyzeResponse");

@@ -305,36 +305,55 @@
                     <VBox minWidth="0" spacing="12" styleClass="module-pane-content">
                         <Label text="Compose and inspect host frames locally. The bank never opens a socket. Command bodies remain opaque unless their field layout has been verified from a primary manual or an external vector."
                                wrapText="true" styleClass="form-label"/>
-                        <GridPane hgap="10" vgap="8">
-                            <columnConstraints>
-                                <ColumnConstraints minWidth="190" prefWidth="190"/>
-                                <ColumnConstraints hgrow="ALWAYS"/>
-                            </columnConstraints>
-                            <Label text="Message header:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                            <TextField fx:id="hsmHostHeaderField" text="0000" maxWidth="Infinity"
-                                       GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="monospace-field,form-field"/>
-                            <Label text="Command code:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                            <TextField fx:id="hsmHostCommandCodeField" text="NC" maxWidth="Infinity"
-                                       GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="monospace-field,form-field"/>
-                            <Label text="Command body:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                            <TextField fx:id="hsmHostBodyField" maxWidth="Infinity"
-                                       GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="monospace-field,form-field"/>
-                            <Label text="Message trailer (optional):" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                            <TextField fx:id="hsmHostTrailerField" maxWidth="Infinity"
-                                       GridPane.rowIndex="3" GridPane.columnIndex="1" styleClass="monospace-field,form-field"/>
-                            <Label text="Header length for analysis:" wrapText="true" GridPane.rowIndex="4" GridPane.columnIndex="0" styleClass="form-label"/>
-                            <TextField fx:id="hsmHostHeaderLengthField" text="4" maxWidth="Infinity"
-                                       GridPane.rowIndex="4" GridPane.columnIndex="1" styleClass="monospace-field,form-field"/>
-                        </GridPane>
-                        <CheckBox fx:id="hsmHostTcpPrefixCheck" text="Two-byte TCP length prefix" wrapText="true" minHeight="-Infinity"/>
-                        <Label text="Captured frame:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
-                        <TextArea fx:id="hsmHostCapturedFrameArea" prefHeight="90" wrapText="true"
-                                  promptText="0000ND007B44AC1DDEE2A94B0007-E000" styleClass="monospace-field"/>
-                        <FlowPane hgap="10" vgap="8" alignment="CENTER_LEFT" styleClass="responsive-action-bar">
-                            <Button id="help_handleHsmHostCompose" text="Compose Command" onAction="#handleHsmHostCompose" styleClass="primary-button"/>
-                            <Button id="help_handleHsmHostAnalyzeCommand" text="Analyze Command" onAction="#handleHsmHostAnalyzeCommand" styleClass="secondary-button"/>
-                            <Button id="help_handleHsmHostAnalyzeResponse" text="Analyze Response" onAction="#handleHsmHostAnalyzeResponse" styleClass="secondary-button"/>
-                        </FlowPane>
+                        <PageTabs tabClosingPolicy="UNAVAILABLE">
+                            <Tab text="Compose">
+                                <VBox minWidth="0" spacing="12">
+                                    <GridPane hgap="10" vgap="8">
+                                        <columnConstraints>
+                                            <ColumnConstraints minWidth="190" prefWidth="190"/>
+                                            <ColumnConstraints hgrow="ALWAYS"/>
+                                        </columnConstraints>
+                                        <Label text="Message header:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                        <TextField fx:id="hsmHostHeaderField" text="0000" maxWidth="Infinity"
+                                                   GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="monospace-field,form-field"/>
+                                        <Label text="Command code:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                        <TextField fx:id="hsmHostCommandCodeField" text="NC" maxWidth="Infinity"
+                                                   GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="monospace-field,form-field"/>
+                                        <Label text="Command body:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                        <TextField fx:id="hsmHostBodyField" maxWidth="Infinity"
+                                                   GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="monospace-field,form-field"/>
+                                        <Label text="Message trailer (optional):" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                        <TextField fx:id="hsmHostTrailerField" maxWidth="Infinity"
+                                                   GridPane.rowIndex="3" GridPane.columnIndex="1" styleClass="monospace-field,form-field"/>
+                                    </GridPane>
+                                    <CheckBox fx:id="hsmHostTcpPrefixCheck" text="Two-byte TCP length prefix" wrapText="true" minHeight="-Infinity"/>
+                                    <Button id="help_handleHsmHostCompose" text="Compose Command" onAction="#handleHsmHostCompose" styleClass="primary-button" minWidth="-Infinity"/>
+                                </VBox>
+                            </Tab>
+                            <Tab text="Analyze">
+                                <VBox minWidth="0" spacing="12">
+                                    <VBox spacing="4">
+                                        <Label text="Frame:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                        <TextArea fx:id="hsmHostCapturedFrameArea" prefHeight="90" wrapText="true"
+                                                  promptText="0000ND007B44AC1DDEE2A94B0007-E000" styleClass="monospace-field"/>
+                                    </VBox>
+                                    <GridPane hgap="10" vgap="8">
+                                        <columnConstraints>
+                                            <ColumnConstraints minWidth="190" prefWidth="190"/>
+                                            <ColumnConstraints hgrow="ALWAYS"/>
+                                        </columnConstraints>
+                                        <Label text="Header length:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>
+                                        <TextField fx:id="hsmHostHeaderLengthField" text="4" maxWidth="Infinity"
+                                                   GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="monospace-field,form-field"/>
+                                    </GridPane>
+                                    <CheckBox fx:id="hsmHostFrameTcpPrefixCheck" text="Two-byte TCP length prefix" wrapText="true" minHeight="-Infinity"/>
+                                    <FlowPane hgap="10" vgap="8" alignment="CENTER_LEFT" styleClass="responsive-action-bar">
+                                        <Button id="help_handleHsmHostAnalyzeCommand" text="Analyze Command" onAction="#handleHsmHostAnalyzeCommand" styleClass="primary-button"/>
+                                        <Button id="help_handleHsmHostAnalyzeResponse" text="Analyze Response" onAction="#handleHsmHostAnalyzeResponse" styleClass="secondary-button"/>
+                                    </FlowPane>
+                                </VBox>
+                            </Tab>
+                        </PageTabs>
                     </VBox>
                     <ResultCard>
                         <output>

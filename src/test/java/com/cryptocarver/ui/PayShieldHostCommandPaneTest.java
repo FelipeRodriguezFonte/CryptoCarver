@@ -56,9 +56,12 @@ class PayShieldHostCommandPaneTest {
     void ncCommandCanBeComposedAndParsed() throws Exception {
         PaymentsController controller = wire();
 
+        area(controller, "hsmHostCapturedFrameArea").setText("captured");
         controller.handleHsmHostCompose();
-        assertEquals("0000NC", area(controller, "hsmHostCapturedFrameArea").getText());
+        assertTrue(area(controller, "hsmHostResultArea").getText().startsWith("Composed frame: 0000NC\n"));
+        assertEquals("captured", area(controller, "hsmHostCapturedFrameArea").getText());
 
+        area(controller, "hsmHostCapturedFrameArea").setText("0000NC");
         controller.handleHsmHostAnalyzeCommand();
         String report = area(controller, "hsmHostResultArea").getText();
         assertTrue(report.contains("NC"), report);
@@ -115,6 +118,7 @@ class PayShieldHostCommandPaneTest {
         set(controller, "hsmHostTrailerField", new TextField());
         set(controller, "hsmHostHeaderLengthField", new TextField("4"));
         set(controller, "hsmHostTcpPrefixCheck", new CheckBox());
+        set(controller, "hsmHostFrameTcpPrefixCheck", new CheckBox());
         set(controller, "hsmHostCapturedFrameArea", new TextArea());
         set(controller, "hsmHostResultArea", new TextArea());
         return controller;

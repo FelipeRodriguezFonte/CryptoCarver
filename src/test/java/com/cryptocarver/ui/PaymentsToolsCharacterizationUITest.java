@@ -189,7 +189,7 @@ class PaymentsToolsCharacterizationUITest {
                 transcript.add(panel.step("profile inspect", "dukptResultArea"));
             }
         });
-        assertEquals("356ae6582e2c851be218aa1c7f90701580451cbc9996ed13a0297296ceb07775", digest(transcript), String.join("\n", transcript));
+        assertEquals("42f183a90a7a63a9cc8dab56c7b934e5774f74d0ba67a7125585fb11d7d8a818", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
@@ -206,9 +206,11 @@ class PaymentsToolsCharacterizationUITest {
             panel.set("hsmHostTrailerField", "");
             panel.controller().handleHsmHostCompose();
             transcript.add(panel.step("compose", "hsmHostResultArea") + "\nframe " + panel.text("hsmHostCapturedFrameArea"));
+            panel.set("hsmHostCapturedFrameArea", "0000NC");
             panel.controller().handleHsmHostAnalyzeCommand();
             transcript.add(panel.step("analyse composed", "hsmHostResultArea"));
             ((CheckBox) panel.node("hsmHostTcpPrefixCheck")).setSelected(true);
+            ((CheckBox) panel.node("hsmHostFrameTcpPrefixCheck")).setSelected(true);
             panel.controller().handleHsmHostCompose();
             transcript.add(panel.step("compose with tcp prefix", "hsmHostResultArea") + "\nframe "
                     + panel.text("hsmHostCapturedFrameArea"));
@@ -219,7 +221,7 @@ class PaymentsToolsCharacterizationUITest {
             panel.controller().handleHsmHostAnalyzeCommand();
             transcript.add(panel.step("bad header length", "hsmHostResultArea"));
         });
-        assertEquals("9c5353dbac998dbe6804a5a8ed3ac978a3734487c362dee04934f6380d0a6164", digest(transcript), String.join("\n", transcript));
+        assertEquals("a0706209f2c96b42b0f2c61e04d6408f5245590b7d1e1662552ca867e32cf10f", digest(transcript), String.join("\n", transcript));
     }
 
     @Test
