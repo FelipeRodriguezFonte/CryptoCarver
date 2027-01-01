@@ -2,6 +2,9 @@ package com.cryptocarver.ui;
 
 import com.cryptocarver.crypto.DukptKsn;
 import com.cryptocarver.crypto.AesDukpt;
+import com.cryptocarver.model.OperationDetail;
+import com.cryptocarver.model.OperationResult;
+import com.cryptocarver.utils.DataConverter;
 import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextArea;
@@ -150,9 +153,11 @@ final class DukptCoordinator {
                     + "\nDevice ID: " + ksn.deviceIdentifierHex() + "\nTransaction counter: " + ksn.transactionCounter()
                     + "\nCounter exhausted: " + DukptKsn.isTdesCounterExhausted(ksn.ksnHex())
                     + "\nNext KSN: " + (DukptKsn.isTdesCounterExhausted(ksn.ksnHex()) ? t("module.payments.status.notAvailable") : DukptKsn.nextTdesKsn(ksn.ksnHex()));
+            String workingKey = null;
             if (!dukptBdkField.getText().isBlank()) {
                 String ipek = DukptKsn.deriveIpek(dukptBdkField.getText(), ksn.ksnHex());
                 DukptKsn.TdesDerivedKey derived = DukptKsn.deriveWorkingKey(ipek, ksn.ksnHex(), selectedTdesUsage);
+                workingKey = derived.workingKeyHex();
 
                 result += "\n\n=== Derivation Tree ===";
                 result += "\n[BDK]\n  └─ " + dukptBdkField.getText().replaceAll("\\s+", "").toUpperCase();
@@ -185,7 +190,7 @@ final class DukptCoordinator {
                 result += "\n\n[Working Key (Data Variant)]\n  └─ " + dataDerived.workingKeyHex().toUpperCase();
             }
             dukptResultArea.setText(result); dukptResultArea.setManaged(true); dukptResultArea.setVisible(true);
-            updateStatus(t("module.payments.status.dukptInspected"));
+            published(workingKey == null ? "DUKPT KSN Inspection" : "DUKPT Key Derivation", ksn.ksnHex(), workingKey, "module.payments.status.dukptInspected");
         } catch (Exception e) { showError(t("module.payments.error.dukptTitle"), e.getMessage()); }
     }
 
@@ -195,10 +200,12 @@ final class DukptCoordinator {
                 + "\nBase KSN: " + ksn.baseKsnHex() + "\nTransaction counter: " + String.format("%08X", ksn.transactionCounter())
                 + "\nCounter exhausted: " + AesDukpt.isCounterExhausted(ksn.ksnHex())
                 + "\nNext KSN: " + (AesDukpt.isCounterExhausted(ksn.ksnHex()) ? t("module.payments.status.notAvailable") : AesDukpt.nextKsn(ksn.ksnHex()));
+        String workingKey = null;
         if (!dukptBdkField.getText().isBlank()) {
             AesDukpt.KeyUsage usage = selectedAesUsage();
             AesDukpt.KeyType type = selectedAesKeyType();
             AesDukpt.DerivedKey derived = AesDukpt.deriveWorkingKey(dukptBdkField.getText(), ksn.ksnHex(), usage, type);
+            workingKey = derived.workingKeyHex();
 
             result += "\n\n=== Derivation Tree ===";
             result += "\n[BDK]\n  └─ " + dukptBdkField.getText().replaceAll("\\s+", "").toUpperCase() + " (" + AesDukpt.KeyType.fromBytes(dukptBdkField.getText().replaceAll("\\s+", "").length() / 2) + ")";
@@ -220,8 +227,19 @@ final class DukptCoordinator {
             }
         }
 
-        dukptResultArea.setText(result); dukptResultArea.setManaged(true); dukptResultArea.setVisible(true); updateStatus(t("module.payments.status.aesDukptDerived"));
+        dukptResultArea.setText(result); dukptResultArea.setManaged(true); dukptResultArea.setVisible(true);
+        published(workingKey == null ? "DUKPT KSN Inspection" : "DUKPT Key Derivation", ksn.ksnHex(), workingKey, "module.payments.status.aesDukptDerived");
     }
+
+    /** @param output what was derived or encrypted, which goes above the rest of the report; null without a BDK */
+    private void published(String operation, String input, String output, String status) {
+        if (reporter() == null) return;
+        OperationDetail.Classification secret = OperationDetail.Classification.SECRET;
+        reporter().publish(OperationResult.forOperation(operation)
+                .input(DataConverter.hexToBytes(input)).output(output == null ? null : DataConverter.hexToBytes(output), secret)
+                .enrichedOutput(dukptResultArea.getText(), secret).status(t(status)).build());
+    }
+
     private AesDukpt.KeyUsage selectedAesUsage() {
         String selection = dukptAesUsageCombo == null ? "Data encryption (encrypt)" : dukptAesUsageCombo.getValue();
         return switch (selection) {
@@ -254,7 +272,7 @@ final class DukptCoordinator {
                     + "\n" + t("module.payments.result.inputBlock", decrypt ? "encrypted" : "formatted") + " " + dukptAesPinBlockField.getText().replaceAll("\\s+", "").toUpperCase()
                     + "\n" + t("module.payments.result.outputBlock", decrypt ? "formatted" : "encrypted") + " " + output
                     + "\n\n" + t("module.payments.result.aesDukptNote"));
-            updateStatus(t("module.payments.status.aesPinBlockProcessed"));
+            published("AES DUKPT PIN Block", dukptAesPinBlockField.getText().replaceAll("\\s+", ""), output, "module.payments.status.aesPinBlockProcessed");
         } catch (Exception e) { showError(t("module.payments.operation.aesPinBlock"), e.getMessage()); }
     }
 

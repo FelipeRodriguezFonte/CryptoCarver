@@ -22,6 +22,19 @@ class EmvTlvTest {
   assertEquals("currency: invalid BCD code", EmvTlv.interpretation(EmvTlv.parse("5F2A0203D2").get(0)));
   assertEquals("country: invalid BCD code", EmvTlv.interpretation(EmvTlv.parse("9F1A00").get(0)));
  }
+ @Test void namesWhatACardSaysOfItselfAndAsksItForNoAmount() {
+  String fci="6F1A840E315041592E5359532E4444463031A5088801025F2D02656E";
+  var analysis=EmvTlv.analyze(fci); var flat=new java.util.ArrayList<EmvTlv.Item>();
+  var left=new java.util.ArrayDeque<>(EmvTlv.parse(fci)); while(!left.isEmpty()) { var item=left.pop(); flat.add(item); left.addAll(item.children()); }
+  assertEquals(java.util.List.of("File Control Information (FCI) Template","Dedicated File Name","FCI Proprietary Template","Short File Identifier (SFI)","Language Preference"), flat.stream().map(EmvTlv.Item::name).toList());
+  assertEquals(java.util.List.of(), analysis.warnings()); assertFalse(EmvTlv.hasTransactionFields(analysis));
+  assertEquals("language: en", EmvTlv.interpretation(EmvTlv.parse("5F2D02656E").get(0)));
+  assertEquals(java.util.List.of(), EmvTlv.analyze("9F3602001F").warnings());
+ }
+ @Test void aTransactionWithoutItsAmountOrCryptogramStillSaysSo() {
+  assertEquals(java.util.List.of("9F02 Amount, Authorised is not present","9F26 Application Cryptogram is not present"), EmvTlv.analyze("9A0324010195050000000000").warnings());
+  assertEquals(java.util.List.of("9F26 Application Cryptogram is not present"), EmvTlv.analyze("7707" + "9F270180" + "9F3600").warnings().stream().filter(w -> w.startsWith("9F26")).toList());
+ }
  @Test void interpretsApplicationLabel() { assertEquals("label: VISA", EmvTlv.interpretation(EmvTlv.parse("500456495341").get(0))); }
  @Test void summarizesTransactionFieldsAndFlagsLengthIssues() {
   var analysis=EmvTlv.analyze("9F02060000000001005F2A0209789A032401319F360200019F2701809F26081122334455667788");

@@ -7,6 +7,8 @@ import com.cryptocarver.crypto.hsm.PayShieldErrorCatalog;
 import com.cryptocarver.crypto.hsm.PayShieldMessage;
 import com.cryptocarver.crypto.hsm.PayShieldMessageCodec;
 import com.cryptocarver.crypto.hsm.PayShieldResponse;
+import com.cryptocarver.model.OperationDetail;
+import com.cryptocarver.model.OperationResult;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
@@ -31,6 +33,7 @@ final class HsmHostCommandCoordinator {
             TextField trailer,
             TextField headerLength,
             CheckBox tcpPrefix,
+            CheckBox frameTcpPrefix,
             TextArea capturedFrame,
             TextArea result) {
     }
@@ -41,6 +44,7 @@ final class HsmHostCommandCoordinator {
     private final TextField hsmHostTrailerField;
     private final TextField hsmHostHeaderLengthField;
     private final CheckBox hsmHostTcpPrefixCheck;
+    private final CheckBox hsmHostFrameTcpPrefixCheck;
     private final TextArea hsmHostCapturedFrameArea;
     private final TextArea hsmHostResultArea;
     private final Supplier<StatusReporter> reporter;
@@ -52,6 +56,7 @@ final class HsmHostCommandCoordinator {
         this.hsmHostTrailerField = view.trailer();
         this.hsmHostHeaderLengthField = view.headerLength();
         this.hsmHostTcpPrefixCheck = view.tcpPrefix();
+        this.hsmHostFrameTcpPrefixCheck = view.frameTcpPrefix();
         this.hsmHostCapturedFrameArea = view.capturedFrame();
         this.hsmHostResultArea = view.result();
         this.reporter = reporter;
@@ -65,41 +70,45 @@ final class HsmHostCommandCoordinator {
         return com.cryptocarver.service.I18nService.getInstance().text(key, args);
     }
 
-    private void updateStatus(String message) {
-        if (reporter() != null) reporter().updateStatus(message);
-    }
-
-
     private static final String SUPPLIED_NC_RESPONSE = "0000ND007B44AC1DDEE2A94B0007-E000";
 
     void handleHsmHostCompose() {
         runHsmHost(() -> {
-            PayShieldMessageCodec codec = hsmHostCodec();
+            String header = controlText(hsmHostHeaderField);
+            PayShieldMessageCodec codec = new PayShieldMessageCodec(header.length(), isSelected(hsmHostTcpPrefixCheck));
             byte[] frame = codec.composeCommand(
-                    controlText(hsmHostHeaderField),
+                    header,
                     controlText(hsmHostCommandCodeField).toUpperCase(java.util.Locale.ROOT),
                     controlText(hsmHostBodyField).getBytes(StandardCharsets.US_ASCII),
                     controlText(hsmHostTrailerField).getBytes(StandardCharsets.US_ASCII));
-            String rendered = renderHsmFrame(frame, codec.tcpLengthPrefix());
-            if (hsmHostCapturedFrameArea != null) {
-                hsmHostCapturedFrameArea.setText(rendered);
-            }
-            return describeHsmCommand(codec.parseCommand(frame));
+            return new Answer(null, frame, "Composed frame: " + renderHsmFrame(frame, codec.tcpLengthPrefix()) + "\n"
+                    + describeHsmCommand(codec.parseCommand(frame)));
         });
     }
 
     void handleHsmHostAnalyzeCommand() {
         runHsmHost(() -> {
             PayShieldMessageCodec codec = hsmHostCodec();
-            return describeHsmCommand(codec.parseCommand(readHsmFrame(codec.tcpLengthPrefix())));
+            byte[] frame = readHsmFrame(codec.tcpLengthPrefix());
+            return new Answer(frame, null, describeHsmCommand(codec.parseCommand(frame)));
         });
     }
 
     void handleHsmHostAnalyzeResponse() {
         runHsmHost(() -> {
             PayShieldMessageCodec codec = hsmHostCodec();
-            return describeHsmResponse(codec.parseResponse(readHsmFrame(codec.tcpLengthPrefix())));
+            byte[] frame = readHsmFrame(codec.tcpLengthPrefix());
+            return new Answer(frame, null, describeHsmResponse(codec.parseResponse(frame)));
         });
+    }
+
+    /** The diagnostics command, which has no body. */
+    void loadComposeExample() {
+        hsmHostHeaderField.setText("0000");
+        hsmHostCommandCodeField.setText("NC");
+        hsmHostBodyField.clear();
+        hsmHostTrailerField.clear();
+        hsmHostTcpPrefixCheck.setSelected(false);
     }
 
     /**
@@ -111,14 +120,15 @@ final class HsmHostCommandCoordinator {
         if (hsmHostHeaderLengthField != null) {
             hsmHostHeaderLengthField.setText("4");
         }
-        if (hsmHostTcpPrefixCheck != null) {
-            hsmHostTcpPrefixCheck.setSelected(false);
+        if (hsmHostFrameTcpPrefixCheck != null) {
+            hsmHostFrameTcpPrefixCheck.setSelected(false);
         }
         if (hsmHostCapturedFrameArea != null) {
             hsmHostCapturedFrameArea.setText(SUPPLIED_NC_RESPONSE);
         }
     }
 
+    /** The codec of the frame to analyse. */
     private PayShieldMessageCodec hsmHostCodec() {
         String length = controlText(hsmHostHeaderLengthField);
         int headerLength;
@@ -127,9 +137,10 @@ final class HsmHostCommandCoordinator {
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("header length must be a decimal integer");
         }
-        return new PayShieldMessageCodec(headerLength,
-                hsmHostTcpPrefixCheck != null && hsmHostTcpPrefixCheck.isSelected());
+        return new PayShieldMessageCodec(headerLength, isSelected(hsmHostFrameTcpPrefixCheck));
     }
+
+    private static boolean isSelected(CheckBox check) { return check != null && check.isSelected(); }
 
     private byte[] readHsmFrame(boolean tcpPrefix) {
         String value = controlText(hsmHostCapturedFrameArea);
@@ -231,17 +242,27 @@ final class HsmHostCommandCoordinator {
         return null;
     }
 
+    /**
+     * @param input the frame that was read; null when composing
+     * @param frame the one that was composed; null when analysing
+     */
+    private record Answer(byte[] input, byte[] frame, String report) { }
+
     private interface HsmHostStep {
-        String run();
+        Answer run();
     }
 
     private void runHsmHost(HsmHostStep step) {
         try {
-            String report = step.run();
+            Answer answer = step.run();
             if (hsmHostResultArea != null) {
-                hsmHostResultArea.setText(report);
+                hsmHostResultArea.setText(answer.report());
             }
-            updateStatus(t("module.payments.hsmHost.status"));
+            // A body can carry keys.
+            OperationDetail.Classification sensitive = OperationDetail.Classification.SENSITIVE;
+            if (reporter() != null) reporter().publish(OperationResult.forOperation("payShield Host Command")
+                    .input(answer.input()).output(answer.frame(), sensitive)
+                    .enrichedOutput(answer.report(), sensitive).status(t("module.payments.hsmHost.status")).build());
         } catch (Exception e) {
             InlineValidationSupport.noResult(reporter(), hsmHostResultArea,
                     t("module.payments.hsmHost.error", String.valueOf(e.getMessage())), null, e);

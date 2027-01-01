@@ -24,6 +24,8 @@ public final class UiText {
 
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{(\\d)}");
     private static final String ANYTHING = "(.+?)";
+    /** What comes before it can have parentheses of its own, as the name of an EMV tag does. */
+    private static final String SIZE = "([^()]+?)";
     private static final Dictionary SHARED = new Dictionary(KEY_PREFIX);
 
     private UiText() { }
@@ -127,7 +129,8 @@ public final class UiText {
             int position = 0;
             int fixed = 0;
             while (matcher.find()) {
-                regex.append(Pattern.quote(english.substring(position, matcher.start()))).append(matcher.start() == 0 ? opening : ANYTHING);
+                regex.append(Pattern.quote(english.substring(position, matcher.start()))).append(matcher.start() == 0 ? opening
+                        : english.startsWith(" bytes)", matcher.end()) ? SIZE : ANYTHING);
                 fixed += matcher.start() - position;
                 slots.add(Integer.parseInt(matcher.group(1)));
                 position = matcher.end();

@@ -69,6 +69,7 @@ public class PaymentsController {
     @FXML private TextField hsmHostTrailerField;
     @FXML private TextField hsmHostHeaderLengthField;
     @FXML private CheckBox hsmHostTcpPrefixCheck;
+    @FXML private CheckBox hsmHostFrameTcpPrefixCheck;
     @FXML private TextArea hsmHostCapturedFrameArea;
     @FXML private TextArea hsmHostResultArea;
 
@@ -162,6 +163,7 @@ public class PaymentsController {
     @FXML
     public void initialize() {
         moduleI18n = ModuleI18n.bind(paymentsContainer, ModuleTextCatalog.payments());
+        PageExamples.addPart(hsmHostHeaderField, () -> hsmHost().loadComposeExample());
         PageExamples.addPart(hsmHostCapturedFrameArea, this::handleHsmHostLoadExample);
         iso8583().configure();
         if (pinBlockFormatCombo != null && pinBlockFormatDecodeCombo != null) {
@@ -319,7 +321,7 @@ public class PaymentsController {
 
     private HsmHostCommandCoordinator hsmHost() {
         if (hsmHost == null) {
-            hsmHost = new HsmHostCommandCoordinator(new HsmHostCommandCoordinator.View(hsmHostHeaderField, hsmHostCommandCodeField, hsmHostBodyField, hsmHostTrailerField, hsmHostHeaderLengthField, hsmHostTcpPrefixCheck, hsmHostCapturedFrameArea, hsmHostResultArea), () -> mainController);
+            hsmHost = new HsmHostCommandCoordinator(new HsmHostCommandCoordinator.View(hsmHostHeaderField, hsmHostCommandCodeField, hsmHostBodyField, hsmHostTrailerField, hsmHostHeaderLengthField, hsmHostTcpPrefixCheck, hsmHostFrameTcpPrefixCheck, hsmHostCapturedFrameArea, hsmHostResultArea), () -> mainController);
         }
         return hsmHost;
     }
