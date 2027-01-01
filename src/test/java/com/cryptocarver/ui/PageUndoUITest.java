@@ -163,6 +163,9 @@ class PageUndoUITest {
         fx(() -> { assertEquals("Signed with CryptoCarver laboratory", field("padesVisibleTextField").getText()); return null; });
     }
 
+    /** These pages work out their result by themselves, shortly after their data changes. */
+    private static final List<String> RESULT_FOLLOWS_TYPING = List.of("Hashing", "Manual Conversion");
+
     /** The same operation, with what undoing gave back, has to give the same. */
     @ParameterizedTest
     @ValueSource(strings = {"CVV Operations", "DUKPT TDES / AES", "Message Authentication Codes", "Key Derivation (KDF)",
@@ -179,7 +182,12 @@ class PageUndoUITest {
         assertEquals("", fx(this::result));
         undo();
         backAre(given);
-        assertEquals("", fx(this::result), "Nobody worked it out from what is on screen again");
+        if (RESULT_FOLLOWS_TYPING.contains(page)) {
+            for (int wait = 0; wait < 100 && fx(this::result).isBlank(); wait++) Thread.sleep(20);
+            assertEquals(first, fx(this::result), "It is worked out again from the data that is back");
+        } else {
+            assertEquals("", fx(this::result), "Nobody worked it out from what is on screen again");
+        }
         run();
         assertEquals(first, fx(this::result));
     }

@@ -57,6 +57,8 @@ class ByteFieldsUITest {
             "asn1SearchField",
             // Several formats told apart by their own screen.
             "workbenchInputArea", "cmsInputArea", "icsfInspectInputArea",
+            // A whole document, which is usually opened from a file.
+            "adesDocumentArea",
             // The start page says what the content is in its own answer.
             "startInputArea",
             // A PAN and its sequence number, digits only, and a cryptogram that may carry a scheme letter.

@@ -62,6 +62,7 @@ final class WalletTrustCoordinator extends WalletCoordinatorBase {
         try {
             String json = textOf(view.trustedEntityListJsonArea().get());
             if (isBlank(json)) { showValidation(t("module.wallet.trustedEntityListRequired"), "trustedEntityListJsonArea"); return; }
+            json = new String(FileFields.bytesOf(view.trustedEntityListJsonArea().get()), StandardCharsets.UTF_8).replace("\uFEFF", "").strip();
             String signer = textOf(view.trustedEntityListSignerCertArea().get());
             String search = textOf(view.trustedEntityListSearchCertArea().get());
             String report = WalletPrivateMaterialPolicy.forDisplay(TrustedEntityListJsonInspector.describe(json.getBytes(StandardCharsets.UTF_8),
@@ -136,6 +137,6 @@ final class WalletTrustCoordinator extends WalletCoordinatorBase {
             showValidation(t("module.wallet.trustedListRequired"), "trustedListXmlArea");
             return null;
         }
-        return xml.getBytes(StandardCharsets.UTF_8);
+        return FileFields.bytesOf(view.trustedListXmlArea().get());
     }
 }

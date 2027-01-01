@@ -127,8 +127,9 @@ final class WalletScaCoordinator extends WalletCoordinatorBase {
         try {
             String document = textOf(view.adesDocumentArea().get());
             if (isBlank(document)) { showValidation(t("module.wallet.documentRequired"), "adesDocumentArea"); return; }
+            FileFields.Document file = FileFields.documentOf(view.adesDocumentArea().get());
             AdesValidationOperations.Result result = AdesValidationOperations.validate(
-                    decodeDocument(document), textOf(view.adesFileNameField().get()), null, null);
+                    file == null ? decodeDocument(document) : file.bytes(), textOf(view.adesFileNameField().get()), null, null);
             String text = WalletPrivateMaterialPolicy.forDisplay(etsiReport
                     ? result.etsiValidationReportXml()
                     : AdesValidationOperations.describe(result, I18nService.getInstance().getLocale()));

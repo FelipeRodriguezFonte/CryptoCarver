@@ -177,6 +177,8 @@ public class WalletController implements Initializable {
         if (mdocDocTypeField != null && isBlank(textOf(mdocDocTypeField))) {
             mdocDocTypeField.setText(MdocOperations.MDL_DOCTYPE);
         }
+        // The kind of document is told by its name, too.
+        if (adesDocumentArea != null && adesFileNameField != null) FileFields.whenOpened(adesDocumentArea, adesFileNameField::setText);
         for (VBox section : new VBox[]{sdJwtSection, mdocSection, statusListSection, cborSection, scaSection}) {
             OperationPages.installWithTabs(section);
         }
