@@ -60,7 +60,10 @@ class EmvOdaCharacterizationUITest extends EmvExtractionCharacterizationSupport 
                 lines.add(profile+" tampered-static-data=failed");
                 int history=shell.getHistoryManager().getHistoryItems().size();
                 var shelfBefore=List.copyOf(shelf.getEntries());
+                AccordionDefaults.find((javafx.scene.Node)get(c,"emvContainer"))
+                        .setExpandedPane((javafx.scene.control.TitledPane)get(c,"emvOdaPane"));
                 c.handleClear();
+                assertEquals(INVENTED_KEY,((TextInputControl)get(c,"imkField")).getText(),"It is of another page");
                 for(String field:FIELDS) assertEquals("",((TextInputControl)get(c,field)).getText());
                 assertEquals(history,shell.getHistoryManager().getHistoryItems().size());
                 assertEquals(shelfBefore,shelf.getEntries());

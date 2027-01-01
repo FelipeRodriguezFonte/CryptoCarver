@@ -16,4 +16,15 @@ final class PostQuantumKeyState {
     void setPublicKey(PublicKey key) { publicKey = key; }
     void setPrivateKey(PrivateKey key) { privateKey = key; }
     void setBobSecret(byte[] secret) { bobSecret = secret; }
+
+    /** The three together: the secret is the one that was encapsulated with these keys. */
+    record Held(PublicKey publicKey, PrivateKey privateKey, byte[] bobSecret) { }
+
+    Held held() { return new Held(publicKey, privateKey, bobSecret); }
+
+    void hold(Held held) {
+        publicKey = held.publicKey();
+        privateKey = held.privateKey();
+        bobSecret = held.bobSecret();
+    }
 }

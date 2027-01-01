@@ -76,6 +76,7 @@ public final class AsicController {
         handleProfileChanged();
         handleSourceChanged();
         OperationPages.install(asicAccordion);
+        PageUndo.remember(asicRoot, () -> asicRevocationFiles, files -> asicRevocationFiles = files);
     }
 
     /** An ASiC-E takes several files; the field lists them. */

@@ -3,10 +3,13 @@ package com.cryptocarver.ui;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Accordion;
+import javafx.scene.control.ComboBoxBase;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Spinner;
 import javafx.scene.control.SplitPane;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
+import javafx.scene.control.TextInputControl;
 import javafx.scene.control.TitledPane;
 
 import java.util.ArrayList;
@@ -36,6 +39,28 @@ final class ShownNodes {
             visitor.accept(node);
             return false;
         });
+    }
+
+    /**
+     * Everything of the page that is open in {@code module}, also what its options keep hidden at the moment.
+     * The other pages of the module, and the tabs that are not open, are left out. A list or a counter is
+     * one thing: what it has inside to write in belongs to it.
+     */
+    static void visitPage(Node module, Consumer<Node> visitor) {
+        visitPage(module, false, visitor);
+    }
+
+    private static void visitPage(Node node, boolean inPage, Consumer<Node> visitor) {
+        if (node == null) return;
+        visitor.accept(node);
+        if (node instanceof TextInputControl || node instanceof ComboBoxBase<?> || node instanceof Spinner<?>) return;
+        boolean opened = node instanceof TitledPane;
+        List<? extends Node> inside = !opened ? inside(node)
+                : ((TitledPane) node).getContent() == null ? List.of() : List.of(((TitledPane) node).getContent());
+        for (Node next : inside) {
+            // Outside a page, what is hidden is another one.
+            if (inPage || opened || node instanceof Accordion || next.isVisible()) visitPage(next, inPage || opened, visitor);
+        }
     }
 
     private static void look(Node place, Predicate<Node> wanted, List<Node> found, boolean onlyFirst) {

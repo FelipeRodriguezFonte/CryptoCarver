@@ -6,7 +6,6 @@ import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextInputControl;
 
-import java.util.List;
 import java.util.function.Supplier;
 
 /** Coordinates local EMV module clearing and laboratory profile loading. */
@@ -58,18 +57,9 @@ final class EmvModuleStateCoordinator {
 
     void clearModuleData() {
         ModuleResetPolicy.clearTextInputs(view.moduleRoot().get());
-        for (Supplier<TextInputControl> field : List.of(
-                view.sessionKeyResultArea(), view.arqcResultArea(), view.arpcResultArea(), view.track2ResultArea(),
-                view.imkField(), view.panFieldSession(), view.panSeqFieldSession(), view.atcField(),
-                view.skARQCField(), view.amountField(), view.amountOtherField(), view.atcARQCField(), view.unField(),
-                view.arqcTerminalDataField(), view.iccDataField(), view.skARPCField(), view.arqcField(),
-                view.arcField(), view.csuField(), view.propAuthDataField(), view.panTrack2Field(),
-                view.expiryTrack2Field(), view.serviceCodeFieldTrack2(), view.discretionaryDataField(),
-                view.track2InputField(), view.emvTlvInputArea(), view.emvTlvResultArea(),
-                view.emvDolTemplateField(), view.emvDolValuesArea(), view.emvDolResultArea())) {
-            clear(field.get());
-        }
-        view.arqcState().get().clear();
+        // What was signed belongs to the cryptogram on its page: with that still there, a check needs it.
+        TextInputControl arqc = view.arqcResultArea().get();
+        if (arqc == null || arqc.getText().isBlank()) view.arqcState().get().clear();
     }
 
     /** Fills where the session key comes from and the cryptogram that is worked out with it. */
@@ -103,10 +93,6 @@ final class EmvModuleStateCoordinator {
     private static void choose(Supplier<ComboBox<String>> comboSupplier, String start) {
         ComboBox<String> combo = comboSupplier.get();
         if (combo != null) combo.getItems().stream().filter(item -> item.startsWith(start)).findFirst().ifPresent(combo::setValue);
-    }
-
-    private static void clear(TextInputControl control) {
-        if (control != null) control.clear();
     }
 
     private static void set(Supplier<TextInputControl> fieldSupplier, String value) {

@@ -2,14 +2,6 @@ package com.cryptocarver.ui;
 
 import javafx.application.Platform;
 import javafx.scene.Node;
-import javafx.scene.Parent;
-import javafx.scene.control.Accordion;
-import javafx.scene.control.DialogPane;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.SplitPane;
-import javafx.scene.control.Tab;
-import javafx.scene.control.TabPane;
-import javafx.scene.control.TitledPane;
 
 import java.util.Objects;
 
@@ -59,24 +51,11 @@ public final class ModuleResetPolicy {
         if (Platform.isFxApplicationThread()) Platform.runLater(request);
     }
 
-    /** Clears only text inputs below the supplied module root. */
-    public static void clearTextInputs(Node node) {
-        if (node == null) return;
-        if (node instanceof javafx.scene.control.TextInputControl input) input.clear();
-        if (node instanceof Accordion accordion) {
-            accordion.getPanes().forEach(pane -> clearTextInputs(pane.getContent()));
-        } else if (node instanceof TitledPane titledPane) {
-            clearTextInputs(titledPane.getContent());
-        } else if (node instanceof ScrollPane scrollPane) {
-            clearTextInputs(scrollPane.getContent());
-        } else if (node instanceof TabPane tabPane) {
-            for (Tab tab : tabPane.getTabs()) clearTextInputs(tab.getContent());
-        } else if (node instanceof SplitPane splitPane) {
-            splitPane.getItems().forEach(ModuleResetPolicy::clearTextInputs);
-        } else if (node instanceof DialogPane dialogPane) {
-            clearTextInputs(dialogPane.getContent());
-        } else if (node instanceof Parent parent) {
-            for (Node child : parent.getChildrenUnmodifiable()) clearTextInputs(child);
-        }
+    /**
+     * Leaves the fields of the page that is open as they were at first. The other pages of the module
+     * keep what they have: nobody would notice that it was gone until going back to them.
+     */
+    public static void clearTextInputs(Node moduleRoot) {
+        PageTools.clear(moduleRoot);
     }
 }

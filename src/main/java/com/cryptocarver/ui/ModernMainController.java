@@ -791,6 +791,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         if (rootStackPane != null && quickStartContainer != null) startPage().acceptDropsOn(rootStackPane, this::showQuickStart);
         if (contentContainer != null) contentContainer.addEventHandler(OperationPages.SHOWN, event -> {
             publishedFacts.left();
+            if (pageUndo != null) pageUndo.close();
             placeSharedParts(operationOnScreen);
             if (shelfPanel != null) shelfPanel.refresh();
         });
@@ -798,6 +799,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
             if (event.getTarget() instanceof javafx.scene.Node started) publishedFacts.started(started, contentContainer);
             if (event.getTarget() instanceof Button && actionBar != null) actionBar.pressed();
         });
+        offerToUndo();
         if (mainScrollPane != null && contentContainer != null && pageActionBar != null) {
             actionBar = new PageActionBar(mainScrollPane, contentContainer, pageActionBar);
         }
@@ -844,6 +846,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     private PageSurface pageSurface;
     private ErrorOverResult errorOverResult;
     private PageTools pageTools;
+    private PageUndoOffer pageUndo;
     private LentNode lentActions;
     /** Pages load when they are first opened, which can be after the shell already points at them. */
     private String operationOnScreen;
@@ -2316,9 +2319,29 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                 .resolveNavigation(operationOnScreen).map(com.cryptocarver.model.OperationDescriptor::getId).orElse(null);
     }
 
+    /** Clearing a page and loading its example replace what was written there. */
+    private void offerToUndo() {
+        if (mainContentArea == null || pageToolsDock == null) return;
+        pageUndo = new PageUndoOffer(mainContentArea, () -> {
+            clearPublishedResultSnapshot();
+            updateInspector(currentActiveOperation);
+            if (inlineErrorPresenter != null) inlineErrorPresenter.discard();
+            updateStatus(i18n.text("page.undone"));
+        });
+        pageUndo.followClearing(pageToolsDock, button -> button == clearPageButton
+                || button.getStyleClass().contains(PageTools.CLEARS_STYLE_CLASS), () -> i18n.text("page.cleared"));
+        if (rootStackPane != null) pageUndo.followShortcut(rootStackPane);
+        for (MenuItem item : editMenu == null ? java.util.List.<MenuItem>of() : editMenu.getItems()) {
+            if (item instanceof NativeTextEditMenuItem edit && edit.getOperation() == NativeTextEditMenuItem.Operation.UNDO) {
+                edit.otherwise(pageUndo::isOpen, pageUndo::take);
+            }
+        }
+    }
+
     @FXML
     private void handleLoadPageExample() {
         examplePageButton.setDisable(true);
+        PageUndo before = pageUndo == null ? null : pageUndo.now();
         clearOutputs(); // Beside the data of the example, the result of other data would be taken for its own.
         updateStatus(i18n.text("page.example.loading"));
         // Not only the page: the row beside it has the algorithm and the formats of some operations.
@@ -2328,6 +2351,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
             updateStatus(MainAction.find(contentContainer)
                     .map(button -> i18n.text("page.example.loaded.press", button.getText()))
                     .orElseGet(() -> i18n.text("page.example.loaded")));
+            if (before != null) pageUndo.make(before, i18n.text("page.example.loaded"));
         }, problem -> {
             examplePageButton.setDisable(false);
             showError(i18n.text("page.example.failed"), String.valueOf(problem.getMessage()));
@@ -2336,6 +2360,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
 
     /** The page as it is opened for the first time, for data that comes from outside it. */
     private void startPageAfresh() {
+        if (pageUndo != null) pageUndo.close();
         PageTools.clear(contentContainer);
         clearOutputs();
         if (inlineErrorPresenter != null) inlineErrorPresenter.discard();

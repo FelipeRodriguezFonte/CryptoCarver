@@ -136,31 +136,13 @@ final class Tr34Coordinator {
     }
 
     public void handleTr34Clear() {
-        clearTr34Fields();
         if (reporter.get() != null) reporter.get().updateStatus(t("module.keys.tr34.clearStatus"));
     }
 
     public void handleTr34Reset() {
         View view = views.get();
-        clearTr34Fields();
         if (view.tr34IncludeEnvelopeCheck() != null) view.tr34IncludeEnvelopeCheck().setSelected(false);
         if (reporter.get() != null) reporter.get().updateStatus(t("module.keys.tr34.resetStatus"));
-    }
-
-    private void clearTr34Fields() {
-        View view = views.get();
-        if (view.tr34SenderPrivateKeyArea() != null) view.tr34SenderPrivateKeyArea().clear();
-        if (view.tr34SenderCertArea() != null) view.tr34SenderCertArea().clear();
-        if (view.tr34ReceiverCertArea() != null) view.tr34ReceiverCertArea().clear();
-        if (view.tr34KeyToDistributeField() != null) view.tr34KeyToDistributeField().clear();
-        if (view.tr34KeyIdField() != null) view.tr34KeyIdField().clear();
-        if (view.tr34BindingNonceField() != null) view.tr34BindingNonceField().clear();
-        if (view.tr34DistributeResultArea() != null) view.tr34DistributeResultArea().clear();
-        if (view.tr34ReceiverPrivateKeyArea() != null) view.tr34ReceiverPrivateKeyArea().clear();
-        if (view.tr34ExpectedSenderCertArea() != null) view.tr34ExpectedSenderCertArea().clear();
-        if (view.tr34DistributedDataArea() != null) view.tr34DistributedDataArea().clear();
-        if (view.tr34ChallengeNonceField() != null) view.tr34ChallengeNonceField().clear();
-        if (view.tr34ReceiveResultArea() != null) view.tr34ReceiveResultArea().clear();
     }
 
     private void showTr34Validation(String message, String fieldKey, Consumer<String> feedbackTarget) {

@@ -624,9 +624,7 @@ public final class OpenPgpController {
 
     @FXML
     private void handleClear() {
-        openPgpInputArea.clear();
-        openPgpSignatureArea.clear();
-        openPgpOutputArea.clear();
+        ModuleResetPolicy.clearTextInputs(openPgpRoot);
     }
 
     @FXML

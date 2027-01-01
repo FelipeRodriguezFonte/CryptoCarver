@@ -83,6 +83,7 @@ public final class PadesController {
         handleSourceChanged();
         handleVisibleSignatureOptionChanged();
         OperationPages.install(padesAccordion);
+        PageUndo.remember(padesRoot, () -> padesCrlEvidence, files -> padesCrlEvidence = files);
     }
 
     @FXML

@@ -11,6 +11,7 @@ import javafx.stage.Stage;
 import javafx.stage.Window;
 
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 /**
  * A menu item for the standard text-editing commands.
@@ -24,6 +25,8 @@ public final class NativeTextEditMenuItem extends MenuItem {
     public enum Operation { UNDO, REDO, CUT, COPY, PASTE, SELECT_ALL }
 
     private Operation operation;
+    private BooleanSupplier otherwisePossible = () -> false;
+    private Runnable otherwise = () -> { };
 
     public NativeTextEditMenuItem() {
         setOnAction(this::perform);
@@ -44,7 +47,17 @@ public final class NativeTextEditMenuItem extends MenuItem {
                 : operation.name().toLowerCase(java.util.Locale.ROOT))));
     }
 
+    /** What it does when the field where the cursor is has nothing for it to do. */
+    void otherwise(BooleanSupplier possible, Runnable action) {
+        otherwisePossible = possible;
+        otherwise = action;
+    }
+
     private void perform(ActionEvent ignored) {
+        if (!canPerformInField() && otherwisePossible.getAsBoolean()) {
+            otherwise.run();
+            return;
+        }
         TextInputControl input = focusedTextInput();
         if (input == null || operation == null) return;
         switch (operation) {
@@ -57,8 +70,10 @@ public final class NativeTextEditMenuItem extends MenuItem {
         }
     }
 
+    boolean canPerform() { return canPerformInField() || otherwisePossible.getAsBoolean(); }
+
     /** Whether it would do something in the field where the cursor is. */
-    boolean canPerform() {
+    private boolean canPerformInField() {
         TextInputControl input = focusedTextInput();
         if (input == null || operation == null) return false;
         boolean selection = input.getSelection().getLength() > 0 && !(input instanceof PasswordField);

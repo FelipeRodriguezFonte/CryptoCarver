@@ -102,16 +102,29 @@ class Ux21LiveUITest {
         TextArea batchInput = field(generic, "batchInputArea");
         TextArea batchResult = field(generic, "batchResultArea");
         TextArea tr31Input = field(keys, "tr31KeyBlockField");
+        javafx.scene.Node module = field(keys, "symmetricKeysContainer");
         fx(() -> {
             batchInput.setText("input\noriginal");
             batchResult.setText("generated");
             generic.handleResetBatch();
+            controller.navigateToModule("TR-31 Key Blocks");
             keys.fillTR31KeyBlockInput("TR31-BLOCK");
+            openTabOf(tr31Input, module);
             keys.handleTR31Clear();
         });
         assertEquals("", batchInput.getText());
         assertEquals("", batchResult.getText());
         assertEquals("", tr31Input.getText());
+    }
+
+    /** Clearing is of what is open. */
+    private static void openTabOf(javafx.scene.Node field, javafx.scene.Node module) {
+        MainAction.visit(module, node -> {
+            if (!(node instanceof javafx.scene.control.TabPane tabs)) return;
+            for (javafx.scene.control.Tab tab : tabs.getTabs()) {
+                MainAction.visit(tab.getContent(), inside -> { if (inside == field) tabs.getSelectionModel().select(tab); });
+            }
+        });
     }
 
     @Test

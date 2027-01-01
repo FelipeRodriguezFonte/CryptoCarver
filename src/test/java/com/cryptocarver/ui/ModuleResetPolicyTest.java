@@ -46,11 +46,11 @@ class ModuleResetPolicyTest {
         I18nService service = new I18nService(settings, I18nService.BUNDLE_BASE_NAME,
                 Locale.ENGLISH, getClass().getClassLoader());
         service.setPreference(LanguagePreference.ES);
-        assertEquals("Datos del módulo Payments limpiados", service.text("module.payments.clearStatus"));
+        assertEquals("Página limpiada", service.text("module.payments.clearStatus"));
         assertEquals("Error: ABC123", service.text("module.emv.error.generate", "ABC123"));
         assertEquals("missing.ux20.key", service.text("missing.ux20.key"));
         service.setPreference(LanguagePreference.EN);
-        assertEquals("Payments module data cleared", service.text("module.payments.clearStatus"));
+        assertEquals("Page cleared", service.text("module.payments.clearStatus"));
         assertTrue(service.text("module.emv.error.generate", "9F0206").endsWith("9F0206"));
     }
 }

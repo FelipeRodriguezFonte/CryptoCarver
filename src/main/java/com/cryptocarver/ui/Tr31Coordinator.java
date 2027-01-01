@@ -56,33 +56,17 @@ final class Tr31Coordinator {
     }
 
     public void handleTR31Clear() {
-        clearTR31Fields();
         if (reporter.get() != null) reporter.get().updateStatus(t("module.keys.tr31ClearStatus"));
     }
 
     public void handleTR31Reset() {
         View view = views.get();
-        clearTR31Fields();
         if (view.tr31VersionCombo() != null) view.tr31VersionCombo().setValue("B - TDES Key Derivation Binding");
         if (view.tr31UsageCombo() != null) view.tr31UsageCombo().getSelectionModel().selectFirst();
         if (view.tr31AlgorithmCombo() != null) view.tr31AlgorithmCombo().getSelectionModel().selectFirst();
         if (view.tr31ModeCombo() != null) view.tr31ModeCombo().getSelectionModel().selectFirst();
         if (view.tr31ExportabilityCombo() != null) view.tr31ExportabilityCombo().getSelectionModel().selectFirst();
         if (reporter.get() != null) reporter.get().updateStatus(t("module.keys.tr31ResetStatus"));
-    }
-
-    private void clearTR31Fields() {
-        View view = views.get();
-        if (view.tr31KbpkExportField() != null) view.tr31KbpkExportField().clear();
-        if (view.tr31KeyToWrapField() != null) view.tr31KeyToWrapField().clear();
-        if (view.tr31OptionalBlocksField() != null) view.tr31OptionalBlocksField().clear();
-        if (view.tr31KbpkImportField() != null) view.tr31KbpkImportField().clear();
-        if (view.tr31KeyBlockField() != null) view.tr31KeyBlockField().clear();
-        if (view.tr31KeyLengthField() != null) view.tr31KeyLengthField().clear();
-        if (view.tr31ExportResultArea() != null) view.tr31ExportResultArea().clear();
-        if (view.tr31ImportResultArea() != null) {
-            view.tr31ImportResultArea().clear();
-        }
     }
 
     private void showTR31Validation(String message, String fieldKey, TextArea feedbackArea) {

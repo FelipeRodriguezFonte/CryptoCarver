@@ -212,7 +212,7 @@ public class XMLSignatureController {
 
     private void clearModuleData() {
         ModuleResetPolicy.clearTextInputs(xmlSecurityContainer);
-        timestampCoordinator().clearLastTimestampToken();
+        timestampCoordinator().forgetTokenWithoutReport();
     }
 
     private void restoreSafeDefaults() {

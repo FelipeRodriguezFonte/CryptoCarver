@@ -411,23 +411,7 @@ public class COSEController implements Initializable {
     }
 
     private void clearFields() {
-        clear(sign1PrivateKeyArea, sign1PublicKeyArea, sign1PayloadArea, sign1OutputArea,
-                verify1PublicKeyArea, verify1MessageArea, verify1ResultArea,
-                mac0PayloadArea, mac0OutputArea, verifyMac0MessageArea, verifyMac0ResultArea,
-                encrypt0PayloadArea, encrypt0OutputArea, decrypt0MessageArea, decrypt0ResultArea);
-        clear(mac0KeyField, verifyMac0KeyField, encrypt0KeyField, decrypt0KeyField);
-    }
-
-    private static void clear(TextArea... areas) {
-        for (TextArea area : areas) {
-            if (area != null) area.clear();
-        }
-    }
-
-    private static void clear(TextField... fields) {
-        for (TextField field : fields) {
-            if (field != null) field.clear();
-        }
+        ModuleResetPolicy.clearTextInputs(coseContainer);
     }
 
     // ---------------------------------------------------------------- Helpers

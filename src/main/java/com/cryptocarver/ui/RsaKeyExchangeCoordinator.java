@@ -138,13 +138,11 @@ final class RsaKeyExchangeCoordinator {
     }
 
     public void handleRsaKexClear() {
-        clearRsaKexFields();
         if (reporter.get() != null) reporter.get().updateStatus(t("module.keys.rsaKex.clearStatus"));
     }
 
     public void handleRsaKexReset() {
         View view = views.get();
-        clearRsaKexFields();
         if (view.rsaKexExportProfileCombo() != null) view.rsaKexExportProfileCombo().setValue("Raw OAEP");
         if (view.rsaKexImportProfileCombo() != null) view.rsaKexImportProfileCombo().setValue("Raw OAEP");
         if (view.rsaKexIncludeEnvelopeCheck() != null) view.rsaKexIncludeEnvelopeCheck().setSelected(false);
@@ -153,18 +151,6 @@ final class RsaKeyExchangeCoordinator {
             view.rsaKexEnvelopeFieldsBox().setManaged(false);
         }
         if (reporter.get() != null) reporter.get().updateStatus(t("module.keys.rsaKex.resetStatus"));
-    }
-
-    private void clearRsaKexFields() {
-        View view = views.get();
-        if (view.rsaKexRecipientPemArea() != null) view.rsaKexRecipientPemArea().clear();
-        if (view.rsaKexKeyToWrapField() != null) view.rsaKexKeyToWrapField().clear();
-        if (view.rsaKexKidField() != null) view.rsaKexKidField().clear();
-        if (view.rsaKexKeyVersionField() != null) view.rsaKexKeyVersionField().clear();
-        if (view.rsaKexExportResultArea() != null) view.rsaKexExportResultArea().clear();
-        if (view.rsaKexPrivateKeyArea() != null) view.rsaKexPrivateKeyArea().clear();
-        if (view.rsaKexWrappedDataArea() != null) view.rsaKexWrappedDataArea().clear();
-        if (view.rsaKexImportResultArea() != null) view.rsaKexImportResultArea().clear();
     }
 
     private void showRsaKexValidation(String message, String fieldKey, Consumer<String> feedbackTarget) {
