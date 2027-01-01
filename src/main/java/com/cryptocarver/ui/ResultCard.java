@@ -55,6 +55,8 @@ public final class ResultCard extends VBox {
     /** The title, the size and the buttons of the card. */
     private static final double AROUND_THE_VALUE = 150;
     private static final PseudoClass EARLIER = PseudoClass.getPseudoClass("earlier");
+    /** Small enough for its lines to stay whole, as in the fields. */
+    private static final PseudoClass PEM = PseudoClass.getPseudoClass("pem");
 
     private final Label title = new Label();
     private final HBox format = new HBox();
@@ -72,11 +74,10 @@ public final class ResultCard extends VBox {
     private final CheckBox asText = new CheckBox();
     private final Label mainName = new Label();
     private final Label mainValue = new Label();
-    private final Button mainCopy = new Button();
     /** For a value that would push everything else off the page. */
     private final ToggleButton mainWhole = ReportView.wholeButton();
-    private final HBox mainLine = new HBox(8, mainValue, mainWhole, mainCopy);
-    private final VBox mainRow = new VBox(2, mainName, mainLine);
+    private final HBox mainLine = new HBox(8, mainName, mainWhole);
+    private final VBox mainRow = new VBox(2, mainLine, mainValue);
     private final ReportView report = new ReportView();
     /** The report as text in the language of the interface, over the area that holds it as the operation wrote it; made when it is asked for. */
     private TextArea written;
@@ -170,10 +171,10 @@ public final class ResultCard extends VBox {
         mainValue.setWrapText(true);
         mainValue.setMinHeight(Region.USE_PREF_SIZE);
         mainValue.setMaxWidth(Double.MAX_VALUE);
-        HBox.setHgrow(mainValue, Priority.ALWAYS);
-        mainCopy.getStyleClass().addAll("quiet-button", "compact-button");
-        mainCopy.setMinWidth(Region.USE_PREF_SIZE);
-        mainCopy.setOnAction(event -> ReportView.copy(toCopy(returned)));
+        mainName.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(mainName, Priority.ALWAYS);
+        mainLine.setAlignment(Pos.CENTER_RIGHT);
+        mainLine.managedProperty().bind(mainName.visibleProperty().or(mainWhole.visibleProperty()));
         mainWhole.setOnAction(event -> drawMain());
         show(mainWhole, false);
         VBox.setVgrow(value, Priority.ALWAYS);
@@ -565,6 +566,7 @@ public final class ResultCard extends VBox {
         show(mainWhole, !beginning.equals(returned));
         ReportView.nameWhole(mainWhole);
         String shown = mainWhole.isSelected() ? returned : beginning;
+        mainValue.pseudoClassStateChanged(PEM, returned.startsWith("-----BEGIN "));
         if (!GroupedHexArea.canGroup(returned) || !group.isSelected()) mainValue.setText(shown);
         else mainValue.setText(shown.equals(returned) ? GroupedHexArea.group(returned)
                 : GroupedHexArea.group(beginning.substring(0, beginning.length() - 1)) + "…");
@@ -613,7 +615,7 @@ public final class ResultCard extends VBox {
         report.show(heading == null || ownTitle || taken ? blocks : blocks.subList(1, blocks.size()));
         show(report, !blocks.isEmpty());
         mainName.setText(main == null ? "" : ReportText.name(main));
-        show(mainName, !mainName.getText().equals(title.getText()));
+        mainName.setVisible(!mainName.getText().equals(title.getText()));
         show(mainRow, main != null);
         showValue();
     }
@@ -673,7 +675,6 @@ public final class ResultCard extends VBox {
         asText.setText(text("resultCard.asText"));
         asText.setTooltip(new Tooltip(text("resultCard.asText.help")));
         asText.setAccessibleHelp(text("resultCard.asText.help"));
-        mainCopy.setText(text("resultPanel.action.copy"));
         ownTexts.forEach(Runnable::run);
         areas.keySet().stream().filter(area -> !area.isEditable()).forEach(area -> area.setPromptText(text("resultCard.empty")));
         showParts(shownParts);

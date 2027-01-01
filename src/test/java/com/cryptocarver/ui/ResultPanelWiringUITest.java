@@ -217,21 +217,21 @@ class ResultPanelWiringUITest {
                 return p;
             });
 
-            assertEquals(List.of("Copy", "Shelf", "Expand", "Record", "Use as input"), fx(() -> labels(panel)));
+            assertEquals(List.of("Copy", "Add to Shelf", "Expand", "Save in session", "Use as input"), fx(() -> labels(panel)));
 
             fx(() -> {
                 service.setPreference(com.cryptocarver.model.LanguagePreference.ES);
                 return null;
             });
 
-            assertEquals(List.of("Copiar", "Shelf", "Ampliar", "Registrar", "Usar como entrada"), fx(() -> labels(panel)));
+            assertEquals(List.of("Copiar", "Añadir al Shelf", "Ampliar", "Guardar en sesión", "Usar como entrada"), fx(() -> labels(panel)));
 
             fx(() -> {
                 service.setPreference(com.cryptocarver.model.LanguagePreference.EN);
                 return null;
             });
 
-            assertEquals(List.of("Copy", "Shelf", "Expand", "Record", "Use as input"), fx(() -> labels(panel)));
+            assertEquals(List.of("Copy", "Add to Shelf", "Expand", "Save in session", "Use as input"), fx(() -> labels(panel)));
         } finally {
             service.setPreference(com.cryptocarver.model.LanguagePreference.EN);
         }

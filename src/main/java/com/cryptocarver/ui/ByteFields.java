@@ -204,6 +204,7 @@ final class ByteFields {
         if (!placeUnder(field, label)) return;
         Info info = new Info(field, label, reading);
         field.getProperties().put(INFO_KEY, info);
+        WrappedValue.install(field);
         field.textProperty().addListener(observable -> info.refresh());
         field.focusedProperty().addListener(observable -> info.refresh());
         field.editableProperty().addListener(observable -> info.refresh());

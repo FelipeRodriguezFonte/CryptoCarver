@@ -65,7 +65,7 @@
         </others>
         <actions>
             <Button text="Copy" accessibleText="Copy result" onAction="#handleCopyOutput" styleClass="secondary-button"/>
-            <Button text="Shelf" accessibleText="Add result to Shelf" onAction="#handleSendToShelf" styleClass="quiet-button"/>
+            <Button text="Add to Shelf" accessibleText="Add result to Shelf" onAction="#handleSendToShelf" styleClass="quiet-button"/>
         </actions>
     </ResultCard>
 </ResponsiveColumns>

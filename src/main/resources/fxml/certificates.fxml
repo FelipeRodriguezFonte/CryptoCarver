@@ -137,7 +137,7 @@
                         </FlowPane>
                         </TitledPane>
                         <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
-                            <Button id="help_handleResetCertDefaults" onAction="#handleResetCertDefaults" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
+                            <Button id="help_handleResetCertDefaults" onAction="#handleResetCertDefaults" text="Reset" styleClass="quiet-button,on-chrome,page-reset" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
                         </HBox>
 
                         <Label text="Paste PEM Certificate:" styleClass="form-label" wrapText="true" minHeight="-Infinity"/>

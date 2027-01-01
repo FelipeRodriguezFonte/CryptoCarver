@@ -19,6 +19,7 @@ import java.util.Optional;
  */
 public final class PageTabs extends TabPane {
     public PageTabs() {
+        getStyleClass().add("page-tabs");
         getSelectionModel().selectedItemProperty().addListener((selected, before, tab) -> {
             if (before != null && before.getContent() instanceof Parent closed) closed.needsLayoutProperty().removeListener(changed);
             if (tab != null && tab.getContent() instanceof Parent content) content.needsLayoutProperty().addListener(changed);

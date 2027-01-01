@@ -155,7 +155,7 @@ class LabelContrastUITest {
         fx(() -> {
             for (String view : List.of("asn1", "certificates", "emv", "keys",
                     "main-view-modern")) {
-                Parent root = loadPane(view);
+                Parent root = view.equals("main-view-modern") ? loadPane(view) : asPages(loadPane(view));
                 Scene scene = new Scene(root, 1400, 900);
                 for (ThemePreference theme : THEMES) {
                     useTheme(scene, theme);
@@ -308,6 +308,16 @@ class LabelContrastUITest {
         } catch (java.io.IOException e) {
             throw new java.io.UncheckedIOException(e);
         }
+    }
+
+    /** As the application shows them: one operation at a time, on the background of the window. */
+    private static Parent asPages(Parent module) {
+        OperationPages.install(module);
+        Parent window = new javafx.scene.layout.VBox(module);
+        window.getStyleClass().add("main-content-vbox");
+        // ASN.1 is a page of another module.
+        if (module instanceof TitledPane) window.getStyleClass().add(OperationPages.STYLE_CLASS);
+        return window;
     }
 
     private void useTheme(Scene scene, ThemePreference theme) {

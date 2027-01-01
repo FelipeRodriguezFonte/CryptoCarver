@@ -17,12 +17,15 @@ import java.util.Optional;
 final class PageTools {
     static final String STYLE_CLASS = "page-tools";
     static final String CLEARS_STYLE_CLASS = "page-clear";
+    /** Also the choices go back to what they were: beside the button that clears, one was taken for the other. */
+    static final String RESETS_STYLE_CLASS = "page-reset";
     private static final String INITIAL_TEXT = "cryptocarver.initialText";
 
     private final Pane dock;
     private final Node ownClear;
     private final Node ownExample;
     private List<LentNode> lent = List.of();
+    private Node reset;
 
     /** {@code ownExample} and {@code ownClear} are the buttons of the shell, already inside {@code dock}. */
     PageTools(Pane dock, Node ownExample, Node ownClear) {
@@ -33,10 +36,13 @@ final class PageTools {
 
     /** Shows the tools of what is on screen in {@code place}; a page that returns a result can always be cleared. */
     void follow(Node place, boolean returnsResult, boolean hasExample) {
+        show(reset, true); // Hidden it would not be found the next time.
         lent.forEach(LentNode::back);
         lent = ShownNodes.matching(place, node -> node.getStyleClass().contains(STYLE_CLASS)).stream()
                 .map(LentNode::new).toList();
         for (int at = 0; at < lent.size(); at++) lent.get(at).to(dock, at + 2);
+        reset = lentWith(RESETS_STYLE_CLASS);
+        show(reset, false);
         boolean example = hasExample;
         show(ownExample, example);
         show(ownClear, returnsResult && !lentHas(CLEARS_STYLE_CLASS));
@@ -54,6 +60,11 @@ final class PageTools {
     Optional<Button> clearButton() {
         if (lentWith(CLEARS_STYLE_CLASS) instanceof Button own) return Optional.of(own);
         return ownClear instanceof Button shell && shell.isVisible() ? Optional.of(shell) : Optional.empty();
+    }
+
+    /** The one that gives the page on screen its default choices, which is used from the menu. */
+    Optional<Button> resetButton() {
+        return reset instanceof Button own ? Optional.of(own) : Optional.empty();
     }
 
     /** Keeps what each field of a module says before anybody writes in it. */

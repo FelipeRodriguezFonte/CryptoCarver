@@ -20,6 +20,7 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.control.RadioMenuItem;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextInputControl;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 
@@ -442,7 +443,7 @@ final class ShellLocalizationCoordinator {
       if (!(node instanceof TextArea) && !(node instanceof TextField)) return;
       var classes = node.getStyleClass();
       boolean value = classes.contains("result-value") && !classes.contains("result-report");
-      node.setStyle("-fx-font-size: " + (value ? fontSize + 2 : fontSize) + "px;");
+      DataFont.set((TextInputControl) node, value ? fontSize + 2 : fontSize);
     });
   }
 
