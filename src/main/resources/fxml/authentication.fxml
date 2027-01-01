@@ -30,7 +30,7 @@
                     </FlowPane>
                     </TitledPane>
                     <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
-                        <Button id="help_handleResetSignatureDefaults" onAction="#handleResetSignatureDefaults" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
+                        <Button id="help_handleResetSignatureDefaults" onAction="#handleResetSignatureDefaults" text="Reset" styleClass="quiet-button,on-chrome,page-reset" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
                     </HBox>
                     <VBox styleClass="form-group-box">
                         <Label text="Private key, to sign" styleClass="form-group-title" wrapText="true" minHeight="-Infinity"/>

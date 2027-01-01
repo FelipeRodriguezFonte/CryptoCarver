@@ -34,7 +34,7 @@
                 </FlowPane>
                 </TitledPane>
                 <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
-                    <Button fx:id="help_handleResetHashDefaults" onAction="#handleResetHashDefaults" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
+                    <Button fx:id="help_handleResetHashDefaults" onAction="#handleResetHashDefaults" text="Reset" styleClass="quiet-button,on-chrome,page-reset" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
                 </HBox>
 
                 <HBox spacing="8" alignment="CENTER_LEFT">
@@ -63,9 +63,9 @@
                     </output>
                     <actions>
                         <Button id="hashCopyResultButton" text="Copy" accessibleText="Copy result" onAction="#handleCopyHashResult" styleClass="secondary-button"/>
-                        <Button id="hashShelfResultButton" text="Shelf" accessibleText="Add result to Shelf" onAction="#handleShelfHashResult" styleClass="quiet-button"/>
+                        <Button id="hashShelfResultButton" text="Add to Shelf" accessibleText="Add result to Shelf" onAction="#handleShelfHashResult" styleClass="quiet-button"/>
                         <Button id="hashExpandResultButton" text="Expand" accessibleText="Expand result" onAction="#handleExpandHashResult" styleClass="quiet-button"/>
-                        <Button id="hashSaveResultButton" text="Record" accessibleText="Record in the session trail" onAction="#handleSaveHashResult" styleClass="quiet-button"/>
+                        <Button id="hashSaveResultButton" text="Save in session" accessibleText="Save in the session trail" onAction="#handleSaveHashResult" styleClass="quiet-button"/>
                         <Button id="hashUseResultButton" text="Use as input" accessibleText="Use result as input" onAction="#handleUseHashResultAsInput" styleClass="quiet-button"/>
                     </actions>
                 </ResultCard>
@@ -223,7 +223,7 @@
                  </FlowPane>
                 </TitledPane>
                 <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
-                    <Button fx:id="help_handleResetManualDefaults" onAction="#handleResetManualDefaults" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
+                    <Button fx:id="help_handleResetManualDefaults" onAction="#handleResetManualDefaults" text="Reset" styleClass="quiet-button,on-chrome,page-reset" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
                 </HBox>
                  <ResponsiveColumns minHeight="-Infinity">
                      <VBox spacing="7" minWidth="0" styleClass="form-group-box">

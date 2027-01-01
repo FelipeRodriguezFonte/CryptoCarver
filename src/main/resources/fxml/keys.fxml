@@ -645,7 +645,7 @@
                                 <Button id="help_handleTR31Export" text="Wrap Key (Export)" onAction="#handleTR31Export" styleClass="primary-button" minWidth="-Infinity"/>
                                 <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
                                     <Button id="help_handleTR31Clear" onAction="#handleTR31Clear" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
-                                    <Button id="help_handleTR31Reset" onAction="#handleTR31Reset" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
+                                    <Button id="help_handleTR31Reset" onAction="#handleTR31Reset" text="Reset" styleClass="quiet-button,on-chrome,page-reset" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
                                 </HBox>
                             </VBox>
                             <ResultCard>
@@ -861,7 +861,7 @@
                                 <Button id="help_handleRsaKexExport" text="Wrap Key (Export)" onAction="#handleRsaKexExport" styleClass="primary-button" minWidth="-Infinity"/>
                                 <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
                                     <Button id="help_handleRsaKexClear" onAction="#handleRsaKexClear" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
-                                    <Button id="help_handleRsaKexReset" onAction="#handleRsaKexReset" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
+                                    <Button id="help_handleRsaKexReset" onAction="#handleRsaKexReset" text="Reset" styleClass="quiet-button,on-chrome,page-reset" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
                                 </HBox>
                             </VBox>
                             <ResultCard>
@@ -950,7 +950,7 @@
                                     <Button id="help_handleTr34Distribute" text="Distribute Key" onAction="#handleTr34Distribute" styleClass="primary-button" minWidth="-Infinity"/>
                                     <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
                                         <Button id="help_handleTr34Clear" onAction="#handleTr34Clear" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
-                                        <Button id="help_handleTr34Reset" onAction="#handleTr34Reset" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
+                                        <Button id="help_handleTr34Reset" onAction="#handleTr34Reset" text="Reset" styleClass="quiet-button,on-chrome,page-reset" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
                                     </HBox>
                                 </VBox>
                                 <ResultCard>

@@ -93,9 +93,9 @@ class LocalizationShellCharacterizationUITest {
             assertNotNull(area);
             rows.add("font.initial=" + area.getStyle());
             shell.handleIncreaseFontSize(); rows.add("font.increased=" + area.getStyle());
-            assertTrue(area.getStyle().contains("16px"));
+            assertTrue(area.getStyle().contains("15px"));
             I18nService.getInstance().setPreference(LanguagePreference.ES);
-            assertTrue(area.getStyle().contains("16px"));
+            assertTrue(area.getStyle().contains("15px"));
             shell.handleDecreaseFontSize(); rows.add("font.decreased=" + area.getStyle());
             for (int i = 0; i < 20; i++) shell.handleDecreaseFontSize();
             rows.add("font.minimum=" + area.getStyle()); assertTrue(area.getStyle().contains("8px"));
@@ -107,7 +107,7 @@ class LocalizationShellCharacterizationUITest {
         String transcript = String.join("\n", rows) + "\n";
         Files.writeString(Path.of("target/localization-shell-transcript.txt"), transcript);
         String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(transcript.getBytes(StandardCharsets.UTF_8)));
-        assertEquals("7148262a5e91afd8ec059109aaa900d244c41ba97d3f37f5068c3da1b74556c3", digest, transcript);
+        assertEquals("6b511bcd7a062f73ca3cab3a94167427ee33addd3dca90672789b746a070991b", digest, transcript);
     }
 
     @Test void fontTraversalPreservesContainerOrderAndNullHandling() throws Exception {
@@ -119,7 +119,7 @@ class LocalizationShellCharacterizationUITest {
             var split = new SplitPane(accordion);
             var method = ModernMainController.class.getDeclaredMethod("updateNodeFonts", Node.class);
             method.setAccessible(true); method.invoke(shell, split); method.invoke(shell, new Object[]{null});
-            assertEquals("-fx-font-size: 14px;", area.getStyle());
+            assertEquals("-fx-font-size: 13px;", area.getStyle());
             assertEquals(area.getStyle(), field.getStyle()); assertEquals("original", untouched.getStyle());
         });
     }

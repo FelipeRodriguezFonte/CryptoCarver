@@ -40,7 +40,7 @@
                                         </FlowPane>
                                         <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
                                             <Button id="help_handleClearASN1" onAction="#handleClearASN1" text="Clear" styleClass="quiet-button,on-chrome,page-clear" minWidth="-Infinity"/>
-                                            <Button id="help_resetModule" onAction="#resetModule" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
+                                            <Button id="help_resetModule" onAction="#resetModule" text="Reset" styleClass="quiet-button,on-chrome,page-reset" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
                                         </HBox>
                                     </VBox>
                                     <ResponsiveColumns firstShare="64" minHeight="-Infinity">

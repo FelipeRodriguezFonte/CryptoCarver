@@ -358,6 +358,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML private MenuItem exportHistoryMenuItem;
     @FXML private MenuItem exitMenuItem;
     @FXML private MenuItem clearInputMenuItem;
+    @FXML private MenuItem resetPageMenuItem;
     @FXML private MenuItem clearOutputMenuItem;
     @FXML private MenuItem copyOutputMenuItem;
     @FXML private CheckMenuItem copyAsShownMenuItem;
@@ -1052,6 +1053,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         view.text(zoomResetMenuItem, "menu.zoomReset");
         view.text(loadExampleMenuItem, "menu.loadExample");
         view.text(recordResultMenuItem, "menu.recordResult");
+        view.text(resetPageMenuItem, "menu.resetPage");
         nameNavigationButton(navigateBackBtn, "menu.back", "Go Back");
         nameNavigationButton(navigateForwardBtn, "menu.forward", "Go Forward");
         return view;
@@ -2298,6 +2300,15 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         else shownClearButton().ifPresentOrElse(Button::fire, () -> updateStatus(i18n.text("page.clear.none")));
     }
 
+    @FXML
+    private void handleResetPage() {
+        shownResetButton().ifPresentOrElse(Button::fire, () -> updateStatus(i18n.text("page.reset.none")));
+    }
+
+    private java.util.Optional<Button> shownResetButton() {
+        return pageTools == null || quickStartContainer != null && quickStartContainer.isVisible() ? java.util.Optional.empty() : pageTools.resetButton();
+    }
+
     /** The one of the page or, for the pages without it, the one of the header. */
     private java.util.Optional<Button> shownClearButton() {
         return pageTools == null ? java.util.Optional.empty() : pageTools.clearButton();
@@ -2330,6 +2341,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         });
         pageUndo.followClearing(pageToolsDock, button -> button == clearPageButton
                 || button.getStyleClass().contains(PageTools.CLEARS_STYLE_CLASS), () -> i18n.text("page.cleared"));
+        pageUndo.followClearing(pageToolsDock, button -> button.getStyleClass().contains(PageTools.RESETS_STYLE_CLASS), () -> i18n.text("page.reset"));
         if (rootStackPane != null) pageUndo.followShortcut(rootStackPane);
         for (MenuItem item : editMenu == null ? java.util.List.<MenuItem>of() : editMenu.getItems()) {
             if (item instanceof NativeTextEditMenuItem edit && edit.getOperation() == NativeTextEditMenuItem.Operation.UNDO) {
@@ -2926,13 +2938,13 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
         updateStatus("View reset to defaults");
     }
 
-    private static final int NORMAL_FONT_SIZE = 14;
+    private static final int NORMAL_FONT_SIZE = 13;
     private int currentFontSize = NORMAL_FONT_SIZE;
 
     @FXML
     public void handleIncreaseFontSize() {
         if (currentFontSize < 24) {
-            currentFontSize += 2;
+            currentFontSize = Math.min(24, currentFontSize + 2);
             applyFontSize();
             updateStatus("Font size increased to " + currentFontSize + "px");
         }
@@ -2941,7 +2953,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
     @FXML
     public void handleDecreaseFontSize() {
         if (currentFontSize > 8) {
-            currentFontSize -= 2;
+            currentFontSize = Math.max(8, currentFontSize - 2);
             applyFontSize();
             updateStatus("Font size decreased to " + currentFontSize + "px");
         }
@@ -3655,6 +3667,7 @@ public class ModernMainController implements StatusReporter, OperationNavigator 
                 .when(runOperationMenuItem, () -> MainAction.find(cipherActionDock, contentContainer).filter(button -> !button.isDisabled()).isPresent())
                 .when(loadExampleMenuItem, () -> examplePageButton != null && examplePageButton.isVisible() && !examplePageButton.isDisabled())
                 .when(clearInputMenuItem, () -> quickStartContainer.isVisible() || isContainerVisible(processDesignerContainer) || shownClearButton().isPresent())
+                .when(resetPageMenuItem, () -> shownResetButton().isPresent())
                 .when(copyOutputMenuItem, this::hasShownResult)
                 .when(recordResultMenuItem, () -> lastPublishedResultSnapshot != null)
                 .when(addToShelfMenuItem, this::hasCurrentResult)

@@ -29,7 +29,7 @@
             </FlowPane>
             </TitledPane>
             <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
-                <Button fx:id="resetCipherDefaultsBtn" onAction="#handleResetCipherDefaults" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
+                <Button fx:id="resetCipherDefaultsBtn" onAction="#handleResetCipherDefaults" text="Reset" styleClass="quiet-button,on-chrome,page-reset" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
             </HBox>
 
             <!-- Group 2: Key Source -->
@@ -252,9 +252,9 @@
             </output>
             <actions>
                 <Button fx:id="cipherCopyResultButton" text="Copy" accessibleText="Copy result" onAction="#handleCopyCipherResult" styleClass="secondary-button"/>
-                <Button fx:id="cipherShelfResultButton" text="Shelf" accessibleText="Add result to Shelf" onAction="#handleShelfCipherResult" styleClass="quiet-button"/>
+                <Button fx:id="cipherShelfResultButton" text="Add to Shelf" accessibleText="Add result to Shelf" onAction="#handleShelfCipherResult" styleClass="quiet-button"/>
                 <Button fx:id="cipherExpandResultButton" text="Expand" accessibleText="Expand result" onAction="#handleExpandCipherResult" styleClass="quiet-button"/>
-                <Button fx:id="cipherSaveResultButton" text="Record" accessibleText="Record in the session trail" onAction="#handleSaveCipherResult" styleClass="quiet-button"/>
+                <Button fx:id="cipherSaveResultButton" text="Save in session" accessibleText="Save in the session trail" onAction="#handleSaveCipherResult" styleClass="quiet-button"/>
                 <Button fx:id="cipherUseResultButton" text="Use as input" accessibleText="Use result as input" onAction="#handleUseCipherResultAsInput" styleClass="quiet-button"/>
             </actions>
         </ResultCard>

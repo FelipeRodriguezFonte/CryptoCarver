@@ -66,6 +66,7 @@ public final class ModuleHost extends VBox {
             getChildren().setAll(root);
             ByteFields.install(root);
             FileFields.install(root);
+            WrappedValue.install(root);
             PathFields.install(root);
             MainAction.keepReadable(root);
             LocalizedChoices.installIn(root);

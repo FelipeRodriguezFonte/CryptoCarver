@@ -152,7 +152,7 @@
             <Label fx:id="icsfKeyWrapFeedbackLabel" visible="false" managed="false" wrapText="true" styleClass="helper-text" minHeight="-Infinity"/>
 
             <HBox styleClass="page-tools" alignment="CENTER_RIGHT">
-                <Button id="help_handleReset" onAction="#handleReset" text="Reset" styleClass="quiet-button,on-chrome" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
+                <Button id="help_handleReset" onAction="#handleReset" text="Reset" styleClass="quiet-button,on-chrome,page-reset" minWidth="-Infinity"><tooltip><Tooltip text="Reset Defaults"/></tooltip></Button>
             </HBox>
         </VBox>
         <ResultCard published="false">

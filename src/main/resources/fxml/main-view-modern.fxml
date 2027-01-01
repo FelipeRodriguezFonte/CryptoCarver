@@ -82,6 +82,7 @@
                     <MenuItem fx:id="runOperationMenuItem" text="Run Operation" onAction="#handleRunMainAction" accelerator="Shortcut+Enter" />
                     <MenuItem fx:id="loadExampleMenuItem" text="%menu.loadExample" onAction="#handleLoadPageExample" />
                     <MenuItem fx:id="clearInputMenuItem" text="Clear Page" onAction="#handleClearInput" />
+                    <MenuItem fx:id="resetPageMenuItem" text="%menu.resetPage" onAction="#handleResetPage" />
                     <SeparatorMenuItem />
                     <MenuItem fx:id="copyOutputMenuItem" text="Copy Output" onAction="#handleCopyOutput" accelerator="Shortcut+Shift+C" />
                     <CheckMenuItem fx:id="copyAsShownMenuItem" text="Copy with the Spaces Shown" onAction="#handleToggleCopyAsShown" />

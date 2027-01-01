@@ -32,28 +32,32 @@ el paquete resultante.
   las cinco últimas operaciones ejecutadas, y **Favoritos**, con las marcadas con la estrella.
 - **La página.** A la izquierda va lo que entra y a la derecha, el resultado. En una ventana
   estrecha el resultado pasa debajo.
-- **La cabecera.** Muestra la ruta de la operación y sus acciones: **Limpiar**, **Restablecer** y
-  **Cargar ejemplo**, cuando la página las tiene; la estrella de favoritas; la ayuda (`?`),
-  **Guardar sesión**, **Shelf** e **Inspector**.
+- **La cabecera.** Muestra la ruta de la operación y sus acciones: **Cargar ejemplo** y
+  **Limpiar**, cuando la página las tiene; la estrella de favoritas; la ayuda (`?`),
+  **Guardar sesión**, **Shelf** e **Inspector**. Para volver también a las opciones iniciales, use
+  **Operación → Restablecer valores predeterminados**.
+- **Los valores largos.** Una clave que no cabe en su campo sigue en la línea de abajo, sin saltos en el
+  dato. En los PEM la letra se reduce un poco, si hace falta, para que sus líneas salgan enteras.
 - **Abrir un archivo.** Los campos que piden un certificado, una clave o un documento llevan
   **Abrir archivo…**; también puedes arrastrar el archivo hasta el campo. Uno binario (DER) entra
   escrito como lo lee la operación. En Validación AdES y en las listas de confianza el campo solo
   nombra el archivo y se usan sus bytes tal cual.
-- **Deshacer.** **Limpiar** vacía solo la página abierta. Si al limpiar, o al cargar un ejemplo, se
+- **Deshacer.** **Limpiar** vacía solo la página abierta. Si al limpiar, al restablecer o al cargar un ejemplo se
   pierde algo que habías escrito, durante unos segundos puedes recuperarlo con **Deshacer** en el
   aviso, con **Editar → Deshacer** o con `⌘Z` (`Ctrl+Z` en Windows y Linux). Vuelven los datos; el
   resultado hay que calcularlo otra vez.
 - **El resultado.** Cuando lo hay, aparecen sus botones: **Copiar**, **Usar en…**, para llevarlo a
-  otra operación, **Shelf**, para guardar la operación entera, **Ampliar** y **Registrar**. Algunas operaciones
+  otra operación, **Añadir al Shelf**, para guardar la operación entera, **Ampliar** y **Guardar en sesión**,
+  para que salga en lo que se exporta de ella. Algunas operaciones
   añaden **Explicar**. En los valores hexadecimales, **Con espacios** cambia cómo se ven. Se copian
   seguidos, salvo que marques **Operación → Copiar con los espacios que se ven**; al guardar o usar en otra
   página el dato va siempre seguido.
-- **Los informes.** Cuando la operación devuelve varios datos, el principal va arriba con su botón
-  de copiar y el resto en filas. Si se comprobaba algo, arriba se lee si es válido. **Ver como
+- **Los informes.** Cuando la operación devuelve varios datos, el principal va arriba, que es el
+  que copia **Copiar**, y el resto en filas. Si se comprobaba algo, arriba se lee si es válido. **Ver como
   texto** muestra el informe sin dibujar.
 
 - **La barra de menús.** **Ir** lleva a cualquier operación, por secciones. **Operación** reúne lo que se hace
-  con la página abierta: ejecutar, cargar el ejemplo, limpiar, copiar o registrar el resultado y marcarla como
+  con la página abierta: ejecutar, cargar el ejemplo, limpiar, restablecer, copiar o guardar el resultado y marcarla como
   favorita. **Archivo** guarda, recupera y exporta la sesión, y **Laboratorio** tiene los ejercicios, las
   evidencias y los perfiles de prueba. Lo que no se puede usar en ese momento sale en gris.
 
@@ -61,7 +65,7 @@ el paquete resultante.
 
 **Shelf**, en la cabecera (`⌘⇧V`, o `Ctrl+Mayús+V`), abre un panel al lado de la operación con lo guardado.
 
-- **Guardar.** El botón **Shelf** del resultado guarda también lo que lo acompaña: la clave, el IV, el
+- **Guardar.** **Añadir al Shelf**, en el resultado, guarda también lo que lo acompaña: la clave, el IV, el
   texto cifrado y la etiqueta, cada uno con su nombre. No guarda contraseñas ni las opciones elegidas. Con
   la visibilidad enmascarada u oculta guarda solo el resultado, si se puede ver.
 - **Usar.** Pulse el campo que quiere rellenar. Arriba sale lo que **encaja en ese campo**; pulse un valor y se
@@ -72,7 +76,7 @@ el paquete resultante.
 
 ## Exportar la sesión
 
-**Registrar**, en un resultado, lo añade al registro del Inspector. En **⋯** se le pone nombre o se quita.
+**Guardar en sesión**, en un resultado, lo añade al registro del Inspector. En **⋯** se le pone nombre o se quita.
 **Archivo → Exportar sesión…**, o **Exportar** en el Inspector, escribe el registro entero en uno o varios de estos
 formatos, todos con el mismo contenido:
 
