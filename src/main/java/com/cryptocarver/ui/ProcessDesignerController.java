@@ -193,6 +193,7 @@ public class ProcessDesignerController {
         buildPalette();
         if (paletteSearchField != null) {
             paletteSearchField.textProperty().addListener((obs, oldV, newV) -> filterPalette(newV));
+            processPaletteCoordinator().followKeys(paletteSearchField, paletteItemsContainer);
             paletteSearchField.setOnAction(event -> processPaletteCoordinator().addFirst(paletteView(), paletteSearchField.getText()));
         }
 
@@ -417,12 +418,11 @@ public class ProcessDesignerController {
         processPaletteCoordinator().filterPalette(paletteView(), filter);
     }
 
-    private void bindPaletteNodeHelp(NodeDescriptor descriptor, VBox target) {
+    private void bindPaletteNodeHelp(NodeDescriptor descriptor, javafx.scene.Node target) {
         if (!contextualHelpEnabled || contextualHelpState == null || target == null) return;
         if (paletteHelpButtons == null)
             paletteHelpButtons = new ContextualHelpButtonBinder(contextualHelpState, this::openProcessHelp);
         String action = com.cryptocarver.model.help.B05HelpCatalog.nodeActionId(descriptor.type());
-        target.setFocusTraversable(true); // palette entries are help targets: reachable by keyboard
         paletteHelpButtons.bind("op_gen_process_designer", "op_gen_process_designer", action, "node_purpose", target,
                 next -> next.withSelection(com.cryptocarver.model.help.HelpContext.Selection.PROCESS_NODE_TYPE,
                         com.cryptocarver.model.help.HelpContext.PublicSelection.of(descriptor.type())));
