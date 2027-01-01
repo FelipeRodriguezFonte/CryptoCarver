@@ -126,6 +126,27 @@ class ProcessConnectorsTest {
     }
 
     @Test
+    void theComparisonIsOfBytesAndStillTakesAValueTypedAsItIsWritten() throws Exception {
+        byte[] data = {(byte) 0xCA, (byte) 0xFE};
+        List<Representation> forms = List.of(Representation.BINARY, Representation.HEX, Representation.BASE64, Representation.BASE64URL);
+        for (Representation first : forms) {
+            for (Representation second : forms) {
+                FlowValue actual = FlowConversion.encode(data, first);
+                assertEquals(actual, run(node("ASSERT_EQUALS"), Map.of("actual", actual, "expected", FlowConversion.encode(data, second))));
+                FlowValue other = FlowConversion.encode(new byte[] {(byte) 0xCA, (byte) 0xFF}, second);
+                assertThrows(IllegalStateException.class, () -> run(node("ASSERT_EQUALS"), Map.of("actual", actual, "expected", other)), first + " " + second);
+            }
+        }
+        FlowValue hex = FlowConversion.encode(data, Representation.HEX);
+        run(node("ASSERT_EQUALS"), Map.of("actual", hex, "expected", text("CAFE")));
+        run(node("ASSERT_EQUALS"), Map.of("actual", text("CAFE"), "expected", hex));
+        assertThrows(IllegalStateException.class, () -> run(node("ASSERT_EQUALS"), Map.of("actual", hex, "expected", text("CAFF"))));
+        // The same letters in two writings are not the same bytes.
+        assertThrows(IllegalStateException.class, () -> run(node("ASSERT_EQUALS"),
+                Map.of("actual", hex, "expected", FlowValue.base64("CAFE".getBytes(StandardCharsets.US_ASCII)))));
+    }
+
+    @Test
     void anInputThatTheOptionTakesAwayIsExplained() {
         ProcessDefinition definition = new ProcessDefinition();
         definition.nodes.add(node("CONSOLE_INPUT", "value", "3030"));

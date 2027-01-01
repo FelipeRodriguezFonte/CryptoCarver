@@ -153,7 +153,7 @@ public class PlumbingNodeHandler implements ProcessNodeHandler {
 
     @Override
     public FlowValue execute(ProcessDefinition.Node node, Map<String, FlowValue> inputs, ExecutionContext context) throws Exception {
-        // All but the comparison work on the bytes that a hexadecimal or Base64 value stands for, not on its letters.
+        // They work on the bytes that a hexadecimal or Base64 value stands for, not on its letters.
         return switch (node.type) {
             case "CONCAT" -> {
                 byte[] a = FlowConversion.decode(inputs.get("a"));
@@ -210,9 +210,13 @@ public class PlumbingNodeHandler implements ProcessNodeHandler {
                 if (actual == null || expected == null) {
                     throw new IllegalArgumentException("ASSERT_EQUALS requires both 'actual' and 'expected' inputs");
                 }
-                byte[] a = actual.bytes();
-                byte[] e = expected.bytes();
+                byte[] a = FlowConversion.decode(actual);
+                byte[] e = FlowConversion.decode(expected);
                 boolean equal = MACOperations.constantTimeEquals(e, a);
+                // An expected value is often typed just as the other is written: CAFE against the hexadecimal CAFE.
+                if (!equal && (actual.representation() == Representation.TEXT_UTF8) != (expected.representation() == Representation.TEXT_UTF8)) {
+                    equal = MACOperations.constantTimeEquals(expected.bytes(), actual.bytes());
+                }
                 if (!equal) {
                     throw new IllegalStateException("Assertion failed: actual byte length " + a.length + " vs expected byte length " + e.length);
                 }
