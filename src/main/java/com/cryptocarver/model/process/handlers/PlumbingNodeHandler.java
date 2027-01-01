@@ -153,17 +153,18 @@ public class PlumbingNodeHandler implements ProcessNodeHandler {
 
     @Override
     public FlowValue execute(ProcessDefinition.Node node, Map<String, FlowValue> inputs, ExecutionContext context) throws Exception {
+        // All but the comparison work on the bytes that a hexadecimal or Base64 value stands for, not on its letters.
         return switch (node.type) {
             case "CONCAT" -> {
-                byte[] a = inputs.get("a").bytes();
-                byte[] b = inputs.get("b").bytes();
+                byte[] a = FlowConversion.decode(inputs.get("a"));
+                byte[] b = FlowConversion.decode(inputs.get("b"));
                 byte[] combined = new byte[a.length + b.length];
                 System.arraycopy(a, 0, combined, 0, a.length);
                 System.arraycopy(b, 0, combined, a.length, b.length);
                 yield FlowValue.binary(combined);
             }
             case "SLICE" -> {
-                byte[] in = inputs.get("input").bytes();
+                byte[] in = FlowConversion.decode(inputs.get("input"));
                 int offset = parseOffset(node);
                 if (offset < 0) throw new IllegalArgumentException("Offset cannot be negative: " + offset);
                 if (offset > in.length) {
@@ -180,14 +181,14 @@ public class PlumbingNodeHandler implements ProcessNodeHandler {
                 yield FlowValue.binary(sliced);
             }
             case "PAD" -> {
-                byte[] in = inputs.get("input").bytes();
+                byte[] in = FlowConversion.decode(inputs.get("input"));
                 PaddingUtil.PaddingType type = parsePaddingType(node);
                 int blockSize = parseBlockSize(node);
                 byte[] padded = PaddingUtil.addPadding(in, blockSize, type);
                 yield FlowValue.binary(padded);
             }
             case "UNPAD" -> {
-                byte[] in = inputs.get("input").bytes();
+                byte[] in = FlowConversion.decode(inputs.get("input"));
                 if (in == null || in.length == 0) {
                     throw new IllegalArgumentException("Padded data cannot be null or empty");
                 }
@@ -196,7 +197,6 @@ public class PlumbingNodeHandler implements ProcessNodeHandler {
                 yield FlowValue.binary(unpadded);
             }
             case "XOR" -> {
-                // The bytes that a hexadecimal or Base64 value stands for, not its letters.
                 byte[] a = FlowConversion.decode(inputs.get("a"));
                 byte[] b = FlowConversion.decode(inputs.get("b"));
                 if (a.length != b.length) {

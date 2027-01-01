@@ -111,6 +111,21 @@ class ProcessConnectorsTest {
     }
 
     @Test
+    void joiningCuttingAndPaddingWorkOnBytesToo() throws Exception {
+        byte[] data = {0x0F, (byte) 0xA0, 0x31};
+        for (Representation form : List.of(Representation.BINARY, Representation.HEX, Representation.BASE64, Representation.BASE64URL)) {
+            FlowValue value = FlowConversion.encode(data, form);
+            assertArrayEquals(new byte[] {0x0F, (byte) 0xA0, 0x31, 0x42}, run(node("CONCAT"), Map.of("a", value, "b", text("B"))).bytes(), form.name());
+            assertArrayEquals(new byte[] {(byte) 0xA0}, run(node("SLICE", "offset", "1", "length", "1"), Map.of("input", value)).bytes(), form.name());
+            byte[] padded = run(node("PAD", "paddingType", "PKCS7", "blockSize", "8"), Map.of("input", value)).bytes();
+            assertArrayEquals(new byte[] {0x0F, (byte) 0xA0, 0x31, 5, 5, 5, 5, 5}, padded, form.name());
+            assertArrayEquals(data, run(node("UNPAD", "paddingType", "PKCS7"), Map.of("input", FlowConversion.encode(padded, form))).bytes(), form.name());
+        }
+        assertArrayEquals("0F".getBytes(StandardCharsets.US_ASCII),
+                run(node("SLICE", "offset", "0", "length", "2"), Map.of("input", text("0FA0"))).bytes());
+    }
+
+    @Test
     void anInputThatTheOptionTakesAwayIsExplained() {
         ProcessDefinition definition = new ProcessDefinition();
         definition.nodes.add(node("CONSOLE_INPUT", "value", "3030"));
